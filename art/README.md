@@ -60,3 +60,11 @@ window.ART_SLOTS={hero:{lyra:{card:'art/heroes/lyra_card.webp',full:'art/heroes/
 - **ไฟล์ต้นฉบับ:** ต้องได้ไฟล์แบบแยกเลเยอร์
 - **ความเป็นต้นฉบับ:** ห้ามลอกตัวละครจากเกมอื่น
 - **การใช้ AI:** ถ้าภาพสร้างหรือช่วยวาดด้วย AI ต้องแจ้ง เพราะ App Store, Google Play และผู้เล่นบางกลุ่มมีข้อกำหนดเรื่องนี้ และต้องตรวจสิทธิ์การใช้เชิงพาณิชย์ของเครื่องมือที่ใช้สร้างภาพด้วย
+
+## Art style reference (from TUM)
+Images in `reference/` (ref-01..08) are the target art style **for mood only**:
+- Glossy, high-detail anime rendering; clean white / light backgrounds
+- Soft rim light, bright highlights on hair and eyes, crisp line art
+- Dynamic poses, flowing hair and fabric
+Rules: new characters must be original designs (don't copy faces, outfits or names of existing characters);
+keep content within an all-ages/teen store rating (no sexual content) for App Store / Play.
