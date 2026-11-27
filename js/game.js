@@ -17,7 +17,7 @@ const lvl=id=>{const x=P.xp[id]||0;let l=1;for(let i=1;i<TH.length;i++)if(x>=TH[
 const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=5?1:(x-TH[l-1])/(TH[l]-TH[l-1])};
 const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
 // ----- sound (synthesized, no files) -----
-let AC=null;const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC};
+let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC};
 function tone(f,d,type,v,f2,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v||.2;s.connect(g).connect(a.destination);s.start(t)}
 const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,null,i*gap));
@@ -45,7 +45,7 @@ const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=
   if(st===0)for(const k of tri)osc('triangle',mf(root+24+k),t,d*16*.95,.028,bus);
   if(loop%2===1||kind==='boss'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
   if(s%64===63)loop++}
- return{start(k){const a=ac();if(!a||P.mute||!P.music)return;if(timer&&kind===k)return;this.stop(true);kind=k;
+ return{start(k){if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(timer&&kind===k)return;this.stop(true);kind=k;
    bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(a.destination);
    bassF=a.createBiquadFilter();bassF.type='lowpass';bassF.frequency.value=750;bassF.Q.value=7;bassF.connect(bus);
    leadF=a.createBiquadFilter();leadF.type='lowpass';leadF.frequency.value=3400;leadF.connect(bus);const dl=a.createDelay();dl.delayTime.value=.29;const fb=a.createGain();fb.gain.value=.3;leadF.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(bus);
@@ -228,7 +228,7 @@ end(){const run=S.run,wins=S.report.filter(x=>x.win).length;return(S.alive?`<h2 
  ${S.practice?'':`<section class="glass"><h2>อันดับวันนี้</h2>${board(run.score)}</section>`}<div class="row"><button class="btn main big" data-a="home">กลับหน้าแรก</button></div>`},
 help(){return`<section class="glass"><h2>วิธีเล่นใน 30 วินาที</h2>${guide()}<p class="sub">ไม่ชอบกดจังหวะ? เปิด "โหมดช่วยกดจังหวะ" ในหน้าแรก</p><div class="row"><button class="btn main" data-a="closehelp">ปิด</button></div></section>`}};
 function render(){const run=S.run;document.getElementById('hdr').textContent=S.isTut?'บทเรียน':`ด่าน #${S.seed||TODAY}${S.practice?' · โหมดซ้อม':''}${run&&S.screen!=='home'?` · ห้อง ${Math.min(run.room+1,7)}/7`:''}`;
- document.getElementById('snd').textContent=P.mute?'เสียง: ปิด':'เสียง: เปิด';const mb=document.getElementById('mus');if(mb)mb.textContent=P.music?'เพลง: เปิด':'เพลง: ปิด';if(!['fight'].includes(S.help?'help':S.screen)&&!S.help)MUS.stop();const view=S.help?'help':S.screen;app.dataset.view=view;app.innerHTML=VIEWS[view]();S.linkPop=0;
+ const sb=document.getElementById('snd');sb.textContent=P.mute?'🔇 เสียง: ปิด':'🔊 เสียง: เปิด';sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?'🎵 เพลง: เปิด':'🎵 เพลง: ปิด';mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help)MUS.stop();else if(!MUS.playing())MUS.start(S.f&&S.f.type==='boss'?'boss':'battle');const view=S.help?'help':S.screen;app.dataset.view=view;app.innerHTML=VIEWS[view]();S.linkPop=0;
  if(view==='fight'&&FX.ok)FX.mount(document.getElementById('slot'))}
 async function act(a,b){ac();
  if(a==='play'){if(S.busy)return;return playCard(+b.i)}if(a==='end'){if(S.busy)return;return endPlayerTurn()}if(a==='sync')return syncStrike();SFX.click();
@@ -250,6 +250,17 @@ document.getElementById('hlp').addEventListener('click',()=>{S.help=!S.help;ac()
 let busyMs=0;const wdT=setInterval(()=>{if(!S.busy||qteOn||window.__auto){busyMs=0;return}busyMs+=500;if(busyMs>=10000){busyMs=0;recover()}},500);if(wdT&&wdT.unref)wdT.unref();
 function recover(){console.warn('watchdog: recovering from a stuck state');try{FX.reset&&FX.reset()}catch(e){}qEl.classList.remove('on');S.busy=false;S.playing=null;
  if(S.screen==='fight'&&S.f){const {p,foe,r}=S.f;if(foe.hp<=0||p.hp<=0){if(check())return}if(!p.hand.length){startTurn(p,r);if(!foe.pat)ghostPrep(foe,r)}S.log.push('ระบบกู้คืนเกมอัตโนมัติ เล่นต่อได้เลย')}render()}
-window.__recover=recover;window.__act=act;window.__P=P;window.__S=()=>S;
+// ----- music only after the player interacts, and paused whenever the game is not on screen -----
+const musKind=()=>S.f&&S.f.type==='boss'?'boss':'battle';
+function setPage(on){if(on===pageOn)return;pageOn=on;
+ if(!on){MUS.stop(true);try{AC&&AC.state==='running'&&AC.suspend()}catch(e){}}
+ else{try{AC&&AC.state==='suspended'&&AC.resume()}catch(e){}if(S.screen==='fight'&&!S.help)MUS.start(musKind())}}
+const onGesture=()=>{gestured=true};['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,onGesture,{capture:true,passive:true}));
+let lastRaf=Date.now();if(typeof requestAnimationFrame==='function'){const hb=()=>{lastRaf=Date.now();requestAnimationFrame(hb)};requestAnimationFrame(hb)}
+let inView=true;if(typeof IntersectionObserver==='function'){try{new IntersectionObserver(es=>{inView=es[es.length-1].isIntersecting;pageCheck()}).observe(document.body)}catch(e){}}
+const pageCheck=()=>setPage(!document.hidden&&inView&&(typeof requestAnimationFrame!=='function'||Date.now()-lastRaf<1500));
+document.addEventListener('visibilitychange',pageCheck);window.addEventListener('pagehide',()=>setPage(false));window.addEventListener('pageshow',pageCheck);
+const pgT=setInterval(pageCheck,500);if(pgT&&pgT.unref)pgT.unref();
+window.__recover=recover;window.__page=()=>({pageOn,gestured,mus:MUS.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;
 render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }
