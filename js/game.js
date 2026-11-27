@@ -18,14 +18,48 @@ const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=5?1:(x-TH[l-1])/(TH[l]-
 const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'],DLIM=[3,2,1,1];
 if(!P.own){P.own={...DEF_OWN};for(const id in P.xp)if(CARDS[id]&&!P.own[id])P.own[id]=1}
 for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=300;if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
-const deckLim=id=>Math.min(P.own[id]||0,DLIM[CARDS[id].r]);
+const deckLim=id=>P.own[id]?1:0;
 const deckOk=d=>Array.isArray(d)&&d.length===8&&d.every(id=>CARDS[id]&&d.filter(x=>x===id).length<=deckLim(id));
-if(!deckOk(P.deck))P.deck=DEF_DECK.slice();
+// ===== v12 phase B: stars, Arms, Battle Point, auto deck =====
+const STK=['atk','crc','crd','chg','lnk'],STN={atk:'พลังโจมตี',crc:'โอกาสคริ',crd:'คริดาเมจ',chg:'ชาร์จเร็วขึ้น',lnk:'เกจ LINK'};
+const ARMS={katana:{n:'ดาบคาตานะ',i:'🗡️',k:'atk',v:.15,s:'slash'},bow:{n:'ธนู',i:'🏹',k:'crc',v:.10,s:'arrow'},mg:{n:'ปืนกล',i:'🔫',k:'chg',v:.20,s:'gun'},shuriken:{n:'ดาวกระจาย',i:'✴️',k:'lnk',v:.15,s:'shuriken'},bazooka:{n:'บาซูก้า',i:'💥',k:'crd',v:.30,s:'boom'}};
+const ARMK=Object.keys(ARMS),ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
+const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const favArm=id=>{const c=CARDS[id],h=hsh(id);return c.role==='atk'?['katana','bow','bazooka'][h%3]:c.role==='def'?['mg','katana'][h%2]:['shuriken','mg'][h%2]};
+const stars=id=>Math.max(0,Math.min(STARMAX,(P.own[id]||0)-1));
+if(!P.rolls)P.rolls={};if(!P.arms)P.arms={};if(!P.eq)P.eq={};if(P.apity==null)P.apity=0;
+// each star rolls one stat at +3..5% (stars 5 and 10 are fixed big rewards)
+function rollStar(id,n){if(n===5||n===10)return{k:n===5?'s5':'s10',v:0};const r=R(hsh(id)+n*101+(P.seedR||0),9);return{k:STK[Math.floor(r()*5)],v:3+Math.floor(r()*3)}}
+function syncRolls(id){const n=stars(id),a=P.rolls[id]||(P.rolls[id]=[]);while(a.length<n)a.push(rollStar(id,a.length+1));return a}
+for(const id in P.own)if(CARDS[id])syncRolls(id);
+const armVal=(key,id)=>{const [t,r]=key.split(':'),a=P.arms[key];if(!a||!ARMS[t])return 0;return ARMS[t].v*ARMR[+r]*(1+.1*(a.ref||0))*(id&&favArm(id)===t?FAVX:1)};
+function cardStats(id){const st={atk:0,crc:0,crd:0,chg:0,lnk:0,s5:0,s10:0};for(const x of (P.rolls[id]||[]).slice(0,stars(id))){if(x.k==='s5')st.s5=1;else if(x.k==='s10')st.s10=1;else st[x.k]+=x.v/100}
+ const ek=P.eq[id];if(ek&&P.arms[ek]){const t=ek.split(':')[0];st[ARMS[t].k]+=armVal(ek,id)}if(st.s10)st.atk+=.1;st.chg=Math.min(.6,st.chg);return st}
+function bp(id){const c=CARDS[id],s=cardStats(id),lv=lvl(id);return Math.round((100+60*c.r)*(1+.08*(lv-1))*(1+s.atk)*(1+(.05+s.crc)*(.5+s.crd))/1.025*(1+s.chg*.8)*(1+s.lnk*.5)*(s.s5?1.05:1)*10)}
+const deckBP=d=>d.reduce((a,id)=>a+bp(id),0);
+const starsHTML=id=>{const n=stars(id);return n?`<span class="stars ${n>=10?'s10':n>=5?'s5':''}">★${n}</span>`:''};
+const armChip=id=>{const k=P.eq[id];if(!k||!P.arms[k])return'';const [t,r]=k.split(':');return`<span class="armc" title="${ARMS[t].n}" style="--rc:${RAR[+r][1]}">${ARMS[t].i}</span>`};
+// deck: each character once, 8 different characters
+const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
+STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});
+function autoDeck(mode){const own=IDS.filter(id=>P.own[id]);const fe=mode==='today'?todayFields():null;
+ const sc=id=>bp(id)*(fe?1+.12*fe.filter(e=>e===CARDS[id].el).length:1),by=r=>own.filter(id=>CARDS[id].role===r).sort((a,b)=>sc(b)-sc(a));
+ const d=[...by('atk').slice(0,3),...by('def').slice(0,2),...by('sup').slice(0,1)],cap={atk:5,def:3,sup:2},n=r=>d.filter(id=>CARDS[id].role===r).length;
+ own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id)&&n(CARDS[id].role)<cap[CARDS[id].role])d.push(id)});own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id))d.push(id)});return d}
+const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
+// Arms gacha
+function pullArm(){P.apity++;const v=Math.random()*100;let r=v<RATES[3]?3:v<RATES[3]+RATES[2]?2:v<RATES[3]+RATES[2]+RATES[1]?1:0;if(P.apity>=50&&r<2)r=2;if(r>=2)P.apity=0;
+ const t=ARMK[Math.floor(Math.random()*5)],key=t+':'+r,a=P.arms[key];let note;if(!a){P.arms[key]={ref:0};note='อาวุธใหม่!'}else if(a.ref<5){a.ref++;note=`ตีบวก +${a.ref}`}else{P.cr+=20;note='ตีบวกเต็มแล้ว: +💎20'}return{key,t,r,note,isNew:!a}}
+function armGacha(n){const cost=n===10?720:80;if(P.cr<cost){SFX.deny();S.msg='คริสตัลไม่พอ';return render()}P.cr-=cost;const res=[];for(let i=0;i<n;i++)res.push(pullArm());saveP();S.armRes=res;S.msg=null;const top=Math.max(...res.map(x=>x.r));if(top===3){SFX.ur();setTimeout(()=>FX.flash('#ff6bd5',.45),200)}else if(top===2)SFX.rare();else SFX.card();render()}
+const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">ใส่: ${CARDS[who].n}</span>`:''}</button>`};
+
+if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bp').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
+
 function daily(){if(!P.daily||P.daily.d!==TODAY)P.daily={d:TODAY,prog:{perf:0,link:0,win:0},cl:[]};return P.daily}
 const dprog=(k,v=1)=>{if(S&&S.isTut)return;const d=daily();d.prog[k]=(d.prog[k]||0)+v};
 const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
 // ----- sound (synthesized, no files) -----
-let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC};
+let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();if(!loadSmp.done&&typeof loadSmp==='function'){loadSmp();loadMus()}return AC};
 function tone(f,d,type,v,f2,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v||.2;s.connect(g).connect(a.destination);s.start(t)}
 const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,null,i*gap));
@@ -37,6 +71,12 @@ sync:()=>{arp([523,659,784,1047,1319,1568],.1,'sawtooth',.06,.04);noise(.5,.15,.
 charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.07,160);noise(.18,.18)},swish:()=>{noise(.12,.28);tone(1000,.12,'sine',.05,280)},guard:()=>{tone(620,.28,'triangle',.13);tone(930,.32,'triangle',.08,null,.02)},
 shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
+// ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
+const SMP={},SMPL=['crit','hit','hurt'];
+function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
+[['big','hit',.6],['hurt','hurt',.6]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
+SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};
@@ -45,13 +85,13 @@ const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=
  const nz=(t,d,v,hp)=>{if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;s.connect(f);f.connect(env(t,d,v,bus));s.start(t);s.stop(t+d+.02)};
  const CH=[[45,[0,3,7]],[41,[0,4,7]],[43,[0,4,7]],[40,[0,4,7]]];
  const MEL={0:[81,2],2:[84,2],4:[88,4],8:[86,2],10:[84,2],12:[83,4],16:[81,2],18:[84,2],20:[89,4],24:[88,2],26:[86,2],28:[84,4],32:[83,2],34:[86,2],36:[91,4],40:[89,2],42:[88,2],44:[86,4],48:[88,4],52:[86,2],54:[84,2],56:[83,4],60:[80,4]};
- const sx=()=>60/(kind==='boss'?166:152)/4;
+ const sx=()=>60/(kind!=='battle'?166:152)/4;
  function sched(s,t){const st=s%16,[root,tri]=CH[Math.floor(s/16)%4],d=sx();
-  if(st%4===0)kick(t);if(kind==='boss'&&(st===14||st===7))kick(t);if(st===4||st===12)nz(t,.17,.5,1100);if(st%2===1)nz(t,.035,.16,7500);if(st%4===2)nz(t,.11,.1,6000);
+  if(st%4===0)kick(t);if(kind!=='battle'&&(st===14||st===7))kick(t);if(st===4||st===12)nz(t,.17,.5,1100);if(st%2===1)nz(t,.035,.16,7500);if(st%4===2)nz(t,.11,.1,6000);
   osc('sawtooth',mf(root+[0,0,12,0,0,12,0,7][st%8]),t,d*.9,.17,bassF);
   osc('square',mf(root+24+[0,tri[1],tri[2],12,tri[2],tri[1],0,tri[1]][st%8]),t,d*.8,.03,leadF);
   if(st===0)for(const k of tri)osc('triangle',mf(root+24+k),t,d*16*.95,.028,bus);
-  if(loop%2===1||kind==='boss'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
+  if(loop%2===1||kind!=='battle'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
   if(s%64===63)loop++}
  return{start(k){if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(timer&&kind===k)return;this.stop(true);kind=k;
    bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(a.destination);
@@ -67,7 +107,7 @@ ghost:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-2 
 ICO.crown='<svg class="ico" viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z" fill="currentColor"/></svg>';ICO.skull='<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5.5 4 7v3h3v-2h4v2h3v-3c2.5-1.5 4-4 4-7a9 9 0 0 0-9-9zM8.5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="currentColor"/></svg>';
 const DOORICO={fight:'atk',elite:'ch',rest:'rest',chest:'chest',ghost:'ghost',boss:'ghost'};
 // ----- QTE (timing logic here, drawing in FX or DOM fallback) -----
-const QM={perfect:1.3,good:1,miss:.6};const EN_MAX=5,HAND=4,STUN=4,CHG=[8,7,6,5],FOEBASE={fight:5.4,elite:5.2,ghost:5.4,boss:5},HPM=1.6;const enT=()=>P.assist?1.6:2.0;const qEl=document.getElementById('qte');
+const QM={perfect:1.3,good:1,miss:.6},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,HAND=4,STUN=4,CHG=[8,7,6,5],FOEBASE={fight:5.4,elite:5.2,ghost:5.4,boss:5},HPM=1.6;const enT=()=>P.assist?1.6:2.0;const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
 let qteOn=false;
@@ -85,11 +125,12 @@ const mkF=(name,hp,deck,r)=>({name,hp,max:hp,blk:0,weak:0,str:0,buff:0,en:0,inc:
 const drawN=(f,n,r)=>{for(let k=0;k<n;k++){if(f.hmax&&f.hand.length>=f.hmax)break;if(!f.draw.length){f.draw=shuffle(r,f.disc);f.disc=[]}if(!f.draw.length)break;f.hand.push(f.draw.pop());if(f.ch)f.ch.push(0)}};
 const hit=(s,t,a)=>{a+=s.str;if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;return a-b};
 const linkReady=(f,id)=>f.lastRole!=null&&CARDS[id].lk.after===f.lastRole;
-function applyCard(f,t,id,r,m=1){const c=CARDS[id],L=linkReady(f,id),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;f.en-=c.c;
+const csOf=id=>{const F=S.f;if(!F)return cardStats(id);F.cs=F.cs||{};return F.cs[id]||(F.cs[id]=cardStats(id))};
+function applyCard(f,t,id,r,m=1){const c=CARDS[id],ca=f.lv&&f.hmax?1+csOf(id).atk:1,L=linkReady(f,id),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;f.en-=c.c;
  if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
- if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*em);for(let k=0;k<(e.hits||1);k++)dealt+=hit(f,t,per)}
+ const hl=[];if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*em*ca),cc=f.critC||0,cd=f.critD||1.5;for(let k=0;k<(e.hits||1);k++){const cr=cc>0&&Math.random()<cc,d=hit(f,t,cr?Math.round(per*cd):per);dealt+=d;hl.push([d,cr])}}
  if(e.blk){blk=Math.round(e.blk*m);f.blk+=blk}if(e.bash)dealt+=hit(f,t,f.blk);if(e.weak)t.weak+=e.weak;
- if(e.heal){heal=Math.min(f.max-f.hp,Math.round(e.heal*m));f.hp+=heal}if(e.en)f.en+=e.en;if(e.draw)drawN(f,e.draw,r);if(e.buff)f.buff+=e.buff;return{dealt,blk,heal,link:L,em:e.dmg||e.bash?em:1,fm}}
+ if(e.heal){heal=Math.min(f.max-f.hp,Math.round(e.heal*m));f.hp+=heal}if(e.en)f.en+=e.en;if(e.draw)drawN(f,e.draw,r);if(e.buff)f.buff+=e.buff;return{dealt,blk,heal,link:L,em:e.dmg||e.bash?em:1,fm,hl,crits:hl.filter(x=>x[1]).length}}
 const startTurn=(f,r)=>{f.blk=0;f.en=3;f.lastRole=null;f.buff=0;drawN(f,4,r)};
 const endTurn=f=>{if(f.weak>0)f.weak--};
 function ghostPlan(g,r){const cl=structuredClone({...g,lv:null,blk:0,en:3,lastRole:null,buff:0}),dummy={hp:999,blk:0,weak:0,str:0},plan=[];
@@ -120,7 +161,9 @@ function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deck
  {const fr=R(seed,77);run.field=run.path.map(()=>ELIDS[Math.floor(fr()*7)])}
  [1,2,4,5].forEach(i=>run.opts[i]=shuffle(R(seed,100+i),['fight','elite','rest','chest']).slice(0,2));S={screen:'map',seed,practice,run,log:[]};story(ep().start.concat([CHOICE]),()=>{S.screen='map';render()})}
 function warmFight(){if(window.__auto||!FX.prewarm||!S.f)return;const ids=[...new Set((S.f.p.deck.length?S.f.p.deck:S.f.p.hand).concat(S.f.p.hand))];FX.prewarm(ids.map(id=>['cut'+id,heroSrc(id,{px:512,nobg:1})]))}
-function startFight(){initClock();warmFight();S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);FX.setFoe(...foeArt(S.f.foe));MUS.start(S.f.type==='boss'?'boss':'battle')}
+function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','elite','ghost'].includes(F.type)||typeof document==='undefined'||!document.body.appendChild)return;const foe=F.foe,boss=F.type==='boss',d=document.createElement('div');
+ d.className='mstart '+(boss?'boss':'');d.innerHTML=`<div class="msband"><small>${boss?'WARNING · BOSS BATTLE':'ELITE BATTLE'}</small><b>MISSION START</b><span>${EL.badge(foe.el)} ${E(foe.name)}${EL.cur?` · สนาม${ELEM[EL.cur].f} ${ELEM[EL.cur].i}`:''}</span></div>`;document.body.appendChild(d);S.busy=true;SFX.banner();setTimeout(()=>{d.remove();S.busy=false;render()},1700)}
+function startFight(){if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();warmFight();missionStart();S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);FX.setFoe(...foeArt(S.f.foe));MUS.start(musKind())}
 function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
  const p=mkF('คุณ',40,[],r);p.lv=lvl;p.hand=['mercury','mercury','sedna','ceres'];p.ch=[1,.2,.1,.3];p.hmax=HAND;p.draw=['sedna','mercury','ceres','quaoar','mercury','sedna','mercury','ceres','sedna','mercury','quaoar','mercury'];
  const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=['บทเรียน: เจอหุ่นฝึกซ้อม'];story(PROLOGUE,startFight)}
@@ -144,22 +187,22 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}if((p.ch[idx]||0)<1){SFX.deny();return}
  S.busy=true;S.playing=idx;render();if(c.r>=1&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
  const [qk,qo]=cardQTE(c);if(S.isTut&&qk==='slash')qo.dir='dr';const res=await doQTE(qk,{...qo,label:`${c.sk}!`,color:ROLE[c.role].h}),m=QM[res];if(res==='perfect')p.st.perf++;
- if(c.role==='atk')p.lastHero=id;p.hand.splice(idx,1);p.ch.splice(idx,1);const o=applyCard(p,foe,id,r,m);p.disc.push(id);
- if(o.link){F.chain=(F.chain||0)+1;addSync(10+8*(F.chain-1));dprog('link')}else F.chain=0;
+ if(c.role==='atk')p.lastHero=id;p.hand.splice(idx,1);p.ch.splice(idx,1);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;const o=applyCard(p,foe,id,r,m);p.critC=0;p.disc.push(id);
+ if(o.link){F.chain=(F.chain||0)+1;addSync(Math.round((10+8*(F.chain-1))*(1+cs.lnk)));dprog('link')}else F.chain=0;
  const boost=((c.e.en||0)+(o.link&&c.lk.e.en||0))*.35;if(boost)p.ch=p.ch.map(v=>Math.min(1,v+boost));
  if(foe.hp>0&&res==='perfect')addBreak(c.role==='atk'?(o.link?2:1):o.link?1:0);
  S.log.push(`<b>${c.n}</b>${res==='perfect'?' PERFECT':''}${o.link?` LINK ×${F.chain}!`:''}${o.dealt?` โจมตี ${o.dealt}`:''}${o.blk?` โล่ ${o.blk}`:''}${o.heal?` ฟื้น ${o.heal}`:''}${boost?' เร่งชาร์จทีม':''}${c.e.buff?' ทีมแรงขึ้น':''}`);
- const hits=(c.e.hits||1)+(o.link&&c.lk.e.hits?c.lk.e.hits:0);FX.roleFx(c.role,{dealt:o.dealt,blk:o.blk,heal:o.heal,hits,perfect:res==='perfect',aux:c.e.buff?'buff':c.e.en?'en':c.e.draw?'draw':null});
- if(c.role==='atk'){SFX.swish();setTimeout(res==='perfect'?SFX.impact:SFX.big,120)}else if(c.role==='def'){SFX.shield();if(o.dealt)setTimeout(SFX.big,300)}else{SFX.magic();if(o.heal)SFX.heal()}
+ const hits=(c.e.hits||1)+(o.link&&c.lk.e.hits?c.lk.e.hits:0);FX.roleFx(c.role,{dealt:o.dealt,blk:o.blk,heal:o.heal,hits,list:o.hl,adv:o.em>1,perfect:res==='perfect',aux:c.e.buff?'buff':c.e.en?'en':c.e.draw?'draw':null});
+ if(c.role==='atk'){SFX.swish();o.hl.forEach((h,i)=>setTimeout(h[1]?SFX.crit:i===o.hl.length-1&&res==='perfect'?SFX.impact:SFX.big,110+i*110))}if(o.crits)S.log.push(`CRITICAL ×${o.crits}!`);else if(c.role==='def'){SFX.shield();if(o.dealt)setTimeout(SFX.big,300)}else{SFX.magic();if(o.heal)SFX.heal()}
  if(o.link){setTimeout(SFX.link,90);S.linkPop=F.chain}if(o.em>1){S.elPop=EL.adv(c.el,foe.el);S.log.push(`${ELEM[c.el].i} ธาตุชนะทาง! ดาเมจ ${S.elPop}`)}if(res==='perfect'&&Math.random()<.35)bark(id,c.q);
  F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
 async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;S.busy=true;render();const id=p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();
  await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
  const res=await doQTE('slash',{dir:'dr',any:1,label:'ปลดพลัง! ปัดทิศไหนก็ได้',color:'#ffd166'});
- FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el),per=Math.round((7+2*lvl(id))*QM[res]*em);if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
- for(let k=0;k<5;k++){await sleep(k?120:380);const d=hit(p,foe,per);tot+=d;FX.hitFoe(d,'p','atk');(k===4?SFX.impact:SFX.big)();hpUI();if(foe.hp<=0)break}
+ FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),per=Math.round((7+2*lvl(id))*QM[res]*em);if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
+ for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
  if(foe.hp>0)addBreak(foe.bmax||0);S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ของ${c.n} รวม ${tot} ดาเมจ!`);F.idle=0;S.busy=false;barkCheck();check()||render()}
-const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.bar.hp i'),n=fi.querySelector('.hpn');if(i)i.style.width=Math.max(0,Math.min(1,F.foe.hp/F.foe.max))*100+'%';if(n)n.textContent=Math.max(0,F.foe.hp)+'/'+F.foe.max};
+const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.ehp'),n=fi.querySelector('.hpn');if(i)i.outerHTML=ehp(F.foe,F.type);ehpLag();if(n)n.textContent=Math.max(0,F.foe.hp)+'/'+F.foe.max};
 function bigText(t,cls,sub){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=`<i class="bsl"></i><b>${t}</b>${sub?`<small>${E(sub)}</small>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
  if(cls!=='blue'){const a=document.getElementById('app');if(a&&a.classList){a.classList.remove('shk');void a.offsetWidth;a.classList.add('shk')}}}
 function bark(id,txt){if(window.__auto||!id||!CARDS[id]||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;el.innerHTML=`<i class="bav">${heroArt(id)}</i><div class="bb"><b>${CARDS[id].n}</b><span>${E(txt)}</span></div>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(bark.t);bark.t=setTimeout(()=>el.classList.remove('on'),2800)}
@@ -171,7 +214,7 @@ const nextT=foe=>{const b=foe.base||6;if(foe.pat){const x=foe.pat[foe.pi%foe.pat
 function initClock(){const F=S.f;if(!F||F.clock)return;F.clock=1;F.time=0;F.rage=55;F.idle=0;F.refill=0;F.foeLock=0;F.foe.t=0;F.foe.T=nextT(F.foe)}
 function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||S.done||S.help||!F.clock)return;const {p,foe}=F;if(p.hp<=0||foe.hp<=0)return;
  const ts=tutStep(),frz=ts&&ts.freeze;F.idle+=dt;
- const sp=P.assist?1.25:1;for(let k=0;k<p.hand.length;k++){const v=p.ch[k]||0;if(v<1){const nv=Math.min(1,v+dt*sp/CHG[CARDS[p.hand[k]].r]);p.ch[k]=nv;if(nv>=1)tone(880+k*90,.07,'sine',.05)}}
+ const sp=P.assist?1.25:1;for(let k=0;k<p.hand.length;k++){const v=p.ch[k]||0;if(v<1){const nv=Math.min(1,v+dt*sp/(CHG[CARDS[p.hand[k]].r]*(1-csOf(p.hand[k]).chg)));p.ch[k]=nv;if(nv>=1)tone(880+k*90,.07,'sine',.05)}}
  if(p.hand.length<HAND){F.refill-=dt;if(F.refill<=0){drawN(p,1,F.r);F.refill=.4;F.dirty=1}}
  if(!frz){F.time+=dt;
   if(foe.stun){foe.stunT-=dt;if(foe.stunT<=0){foe.stun=0;foe.inc=1;foe.t=0;foe.T=nextT(foe);FX.setStun(false);F.dirty=1}}
@@ -217,9 +260,18 @@ function finish(alive){const run=S.run;if(S.done)return;S.done=true;EL.cur=null;
  if(!S.practice){LS.set('ddr3-run-'+S.seed,{score:run.score});LS.set('ddr3-ghost',me)}
  S.alive=alive;story(alive?ep().win:ep().lose,()=>{S.screen='end';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
 // ----- render -----
-function cardHTML(id,attr,o={}){const c=CARDS[id],ro=ROLE[c.role],lv=lvl(id),e=cardVal(id,lv),adv=o.foeEl&&c.role==='atk'?EL.adv(c.el,o.foeEl):'',fb=o.field&&o.field===c.el;return`<button class="card r${c.r} ${adv?'eadv':''} ${fb?'efield':''} ${o.ready?'ready':''} ${o.full?'full':''} ${o.tut?'tutpick':''} ${o.go?'go':''}" style="--c:${ro.h};--rc:${RAR[c.r][1]}" ${attr} ${o.dis?'disabled':''} aria-label="${c.n} ${ro.n}">
- <span class="art">${heroArt(id)}</span>${EL.badge(c.el,'onc')}${adv?`<span class="advl" style="--ec:${ELEM[c.el].c}">ชนะทาง ${adv}</span>`:fb?`<span class="advl fl" style="--ec:${ELEM[c.el].c}">สนาม +10%</span>`:''}<span class="cost" title="เวลาชาร์จ">${CHG[c.r]}<small>วิ</small></span>${o.chg!=null?`<span class="chg" style="--ch:${o.chg.toFixed(3)}"></span>`:''}<span class="role">${ICO[c.role]}${ro.n}</span><span class="rar">${RAR[c.r][0]}</span><span class="frm"></span>
+function cardHTML(id,attr,o={}){const c=CARDS[id],ro=ROLE[c.role],lv=lvl(id),e=cardVal(id,lv),adv=o.foeEl&&c.role==='atk'?EL.adv(c.el,o.foeEl):'',fb=o.field&&o.field===c.el;return`<button class="card r${c.r} ${stars(id)>=10?'aw':stars(id)>=5?'s5':''} ${adv?'eadv':''} ${fb?'efield':''} ${o.ready?'ready':''} ${o.full?'full':''} ${o.tut?'tutpick':''} ${o.go?'go':''}" style="--c:${ro.h};--rc:${RAR[c.r][1]}" ${attr} ${o.dis?'disabled':''} aria-label="${c.n} ${ro.n}">
+ <span class="art">${heroArt(id)}</span>${EL.badge(c.el,'onc')}${starsHTML(id)}${armChip(id)}${adv?`<span class="advl" style="--ec:${ELEM[c.el].c}">ชนะทาง ${adv}</span>`:fb?`<span class="advl fl" style="--ec:${ELEM[c.el].c}">สนาม +10%</span>`:''}<span class="cost" title="เวลาชาร์จ">${CHG[c.r]}<small>วิ</small></span>${o.chg!=null?`<span class="chg" style="--ch:${o.chg.toFixed(3)}"></span>`:''}<span class="role">${ICO[c.role]}${ro.n}</span><span class="rar">${RAR[c.r][0]}</span><span class="frm"></span>
  <span class="bd"><span class="nm">${c.n}<small>Lv${lv}</small></span><span class="tx">${effText(e)}</span><span class="lk"><b style="color:${ROLE[c.lk.after].h}">LINK หลัง${ROLE[c.lk.after].n}</b> ${linkText(c.lk.e)}</span><span class="lks" style="color:${ROLE[c.lk.after].h}">LINK←${ROLE[c.lk.after].n}</span></span></button>`}
+const ehpL=type=>type==='boss'?3:type==='elite'||type==='ghost'?2:1,HPC=['#ff3b4f','#ffb22e','#38e07b','#3db9ff','#c47bff'];
+function ehpVals(foe,type){const L=ehpL(type),per=foe.max/L,hp=Math.max(0,foe.hp),li=Math.max(1,Math.ceil(hp/per-1e-9)),inL=hp<=0?0:(hp-(li-1)*per)/per;return{L,li,inL,per}}
+function ehp(foe,type){const v=ehpVals(foe,type),lag=foe.lag!=null&&foe.lag>foe.hp?foe.lag:foe.hp,lv=ehpVals({hp:lag,max:foe.max},type),lagP=lv.li>v.li?1:lv.inL,fr=foe.hp/foe.max,
+ col=v.L>1?HPC[(v.li+1)%HPC.length]:fr>.5?'#38e07b':fr>.25?'#ffb22e':'#ff3b4f',under=v.L>1&&v.li>1?HPC[v.li%HPC.length]:'rgba(255,255,255,.06)';
+ return`<div class="ehp ${type}" style="--p:${(v.inL*100).toFixed(1)}%;--lag:${(lagP*100).toFixed(1)}%;--hc:${col};--uc:${under}"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i>${v.L>1?`<b class="lx">×${v.li}</b>`:''}</div>`}
+function php(p){const lag=p.lag!=null&&p.lag>p.hp?p.lag:p.hp,fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#38e07b':fr>.25?'#ffb22e':'#ff3b4f';
+ return`<div class="php ${fr<=.3?'low':''}"><b>❤ HP ทีม</b><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(lag/p.max*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div><span class="hpn">${Math.max(0,p.hp)}/${p.max}</span></div>`}
+function phpLag(){const F=S.f;if(!F||!F.p)return;const p=F.p;if(p.lag==null||p.lag<=p.hp){p.lag=p.hp;return}clearTimeout(phpLag.t);phpLag.t=setTimeout(()=>{p.lag=p.hp;const el=document.querySelector('#app .ehp.me');if(el)el.style.setProperty('--lag',(Math.max(0,p.hp)/p.max*100).toFixed(1)+'%')},420)}
+function ehpLag(){const F=S.f;if(!F||!F.foe)return;const foe=F.foe;if(foe.lag==null||foe.lag<=foe.hp){foe.lag=foe.hp;return}clearTimeout(ehpLag.t);ehpLag.t=setTimeout(()=>{foe.lag=foe.hp;const el=document.querySelector('#app .foeinfo .ehp');if(el){const v=ehpVals(foe,F.type);el.style.setProperty('--lag',(v.inL*100).toFixed(1)+'%')}},380)}
 const bar=(v,m,cls)=>`<div class="bar ${cls||''}"><i style="width:${Math.max(0,Math.min(1,v/m))*100}%"></i></div>`;
 const meter=(l,v,t)=>`<div class="meter"><span>${l}</span>${bar(v,1,'gold')}<span>${t}</span></div>`;
 const style=h=>h.aggr>.62?'สายบุก: มักโจมตีหนัก':h.aggr<.45?'สายตั้งรับ: โล่หนา เจาะด้วยดาเมจก้อนใหญ่':'สายสมดุล';
@@ -236,17 +288,25 @@ const guide=()=>`<ol class="guide"><li><b>ไม่มีเทิร์น</b> 
 // ----- meta: gacha, deck, daily missions, login -----
 function pull1(force){P.pity++;const v=Math.random()*100;let rar=v<RATES[3]?3:v<RATES[3]+RATES[2]?2:v<RATES[3]+RATES[2]+RATES[1]?1:0;if(P.pity>=50&&rar<2)rar=2;if(force&&rar<1)rar=1;if(rar>=2)P.pity=0;
  const pool=IDS.filter(k=>CARDS[k].r===rar),id=pool[Math.floor(Math.random()*pool.length)],had=P.own[id]||0;let note;
- if(had>=DLIM[rar]){P.xp[id]=(P.xp[id]||0)+30;note='ซ้ำ: +30 EXP'}else{P.own[id]=had+1;note=had?'+1 ใบ ใส่เด็คได้เพิ่ม':'ได้ตัวใหม่!'}return{id,rar,note,isNew:!had}}
+ if(had>=STARMAX+1){P.xp[id]=(P.xp[id]||0)+30;note='ดาวเต็มแล้ว: +30 EXP'}else{P.own[id]=had+1;if(!had)note='ได้ตัวใหม่!';else{const a=syncRolls(id),x=a[a.length-1],n=stars(id);note=x.k==='s5'?`★${n} กรอบทอง! ท่าไม้ตาย +10%`:x.k==='s10'?`★10 ตื่นรู้! พลังโจมตี +10%`:`★${n} ${STN[x.k]} +${x.v}%`}}return{id,rar,note,isNew:!had,star:had>0}}
 function gacha(n){const cost=n===10?900:100;if(P.cr<cost){SFX.deny();S.msg='คริสตัลไม่พอ เล่นภารกิจหรือทำภารกิจรายวันเพื่อรับเพิ่ม';return render()}P.cr-=cost;const res=[];
  for(let i=0;i<n;i++)res.push(pull1(n===10&&i===n-1&&!res.some(x=>x.rar>=1)));saveP();S.pullRes=res;S.msg=null;const top=Math.max(...res.map(x=>x.rar));
  if(top===3){SFX.ur();setTimeout(()=>FX.flash('#ff6bd5',.45),200)}else if(top===2)SFX.rare();else SFX.card();render()}
 function claimLogin(){if(!P.login)P.login={last:0,day:0};if(P.login.last===TODAY)return;const amt=LOGIN[P.login.day%7];P.cr+=amt;P.login.day++;P.login.last=TODAY;saveP();SFX.rare();S.msg=`รับรางวัลเข้าเกมวันที่ ${((P.login.day-1)%7)+1}: +${amt} คริสตัล`;render()}
 function claimDaily(k){const d=daily(),m=DM.find(x=>x.k===k);if(!m||d.cl.includes(k)||(d.prog[k]||0)<m.g)return;d.cl.push(k);P.cr+=DMR;saveP();SFX.rare();render()}
+const gtabs=()=>`<div class="gtabs"><button class="btn ${S.gtab!=='arms'?'on':''}" data-a="gtab" data-t="hero">ตัวละคร</button><button class="btn ${S.gtab==='arms'?'on':''}" data-a="gtab" data-t="arms">Arms อาวุธ</button></div>`;
+const armsGachaView=()=>{const r=S.armRes;return`<div class="row"><h2>จับสัญญาณ Arms</h2><span class="sp"></span>${crChip()}</div>${gtabs()}
+ <section class="glass gbox"><p>อาวุธ 5 แบบ ใส่ให้การ์ดได้ใบละ 1 ชิ้น ระดับยิ่งสูงยิ่งแรง (N 50% · SR 75% · SSR 100% · UR 130%) ได้ซ้ำ = ตีบวก +1 (สูงสุด +5 แต่ละขั้นแรงขึ้น 10%)</p>
+ <table class="rates">${ARMK.map(t=>`<tr><td>${ARMS[t].i} <b>${ARMS[t].n}</b></td><td>${STN[ARMS[t].k]} +${Math.round(ARMS[t].v*100)}% (SSR)</td></tr>`).join('')}</table>
+ <table class="rates"><tr>${RAR.map((x,i)=>`<td style="color:${x[1]}"><b>${x[0]}</b><br>${RATES[i]}%</td>`).join('')}</tr></table><p class="sub">การันตี SSR ขึ้นไปทุก 50 ครั้ง (อีก <b>${50-P.apity}</b> ครั้ง)</p>
+ <div class="row"><button class="btn main big" data-a="apull" data-n="1">จับ 1 ครั้ง · 💎80</button><button class="btn gold big" data-a="apull" data-n="10">จับ 10 ครั้ง · 💎720</button></div>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}</section>
+ ${r?`<div class="pulls arms">${r.map((x,k)=>`<div class="pull r${x.r}" style="--rc:${RAR[x.r][1]};animation-delay:${k*.09}s">${armTile(x.key,{noWho:1})}<span class="pn ${x.isNew?'new':''}">${x.note}</span></div>`).join('')}</div>`:''}
+ <div class="row"><button class="btn" data-a="deck">ไปจัดเด็คและใส่อาวุธ</button><button class="btn" data-a="home">กลับหน้าแรก</button></div>`};
 const crChip=()=>`<span class="chip gold cr">💎 ${P.cr.toLocaleString()}</span>`;
 const loginBox=()=>{const L=P.login||{last:0,day:0},can=L.last!==TODAY,cur=can?L.day%7:(L.day-1+7)%7;return`<div class="login">${LOGIN.map((a,i)=>`<div class="ld ${i<cur||(!can&&i===cur)?'got':''} ${can&&i===cur?'now':''}"><small>วัน ${i+1}</small><b>💎${a}</b></div>`).join('')}</div>${can?`<button class="btn main" data-a="login">รับรางวัลเข้าเกมวันนี้ +${LOGIN[cur]} 💎</button>`:'<span class="sub">รับแล้ววันนี้ พรุ่งนี้มารับต่อ</span>'}`};
 const missionBox=()=>{const d=daily();return`<div class="dms">${DM.map(m=>{const v=Math.min(m.g,d.prog[m.k]||0),done=v>=m.g,cl=d.cl.includes(m.k);return`<div class="dm ${cl?'cl':''}"><div><b>${m.n}</b>${bar(v,m.g,'gold')}<span class="sub">${v}/${m.g} · รางวัล 💎${DMR}</span></div>${cl?'<span class="chip">รับแล้ว</span>':`<button class="btn sm ${done?'main':''}" data-a="dclaim" data-k="${m.k}" ${done?'':'disabled'}>รับ</button>`}</div>`}).join('')}</div>`};
 const statLine=(id,a,b)=>{const x=cardVal(id,a),y=cardVal(id,b),t=[];for(const [k,n] of [['dmg','ดาเมจ'],['blk','โล่'],['heal','ฟื้น']])if(x[k]!==y[k])t.push(`${n} ${x[k]} → <b>${y[k]}</b>`);return t.join(' · ')};
-const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span><span class="ts">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:'ยังไม่มี'}</span></button>`};
+const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}${own?starsHTML(id)+armChip(id):''}${own&&!o.noi?`<span class="tinfo" data-a="card" data-id="${id}">i</span>`:''}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span><span class="ts">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:'ยังไม่มี'}</span>${own?`<span class="tbp">BP ${bp(id).toLocaleString()}</span>`:''}</button>`};
 const VIEWS={
 home(){const done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost');return`
  <section class="hero"><div class="three">${['neptune','uranus','pluto'].map((i,k)=>`<div class="hp${k}">${heroArt(i)}</div>`).join('')}</div>
@@ -269,13 +329,13 @@ map(){const run=S.run,i=run.room,opts=run.opts[i]||[run.path[i]];return track()+
 fight(){const {p,foe}=S.f,ghost=!foe.pat,it=intentOf(foe),tut=tutStep(),full=S.run.sync>=100;
  const st=f=>[f.blk?`<span class="chip blue">${ICO.def} ${f.blk}</span>`:'',f.weak?`<span class="chip">อ่อนแรง ${f.weak}</span>`:'',f.buff?`<span class="chip red">ทีม +${f.buff}</span>`:'',f.charged?`<span class="chip gold">ชาร์จอยู่</span>`:'',f.str?`<span class="chip red">คลั่ง +${f.str}</span>`:''].join(' ');
  return(S.isTut?'':track(1))+`<section class="stagewrap"><div id="slot" class="slot ${FX.ok?'':'nofx'}">${FX.ok?'':`<div class="fallback">${ghost?heroArt(foe.face,{tint:1}):foeArtHTML(foe.m)}</div>`}</div>
- <div class="sui top"><div class="foeinfo"><span class="foename">${EL.badge(foe.el,'onf')}${E(foe.name)}</span>${bar(foe.hp,foe.max,'hp')}<div class="row tight"><span class="hpn">${Math.max(0,foe.hp)}/${foe.max}</span>${st(foe)}</div>${foe.bmax?`<div class="brk ${foe.stun?'on':''}"><span>BREAK</span>${foe.stun?'<b>มึนงง!</b>':Array.from({length:foe.bmax},(_,k)=>`<i class="${k<foe.brk?'f':''}"></i>`).join('')}</div>`:''}</div>
+ <div class="sui top"><div class="foeinfo"><span class="foename">${S.f.type==='boss'?'<b class="ftag boss">BOSS</b>':S.f.type==='elite'||S.f.type==='ghost'?'<b class="ftag">ELITE</b>':''}${EL.badge(foe.el,'onf')}${E(foe.name)}</span>${ehp(foe,S.f.type)}<div class="row tight"><span class="hpn">${Math.max(0,foe.hp)}/${foe.max}</span>${st(foe)}</div>${foe.bmax?`<div class="brk ${foe.stun?'on':''}"><span>BREAK</span>${foe.stun?'<b>มึนงง!</b>':Array.from({length:foe.bmax},(_,k)=>`<i class="${k<foe.brk?'f':''}"></i>`).join('')}</div>`:''}</div>
  <div class="bubble"><span class="intent" style="--c:${it.c}">${it.h}</span><span class="isub">${it.t}</span><div class="ftimer ${foe.stun?'stun':''}"><i id="ftb" style="width:${Math.min(1,foe.stun?foe.stunT/STUN:foe.t/(foe.T||6))*100}%"></i></div><span class="ftt" id="ftt"></span></div></div>
  ${ghost?`<div class="sui habit">${habitBox(foe.h)}</div>`:''}${EL.cur?`<div class="fieldfx" style="--fc:${ELEM[EL.cur].c}"></div><div class="sui fieldbar" style="--ec:${ELEM[EL.cur].c}">${ELEM[EL.cur].i} สนาม${ELEM[EL.cur].f} · ธาตุ${ELEM[EL.cur].n} +10%</div>`:''}<div class="sui ticker">${S.log.slice(-2).join('<br>')}</div>${S.elPop?`<div class="elpop">ธาตุชนะทาง ${S.elPop}</div>`:''}${S.linkPop?`<div class="linkpop">LINK${S.linkPop>1?' ×'+S.linkPop:''}!</div>`:''}</section>
  ${tut?`<div class="coach">${heroArt('ceres')}<div>${tut.t}${tut.next?`<div><button class="btn main sm" data-a="tutnext">${S.tut===TUT.length-1?'เข้าใจแล้ว เล่นเอง':'ถัดไป'}</button></div>`:''}</div></div>`:''}
- <div class="sync ${full?'full':''}"><b>เกจทีม</b><div class="syncw">${bar(S.run.sync,100,'syncb')}<span class="chain">${S.f.chain?`LINK ×${S.f.chain}`:'ต่อ LINK เพื่อเติม'}</span></div><button class="btn gold sm ult" data-a="sync" ${full&&!S.busy?'':'disabled'}>${full?'⚡ ท่าไม้ตาย!':'ท่าไม้ตาย'}</button></div>
+ <div class="sync ${full?'full':''}"><b>เกจทีม</b><div class="syncw"><div class="ubar ${full?'max':S.run.sync>=80?'near':''}" style="--p:${S.run.sync}%"><i class="rb"></i><i class="sg"></i>${full?'<b class="umax">MAX</b>':''}<span class="ulv">${Math.floor(S.run.sync/25)}/4</span></div><span class="chain">${S.f.chain?`LINK ×${S.f.chain}`:'ต่อ LINK เพื่อเติม'}</span></div><button class="btn gold sm ult" data-a="sync" ${full&&!S.busy?'':'disabled'}>${full?'⚡ ท่าไม้ตาย!':'ท่าไม้ตาย'}</button></div>
  <section class="glass me"><div class="row tight"><b>หน่วย ASTRA</b>${st(p)}<span class="sp"></span><button class="btn sm" data-a="pause">${S.paused?'▶ เล่นต่อ':'⏸ หยุด'}</button></div>
- <div class="row tight">${bar(p.hp,p.max,'hpg')}<span class="hpn">${p.hp}/${p.max}</span></div>
+ ${php(p)}
 
  <div class="hand fan">${p.hand.map((id,k)=>cardHTML(id,`data-a="play" data-i="${k}"`,{dis:cardDis(p,k,tut),ready:linkReady(p,id)&&!cardDis(p,k,tut),tut:tut&&tut.need===id,go:S.playing===k,chg:p.ch[k]||0,foeEl:foe.el,field:EL.cur,full:(p.ch[k]||0)>=1})).join('')}</div>
  <div class="endbtn"><span class="sub">การ์ดแต่ละใบชาร์จเอง (UR เร็วสุด) · เต็มแล้วแตะได้ · กองการ์ด ${p.draw.length} · ใช้แล้ว ${p.disc.length}${p.lastRole?` · ใบล่าสุด <b style="color:${ROLE[p.lastRole].h}">${ROLE[p.lastRole].n}</b>`:''}</span></div>${S.paused?`<div class="pausebox"><b>หยุดชั่วคราว</b><button class="btn main big" data-a="pause">▶ เล่นต่อ</button></div>`:''}</section>`},
@@ -290,22 +350,30 @@ end(){const run=S.run,wins=S.report.filter(x=>x.win).length;return(S.alive?`<h2 
  <section class="glass"><h2>การเติบโตของหน่วย</h2><div class="squad">${S.growth.map(g=>`<div class="mem" style="--rc:${RAR[CARDS[g.id].r][1]}">${heroArt(g.id)}<div><b>${CARDS[g.id].n}</b> <span class="sub">+${g.gain} EXP</span>${g.after>g.before?`<div class="lvup">LEVEL UP! Lv${g.before} → Lv${g.after}</div><div class="sub">${statLine(g.id,g.before,g.after)}</div><div class="sub">"${E(CARDS[g.id].q)}"</div>`:`<div class="sub">Lv${g.after}</div>`}${bar(xpBar(g.id),1,'gold')}</div></div>`).join('')}</div></section>
  <section class="glass"><h2>นิสัยวันนี้ กลายเป็นเงาของคุณ</h2>${habitBox(S.me.h)}<p>ระหว่างคุณทำงาน เงาของคุณชนะ <b class="goldt">${wins}/10</b> (รวมในรางวัลด้านบนแล้ว)</p><div class="note">ผลจำลองจากการให้เงาสู้กันอัตโนมัติ</div></section>
  ${S.practice?'':`<section class="glass"><h2>อันดับวันนี้</h2>${board(run.score)}</section>`}<div class="row"><button class="btn main big" data-a="home">กลับหน้าแรก</button></div>`},
-deck(){const d=S.dk;const cnt=id=>d.filter(x=>x===id).length;return`<div class="row"><h2>จัดเด็ค (${d.length}/8)</h2><span class="sp"></span>${crChip()}</div>
- <p class="sub">เด็คคือการ์ด 8 ใบที่พาไปทุกภารกิจ ตอนสู้จะมีการ์ดในมือ 4 ใบ ใช้แล้วจั่วใบใหม่จากกองเด็คนี้ เลยไม่ใช่การสุ่มมั่ว: ใส่ใบไหนในเด็ค ก็จะได้ใบนั้น · ใส่ซ้ำได้ N 3 ใบ SR 2 ใบ SSR/UR 1 ใบ (ต้องมีการ์ดซ้ำครบ)</p>
+deck(){const d=S.dk;const cnt=id=>d.filter(x=>x===id).length;return`<div class="row"><h2>จัดเด็ค (${d.length}/8)</h2><span class="bpchip">BP รวม <b>${deckBP(d).toLocaleString()}</b></span><span class="sp"></span>${crChip()}</div>
+ <p class="sub">เด็คคือการ์ด 8 ใบที่พาไปทุกภารกิจ ตัวละครละ 1 ใบ · ได้การ์ดซ้ำจากกาชาจะกลายเป็นดาว (สูงสุด ★10) · แตะปุ่ม i บนการ์ดเพื่อดูดาวและใส่อาวุธ</p>
+ <div class="row"><button class="btn gold" data-a="dauto" data-m="bp">⚡ จัดอัตโนมัติ (BP สูงสุด)</button><button class="btn" data-a="dauto" data-m="today">🗺️ แนะนำสำหรับด่านวันนี้</button>${S.dkPrev?`<button class="btn sm" data-a="dundo">↩ ย้อนกลับ</button>`:''}</div>${S.dkNote?`<p class="toastm">${S.dkNote}</p>`:''}
  <div class="dslots">${Array.from({length:8},(_,k)=>d[k]?tile(d[k],{attr:`data-a="drem" data-i="${k}"`,cls:'in'}):`<div class="tile empty">ว่าง</div>`).join('')}</div>
  <div class="row"><button class="btn main big" data-a="dsave" ${d.length===8?'':'disabled'}>บันทึกเด็ค</button><button class="btn" data-a="home">กลับ</button>${S.msg?`<span class="sub">${E(S.msg)}</span>`:''}</div>
- <h2>คลังการ์ด (แตะเพื่อใส่เด็ค)</h2><div class="coll">${IDS.slice().sort((a,b)=>CARDS[b].r-CARDS[a].r).map(id=>tile(id,{attr:`data-a="dadd" data-id="${id}"`,dis:!P.own[id]||d.length>=8||cnt(id)>=deckLim(id),cnt:P.own[id]?`ใช้ ${cnt(id)}/${deckLim(id)}`:null})).join('')}</div>`},
-gacha(){const r=S.pullRes;return`<div class="row"><h2>จับสัญญาณ ASTRA</h2><span class="sp"></span>${crChip()}</div>
+ <h2>คลังการ์ด (แตะเพื่อใส่เด็ค)</h2><div class="coll">${IDS.slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||bp(b)-bp(a)).map(id=>tile(id,{attr:`data-a="dadd" data-id="${id}"`,cls:(cnt(id)?'used ':'')+(!P.own[id]||d.length>=8||cnt(id)>=deckLim(id)?'dim':''),cnt:P.own[id]&&cnt(id)?'อยู่ในเด็ค':null})).join('')}</div>`},
+card(){const id=S.cid,c=CARDS[id],st=cardStats(id),n=stars(id),rl=P.rolls[id]||[],fav=favArm(id),cur=P.eq[id],keys=Object.keys(P.arms).sort((a,b)=>armVal(b,id)-armVal(a,id));
+ return`<div class="row"><button class="btn sm" data-a="${S.back||'deck'}">← กลับ</button><h2>${c.n}</h2><span class="bpchip">BP <b>${bp(id).toLocaleString()}</b></span></div>
+ <section class="glass cdet"><div class="cdl">${cardHTML(id,'')}</div><div class="cdr"><div class="starrow">${Array.from({length:10},(_,k)=>`<i class="${k<n?'on':''} ${k===4||k===9?'big':''}">★</i>`).join('')}</div><p class="sub">ดาว ${n}/10 · ได้การ์ดซ้ำอีก ${Math.max(0,10-n)} ใบจะเต็ม · ดาว 5 กรอบทองและท่าไม้ตาย +10% · ดาว 10 ตื่นรู้ พลังโจมตี +10%</p>
+ <table class="stt">${rl.slice(0,n).map((x,k)=>`<tr><td>★${k+1}</td><td>${x.k==='s5'?'กรอบทอง · ท่าไม้ตาย +10%':x.k==='s10'?'ตื่นรู้ · พลังโจมตี +10%':`${STN[x.k]} +${x.v}%`}</td></tr>`).join('')||'<tr><td colspan=2 class="sub">ยังไม่มีดาว</td></tr>'}</table>
+ <h3>ค่าพลังรวม</h3><div class="sttags">${['atk','crc','crd','chg','lnk'].map(k=>`<span class="chip">${STN[k]} +${Math.round(st[k]*1000)/10}%</span>`).join('')}</div></div></section>
+ <section class="glass"><h2>Arms อาวุธ</h2><p class="sub">อาวุธถนัดของ${c.n}: <b>${ARMS[fav].i} ${ARMS[fav].n}</b> (ใส่ตรงแบบได้ผลเพิ่ม 20%) · การ์ดหนึ่งใบใส่ได้ 1 ชิ้น</p>
+ ${keys.length?`<div class="arms">${cur?`<button class="atile none" data-a="unequip" data-id="${id}"><span class="ai">✖</span><b>ถอดอาวุธ</b></button>`:''}${keys.map(k=>armTile(k,{for:id,on:k===cur,attr:`data-a="equip" data-id="${id}" data-k="${k}"`})).join('')}</div>`:`<p>ยังไม่มีอาวุธ ไปจับสัญญาณ Arms ได้ที่หน้ากาชา</p><button class="btn gold" data-a="gacha" data-t="arms">✨ กาชา Arms</button>`}</section>`},
+gacha(){const r=S.pullRes;if(S.gtab==='arms')return armsGachaView();return`<div class="row"><h2>จับสัญญาณ ASTRA</h2><span class="sp"></span>${crChip()}</div>${gtabs()}
  <section class="glass gbox"><p>ผู้บัญชาการจับสัญญาณของสาว ASTRA ที่กระจัดกระจายในเมือง สัญญาณที่จับได้จะเข้าร่วมหน่วยถาวร</p>
  <table class="rates"><tr>${RAR.map((x,i)=>`<td style="color:${x[1]}"><b>${x[0]}</b><br>${RATES[i]}%</td>`).join('')}</tr></table>
- <p class="sub">การันตี: จับครบ 50 ครั้ง ได้ SSR ขึ้นไปแน่นอน (อีก <b>${50-P.pity}</b> ครั้ง) · จับ 10 ครั้งได้ SR ขึ้นไปอย่างน้อย 1 ใบ · ได้ซ้ำเกินที่ใส่เด็คได้ จะแปลงเป็น EXP</p>
+ <p class="sub">การันตี: จับครบ 50 ครั้ง ได้ SSR ขึ้นไปแน่นอน (อีก <b>${50-P.pity}</b> ครั้ง) · จับ 10 ครั้งได้ SR ขึ้นไปอย่างน้อย 1 ใบ · ได้ตัวซ้ำ = ดาว +1 (สุ่มค่าพลัง +3 ถึง 5%) สูงสุด ★10</p>
  <div class="row"><button class="btn main big" data-a="pull" data-n="1">จับ 1 ครั้ง · 💎100</button><button class="btn gold big" data-a="pull" data-n="10">จับ 10 ครั้ง · 💎900</button></div>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}</section>
  ${r?`<div class="pulls">${r.map((x,k)=>`<div class="pull r${x.rar}" style="--rc:${RAR[x.rar][1]};animation-delay:${k*.09}s">${tile(x.id)}<span class="pn ${x.isNew?'new':''}">${x.note}</span></div>`).join('')}</div>`:''}
  <div class="row"><button class="btn" data-a="deck">ไปจัดเด็ค</button><button class="btn" data-a="home">กลับหน้าแรก</button></div>`},
 help(){return`<section class="glass"><h2>วิธีเล่นใน 30 วินาที</h2>${guide()}<h2>ธาตุ</h2>${EL.chart()}<p class="sub">ไม่ชอบกดจังหวะ? เปิด "โหมดช่วยกดจังหวะ" ในหน้าแรก</p><div class="row"><button class="btn main" data-a="closehelp">ปิด</button></div></section>`}};
 function render(){const run=S.run;document.getElementById('hdr').textContent=S.isTut?'บทเรียน':`ด่าน #${S.seed||TODAY}${S.practice?' · โหมดซ้อม':''}${run&&S.screen!=='home'?` · ห้อง ${Math.min(run.room+1,7)}/7`:''}`;
- const sb=document.getElementById('snd');sb.textContent=P.mute?'🔇 เสียง: ปิด':'🔊 เสียง: เปิด';sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?'🎵 เพลง: เปิด':'🎵 เพลง: ปิด';mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help)MUS.stop();else if(!MUS.playing())MUS.start(S.f&&S.f.type==='boss'?'boss':'battle');const view=S.help?'help':S.screen;app.dataset.view=view;app.innerHTML=VIEWS[view]();S.linkPop=0;S.elPop=0;
- if(view==='fight'){if(FX.ok)FX.mount(document.getElementById('slot'));tickUI()}}
+ const sb=document.getElementById('snd');sb.textContent=P.mute?'🔇 เสียง: ปิด':'🔊 เสียง: เปิด';sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?'🎵 เพลง: เปิด':'🎵 เพลง: ปิด';mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help)MUS.stop();else if(!MUS.playing())MUS.start(musKind());const view=S.help?'help':S.screen;app.dataset.view=view;app.innerHTML=VIEWS[view]();S.linkPop=0;S.elPop=0;
+ if(view==='fight'){if(FX.ok)FX.mount(document.getElementById('slot'));ehpLag();phpLag();tickUI()}}
 // iPhone/iPad only allow tilt (parallax) after the player agrees, asked once from a tap
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
 async function act(a,b){ac();
@@ -314,11 +382,16 @@ async function act(a,b){ac();
  if(a==='start')newRun(TODAY,false);else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();
  else if(a==='assist'){P.assist=!P.assist;saveP();return}
  else if(a==='choose'){const s=S.story,o=s.lines[s.i][2][+b.k],run=S.run;if(o[1]==='atk')run.atk=1;else if(o[1]==='def'){run.max+=10;run.hp+=10}else if(o[1]==='sync')run.sync=40;s.lines.splice(s.i+1,0,[o[3],o[4]]);s.i++;SFX.link();render()}
- else if(a==='deck'){S={screen:'deck',dk:P.deck.slice()};}
+ else if(a==='deck'){S={screen:'deck',dk:S.screen==='card'&&S.dkKeep?S.dkKeep:P.deck.slice()};}
  else if(a==='dadd'){const id=b.id;if(S.dk.length<8&&S.dk.filter(x=>x===id).length<deckLim(id))S.dk.push(id);else SFX.deny();S.msg=null;render()}
  else if(a==='drem'){S.dk.splice(+b.i,1);S.msg=null;render()}
  else if(a==='dsave'){if(deckOk(S.dk)){P.deck=S.dk.slice();saveP();S.msg='บันทึกแล้ว เด็คนี้จะใช้ในภารกิจถัดไป';SFX.rare()}render()}
- else if(a==='gacha'){S={screen:'gacha'};}
+ else if(a==='gacha'){S={screen:'gacha',gtab:b.t||'hero'};}
+ else if(a==='gtab'){S.gtab=b.t;S.msg=null;render()}else if(a==='apull'){return armGacha(+b.n)}
+ else if(a==='card'){const back=S.screen==='card'?S.back:S.screen;S.dkKeep=S.dk;S={...S,screen:'card',cid:b.id,back:back==='gacha'?'gacha':'deck'};render();return}
+ else if(a==='equip'){for(const k in P.eq)if(P.eq[k]===b.k)delete P.eq[k];P.eq[b.id]=b.k;saveP();SFX.shield();render();return}else if(a==='unequip'){delete P.eq[b.id];saveP();SFX.click();render();return}
+ else if(a==='dauto'){const before=deckBP(S.dk);S.dkPrev=S.dk.slice();S.dk=autoDeck(b.m);S.dkNote=`${b.m==='today'?'จัดตามสนามของด่านวันนี้':'จัดตาม BP สูงสุด'} · BP ${before.toLocaleString()} → <b>${deckBP(S.dk).toLocaleString()}</b> · ทีมสมดุล: จู่โจม 3 ขึ้นไป ปกป้อง 2–3 สนับสนุน 1–2 · กดบันทึกเพื่อใช้`;SFX.rare();render();return}
+ else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
  else if(a==='pull'){return gacha(+b.n)}
  else if(a==='login'){return claimLogin()}else if(a==='dclaim'){return claimDaily(b.k)}
  else if(a==='snext'){S.story.i++;if(S.story.i>=S.story.lines.length)S.story.then();else render()}else if(a==='sskip')S.story.then();
@@ -330,15 +403,23 @@ async function act(a,b){ac();
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;return act(b.dataset.a,b.dataset)});
 if(window.addEventListener){window.addEventListener('keydown',e=>{if(S.screen!=='fight'||S.busy)return;if(window.QX&&QX.busy())return;const n=+e.key;if(n>=1&&n<=4&&S.f.p.hand[n-1]&&(S.f.p.ch[n-1]||0)>=1)act('play',{i:n-1});else if(e.key==='u'||e.key==='U')act('sync',{});else if(e.key==='p'||e.key==='P'||e.key==='Escape')act('pause',{})});
  window.addEventListener('resize',()=>{if(S.screen==='fight'&&FX.ok)FX.mount(document.getElementById('slot'))})}
-document.getElementById('snd').addEventListener('click',()=>{P.mute=!P.mute;saveP();if(!P.mute){ac();SFX.click();if(S.screen==='fight')MUS.start(S.f.type==='boss'?'boss':'battle')}else MUS.stop(true);render()});
-const mbtn=document.getElementById('mus');if(mbtn)mbtn.addEventListener('click',()=>{P.music=!P.music;saveP();ac();if(P.music&&S.screen==='fight')MUS.start(S.f.type==='boss'?'boss':'battle');else MUS.stop(true);render()});
+document.getElementById('snd').addEventListener('click',()=>{P.mute=!P.mute;saveP();if(!P.mute){ac();SFX.click();if(S.screen==='fight')MUS.start(musKind())}else MUS.stop(true);render()});
+const mbtn=document.getElementById('mus');if(mbtn)mbtn.addEventListener('click',()=>{P.music=!P.music;saveP();ac();if(P.music&&S.screen==='fight')MUS.start(musKind());else MUS.stop(true);render()});
 document.getElementById('hlp').addEventListener('click',()=>{S.help=!S.help;ac();SFX.click();render();window.scrollTo&&window.scrollTo({top:0})});
 // ----- failsafe: if the game stays locked for 10s (no QTE waiting), clear effects and hand control back -----
 let busyMs=0;const wdT=setInterval(()=>{if(!S.busy||qteOn||window.__auto){busyMs=0;return}busyMs+=500;if(busyMs>=10000){busyMs=0;recover()}},500);if(wdT&&wdT.unref)wdT.unref();
 function recover(){console.warn('watchdog: recovering from a stuck state');try{FX.reset&&FX.reset()}catch(e){}qEl.classList.remove('on');S.busy=false;S.playing=null;
  if(S.screen==='fight'&&S.f){const {p,foe,r}=S.f;if(foe.hp<=0||p.hp<=0){if(check())return}if(p.hand.length<HAND)drawN(p,HAND-p.hand.length,r);if(window.QX)QX.cancel();qteOn=false;S.log.push('ระบบกู้คืนเกมอัตโนมัติ เล่นต่อได้เลย')}render()}
+// ----- battle music: synth loops for normal fights (random variant), heavy-rock sample loop for bosses -----
+const MUSB={};function loadMus(){const a=AC;if(!a||loadMus.done||typeof fetch!=='function')return;loadMus.done=1;['boss'].forEach(n=>fetch('audio/music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[n]=buf;if(MUS.synthOn&&MUS.synthOn()&&S.screen==='fight'){MUS.stop(true);setTimeout(()=>MUS.start(musKind()),200)}}).catch(()=>{}))}
+{const o={start:MUS.start.bind(MUS),stop:MUS.stop.bind(MUS),playing:MUS.playing.bind(MUS)};let src=null,g=null,kk=null;
+ MUS.synthOn=()=>o.playing();
+ MUS.start=k=>{if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(!MUSB[k])return o.start(k);if(src&&kk===k)return;MUS.stop(true);kk=k;
+  g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+.8);g.connect(a.destination);src=a.createBufferSource();src.buffer=MUSB[k];src.loop=true;src.connect(g);src.start()};
+ MUS.stop=fast=>{o.stop(fast);if(src&&AC){const s0=src,g0=g,n=AC.currentTime;g0.gain.cancelScheduledValues(n);g0.gain.setValueAtTime(g0.gain.value,n);g0.gain.linearRampToValueAtTime(0,n+(fast?.15:.9));setTimeout(()=>{try{s0.stop();g0.disconnect()}catch(e){}},1100)}src=null;g=null;kk=null};
+ MUS.playing=()=>!!src||o.playing()}
 // ----- music only after the player interacts, and paused whenever the game is not on screen -----
-const musKind=()=>S.f&&S.f.type==='boss'?'boss':'battle';
+const musKind=()=>S.f&&S.f.type==='boss'?'boss':(S.f&&S.f.mv)||'battle';
 function setPage(on){if(on===pageOn)return;pageOn=on;
  if(!on){MUS.stop(true);try{AC&&AC.state==='running'&&AC.suspend()}catch(e){}}
  else{try{AC&&AC.state==='suspended'&&AC.resume()}catch(e){}if(S.screen==='fight'&&!S.help)MUS.start(musKind())}}
