@@ -130,12 +130,12 @@ window.FX=(function(){
   if(role==='atk'){if(big)impactFrame();speedLines(big?'#ffd166':'#ff4d6d');const s=new PIXI.Sprite(STREAK);s.anchor.set(1,.5);s.tint=col(big?'#ffd166':'#ff4d6d');s.blendMode='add';s.height=30;s.width=W*.7;s.y=H*.55;fxL.addChild(s);tween(200,p=>{s.x=W*.15+W*.55*ease(p);s.alpha=1-p*p},()=>s.destroy());
    const L=o.list&&o.list.length?o.list:null,n=L?L.length:Math.max(1,o.hits||1);for(let i=0;i<n;i++)setTimeout(()=>{const h=L&&L[i];api.hitFoe(L?(h[0]||'BLOCK'):(i===n-1?(o.dealt||'BLOCK'):null),big?'p':'d','atk',{crit:h&&h[1],adv:o.adv,dx:n>1?(i%3-1)*W*.26:null,dy:n>1?((i%2)?H*.1:-H*.04):0,vx:n>1?(i%3-1)*.6:null})},110+i*110);
    if(L&&n>1&&o.dealt)setTimeout(()=>num('TOTAL '+o.dealt,W/2,H*.8,'#ffffff',false,{dx:0,vx:0,small:1}),260+n*110)}
-  if(role==='def'){hexGuard(W/2,H*.8,1);for(let i=0;i<5;i++)setTimeout(()=>pillar(W*(.3+i*.1),'#3db9ff',.55+Math.random()*.3),i*40);ring(W/2,H*.8,'#3db9ff',W*.3,null,4);
-   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;spawn({x:W/2+Math.cos(a)*60,y:H*.8+Math.sin(a)*20,vx:Math.cos(a)*2,vy:-2-Math.random()*2,color:'#9fe3ff',s:.2,life:700})}
-   if(o.blk)num('+'+o.blk,W/2,H*.68,'#7fd4ff',big);if(big)api.flash('#3db9ff',.25);if(o.dealt)setTimeout(()=>api.hitFoe(o.dealt,'p','def'),300)}
-  if(role==='sup'){const c=o.aux==='buff'||o.aux==='en'?'#ffd166':'#4fe08f';magicCircle(W/2,H*.86,c);pillar(W/2,c,1);
-   for(let i=0;i<26;i++)setTimeout(()=>spawn({x:W/2+(Math.random()-.5)*W*.45,y:H*.9,vx:(Math.random()-.5),vy:-2-Math.random()*3,color:Math.random()<.5?c:'#ffffff',s:.12+Math.random()*.18,life:900,drag:.99}),i*18);
-   num(o.heal?'+'+o.heal:o.aux==='buff'?'POWER UP!':o.aux==='en'?'+1 ENERGY':'DRAW!',W/2,H*.66,c==='#ffd166'?'#ffd166':'#7dffb0',big)}};
+  if(role==='def'){/* #5: guard goes to OUR side (bottom edge), never on the enemy */ring(W/2,H*1.02,'#3db9ff',W*.45,null,4);
+   for(let i=0;i<18;i++){spawn({x:W*(.1+Math.random()*.8),y:H*.55+Math.random()*H*.2,vx:(Math.random()-.5)*.6,vy:3+Math.random()*3,color:'#9fe3ff',s:.18,life:600})}
+   if(big)api.flash('#3db9ff',.18);if(o.dealt)setTimeout(()=>api.hitFoe(o.dealt,'p','def'),300)}
+  if(role==='sup'){const c=o.aux==='buff'||o.aux==='en'?'#ffd166':'#4fe08f';/* #5: healing light rains DOWN to our team, not on the enemy */
+   for(let i=0;i<22;i++)setTimeout(()=>spawn({x:W*(.1+Math.random()*.8),y:H*.5+Math.random()*H*.2,vx:(Math.random()-.5)*.4,vy:3+Math.random()*3,color:Math.random()<.5?c:'#ffffff',s:.12+Math.random()*.16,life:600,drag:.99}),i*14);
+   if(o.aux==='en'||o.aux==='draw')num(o.aux==='en'?'+1 ENERGY':'DRAW!',W/2,H*.85,'#ffd166',big)}};
  let mvO={x:0,y:0,r:0,s:1},mvA=0;
  // v13: per-move enemy attack animations (offsets applied by the stage ticker)
  api.foeMove=(mv,c)=>{if(!api.ok||!foeS.texture)return;const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
