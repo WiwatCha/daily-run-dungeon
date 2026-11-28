@@ -1,4 +1,4 @@
-// ===== v13 phase 4: campaign data. "Drift Run: Lost Stars" act 1 (planets 1-2). Thai is the source text; lang/*.js translate it.
+// ===== v13 phase 4: campaign data. "Echoes of Lumen" act 1 (planets 1-2). Thai is the source text; lang/*.js translate it.
 // speakers: SYS (caption), 'nova' (ship AI), or a hero id. {n} = clone number.
 const NOVA='nova';
 // NOVA lines carry a 3rd item: avatar mood (art/nova/<mood>.webp). Personality: goofy, quirky, cute, a bit of a scaredy-cat.
