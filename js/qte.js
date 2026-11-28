@@ -48,17 +48,17 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function end(res,silent){if(over)return;over=true;clearTimeout(fb);cancelAnimationFrame(raf);active=null;
   root.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);window.removeEventListener('keyup',onKey,true);
   if(silent){root.remove();resolve(res);return}
-  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=res==='perfect'?(kind==='parry'?'PERFECT PARRY!':'PERFECT!'):res==='good'?(kind==='parry'?'ปัดได้!':'GOOD'):'MISS';root.appendChild(r);
+  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=res==='perfect'?(kind==='parry'?'PERFECT PARRY!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
   if(res==='perfect')burst(cx,cy,'#ffd166',true);root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},res==='perfect'?480:380)}
  active={end};
  const setTime=f=>{timeEl.style.transform=`scaleX(${clamp(1-f,0,1)})`};
  const grade=(ok,fast)=>!ok?'miss':fast?'perfect':'good';
  // ---- kinds ----
- if(kind==='slash'){W=2200*slow;const dir=o.dir||'dr';arrow(dir,95,col);hint(o.any?'ปัดนิ้วแรงๆ ทิศไหนก็ได้!':'ปัดนิ้วตามลูกศร!');if(o.any)st.key=()=>st.swipe(1,1,0,0,0,0,true);
+ if(kind==='slash'){W=2200*slow;const dir=o.dir||'dr';arrow(dir,95,col);hint(o.any?TX('ปัดนิ้วแรงๆ ทิศไหนก็ได้!'):TX('ปัดนิ้วตามลูกศร!'));if(o.any)st.key=()=>st.swipe(1,1,0,0,0,0,true);
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=o.any?1:cosTo(dir,vx,vy,kb),t=now();const ok=c>=.6;if(ok){const v=DIRS[dir];streak(cx-v[0]*140*s,cy-v[1]*140*s,cx+v[0]*140*s,cy+v[1]*140*s,col);o.onHit&&o.onHit()}end(grade(ok,c>=.85&&t<W*.7))};
  }
  else if(kind==='combo'){const dirs=o.dirs||['dr','dl'];let i=0,res=[],tStep=0;const per=1500*slow;W=per*dirs.length;let cur=null;
-  const show=()=>{if(cur)cur.remove();cur=arrow(dirs[i],85,col);hint(`คอมโบ ${i+1}/${dirs.length} · ปัดตามลูกศร!`);tStep=now();
+  const show=()=>{if(cur)cur.remove();cur=arrow(dirs[i],85,col);hint(`${TX("คอมโบ")} ${i+1}/${dirs.length} ${TX("· ปัดตามลูกศร!")}`);tStep=now();
    G.querySelectorAll('.qxq').forEach(n=>n.remove());dirs.forEach((d,k)=>{const x=cx+(k-(dirs.length-1)/2)*34*s,y=cy+150*s;const c=el('circle',{cx:x,cy:y,r:9*s,class:'qxq',fill:k<i?col:'none',stroke:col,'stroke-width':3},G);if(k===i)c.setAttribute('r',13*s)})};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=cosTo(dirs[i],vx,vy,kb),dt=now()-tStep,ok=c>=.6;res.push(grade(ok,c>=.8&&dt<per*.7));if(ok){const v=DIRS[dirs[i]];streak(cx-v[0]*130*s,cy-v[1]*130*s,cx+v[0]*130*s,cy+v[1]*130*s,col);burst(cx+v[0]*60*s,cy+v[1]*60*s,col);o.onHit&&o.onHit(i)}
    i++;if(i>=dirs.length)fin();else show()};
@@ -70,7 +70,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'6 8',opacity:.45},G);
   const lit=el('polyline',{points:'',fill:'none',stroke:col,'stroke-width':12*s,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#qxg)'},G);
   const dots=pts.map((p,k)=>{const g=el('g',{class:'qxdot'},G);el('circle',{cx:p[0],cy:p[1],r:rr*.7,fill:'rgba(5,8,21,.7)',stroke:col,'stroke-width':4},g);const t=el('text',{x:p[0],y:p[1]+8*s,'text-anchor':'middle','font-size':22*s,fill:'#fff','font-weight':800},g);t.textContent=k+1;return g});
-  dots[0].classList.add('next');hint(`ลากนิ้วผ่านจุด 1 → ${n} ให้ครบ!`);
+  dots[0].classList.add('next');hint(`${TX("ลากนิ้วผ่านจุด 1 →")} ${n} ${TX("ให้ครบ!")}`);
   const take=()=>{dots[hit].classList.remove('next');dots[hit].classList.add('hit');burst(pts[hit][0],pts[hit][1],col);o.onHit&&o.onHit(hit);hit++;lit.setAttribute('points',pts.slice(0,hit).map(p=>p.join(',')).join(' '));if(hit>=n){end(now()<W*.7?'perfect':'good');return}dots[hit].classList.add('next')};
   const near=(x,y)=>hit<n&&Math.hypot(x-pts[hit][0],y-pts[hit][1])<=rr;
   st.down=(x,y)=>{if(near(x,y))take()};st.move=(x,y)=>{if(down&&near(x,y))take()};st.key=()=>take();
@@ -81,23 +81,30 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   el('rect',{x:gx+gw*Z[0],y:gy,width:gw*(Z[1]-Z[0]),height:gh,fill:'rgba(80,255,170,.35)'},G);el('rect',{x:gx+gw*PZ[0],y:gy,width:gw*(PZ[1]-PZ[0]),height:gh,fill:'rgba(80,255,170,.75)'},G);
   const bar=el('rect',{x:gx,y:gy+4*s,width:0,height:gh-8*s,rx:(gh-8*s)/2,fill:col,filter:'url(#qxg)'},G);
   const sh=el('circle',{cx,cy:cy-20*s,r:50*s,fill:'none',stroke:col,'stroke-width':6,opacity:.5,filter:'url(#qxg)'},G);
-  const txt=el('text',{x:cx,y:cy-10*s,'text-anchor':'middle','font-size':28*s,fill:'#fff','font-weight':800},G);txt.textContent='กดค้าง';
-  hint('กดค้างไว้ แล้วปล่อยตอนแถบอยู่ใน<b style="color:#5dffae">โซนเขียว</b>');
-  const start=()=>{if(holding||over)return;holding=true;hs=now();txt.textContent='ปล่อยในโซนเขียว!'};
+  const txt=el('text',{x:cx,y:cy-10*s,'text-anchor':'middle','font-size':28*s,fill:'#fff','font-weight':800},G);txt.textContent=TX('กดค้าง');
+  hint(TX('กดค้างไว้ แล้วปล่อยตอนแถบอยู่ใน<b style="color:#5dffae">โซนเขียว</b>'));
+  const start=()=>{if(holding||over)return;holding=true;hs=now();txt.textContent=TX('ปล่อยในโซนเขียว!')};
   const release=()=>{if(!holding||over)return;holding=false;const ok=p>=Z[0]&&p<=Z[1];if(ok){burst(cx,cy-20*s,col,true);o.onHit&&o.onHit()}end(grade(ok,p>=PZ[0]&&p<=PZ[1]))};
   st.down=start;st.up=release;st.key=start;st.keyup=release;
-  st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent='นานไป!';end('miss')}}else if(now()>W)end('miss')};
+  st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
  else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=340*slow,PW=140*slow;W=T+GW+60;const pc='#ff4d6d';arrow(dir,90,pc);
   const ring=el('circle',{cx,cy,r:200*s,fill:'none',stroke:pc,'stroke-width':8,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:52*s,fill:'none',stroke:'#fff','stroke-width':4,opacity:.8},G);
-  hint(o.ranged?'กระสุนมา! ตอนวงแดงชนวงขาว <b>ปัดตามลูกศร</b> (หรือแตะจอ)':'ศัตรูฟันมา! ตอนวงแดงชนวงขาว <b>ปัดสวนตามลูกศร</b> (หรือแตะจอ)');let warned=0;
-  const early=()=>{if(!warned){warned=1;hint('<b>รอก่อน!</b> ให้วงแดงหดชนวงขาว')}};
+  hint(o.ranged?TX('กระสุนมา! ตอนวงแดงชนวงขาว <b>ปัดตามลูกศร</b> (หรือแตะจอ)'):TX('ศัตรูฟันมา! ตอนวงแดงชนวงขาว <b>ปัดสวนตามลูกศร</b> (หรือแตะจอ)'));let warned=0;
+  const early=()=>{if(!warned){warned=1;hint(TX('<b>รอก่อน!</b> ให้วงแดงหดชนวงขาว'))}};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=now(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){const v=DIRS[dir];streak(cx-v[0]*150*s,cy-v[1]*150*s,cx+v[0]*150*s,cy+v[1]*150*s,'#ffd166');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=now();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
   st.tick=()=>{const t=now();ring.setAttribute('r',Math.max(30,52+(200-52)*(1-t/T))*s);ring.setAttribute('stroke',Math.abs(t-T)<=GW?'#ffd166':pc);if(t>T+GW)end('miss')};
  }
- else{W=1350*slow;const T=900*slow;const ring=el('circle',{cx,cy,r:150*s,fill:'none',stroke:col,'stroke-width':8},G);el('circle',{cx,cy,r:58*s,fill:'none',stroke:'#fff','stroke-width':5},G);hint('แตะจอตอนวงหดชนวงขาว (เป็นสีทอง)');
+ else if(kind==='slashes'){const n=o.n||4,per=(o.per||1150)*slow;let i=0,h=0,tStep=0,cur=null;W=per*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);const DG=['dr','dl','ur','ul'],dirs=o.dirs||Array.from({length:n},()=>DG[Math.floor(Math.random()*4)]);
+  const show=()=>{if(cur)cur.remove();cur=arrow(dirs[i],80,'#ffd166',null,cx+(Math.random()-.5)*90*s,cy+(Math.random()-.5)*60*s);hint(`${TX("ท่าหนัก! ฟันสวนตามเส้น")} ${i+1}/${n} ${TX("· ฟันได้")} <b>${h}</b>`);tStep=now();
+   G.querySelectorAll('.qxq').forEach(e=>e.remove());dirs.forEach((d,k)=>{el('circle',{cx:cx+(k-(n-1)/2)*30*s,cy:cy+160*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?'#ffd166':'none',stroke:'#ffd166','stroke-width':3},G)})};
+  const next=()=>{i++;if(i>=n){o.onCount&&o.onCount(h);end(h>=n?'perfect':h>0?'good':'miss')}else show()};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=cosTo(dirs[i],vx,vy,kb);if(c>=.6){h++;const v=DIRS[dirs[i]];streak(cx-v[0]*150*s,cy-v[1]*150*s,cx+v[0]*150*s,cy+v[1]*150*s,'#ffd166');burst(cx,cy,'#ffd166');o.onHit&&o.onHit(i)}next()};
+  st.tick=()=>{if(now()-tStep>per)next()};show();
+ }
+ else{W=1350*slow;const T=900*slow;const ring=el('circle',{cx,cy,r:150*s,fill:'none',stroke:col,'stroke-width':8},G);el('circle',{cx,cy,r:58*s,fill:'none',stroke:'#fff','stroke-width':5},G);hint(TX('แตะจอตอนวงหดชนวงขาว (เป็นสีทอง)'));
   st.down=()=>{const dt=Math.abs(now()-T);end(dt<=120?'perfect':dt<=280?'good':'miss')};st.key=st.down;st.tick=()=>{const t=now();ring.setAttribute('r',Math.max(20,(58+(150-58)*(1-t/T)))*s);ring.setAttribute('stroke',Math.abs(t-T)<=280?'#ffd166':col);if(t>W)end('miss')}}
  const loop=()=>{if(over)return;const t=now();setTime(t/W);st.tick&&st.tick(t);if(!over)raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 })};
