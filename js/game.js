@@ -667,9 +667,11 @@ function introRun(){const v=document.querySelector&&document.querySelector('#int
 function introStop(){const v=document.querySelector&&document.querySelector('#introv');if(v){v.onended=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}}
 // ----- v15 opening crawl: size the scroll to the text, then hand over to the story -----
 function crawlRun(){clearTimeout(crawlRun.t);const el=document.querySelector&&document.querySelector('#app .cr-text');if(!el||window.__auto){crawlRun.t=setTimeout(()=>act('crawlend'),window.__auto?10:0);return}
- const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,h=el.offsetHeight,vh=innerHeight,dist=h+vh*1.35,dur=Math.max(38,dist/34);
- el.style.setProperty('--cr-d',(-dist)+'px');el.style.animationDuration=dur+'s';if(rm){el.classList.add('still')}
- crawlRun.t=setTimeout(()=>act('crawlend'),rm?60000:(dur+5.2)*1000)}
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,h=el.offsetHeight,vh=innerHeight,dist=h+vh*1.35,endD=h+vh*.45;
+ // #1 tighter ending: cut to NOVA as soon as the last line reaches the upper screen; the English NOVA voiceover sets the pace when sound is on
+ const go=voDur=>{const sp=voDur?endD/Math.max(20,voDur-5.4):34,dur=Math.max(30,dist/sp),endT=voDur?voDur+.8:5+endD/sp+1.2;el.style.setProperty('--cr-d',(-dist)+'px');el.style.animationDuration=dur+'s';clearTimeout(crawlRun.t);crawlRun.t=setTimeout(()=>{const c=document.querySelector('#app .crawl');if(c)c.classList.add('out');setTimeout(()=>act('crawlend'),600)},rm?60000:endT*1000)};
+ if(rm){el.classList.add('still')}
+ if(P.mute||rm){go(0);return}try{const au=crawlRun.au=new Audio('audio/vo/crawl_en.mp3');au.volume=.95;let done=0;const fb=setTimeout(()=>{if(!done){done=1;go(0)}},1500);au.onloadedmetadata=()=>{if(done)return;done=1;clearTimeout(fb);go(au.duration);const p=au.play();if(p&&p.catch)p.catch(()=>{})};au.onerror=()=>{if(!done){done=1;clearTimeout(fb);go(0)}};au.load()}catch(e){go(0)}}
 // ----- v15 ambient space music for every screen outside battle (WebAudio synth, no files) -----
 const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0,ci=0;const mf=n=>440*Math.pow(2,(n-69)/12);
  const CH=[[38,[0,7,15,22,26]],[34,[0,7,16,21,26]],[36,[0,7,14,19,27]],[33,[0,7,15,22,24]]],BL=[74,77,79,81,84,86,89,91];
@@ -754,7 +756,7 @@ async function act(a,b){ac();
  else if(a==='newgame'){S={screen:'intro'};render()}else if(a==='introend'){if(S.screen!=='intro')return;introStop();S={screen:'crawl'};render()}
  else if(a==='introsnd'){const v=document.querySelector('#introv');if(v){v.muted=false;v.play().catch(()=>{})}const b=document.querySelector('#app .intro-snd');if(b)b.hidden=true}
  else if(a.startsWith('sv_'))return slotAct(a,b);else if(a==='ttlcont'){S={screen:'home'};render()}else if(a==='ttlopt'){S={screen:'settings',from:'title'};render()}else if(a==='title'){S={screen:'title'};render()}
- else if(a==='crawlend'){if(S.screen!=='crawl')return;clearTimeout(crawlRun.t);story(OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut)startTutorial();else{S={screen:'home'};render()}});}
+ else if(a==='crawlend'){if(S.screen!=='crawl')return;clearTimeout(crawlRun.t);try{if(crawlRun.au){crawlRun.au.pause();crawlRun.au=null}}catch(e){}story(OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut)startTutorial();else{S={screen:'home'};render()}});}
  else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();
  else if(a==='assist'){P.assist=!P.assist;saveP();return}
  else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'){S={screen:a};render()}
