@@ -571,7 +571,7 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 .br-spark{position:absolute;left:30%;top:6%;width:4px;height:4px;border-radius:50%;background:#ffd27a;box-shadow:0 0 8px 3px #ffb347,40vw 8vh 0 0 #ffd27a,40vw 8vh 8px 3px #ffb347;animation:brspark 2.3s steps(1) infinite;pointer-events:none}
 @keyframes brspark{0%,70%,100%{opacity:0}72%,78%{opacity:1}}
 .bridge .br-shade{background:radial-gradient(120% 60% at 50% 115%,#050812 30%,transparent 70%),linear-gradient(180deg,rgba(5,8,18,.7),transparent 20%)}
-.bridge .br-c37{left:50%;transform:translateX(-50%);width:auto;height:58%;max-width:none;bottom:170px;animation:brbreathe37 4.5s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(89,227,255,.35)) drop-shadow(0 20px 30px #000)}
+.bridge .br-c37{left:50%;transform:translateX(-50%);width:auto;height:58%;max-width:none;bottom:170px;animation:brbreathe37 4.5s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(160,110,255,.45)) drop-shadow(0 0 2px rgba(200,180,255,.6)) drop-shadow(0 20px 30px #000)}
 @keyframes brbreathe37{50%{transform:translateX(-50%) translateY(-5px)}}
 .bridge .br-cap{bottom:auto;top:84px;left:0;padding:8px 30px 8px 14px;max-width:70%}
 .br-cap .n{font-size:28px}
@@ -579,7 +579,73 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 .br-capt i{width:36px;height:36px;border-radius:6px;overflow:hidden;display:block;flex:none}.br-capt i img{width:100%;height:100%;object-fit:cover;object-position:top}
 .br-capt small{display:block;font:700 9px 'Chakra Petch',sans-serif;letter-spacing:2px;color:var(--gold)}.br-capt b{display:block;font-size:13px;line-height:1.1}.br-capt em{font:normal 600 10px 'Chakra Petch',sans-serif;opacity:.75}
 @media(min-width:900px){.bridge .br-c37{left:36%;height:88%;bottom:0}.bridge .br-cap{top:96px;left:28px;bottom:auto}}
-@media (prefers-reduced-motion:reduce){.br-alarm,.br-spark,.br-c37{animation:none}.br-bg,.br-hero,.br-planet,.br-sortie::before{animation:none}}
+
+/* ---- v15 one-screen mobile battle ---- */
+@media (max-width:700px){
+body[data-view=fight] .hud,body[data-view=fight] #hdr,body[data-view=fight] .note{display:none}
+body[data-view=fight] main{height:100dvh;display:flex;flex-direction:column;padding:max(4px,env(safe-area-inset-top)) 6px calc(4px + env(safe-area-inset-bottom));overflow:hidden}
+body[data-view=fight] #app{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+body[data-view=fight] #app>*{flex:none;margin-top:0;margin-bottom:0}
+body[data-view=fight] .chead{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;font-size:12px}
+body[data-view=fight] .chead .row{flex:none;gap:6px}body[data-view=fight] .chead .row .sub,body[data-view=fight] .chead .row .chip,body[data-view=fight] .chead .row .sp{display:none}
+body[data-view=fight] .chead .cstats{flex:1;display:flex;align-items:center;gap:8px;margin:0;font-size:12px}
+body[data-view=fight] .chead .cstats>span:nth-child(4),body[data-view=fight] .chead .cstats>.chip{display:none}
+body[data-view=fight] .chead .o2bar{flex:1;min-width:30px;height:6px}
+body[data-view=fight] .tlim{margin:0 auto;padding:1px 10px}
+body[data-view=fight] #app>.stagewrap{flex:1 1 auto;min-height:170px;border-radius:14px}
+body[data-view=fight] .slot{height:auto;flex:1 1 auto;min-height:90px}
+body[data-view=fight] .sui.top{padding:5px 8px 4px}
+body[data-view=fight] .sync{margin:0 2px;gap:8px}
+body[data-view=fight] .sync .ult{padding:6px 10px}
+body[data-view=fight] .me{padding:5px 7px 6px}
+body[data-view=fight] .me>.row{min-height:0}
+body[data-view=fight] .me>.row>b{display:none}
+body[data-view=fight] .me .btn.sm{padding:3px 9px}
+body[data-view=fight] .hand{margin-top:5px;gap:4px}
+body[data-view=fight] .hand .card{max-height:22dvh}
+body[data-view=fight] .nextq{margin-top:4px;padding:2px 6px}
+body[data-view=fight] .nextq .nqlast small{display:none}
+body[data-view=fight] .ticker{font-size:11px;bottom:4px}
+}
+/* ---- v16 gun / dodge ---- */
+#slot{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.bridge .br-gun{display:inline-flex;align-items:center;gap:6px;margin-top:8px;margin-right:6px;padding:6px 12px;font:600 13px 'Chakra Petch',system-ui,sans-serif;color:#e8ecff;background:rgba(6,9,20,.75);border:1px solid rgba(89,227,255,.55);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);cursor:pointer}
+.bridge .br-gun b{color:#59e3ff}.bridge .br-gun:hover{background:rgba(20,40,70,.85)}
+.gunv .gunhd{display:flex;gap:12px;align-items:center}.gunv .gico{font-size:38px;filter:drop-shadow(0 0 10px rgba(89,227,255,.6))}
+.gunv .gunst{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0;padding:8px 12px;background:rgba(0,0,0,.3);border-radius:10px;font-size:14px}.gunv .gunst b{color:#ffd166}
+.gunv .gunrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}.gunv .gunrow .sub{margin:2px 0 0}.gunv .glv{color:#59e3ff;font-size:12px;font-weight:700}
+.qx.k-dodge .qxdz{animation:qxdz .18s steps(2) infinite}@keyframes qxdz{50%{opacity:.45}}
+.qx.qxhurt{animation:qxhurt .22s}@keyframes qxhurt{25%{transform:translate(-8px,3px)}50%{transform:translate(7px,-4px)}75%{transform:translate(-4px,2px)}}
+/* ---- v16b desktop: key hints + clean HUD bridge ---- */
+@media (hover:hover) and (pointer:fine){.hand [data-a=play]{position:relative}.hand [data-a=play]::after{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:3;min-width:20px;padding:1px 6px;border-radius:5px;background:rgba(6,9,20,.92);border:1px solid rgba(89,227,255,.6);color:#bff4ff;font:700 11px/16px 'Chakra Petch',sans-serif;text-align:center;pointer-events:none}
+ .hand [data-a=play][data-i="0"]::after{content:"1"}.hand [data-a=play][data-i="1"]::after{content:"2"}.hand [data-a=play][data-i="2"]::after{content:"3"}.hand [data-a=play][data-i="3"]::after{content:"4"}
+ .ult::after{content:"SPACE";margin-left:6px;padding:0 5px;border-radius:4px;border:1px solid currentColor;font:700 9px/14px 'Chakra Petch',sans-serif;opacity:.75}}
+@media(min-width:900px){
+ .bridge .br-c37{left:calc((100% - 420px)/2);height:90%;bottom:0}
+ .bridge .br-cap{top:auto;bottom:28px;left:28px;width:330px;max-width:330px;padding:16px 20px 14px;background:linear-gradient(160deg,rgba(12,20,42,.86),rgba(6,9,20,.66));border:1px solid rgba(89,227,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+ .bridge .br-cap::before{content:"";position:absolute;left:0;top:0;width:72px;height:2px;background:#59e3ff;box-shadow:0 0 10px #59e3ff}
+ .bridge .br-cap::after{content:"";position:absolute;right:0;bottom:0;width:72px;height:2px;background:var(--gold,#ffd166)}
+ .bridge .br-cap .n{font-size:32px}.bridge .br-cap .s{font-size:12px;opacity:.65;line-height:1.4;margin:4px 0 2px}
+ .bridge .br-cap .br-gun,.bridge .br-cap .br-capt{width:100%;margin-right:0}
+}
+/* ---- v15 parody opening crawl ---- */
+.crawl{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#1b1036 0,#07060f 55%,#000 100%);font-family:'Chakra Petch',system-ui,sans-serif}
+.cr-stars{position:absolute;inset:-50%;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 60px 150px,#fff,transparent),radial-gradient(1px 1px at 170px 190px,#d9c8ff,transparent),radial-gradient(1px 1px at 90px 220px,#fff,transparent);background-size:230px 240px;opacity:.75;animation:crtw 5s ease-in-out infinite alternate}
+.cr-stars.b{background-size:370px 330px;opacity:.45;animation-duration:7s;transform:rotate(17deg)}
+@keyframes crtw{to{opacity:.3}}
+.cr-intro{position:absolute;left:8%;right:8%;top:38%;margin:0;text-align:center;color:#59e3ff;font-size:clamp(16px,3.4vw,26px);line-height:1.5;opacity:0;animation:crintro 5s ease .4s forwards}
+@keyframes crintro{0%{opacity:0}18%,78%{opacity:1}100%{opacity:0}}
+.cr-tilt{position:absolute;inset:0;perspective:330px;perspective-origin:50% 30%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 38%);mask-image:linear-gradient(to bottom,transparent 0,#000 38%)}
+.cr-text{position:absolute;left:50%;top:100%;width:min(86vw,620px);margin-left:calc(min(86vw,620px)/-2);transform-origin:50% 0;transform:rotateX(24deg) translateY(0);color:#f5c542;font-weight:600;font-size:clamp(17px,4.6vw,30px);line-height:1.45;text-align:center;text-shadow:0 0 12px rgba(245,197,66,.35);animation:crup 60s linear 5s forwards}
+@keyframes crup{to{transform:rotateX(24deg) translateY(var(--cr-d,-2400px))}}
+.cr-text p{margin:0 0 1.1em}.cr-text ul{display:table;margin:-.4em auto 1.1em;padding-left:1.2em;text-align:left}.cr-text li{margin:.2em 0}
+.cr-ep,.cr-title,.cr-end{text-align:center}.cr-ep{letter-spacing:.2em}
+.cr-title{margin:0 0 1em;font-size:1.5em;letter-spacing:.06em;line-height:1.2}.cr-title small,.cr-end small{display:block;font-size:.55em;opacity:.8;letter-spacing:0;font-weight:500}
+.cr-end{margin-top:2em!important;font-size:1.15em}
+.cr-text.still{top:8%;transform:none;animation:none;max-height:84%;overflow:auto}
+.crawl .cr-skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;background:rgba(10,8,25,.6);border-color:rgba(255,255,255,.25)}
+body[data-view=crawl] #hdr,body[data-view=crawl] .note{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.cr-stars,.cr-intro{animation:none}.cr-intro{display:none}.br-alarm,.br-spark,.br-c37{animation:none}.br-bg,.br-hero,.br-planet,.br-sortie::before{animation:none}}
 .bkbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.bkbar b{font:italic 700 18px 'Chakra Petch',Kanit,sans-serif;text-transform:uppercase}
 </style>
 </head>
@@ -588,7 +654,7 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 <div class="hud"><span class="logo">Drift Run: Lost Stars</span><button class="btn sm" id="mus"></button><button class="btn sm" id="snd"></button><button class="btn sm" id="hlp">วิธีเล่น</button></div>
 <div id="hdr"></div>
 <div id="app"></div>
-<p class="note">ต้นแบบ v15 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
+<p class="note">ต้นแบบ v16 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
 <script src="lib/pixi.min.js"></script>

@@ -48,7 +48,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function end(res,silent){if(over)return;over=true;clearTimeout(fb);cancelAnimationFrame(raf);active=null;
   root.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);window.removeEventListener('keyup',onKey,true);
   if(silent){root.remove();resolve(res);return}
-  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=res==='perfect'?(kind==='parry'?'PERFECT PARRY!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
+  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=kind==='dodge'?(res==='perfect'?'PERFECT DODGE!':res==='good'?TX('หลบได้!'):TX('โดนเต็มๆ!')):res==='perfect'?(kind==='parry'?'PERFECT PARRY!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
   if(res==='perfect')burst(cx,cy,'#ffd166',true);root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},res==='perfect'?480:380)}
  active={end};
  const setTime=f=>{timeEl.style.transform=`scaleX(${clamp(1-f,0,1)})`};
@@ -96,6 +96,18 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.up=()=>{if(moved||over)return;const t=now();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
   st.tick=()=>{const t=now();ring.setAttribute('r',Math.max(30,52+(200-52)*(1-t/T))*s);ring.setAttribute('stroke',Math.abs(t-T)<=GW?'#ffd166':pc);if(t>T+GW)end('miss')};
+ }
+ else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
+  const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
+   el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
+   arrow(dir,90,gc);ring=el('circle',{cx,cy,r:230*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':4},G);
+   G.querySelectorAll('.qxq').forEach(e=>e.remove());if(n>1)for(let k=0;k<n;k++)el('circle',{cx:cx+(k-(n-1)/2)*30*s,cy:cy+160*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
+   hint(`${TX('บล็อกไม่ได้! <b>ปัดหลบตามลูกศรสีเขียว</b> ตอนวงแดงชนวงขาว')}${n>1?` ${i+1}/${n}`:''}`);ts=now()};
+  const next=(ok,perf)=>{st.wait=1;if(ok){h++;if(perf)pf++;const v=DIRS[st.dir];streak(cx,cy,cx+v[0]*190*s,cy+v[1]*190*s,gc);burst(cx+v[0]*120*s,cy+v[1]*120*s,perf?'#ffd166':gc,perf);o.onHit&&o.onHit(i)}else{burst(cx,cy,rc,true);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220)}
+   i++;if(i>=n){o.onCount&&o.onCount(h,pf);end(h>=n?(pf>=n?'perfect':'good'):'miss')}else setTimeout(()=>{if(!over)show()},260)};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(st.wait)return;const t=now()-ts,c=cosTo(st.dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){hint(TX('<b>เร็วไป!</b> ศัตรูตามทัน'));next(false);return}next(c>=.6&&dt<=GW,c>=.6&&dt<=PW)};
+  st.key=()=>st.swipe(DIRS[st.dir][0],DIRS[st.dir][1],0,0,0,0,true);
+  st.tick=()=>{if(st.wait||!ring)return;const t=now()-ts;ring.setAttribute('r',Math.max(30,48+(230-48)*(1-t/T))*s);ring.setAttribute('stroke',Math.abs(t-T)<=GW?gc:rc);if(t>T+GW)next(false)};show();
  }
  else if(kind==='slashes'){const n=o.n||4,per=(o.per||1150)*slow;let i=0,h=0,tStep=0,cur=null;W=per*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);const DG=['dr','dl','ur','ul'],dirs=o.dirs||Array.from({length:n},()=>DG[Math.floor(Math.random()*4)]);
   const show=()=>{if(cur)cur.remove();cur=arrow(dirs[i],80,'#ffd166',null,cx+(Math.random()-.5)*90*s,cy+(Math.random()-.5)*60*s);hint(`${TX("ท่าหนัก! ฟันสวนตามเส้น")} ${i+1}/${n} ${TX("· ฟันได้")} <b>${h}</b>`);tStep=now();
