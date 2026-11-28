@@ -867,6 +867,6 @@ let inView=true;if(typeof IntersectionObserver==='function'){try{new Intersectio
 const pageCheck=()=>setPage(!document.hidden&&inView&&(typeof requestAnimationFrame!=='function'||Date.now()-lastRaf<4000));
 document.addEventListener('visibilitychange',pageCheck);window.addEventListener('pagehide',()=>setPage(false));window.addEventListener('pageshow',pageCheck);
 const pgT=setInterval(pageCheck,500);if(pgT&&pgT.unref)pgT.unref();
-window.__recover=recover;window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
+window.__recover=recover;window.__audioHold=on=>{try{if(!AC)return;on?AC.suspend():pageOn&&AC.resume()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
 render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }
