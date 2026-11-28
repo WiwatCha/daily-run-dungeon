@@ -3,7 +3,7 @@
 <head>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230b0f22%22/%3E%3Cpath d=%22M16 5l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8L5 13h8z%22 fill=%22%23ffd23d%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1f">
 <title>Drift Run: Lost Stars</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1110,6 +1110,7 @@ body[data-view=bridge] .br-sortie .h{font-size:clamp(22px,2.2vw,30px)}
 #bark .bav.avm{width:64px;height:64px;border-radius:14px;animation:avpop .35s cubic-bezier(.3,1.6,.5,1)}
 #bark .bav.avm img{object-position:50% 30%!important}
 @keyframes avpop{from{transform:scale(.4) rotate(-12deg)}to{transform:none}}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#slot,#slot *,canvas{touch-action:none}
 </style>
 </head>
 <body>
@@ -1129,5 +1130,6 @@ body[data-view=bridge] .br-sortie .h{font-size:clamp(22px,2.2vw,30px)}
 <script src="js/game.js"></script>
 <script src="js/hewie.js"></script>
 <script src="js/c37.js"></script>
+<script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
