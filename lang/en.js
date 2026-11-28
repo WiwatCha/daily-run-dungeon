@@ -549,7 +549,7 @@
 // v13 phase 4: campaign
 Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุกก้าว":"Out of oxygen! HP -5 per step",
 "ลูกเรือถูกควบคุม · ":"Controlled crew · ",
-"สำเนาที่":"Clone",
+"หมายเลข":"No.",
 "ชั้น":"Layer",
 "ช่วยลูกเรือสำเร็จ!":"Crew rescued!",
 "ดาวเพิ่ม":"Extra star",
@@ -559,7 +559,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "แผนที่ดวงดาว":"Star Map",
 "เศษความทรงจำ":"Memory Shards",
 "ลูกเรือที่ช่วยแล้ว":"Crew rescued",
-"· ตายแล้วจะกลับมาเป็นสำเนาใหม่ HP สูงสุดเพิ่มตามเศษความทรงจำ":"· When you die you return as a new clone. Max HP grows with Memory Shards",
+"· ตายแล้วจะกลับมาเป็นหมายเลขถัดไป HP สูงสุดเพิ่มตามเศษความทรงจำ":"· When you die you return as the next number. Max HP grows with Memory Shards",
 "เร็วๆ นี้":"Coming soon",
 "เคลียร์ดาวก่อนหน้าก่อน":"Clear the previous planet first",
 "ดูบทนำอีกครั้ง":"Watch the prologue again",
@@ -569,9 +569,9 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "เลือกเส้นทางขึ้นไปหาบอส · ทุกก้าวใช้ O₂ 10 · ชนะเร็วได้ O₂ คืน":"Choose a path up to the boss · Each step costs 10 O₂ · Fast wins refill O₂",
 "ยอมแพ้ภารกิจ (นับเป็นการตาย)":"Give up (counts as death)",
 "ลูกเรือกลับมา":"Crew returned:",
-"สำเนาถูกทำลาย":"Clone destroyed",
+"ร่างถูกทำลาย":"Body destroyed",
 "ไปถึงชั้น":"Reached layer",
-"สำเนาถัดไป":"Next clone",
+"หมายเลขถัดไป":"Next number",
 "สูงสุด":"max",
 "กลับแผนที่ดวงดาว":"Back to Star Map",
 "ลองใหม่":"Try again",
@@ -630,7 +630,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "ดาวอควาริส":"Aquaris",
 "ดาวลูเมน":"Lumen",
 "ดาวน็อกซา":"Noxa",
-"กลางทางมีหลุมศพเตี้ยๆ ป้ายสลักว่า \"ผู้บัญชาการ ARK LUMEN · สำเนาที่ {p}\"":"Along the way stands a low grave. The plate reads \"Commander, ARK LUMEN · Clone {p}\"",
+"กลางทางมีหลุมศพเตี้ยๆ ป้ายสลักว่า \"ผู้บัญชาการ ARK LUMEN · หมายเลข {p}\"":"Along the way stands a low grave. The plate reads \"Commander, ARK LUMEN · Clone {p}\"",
 "...ไม่ต้องสนใจค่ะ ไปต่อกันเถอะ":"...Pay it no mind. Let's keep going",
 "จะทำอย่างไรกับหลุมศพ?":"What will you do with the grave?",
 "ค้นหลุมศพ":"Search the grave",
@@ -671,7 +671,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "เจอของดี!":"Found something good!",
 "ปล่อยไว้":"Leave it",
 "ไม่ต้องเสี่ยงหรอก":"Not worth the risk",
-"สำเนาที่ {n} ออนไลน์ ร่างกายพร้อมใช้งานค่ะ ผู้บัญชาการ":"Clone {n} online. Body ready for use, Commander",
+"หมายเลข {n} ออนไลน์ ร่างกายพร้อมใช้งานค่ะ ผู้บัญชาการ":"No.{n} online. Body ready for use, Commander",
 "ความทรงจำบางส่วนถูกส่งต่อ: HP สูงสุด +2":"Some memories were carried over: Max HP +2",
 "...คุณเริ่มถามคำถามเดิมซ้ำแล้วนะคะ ไม่เป็นไรค่ะ เราเริ่มใหม่ได้เสมอ":"...You've started asking the same questions again. It's all right. We can always start over",
 "ผู้บัญชาการ! ขอโทษที่ทำร้ายทุกคน... ฉันกลับมาแล้ว":"Commander! I'm sorry I hurt everyone... I'm back",
@@ -686,7 +686,7 @@ Object.assign(window.I18N.en,{"วัตถุดิบไม่พอ":"Not eno
 "เศษซากยาน":"Ship Scrap",
 "ผลึกพลังงาน":"Energy Crystals",
 "🚀 ยาน ARK (อัปเกรด)":"🚀 ARK ship (upgrades)",
-"เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียสำเนา":"4-layer training zone · ends with an elite · dying here costs no clone",
+"เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียร่าง":"4-layer training zone · ends with an elite · dying here costs no body",
 "ฝึกสำเร็จ!":"Training complete!",
 "ฝึกไม่สำเร็จ":"Training failed",
 "ของที่ได้":"Loot",
@@ -700,7 +700,7 @@ Object.assign(window.I18N.en,{"วัตถุดิบไม่พอ":"Not eno
 "ศัตรูแกร่ง":"Enemies",
 "ของดรอป":"Drops",
 "เขตฝึก (เล่นซ้ำได้)":"Training zone (replayable)",
-"ด่านสั้น 4 ชั้น ไม่มีบอส ตายแล้วไม่เสียสำเนา":"Short 4-layer stage, no boss, dying costs no clone",
+"ด่านสั้น 4 ชั้น ไม่มีบอส ตายแล้วไม่เสียร่าง":"Short 4-layer stage, no boss, dying costs no body",
 "📈 ฟาร์ม EXP ×2":"📈 Farm EXP ×2",
 "⚙ ฟาร์มวัตถุดิบ ×2":"⚙ Farm materials ×2",
 "ปลดล็อกเมื่อเคลียร์ดาวนี้":"Unlocks after clearing this planet",
@@ -728,7 +728,7 @@ Object.assign(window.I18N.en,{"การ์ดกัปตันปลดล็�
 Object.assign(window.I18N.en,{"ได้เศษซากยาน":"Got ship scrap"});
 Object.assign(window.I18N.en,{"ได้เศษซากยาน +40 แต่ HP -6":"Ship scrap +40, but HP -6"});
 Object.assign(window.I18N.en,{"<b>เป้าหมาย:</b> ทำให้<b>เลือดศัตรู</b> (แถบนี้) หมดก่อนเลือดทีมคุณหมด": "<b>Goal:</b> empty the <b>enemy's HP</b> (this bar) before your team's HP runs out", "ด้านล่างคือ<b>การ์ดลูกเรือ</b> แต่ละใบ<b>ชาร์จเอง</b> พอแถบเต็มก็แตะใช้ได้เลย ไม่ต้องรอเทิร์น": "Below are your <b>crew cards</b>. Each one <b>charges by itself</b>. When the bar is full, tap it. No turns to wait for", "ลองเลย! แตะการ์ด <b>เมอร์คิวรี</b> ที่กระพริบ แล้ว<b>ปัดนิ้วตามลูกศร</b>เพื่อโจมตี": "Try it! Tap the flashing <b>Mercury</b> card, then <b>swipe along the arrow</b> to attack", "เยี่ยม! ยิ่งปัด<b>เร็วและตรง</b> ยิ่งได้ <b>PERFECT</b> แรงกว่าเดิม": "Great! The <b>faster and straighter</b> you swipe, the more likely a stronger <b>PERFECT</b>", "<b>แถบแดงใต้ชื่อศัตรู</b>เต็มเมื่อไหร่ ศัตรูจะโจมตี! ตั้งโล่ไว้ก่อน: แตะ <b>เซดนา</b> แล้ว<b>กดค้าง ปล่อยตอนอยู่ในโซนเขียว</b>": "When the <b>red bar under the enemy's name</b> fills, it attacks! Raise a shield first: tap <b>Sedna</b>, then <b>hold and release in the green zone</b>", "ศัตรูกำลังโจมตี! รอให้<b>วงแดงหดมาชนวงขาว</b> แล้ว<b>ปัดตามลูกศร</b>เพื่อสวนกลับ": "The enemy is attacking! Wait for the <b>red ring to shrink onto the white ring</b>, then <b>swipe along the arrow</b> to counter", "ดูใต้ชื่อการ์ด: เมอร์คิวรีเขียนว่า <b>LINK←ปกป้อง</b> แปลว่าถ้าเล่น<b>ต่อจากการ์ดปกป้อง</b>จะแรงขึ้น": "Look under the card name: Mercury says <b>LINK←Defense</b>. It gets stronger when played <b>right after a Defense card</b>", "เมื่อกี้เราใช้เซดนา (ปกป้อง) ไปแล้ว แตะ <b>เมอร์คิวรี</b> ที่มีป้าย <b>LINK!</b> ได้เลย": "You just used Sedna (Defense). Now tap <b>Mercury</b>, which shows <b>LINK!</b>", "แถบ <b>การ์ดถัดไป</b> บอกว่าใบไหนจะมาต่อ ใช้วางแผนต่อ LINK ได้": "The <b>Next</b> bar shows which cards come next, so you can plan your LINKs", "LINK เติม<b>เกจทีม</b> จนเต็มแล้ว! แตะปุ่ม <b>ท่าไม้ตาย</b> แล้วปัดไปทางไหนก็ได้": "LINKs filled the <b>team gauge</b>! Tap <b>Ultimate</b> and swipe in any direction", "ก่อนออกไปจริง เรามาฝึกในห้องจำลองกันก่อนนะคะ ใช้เวลาไม่ถึง 2 นาที": "Before we head out, let's practise in the simulator. It takes under 2 minutes", "ฉันจะสอนทีละขั้น ทำตามกล่องข้อความด้านบนได้เลยค่ะ ระหว่างสอนเวลาจะหยุดรอ ไม่ต้องรีบ": "I'll teach one step at a time. Just follow the box at the top. Time pauses while I explain, so no rush", "หุ่นฝึกพร้อมแล้วค่ะ! สั่งการมาได้เลย ผู้บัญชาการ": "The training dummy is ready! Give the order, Commander", "ขั้น": "Step", "เข้าใจแล้ว": "Got it", "ฝึกเสร็จแล้ว!": "Training complete!", "จำแค่ 3 ข้อนี้พอ": "Just remember these 3 things", "แตะการ์ดที่ชาร์จเต็ม": "Tap fully charged cards", "แล้วปัดตามลูกศร ยิ่งตรงยิ่งแรง": "and swipe along the arrow. Cleaner swipes hit harder", "แถบแดงศัตรูใกล้เต็ม": "Enemy red bar almost full?", "ตั้งโล่ หรือปัดสวนตอนวงแดงชนวงขาว": "Raise a shield, or counter-swipe when the red ring meets the white ring", "เล่นการ์ดต่อกันตามป้าย LINK←": "Chain cards by their LINK← tags", "เพื่อเติมเกจทีม แล้วกดท่าไม้ตาย": "to fill the team gauge, then fire your Ultimate", "ระบบอื่นๆ จะค่อยๆ ปลดล็อกพร้อมคำอธิบายระหว่างเดินทาง": "Other systems unlock one by one, with an explanation, as you travel", "ไปสะพานยาน ▶": "To the Bridge ▶", "กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก": "Tap LAUNCH below to start your first mission"});
-Object.assign(window.I18N.en,{"สำเนา 37":"Clone 37","ผู้บัญชาการยาน ARK LUMEN · ร่างโคลนที่ตื่นขึ้นหลังยานชน":"Commander of the ARK LUMEN · a clone body awakened after the crash","⚠ ตัวยานเสียหาย":"⚠ Hull damaged","ซ่อมชั่วคราว":"Temporary repairs","ระบบยานสมบูรณ์":"All systems restored"});
+Object.assign(window.I18N.en,{"หมายเลข 37":"No.37","ผู้บัญชาการยาน ARK LUMEN · ร่างโคลนที่ตื่นขึ้นหลังยานชน":"Commander of the ARK LUMEN · a clone body awakened after the crash","⚠ ตัวยานเสียหาย":"⚠ Hull damaged","ซ่อมชั่วคราว":"Temporary repairs","ระบบยานสมบูรณ์":"All systems restored"});
 // v15 opening crawl
 Object.assign(window.I18N.en,{
 'เมื่อไม่นานมานี้ ในกาแล็กซีที่ไกลพอสมควร (ค่าน้ำมันแพงมาก)...':'Not so long ago, in a galaxy reasonably far away (fuel is expensive)...',
@@ -737,10 +737,10 @@ Object.assign(window.I18N.en,{
 'วันที่ 92 ของการเดินทาง ยานพบวัตถุสีดำรูปเมล็ดพืชลอยอยู่กลางอวกาศ ทุกคนเห็นตรงกันว่า "อย่าไปแตะมัน" แต่ The Seed ไม่ได้ถามความเห็นใคร':'On day 92, the ship meets a black, seed-shaped object drifting in deep space. Everyone agrees: "Do NOT touch it." The Seed did not ask for anyone\'s opinion.',
 'หลุมดำเปิดออก ยานตกบนดาวไร้ชื่อ ลูกเรือ 22 คนกระจัดกระจายไปทั่วดาวธาตุทั้ง 7 ดวง ซึ่งแต่ละดวงอารมณ์ร้อนพอๆ กับเจ้าของหอวันเก็บค่าเช่า':'A black hole opens. The ship crashes on a nameless world. 22 crew are scattered across 7 elemental planets, each one as hot-tempered as a landlord on rent day.',
 'ส่วนผู้บัญชาการ... ตายไปแล้ว {d} ครั้ง โชคดีที่ NOVA ปัญญาประดิษฐ์ประจำยาน มีเครื่องโคลนติดมาด้วย โชคร้ายที่ไม่มีใครอ่านคู่มือ':'As for the Commander... they have died {d} times. Luckily, NOVA, the ship\'s AI, came with a cloning machine. Unluckily, nobody read the manual.',
-'คุณคือ สำเนาหมายเลข {n} ภารกิจของคุณคือ':'You are Clone #{n}. Your mission:',
+'คุณคือ หมายเลข {n} ภารกิจของคุณคือ':'You are No.{n}. Your mission:',
 'ตามลูกเรือกลับมาให้ครบ 30 คน':'Bring all 30 crew home','ซ่อมยาน ARK ให้กลับมาบินได้':'Repair the ARK so it can fly again','สืบให้ได้ว่าใครส่ง The Seed มา และทำไม':'Find out who sent The Seed, and why','พยายามอย่าตายบ่อย ค่าโคลนไม่ได้ถูก':'Try not to die so much. Clones are not cheap.',
 'ลูกเรือกำลังรอ ดาวทั้ง 7 กำลังโกรธ และ NOVA เริ่มจับเวลาแล้วว่าคุณจะรอดได้นานแค่ไหน...':'The crew is waiting. The 7 planets are angry. And NOVA has already started a timer on how long you will last...',
-'ขอให้โชคดี สำเนา {n}':'Good luck, Clone #{n}.','(สำเนา {x} กำลังอุ่นเครื่องรออยู่)':'(Clone #{x} is already warming up.)',
+'ขอให้โชคดี หมายเลข {n}':'Good luck, No.{n}.','(หมายเลข {x} กำลังอุ่นเครื่องรออยู่)':'(No.{x} is already warming up.)',
 'ข้าม ⏭':'Skip ⏭'});
 // v16 gun / dodge / core
 Object.assign(window.I18N.en,{
@@ -784,3 +784,6 @@ Object.assign(window.I18N.en,{"ร้านค้าพ่อค้าหมา�
 Object.assign(window.I18N.en,{'แตะแคปซูลเพื่อนำตัวละครออกจากเด็ค · แตะ i เพื่อดูรายละเอียด · ช่วยลูกเรือคนเดิมซ้ำจะได้ดาว (สูงสุด ★10)':'Tap a capsule to remove that crew member · Tap i for details · Recruiting the same crew again adds stars (max ★10)','ยังไม่มีกัปตัน':'No captain yet'});
 
 Object.assign(window.I18N.en,{"← กลับ":"← Back","🔊 แตะเพื่อเปิดเสียง":"🔊 Tap for sound"});
+
+// v21 tutorial rewrite, No.37 name, comedy barks
+Object.assign(window.I18N.en,{"หมายเลข 37": "No.37", "สรุปสั้นๆ จำแค่นี้พอ": "Quick recap, just remember this", "ใช้การ์ด = ได้กระสุน": "Play a card = get ammo", "ไม่ใช้การ์ด ปืนก็ยิงไม่ออก": "no cards, no shooting", "โจมตี": "Attack", "ตอนศัตรูยังไม่ตี / อยากให้ศัตรูมึนเร็ว": "when the enemy isn't attacking / to stun it fast", "ป้องกัน": "Defense", "ตอนแถบแดงศัตรูใกล้เต็ม แล้วปัดสวนตอนวงแดงชนวงขาว": "when the enemy's red bar is almost full, then counter when the red ring meets the white one", "สนับสนุน": "Support", "ตอนเลือดน้อย หรือหยอดต่อ LINK": "when HP is low, or to keep a LINK going", "กระสุนไม่จำกัด ยิงรัวได้เลย ดาเมจ ×1.5": "unlimited ammo, fire away, ×1.5 damage", "<b>เป้าหมาย:</b> ทำให้<b>เลือดศัตรู</b> (แถบนี้) หมดก่อนเลือดทีมเรา แค่นั้นเลยค่ะ ง่ายกว่าการบ้านอีก": "<b>Goal:</b> drain the <b>enemy HP</b> (this bar) before your team's runs out. That's it. Easier than homework.", "ด้านล่างคือ<b>การ์ดลูกเรือ</b> แต่ละใบ<b>ชาร์จเอง</b> แถบเต็มเมื่อไหร่แตะใช้ได้เลย ไม่มีเทิร์น ไม่ต้องรอคิว": "Down here are your <b>crew cards</b>. Each one <b>charges by itself</b>. When the bar is full, tap it. No turns, no queue.", "🔫 <b>สำคัญที่สุด!</b> ปืนของเรา<b>ไม่มีกระสุนในตัว</b> ต้อง<b>ใช้การ์ด</b>ถึงจะได้กระสุน<br>การ์ดโจมตี = <b>+3 นัด</b> · ป้องกัน/สนับสนุน = <b>+2 นัด</b><br>ไม่ใช้การ์ด = ยิงลมค่ะ 💨": "🔫 <b>MOST IMPORTANT!</b> Your gun has <b>no ammo of its own</b>. You only get ammo by <b>playing cards</b><br>Attack card = <b>+3 shots</b> · Defense/Support = <b>+2 shots</b><br>No cards = shooting air 💨", "ลองเลย! แตะ<b>เมอร์คิวรี</b> (การ์ด<b class=\"rc-atk\">โจมตี</b>) ที่กระพริบ แล้ว<b>ปัดนิ้วตามลูกศร</b>": "Try it! Tap the flashing <b>Mercury</b> (an <b class=\"rc-atk\">Attack</b> card), then <b>swipe along the arrow</b>", "ได้กระสุน <b>+3</b> แล้ว! <b>กดค้างที่ตัวศัตรู</b>เพื่อยิงจนหมดแม็ก เล็ง<b>จุดที่กระพริบ</b>จะแรงกว่า": "<b>+3 ammo</b>! Now <b>hold on the enemy</b> to fire until the mag is empty. Aim at the <b>flashing spot</b> for extra damage", "<b class=\"rc-atk\">การ์ดโจมตี</b> = ดาเมจสูง + เติมแถบ <b>BREAK</b> + ได้กระสุนเยอะสุด<br>👉 ใช้ตอน<b>ศัตรูยังไม่ตี</b> หรืออยาก<b>รีบทำให้ศัตรูมึน</b>": "<b class=\"rc-atk\">Attack cards</b> = high damage + fill the <b>BREAK</b> bar + the most ammo<br>👉 Use them when the <b>enemy isn't attacking yet</b>, or to <b>stun it faster</b>", "<b>แถบแดงใต้ชื่อศัตรู</b>ใกล้เต็ม = มันกำลังจะตี! 😱<br><b class=\"rc-def\">การ์ดป้องกัน</b> ตั้งโล่ให้ทีม ต้องใช้<b>ก่อน</b>โดนตี: แตะ<b>เซดนา</b> กดค้าง ปล่อยตอนอยู่ใน<b>โซนเขียว</b>": "<b>Red bar under the enemy's name</b> almost full = it's about to hit! 😱<br><b class=\"rc-def\">Defense cards</b> shield the team, so use them <b>before</b> the hit: tap <b>Sedna</b>, hold, release in the <b>green zone</b>", "มันมาแล้ว! รอ<b>วงแดงหดมาชนวงขาว</b> แล้ว<b>ปัดตามลูกศร</b>เพื่อสวนกลับ": "Here it comes! Wait for the <b>red ring to shrink onto the white ring</b>, then <b>swipe along the arrow</b> to counter", "ใต้ชื่อการ์ดมีป้าย <b>LINK←</b> เช่นเมอร์คิวรีเขียนว่า <b>LINK←ปกป้อง</b> = ถ้าเล่น<b>ต่อจากการ์ดป้องกัน</b>จะแรงขึ้นและเติมเกจทีม": "Under each card name is a <b>LINK←</b> tag. Mercury says <b>LINK←Defense</b> = played <b>right after a Defense card</b>, it hits harder and fills the team gauge", "เพิ่งใช้เซดนา (ป้องกัน) ไป แตะ<b>เมอร์คิวรี</b>ที่มีป้าย <b>LINK!</b> ได้เลย": "You just used Sedna (Defense). Tap <b>Mercury</b> with the <b>LINK!</b> tag", "<b class=\"rc-sup\">การ์ดสนับสนุน</b> = ฮีล บัฟ เติมเกจทีม<br>👉 ใช้ตอน<b>เลือดน้อย</b> หรือหยอดระหว่างรอการ์ดใบอื่น · ซีรีสมี LINK←โจมตี ต่อได้พอดี! แตะ<b>ซีรีส</b>": "<b class=\"rc-sup\">Support cards</b> = heal, buffs, team gauge<br>👉 Use them when <b>HP is low</b>, or slot them in while other cards charge · Ceres has LINK←Attack, perfect timing! Tap <b>Ceres</b>", "แถบ <b>การ์ดถัดไป</b> บอกว่าใบไหนจะมาต่อ ใช้วางแผนต่อ LINK ได้": "The <b>Next card</b> bar shows what's coming, so you can plan your LINKs", "⭐ <b>FEVER!</b> พอแถบ BREAK เต็ม ศัตรูจะ<b>มึน</b><br>ช่วงนี้<b>กระสุนไม่จำกัด!</b> กดยิงค้างไว้/แตะรัวๆ ได้เลย ศัตรูรับดาเมจ <b>×1.5</b> ยิงให้สุดก่อนมันฟื้น!": "⭐ <b>FEVER!</b> When the BREAK bar fills, the enemy gets <b>dazed</b><br><b>Unlimited ammo</b> during Fever! Hold to fire / tap like crazy, the enemy takes <b>×1.5</b> damage. Unload before it recovers!", "เกจทีมเต็มแล้ว! แตะปุ่ม<b>ท่าไม้ตาย</b> แล้วปัดไปทางไหนก็ได้": "Team gauge full! Tap the <b>Ultimate</b> button, then swipe any direction", "...ทำงานกันเถอะ (อยากกลับไปนอน)": "...let's get to work (I want to go back to bed)", "ศัตรูตัวใหญ่จัง ...ขอเปลี่ยนห้องได้ไหม": "That's a big enemy... can I switch rooms?", "ตามแผน (ไม่มีแผน)": "All according to plan (there was no plan)", "อย่าชมเยอะ ...ชมอีกได้": "Don't praise me too much... okay, a bit more", "ค่าซ่อมชุดนี้ หักจากเงินเดือนใช่ไหม!?": "Is the suit repair coming out of my paycheck!?", "ไม่เจ็บ... ไม่เจ็บเลย... (เจ็บ)": "Doesn't hurt... doesn't hurt at all... (it hurts)", "FEVER! กระสุนฟรี! ยิงจนนิ้วล็อก!": "FEVER! Free ammo! Shoot till your finger cramps!", "โหมดยิงไม่อั้น ไม่ต้องประหยัดแล้ว": "Unlimited fire mode. No need to save bullets.", "ถ้าร่างนี้ไป บอกหมายเลขถัดไปด้วยว่าผมหล่อ": "If this body goes, tell the next number I was handsome", "เลือดเหลือเท่าแบตมือถือตอนตีสอง!": "HP as low as my phone battery at 2 AM!", "...กระสุนหมด ใช้การ์ดก่อนสิ ไม่ใช่ยิงด้วยใจ": "...out of ammo. Play a card first, you can't shoot with feelings", "ปืนบอกว่า \"ไม่มีการ์ด ไม่มีกระสุน\"": "The gun says: \"no cards, no bullets\"", "เรียบร้อย ...ใครเห็นผมเท่ไหม": "Done. ...did anyone see how cool that was?", "ชนะแล้ว! เอ่อ... ไม่ได้ดีใจขนาดนั้นหรอก": "We won! Uh... not that I'm THAT happy about it", "ตามฉันมา! ทำให้มันจบในห้านาที!": "Follow me! Let's wrap this up in five minutes!", "ศัตรูแค่นี้ เดี๋ยวก็ร้องขอชีวิต": "An enemy this small? It'll be begging soon", "เห็นไหม! ฝีมือล้วนๆ ไม่ได้ฟลุค (ฟลุค)": "See that? Pure skill, not luck (it was luck)", "สวนกลับแบบนี้ ต้องลงคลิปไวรัล!": "A counter like that belongs in a viral clip!", "โอ๊ย! ใครวางกล้วยไว้ตรงนี้!?": "Ow! Who left a banana peel here!?", "เจ็บนะ! จะฟ้องผู้บัญชาการ!": "That hurt! I'm telling the Commander!", "FEVER แล้ว! กระสุนไม่อั้น ยิงให้สุดเลย!": "FEVER! Unlimited ammo, go all out!", "ฮ่าๆ ยิงฟรีไม่คิดเงิน!": "Haha, free shooting, no charge!", "ถ้าล้มตรงนี้ อย่าลืมรดน้ำต้นไม้ฉันด้วยนะ": "If I fall here, don't forget to water my plants", "เลือดแดงแล้ว! ฮีลด่วน ไม่งั้นฉันจะงอน!": "We're in the red! Heal me now or I'm sulking!", "กระสุนหมด! ใช้การ์ดสิ ผู้บัญชาการ!": "Out of ammo! Play a card, Commander!", "ชนะ! ใครถ่ายรูปไว้บ้าง?": "We won! Did anyone get a photo?", "สุดยอด! ไปกินหมูกระทะฉลองกัน!": "Awesome! Korean BBQ to celebrate!", "...ชื่อน่ารักแล้วมันจะไม่ดูดเราเข้าไปไหม NOVA": "...if we give it a cute name, will it stop sucking us in, NOVA?", "รหัสบันทึก... ฟังเหมือนบาร์โค้ดในเซเว่นเลย": "A record code... sounds like a barcode at the convenience store", "\"ไม่ถึง 2 นาที\" ...ทุกคนพูดแบบนี้ก่อนจะใช้ 2 ชั่วโมง": "\"Under 2 minutes\"... everyone says that right before it takes 2 hours", "หลุมศพที่มีชื่อผม...!? อย่างน้อยหวังว่าสะกดชื่อถูกนะ": "A grave with my name on it...!? Hope they at least spelled it right", "นี่น่ะเหรอผู้บัญชาการคนใหม่? หน้าเหมือนคนยังไม่ตื่นนอนเลย": "So this is the new Commander? Looks like he hasn't woken up yet", "...ตื่นแล้วครับ นี่หน้าปกติ": "...I'm awake. This is my normal face", "ฮ่าๆ! ตลกดีนี่ งั้นแนวหน้าฝากฉันเอง ตามมาให้ทันล่ะ!": "Haha! You're funny. Fine, I'll take the front line. Try to keep up!", "ลม 300 กม./ชม. ...ทรงผมผมจบแล้วสินะ": "300 km/h winds... so my hair is done for", "เย้! ได้กลับทีมแล้ว~ ใครคิดถึงฉันบ้าง ยกมือ!": "Yay! I'm back on the team~ Raise your hand if you missed me!", "(ยกมือครึ่งเดียว) ...คิดถึงครับ": "(raises hand halfway) ...I missed you", "ร่างใหม่... ยังหล่อเหมือนเดิมใช่ไหม": "New body... still handsome, right?"});

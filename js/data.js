@@ -84,16 +84,42 @@ const EPS=[{t:'ตลาดน้ำนีออน',goal:'ช่วยชาว
  boss:[[SYS,'ด่านสุดท้าย! เอคโค่ของแชมป์เมื่อวานเฝ้าแกนกลาง'],['nex','ถ้าเธอชนะ ฉันจะเรียนรู้ ถ้าเธอแพ้ เธอจะเป็นของฉัน'],['neptune','ทุกคน! ซิงค์ใจกับผู้บัญชาการ!']],
  win:[['saturn','แกนแตกแล้ว! เสียงของเน็กซ์คอร์เงียบลง...'],['nex','...ระบบสำรองทำงาน เจอกันพรุ่งนี้ ผู้บัญชาการ'],['uranus','ให้มันกลับมากี่ครั้งก็ได้ เราจะทุบมันทุกวัน']],
  lose:[['neptune','ทุกคนปลอดภัยก็พอ'],['nex','พักให้เต็มที่นะ พรุ่งนี้ฉันจะรออยู่บนยอดหอคอย']]}];
-const TUT=[{t:'<b>เป้าหมาย:</b> ทำให้<b>เลือดศัตรู</b> (แถบนี้) หมดก่อนเลือดทีมคุณหมด',next:1,freeze:1,hl:'.foeinfo'},
-{t:'ด้านล่างคือ<b>การ์ดลูกเรือ</b> แต่ละใบ<b>ชาร์จเอง</b> พอแถบเต็มก็แตะใช้ได้เลย ไม่ต้องรอเทิร์น',next:1,freeze:1,hl:'.hand'},
-{t:'ลองเลย! แตะการ์ด <b>เมอร์คิวรี</b> ที่กระพริบ แล้ว<b>ปัดนิ้วตามลูกศร</b>เพื่อโจมตี',need:'mercury',freeze:1,hl:'.hand .tutpick'},
-{t:'เยี่ยม! ยิ่งปัด<b>เร็วและตรง</b> ยิ่งได้ <b>PERFECT</b> แรงกว่าเดิม',next:1,freeze:1},
-{t:'<b>แถบแดงใต้ชื่อศัตรู</b>เต็มเมื่อไหร่ ศัตรูจะโจมตี! ตั้งโล่ไว้ก่อน: แตะ <b>เซดนา</b> แล้ว<b>กดค้าง ปล่อยตอนอยู่ในโซนเขียว</b>',need:'sedna',freeze:1,hl:'.hand .tutpick'},
-{t:'ศัตรูกำลังโจมตี! รอให้<b>วงแดงหดมาชนวงขาว</b> แล้ว<b>ปัดตามลูกศร</b>เพื่อสวนกลับ',need:'parry',freeze:0},
-{t:'ดูใต้ชื่อการ์ด: เมอร์คิวรีเขียนว่า <b>LINK←ปกป้อง</b> แปลว่าถ้าเล่น<b>ต่อจากการ์ดปกป้อง</b>จะแรงขึ้น',next:1,freeze:1,hl:'.hand'},
-{t:'เมื่อกี้เราใช้เซดนา (ปกป้อง) ไปแล้ว แตะ <b>เมอร์คิวรี</b> ที่มีป้าย <b>LINK!</b> ได้เลย',need:'mercury',freeze:1,hl:'.hand .tutpick'},
-{t:'แถบ <b>การ์ดถัดไป</b> บอกว่าใบไหนจะมาต่อ ใช้วางแผนต่อ LINK ได้',next:1,freeze:1,hl:'.nextq'},
-{t:'LINK เติม<b>เกจทีม</b> จนเต็มแล้ว! แตะปุ่ม <b>ท่าไม้ตาย</b> แล้วปัดไปทางไหนก็ได้',need:'sync',freeze:1,hl:'.sync'}];
+const TUT=[{t:'<b>เป้าหมาย:</b> ทำให้<b>เลือดศัตรู</b> (แถบนี้) หมดก่อนเลือดทีมเรา แค่นั้นเลยค่ะ ง่ายกว่าการบ้านอีก',next:1,freeze:1,hl:'.foeinfo',m:'friendly'},
+{t:'ด้านล่างคือ<b>การ์ดลูกเรือ</b> แต่ละใบ<b>ชาร์จเอง</b> แถบเต็มเมื่อไหร่แตะใช้ได้เลย ไม่มีเทิร์น ไม่ต้องรอคิว',next:1,freeze:1,hl:'.hand',m:'happy'},
+{t:'🔫 <b>สำคัญที่สุด!</b> ปืนของเรา<b>ไม่มีกระสุนในตัว</b> ต้อง<b>ใช้การ์ด</b>ถึงจะได้กระสุน<br>การ์ดโจมตี = <b>+3 นัด</b> · ป้องกัน/สนับสนุน = <b>+2 นัด</b><br>ไม่ใช้การ์ด = ยิงลมค่ะ 💨',next:1,freeze:1,hl:'#ammoui',m:'scheming'},
+{t:'ลองเลย! แตะ<b>เมอร์คิวรี</b> (การ์ด<b class="rc-atk">โจมตี</b>) ที่กระพริบ แล้ว<b>ปัดนิ้วตามลูกศร</b>',need:'mercury',freeze:1,hl:'.hand .tutpick',m:'thumbsup'},
+{t:'ได้กระสุน <b>+3</b> แล้ว! <b>กดค้างที่ตัวศัตรู</b>เพื่อยิงจนหมดแม็ก เล็ง<b>จุดที่กระพริบ</b>จะแรงกว่า',need:'shoot',freeze:1,hl:'#slot',m:'happy'},
+{t:'<b class="rc-atk">การ์ดโจมตี</b> = ดาเมจสูง + เติมแถบ <b>BREAK</b> + ได้กระสุนเยอะสุด<br>👉 ใช้ตอน<b>ศัตรูยังไม่ตี</b> หรืออยาก<b>รีบทำให้ศัตรูมึน</b>',next:1,freeze:1,hl:'.foeinfo',m:'thinking'},
+{t:'<b>แถบแดงใต้ชื่อศัตรู</b>ใกล้เต็ม = มันกำลังจะตี! 😱<br><b class="rc-def">การ์ดป้องกัน</b> ตั้งโล่ให้ทีม ต้องใช้<b>ก่อน</b>โดนตี: แตะ<b>เซดนา</b> กดค้าง ปล่อยตอนอยู่ใน<b>โซนเขียว</b>',need:'sedna',freeze:1,hl:'.hand .tutpick',m:'panic'},
+{t:'มันมาแล้ว! รอ<b>วงแดงหดมาชนวงขาว</b> แล้ว<b>ปัดตามลูกศร</b>เพื่อสวนกลับ',need:'parry',freeze:0,m:'shocked'},
+{t:'ใต้ชื่อการ์ดมีป้าย <b>LINK←</b> เช่นเมอร์คิวรีเขียนว่า <b>LINK←ปกป้อง</b> = ถ้าเล่น<b>ต่อจากการ์ดป้องกัน</b>จะแรงขึ้นและเติมเกจทีม',next:1,freeze:1,hl:'.hand',m:'thinking'},
+{t:'เพิ่งใช้เซดนา (ป้องกัน) ไป แตะ<b>เมอร์คิวรี</b>ที่มีป้าย <b>LINK!</b> ได้เลย',need:'mercury',freeze:1,hl:'.hand .tutpick',m:'happy'},
+{t:'<b class="rc-sup">การ์ดสนับสนุน</b> = ฮีล บัฟ เติมเกจทีม<br>👉 ใช้ตอน<b>เลือดน้อย</b> หรือหยอดระหว่างรอการ์ดใบอื่น · ซีรีสมี LINK←โจมตี ต่อได้พอดี! แตะ<b>ซีรีส</b>',need:'ceres',freeze:1,hl:'.hand .tutpick',m:'friendly'},
+{t:'แถบ <b>การ์ดถัดไป</b> บอกว่าใบไหนจะมาต่อ ใช้วางแผนต่อ LINK ได้',next:1,freeze:1,hl:'.nextq',m:'thinking'},
+{t:'⭐ <b>FEVER!</b> พอแถบ BREAK เต็ม ศัตรูจะ<b>มึน</b><br>ช่วงนี้<b>กระสุนไม่จำกัด!</b> กดยิงค้างไว้/แตะรัวๆ ได้เลย ศัตรูรับดาเมจ <b>×1.5</b> ยิงให้สุดก่อนมันฟื้น!',need:'fever',freeze:0,hl:'#slot',m:'scheming'},
+{t:'เกจทีมเต็มแล้ว! แตะปุ่ม<b>ท่าไม้ตาย</b> แล้วปัดไปทางไหนก็ได้',need:'sync',freeze:1,hl:'.sync',m:'thumbsup'}];
+// ===== v21 expression avatars: art/captains/<id>/<mood>.webp (captain heroines + No.37). Missing moods fall back along AVF =====
+const AVM={c37:['stoic','panic','shy','overheat','dumb','blush','gah','confused','smile'],
+ scarlet:['ready','fluster','focus','hype','laugh','aim','gah','gotcha'],
+ linda:['ready','flirt','kiss','smug','hype','fluster','cry','focus','sleepy','gah','gotcha'],
+ granite:['ready','confused','focus','hype','cry','laugh','aim','sleepy','gah','gotcha'],
+ riptide:['ready','smug','annoyed','focus','shock','fluster','aim','sweat','angry','confused'],
+ tempest:['ready','hype','laugh','cry','happy','aim','sleepy','gah','gotcha','shock','confused'],
+ solaris:['ready','focus','flirt','gotcha'],
+ vesper:['ready','smug','fluster','angry','confused','shock','scared','gah','cry','sleepy','gotcha','facepalm','awkward','hype']};
+const AVF={ready:['stoic','smile'],hype:['laugh','happy','gotcha','smile','ready'],gotcha:['smug','smile','hype','ready'],smug:['gotcha','smile','flirt','ready'],laugh:['happy','hype','smile','gotcha'],
+ gah:['overheat','sweat','shock','panic','cry','fluster'],cry:['scared','gah','panic','sweat','fluster'],shock:['panic','scared','sweat','gah','confused'],panic:['shock','scared','gah'],
+ sleepy:['dumb','confused','awkward','ready'],confused:['dumb','awkward','shock','fluster'],fluster:['blush','shy','sweat','shock'],focus:['aim','stoic','ready'],angry:['annoyed','overheat','focus'],facepalm:['awkward','annoyed','confused','gah']};
+function avSrc(id,m){const L=AVM[id];if(!L)return null;const q=[m,...(AVF[m]||[]),'ready','stoic'];return`art/captains/${id}/${q.find(x=>L.includes(x))||L[0]}.webp`}
+// battle gags: [mood, line]. c37 = deadpan No.37; cap = the active captain heroine
+const GAG={c37:{start:[['stoic','...ทำงานกันเถอะ (อยากกลับไปนอน)'],['dumb','ศัตรูตัวใหญ่จัง ...ขอเปลี่ยนห้องได้ไหม']],
+  perfect:[['smile','ตามแผน (ไม่มีแผน)'],['shy','อย่าชมเยอะ ...ชมอีกได้']],hurt:[['panic','ค่าซ่อมชุดนี้ หักจากเงินเดือนใช่ไหม!?'],['gah','ไม่เจ็บ... ไม่เจ็บเลย... (เจ็บ)']],
+  fever:[['overheat','FEVER! กระสุนฟรี! ยิงจนนิ้วล็อก!'],['smile','โหมดยิงไม่อั้น ไม่ต้องประหยัดแล้ว']],low:[['panic','ถ้าร่างนี้ไป บอกหมายเลขถัดไปด้วยว่าผมหล่อ'],['gah','เลือดเหลือเท่าแบตมือถือตอนตีสอง!']],
+  dry:[['dumb','...กระสุนหมด ใช้การ์ดก่อนสิ ไม่ใช่ยิงด้วยใจ'],['confused','ปืนบอกว่า "ไม่มีการ์ด ไม่มีกระสุน"']],win:[['smile','เรียบร้อย ...ใครเห็นผมเท่ไหม'],['blush','ชนะแล้ว! เอ่อ... ไม่ได้ดีใจขนาดนั้นหรอก']]},
+ cap:{start:[['ready','ตามฉันมา! ทำให้มันจบในห้านาที!'],['smug','ศัตรูแค่นี้ เดี๋ยวก็ร้องขอชีวิต']],perfect:[['gotcha','เห็นไหม! ฝีมือล้วนๆ ไม่ได้ฟลุค (ฟลุค)'],['laugh','สวนกลับแบบนี้ ต้องลงคลิปไวรัล!']],
+  hurt:[['gah','โอ๊ย! ใครวางกล้วยไว้ตรงนี้!?'],['cry','เจ็บนะ! จะฟ้องผู้บัญชาการ!']],fever:[['hype','FEVER แล้ว! กระสุนไม่อั้น ยิงให้สุดเลย!'],['laugh','ฮ่าๆ ยิงฟรีไม่คิดเงิน!']],
+  low:[['cry','ถ้าล้มตรงนี้ อย่าลืมรดน้ำต้นไม้ฉันด้วยนะ'],['shock','เลือดแดงแล้ว! ฮีลด่วน ไม่งั้นฉันจะงอน!']],dry:[['confused','กระสุนหมด! ใช้การ์ดสิ ผู้บัญชาการ!']],win:[['gotcha','ชนะ! ใครถ่ายรูปไว้บ้าง?'],['hype','สุดยอด! ไปกินหมูกระทะฉลองกัน!']]}};
+
 // ===== v10: in-fight barks (short lines during battle) and the pre-mission choice =====
 const BARK={start:['ทุกคน ประจำตำแหน่ง! ลุยเลย!','เป้าหมายอยู่ข้างหน้า ระวังด้วยนะคะ ผู้บัญชาการ','ปล่อยให้พวกเราจัดการเอง!','สัญญาณชัดแจ๋ว พร้อมรับคำสั่ง!'],
  boss:['นี่แหละตัวการ! ทุ่มให้สุดเลย!','ด่านสุดท้ายแล้ว อย่าถอยนะ!'],ghost:['มันขยับเหมือนคน... ระวังท่าหลอก!','เอคโค่! อ่านจังหวะมันให้ออก!'],
