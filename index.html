@@ -1286,6 +1286,38 @@ html:has(body[data-view=cend]){background:linear-gradient(160deg,#9fd8ff 0%,#b9b
 body[data-view=cend]{background:transparent!important}body[data-view=cend] main{max-width:1240px}body[data-view=cend] #app{max-width:1180px!important;width:100%}body[data-view=cend] :is(.hud,#hdr,.note){display:none}
 .mcalt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.mcalt .btn{font-size:18px}
 .mcnote{margin:6px 0 0;font:700 15px Kanit;opacity:.95}
+/* Control-room menu, jagged ransom-note letters (own style: navy/white/gold/magenta) */
+.jg{display:inline-flex;align-items:baseline;flex-wrap:nowrap;white-space:nowrap}
+.jg i{display:inline-block;font-style:normal;line-height:1}
+.jg .jf{font-size:1.35em;transform:rotate(-7deg) translateY(.04em)}
+.jg .j1{font-size:.92em;transform:rotate(5deg) translateY(.06em)}
+.jg .j2{background:#f3f6ff;color:#0b0f22;padding:0 .07em;margin:0 .03em;transform:rotate(-4deg);text-shadow:none!important;-webkit-text-stroke:0!important}
+.jg .j3{font-size:1.12em;transform:rotate(3deg)}
+.jg .jsp{width:.28em}
+@media(min-width:900px){
+ .br-rail .br-nav{gap:0;align-items:flex-end;margin:-6px 0 6px}
+ .bridge .br-rail .br-nav button{background:none;border:0;clip-path:none;padding:3px 18px 3px 10px;justify-content:flex-end;gap:10px;font:italic 900 clamp(30px,2.9vw,44px)/1.05 Kanit,sans-serif;color:#fff;transform:rotate(-4deg);transition:transform .15s}
+ .br-rail .br-nav button:nth-child(2){margin-right:26px}.br-rail .br-nav button:nth-child(3){margin-right:8px}.br-rail .br-nav button:nth-child(4){margin-right:40px}.br-rail .br-nav button:nth-child(5){margin-right:16px}.br-rail .br-nav button:nth-child(6){margin-right:30px}
+ .br-rail .br-nav button svg{width:.62em;height:.62em;opacity:.85;filter:drop-shadow(2px 2px 0 #000)}
+ .br-rail .br-nav .jg i{-webkit-text-stroke:1.5px #05060f;paint-order:stroke fill;text-shadow:3px 3px 0 #05060f,4px 4px 0 rgba(255,61,154,.75)}
+ .br-rail .br-nav .jg .j3{color:var(--gold)}
+ .br-rail .br-nav button:hover{transform:rotate(-4deg) translateX(-10px) scale(1.06)}
+ .br-rail .br-nav button.on{color:#0b0f22}
+ .br-rail .br-nav button.on::before{content:'';position:absolute;inset:-2px -6px -2px -14px;width:auto;height:auto;left:-14px;top:-2px;bottom:-2px;right:-6px;z-index:-1;background:var(--gold);box-shadow:none;clip-path:polygon(4% 8%,100% 0,96% 100%,0 88%);filter:drop-shadow(5px 5px 0 #ff3d9a)}
+ .br-rail .br-nav button.on .jg i{color:#0b0f22;-webkit-text-stroke:0;text-shadow:none}.br-rail .br-nav button.on .jg .j2{background:#0b0f22;color:var(--gold)}
+ .br-rail .br-nav button.lk{opacity:.55}
+}
+@media(max-width:899px){.br-nav .jg i{text-shadow:1px 1px 0 #000}.br-nav button.on .jg .j2{background:var(--gold)}}
+/* captains on the bridge */
+.bridge .br-mate{position:absolute;bottom:170px;height:46%;width:auto;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,120,200,.25)) drop-shadow(0 16px 24px #000);animation:brbreathe 5.2s ease-in-out infinite;transform-origin:50% 100%;transition:filter .4s}
+.bridge .br-mate.m0{right:-4%}.bridge .br-mate.m1{display:none}
+.bridge .br-mate.blush{filter:brightness(1.05) drop-shadow(0 0 18px #ff7ab8) drop-shadow(0 16px 24px #000);animation:mateshy .5s ease-in-out 2}
+@keyframes mateshy{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+@media(min-width:900px){.bridge .br-mate{bottom:0;height:80%}.bridge .br-mate.m0{right:auto;left:55%}.bridge .br-mate.m1{display:block;left:4%;height:72%;opacity:.95}}
+.br-shy{position:fixed;z-index:60;display:flex;gap:8px;align-items:center;width:240px;padding:8px 10px;border-radius:16px;background:#fff;color:#2a1d5e;box-shadow:0 0 0 3px #ff7ab8,0 8px 20px rgba(0,0,0,.5);font:700 14px/1.3 Kanit;animation:vbub .35s cubic-bezier(.2,1.8,.4,1) both;pointer-events:none}
+.br-shy img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#ffe3f0}
+.br-shy b{display:block;color:#d6337a;font-size:13px}.br-shy::after{content:'💗';position:absolute;right:-8px;top:-12px;font-size:20px;animation:twinkle .6s steps(2) infinite}
+.br-shy.out{opacity:0;transition:opacity .35s}
 </style>
 </head>
 <body>
@@ -1296,15 +1328,15 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261128c"></script>
-<script src="js/data.js?v=20261128c"></script>
-<script src="js/elem.js?v=20261128c"></script><script src="js/foes.js?v=20261128c"></script><script src="js/story.js?v=20261128c"></script><script src="lang/en.js?v=20261128c"></script><script src="lang/ja.js?v=20261128c"></script><script src="lang/zh.js?v=20261128c"></script><script src="js/i18n.js?v=20261128c"></script>
-<script src="js/art.js?v=20261128c"></script>
-<script src="js/fx.js?v=20261128c"></script>
-<script src="js/qte.js?v=20261128c"></script>
-<script src="js/game.js?v=20261128c"></script>
-<script src="js/hewie.js?v=20261128c"></script>
-<script src="js/c37.js?v=20261128c"></script>
+<script src="lib/pixi.min.js?v=20261128d"></script>
+<script src="js/data.js?v=20261128d"></script>
+<script src="js/elem.js?v=20261128d"></script><script src="js/foes.js?v=20261128d"></script><script src="js/story.js?v=20261128d"></script><script src="lang/en.js?v=20261128d"></script><script src="lang/ja.js?v=20261128d"></script><script src="lang/zh.js?v=20261128d"></script><script src="js/i18n.js?v=20261128d"></script>
+<script src="js/art.js?v=20261128d"></script>
+<script src="js/fx.js?v=20261128d"></script>
+<script src="js/qte.js?v=20261128d"></script>
+<script src="js/game.js?v=20261128d"></script>
+<script src="js/hewie.js?v=20261128d"></script>
+<script src="js/c37.js?v=20261128d"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

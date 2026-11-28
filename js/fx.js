@@ -20,7 +20,7 @@ window.FX=(function(){
  // soft glow made once per image (replaces a full-screen blur filter that ran every frame)
  function glowTex(key,t){if(glowCache[key])return glowCache[key];const img=t.__img;if(!img)return t;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=72/Math.max(w,h),c=document.createElement('canvas'),pad=10;
   c.width=Math.round(w*k)+pad*2;c.height=Math.round(h*k)+pad*2;const x=c.getContext('2d');try{x.filter='blur(4px)'}catch(e){}x.drawImage(img,pad,pad,c.width-pad*2,c.height-pad*2);const g=PIXI.Texture.from(c);g.__pad=pad/(c.width-pad*2);return glowCache[key]=g}
- let foeHF,SOFT,STREAK,world,bgS,cityC,grid,dust,foeC,foeS,foeG,shadow,fxL,numL,ovDim,qC,qTgt,qTgtG,qRing,qLbl,qHint,cutC,flashG,vign;
+ let foeHF,SOFT,STREAK,ovW,world,bgS,cityC,grid,dust,foeC,foeS,foeG,shadow,fxL,numL,ovDim,qC,qTgt,qTgtG,qRing,qLbl,qHint,cutC,flashG,vign;
  function txt(s,size,fill,extra){return new PIXI.Text({text:s,style:Object.assign({fontFamily:'Kanit, sans-serif',fontSize:size,fontWeight:'800',fontStyle:'italic',fill,stroke:{color:'#12001c',width:Math.max(3,size/7)},dropShadow:{color:'#000',blur:6,distance:3,alpha:.55},align:'center'},extra||{})})}
  const OVS=1.16;
  function drawLayer(k){const WW=Math.ceil(W*OVS),c=document.createElement('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=WW*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);let seed=7+k*31;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
@@ -47,7 +47,7 @@ window.FX=(function(){
  function slash(x,y,ang,c,len){const g=new PIXI.Graphics();g.poly([-len/2,0,0,-7,len/2,0,0,7]).fill({color:0xffffff});const g2=new PIXI.Graphics();g2.poly([-len/2,0,0,-16,len/2,0,0,16]).fill({color:col(c),alpha:.55});
   const C=new PIXI.Container();C.addChild(g2,g);C.x=x;C.y=y;C.rotation=ang;C.blendMode='add';fxL.addChild(C);tween(300,p=>{C.scale.set(p<.3?p/.3:1,1-p*.8);C.alpha=p<.4?1:1-(p-.4)/.6},()=>C.destroy({children:true}))}
  let HITCM=null;const hitCM=()=>{if(!HITCM){HITCM=new PIXI.ColorMatrixFilter();HITCM.brightness(2.6,false)}return HITCM};
- function num(s,x,y,c,big,o){o=o||{};const crit=o.crit,sz=crit?92:o.small?34:big?56:42,t=crit?txt(String(s),sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:9}}):txt(String(s),sz,c);t.anchor.set(.5);const f=Math.min(1,W*(crit?.62:.75)/t.width);
+ function num(s,x,y,c,big,o){o=o||{};const crit=o.crit,sz=crit?92:o.small?34:big?56:42,t=crit?txt(String(s),sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:9}}):txt(String(s),sz,c);t.anchor.set(.5);const f=Math.min(1,Math.max(W,innerWidth*.9)*(crit?.8:.9)/t.width);
   const vx=(o.vx!=null?o.vx:(Math.random()-.5)*1.4),x0=f<1?W/2:x+(o.dx!=null?o.dx:Math.random()*40-20);t.x=x0;t.y=y;t.rotation=crit?-.12:(Math.random()-.5)*.12;numL.addChild(t);const life=crit?1250:1000;
   tween(life,p=>{const pop=p<.16?back(p/.16)*(crit?1.35:1.2):(crit?1.35:1.2)-(p-.16)*.25;t.scale.set(f*pop);t.x=x0+vx*p*60;t.y=y-(crit?40:70)*ease(p)-(crit&&p<.1?(1-p/.1)*30:0);t.alpha=p<.72?1:1-(p-.72)/.28},()=>t.destroy());
   if(crit){const ct=txt('CRITICAL!',30,'#ffe27a',{stroke:{color:'#7a1200',width:6}});ct.anchor.set(.5);ct.x=x0;ct.y=y-sz*.62;ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*.62-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>ct.destroy())}}
@@ -62,8 +62,9 @@ window.FX=(function(){
   world=new PIXI.Container();stageApp.stage.addChild(world);bgS=new PIXI.Sprite();bgF=new PIXI.Sprite();bgN=new PIXI.Sprite();world.addChild(bgS,bgF,bgN);
   grid=new PIXI.Graphics();grid.blendMode='add';world.addChild(grid);dust=new PIXI.Container();world.addChild(dust);
   shadow=new PIXI.Graphics();world.addChild(shadow);foeC=new PIXI.Container();world.addChild(foeC);foeG=new PIXI.Sprite();foeG.anchor.set(.5);foeG.blendMode='add';
-  foeS=new PIXI.Sprite();foeS.anchor.set(.5);foeHF=new PIXI.Sprite();foeHF.anchor.set(.5);foeHF.blendMode='add';foeHF.alpha=0;foeC.addChild(foeG,foeS,foeHF);fxL=new PIXI.Container();numL=new PIXI.Container();world.addChild(fxL,numL);
+  foeS=new PIXI.Sprite();foeS.anchor.set(.5);foeHF=new PIXI.Sprite();foeHF.anchor.set(.5);foeHF.blendMode='add';foeHF.alpha=0;foeC.addChild(foeG,foeS,foeHF);fxL=new PIXI.Container();numL=new PIXI.Container();ovW=new PIXI.Container();ovW.addChild(fxL,numL);/* hit FX + numbers live on the full-screen overlay so they can burst past the stage frame */
   vign=new PIXI.Graphics();stageApp.stage.addChild(vign);
+  ovApp.stage.addChild(ovW);ovApp.ticker.add(()=>{const c=stageApp.canvas,on=c.isConnected&&c.offsetWidth>0;ovW.visible=on;if(!on)return;const r=c.getBoundingClientRect();ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
   ovDim=new PIXI.Graphics();ovApp.stage.addChild(ovDim);qC=new PIXI.Container();qC.visible=false;ovApp.stage.addChild(qC);
   qTgtG=new PIXI.Graphics();qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
   qLbl=txt('',30,'#ffffff');qLbl.anchor.set(.5);qHint=new PIXI.Text({text:TX('แตะที่ไหนก็ได้ หรือกด Space ตอนวงทับกัน'),style:{fontFamily:'Kanit, sans-serif',fontSize:15,fill:'#c8d2f0'}});qHint.anchor.set(.5);qC.addChild(qTgtG,qTgt,qRing,qLbl,qHint);

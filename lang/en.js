@@ -799,3 +799,5 @@ Object.assign(window.I18N.en,{"ดูนิสัยเงาของคุณ 
 Object.assign(window.I18N.en,{"โหมดซ้อม": "Practice"});
 
 Object.assign(window.I18N.en,{"สรุปภารกิจ": "Mission Summary", "ชั้นที่ผ่าน": "Layers cleared"});
+
+Object.assign(window.I18N.en,{"ห-หันมามองทำไมคะ...": "W-why are you looking at me...?", "อย่าจ้องนานสิ ผู้บัญชาการ!": "Don't stare so long, Commander!", "...วันนี้ดูดีนะ (พูดเบาๆ)": "...You look good today. (quietly)", "ไม่ได้เขินนะ! แค่ห้องมันร้อน": "I'm NOT blushing! It's just hot in here!", "ร่างใหม่นี่... ก็ไม่เลวนะ": "This new body... isn't bad.", "ถ้าตายอีกรอบ ฉันโกรธจริงนะ!": "If you die again, I'll be REALLY mad!"});
