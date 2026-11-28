@@ -676,7 +676,8 @@ function recover(){console.warn('watchdog: recovering from a stuck state');try{F
  if(S.screen==='fight'&&S.f){const {p,foe,r}=S.f;if(foe.hp<=0||p.hp<=0){if(check())return}if(p.hand.length<HAND)drawN(p,HAND-p.hand.length,r);if(window.QX)QX.cancel();qteOn=false;S.log.push(TX('ระบบกู้คืนเกมอัตโนมัติ เล่นต่อได้เลย'))}render()}
 // ----- battle music: synth loops for normal fights (random variant), heavy-rock sample loop for bosses -----
 // v20 planet tracks (ImagineArt): loop points in seconds, intro plays once then loops [ls,le]. menu_late = late-game menu theme (4+ planets cleared)
-const MLOOP={ignis_battle:[5.4567,69.4512],ignis_boss:[10.2864,77.4883],zephyra_battle:[11.1224,75.1186],zephyra_boss:[11.4474,85.4372],menu_late:[9.7292,67.3340],menu_early:[2.3452,170.3781]};
+const MLOOP={ignis_battle:[5.4567,69.4512],ignis_boss:[10.2864,77.4883],zephyra_battle:[11.1224,75.1186],zephyra_boss:[11.4474,85.4372],menu_late:[9.7292,67.3340],menu_early:[2.3452,170.3781],ignis_map:[20.5961,111.7705]};
+const PLMAP={ignis:1};
 const PLMUS={ignis:1,zephyra:1};
 const MUSB={};function loadMus(){const a=AC;if(!a||loadMus.done||typeof fetch!=='function')return;loadMus.done=1;['boss','ignis_battle','ignis_boss','zephyra_battle','zephyra_boss'].forEach(n=>fetch('audio/music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[n]=buf;if(MUS.synthOn&&S.screen==='fight'&&!S.help&&(MUS.synthOn()||(MUS.cur&&MUS.cur()!==musKind()))){MUS.stop(true);setTimeout(()=>MUS.start(musKind()),200)}}).catch(()=>{}))}
 {const o={start:MUS.start.bind(MUS),stop:MUS.stop.bind(MUS),playing:MUS.playing.bind(MUS)};let src=null,g=null,kk=null;
@@ -686,10 +687,10 @@ const MUSB={};function loadMus(){const a=AC;if(!a||loadMus.done||typeof fetch!==
  MUS.stop=fast=>{o.stop(fast);if(src&&AC){const s0=src,g0=g,n=AC.currentTime;g0.gain.cancelScheduledValues(n);g0.gain.setValueAtTime(g0.gain.value,n);g0.gain.linearRampToValueAtTime(0,n+(fast?.15:.9));setTimeout(()=>{try{s0.stop();g0.disconnect()}catch(e){}},1100)}src=null;g=null;kk=null};
  MUS.playing=()=>!!src||o.playing()}
 // ----- music only after the player interacts, and paused whenever the game is not on screen -----
-// v20 menu themes (replace synth ambience): menu_early.mp3 (Suno, lonely) until 4+ planets cleared, then menu_late.mp3; synth only while loading/fallback
+// v20 menu themes (replace synth ambience): menu_early.mp3 (Suno, lonely) until 4+ planets cleared, then menu_late.mp3; <planet>_map.mp3 on that planet's path-select/run screens; synth only while loading/fallback
 {const o={start:AMB.start.bind(AMB),stop:AMB.stop.bind(AMB),playing:AMB.playing.bind(AMB)};let src=null,g=null;
- const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>late()?'menu_late':'menu_early',want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&!window.__auto;
- const ld={};function loadMenu(a,k){if(ld[k]||typeof fetch!=='function')return;ld[k]=1;fetch('audio/music/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[k]=buf;if(o.playing()&&mk()===k){o.stop();AMB.start()}}).catch(()=>{})}
+ const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&!window.__auto;
+ const ld={};function loadMenu(a,k){if(ld[k]||typeof fetch!=='function')return;ld[k]=1;fetch('audio/music/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[k]=buf;if((o.playing()||src)&&mk()===k){o.stop();AMB.start()}}).catch(()=>{})}
  let sk=null;AMB.start=()=>{if(!want())return;const k=mk();if(src&&sk===k)return;const a=ac();if(!a)return;loadMenu(a,k);const buf=MUSB[k];if(!buf){if(!src)o.start();return}if(src)AMB.stop();o.stop();sk=k;
   g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+2);g.connect(a.destination);src=a.createBufferSource();src.buffer=buf;src.loop=true;const lp=MLOOP[k];if(lp[1]<=buf.duration){src.loopStart=lp[0];src.loopEnd=lp[1]}src.connect(g);src.start()};
  AMB.stop=()=>{o.stop();if(src&&AC){const s0=src,g0=g,n=AC.currentTime;g0.gain.cancelScheduledValues(n);g0.gain.setValueAtTime(g0.gain.value,n);g0.gain.linearRampToValueAtTime(0,n+1.2);setTimeout(()=>{try{s0.stop();g0.disconnect()}catch(e){}},1400)}src=null;g=null;sk=null};
