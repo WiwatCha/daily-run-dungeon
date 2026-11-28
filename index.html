@@ -500,7 +500,7 @@ body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .bridge .br-sortie.first{animation:brfirst 1s ease-in-out infinite alternate}
 @keyframes brfirst{to{box-shadow:0 0 50px 8px rgba(255,209,102,.9)}}
 .vnbox p.typing::after{content:'▌';display:inline-block;margin-left:2px;animation:pulse .5s steps(2) infinite;opacity:.7}
-body:is([data-view=stars],[data-view=riftv],[data-view=settings],[data-view=deck],[data-view=ark],[data-view=planet],[data-view=card]) :is(.hud,#hdr,.note){display:none}
+body:is([data-view=stars],[data-view=riftv],[data-view=settings],[data-view=slots],[data-view=deck],[data-view=ark],[data-view=planet],[data-view=card]) :is(.hud,#hdr,.note){display:none}
 body[data-view=bridge]{overflow:hidden}
 body[data-view=bridge] .hud,body[data-view=bridge] #hdr,body[data-view=bridge] .note{display:none}
 body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;padding:0;z-index:5}
@@ -1076,6 +1076,11 @@ body:is([data-view=title],[data-view=intro]) :is(#hdr,.note,.hud){visibility:hid
 @keyframes novashake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
 @keyframes novaglitch{0%,100%{transform:none;filter:none}8%{transform:translateX(4px) skewX(-6deg);filter:hue-rotate(80deg)}12%{transform:translateX(-3px)}16%{transform:none}}
 @media (prefers-reduced-motion:reduce){.novaav,.ttl-box{animation:none!important}}
+/* v21 save slots */
+.ttl-load{position:absolute;right:2.5%;bottom:3%;z-index:3;padding:.55em 1.1em;background:rgba(6,18,30,.72);border:1px solid #59f0ff;color:#bff8ff;font:600 15px/1 'Chakra Petch',system-ui,sans-serif;letter-spacing:.06em;border-radius:6px;cursor:pointer}
+.svl .svs{border:1px solid rgba(89,240,255,.35);border-radius:10px;padding:10px 12px;margin:10px 0;background:rgba(6,18,30,.55)}
+.svl .svs.empty{opacity:.75}.svl .svh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.svl .svh b{color:#59f0ff;letter-spacing:.08em}
+.svl .svi{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:15px}.svl .svq span{flex-basis:100%;color:#ffd36b}
 </style>
 </head>
 <body>
