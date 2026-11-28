@@ -740,3 +740,5 @@ Object.assign(window.I18N.zh,{"👆 แตะการ์ดใบนี้!": "
 Object.assign(window.I18N.zh,{"การให้คะแนน": "评分", "ภารกิจต่อไป": "下一个任务", "มีอยู่": "持有"});
 
 Object.assign(window.I18N.zh,{"ดูนิสัยเงาของคุณ และอันดับวันนี้": "查看你的影子习惯与今日排名"});
+
+Object.assign(window.I18N.zh,{"โหมดซ้อม": "练习模式"});
