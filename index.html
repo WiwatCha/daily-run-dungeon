@@ -1051,6 +1051,31 @@ body[data-view=gun] #hdr{display:none}
 .ginfo .sub{font-size:16.5px}.gst b{font-size:20px}.gst span{font-size:16px}.gst span.big{font-size:30px}
 .gup .gi b{font-size:22px}.gup .glv{font-size:15px}.gup .gi .sub{font-size:16px}.gbtn b{font-size:19px}.gbtn span{font-size:17px}
 .mdif small{font-size:16px}.mdif b{font-size:28px}.msn-dif .sub{font-size:16.5px}.msn-cpt .sub{font-size:15.5px}.msn-cpt b{font-size:22px}.msn-frame>.sub{font-size:15.5px}.msn-holo small{font-size:13px}
+
+/* ===== v16 title screen, intro video, NOVA avatars ===== */
+.ttl,.intro{position:fixed;inset:0;z-index:60;background:#03050d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ttl::before{content:'';position:absolute;inset:-10%;background:url(art/title/cover.webp) center/cover;filter:blur(24px) brightness(.45)}
+.ttl-box{position:relative;width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9;container-type:inline-size;animation:ttlin 1.2s ease}
+.ttl-bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+@keyframes ttlin{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.ttl-hot{position:absolute;left:41.4%;width:17.6%;height:6.4%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px;transition:background .2s,box-shadow .2s}
+.ttl-new{top:74.8%}.ttl-opt{top:82.6%;width:13.5%}.ttl-cont{top:67%}
+.ttl-hot:hover,.ttl-hot:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));box-shadow:inset 3px 0 0 #59f0ff;outline:none}
+.ttl-hot:active{transform:translateX(2px)}
+.ttl-cont span{position:absolute;left:1.8%;top:50%;transform:translateY(-50%);border-left:max(2px,.22cqw) solid #59f0ff;padding-left:1.3cqw;color:#fff;font:500 2.75cqw/1 'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 0 1cqw rgba(89,240,255,.6);white-space:nowrap}
+.intro video{width:100%;height:100%;object-fit:contain;background:#000}
+.intro .cr-skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;background:rgba(10,8,25,.6);border-color:rgba(255,255,255,.25)}
+.intro-snd{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2}
+body:is([data-view=title],[data-view=intro]) :is(#hdr,.note,.hud){visibility:hidden}
+.novaav{position:relative;width:min(56vw,250px);aspect-ratio:1;margin:0 auto;border-radius:22px;overflow:hidden;border:3px solid #8ff3ff;box-shadow:0 0 0 3px #0c2a44,0 0 34px rgba(95,216,255,.7);animation:novabob 3.2s ease-in-out infinite;background:#123}
+.novaav img{width:100%;height:100%;object-fit:cover;display:block}
+.novaav i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(140,240,255,.09) 0 2px,transparent 2px 4px);mix-blend-mode:screen;pointer-events:none}
+@keyframes novabob{50%{transform:translateY(-6px)}}
+.novaav:is(.m-panic,.m-shocked){animation:novashake .35s 2}
+.novaav:is(.m-glitch,.m-error){animation:novaglitch 1.4s steps(1) infinite}
+@keyframes novashake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
+@keyframes novaglitch{0%,100%{transform:none;filter:none}8%{transform:translateX(4px) skewX(-6deg);filter:hue-rotate(80deg)}12%{transform:translateX(-3px)}16%{transform:none}}
+@media (prefers-reduced-motion:reduce){.novaav,.ttl-box{animation:none!important}}
 </style>
 </head>
 <body>

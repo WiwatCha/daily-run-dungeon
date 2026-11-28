@@ -174,13 +174,16 @@ function ghostDeck(r,h,size,boost){const d=['mercury','mercury','sedna','sedna',
 function autoBattle(a,b,r){const A=mkF(a.n,40,a.deck,r),B=mkF(b.n,40,b.deck,r);A.h=a.h;B.h=b.h;
  for(let t=0;t<30;t++){ghostPrep(A,r);ghostExec(A,B,r);endTurn(A);if(B.hp<=0)return true;ghostPrep(B,r);ghostExec(B,A,r);endTurn(B);if(A.hp<=0)return false}return A.hp/A.max>=B.hp/B.max}
 // ----- run state -----
-let S={screen:'home'};const app=document.getElementById('app');
+let S={screen:'title'};const app=document.getElementById('app');
 const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,link:0,perf:0},plays:{},sync:0});
 const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
 const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
 const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
 const foeArt=foe=>{const b=bossArt();return b?['boss'+b,`art/foes/${b}boss.webp`]:foe.pat?['foe'+foe.m.id,foeSrc(foe.m)]:['echo'+foe.face,heroSrc(foe.face,{tint:1,px:512})]};
 const moodMap=()=>{const F=S.f;if(!F)return null;const b=bossArt(),id=b?b+'boss':F.foe.m&&MOODF.includes(F.foe.m.id)?F.foe.m.id:null;if(!id)return null;const o={};['angry','sneer','dazed','lunge'].forEach(k=>o[k]=`art/foes/${id}_${k}.webp`);return o};
+// NOVA avatar portrait for her lines; mood = 3rd item of the line (art/nova/<mood>.webp)
+const NOVA_MOODS=['friendly','flustered','shocked','happy','panic','confused','scheming','thinking','crying','annoyed','error','worried','glitch','dizzy','thumbsup'];
+function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="novaav m-${m}"><img src="art/nova/${m}.webp" alt="NOVA" draggable="false"><i></i></div>`}
 function story(lines,then){if(!lines||!lines.length)return then();S.story={lines,i:0,then};S.screen='story';render()}
 function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
  {run.field=null}
@@ -419,7 +422,7 @@ function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.d
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<path fill="#9fb3c8" d="M12 2l3 4 5 1-2 5 2 5-5 1-3 4-3-4-5-1 2-5-2-5 5-1z"/><circle cx="12" cy="12" r="3" fill="#2b3550"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>'};
 const bsvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BRI[k]}</svg>`;
-const backBar=t=>`<div class="bkbar"><button class="btn sm" data-a="home">${TX('← สะพานยาน')}</button><b>${E(t)}</b>${S.screen==='settings'?'':`<button class="btn sm bkgear" data-a="settings" aria-label="${TX('ตั้งค่า')}">${bsvg('gear')}</button>`}</div>`;
+const backBar=t=>`<div class="bkbar"><button class="btn sm" data-a="${S.from==='title'?'title':'home'}">${S.from==='title'?TX('← กลับ'):TX('← สะพานยาน')}</button><b>${E(t)}</b>${S.screen==='settings'?'':`<button class="btn sm bkgear" data-a="settings" aria-label="${TX('ตั้งค่า')}">${bsvg('gear')}</button>`}</div>`;
 function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.clear.length>0,done=LS.get('ddr3-run-'+TODAY);
  let ni=PLANETS.findIndex((pl,i)=>planetOpen(i)&&!C.clear.includes(pl.id));if(ni<0){ni=0;PLANETS.forEach((pl,i)=>{if(planetOpen(i))ni=i})}
  const pl=PLANETS[ni],ec=ELEM[pl.el],dm=difMax(ni),full=heroImg(cap,{full:1})||heroSrc(cap,{full:1}),crew=IDS.filter(id=>P.own[id]).length;
@@ -501,6 +504,10 @@ function pawShop(){const d=dealId(),on=d&&P.deal!==TODAY,c=d&&CARDS[d],full=d?SH
  ${d?`<button class="deal ${on?'':'used'}" data-a="${S.screen==='shop'?'noop':'pawdeal'}" ${S.screen==='shop'?'':`data-k="1"`}><span class="dtag">${on?'-50% OFF':TX('ใช้สิทธิ์แล้ว')}</span><span class="dart">${heroArt(d)}</span><span class="dtx"><small>${TX("โปรประจำวัน")}</small><b>${E(c.n)}</b><em>${on?`<s>⚙${full.toLocaleString()}</s> ⚙${(full*.5|0).toLocaleString()}`:TX('พรุ่งนี้มีดีลใหม่')}</em></span></button>`:''}</div>
  <div class="pawk"><div class="hwslot"></div></div></div></div>`}
 const VIEWS={
+// v16 title screen: cover art with the menu baked in; buttons are hotspots over it (CONTINUE is drawn when a save exists)
+title(){const cont=!!(P.camp&&P.camp.open);return`<section class="ttl"><div class="ttl-box"><img class="ttl-bg" src="art/title/cover.webp" alt="Drift Run: Lost Stars" draggable="false">
+ ${cont?`<button class="ttl-hot ttl-cont" data-a="ttlcont"><span>CONTINUE</span></button>`:''}<button class="ttl-hot ttl-new" data-a="newgame" aria-label="NEW GAME"></button><button class="ttl-hot ttl-opt" data-a="ttlopt" aria-label="OPTION"></button></div></section>`},
+intro(){return`<section class="intro"><video id="introv" src="art/title/intro.mp4" playsinline preload="auto"></video><button class="btn intro-snd" data-a="introsnd" hidden>${TX('🔊 แตะเพื่อเปิดเสียง')}</button><button class="btn cr-skip" data-a="introend">${TX('ข้าม ⏭')}</button></section>`},
 home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift=C.clear.length>0;
  const tog=`<label class="toggle"><input type="checkbox" data-a="assist" ${P.assist?'checked':''}> ${TX("โหมดช่วยกดจังหวะ (ได้ GOOD อัตโนมัติ เหมาะกับเล่นบนรถ)")}</label>`;
  if(!C.open)return`<section class="hero"><div class="three">${['neptune','uranus','pluto'].map((i,k)=>`<div class="hp${k}">${heroArt(i)}</div>`).join('')}</div>
@@ -574,7 +581,7 @@ ark(){const own=ALLIDS.filter(id=>P.own[id]).sort((a,b)=>(P.deck||[]).includes(b
 crawl(){const C=CRAWL,T=x=>E(cRep(TX(x)));return`<section class="crawl" aria-label="${TX('ภาค XXXVII')}"><div class="cr-stars"></div><div class="cr-stars b"></div><p class="cr-intro">${T(C.intro)}</p>
  <div class="cr-tilt"><div class="cr-text"><p class="cr-ep">${T(C.ep)}</p><h2 class="cr-title">${T(C.title)}<small>${T(C.sub)}</small></h2>${C.paras.map(x=>`<p>${T(x)}</p>`).join('')}<ul>${C.goals.map(x=>`<li>${T(x)}</li>`).join('')}</ul><p>${T(C.last)}</p><p class="cr-end">${T(C.end)}<small>${T(C.end2)}</small></p></div></div>
  <button class="btn cr-skip" data-a="crawlend">${TX('ข้าม ⏭')}</button></section>`},
-story(){const s=S.story,[who,txt]=s.lines[s.i];if(who==='?')return`<section class="vnscene choice"><div class="vnbg"></div><div class="vnbox"><span class="who sys">${TX("คำสั่งของคุณ")}</span><p>${E(cRep(TX(txt)))}</p><div class="choices">${s.lines[s.i][2].map((o,k)=>`<button class="btn choice" data-a="choose" data-k="${k}"><b>${E(TX(o[0]))}</b><span class="sub">${E(TX(o[2]))}</span></button>`).join('')}</div></div></section>`;return`<section class="vnscene ${who==='nex'?'evil':''}"><div class="vnbg"></div><div class="vnchar" key="${s.i}">${who===NOVA?'<div class="novaorb"><i></i></div>':heroArt(who,{full:1})}</div>
+story(){const s=S.story,[who,txt]=s.lines[s.i];if(who==='?')return`<section class="vnscene choice"><div class="vnbg"></div><div class="vnbox"><span class="who sys">${TX("คำสั่งของคุณ")}</span><p>${E(cRep(TX(txt)))}</p><div class="choices">${s.lines[s.i][2].map((o,k)=>`<button class="btn choice" data-a="choose" data-k="${k}"><b>${E(TX(o[0]))}</b><span class="sub">${E(TX(o[2]))}</span></button>`).join('')}</div></div></section>`;return`<section class="vnscene ${who==='nex'?'evil':''}"><div class="vnbg"></div><div class="vnchar" key="${s.i}">${who===NOVA?novaAv(s.lines[s.i][2]):heroArt(who,{full:1})}</div>
  <div class="vnbox ${who===SYS?'caption':'speech'}"><span class="who ${who==='nex'?'villain':who===SYS?'sys':who===NOVA?'nova':''}">${who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':CARDS[who].n}</span><p>${E(cRep(TX(txt)))}</p><div class="row end"><span class="sub">${S.isTut?TX('บทนำ'):S.rift?'DAILY RIFT':'DRIFT RUN'} · ${s.i+1}/${s.lines.length}</span><span class="sp"></span><button class="btn sm" data-a="sskip">${TX("ข้าม")}</button><button class="btn main" data-a="snext">${s.i<s.lines.length-1?TX('ต่อไป'):TX('ไปกันเลย!')}</button></div></div></section>`},
 map(){const run=S.run,i=run.room,opts=run.opts[i]||[run.path[i]];return track()+`
  <div class="stats"><span>${TX("เลือด")} <b>${run.hp}/${run.max}</b></span><span>${TX("หน่วย")} <b>${run.deck.length}</b> ${TX("ใบ")}</span><span>SYNC <b>${run.sync}%</b></span><span>${TX("คะแนน")} <b class="goldt">${run.score}</b></span></div>
@@ -630,6 +637,10 @@ shop(){const f=S.sf||'all',r=S.shopRes,ids=IDS.filter(id=>shopOK(id)&&(f==='all'
  ${r?`<div class="shopres"><div class="srart">${heroArt(r.id)}</div><div><b>${E(CARDS[r.id].n)}</b> <span class="chip gold">${E(r.note)}</span></div></div>`:''}
  <div class="shopg">${ids.map(id=>{const c=shopCost(id),mx=(P.own[id]||0)>=STARMAX+1,can=(P.mat.scrap||0)>=c&&!mx;return`<div class="shopi ${dealOn(id)?'deal':''}">${dealOn(id)?'<span class="dribbon">-50%</span>':''}${tile(id)}<button class="btn sm ${can?'main':''}" data-a="buy" data-id="${id}" ${can?'':'disabled'}>${mx?TX('ดาวเต็ม'):`${P.own[id]?'★+1':TX('รับเข้าทีม')} · ⚙${c.toLocaleString()}`}</button></div>`}).join('')}</div></section>`},
 help(){return`<section class="glass"><h2>${TX("วิธีเล่นใน 30 วินาที")}</h2>${guide()}<h2>${TX("ธาตุ")}</h2>${EL.chart()}<p class="sub">${TX("ไม่ชอบกดจังหวะ? เปิด")} "${TX("โหมดช่วยกดจังหวะ")}" ${TX("ในหน้าแรก")}</p><div class="row"><button class="btn main" data-a="closehelp">${TX("ปิด")}</button></div></section>`}};
+// ----- v16 intro video: NEW GAME's click is the gesture that lets it play with sound; if the browser still blocks it, play muted + offer a tap -----
+function introRun(){const v=document.querySelector&&document.querySelector('#introv');if(!v||window.__auto)return act('introend');
+ v.muted=!!P.mute;v.onended=v.onerror=()=>act('introend');const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>act('introend'));const b=document.querySelector('#app .intro-snd');if(b&&!P.mute)b.hidden=false})}
+function introStop(){const v=document.querySelector&&document.querySelector('#introv');if(v){v.onended=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}}
 // ----- v15 opening crawl: size the scroll to the text, then hand over to the story -----
 function crawlRun(){clearTimeout(crawlRun.t);const el=document.querySelector&&document.querySelector('#app .cr-text');if(!el||window.__auto){crawlRun.t=setTimeout(()=>act('crawlend'),window.__auto?10:0);return}
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,h=el.offsetHeight,vh=innerHeight,dist=h+vh*1.35,dur=Math.max(38,dist/34);
@@ -645,7 +656,7 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
   const v=.025+Math.random()*.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+3.2);o.connect(g);o2.connect(g);g.connect(dl);g.connect(bus);o.start(t);o2.start(t);o.stop(t+3.3);o2.stop(t+3.3)}
  function tick(){if(!AC||!bus)return;const t=AC.currentTime;while(nextC<t+1.2){const[r,v]=CH[ci++%4];pad(nextC,r,v);nextC+=8}
   while(nextB<t+1.2){bell(nextB);nextB+=1.6+Math.random()*3.4}}
- const want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&!window.__auto;
+ const want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&!window.__auto;
  return{playing:()=>!!timer,start(){if(timer||!want())return;const a=ac();if(!a)return;
    bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.5,a.currentTime+3);bus.connect(a.destination);
    lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=4;lp.connect(bus);
@@ -663,7 +674,7 @@ function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||ty
  typeOn.t=setInterval(()=>{if(!el.isConnected){clearInterval(typeOn.t);typeOn.busy=false;return}k++;el.textContent=seg.slice(0,k).join('');const ch=seg[k-1]||'';if(k%2===1&&/\S/.test(ch)&&!/[.,!?…·]/.test(ch))tone(pf*(1+((k*7)%3)*.04),.035,wf,.035);if(k>=seg.length)typeOn.finish()},32)}
 function render(){const run=S.run;EL.off=!UNL().el;document.getElementById('hdr').textContent=S.isTut?TX('บทเรียน'):S.camp?`${TX(PLANETS[run.pi].n)} · ${TX("ชั้น")} ${run.at?run.at[0]+1:0}/${run.G.length}`:!run?'DRIFT RUN':`${TX("ด่าน #")}${S.seed||TODAY}${S.practice?TX(' · โหมดซ้อม'):''}${run&&S.screen!=='home'?` ${TX("· ห้อง")} ${Math.min(run.room+1,7)}/7`:''}`;
  const sb=document.getElementById('snd');sb.textContent=P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด');sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด');mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help)MUS.stop();else if(!MUS.playing())MUS.start(musKind());AMB.sync();const view=S.help?'help':S.screen;app.dataset.view=view;if(document.body&&document.body.dataset)document.body.dataset.view=view==='home'&&P.camp.open?'bridge':view;app.innerHTML=VIEWS[view]();{const w=app.querySelector('.tsw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}{const ho=app.querySelector&&app.querySelector('.holo');if(ho&&ho.scrollWidth>ho.clientWidth+4){const n=ho.querySelector('.hpl.next');if(n)ho.scrollLeft=parseFloat(n.style.left)/100*ho.scrollWidth-ho.clientWidth/2}}S.linkPop=0;S.elPop=0;
- if(view==='story')typeOn();if(view==='crawl')crawlRun();
+ if(view==='story')typeOn();if(view==='crawl')crawlRun();if(view==='intro')introRun();
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  if(view==='fight'){if(FX.ok)FX.mount(document.getElementById('slot'));ehpLag();phpLag();tickUI()}
  if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
@@ -671,9 +682,12 @@ function render(){const run=S.run;EL.off=!UNL().el;document.getElementById('hdr'
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
 async function act(a,b){ac();
  if(a==='play'){if(S.busy)return;return playCard(+b.i)}if(a==='pause'){if(S.busy)return;S.paused=!S.paused;SFX.click();return render()}if(a==='sync')return syncStrike();SFX.click();
- if(['start','practice','random','tut','camp','rift','opening'].includes(a))askTilt();
+ if(['start','practice','random','tut','camp','rift','opening','newgame'].includes(a))askTilt();
  if(a==='start'||a==='rift')newRun(TODAY,false);else if(a==='camp')campStart(+b.p,{dif:+b.d||0,train:b.tr||null});else if(a==='planet'){S={screen:'planet',pi:+b.p};render()}else if(a==='ark'){S={screen:'ark'};render()}else if(a==='gearup')gearUp(b.id,b.s);else if(a==='arkm'){S.arkm=b.k;render()}else if(a==='lsel'){S.lsel=b.id;render()}else if(a==='hsec'){S.hsec=b.k;render()}else if(a==='pawdeal'){S={screen:'shop',sf:'all'};render();window.scrollTo&&window.scrollTo({top:0})}else if(a==='shipup')shipUp(b.k);else if(a==='cnode')enterNode(+b.k,+b.j);else if(a==='noop')return;
  else if(a==='opening'){S={screen:'crawl'};render()}
+ else if(a==='newgame'){S={screen:'intro'};render()}else if(a==='introend'){if(S.screen!=='intro')return;introStop();S={screen:'crawl'};render()}
+ else if(a==='introsnd'){const v=document.querySelector('#introv');if(v){v.muted=false;v.play().catch(()=>{})}const b=document.querySelector('#app .intro-snd');if(b)b.hidden=true}
+ else if(a==='ttlcont'){S={screen:'home'};render()}else if(a==='ttlopt'){S={screen:'settings',from:'title'};render()}else if(a==='title'){S={screen:'title'};render()}
  else if(a==='crawlend'){if(S.screen!=='crawl')return;clearTimeout(crawlRun.t);story(OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut)startTutorial();else{S={screen:'home'};render()}});}
  else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();
  else if(a==='assist'){P.assist=!P.assist;saveP();return}
@@ -735,7 +749,7 @@ const MUSB={};function loadMus(){const a=AC;if(!a||loadMus.done||typeof fetch!==
 // ----- music only after the player interacts, and paused whenever the game is not on screen -----
 // v20 menu themes (replace synth ambience): menu_early.mp3 (Suno, lonely) until 4+ planets cleared, then menu_late.mp3; team.mp3 on deck/card screens; <planet>_map.mp3 on that planet's path-select/run screens; synth only while loading/fallback
 {const o={start:AMB.start.bind(AMB),stop:AMB.stop.bind(AMB),playing:AMB.playing.bind(AMB)};let src=null,g=null;
- const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&!window.__auto;
+ const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&!window.__auto;
  const ld={};function loadMenu(a,k){if(ld[k]||typeof fetch!=='function')return;ld[k]=1;fetch('audio/music/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[k]=buf;if((o.playing()||src)&&mk()===k){o.stop();AMB.start()}}).catch(()=>{})}
  let sk=null;AMB.start=()=>{if(!want())return;const k=mk();if(src&&sk===k)return;const a=ac();if(!a)return;loadMenu(a,k);const buf=MUSB[k];if(!buf){if(!src)o.start();return}if(src)AMB.stop();o.stop();sk=k;
   g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+2);g.connect(a.destination);src=a.createBufferSource();src.buffer=buf;src.loop=true;const lp=MLOOP[k];if(lp[1]<=buf.duration){src.loopStart=lp[0];src.loopEnd=lp[1]}src.connect(g);src.start()};
