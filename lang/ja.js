@@ -742,3 +742,5 @@ Object.assign(window.I18N.ja,{"การให้คะแนน": "スコア", 
 Object.assign(window.I18N.ja,{"ดูนิสัยเงาของคุณ และอันดับวันนี้": "シャドウの傾向と本日のランキングを見る"});
 
 Object.assign(window.I18N.ja,{"โหมดซ้อม": "練習モード"});
+
+Object.assign(window.I18N.ja,{"สรุปภารกิจ": "ミッション結果", "ชั้นที่ผ่าน": "突破した層"});

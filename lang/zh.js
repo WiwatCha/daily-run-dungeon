@@ -742,3 +742,5 @@ Object.assign(window.I18N.zh,{"การให้คะแนน": "评分", "�
 Object.assign(window.I18N.zh,{"ดูนิสัยเงาของคุณ และอันดับวันนี้": "查看你的影子习惯与今日排名"});
 
 Object.assign(window.I18N.zh,{"โหมดซ้อม": "练习模式"});
+
+Object.assign(window.I18N.zh,{"สรุปภารกิจ": "任务总结", "ชั้นที่ผ่าน": "通过层数"});

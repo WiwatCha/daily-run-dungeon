@@ -797,3 +797,5 @@ Object.assign(window.I18N.en,{"การให้คะแนน": "Score", "ภ
 Object.assign(window.I18N.en,{"ดูนิสัยเงาของคุณ และอันดับวันนี้": "See your shadow's habits and today's ranking"});
 
 Object.assign(window.I18N.en,{"โหมดซ้อม": "Practice"});
+
+Object.assign(window.I18N.en,{"สรุปภารกิจ": "Mission Summary", "ชั้นที่ผ่าน": "Layers cleared"});
