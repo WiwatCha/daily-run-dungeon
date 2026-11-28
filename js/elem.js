@@ -20,9 +20,9 @@ const EL_FOE={hornet:'wind',reaper:'earth',x9:'fire',varuna:'dark',goliath:'eart
 for(const id in CARDS){if(!CARDS[id].el)CARDS[id].el=EL_DEFAULT[id]||ELIDS[[...id].reduce((a,ch)=>a+ch.charCodeAt(0),0)%7]}
 for(const m of [...MOBS,...ELITES])if(!m.el)m.el=EL_FOE[m.id]||'dark';
 const EL={cur:null,
- mul:(a,d)=>a&&d&&ELBEAT[a]&&ELBEAT[a][d]||1,
+ mul:(a,d)=>!EL.off&&a&&d&&ELBEAT[a]&&ELBEAT[a][d]||1,
  field:e=>e&&EL.cur&&e===EL.cur?1.1:1,
- badge:(e,cls)=>e&&ELEM[e]?`<span class="elb ${cls||''}" style="--ec:${ELEM[e].c}" title="ธาตุ${ELEM[e].n}">${ELEM[e].i}</span>`:'',
+ badge:(e,cls)=>!EL.off&&e&&ELEM[e]?`<span class="elb ${cls||''}" style="--ec:${ELEM[e].c}" title="ธาตุ${ELEM[e].n}">${ELEM[e].i}</span>`:'',
  tag:e=>e&&ELEM[e]?`<span class="eltag" style="--ec:${ELEM[e].c}">${ELEM[e].i} ${ELEM[e].n}</span>`:'',
  // text for advantage of attacker element a against defender d
  adv:(a,d)=>{const m=EL.mul(a,d);return m>1?'+'+Math.round((m-1)*100)+'%':''},
