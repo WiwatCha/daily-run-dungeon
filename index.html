@@ -985,7 +985,7 @@ body[data-view=planet] .bkbar{display:none}
 .gglass{position:relative;width:78%;aspect-ratio:1/.8;display:grid;place-items:center;border:1.5px solid rgba(143,240,255,.5);border-radius:50%/14%;background:linear-gradient(90deg,rgba(143,240,255,.18),rgba(143,240,255,.04) 30%,rgba(143,240,255,.02) 70%,rgba(143,240,255,.16));box-shadow:inset 0 0 30px rgba(95,228,255,.25),0 0 24px rgba(95,228,255,.2)}
 .gglass::before{content:"";position:absolute;left:0;right:0;top:-1px;height:22%;border-radius:50%;border:1.5px solid rgba(143,240,255,.55);background:rgba(143,240,255,.06)}
 .ggun{width:82%;animation:msnfloat 4s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(95,228,255,.9))}
-.ggun svg{width:100%;display:block}
+.ggun img{width:100%;display:block}
 .gcap .msn-ped{width:96%;height:auto;aspect-ratio:1/.22;margin-top:-8%}
 .ginfo h2{font:800 clamp(22px,2.6vw,30px) Kanit;margin:0 0 6px}
 .ginfo .sub{margin:0 0 14px;line-height:1.5}
@@ -1018,6 +1018,39 @@ body[data-view=planet] .bkbar{display:none}
 @media(max-width:480px){.gstats{gap:6px}.gst b{font-size:15px}.gst span{font-size:12px}}
 @media(max-width:760px){.msn-body{grid-template-columns:1fr}.msn-difs{grid-template-columns:1fr}.mdif{min-height:0}.msn-dock h3{margin-left:0}.msn-hud{margin-left:0;width:100%}.msn-st{flex:1}.msn-ttl{width:100%}.msn-holo{width:min(200px,55%)}.msn-crew{grid-template-columns:repeat(4,minmax(0,56px))}.msn-stage{flex-direction:column;align-items:center;gap:30px}.msn-pt{width:56px;height:56px}}
 @media(max-width:480px){.msn-grid{grid-template-columns:1fr}.msn-st span{font-size:13px;white-space:normal}}
+/* ===== readability pass: bigger type, options moved into Game Options ===== */
+.hud,.note{display:none!important}
+#hdr{font-size:14px}
+body{font-size:17px}
+.sub{font-size:15.5px}.chip{font-size:14px;padding:2px 11px}
+.btn{font-size:16px}.btn.sm{font-size:15px;min-height:44px}.btn.big{font-size:19px;min-height:56px}
+table{font-size:16px}.toggle{font-size:15.5px}
+h2{font-size:clamp(20px,2.4vw,26px)}
+.bkbar{display:flex;align-items:center;gap:12px}.bkbar b{font-size:clamp(19px,2.4vw,24px)}
+.bkgear{margin-left:auto;width:46px;padding:0!important;display:grid;place-items:center}.bkgear svg{width:22px;height:22px;fill:currentColor}
+.setl .btn{min-height:52px;font-size:17px}
+body[data-view=bridge] .br-logo{font-size:clamp(22px,2.2vw,28px)}
+body[data-view=bridge] .br-logo small{font-size:11px}
+body[data-view=bridge] .br-res{font-size:16px}
+body[data-view=bridge] .br-tick{font-size:clamp(12px,1.1vw,14.5px)}
+body[data-view=bridge] .br-cap .k,body[data-view=bridge] .br-sortie .k{font-size:12px}
+body[data-view=bridge] .br-cap .s{font-size:clamp(13px,1.2vw,15px)}
+body[data-view=bridge] .br-gun{font-size:15px}
+body[data-view=bridge] .br-capt small{font-size:11px}
+body[data-view=bridge] .br-capt b{font-size:17px}
+body[data-view=bridge] .br-capt em{font-size:13.5px}
+body[data-view=bridge] .br-rift b{font-size:17px}
+body[data-view=bridge] .br-rift span{font-size:14px}
+body[data-view=bridge] .br-sortie .h{font-size:clamp(26px,2.6vw,34px)}
+body[data-view=bridge] .br-sortie .d{font-size:clamp(13px,1.2vw,15.5px)}
+body[data-view=bridge] .br-sortie .go{font-size:clamp(15px,1.4vw,19px)}
+body[data-view=bridge] .br-nav button{font-size:clamp(15px,1.5vw,19px)}
+body[data-view=bridge] .br-nav button span{font-size:inherit}
+@media(max-width:760px){body[data-view=bridge] .br-nav button{font-size:13px}}
+body[data-view=gun] #hdr{display:none}
+.ginfo .sub{font-size:16.5px}.gst b{font-size:20px}.gst span{font-size:16px}.gst span.big{font-size:30px}
+.gup .gi b{font-size:22px}.gup .glv{font-size:15px}.gup .gi .sub{font-size:16px}.gbtn b{font-size:19px}.gbtn span{font-size:17px}
+.mdif small{font-size:16px}.mdif b{font-size:28px}.msn-dif .sub{font-size:16.5px}.msn-cpt .sub{font-size:15.5px}.msn-cpt b{font-size:22px}.msn-frame>.sub{font-size:15.5px}.msn-holo small{font-size:13px}
 </style>
 </head>
 <body>

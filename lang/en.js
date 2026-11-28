@@ -122,6 +122,7 @@
 "อัปเกรด":"Upgrade",
 "วัตถุดิบ":"Materials",
 "ยาน ARK (อัปเกรด)":"ARK ship (upgrades)",
+"ตัวเลือกเกม":"Game Options",
 "ภารกิจ:":"Mission:",
 "· ห้อง 4 คือ":"· Room 4 is the",
 "มินิบอส (เอคโค่)":"mini-boss (Echo)",
