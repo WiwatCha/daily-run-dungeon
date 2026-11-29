@@ -1344,6 +1344,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 /* captains on the bridge */
 .bridge .br-mate{position:absolute;bottom:170px;height:46%;width:auto;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,120,200,.25)) drop-shadow(0 16px 24px #000);animation:brbreathe 5.2s ease-in-out infinite;transform-origin:50% 100%;transition:filter .4s}
 .bridge .br-mate.m0{right:-4%}.bridge .br-mate.m1{display:none}
+.bridge .br-c37{z-index:2}
 .bridge .br-mate.blush{filter:brightness(1.05) drop-shadow(0 0 18px #ff7ab8) drop-shadow(0 16px 24px #000);animation:mateshy .5s ease-in-out 2}
 @keyframes mateshy{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 @media(min-width:900px){.bridge .br-mate{bottom:0;height:80%}.bridge .br-mate.m0{right:auto;left:55%}.bridge .br-mate.m1{display:block;left:4%;height:72%;opacity:.95}}
@@ -1375,15 +1376,15 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261129w"></script>
-<script src="js/data.js?v=20261129w"></script>
-<script src="js/elem.js?v=20261129w"></script><script src="js/foes.js?v=20261129w"></script><script src="js/story.js?v=20261129w"></script><script src="lang/en.js?v=20261129w"></script><script src="lang/ja.js?v=20261129w"></script><script src="lang/zh.js?v=20261129w"></script><script src="js/i18n.js?v=20261129w"></script>
-<script src="js/art.js?v=20261129w"></script>
-<script src="js/fx.js?v=20261129w"></script>
-<script src="js/qte.js?v=20261129w"></script>
-<script src="js/game.js?v=20261129w"></script>
-<script src="js/hewie.js?v=20261129w"></script>
-<script src="js/c37.js?v=20261129w"></script>
+<script src="lib/pixi.min.js?v=20261129x"></script>
+<script src="js/data.js?v=20261129x"></script>
+<script src="js/elem.js?v=20261129x"></script><script src="js/foes.js?v=20261129x"></script><script src="js/story.js?v=20261129x"></script><script src="lang/en.js?v=20261129x"></script><script src="lang/ja.js?v=20261129x"></script><script src="lang/zh.js?v=20261129x"></script><script src="js/i18n.js?v=20261129x"></script>
+<script src="js/art.js?v=20261129x"></script>
+<script src="js/fx.js?v=20261129x"></script>
+<script src="js/qte.js?v=20261129x"></script>
+<script src="js/game.js?v=20261129x"></script>
+<script src="js/hewie.js?v=20261129x"></script>
+<script src="js/c37.js?v=20261129x"></script>
 <script src="js/opening.js?v=20261129a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>

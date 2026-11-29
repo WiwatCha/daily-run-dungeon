@@ -458,6 +458,16 @@ const SHY=['ห-หันมามองทำไมคะ...','อย่าจ�
 function mateShy(id){const el=document.querySelector(`#app .br-mate[data-id="${id}"]`);if(!el||!CARDS[id]||!el.offsetWidth)return;document.querySelectorAll('.br-shy').forEach(n=>n.remove());const r=el.getBoundingClientRect(),av=avSrc(id,['fluster','flirt','kiss','shy'][Math.floor(Math.random()*4)]),b=document.createElement('div');b.className='br-shy';
  b.innerHTML=`${av?`<img src="${av}" alt="">`:''}<div><b>${E(CARDS[id].n)}</b><span>${E(TX(SHY[Math.floor(Math.random()*SHY.length)]))}</span></div>`;b.style.left=Math.max(8,Math.min(innerWidth-250,r.left+r.width*.5-120))+'px';b.style.top=Math.max(70,r.top+r.height*.06)+'px';document.body.appendChild(b);el.classList.add('blush');setTimeout(()=>{el.classList.remove('blush');b.classList.add('out');setTimeout(()=>b.remove(),400)},3600)}
 setInterval(()=>{if(S.screen!=='home'||!document.body||document.body.dataset.view!=='bridge'||document.hidden)return;const m=[...document.querySelectorAll('#app .br-mate')].filter(e=>e.offsetWidth);if(!m.length||Math.random()<.35)return;mateShy(m[Math.floor(Math.random()*m.length)].dataset.id)},9000);
+// Place captains beside No.37 (never in front of him or the panels): measured fit, works in any orientation
+function layoutMates(){const br=document.querySelector('#app .bridge'),c=br&&br.querySelector('.br-c37');if(!br||!c||!c.offsetWidth)return;
+ const B=br.getBoundingClientRect(),C=c.getBoundingClientRect(),rail=br.querySelector('.br-rail'),R=rail&&getComputedStyle(rail).position==='absolute'&&rail.offsetWidth?rail.getBoundingClientRect():null,wide=!!R,
+ tuck=wide?.12:.42,off=wide?.12:.22,maxH=B.height*(wide?.8:.46),minH=B.height*(wide?.3:.24),floor=B.bottom-C.bottom,
+ zones=[{s:'r',w:(R?R.left-8:B.right)-C.right},{s:'l',w:C.left-B.left}].sort((a,b)=>b.w-a.w);
+ [...br.querySelectorAll('.br-mate')].forEach((m,k)=>{m.style.cssText='';if(getComputedStyle(m).display==='none')return;const z=zones[k];if(!z){m.style.display='none';return}
+  const a=m.naturalWidth?m.naturalWidth/m.naturalHeight:.72,ed=z.s==='r'&&R?0:off;let h=Math.min(maxH,z.w/(1-tuck-ed)/a);if(h<minH){m.style.display='none';return}
+  const w=h*a,x=z.s==='r'?C.right-B.left-w*tuck:C.left-B.left-w*(1-tuck);m.style.cssText=`left:${x.toFixed(0)}px;right:auto;bottom:${floor.toFixed(0)}px;height:${h.toFixed(0)}px`;
+  if(!m.complete)m.onload=layoutMates})}
+(()=>{let t;const go=()=>{clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
 function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.clear.length>0,done=LS.get('ddr3-run-'+TODAY);
  let ni=PLANETS.findIndex((pl,i)=>planetOpen(i)&&!C.clear.includes(pl.id));if(ni<0){ni=0;PLANETS.forEach((pl,i)=>{if(planetOpen(i))ni=i})}
  const pl=PLANETS[ni],ec=ELEM[pl.el],dm=difMax(ni),full=heroImg(cap,{full:1})||heroSrc(cap,{full:1}),crew=IDS.filter(id=>P.own[id]).length;
