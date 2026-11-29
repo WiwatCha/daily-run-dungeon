@@ -704,7 +704,7 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
   const v=.025+Math.random()*.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+3.2);o.connect(g);o2.connect(g);g.connect(dl);g.connect(bus);o.start(t);o2.start(t);o.stop(t+3.3);o2.stop(t+3.3)}
  function tick(){if(!AC||!bus)return;const t=AC.currentTime;while(nextC<t+1.2){const[r,v]=CH[ci++%4];pad(nextC,r,v);nextC+=8}
   while(nextB<t+1.2){bell(nextB);nextB+=1.6+Math.random()*3.4}}
- const want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__auto;
+ const want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__auto;
  return{playing:()=>!!timer,start(){if(timer||!want())return;const a=ac();if(!a)return;
    bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.5,a.currentTime+3);bus.connect(a.destination);
    lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=4;lp.connect(bus);
@@ -848,7 +848,7 @@ function autoLoop(n,buf){if(MLOOP[n])return;const c=buf.getChannelData(0),sr=buf
 // ----- music only after the player interacts, and paused whenever the game is not on screen -----
 // v20 menu themes (replace synth ambience): menu_early.mp3 (Suno, lonely) until 4+ planets cleared, then menu_late.mp3; team.mp3 on deck/card screens; <planet>_map.mp3 on that planet's path-select/run screens; synth only while loading/fallback
 {const o={start:AMB.start.bind(AMB),stop:AMB.stop.bind(AMB),playing:AMB.playing.bind(AMB)};let src=null,g=null;
- const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__auto;
+ const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__auto;
  const ld={};function loadMenu(a,k){if(ld[k]||typeof fetch!=='function')return;ld[k]=1;fetch('audio/music/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[k]=buf;autoLoop(k,buf);if((o.playing()||src)&&mk()===k){o.stop();AMB.start()}}).catch(()=>{})}
  let sk=null;AMB.start=()=>{if(!want())return;const k=mk();if(src&&sk===k)return;const a=ac();if(!a)return;loadMenu(a,k);const buf=MUSB[k];if(!buf){if(!src)o.start();return}if(src)AMB.stop();o.stop();sk=k;
   g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+2);g.connect(a.destination);src=a.createBufferSource();src.buffer=buf;src.loop=true;const lp=MLOOP[k];if(lp[1]<=buf.duration){src.loopStart=lp[0];src.loopEnd=lp[1]}src.connect(g);src.start()};
@@ -867,6 +867,6 @@ let inView=true;if(typeof IntersectionObserver==='function'){try{new Intersectio
 const pageCheck=()=>setPage(!document.hidden&&inView&&(typeof requestAnimationFrame!=='function'||Date.now()-lastRaf<4000));
 document.addEventListener('visibilitychange',pageCheck);window.addEventListener('pagehide',()=>setPage(false));window.addEventListener('pageshow',pageCheck);
 const pgT=setInterval(pageCheck,500);if(pgT&&pgT.unref)pgT.unref();
-window.__recover=recover;window.__audioHold=on=>{try{if(!AC)return;on?AC.suspend():pageOn&&AC.resume()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
+window.__recover=recover;window.__audioHold=on=>{window.__opOn=on?1:0;try{if(on){AMB.stop();if(MUS.playing&&MUS.playing())MUS.stop(true)}else AMB.sync()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
 render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }

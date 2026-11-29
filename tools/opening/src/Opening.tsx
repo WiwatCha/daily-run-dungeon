@@ -1,4 +1,5 @@
 import React from 'react';
+import anchors from './anchors.json';
 import {delayRender, continueRender, AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, Easing, random} from 'remotion';
 
 export const FPS = 30;
@@ -50,6 +51,25 @@ const SpeedLines: React.FC<{color?: string; opacity?: number; cx?: number; cy?: 
   );
 };
 
+// ---------- Framing: every character image has a head anchor (src/anchors.json, made by scripts/anchors.py).
+// Shot keeps the head inside a safe zone (top >= 4% of frame, bottom <= 48%) whatever the zoom/pan, so heads are never cut.
+const SAFE_TOP = 0.04 * 1080, SAFE_BOT = 0.48 * 1080, SAFE_X = [0.12 * 1920, 0.88 * 1920];
+type Anchor = {w: number; h: number; hx: number; hy: number; hs: number};
+const AN = anchors as Record<string, Anchor>;
+export const frameFig = (src: string, H: number, cx: number, cy: number, flip?: boolean) => {
+  const a = AN[src];
+  if (!a) return {left: cx - H / 2, top: cy - H / 2, W: H, H};
+  const W = (H * a.w) / a.h, hx = flip ? 1 - a.hx : a.hx;
+  let top = cy - H / 2, left = cx - W / 2;
+  const headTop = (y: number) => y + (a.hy - a.hs * 0.6) * H, headBot = (y: number) => y + (a.hy + a.hs * 0.5) * H;
+  if (headBot(top) > SAFE_BOT) top -= headBot(top) - SAFE_BOT;
+  if (headTop(top) < SAFE_TOP) top += SAFE_TOP - headTop(top); // top of head wins over everything
+  const headX = left + hx * W;
+  if (headX < SAFE_X[0]) left += SAFE_X[0] - headX;
+  if (headX > SAFE_X[1]) left -= headX - SAFE_X[1];
+  return {left, top, W, H};
+};
+
 // Ken-burns still (or AI clip) with beat pulse
 const Shot: React.FC<{
   src: string; video?: string | null; dur: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number;
@@ -62,13 +82,23 @@ const Shot: React.FC<{
   const z = (z0 + (z1 - z0) * t) * pz;
   const x = x0 + (x1 - x0) * t;
   const y = y0 + (y1 - y0) * t;
-  const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: fit, transform: `translate(${x}px,${y}px) scale(${z}) ${flip ? 'scaleX(-1)' : ''}`};
+  let media: React.ReactNode;
+  const a = AN[src];
+  if (!video && a && fit === 'contain') {
+    // character art: size by zoom, then let frameFig keep the head in the safe zone
+    const H = Math.min(1920 / a.w * a.h, 1080) * z;
+    const r = frameFig(src, H, 960 + x, 540 + y, flip);
+    media = <Img src={staticFile(src)} style={{position: 'absolute', left: r.left, top: r.top, width: r.W, height: r.H, transform: flip ? 'scaleX(-1)' : undefined}} />;
+  } else {
+    // full-frame picture or AI clip: zoom from the top edge so heads near the top never leave the frame
+    const zz = Math.min(z, 1.15);
+    const style: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0%', transformOrigin: '50% 0%', transform: `translateX(${x * 0.3}px) scale(${zz}) ${flip ? 'scaleX(-1)' : ''}`};
+    media = video ? <OffthreadVideo src={staticFile(video)} muted style={style} /> : <Img src={staticFile(src)} style={style} />;
+  }
   return (
     <AbsoluteFill style={{background: '#05040a', overflow: 'hidden'}}>
-      {bg && <Img src={staticFile(bg)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.55)'}} />}
-      <AbsoluteFill>
-        {video ? <OffthreadVideo src={staticFile(video)} muted style={style} /> : <Img src={staticFile(src)} style={style} />}
-      </AbsoluteFill>
+      {bg && <Img src={staticFile(bg)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.55)', transform: `scale(${1.05 + 0.05 * t})`}} />}
+      <AbsoluteFill>{media}</AbsoluteFill>
       {tint && <AbsoluteFill style={{background: tint, mixBlendMode: 'multiply'}} />}
     </AbsoluteFill>
   );
@@ -80,7 +110,7 @@ const Lyric: React.FC<{text: string; dur: number; pos?: 'low' | 'mid' | 'top'; b
   const words = text.split(' ');
   const step = Math.max(2, Math.min(beatf / 2, (dur * 0.55) / words.length));
   const out = interpolate(f, [dur - 6, dur], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const top = pos === 'low' ? 760 : pos === 'mid' ? 420 : 90;
+  const top = pos === 'low' ? 800 : pos === 'mid' ? 420 : 90;
   return (
     <AbsoluteFill style={{opacity: out}}>
       <div style={{position: 'absolute', left: 80, right: 80, top, display: 'flex', flexWrap: 'wrap', gap: '6px 14px', alignItems: 'flex-end', justifyContent: 'center'}}>
@@ -116,7 +146,7 @@ const CutIn: React.FC<{img: string; face: string; name: string; color: string; d
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
       <AbsoluteFill style={{background: color, clipPath: 'polygon(0 18%,100% 0,100% 82%,0 100%)', transform: `translateX(${dir * inn * 1900}px)`}} />
       <SpeedLines color="#000" opacity={0.25} cx={side === 'l' ? 1300 : 600} />
-      <Img src={staticFile(img)} style={{position: 'absolute', height: 1250, top: -40 + drift * 0.3, [side === 'l' ? 'right' : 'left']: 80 - drift, transform: `translateX(${-dir * inn * 900}px)`, filter: 'drop-shadow(14px 14px 0 #000)'} as React.CSSProperties} />
+      {(() => {const r = frameFig(img, 1250, side === 'l' ? 1380 + drift : 540 - drift, 560); return <Img src={staticFile(img)} style={{position: 'absolute', left: r.left, top: r.top, width: r.W, height: r.H, transform: `translateX(${-dir * inn * 900}px)`, filter: 'drop-shadow(14px 14px 0 #000)'}} />;})()}
       <div style={{position: 'absolute', [side === 'l' ? 'left' : 'right']: 90, top: 300, transform: `translateX(${dir * inn * 800}px) rotate(-6deg)`} as React.CSSProperties}>
         <div style={{fontFamily: font, fontSize: 60, color: '#000', background: '#fff', padding: '0 18px', display: 'inline-block'}}>CAPTAIN</div><br />
         <div style={{fontFamily: font, fontSize: 190, color: '#fff', WebkitTextStroke: '6px #000', lineHeight: 0.95, textShadow: '10px 10px 0 #000'}}>{name}</div>
@@ -152,7 +182,7 @@ const Big: React.FC<{text: string; color?: string; size?: number}> = ({text, col
   const f = useCurrentFrame();
   const s = interpolate(f, [0, 5], [2.4, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-start', paddingTop: 590 - size * 0.55}}>
       <div style={{fontFamily: font, fontSize: size, color, transform: `scale(${s}) rotate(-7deg)`, WebkitTextStroke: '8px #000', textShadow: '16px 16px 0 #000', whiteSpace: 'nowrap'}}>{text}</div>
     </AbsoluteFill>
   );
@@ -206,9 +236,9 @@ const V: Item[] = [
   {at: 46, len: 2, el: (d) => <Shake amt={14}><Shot src="goliath_lunge.webp" fit="contain" bg="bg_fire.webp" dur={d} z0={1.4} z1={1.0} /><SpeedLines opacity={0.5} /><Flash color={RED} /></Shake>},
   {at: 48, len: 1, el: (d) => <><Shot src="c37_half.webp" fit="contain" bg="bg_thunder.webp" dur={d} z0={1.3} z1={1.6} y1={200} /><SpeedLines opacity={0.6} /><Flash /></>},
   {at: 49, len: 1, el: (d) => <><Shot src="s1_respawn.png" dur={d} z0={1.4} z1={1.8} /><SpeedLines color={RED} opacity={0.6} /><Flash /></>},
-  {at: 50, len: 3, el: (d) => <Shake amt={6}><Shot src="s3_team.png" dur={d} z0={1.0} z1={1.12} /><SpeedLines opacity={0.25} /><Big text="NO DEFEAT!" size={250} color={RED} /><Flash /></Shake>},
+  {at: 50, len: 3.49, el: (d) => <Shake amt={6}><Shot src="s3_team.png" dur={d} z0={1.0} z1={1.12} /><SpeedLines opacity={0.25} /><Big text="NO DEFEAT!" size={250} color={RED} /><Flash /></Shake>},
   // OUTRO 53-55
-  {at: 53, len: 2.2, el: (d) => <><AbsoluteFill style={{background: '#000'}} /><Title dur={d} sub="Nº 37, STANDING BY!" /><Flash /></>},
+  {at: 53.49, len: 2.0, el: (d) => <><AbsoluteFill style={{background: '#000'}} /><Title dur={d} sub="Nº 37, STANDING BY!" /><Flash /></>},
 ];
 
 const L: {at: number; len: number; t: string; pos?: 'low' | 'mid' | 'top'; big?: boolean}[] = [
@@ -231,7 +261,7 @@ const L: {at: number; len: number; t: string; pos?: 'low' | 'mid' | 'top'; big?:
   {at: 40, len: 3, t: 'Even if my legs give way,'},
   {at: 43, len: 3, t: "I'm gonna save the world today!"},
   {at: 46, len: 3, t: "Fighto! Fighto! Don't stop the beat,", big: true},
-  {at: 49, len: 4, t: 'Clones never know what is a defeat!', big: true},
+  {at: 49, len: 4.49, t: 'Clones never know what is a defeat!', big: true},
 ];
 
 const fontHandle = delayRender('font');
