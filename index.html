@@ -1201,7 +1201,13 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-
 @keyframes tsel{to{outline-color:#fff;filter:brightness(1.4) drop-shadow(0 0 22px #ffd166)}}
 .tselb{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;background:#ffd166;color:#1a0d2e;border-radius:999px;padding:1px 7px;font-size:14px;box-shadow:0 0 0 2px #fff}
 .tcap.tnew,.tcpt.tnew{animation:tnew 1.1s ease-out}
-@keyframes tnew{0%{filter:brightness(4) drop-shadow(0 0 30px #fff);transform:scale(1.25)}100%{filter:none;transform:scale(1)}}
+@keyframes tnew{0%{filter:brightness(4) drop-shadow(0 0 30px #fff);transform:translateX(-50%) scale(1.25)}100%{filter:none;transform:translateX(-50%) scale(1)}}
+/* captain aura */
+.tcau{position:absolute;left:50%;bottom:-4%;width:150%;height:108%;transform:translateX(-50%);border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 62%,rgba(255,214,110,.55),rgba(255,170,60,.22) 42%,transparent 70%);filter:blur(6px);pointer-events:none;animation:tcau 2.6s ease-in-out infinite}
+@keyframes tcau{0%,100%{opacity:.65;transform:translateX(-50%) scale(.96)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+.tcsp{position:absolute;left:var(--x);bottom:var(--b);width:var(--s);height:var(--s);z-index:1;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,#ffe08a 30%,transparent 62%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:tcsp 2.2s var(--d) ease-in-out infinite}
+@keyframes tcsp{0%{opacity:0;transform:translateY(0) scale(.3) rotate(0)}35%{opacity:1;transform:translateY(-25%) scale(1) rotate(45deg)}100%{opacity:0;transform:translateY(-140%) scale(.4) rotate(120deg)}}
+@media (prefers-reduced-motion:reduce){.tcau,.tcsp{animation:none}.tcsp{display:none}}
 .tcpt{cursor:pointer}
 .dguide{display:flex;gap:6px;flex-wrap:wrap;list-style:none;counter-reset:dg;padding:0;margin:10px 0 4px}
 .dguide li{counter-increment:dg;flex:1 1 150px;padding:6px 10px 6px 34px;position:relative;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13px;opacity:.55}
@@ -1391,7 +1397,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <script src="js/game.js?v=20261129z"></script>
 <script src="js/hewie.js?v=20261129z"></script>
 <script src="js/c37.js?v=20261129z"></script>
-<script src="js/opening.js?v=20261129z"></script>
+<script src="js/opening.js?v=20261129a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
