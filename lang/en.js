@@ -801,3 +801,6 @@ Object.assign(window.I18N.en,{"โหมดซ้อม": "Practice"});
 Object.assign(window.I18N.en,{"สรุปภารกิจ": "Mission Summary", "ชั้นที่ผ่าน": "Layers cleared"});
 
 Object.assign(window.I18N.en,{"ห-หันมามองทำไมคะ...": "W-why are you looking at me...?", "อย่าจ้องนานสิ ผู้บัญชาการ!": "Don't stare so long, Commander!", "...วันนี้ดูดีนะ (พูดเบาๆ)": "...You look good today. (quietly)", "ไม่ได้เขินนะ! แค่ห้องมันร้อน": "I'm NOT blushing! It's just hot in here!", "ร่างใหม่นี่... ก็ไม่เลวนะ": "This new body... isn't bad.", "ถ้าตายอีกรอบ ฉันโกรธจริงนะ!": "If you die again, I'll be REALLY mad!"});
+
+// v21 music player
+Object.assign(window.I18N.en,{"เครื่องเล่นเพลง": "Music player", "ยังไม่มีเพลง": "No songs yet", "ชนะฉากต่อสู้เพื่อปลดล็อกเพลง": "Win battles to unlock songs", "เล่นซ้ำ": "Repeat", "เล่นซ้ำเพลงเดียว": "Repeat one", "เล่นวนทั้งรายการ": "Repeat all", "รายการเพลง": "Playlist", "ปิด": "Close", "ตำแหน่งเพลง": "Seek", "ถูกใจ": "Favorite", "เพลงก่อนหน้า": "Previous", "หยุด": "Pause", "เล่น": "Play", "เพลงถัดไป": "Next", "ระดับเสียง": "Volume", "เสียงเกมปิดอยู่": "Game sound is off", "เฉพาะที่ถูกใจ": "Favorites only", "ชนะฉากต่อสู้เพื่อปลดล็อก": "Win this battle to unlock"});
