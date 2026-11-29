@@ -1,5 +1,8 @@
 // en dictionary: Thai source text -> translation (draft by Claude; have a native speaker review before release)
-(window.I18N=window.I18N||{}).en={"การ์ดโจมตี = กระสุน +2 · ปืนรีโหลดเองช้าๆ":"Attack cards = +2 ammo · the gun slowly reloads itself",
+(window.I18N=window.I18N||{}).en={"ลบเซฟทั้งหมด":"Delete all saves",
+"ยืนยัน: ลบเซฟทั้งหมดและเริ่มใหม่?":"Confirm: delete ALL saves and start over?",
+"ยกเลิก":"Cancel",
+"การ์ดโจมตี = กระสุน +2 · ปืนรีโหลดเองช้าๆ":"Attack cards = +2 ammo · the gun slowly reloads itself",
 "ทิ้งการ์ด":"Discard",
 "พลังโจมตี":"Attack",
 "โอกาสคริ":"Crit Rate",
