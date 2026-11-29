@@ -29,6 +29,10 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function hint(h){hintEl.innerHTML=h}
  function burst(x,y,c,big){const r0=el('circle',{cx:x,cy:y,r:10,fill:'none',stroke:c||'#fff','stroke-width':big?8:5,filter:'url(#qxg)'},FXL);let k=0;const a=()=>{k+=1/14;if(k>=1||over&&!big){r0.remove();return}r0.setAttribute('r',10+(big?110:60)*k);r0.setAttribute('opacity',1-k);requestAnimationFrame(a)};requestAnimationFrame(a)}
  function streak(x1,y1,x2,y2,c){const l=el('line',{x1,y1,x2,y2,stroke:c||'#fff','stroke-width':16,'stroke-linecap':'round',filter:'url(#qxg)',class:'qxstreak'},FXL);const l2=el('line',{x1,y1,x2,y2,stroke:'#fff','stroke-width':4,'stroke-linecap':'round'},FXL);setTimeout(()=>{l.remove();l2.remove()},380)}
+ function katana(dir,c){const v=DIRS[dir],L=170*s,x0=cx-v[0]*L,y0=cy-v[1]*L,x1=cx+v[0]*L,y1=cy+v[1]*L,qx=cx-v[1]*70*s,qy=cy+v[0]*70*s,d=`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,len=L*2.4;
+  const a=el('path',{d,fill:'none',stroke:c,'stroke-width':26*s,'stroke-linecap':'round',filter:'url(#qxg)',opacity:.6,'stroke-dasharray':len,'stroke-dashoffset':len},FXL),b=el('path',{d,fill:'none',stroke:'#fff','stroke-width':7*s,'stroke-linecap':'round','stroke-dasharray':len,'stroke-dashoffset':len},FXL);
+  const st=el('g',{transform:`translate(${cx},${cy})`,opacity:0},FXL);for(const r of [45,-45,0])el('line',{x1:-60*s,y1:0,x2:60*s,y2:0,stroke:'#fff','stroke-width':r?5:3,transform:`rotate(${r})`,filter:'url(#qxg)'},st);
+  let k=0;const an=()=>{k+=1/9;const e=Math.min(1,k*1.6);a.setAttribute('stroke-dashoffset',len*(1-e));b.setAttribute('stroke-dashoffset',len*(1-e));const z=k>.35?Math.min(1,(k-.35)*3):0;st.setAttribute('opacity',z?1-Math.max(0,(k-.6)*2.5):0);st.setAttribute('transform',`translate(${cx},${cy}) scale(${.4+z*1.4})`);if(k<1)requestAnimationFrame(an);else{a.remove();b.remove();st.remove()}};requestAnimationFrame(an);burst(cx,cy,c,true)}
  function arrow(dir,len,c,parent,cx0,cy0){const v=DIRS[dir],L=len*s,x0=(cx0??cx)-v[0]*L,y0=(cy0??cy)-v[1]*L,x1=(cx0??cx)+v[0]*L,y1=(cy0??cy)+v[1]*L,g=el('g',{class:'qxarrow'},parent||G);
   el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':30*s,'stroke-linecap':'round',opacity:.25},g);
   el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':10*s,'stroke-linecap':'round',filter:'url(#qxg)',class:'qxflow','stroke-dasharray':`${18*s} ${14*s}`},g);
@@ -97,11 +101,31 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);cue.textContent=TX('รอ…');
   hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'));let warned=0;
   const early=()=>{if(!warned){warned=1;hint(TX('<b>เร็วไป! รอก่อน</b> ให้วงแดงเข้าวงทองแล้วค่อยปัด'))}};
-  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=now(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){const v=DIRS[dir];streak(cx-v[0]*150*s,cy-v[1]*150*s,cx+v[0]*150*s,cy+v[1]*150*s,'#ffd166');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=now(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){katana(dir,dt<=PW?'#ffd166':'#7fd4ff');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=now();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
   st.tick=()=>{const t=now(),dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(200-52)*(1-t/T))*s);ring.setAttribute('stroke',go?gd:pc);
    root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?TX('ปัด!'):go?TX('ได้!'):TX('รอ…');if(t>T+GW)end('miss')};
+ }
+ else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
+  const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
+  el('circle',{cx,cy,r:44*s,fill:'rgba(61,224,255,.12)',stroke:'#3de0ff','stroke-width':3,opacity:.8},G);
+  hint(TX('มิสไซล์พุ่งมา! <b>แตะที่มิสไซล์</b>เพื่อยิงสกัดให้หมดก่อนถึงตัว'));
+  for(let i=0;i<n;i++){const a=-Math.PI*(.12+.76*Math.random()),sx=cx+Math.cos(a)*R0*1.25,sy=cy+Math.sin(a)*R0;const g=el('g',{class:'qxmsl'},G);
+   const tr=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'#ffb347','stroke-width':8*s,'stroke-linecap':'round',opacity:.55,filter:'url(#qxg)'},g);
+   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'none',stroke:'#ff2448','stroke-width':3,'stroke-dasharray':'6 6'},g);
+   const hd=el('polygon',{points:`${14*s},0 ${-10*s},${-8*s} ${-6*s},0 ${-10*s},${8*s}`,fill:'#fff',stroke:'#ff2448','stroke-width':3,filter:'url(#qxg)'},g);
+   ms.push({t0:i*gap,sx,sy,g,tr,tg,hd,x:sx,y:sy,dead:0})}
+  const fin=()=>{if(done<n)return;o.onCount&&o.onCount(h);end(h>=n?'perfect':h>=Math.ceil(n/2)?'good':'miss')};
+  const kill=m=>{m.dead=1;done++;h++;burst(m.x,m.y,'#ffd166',true);streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
+  st.down=(x,y)=>{let best=null,bd=1e9;for(const m of ms){if(m.dead||now()<m.t0)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<HR*1.3&&d<bd){bd=d;best=m}}if(best)kill(best)};
+  st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best)kill(best)};
+  st.tick=()=>{const t=now();for(const m of ms){if(m.dead)continue;const p=(t-m.t0)/T;if(p<0){m.g.setAttribute('opacity',0);continue}m.g.setAttribute('opacity',1);
+    const e=p*p*(.6+.4*p),wob=Math.sin(p*9+m.t0)*30*s*(1-p),dx=cx-m.sx,dy=cy-m.sy,L=Math.hypot(dx,dy);m.x=m.sx+dx*e-dy/L*wob;m.y=m.sy+dy*e+dx/L*wob;
+    const ang=Math.atan2(dy,dx)*180/Math.PI;m.hd.setAttribute('transform',`translate(${m.x},${m.y}) rotate(${ang}) scale(${1+p*.8})`);m.tg.setAttribute('cx',m.x);m.tg.setAttribute('cy',m.y);m.tg.setAttribute('r',HR*(.8+p*.4));
+    m.tr.setAttribute('x1',m.x-dx/L*60*s);m.tr.setAttribute('y1',m.y-dy/L*60*s);m.tr.setAttribute('x2',m.x);m.tr.setAttribute('y2',m.y);
+    if(p>=1){m.dead=1;done++;lost++;burst(cx,cy,'#ff2448',true);m.g.remove();root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);fin()}}
+   setTime(t/W)};
  }
  else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
