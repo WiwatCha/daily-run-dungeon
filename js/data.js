@@ -35,7 +35,7 @@ enceladus:{el:'water',sk:'ไกเซอร์ฮีลลิ่ง',n:'เอ�
 // ===== v19 captain-class heroines (r:4 CPT, cpt:1) — not in gacha/reward pools; join by clearing their element planet =====
 Object.assign(CARDS,{
 scarlet:{cpt:1,pl:'ignis',el:'fire',sk:'แนวหน้าเพลิงพิฆาต',n:'สการ์เล็ต',role:'atk',r:4,c:2,e:{dmg:7,hits:3,weak:1},lk:{after:'def',e:{dmg:4}},q:'ตามฉันมา No.37 แนวหน้าเป็นของฉันเอง',L:{h:'#e0261c',eye:'#ffb347',s:'long',a:'visor',o:'#1a0d0d'}},
-linda:{cpt:1,pl:'volkis',el:'thunder',sk:'สตอร์มโดรนเน็ต',n:'ดร.ลินดา',role:'sup',r:4,c:1,e:{en:1,draw:1,buff:3,weak:1},lk:{after:'atk',e:{en:1}},q:'ตัวแปรครบแล้ว ผลลัพธ์คือชัยชนะของเรา',L:{h:'#dfe4ef',eye:'#5ad7ff',s:'long',a:'visor',o:'#1e2a5a'}},
+linda:{cpt:1,pl:'voltis',el:'thunder',sk:'สตอร์มโดรนเน็ต',n:'ดร.ลินดา',role:'sup',r:4,c:1,e:{en:1,draw:1,buff:3,weak:1},lk:{after:'atk',e:{en:1}},q:'ตัวแปรครบแล้ว ผลลัพธ์คือชัยชนะของเรา',L:{h:'#dfe4ef',eye:'#5ad7ff',s:'long',a:'visor',o:'#1e2a5a'}},
 riptide:{cpt:1,pl:'aquaris',el:'water',sk:'แอบิสซอลช็อต',n:'ริปไทด์',role:'atk',r:4,c:2,e:{dmg:22,weak:1},lk:{after:'sup',e:{dmg:8}},q:'...นัดเดียว พอแล้ว',L:{h:'#1c2a6b',eye:'#5ad7ff',s:'long',a:'visor',o:'#14203a'}},
 granite:{cpt:1,pl:'terra',el:'earth',sk:'ไอรอนเมาน์เทน',n:'แกรนิต',role:'def',r:4,c:2,e:{blk:15,bash:1},lk:{after:'atk',e:{blk:6}},q:'ยิงมาให้หมดแม็กเลย! ป้อมนี้ไม่มีวันพัง!',L:{h:'#5a3a1e',eye:'#ffb347',s:'bob',a:'visor',o:'#4a5a2a'}},
 tempest:{cpt:1,pl:'zephyra',el:'wind',sk:'ทวินเกลเรน',n:'เทมเพสต์',role:'atk',r:4,c:1,e:{dmg:3,hits:6},lk:{after:'sup',e:{hits:2}},q:'ตามให้ทันนะ~ ลมไม่รอใครหรอก!',L:{h:'#a8f0c8',eye:'#2ec47a',s:'long',a:'headset',o:'#f0fff8'}},

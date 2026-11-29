@@ -254,7 +254,7 @@ function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=DIFF[run.dif||0],tm=r
  saveP()}
 function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
  S.growth=[...new Set(run.deck)].filter(id=>P.own[id]).map(id=>{const x0=run.xp0[id]||0;P.xp[id]=(P.xp[id]||0)+(run.plays[id]||0)+(alive?20:0);const cur=P.xp[id];P.xp[id]=x0;const before=lvl(id);P.xp[id]=cur;return{id,gain:cur-x0,before,after:lvl(id)}});
- let lines;if(run.train)lines=[];else if(alive){const d=run.dif||0;S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;lines=DEATH.concat(C.clone>=40?DEATH2:[])}
+ let lines;if(run.train)lines=[];else if(alive){const d=run.dif||0;S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);if(!CARDS[pl.boss].cpt)P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;lines=DEATH.concat(C.clone>=40?DEATH2:[])}
  P.runs=(P.runs||0)+1;saveP();S.alive=alive;story(lines,()=>{S.screen='cend';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
 const cRep=t=>String(t).replace(/\{n\}/g,P.camp.clone).replace(/\{d\}/g,P.camp.clone-1).replace(/\{x\}/g,P.camp.clone+1).replace(/\{p\}/g,Math.max(1,P.camp.clone-1-((S.seed||7)%9)));
 const NICO={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],event:['✉','เหตุการณ์'],rest:['✚','จุดพัก'],crew:['★','ลูกเรือ'],gate:['⏱','ประตูเวลา'],boss:['⬢','บอส']};
@@ -581,7 +581,7 @@ cmap(){const run=S.run,G=run.G,H=G.length*76,a=run.at,tr=run.trail.map(x=>x.join
  <div class="row"><button class="btn sm" data-a="cquit">${run.train?TX('ออกจากเขตฝึก'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></div>`},
 cend(){const run=S.run,pl=PLANETS[run.pi],fl=Math.min(run.trail.length,run.G.length),tot=run.G.length||1,first=S.alive&&S.firstClear&&!run.train;
  const rows=[['🪐',TX(pl.n),''],['🧭',TX('ชั้นที่ผ่าน'),`${fl}/${tot}`]];
- if(first)rows.push(['🤝',`${TX("ลูกเรือกลับมา")} ${CARDS[pl.boss].n}`,'+1']);if(first&&S.newCap)rows.push(['👑',`${TX('กัปตันเข้าร่วมทีม!')} ${CARDS[S.newCap].n}`,'CPT']);if(S.unlMain)rows.push(['🔓',TX('ปลดล็อกระบบใหม่!'),'NEW']);
+ if(first&&!CARDS[pl.boss].cpt)rows.push(['🤝',`${TX("ลูกเรือกลับมา")} ${CARDS[pl.boss].n}`,'+1']);if(first&&S.newCap)rows.push(['👑',`${TX('กัปตันเข้าร่วมทีม!')} ${CARDS[S.newCap].n}`,'CPT']);if(S.unlMain)rows.push(['🔓',TX('ปลดล็อกระบบใหม่!'),'NEW']);
  if(!S.alive)rows.push(['🧬',TX("หมายเลขถัดไป"),'#'+P.camp.clone],['💎',TX("เศษความทรงจำ"),String(P.camp.frag)],['❤️',`HP ${TX("สูงสุด")}`,String(50+Math.min(20,P.camp.frag*2))]);
  const ttl=run.train?(S.alive?'TRAINING CLEAR!':'TRAINING FAILED'):S.alive?'PLANET CLEAR!':'MISSION FAILED';
  return`${first&&S.newCap&&!S.capShown?capReveal(S.newCap):''}<div class="mcl-wrap ${S.alive?'':'fail'}"><div class="mc-top">${E(TX(pl.n))} · ${TX('ชั้น')} ${fl}/${tot}</div><h2 class="mc-title">${ttl}</h2><div class="mc-grid"><div class="mc-left">
