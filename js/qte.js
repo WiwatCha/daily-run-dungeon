@@ -59,13 +59,13 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  const grade=(ok,fast)=>!ok?'miss':fast?'perfect':'good';
  // ---- kinds ----
  if(kind==='slash'){W=2200*slow;const dir=o.dir||'dr';arrow(dir,95,col);hint(o.any?TX('ปัดนิ้วแรงๆ ทิศไหนก็ได้!'):TX('ปัดนิ้วตามลูกศร!'));if(o.any)st.key=()=>st.swipe(1,1,0,0,0,0,true);
-  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=o.any?1:cosTo(dir,vx,vy,kb),t=now();const ok=c>=.6;if(ok){const v=DIRS[dir];streak(cx-v[0]*140*s,cy-v[1]*140*s,cx+v[0]*140*s,cy+v[1]*140*s,col);o.onHit&&o.onHit()}end(grade(ok,c>=.85&&t<W*.7))};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=o.any?1:cosTo(dir,vx,vy,kb),t=now();const ok=c>=.75;if(ok){const v=DIRS[dir];streak(cx-v[0]*140*s,cy-v[1]*140*s,cx+v[0]*140*s,cy+v[1]*140*s,col);o.onHit&&o.onHit()}end(grade(ok,c>=.85&&t<W*.7))};
  }
  else if(kind==='combo'){const dirs=o.dirs||['dr','dl'];let i=0,res=[],tStep=0;const per=1500*slow;W=per*dirs.length;let cur=null;
   const SC=el('g',{},svg);svg.insertBefore(SC,G);const cnt=el('text',{x:cx,y:cy-118*s,'text-anchor':'middle','font-size':56*s,'font-weight':900,fill:'#fff',stroke:'#000','stroke-width':3,'paint-order':'stroke',class:'qxcnt'},svg);
   const show=()=>{if(cur)cur.remove();cur=arrow(dirs[i],85,col);cur.classList.add('qxpop');const again=i>0&&dirs[i]===dirs[i-1];cnt.textContent=`${i+1}/${dirs.length}`;cnt.classList.remove('bump');void cnt.getBBox();cnt.classList.add('bump');hint(i===0?`${TX("ฟัน")} <b>${dirs.length} ${TX("ครั้ง")}</b> · ${TX("ครั้งที่")} 1 ${TX("· ปัดตามลูกศร!")}`:`<b class="qxag">${again?TX('อีกครั้ง!'):TX('ต่อเลย!')}</b> ${TX("ครั้งที่")} ${i+1}/${dirs.length} ${TX("· ปัดตามลูกศร!")}`);tStep=now();
    G.querySelectorAll('.qxq').forEach(n=>n.remove());dirs.forEach((d,k)=>{const x=cx+(k-(dirs.length-1)/2)*34*s,y=cy+150*s;const c=el('circle',{cx:x,cy:y,r:9*s,class:'qxq',fill:k<i?col:'none',stroke:col,'stroke-width':3},G);if(k===i)c.setAttribute('r',13*s)})};
-  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=cosTo(dirs[i],vx,vy,kb),dt=now()-tStep,ok=c>=.6;res.push(grade(ok,c>=.8&&dt<per*.7));if(ok){const v=DIRS[dirs[i]];el('line',{x1:cx-v[0]*120*s,y1:cy-v[1]*120*s,x2:cx+v[0]*120*s,y2:cy+v[1]*120*s,stroke:col,'stroke-width':7*s,'stroke-linecap':'round',opacity:.55,class:'qxscar'},SC);const ht=el('text',{x:cx+v[1]*70*s,y:cy-v[0]*70*s,'text-anchor':'middle','font-size':30*s,'font-weight':900,fill:col,stroke:'#000','stroke-width':3,'paint-order':'stroke',class:'qxhit'},FXL);ht.textContent=`HIT ${i+1}!`;setTimeout(()=>ht.remove(),650);streak(cx-v[0]*130*s,cy-v[1]*130*s,cx+v[0]*130*s,cy+v[1]*130*s,col);burst(cx+v[0]*60*s,cy+v[1]*60*s,col);o.onHit&&o.onHit(i)}
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const c=cosTo(dirs[i],vx,vy,kb),dt=now()-tStep,ok=c>=.75;res.push(grade(ok,c>=.8&&dt<per*.7));if(ok){const v=DIRS[dirs[i]];el('line',{x1:cx-v[0]*120*s,y1:cy-v[1]*120*s,x2:cx+v[0]*120*s,y2:cy+v[1]*120*s,stroke:col,'stroke-width':7*s,'stroke-linecap':'round',opacity:.55,class:'qxscar'},SC);const ht=el('text',{x:cx+v[1]*70*s,y:cy-v[0]*70*s,'text-anchor':'middle','font-size':30*s,'font-weight':900,fill:col,stroke:'#000','stroke-width':3,'paint-order':'stroke',class:'qxhit'},FXL);ht.textContent=`HIT ${i+1}!`;setTimeout(()=>ht.remove(),650);streak(cx-v[0]*130*s,cy-v[1]*130*s,cx+v[0]*130*s,cy+v[1]*130*s,col);burst(cx+v[0]*60*s,cy+v[1]*60*s,col);o.onHit&&o.onHit(i)}
    i++;if(i>=dirs.length)fin();else show()};
   const fin=()=>{const m=res.filter(r=>r==='miss').length;end(m>=dirs.length?'miss':m===0&&res.every(r=>r==='perfect')?'perfect':'good')};
   st.tick=t=>{if(now()-tStep>per){res.push('miss');i++;if(i>=dirs.length)fin();else show()}};show();
@@ -93,7 +93,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
- else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=340*slow,PW=140*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=148/T;arrow(dir,90,gd);root.classList.add('qx-wait');
+ else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=220*slow,PW=100*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=148/T;arrow(dir,90,gd);root.classList.add('qx-wait');
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
   el('circle',{cx,cy,r:(52+K*GW*.5)*s,fill:'none',stroke:'#fff','stroke-width':K*GW*s,opacity:.07},G);
   el('circle',{cx,cy,r:52*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,2*K*PW*s),opacity:.38,class:'qxband'},G);

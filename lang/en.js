@@ -1,5 +1,7 @@
 // en dictionary: Thai source text -> translation (draft by Claude; have a native speaker review before release)
-(window.I18N=window.I18N||{}).en={"พลังโจมตี":"Attack",
+(window.I18N=window.I18N||{}).en={"การ์ดโจมตี = กระสุน +2 · ปืนรีโหลดเองช้าๆ":"Attack cards = +2 ammo · the gun slowly reloads itself",
+"ทิ้งการ์ด":"Discard",
+"พลังโจมตี":"Attack",
 "โอกาสคริ":"Crit Rate",
 "คริดาเมจ":"Crit DMG",
 "ชาร์จเร็วขึ้น":"Faster Charge",
