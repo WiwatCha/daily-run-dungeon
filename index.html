@@ -1351,6 +1351,20 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .br-shy img{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#ffe3f0}
 .br-shy b{display:block;color:#d6337a;font-size:13px}.br-shy::after{content:'💗';position:absolute;right:-8px;top:-12px;font-size:20px;animation:twinkle .6s steps(2) infinite}
 .br-shy.out{opacity:0;transition:opacity .35s}
+
+/* v41: clearer parry/dodge timing + boss seal QTE + tutorial parts + temp-card tags + recruit guide */
+#qx .qxarrow{transition:opacity .12s}#qx.qx-wait .qxarrow{opacity:.28;filter:saturate(.15)}#qx.qx-go .qxarrow{animation:qxgo .22s infinite alternate}#qx.qx-pf .qxarrow{filter:drop-shadow(0 0 14px #ffd166)}
+@keyframes qxgo{to{opacity:.6}}.qxcue{paint-order:stroke;stroke:#000;stroke-width:4px;letter-spacing:1px}#qx.qx-pf .qxcue{fill:#ffd166}#qx.qx-pf .qxband{opacity:.75}
+.qxseal{transform-box:fill-box;transform-origin:center;animation:qxsin .22s cubic-bezier(.2,1.5,.4,1)}@keyframes qxsin{from{transform:scale(.4);opacity:0}}
+.qxseal.cut{animation:qxscut .32s forwards}@keyframes qxscut{to{transform:scale(1.35);opacity:0}}.qxseal.fail{animation:qxsfail .3s forwards}@keyframes qxsfail{to{transform:scale(.6);opacity:0}}
+.qxtk.off{opacity:.12}.qx.k-sigil .qxlbl b{color:#ff4d6d}
+.card .cost::before{content:'⏱';font-size:.8em;margin-right:1px}
+.card .rwtag{position:absolute;z-index:6;left:4px;right:4px;bottom:4px;padding:2px 4px;border-radius:8px;font:800 11px/1.25 Kanit;text-align:center;pointer-events:none}
+.card .rwtag.tmp{background:rgba(20,26,51,.92);color:#9fdcff;border:1px dashed #9fdcff}.card .rwtag.perm{background:linear-gradient(90deg,#ffb400,#ffd166);color:#2a1a00}
+.rwban{margin:8px auto 4px;max-width:640px;padding:8px 12px;border-radius:12px;font:600 14px Kanit;text-align:center}.rwban.tmp{background:rgba(61,185,255,.12);border:1px dashed #9fdcff;color:#dff3ff}.rwban.perm{background:rgba(255,196,0,.14);border:1px solid #ffd166;color:#fff3c8}
+.rguide{font:500 11.5px/1.35 Kanit;color:#dfe4ff;background:rgba(5,9,22,.55);border-radius:8px;padding:5px 6px}.rguide b{font-weight:700}.rguide .pro{color:#7dffb0}.rguide .con{color:#ff9aa8}.rguide .rec{display:inline-block;margin-bottom:2px;padding:0 6px;border-radius:6px;background:#ffd166;color:#2a1a00;font-weight:800}
+.rhelp{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.45);font:500 13px/1.45 Kanit}
+.lesbox{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 16px));z-index:46;border:2px solid var(--gold)}.lesbox .row{margin-top:6px;gap:6px}
 </style>
 </head>
 <body>
@@ -1361,15 +1375,15 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261129v"></script>
-<script src="js/data.js?v=20261129v"></script>
-<script src="js/elem.js?v=20261129v"></script><script src="js/foes.js?v=20261129v"></script><script src="js/story.js?v=20261129v"></script><script src="lang/en.js?v=20261129v"></script><script src="lang/ja.js?v=20261129v"></script><script src="lang/zh.js?v=20261129v"></script><script src="js/i18n.js?v=20261129v"></script>
-<script src="js/art.js?v=20261129v"></script>
-<script src="js/fx.js?v=20261129v"></script>
-<script src="js/qte.js?v=20261129v"></script>
-<script src="js/game.js?v=20261129v"></script>
-<script src="js/hewie.js?v=20261129v"></script>
-<script src="js/c37.js?v=20261129v"></script>
+<script src="lib/pixi.min.js?v=20261129w"></script>
+<script src="js/data.js?v=20261129w"></script>
+<script src="js/elem.js?v=20261129w"></script><script src="js/foes.js?v=20261129w"></script><script src="js/story.js?v=20261129w"></script><script src="lang/en.js?v=20261129w"></script><script src="lang/ja.js?v=20261129w"></script><script src="lang/zh.js?v=20261129w"></script><script src="js/i18n.js?v=20261129w"></script>
+<script src="js/art.js?v=20261129w"></script>
+<script src="js/fx.js?v=20261129w"></script>
+<script src="js/qte.js?v=20261129w"></script>
+<script src="js/game.js?v=20261129w"></script>
+<script src="js/hewie.js?v=20261129w"></script>
+<script src="js/c37.js?v=20261129w"></script>
 <script src="js/opening.js?v=20261129a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
