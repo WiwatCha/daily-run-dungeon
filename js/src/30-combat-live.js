@@ -89,7 +89,7 @@ const GUNUP={pw:[()=>TX('ความแรง'),lv=>TX('ดาเมจกร�
 const gunCost=k=>{const lv=gunP()[k];if(lv>=GUNUP[k][2])return null;return k==='pw'?Math.round(30*Math.pow(lv+1,1.45)):k==='mg'?50*(lv+1):[120,260,450][lv]};
 const gunP=()=>P.gun||(P.gun={pw:0,mg:0,sp:0}),gunMag=()=>8+2*gunP().mg,CAMMO={atk:3,def:0,sup:0},AUTOCAP=2,AUTORL=2.2,gunLv=()=>{const g=gunP();return Math.min(4,(g.pw+g.mg*1.4+g.sp*2.2)/4)},gunTot=()=>{const g=gunP();return 1+g.pw+g.mg+g.sp};
 const gunTF=F=>({fight:1,elite:.8,ghost:.8,boss:.6}[F.type]||1),gunBase=F=>F.foe.max*.0009*gunTF(F)*(F.exp>0?2.5:1)*(1+.18*gunP().pw)*(gunP().sp>=2?1.3:1)*(1+(CK().gun||0));
-const gunOK=()=>{const F=S.f;if(!F||S.screen!=='fight'||(S.isTut&&!['shoot','fever',undefined].includes((tutStep()||{}).need)&&S.tut!=null)||S.paused||S.done||S.help||qteOn||!F.clock||F.p.hp<=0||F.foe.hp<=0)return false;if(!F.core&&!F.foe.stun&&!(S.isTut&&inCounter(F)))return false;return !S.busy||!!F.core};
+const gunOK=()=>{const F=S.f;if(!F||S.screen!=='fight'||(S.isTut&&!['shoot','fever',undefined].includes((tutStep()||{}).need)&&S.tut!=null)||S.paused||S.done||S.help||qteOn||!F.clock||F.p.hp<=0||F.foe.hp<=0)return false;if(!F.core&&!inCounter(F))return false;return !S.busy||!!F.core};
 const gunPos=ev=>{GUN.x=ev.clientX;GUN.y=ev.clientY-(GUN.touch?46:0)};
 function gunDown(ev){GUN.hold=true;GUN.pid=ev.pointerId;GUN.touch=ev.pointerType==='touch';gunPos(ev);GUN.acc=1;if(ev.cancelable)ev.preventDefault()}
 function hintAmmo(){gag('dry');if(!(P.tips&&P.tips.am)){P.tips=P.tips||{};P.tips.am=1;saveP()}bigText(TX('กระสุนหมด!'),'blue',TX('การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด'))}
@@ -99,11 +99,10 @@ const rnx=()=>(Math.random()-.5)*.5,rny=()=>-.3+Math.random()*.55;
 function gunStep(dt){const F=S.f;if(!F||S.screen!=='fight'){if(GUN.hold)gunUp();return}const foe=F.foe,mag=gunMag();
  if(!gunOK()){FX.aim(0,0,false);if(S.isTut)ammoUI(foe.stun?mag:GUN.ammo,mag,0,!!foe.stun);if(F.wpK&&(S.done||foe.hp<=0)){F.wpK='';FX.wp(false)}return}
  if(F.oc>0)F.oc-=dt;if(F.exp>0)F.exp-=dt;
- const sp=F.spot||{nx:0,ny:-.1};F.wpPh=(F.wpPh||0)+dt;if(F.wpPh>2.6)F.wpPh-=2.6;F.wp=F.exp>0||(F.wpPh>=0&&F.wpPh<1.1);
- const want=F.core?['core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}
- const free=F.oc>0;
+ const free=F.oc>0,sp=F.spot||{nx:0,ny:-.1};F.wpPh=(F.wpPh||0)+dt;if(F.wpPh>2.6)F.wpPh-=2.6;F.wp=F.exp>0||(F.wpPh>=0&&F.wpPh<1.1);
+ if(F.okT>0){F.okT-=dt}else{const want=F.core?[!free&&GUN.ammo<=0?'coreoff':'core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}}
  GUN.cd=Math.max(-.01,(GUN.cd||0)-dt);GUN.rl=0;if(!free&&GUN.ammo<Math.min(mag,AUTOCAP)&&!S.isTut){GUN.rel=(GUN.rel||0)+dt;if(GUN.rel>=AUTORL){GUN.rel=0;GUN.ammo++}}else GUN.rel=0;
- if(GUN.hold){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
+ if(GUN.hold&&(F.core||foe.stun||S.isTut)){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
   if(GUN.cd<=0&&S.f===F&&foe.hp>0){if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}}
  ammoUI(free?mag:GUN.ammo,mag,0,free)}
 // v49: the commander fires on her own: attack card = 2 shots (3 with LINK), any other LINK = 1 shot, aimed at the weak point
@@ -141,7 +140,7 @@ async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,
  if(window.__auto){const ok=Math.random()<(window.__auto==='miss'?.1:.35);if(ok)coreWin(F);return ok}
  F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อตัดท่า!')}`);novaHint();
  const T0=Date.now(),dur=(F.type==='boss'?2700:3000)+ICPT();tgRing(dur);while(Date.now()-T0<dur&&F.core.h<need&&foe.hp>0&&S.screen==='fight'&&S.f===F)await sleep(50);
- const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
+ const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';if(ok){const sp=F.spot||{nx:0,ny:-.1};FX.wp(true,sp.nx,sp.ny,'coreok');F.okT=.6}else FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
 function coreWin(F){const {p,foe}=F,d=hit(p,foe,Math.round(foe.max*.04));addBreak(3);S.log.push(`<b>${TX('ตัดท่า!')}</b> ${TX('ขัดจังหวะท่าหนัก')} ${dDmg(d)}`);
  if(!window.__auto){bigText('✓ '+TX('ตัดท่า!'),'gold',`${TX('ขัดจังหวะท่าหนัก')} · ${dDmg(d)}`);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,120);FX.flash('#7dffa8',.45);FX.mood('dazed',1500)}}
 const dodgeNext=F=>{if(window.__forceUB){window.__forceUB=0;F.lastUb=1;return true}if(S.isTut||(F.atkN||0)<2||F.lastUb){F.lastUb=0;return false}const ok=Math.random()<({fight:.22,elite:.3,ghost:.28,boss:.32}[F.type]||.22);F.lastUb=ok?1:0;return ok};
