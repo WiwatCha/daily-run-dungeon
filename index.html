@@ -1585,7 +1585,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 @keyframes echop{from{box-shadow:0 0 10px #ffae3c}to{box-shadow:0 0 26px #ffd166,0 0 4px #fff}}
 .tutpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;max-width:min(440px,90vw);padding:18px 18px 14px;border-radius:14px;border:2px solid #ffd166;background:rgba(8,10,24,.96);color:#fff;box-shadow:0 0 30px rgba(255,190,70,.4)}
 .tutpop h3{margin:0 0 8px;color:#ffd166}.tutpop p{margin:0 0 12px;line-height:1.5}.tutpop .btn{width:100%}
-/* v20261202l: LINK aura on hand cards, short HP/Energy + big NEXT 2 panel */
+/* v20261202v2a: LINK aura on hand cards, short HP/Energy + big NEXT 2 panel */
 body[data-view=fight] .hand .card.lsoon{animation:lkaura 1.6s ease-in-out infinite;--ag:rgba(255,209,102,.45)}
 body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infinite;--ag:rgba(255,214,90,.95)}
 @keyframes lkaura{0%,100%{filter:drop-shadow(0 0 4px var(--ag)) drop-shadow(0 0 10px var(--ag))}50%{filter:drop-shadow(0 0 9px var(--ag)) drop-shadow(0 0 22px var(--ag)) brightness(1.08)}}
@@ -1612,6 +1612,27 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 .nxn u{text-decoration:none;font-size:10.5px;font-weight:800;color:var(--lc);display:flex;align-items:center;gap:2px;white-space:nowrap}
 @media (max-width:700px){.mebar{gap:5px}.mebar>.tpanel{padding:6px 7px}.mebar>.tpanel .tp-lbl{font-size:15px}.mebar>.tpanel .tp-num b{font-size:24px}.mebar>.tpanel .tp-enl{font-size:12px;padding:2px 5px}.mebar>.tpanel .ennum{font-size:15px;padding:0 5px}.mebar>.tpanel .tp-en .enbar{height:22px!important}
  .nxb{padding:4px 5px}.nxl{flex-direction:column;gap:3px}.nxc{padding:2px 4px;gap:4px}.nxa{width:30px;height:30px}.nxn small{display:none}.nxn b{font-size:11.5px}.nxh span{display:none}}
+
+/* v2 8B: Launch / Flurry / Pound */
+.card .mvb{position:absolute;z-index:7;top:1.5cqw;left:38cqw;width:24cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:15cqw;font-weight:900;line-height:1;color:#fff;pointer-events:none;border:1.5px solid currentColor;background:rgba(10,12,24,.82)}
+.mvb.mv-launch{color:#5ad7ff}.mvb.mv-flurry{color:#ffa53d}.mvb.mv-pound{color:#c86bff}
+.nqc .mvb{position:static;display:inline-grid;width:16px;height:16px;font-size:11px;margin-left:2px;border-radius:50%;border:1px solid currentColor}
+.nxn s.nxmv{text-decoration:none;font-size:10.5px;font-weight:800;white-space:nowrap}
+.nxmv.mv-launch{color:#5ad7ff}.nxmv.mv-flurry{color:#ffa53d}.nxmv.mv-pound{color:#c86bff}
+.card.airx{box-shadow:0 0 0 2px #c86bff,0 0 22px #c86bff;animation:airaura .9s ease-in-out infinite alternate}
+.card.airx.ready{box-shadow:0 0 0 2px var(--gold),0 0 0 5px #c86bff,0 0 26px #c86bff}
+@keyframes airaura{from{filter:drop-shadow(0 0 4px #c86bff)}to{filter:drop-shadow(0 0 14px #c86bff) brightness(1.08)}}
+.airbar{display:none;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:#d9b8ff}
+.airbar.on{display:flex}
+.airbar b{color:#5ad7ff;letter-spacing:.5px;white-space:nowrap}
+.airbar span{flex:1;min-width:40px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.airbar span i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ad7ff,#c86bff);transition:width .1s linear}
+.airbar em{font-style:normal;min-width:34px;text-align:right}
+.airbar u{text-decoration:none;color:#c86bff;font-size:13px;letter-spacing:1px}
+#slot.air canvas{transform:translateY(-6%);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+#slot canvas{transition:transform .25s ease-in}
+#app.slamq{animation:slamq .5s ease-out}
+@keyframes slamq{0%{transform:translate(0,0)}15%{transform:translate(-10px,8px)}30%{transform:translate(9px,-7px)}45%{transform:translate(-7px,5px)}60%{transform:translate(5px,-3px)}80%{transform:translate(-2px,1px)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -1628,16 +1649,16 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202l"></script>
-<script src="js/data.js?v=20261202l"></script>
-<script src="js/elem.js?v=20261202l"></script><script src="js/foes.js?v=20261202l"></script><script src="js/story.js?v=20261202l"></script><script src="lang/en.js?v=20261202l"></script><script src="lang/ja.js?v=20261202l"></script><script src="lang/zh.js?v=20261202l"></script><script src="js/i18n.js?v=20261202l"></script>
-<script src="js/art.js?v=20261202l"></script>
-<script src="js/fx.js?v=20261202l"></script>
-<script src="js/qte.js?v=20261202l"></script>
-<script src="js/beats.js?v=20261202l"></script><script src="js/game.js?v=20261202l"></script>
-<script src="js/hewie.js?v=20261202l"></script>
-<script src="js/c37.js?v=20261202l"></script>
-<script src="js/opening.js?v=20261202l"></script>
+<script src="lib/pixi.min.js?v=20261202v2a"></script>
+<script src="js/data.js?v=20261202v2a"></script>
+<script src="js/elem.js?v=20261202v2a"></script><script src="js/foes.js?v=20261202v2a"></script><script src="js/story.js?v=20261202v2a"></script><script src="lang/en.js?v=20261202v2a"></script><script src="lang/ja.js?v=20261202v2a"></script><script src="lang/zh.js?v=20261202v2a"></script><script src="js/i18n.js?v=20261202v2a"></script>
+<script src="js/art.js?v=20261202v2a"></script>
+<script src="js/fx.js?v=20261202v2a"></script>
+<script src="js/qte.js?v=20261202v2a"></script>
+<script src="js/beats.js?v=20261202v2a"></script><script src="js/game.js?v=20261202v2a"></script>
+<script src="js/hewie.js?v=20261202v2a"></script>
+<script src="js/c37.js?v=20261202v2a"></script>
+<script src="js/opening.js?v=20261202v2a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
