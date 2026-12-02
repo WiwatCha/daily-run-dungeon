@@ -1,5 +1,5 @@
 function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
- const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
+ const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';if(window.LUMEN)LUMEN.fly(c,a,o);g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
  Object.assign(g.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:0,zIndex:80,pointerEvents:'none'});
  const stp=document.createElement('b');stp.className='cstamp';stp.textContent=TX('ใช้แล้ว!');g.appendChild(stp);document.body.appendChild(g);
  const dx=b.left+b.width/2-(a.left+a.width/2),dy=(c.role==='atk'?b.top+b.height*.45:b.top+b.height/2)-(a.top+a.height/2);

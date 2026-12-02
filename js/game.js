@@ -334,7 +334,7 @@ function trialAct(a,b){const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,el
  if(a==='prgo'){trialStart(S.prR||null,true,foes[S.prF||0]);return true}
  return false}
 function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
- const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
+ const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';if(window.LUMEN)LUMEN.fly(c,a,o);g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
  Object.assign(g.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:0,zIndex:80,pointerEvents:'none'});
  const stp=document.createElement('b');stp.className='cstamp';stp.textContent=TX('ใช้แล้ว!');g.appendChild(stp);document.body.appendChild(g);
  const dx=b.left+b.width/2-(a.left+a.width/2),dy=(c.role==='atk'?b.top+b.height*.45:b.top+b.height/2)-(a.top+a.height/2);
@@ -1087,6 +1087,7 @@ const BEATS={"bgm/dark_battle_Midnight_Gambit":[159.205,0.1],"bgm/dark_boss_The_
  MUS.grid=()=>{const b=src&&kk&&BEATS[kk];if(!b||!AC)return 0;const p=60/b[0];return p<.42?p*2:p};
  MUS.beatIn=(ms,ph)=>{const b=src&&kk&&BEATS[kk];if(!b||!AC||window.__auto)return 0;const p=60/b[0],gr=p<.42?p*2:p,lp=MLOOP[kk],lat=(AC.outputLatency||AC.baseLatency||0);let e=AC.currentTime-t0-lat+ms/1000;
   if(lp&&e>=lp[1])e=lp[0]+(e-lp[1])%(lp[1]-lp[0]);const bm=window.BEATMAP&&BEATMAP[kk];if(bm&&bm.b.length>8){/* librosa beat map: land on the next real beat, prefer a strong hit (kick/snare) within ~1 grid */const em=e*1000,B=bm.b;let i=B.findIndex(x=>x>=em-15);if(i>=0){if(ph){const j=i+1<B.length?i+1:i;return Math.max(0,Math.round((B[i]+(B[j]-B[i])*ph)-em))}let k=i;for(let q=i;q<B.length&&B[q]-B[i]<=gr*1000*1.05;q++)if(bm.a[q]){k=q;break}return Math.max(0,Math.round(B[k]-em))}}const f=(((e-b[1])/gr-(ph||0))%1+1)%1;return Math.round((f<.02?0:(1-f))*gr*1000)};
+ MUS.pos=()=>{if(!src||!kk||!AC)return null;const lp=MLOOP[kk];let e=AC.currentTime-t0-(AC.outputLatency||AC.baseLatency||0);if(lp&&e>=lp[1])e=lp[0]+(e-lp[1])%(lp[1]-lp[0]);return{e:e*1000,k:kk}};// v51 Lumen pulse (js/lumen.js)
  MUS.beatPer=ms=>{const gr=MUS.grid();if(!gr)return ms;const k=Math.max(1,Math.round(ms/1000/gr));return Math.round(k*gr*1000)};
  MUS.synthOn=()=>o.playing();MUS.cur=()=>kk;
  MUS.start=k=>{if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(!MUSB[k]){if(!MLOOP[k])return o.start(k);const fb=k.endsWith('_boss')?'boss':'battle';if(!MUSB[fb])return o.start('battle');k=fb}if(src&&kk===k)return;MUS.stop(true);kk=k;
