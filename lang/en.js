@@ -833,3 +833,4 @@ Object.assign(window.I18N.en,{"ปิดเกมแล้ว": "Game closed", "
 Object.assign(window.I18N.en,{"กระสุนทอง": "gold rounds", "พลัง": "Energy", "ทิศที่ต้องปัด": "Swipe this way", "การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด": "Attack cards = +3 gold rounds (×2 dmg) · the gun only auto-reloads 2 rounds, slowly"});
 Object.assign(window.I18N.en,{"ทีมเรา": "TEAM"});
 (window.I18N.en["ยิงสกัดการโจมตี!"]="Shoot it down!");
+Object.assign(window.I18N.en,{"ท่าหลอก! รอจังหวะ":"FEINT! Wait for it","หลอก!":"Feint!"});

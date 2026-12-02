@@ -98,7 +98,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
- else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=220*slow,PW=100*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=150;root.classList.add('qx-wait');
+ else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,GW=220*slow,PW=100*slow;W=T+GW+60;if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=150;root.classList.add('qx-wait');
   // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
   bigArrow(dir,gd);
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
@@ -111,8 +111,8 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=now(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){katana(dir,dt<=PW?'#ffd166':'#7fd4ff');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=now();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
-  st.tick=()=>{const t=now(),dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(RS-52)*(1-t/T))*s);ring.setAttribute('stroke',go?gd:pc);
-   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):TX('รอ…');if(t>T+GW)end('miss')};
+  st.tick=()=>{const t=now(),dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(RS-52)*(1-prog(t)/T0))*s);ring.setAttribute('stroke',go?gd:pc);
+   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):HD&&t>=HA&&t<HA+HD?TX('หลอก!'):TX('รอ…');if(t>T+GW)end('miss')};
  }
  else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
   const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);

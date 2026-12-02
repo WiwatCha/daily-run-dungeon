@@ -137,15 +137,17 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
   const hv=window.__forceHV?(window.__forceHV=0,1):heavyNext(F);F.atkN=(F.atkN||0)+1;F.hv=hv?1:0;const ub=!hv&&dodgeNext(F);F.ub=ub?1:0;
   if(hv&&await coreCut(F)){res=null;F.hv=0;p.inc=0}
   else if(ub){const first=!(P.tips&&P.tips.dg),n={fight:1,elite:2,ghost:2,boss:3}[F.type]||1;let hh=0;FX.mood('angry');danger(TX('บล็อกไม่ได้! เตรียมปัดหลบตามลูกศรสีเขียว'));
-   if(!window.__auto)await sleep(first?1500:650);setSlow(true);res=await doQTE('dodge',{n,label:TX('หลบ!'),slow:first?1.45:1,T:F.type==='boss'?700:760,onCount:a=>{hh=a}});setSlow(false);
+   if(!window.__auto){await sleep(first?1500:650);const w=MUS.beatIn?MUS.beatIn((F.type==='boss'?700:760)*(first?1.45:1)):0;if(w>40)await sleep(w)}setSlow(true);res=await doQTE('dodge',{n,label:TX('หลบ!'),slow:first?1.45:1,T:F.type==='boss'?700:760,onCount:a=>{hh=a}});setSlow(false);
    if(window.__auto||P.assist||!window.QX)hh=res==='miss'?0:n;if(first){P.tips=P.tips||{};P.tips.dg=1;saveP()}
    F.ubh=hh;F.ubn=n;p.blk=0;p.inc=(hh>=n?0:((n-hh)/n)*1.5)*incM();if(res==='miss')FX.mood('sneer',1200)}
   else if(hv){let n={fight:3,elite:4,ghost:4,boss:5}[F.type]+(F.type==='boss'&&foe.hp<foe.max*.5?1:0);let h=0;FX.mood('angry');setSlow(true);const sig=F.type==='boss'&&!!window.QX;if(sig)n=Math.max(2,n-2);danger(sig?TX('ท่าพิเศษบอส! ลากตัดผนึกในวงแดงตามรูป ก่อนวงทองหมด'):TX('ฟันสวนตามเส้นให้ครบ ลดดาเมจครั้งละ 20%'));FX.flash('#ff1a40',.3);if(window.__auto)await sleep(600);else{await FX.foeCharge(foe.mvs&&foe.mvs.c);await FX.foeLunge(foe.mvs&&foe.mvs.c)}
-   res=await doQTE(sig?'sigil':'slashes',{n,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
+   res=await doQTE(sig?'sigil':'slashes',{n,per:!sig&&MUS.beatPer?MUS.beatPer(1150):undefined,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
    FX.lungeEnd(h>=n?'perfect':h>=n/2?'good':'miss');FX.mood(h>=n?'dazed':h<n/2?'sneer':'',1300);F.hvh=h;F.hvn=n;p.inc=(h>=n?0:Math.max(0,1-(sig?.8/n:.2)*h))*(foe.charged?1:F.type==='boss'&&S.camp?2:1.4)*incM()}
   else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะยิงสกัดให้หมดก่อนถึงตัว'));novaHint();if(!window.__auto)await sleep(450);
    res=await doQTE('shoot',{n,label:TX('ยิงสกัด!'),T:S.isTut?2300:1700,onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
-  else{res=await doQTE('parry',{label:at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:pick(Math.random,['l','r','dl','dr','u']),ranged:at==='ranged',T:S.isTut?1100:900});
+  else{const pT=S.isTut?1100:900,bi=MUS.beatIn||(()=>0);/* v45: strike lands on the music beat; elite/boss sometimes feint (hesitate, then hit OFF-beat) */const fe=!S.isTut&&!window.__auto&&(F.type==='boss'||F.type==='elite'||F.type==='ghost')&&MUS.grid&&MUS.grid()&&Math.random()<.3;let hold=0;
+   if(fe){hold=300+bi(pT+300,.5)}else{const w=bi(pT);if(w>40)await sleep(w)}
+   res=await doQTE('parry',{label:fe?TX('ท่าหลอก! รอจังหวะ'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:pick(Math.random,['l','r','dl','dr','u']),ranged:at==='ranged',T:pT,hold});
   FX.parryResult(res,at);(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c);await sleep(420)}
  deckFx(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk);if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
