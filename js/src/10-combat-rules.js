@@ -37,7 +37,12 @@ const CK=()=>{const c=capId();if(!c||!CPTK[c]||(typeof S!=='undefined'&&S.isTut)
 const capOf=id=>{const c=CARDS[id];if(!c)return null;const v=CAPV[c.role][c.r];return{role:c.role,v}};
 const capTxt=id=>{if(CPTK[id])return TX(CPTK[id].t);const k=capOf(id);if(!k)return'';return k.role==='atk'?`${TX('การ์ดจู่โจมชาร์จเร็วขึ้น')} ${Math.round(k.v*100)}%`:k.role==='def'?`${TX('การ์ดปกป้องติด LINK ได้หลังการ์ดทุกแบบ')}${k.v?` · ${TX('โล่')} +${Math.round(k.v*100)}%`:''}`:`${TX('การ์ดสนับสนุนเติมเกจทีม')} +${k.v} ${TX('ทุกครั้งที่เล่น')}`};
 const capFx=role=>{const c=capId();if(!c||S.isTut||!UNL().cap)return 0;if(CPTK[c]){const K=CPTK[c];return role==='atk'?K.atkChg||0:role==='def'?(K.defLink?K.blk||1e-9:0):role==='sup'?K.sync||0:0}const k=capOf(c);return k.role===role?k.v||1e-9:0};
-const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||f.lastRole!=null&&(CARDS[id].lk.after===f.lastRole||!!(f.hmax&&CARDS[id].role==='def'&&capFx('def')));
+// v50 LINK recipes: 3 fixed role orders. Each step in order = small LINK (card's own LINK bonus); finishing all 3 = recipe effect.
+// Progress is per recipe and carries over between Counter phases; the last card of one recipe can start the next (S-A-D-A-S = C then B).
+const RCP={A:['atk','def','sup'],B:['def','atk','sup'],C:['sup','atk','def']};
+const rcpWild=(f,id)=>!!(f.hmax&&CARDS[id].role==='def'&&capFx('def'));
+const rcpStep=(f,role,wild)=>{const pr=f.rp||{},nx={},done=[];let link=false;for(const k in RCP){const R=RCP[k],i=pr[k]||0;let v=i>0&&(R[i]===role||wild)?i+1:R[0]===role?1:0;if(v>=2)link=true;if(v>=3){done.push(k);v=R[0]===role?1:0}nx[k]=v}return{nx,done,link}};
+const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||rcpStep(f,CARDS[id].role,rcpWild(f,id)).link;
 // ----- v13 deck styles: half the deck in one role (3/4 = tier II), otherwise HARMONY -----
 const STY={blitz:{n:'BLITZ',i:'⚔️',c:'#ff5a6e',d:TX('โจมตีต่อเนื่องสะสม Momentum +8% ต่อใบ (สูงสุด 5) · เกจ BREAK ขึ้นเร็ว 50% · แต่โดนตีเจ็บขึ้น 15% และโดนตีแล้ว Momentum หาย')},bastion:{n:'BASTION',i:'🛡️',c:'#3db9ff',d:TX('ปัดป้องสำเร็จเก็บ Counter Charge (สูงสุด 3) สวนกลับแรงขึ้นทีละ 50% · ท่าหนักช้าลง 30% · แต่ดาเมจการ์ด -15%')},tactician:{n:'TACTICIAN',i:'✨',c:'#4fe08f',d:TX('การ์ดสนับสนุน +2 วินาทีให้นาฬิกาและเร่งชาร์จเพื่อน · เกจทีมเต็มไว 50% · แต่ดาเมจการ์ด -10%')},harmony:{n:'HARMONY',i:'☯️',c:'#ffd166',d:TX('ทีมสมดุล ดาเมจ +5% และโดนตีเบาลง 5%')}};
 const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>c[CARDS[id].role]++);const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};
@@ -46,19 +51,19 @@ const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k===
 const incM=()=>{const F=S.f;if(!F)return 1;const k=F.sty&&F.sty.k;return(S.isTut?1:INC)*(1-(CK().guard||0))*(F.od?1.5:1)*(k==='blitz'?1.15:k==='harmony'?.95:1)};
 const setSlow=on=>{if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.toggle('slowmo',on)};
 const csOf=id=>{const F=S.f;if(!F)return cardStats(id);F.cs=F.cs||{};return F.cs[id]||(F.cs[id]=cardStats(id))};
-function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),L=linkReady(f,id),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(f.hmax&&S.trial){if(S.trial==='chain')m*=L?2:.5;if(S.trial==='gunner'&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
- if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;if(K.blaze)f.blz=c.role==='atk'?Math.min(4,(f.blz||0)+1):0;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
+function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),RS=rcpStep(f,c.role,rcpWild(f,id)),L=(f.mod&&f.mod[id]==='link')||RS.link,e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(f.hmax&&S.trial){if(S.trial==='chain')m*=L?2:.5;if(S.trial==='gunner'&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
+ if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;f.rp=RS.nx;if(K.blaze)f.blz=c.role==='atk'?Math.min(4,(f.blz||0)+1):0;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
  const hl=[];if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*em*ca),cc=f.critC||0,cd=f.critD||1.5;for(let k=0;k<(e.hits||1);k++){const cr=cc>0&&Math.random()<cc,d=hit(f,t,cr?Math.round(per*cd):per);dealt+=d;hl.push([d,cr])}}
  if(e.blk){blk=Math.round(e.blk*m*(f.hmax&&c.role==='def'?1+capFx('def'):1));f.blk+=blk}if(e.bash)dealt+=hit(f,t,f.blk);if(e.weak)t.weak+=e.weak;
- if(e.heal){heal=Math.min(f.max-f.hp,Math.round(e.heal*m*(1+(K.heal||0))));f.hp+=heal}if(e.en)f.en=f.hmax?Math.min(EN_MAX,f.en+e.en):f.en+e.en;if(e.draw)drawN(f,e.draw,r);if(e.buff)f.buff+=e.buff;return{dealt,blk,heal,link:L,em:e.dmg||e.bash?em:1,fm,hl,crits:hl.filter(x=>x[1]).length}}
-const startTurn=(f,r)=>{f.blk=0;f.en=3;f.lastRole=null;f.buff=0;drawN(f,4,r)};
+ if(e.heal){heal=Math.min(f.max-f.hp,Math.round(e.heal*m*(1+(K.heal||0))));f.hp+=heal}if(e.en)f.en=f.hmax?Math.min(EN_MAX,f.en+e.en):f.en+e.en;if(e.draw)drawN(f,e.draw,r);if(e.buff)f.buff+=e.buff;return{dealt,blk,heal,link:L,rcp:RS.done,em:e.dmg||e.bash?em:1,fm,hl,crits:hl.filter(x=>x[1]).length}}
+const startTurn=(f,r)=>{f.blk=0;f.en=3;f.lastRole=null;f.rp=null;f.buff=0;drawN(f,4,r)};
 const endTurn=f=>{if(f.weak>0)f.weak--};
-function ghostPlan(g,r){const cl=structuredClone({...g,lv:null,blk:0,en:3,lastRole:null,buff:0}),dummy={hp:999,blk:0,weak:0,str:0},plan=[];
+function ghostPlan(g,r){const cl=structuredClone({...g,lv:null,blk:0,en:3,lastRole:null,rp:null,buff:0}),dummy={hp:999,blk:0,weak:0,str:0},plan=[];
  for(let k=0;k<10;k++){const ok=cl.hand.map((id,i)=>[id,i]).filter(([id])=>CARDS[id].c<=cl.en);if(!ok.length)break;let best=null,bs=-9;
   for(const [id,i] of ok){const c=CARDS[id];let s=r()*.3+(c.role==='atk'?g.h.aggr:c.role==='def'?1-g.h.aggr+(g.hp<g.max*.4?.4:0):.45);if(linkReady(cl,id))s+=.3+.6*g.h.linky;if(c.c===0)s+=.2;if(s>bs){bs=s;best=[id,i]}}
   cl.hand.splice(best[1],1);applyCard(cl,dummy,best[0],r);plan.push(best[0])}g.plan=plan;g.intent={dmg:999-dummy.hp,blk:cl.blk}}
 const ghostPrep=(g,r)=>{drawN(g,g.hs||4,r);ghostPlan(g,r)};
-function ghostExec(g,t,r,log){g.blk=0;g.en=3;g.lastRole=null;g.buff=0;
+function ghostExec(g,t,r,log){g.blk=0;g.en=3;g.lastRole=null;g.rp=null;g.buff=0;
  for(const id of g.plan){const i=g.hand.indexOf(id);if(i<0||CARDS[id].c>g.en)continue;g.hand.splice(i,1);const o=applyCard(g,t,id,r);g.disc.push(id);if(log)log(`${TX("เอคโค่ใช้")} ${CARDS[id].n}${o.link?' LINK!':''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}`);if(t.hp<=0)break}
  g.disc.push(...g.hand);g.hand=[];g.plan=[]}
 function enemyAct(e,p,log){e.blk=0;const x=curMv(e);nextMv(e);

@@ -116,16 +116,16 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  }
  else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
   const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
-  el('circle',{cx,cy,r:44*s,fill:'rgba(61,224,255,.12)',stroke:'#3de0ff','stroke-width':3,opacity:.8},G);
-  hint(TX('มิสไซล์พุ่งมา! <b>แตะที่มิสไซล์</b>เพื่อยิงสกัดให้หมดก่อนถึงตัว'));
+  {const bt=el('text',{x:cx,y:cy+10*s,'text-anchor':'middle','font-size':30*s,opacity:.55},G);bt.textContent='🛡'}// v50: no tap-circle in the middle (players tapped it); only a small 'our team' marker
+  hint(TX('มิสไซล์พุ่งมา! <b>แตะที่ตัวมิสไซล์</b>ทีละลูก ให้หมดก่อนถึงตัวเรา'));
   for(let i=0;i<n;i++){const a=-Math.PI*(.12+.76*Math.random()),sx=cx+Math.cos(a)*R0*1.25,sy=cy+Math.sin(a)*R0;const g=el('g',{class:'qxmsl'},G);
    const tr=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'#ffb347','stroke-width':8*s,'stroke-linecap':'round',opacity:.55,filter:'url(#qxg)'},g);
-   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'none',stroke:'#ff2448','stroke-width':3,'stroke-dasharray':'6 6'},g);
+   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'rgba(255,36,72,.14)',stroke:'#ff2448','stroke-width':3},g);// v50: solid target that moves WITH the missile = tap here
    const hd=el('polygon',{points:`${14*s},0 ${-10*s},${-8*s} ${-6*s},0 ${-10*s},${8*s}`,fill:'#fff',stroke:'#ff2448','stroke-width':3,filter:'url(#qxg)'},g);
    ms.push({t0:i*gap,sx,sy,g,tr,tg,hd,x:sx,y:sy,dead:0})}
   const fin=()=>{if(done<n)return;o.onCount&&o.onCount(h);end(h>=n?'perfect':h>=Math.ceil(n/2)?'good':'miss')};
   const kill=m=>{m.dead=1;done++;h++;burst(m.x,m.y,'#ffd166',true);streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
-  st.down=(x,y)=>{let best=null,bd=1e9;for(const m of ms){if(m.dead||now()<m.t0)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<HR*1.3&&d<bd){bd=d;best=m}}if(best)kill(best)};
+  st.down=(x,y)=>{let best=null,bd=1e9;for(const m of ms){if(m.dead||now()<m.t0)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<HR*1.8&&d<bd){bd=d;best=m}}if(best)kill(best)};
   st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best)kill(best)};
   st.tick=()=>{const t=now();for(const m of ms){if(m.dead)continue;const p=(t-m.t0)/T;if(p<0){m.g.setAttribute('opacity',0);continue}m.g.setAttribute('opacity',1);
     const e=p*p*(.6+.4*p),wob=Math.sin(p*9+m.t0)*30*s*(1-p),dx=cx-m.sx,dy=cy-m.sy,L=Math.hypot(dx,dy);m.x=m.sx+dx*e-dy/L*wob;m.y=m.sy+dy*e+dx/L*wob;
