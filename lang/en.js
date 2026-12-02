@@ -832,3 +832,4 @@ Object.assign(window.I18N.en,{"เต็ม = ศัตรูมึน": "full =
 Object.assign(window.I18N.en,{"ปิดเกมแล้ว": "Game closed", "บันทึกความคืบหน้าแล้ว · เบราว์เซอร์ไม่อนุญาตให้เกมปิดแท็บเอง กด Ctrl+W (Mac: ⌘+W) หรือปิดแท็บนี้": "Progress saved · browsers don't let a game close its own tab. Press Ctrl+W (Mac: ⌘+W) or close this tab"});
 Object.assign(window.I18N.en,{"กระสุนทอง": "gold rounds", "พลัง": "Energy", "ทิศที่ต้องปัด": "Swipe this way", "การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด": "Attack cards = +3 gold rounds (×2 dmg) · the gun only auto-reloads 2 rounds, slowly"});
 Object.assign(window.I18N.en,{"ทีมเรา": "TEAM"});
+(window.I18N.en["ยิงสกัดการโจมตี!"]="Shoot it down!");

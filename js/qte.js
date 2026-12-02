@@ -15,10 +15,12 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  if(typeof document==='undefined'||!document.body){resolve('good');return}
  if(active)active.end('miss',true);
  const W0=innerWidth,H0=innerHeight,s=clamp(Math.min(W0,H0*0.9)/520,.62,1.25);
- const pos=o.pos||{x:W0/2,y:H0*.5};const cx=clamp(pos.x,150*s,W0-150*s),cy=clamp(pos.y,170*s,H0-170*s);
+ // v45: parry/dodge = big swipe arrow at SCREEN CENTER, timing ring moved aside (right in landscape, below in portrait)
+ const split=(kind==='parry'||kind==='dodge')&&!o.pos,land=W0>H0*1.1,acx=W0/2,acy=H0*(land?.5:.47);
+ const pos=o.pos||(split?(land?{x:W0/2+330*s,y:H0*.5}:{x:W0/2,y:acy+250*s}):{x:W0/2,y:H0*.5});const cx=clamp(pos.x,150*s,W0-150*s),cy=clamp(pos.y,170*s,H0-170*s);
  const col=o.color||'#3de0ff',slow=o.slow||1;
  const root=document.createElement('div');root.id='qx';root.className='qx k-'+kind;root.dataset.dir=o.dir||(o.dirs||[]).join(',');root.style.setProperty('--qc',col);
- root.innerHTML=`<div class="qxlbl" style="top:${Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
+ root.innerHTML=`<div class="qxlbl" style="top:${split&&!land?Math.max(8,acy-245*s):Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
  const svg=el('svg',{class:'qxsvg',width:W0,height:H0,viewBox:`0 0 ${W0} ${H0}`});root.appendChild(svg);
  const defs=el('defs',{},svg);const fl=el('filter',{id:'qxg',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);el('feGaussianBlur',{stdDeviation:'5',result:'b'},fl);const fm=el('feMerge',{},fl);el('feMergeNode',{in:'b'},fm);el('feMergeNode',{in:'SourceGraphic'},fm);
  const G=el('g',{},svg),FXL=el('g',{},svg),trail=el('polyline',{class:'qxtrail',points:''},svg);
@@ -34,10 +36,13 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const st=el('g',{transform:`translate(${cx},${cy})`,opacity:0},FXL);for(const r of [45,-45,0])el('line',{x1:-60*s,y1:0,x2:60*s,y2:0,stroke:'#fff','stroke-width':r?5:3,transform:`rotate(${r})`,filter:'url(#qxg)'},st);
   let k=0;const an=()=>{k+=1/9;const e=Math.min(1,k*1.6);a.setAttribute('stroke-dashoffset',len*(1-e));b.setAttribute('stroke-dashoffset',len*(1-e));const z=k>.35?Math.min(1,(k-.35)*3):0;st.setAttribute('opacity',z?1-Math.max(0,(k-.6)*2.5):0);st.setAttribute('transform',`translate(${cx},${cy}) scale(${.4+z*1.4})`);if(k<1)requestAnimationFrame(an);else{a.remove();b.remove();st.remove()}};requestAnimationFrame(an);burst(cx,cy,c,true)}
  function arrow(dir,len,c,parent,cx0,cy0){const v=DIRS[dir],L=len*s,x0=(cx0??cx)-v[0]*L,y0=(cy0??cy)-v[1]*L,x1=(cx0??cx)+v[0]*L,y1=(cy0??cy)+v[1]*L,g=el('g',{class:'qxarrow'},parent||G);
-  el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':30*s,'stroke-linecap':'round',opacity:.25},g);
-  el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':10*s,'stroke-linecap':'round',filter:'url(#qxg)',class:'qxflow','stroke-dasharray':`${18*s} ${14*s}`},g);
-  const a=Math.atan2(v[1],v[0]),h=34*s,p=[[x1+Math.cos(a)*h*.5,y1+Math.sin(a)*h*.5],[x1+Math.cos(a+2.5)*h,y1+Math.sin(a+2.5)*h],[x1+Math.cos(a-2.5)*h,y1+Math.sin(a-2.5)*h]];
+  el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':Math.max(30,len*.3)*s,'stroke-linecap':'round',opacity:.25},g);
+  el('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:c,'stroke-width':Math.max(10,len*.13)*s,'stroke-linecap':'round',filter:'url(#qxg)',class:'qxflow','stroke-dasharray':`${18*s} ${14*s}`},g);
+  const a=Math.atan2(v[1],v[0]),h=Math.max(34,len*.45)*s,p=[[x1+Math.cos(a)*h*.5,y1+Math.sin(a)*h*.5],[x1+Math.cos(a+2.5)*h,y1+Math.sin(a+2.5)*h],[x1+Math.cos(a-2.5)*h,y1+Math.sin(a-2.5)*h]];
   el('polygon',{points:p.map(q=>q.join(',')).join(' '),fill:c,filter:'url(#qxg)'},g);el('circle',{cx:x0,cy:y0,r:12*s,fill:'none',stroke:c,'stroke-width':4},g);return g}
+ function bigArrow(dir,c){const B=el('g',{class:'qxbadge qxbig'},G),v=DIRS[dir],L=125*s;
+  el('line',{x1:acx-v[0]*L,y1:acy-v[1]*L,x2:acx+v[0]*L,y2:acy+v[1]*L,stroke:'rgba(4,8,20,.75)','stroke-width':54*s,'stroke-linecap':'round'},B);
+  arrow(dir,125,c,B,acx,acy);return B}
  // ---- pointer + trail ----
  let down=null,moved=false;
  const onDown=e=>{e.preventDefault();down={x:e.clientX,y:e.clientY,t:now()};tpts=[[e.clientX,e.clientY]];moved=false;try{root.setPointerCapture(e.pointerId)}catch(_){}st.down&&st.down(e.clientX,e.clientY)};
@@ -95,7 +100,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  }
  else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=220*slow,PW=100*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=150;root.classList.add('qx-wait');
   // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
-  {const by=Math.min(cy+(RS+78)*s,innerHeight-62*s),B=el('g',{class:'qxbadge'},G);el('circle',{cx,cy:by,r:54*s,fill:'rgba(8,12,28,.88)',stroke:gd,'stroke-width':4*s},B);arrow(dir,26,gd,B,cx,by);const lt=el('text',{x:cx,y:by+(54+20)*s,'text-anchor':'middle','font-size':16*s,'font-weight':800,fill:gd},B);lt.textContent=TX('ทิศที่ต้องปัด')}
+  bigArrow(dir,gd);
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
   el('circle',{cx,cy,r:(52+K*GW*.5)*s,fill:'none',stroke:'#fff','stroke-width':K*GW*s,opacity:.07},G);
   el('circle',{cx,cy,r:52*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,2*K*PW*s),opacity:.38,class:'qxband'},G);
@@ -132,7 +137,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
    el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
-   arrow(dir,90,gc);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#ffd166','stroke-width':Math.max(10,2*182/T*PW*s),opacity:.38,class:'qxband'},G);ring=el('circle',{cx,cy,r:230*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':3},G);st.cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':24*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);root.classList.add('qx-wait');
+   if(split)bigArrow(dir,gc);else arrow(dir,90,gc);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#ffd166','stroke-width':Math.max(10,2*182/T*PW*s),opacity:.38,class:'qxband'},G);ring=el('circle',{cx,cy,r:230*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':3},G);st.cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':24*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);root.classList.add('qx-wait');
    G.querySelectorAll('.qxq').forEach(e=>e.remove());if(n>1)for(let k=0;k<n;k++)el('circle',{cx:cx+(k-(n-1)/2)*30*s,cy:cy+160*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
    hint(`${TX('บล็อกไม่ได้! รอวงแดงเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดหลบตามลูกศรสีเขียว</b>')}${n>1?` ${i+1}/${n}`:''}`);ts=now()};
   const next=(ok,perf)=>{st.wait=1;if(ok){h++;if(perf)pf++;const v=DIRS[st.dir];streak(cx,cy,cx+v[0]*190*s,cy+v[1]*190*s,gc);burst(cx+v[0]*120*s,cy+v[1]*120*s,perf?'#ffd166':gc,perf);o.onHit&&o.onHit(i)}else{burst(cx,cy,rc,true);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220)}

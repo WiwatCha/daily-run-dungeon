@@ -1511,6 +1511,58 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 /* v44: gold rounds */
 .ammoui .apips i.on.gold{background:linear-gradient(180deg,#fff 0 35%,#ffd166 35%)!important;box-shadow:0 0 6px #ffb400!important;border-color:#fff3c0!important}
 @media (max-width:560px){.tpanel .tp-wave{height:26px}.tpanel .tp-enl{padding:2px 8px;font-size:13px}.tpanel .ennum{font-size:18px;padding:0 8px}.sync .ult{min-width:0;font-size:14px!important}}
+/* ==== v43 card revamp: lightning cost orb, role ribbon, hex rarity, big damage plate ==== */
+.card{container-type:inline-size}
+.card .ecost{position:absolute;z-index:6;top:1.5cqw;left:1.5cqw;width:36cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#2a1a02 0 44%,#6b4a0a 52%,transparent 56%),conic-gradient(from 20deg,#d9dee8,#5b6272 12%,#aeb5c4 25%,#3a404d 38%,#c8ced9 52%,#4b5260 66%,#e4e8f0 80%,#5b6272 92%,#d9dee8);
+ box-shadow:0 0 0 1px rgba(0,0,0,.7),0 2px 6px rgba(0,0,0,.7),0 0 5cqw rgba(255,190,40,.55)}
+.card .ecost::before{content:'';position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle at 50% 45%,#5a3a00,#1a0f00 70%);box-shadow:inset 0 0 0 .8cqw #ffc531,inset 0 0 3cqw rgba(255,190,40,.8),0 0 3cqw rgba(255,200,60,.9)}
+.card .ecost b{position:relative;z-index:2;font:900 25cqw/1 'Chakra Petch',Kanit,sans-serif;color:#ffe066;-webkit-text-stroke:.9cqw #3a2200;paint-order:stroke fill;text-shadow:0 0 2.5cqw #ffb400,0 0 6cqw rgba(255,160,0,.8);margin-left:-2cqw}
+.card .ecost .ebolt{position:absolute;z-index:3;right:2%;top:48%;font-style:normal;font-size:9cqw;line-height:1;filter:drop-shadow(0 0 2cqw #ffd000);animation:ebolt 1.6s ease-in-out infinite}
+.card .ezap{position:absolute;inset:-14%;width:128%;height:128%;z-index:1;overflow:visible;fill:none;stroke:#ffd84a;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1.2cqw #ffb400)}
+.card .ezap ellipse{stroke-width:1.4;stroke-dasharray:60 14 20 10 90 30;opacity:.85}
+.card .ezap .ez1{transform-origin:50% 50%;animation:ezspin 3.2s linear infinite}.card .ezap .ez2{transform-origin:50% 50%;animation:ezspin 4.6s linear infinite reverse}
+.card .ezap path{stroke-width:1.6;opacity:0}.card .ezap .ez3{animation:ezfl 1.9s steps(1) infinite}.card .ezap .ez4{animation:ezfl 1.9s steps(1) .95s infinite}
+@keyframes ezspin{to{transform:rotate(360deg)}}@keyframes ezfl{0%{opacity:1}8%{opacity:.2}12%{opacity:.9}20%,100%{opacity:0}}@keyframes ebolt{50%{transform:scale(1.18);filter:drop-shadow(0 0 3.5cqw #ffe066)}}
+.card.full .ecost{animation:pulse .6s infinite alternate}
+.card:disabled .ecost b{color:#c9c2a8}.card:disabled .ezap{opacity:.35}
+/* role ribbon top-right */
+.card .role{top:3cqw!important;right:0!important;left:auto;padding:.6cqw 4cqw .6cqw 5cqw!important;border-radius:0!important;font:italic 800 clamp(9px,8.5cqw,14px)/1.25 Kanit!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.7);
+ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),var(--c))!important;clip-path:polygon(4cqw 0,100% 0,100% 100%,0 100%);box-shadow:none!important;z-index:5}
+.card .role .ico{display:inline-block!important;width:1em!important;height:1em!important}
+/* rarity hexagon under the ribbon */
+.card .rar{top:15cqw!important;right:3cqw!important;left:auto!important;width:17cqw;height:15cqw;padding:0!important;display:grid;place-items:center;border-radius:0!important;
+ clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(6,9,22,.85) 60%)!important;font:italic 900 clamp(8px,6.5cqw,12px)/1 Kanit!important;letter-spacing:0!important}
+.card .stars{top:auto!important;bottom:auto;left:auto!important;right:3cqw;top:31cqw!important;font-size:clamp(8px,6.5cqw,11px)}
+.card .elb.onc{top:37cqw!important;left:4cqw!important;width:12cqw!important;height:12cqw!important}
+.card .lka{top:51cqw!important;left:2cqw!important}
+.card .advl{top:52cqw!important}
+/* frame: steel bezel + element-colored neon inner line */
+.card .frm::after{content:'';position:absolute;inset:3px;border-radius:inherit;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
+/* bottom panel: name + big damage plate */
+.card .bd{padding:0 3cqw 3cqw!important;gap:1cqw!important}
+.card .nm{font:italic 800 clamp(11px,11cqw,18px)/1.1 Kanit!important;color:#e8f7ff;text-shadow:0 0 3cqw rgba(61,224,255,.7),0 2px 3px #000}
+.card .oc{gap:1.5cqw!important}
+.card .oc i{position:relative;font:900 clamp(14px,19cqw,28px)/1.05 'Chakra Petch',Kanit,sans-serif!important;padding:.8cqw 2.5cqw!important;border-radius:2cqw!important;letter-spacing:-.02em;
+ background:rgba(6,12,28,.82)!important;color:#fff!important;border:1px solid var(--pc,#3de0ff);box-shadow:inset 0 0 3cqw color-mix(in srgb,var(--pc,#3de0ff) 35%,transparent),0 0 2cqw color-mix(in srgb,var(--pc,#3de0ff) 40%,transparent);text-shadow:0 0 2cqw var(--pc,#3de0ff),0 1px 2px #000;max-width:100%;overflow:hidden;text-overflow:clip}
+.card .oc .o-atk{--pc:#ff4d6d}.card .oc .o-def{--pc:#4da6ff}.card .oc .o-hp{--pc:#3ddc84}
+.card .oc .o-ut{--pc:#ffd166;font:800 clamp(9px,8.5cqw,13px)/1.2 Kanit!important;color:#ffe9a8!important}
+.card .oc i:not(.o-ut)::before,.card .oc i:not(.o-ut)::after{content:'';position:absolute;width:2.5cqw;height:2.5cqw;border:2px solid var(--pc);pointer-events:none}
+.card .oc i:not(.o-ut)::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.card .oc i:not(.o-ut)::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.card .oc i s{text-decoration:none;font-size:.6em;margin-right:.15em;vertical-align:.12em}.card .oc i u{text-decoration:none;font-size:.7em;margin-left:.05em}
+@media (hover:hover) and (pointer:fine),(min-width:901px){.hand [data-a=play]::after{top:-21px!important;height:22px!important;min-width:24px!important;font-size:14px!important;line-height:18px!important;border-bottom-width:3px!important}.hand{padding-top:24px!important}}
+@media (prefers-reduced-motion:reduce){.card .ezap g,.card .ezap path,.card .ecost .ebolt{animation:none!important}.card .ezap path{opacity:.6}}
+
+/* v45 Nova shoot-down hint */
+.novah{position:fixed;z-index:9600;left:max(10px,calc(50% - 520px));top:30%;display:flex;align-items:center;gap:8px;pointer-events:none;animation:nvin .45s cubic-bezier(.2,1.6,.4,1) backwards}
+.novah img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid #7ff3ff;box-shadow:0 0 0 3px rgba(6,10,24,.9),0 0 22px #3de0ff;animation:nvbob .5s ease-in-out infinite alternate;background:#0a1630}
+.novah .nvb{position:relative;padding:8px 14px 9px;border-radius:16px;background:linear-gradient(160deg,#fff,#dff9ff);color:#0a2a44;font:800 18px/1.2 Kanit;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px #7ff3ff;white-space:nowrap}
+.novah .nvb small{display:block;font:800 11px Kanit;color:#1aa8c9;letter-spacing:.5px}.novah .nvb i{font-style:normal}
+.novah .nvb::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:10px solid #fff;border-left:0}
+.novah.mini img{width:48px;height:48px}.novah.mini .nvb{font-size:13px;padding:4px 9px}.novah.mini .nvb small{display:none}
+.novah.out{transition:opacity .35s,transform .35s;opacity:0;transform:translateX(-30px)}
+@keyframes nvin{from{opacity:0;transform:translateX(-60px) scale(.6)}}@keyframes nvbob{to{transform:translateY(-4px) rotate(-3deg)}}
+@media(max-width:560px){.novah{top:24%}.novah img{width:60px;height:60px}.novah .nvb{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1527,16 +1579,16 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202e"></script>
-<script src="js/data.js?v=20261202e"></script>
-<script src="js/elem.js?v=20261202e"></script><script src="js/foes.js?v=20261202e"></script><script src="js/story.js?v=20261202e"></script><script src="lang/en.js?v=20261202e"></script><script src="lang/ja.js?v=20261202e"></script><script src="lang/zh.js?v=20261202e"></script><script src="js/i18n.js?v=20261202e"></script>
-<script src="js/art.js?v=20261202e"></script>
-<script src="js/fx.js?v=20261202e"></script>
-<script src="js/qte.js?v=20261202e"></script>
-<script src="js/game.js?v=20261202e"></script>
-<script src="js/hewie.js?v=20261202e"></script>
-<script src="js/c37.js?v=20261202e"></script>
-<script src="js/opening.js?v=20261202e"></script>
+<script src="lib/pixi.min.js?v=20261202f"></script>
+<script src="js/data.js?v=20261202f"></script>
+<script src="js/elem.js?v=20261202f"></script><script src="js/foes.js?v=20261202f"></script><script src="js/story.js?v=20261202f"></script><script src="lang/en.js?v=20261202f"></script><script src="lang/ja.js?v=20261202f"></script><script src="lang/zh.js?v=20261202f"></script><script src="js/i18n.js?v=20261202f"></script>
+<script src="js/art.js?v=20261202f"></script>
+<script src="js/fx.js?v=20261202f"></script>
+<script src="js/qte.js?v=20261202f"></script>
+<script src="js/game.js?v=20261202f"></script>
+<script src="js/hewie.js?v=20261202f"></script>
+<script src="js/c37.js?v=20261202f"></script>
+<script src="js/opening.js?v=20261202f"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

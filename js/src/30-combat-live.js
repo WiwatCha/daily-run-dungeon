@@ -119,9 +119,12 @@ function crackBar(el,big){if(!el||!el.getBoundingClientRect||window.__auto)retur
 const crkW={f:null,p:null,t:0};if(!window.__auto){const ct=setInterval(()=>{const F=S.f;if(!F||S.screen!=='fight'){crkW.f=crkW.p=null;return}const now=Date.now(),fh=F.foe.hp,ph=F.p.hp;
  if(crkW.f!=null&&crkW.f-fh>F.foe.max*.012&&now-(crkW.tf||0)>160){crkW.tf=now;crackBar(document.querySelector('#app .foeinfo .ehp'),crkW.f-fh>F.foe.max*.06)}
  if(crkW.p!=null&&ph<crkW.p&&now-(crkW.tp||0)>160){crkW.tp=now;crackBar(document.querySelector('#app .ehp.me'),crkW.p-ph>F.p.max*.12)}crkW.f=fh;crkW.p=ph},90);if(ct&&ct.unref)ct.unref()}
+// v45: cute Nova hint when an enemy move can be shot down (full bubble the first 3 times per stage, then a small icon)
+function novaHint(){if(window.__auto)return;const R=S.run||S;R.novaN=(R.novaN||0)+1;const full=R.novaN<=3;document.querySelectorAll('.novah').forEach(e=>e.remove());
+ const o=document.createElement('div');o.className='novah'+(full?'':' mini');o.innerHTML=`<img src="art/ui/nova_face.webp" alt="Nova"><span class="nvb"><small>Nova</small>${TX('ยิงสกัดการโจมตี!')} <i>🎯</i></span>`;document.body.appendChild(o);setTimeout(()=>o.classList.add('out'),full?2600:1600);setTimeout(()=>o.remove(),full?3000:2000)}
 async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;
  if(window.__auto){const ok=Math.random()<(window.__auto==='miss'?.1:.35);if(ok)coreWin(F);return ok}
- F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อตัดท่า!')}`);
+ F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อตัดท่า!')}`);novaHint();
  const T0=Date.now(),dur=F.type==='boss'?2700:3000;while(Date.now()-T0<dur&&F.core.h<need&&foe.hp>0&&S.screen==='fight'&&S.f===F)await sleep(50);
  const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
 function coreWin(F){const {p,foe}=F,d=hit(p,foe,Math.round(foe.max*.04));addBreak(3);S.log.push(`<b>${TX('ตัดท่า!')}</b> ${TX('ขัดจังหวะท่าหนัก')} ${dDmg(d)}`);
@@ -140,7 +143,7 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
   else if(hv){let n={fight:3,elite:4,ghost:4,boss:5}[F.type]+(F.type==='boss'&&foe.hp<foe.max*.5?1:0);let h=0;FX.mood('angry');setSlow(true);const sig=F.type==='boss'&&!!window.QX;if(sig)n=Math.max(2,n-2);danger(sig?TX('ท่าพิเศษบอส! ลากตัดผนึกในวงแดงตามรูป ก่อนวงทองหมด'):TX('ฟันสวนตามเส้นให้ครบ ลดดาเมจครั้งละ 20%'));FX.flash('#ff1a40',.3);if(window.__auto)await sleep(600);else{await FX.foeCharge(foe.mvs&&foe.mvs.c);await FX.foeLunge(foe.mvs&&foe.mvs.c)}
    res=await doQTE(sig?'sigil':'slashes',{n,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
    FX.lungeEnd(h>=n?'perfect':h>=n/2?'good':'miss');FX.mood(h>=n?'dazed':h<n/2?'sneer':'',1300);F.hvh=h;F.hvn=n;p.inc=(h>=n?0:Math.max(0,1-(sig?.8/n:.2)*h))*(foe.charged?1:F.type==='boss'&&S.camp?2:1.4)*incM()}
-  else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะยิงสกัดให้หมดก่อนถึงตัว'));if(!window.__auto)await sleep(450);
+  else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะยิงสกัดให้หมดก่อนถึงตัว'));novaHint();if(!window.__auto)await sleep(450);
    res=await doQTE('shoot',{n,label:TX('ยิงสกัด!'),T:S.isTut?2300:1700,onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
   else{res=await doQTE('parry',{label:at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:pick(Math.random,['l','r','dl','dr','u']),ranged:at==='ranged',T:S.isTut?1100:900});
   FX.parryResult(res,at);(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}
