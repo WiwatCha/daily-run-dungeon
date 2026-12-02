@@ -79,7 +79,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const pts=shape.map(p=>[cx+p[0]*R,cy+p[1]*R*.95]);let hit=0;
   el('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'6 8',opacity:.45},G);
   const lit=el('polyline',{points:'',fill:'none',stroke:col,'stroke-width':12*s,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#qxg)'},G);
-  const dots=pts.map((p,k)=>{const g=el('g',{class:'qxdot'},G);el('circle',{cx:p[0],cy:p[1],r:rr*.7,fill:'rgba(5,8,21,.7)',stroke:col,'stroke-width':4},g);const t=el('text',{x:p[0],y:p[1]+8*s,'text-anchor':'middle','font-size':22*s,fill:'#fff','font-weight':800},g);t.textContent=k+1;return g});
+  const dots=pts.map((p,k)=>{const g=el('g',{class:'qxdot'},G);el('circle',{cx:p[0],cy:p[1],r:rr*.7,fill:'rgba(5,8,21,.7)',stroke:col,'stroke-width':4},g);const t=el('text',{x:p[0],y:p[1]+14*s,'text-anchor':'middle','font-size':40*s,fill:'#fff',stroke:'#000','stroke-width':4*s,'paint-order':'stroke','font-weight':900},g);t.textContent=k+1;return g});
   dots[0].classList.add('next');hint(`${TX("ลากนิ้วผ่านจุด 1 →")} ${n} ${TX("ให้ครบ!")}`);
   const take=()=>{dots[hit].classList.remove('next');dots[hit].classList.add('hit');burst(pts[hit][0],pts[hit][1],col);o.onHit&&o.onHit(hit);hit++;lit.setAttribute('points',pts.slice(0,hit).map(p=>p.join(',')).join(' '));if(hit>=n){end(now()<W*.7?'perfect':'good');return}dots[hit].classList.add('next')};
   const near=(x,y)=>hit<n&&Math.hypot(x-pts[hit][0],y-pts[hit][1])<=rr;
@@ -164,7 +164,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    const lit=strokes.map(()=>el('polyline',{points:'',fill:'none',stroke:gd,'stroke-width':12,'stroke-linecap':'round','stroke-linejoin':'round',filter:'url(#qxg)'},sg));
    const dots=nodes.map((nd,k)=>{const g=el('g',{class:'qxdot'},sg);el('circle',{cx:nd.p[0],cy:nd.p[1],r:rr,class:'qxhalo',fill:'rgba(127,233,255,.1)',stroke:cy0,'stroke-width':2,'stroke-dasharray':'5 6'},g);
     el('polygon',{points:star(nd.p[0],nd.p[1],rr*.9,rr*.34),class:'qxst',fill:cy0,stroke:'#fff','stroke-width':2,filter:'url(#qxg)'},g);
-    const t=el('text',{x:nd.p[0],y:nd.p[1]+7,'text-anchor':'middle','font-size':20,fill:'#0a1030',stroke:'#fff','stroke-width':3,'paint-order':'stroke','font-weight':900},g);t.textContent=k+1;return g});
+    const fz=Math.max(34,rr*.62),t=el('text',{x:nd.p[0],y:nd.p[1]+fz*.36,'text-anchor':'middle','font-size':fz,fill:'#0a1030',stroke:'#fff','stroke-width':Math.max(5,fz*.16),'stroke-linejoin':'round','paint-order':'stroke','font-weight':900,class:'qxnum'},g);t.textContent=k+1;return g});
    dots[0].classList.add('next');gi={nodes,dots,lit,arc,tk,hit:0,x,y,name};ts=now();qd();
    hint(`${TX('ท่าพิเศษ! ตัดผนึก')} ${i+1}/${n} · ${TX('ลากผ่านดาว 1→')}${nodes.length} ${TX('เป็นรูป')} <b style="color:#ffd166;font-size:1.25em">${name}</b> ${TX('ก่อนวงทองหมด')}${strokes.length>1?TX(' (ยกนิ้วขึ้นลากเส้นที่ 2 ได้)'):''}`)};
   const next=(ok,perf)=>{st.wait=1;if(ok){h++;if(perf)pf++;streak(gi.x-RR,gi.y+RR*.4,gi.x+RR,gi.y-RR*.4,gd);burst(gi.x,gi.y,perf?gd:'#fff',perf);sg.classList.add('cut');o.onHit&&o.onHit(i)}else{burst(gi.x,gi.y,rc,true);sg.classList.add('fail');root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220)}
