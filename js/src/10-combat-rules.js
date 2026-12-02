@@ -1,5 +1,5 @@
 // ----- QTE (timing logic here, drawing in FX or DOM fallback) -----
-const QM={perfect:1.4,good:1,miss:.25},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,HAND=4,STUN=4,CHG=[8,7,6,5,5.5],FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},TLIM={fight:75,elite:90,ghost:90,boss:150},INC=1.8,FVMAX=20,FVCAP=40,HPM=1.6;const enT=()=>P.assist?2.4:3.0;// seconds per 1 Energy
+const QM={perfect:1.4,good:1,miss:.25},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,ARM_M=.5,HAND=4,STUN=4,CHG=[8,7,6,5,5.5],FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},TLIM={fight:75,elite:90,ghost:90,boss:150},INC=1.8,FVMAX=20,FVCAP=40,HPM=1.6;const enT=()=>P.assist?2.4:3.0;// seconds per 1 Energy
 const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
 const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
@@ -30,7 +30,7 @@ const FOCUS={"scarlet":[0.46,0.18],"linda":[0.47,0.125],"riptide":[0.47,0.21],"g
 const focusImg=(id,z)=>{const src=heroImg(id,{full:1});if(!src)return heroArt(id);const [fx,fy]=FOCUS[id]||[.5,.12],ty=Math.min(fy*z,Math.max(.22,1-z*(1-fy)));return`<img class="fimg" src="${src}" alt="" draggable="false" style="--fx:${fx};--fy:${fy};--ty:${(ty*100).toFixed(1)}%;--z:${z}">`};
 // v16: enemy-side numbers are shown ×DK (internal math stays small)
 const DK=7919,fmtC=n=>{n=Math.max(0,n);return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(Math.round(n))},dHP=v=>fmtC(Math.round(Math.max(0,v)*DK)),dDmg=a=>Math.max(1,Math.round(a*DK*(.93+Math.random()*.14))).toLocaleString('en-US');window.__dmgFmt=dDmg;
-const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1))+s.str;if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;return a-b};
+const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;return a-b};
 const capId=()=>{const c=P.cap;return c&&CARDS[c]&&P.own[c]?c:(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk'&&P.own[id])||null};
 const CAPV={atk:[.2,.25,.3,.35,.35],def:[0,.1,.2,.3,.3],sup:[6,8,10,12,12]};
 const CK=()=>{const c=capId();if(!c||!CPTK[c]||(typeof S!=='undefined'&&S.isTut)||!UNL().cap)return{};return CPTK[c]};

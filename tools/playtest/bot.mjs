@@ -5,7 +5,7 @@
 //   node tools/playtest/bot.mjs                      # 5 runs on planet 0, QTE skill = mix
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
-//            --skill mix|perfect|good|miss  --json out.json  --headed  --verbose
+//            --skill mix|perfect|good|miss  --cards best|first (first = ignores LINK/card choice)  --json out.json  --headed  --verbose
 //            --bal '{"h":{"boss":2},"d":{"boss":.7}}'   override BAL (foe HP/damage multipliers per room type) for tuning
 // Exit code 1 if any run had a JS error or a softlock.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
@@ -13,7 +13,7 @@ const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -D playwright (or npm i -g playwright)');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const A=process.argv.slice(2),opt=k=>{const i=A.indexOf('--'+k);return i<0?null:(A[i+1]&&!A[i+1].startsWith('--')?A[i+1]:true)};
-const RUNS=+(opt('runs')||5),PLANET=+(opt('planet')||0),DIF=+(opt('dif')||0),SKILL=opt('skill')||'mix',VERB=!!opt('verbose');
+const RUNS=+(opt('runs')||5),PLANET=+(opt('planet')||0),DIF=+(opt('dif')||0),SKILL=opt('skill')||'mix',CARDS=opt('cards')||'best',VERB=!!opt('verbose');
 const MAXSTEPS=+(opt('steps')||60000),FIGHT_LIMIT=+(opt('fightlimit')||900);// sim seconds before a fight counts as stuck
 
 // --- tiny static server ---
@@ -25,14 +25,14 @@ const launch={headless:!opt('headed'),args:['--autoplay-policy=no-user-gesture-r
 let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await pw.chromium.launch({...launch,channel:'chrome'})}
 
 // One bot step, run inside the page. Returns a small state snapshot.
-const STEP=async({skill})=>{
+const STEP=async({skill,cards})=>{
  const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
  window.__auto=skill;
  if(S.screen==='fight'&&S.f){
   if(S.les){await window.__act('lesnext',{});return out()}
   if(S.paused){S.paused=false}
   if(!S.busy){const p=S.f.p;if(S.run&&S.run.sync>=100)await window.__act('sync',{});
-   const i=window.__best(p);if(i>=0&&(p.en||0)>=0)await window.__act('play',{i:String(i)});}
+   const i=cards==='first'?p.hand.findIndex((id,k)=>(p.ch[k]||0)>=1):window.__best(p);if(i>=0&&(p.en||0)>=0)await window.__act('play',{i:String(i)});}
   window.__tick(0.1);window.__check&&0;return out()}
  const vis=el=>!el.disabled&&el.offsetParent!==null;
  const btns=[...document.querySelectorAll('#app [data-a],#app ~ * [data-a]')].filter(vis);
@@ -51,7 +51,7 @@ async function oneRun(n){
  const R={run:n,planet:start.planet,fights:[],result:null,errors:errs,softlock:null,steps:0};
  let last='',same=0,cur=null;
  for(let i=0;i<MAXSTEPS;i++){
-  let st;try{st=await page.evaluate(STEP,{skill:SKILL})}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
+  let st;try{st=await page.evaluate(STEP,{skill:SKILL,cards:CARDS})}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
   R.steps=i;
   if(i===0){R.clone0=st.clone;R.clr0=st.clr}
   if(st.scr==='fight'){if(!cur||cur.foe!==st.foe||cur.room!==st.room){if(cur)cur.win=true;cur={foe:st.foe,type:st.ftype,room:st.room,t:0,win:null};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;
