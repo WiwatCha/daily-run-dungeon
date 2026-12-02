@@ -58,14 +58,14 @@ const GM=1.15,DIFF=[{n:'Normal',e:1,l:1,c:'#38e07b'},{n:'Hard',e:1.5,l:1.6,c:'#f
 const difMax=pi=>{const id=PLANETS[pi].id,C=P.camp;return C.hard.includes(id)?2:C.clear.includes(id)?1:0};
 const teamHP=deck=>50+Math.min(20,P.camp.frag*2)+P.ship.med*5+(NOMETA?0:[...new Set(deck)].reduce((a,id)=>a+((P.gear[id]||{}).a||0)*2+Math.floor(lvl(id)/5),0));
 const recBP=(pi,d)=>NOMETA?0:Math.round(9000*GM*Math.pow(1.4,pi)*DIFF[d].e/100)*100;
-const SHIP={o2:['ถังออกซิเจน','O₂ สูงสุด +10 ต่อระดับ','🫧'],med:['ห้องพยาบาล','HP เริ่มต้น +5 ต่อระดับ','✚'],trn:['ห้องฝึก','EXP +10% ต่อระดับ','📈'],slv:['เครื่องเก็บซาก','เศษซากยาน +10% ต่อระดับ','⚙']},SHIPMAX=5,SHIPC=[80,160,300,500,800];
+const SHIP={o2:['ถังออกซิเจน','O₂ สูงสุด +10 ต่อระดับ','🫧'],med:['ห้องพยาบาล','HP เริ่มต้น +5 ต่อระดับ','✚'],trn:['ห้องฝึก','EXP +10% ต่อระดับ','📈'],slv:['เครื่องเก็บซาก','Galaxy Coin +10% ต่อระดับ','🪙']},SHIPMAX=5,SHIPC=[80,160,300,500,800];
 const gearCost=n=>({scrap:Math.round(15*Math.pow(n+1,1.6)),cry:n>=4?n-3:0});const GEARMAX=10;
 if(NOMETA&&!P.mig2){let rs=0,rc=0;for(const id in P.gear){const g=P.gear[id]||{};for(const k of['a','c'])for(let i=0;i<Math.min(GEARMAX,g[k]||0);i++){const q=gearCost(i);rs+=q.scrap;rc+=q.cry||0}}P.mat.scrap+=rs;P.mat.cry+=rc;P.mig2={scrap:rs,cry:rc,t:Date.now()};saveP()}
 const canPay=c=>P.mat.scrap>=c.scrap&&P.mat.cry>=(c.cry||0);const pay=c=>{P.mat.scrap-=c.scrap;P.mat.cry-=c.cry||0};
 function gearUp(id,k){if(NOMETA)return SFX.deny();const g=P.gear[id]||(P.gear[id]={a:0,c:0}),n=g[k]||0;if(n>=GEARMAX)return SFX.deny();const c=gearCost(n);if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);g[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
 function shipUp(k){const n=P.ship[k]||0;if(n>=SHIPMAX)return SFX.deny();const c={scrap:SHIPC[n]};if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);P.ship[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
 const hw=k=>{if(window.HEWIE)setTimeout(()=>HEWIE.react(k),0)};
-const matChips=()=>`<span class="chip gold">⚙ ${TX("เศษซากยาน")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">💠 ${TX("ผลึกพลังงาน")} ${P.mat.cry}</span>`;
+const matChips=()=>`<span class="chip gold">${GCI} ${TX("Galaxy Coin")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">💠 ${TX("ผลึกพลังงาน")} ${P.mat.cry}</span>`;
 function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.dif||0,difMax(pi)),train=o.train&&C.clear.includes(pl.id)?o.train:null;if(!planetOpen(pi))return SFX.deny();EL.cur=null;
  const seed=Math.floor(Math.random()*1e8),deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice(),run=blankRun(teamHP(deck));
  run.deck=deck;run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=dif;run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*DIFF[dif].e;run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
