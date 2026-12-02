@@ -131,7 +131,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .card .rar{position:absolute;z-index:3;top:42%;left:7px;font:italic 800 14px Kanit;color:var(--rc);text-shadow:0 0 8px var(--rc),0 1px 2px #000}
 .card:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.75)}
 .card:not(:disabled):hover{transform:translateY(-12px) scale(1.04);z-index:5;box-shadow:0 16px 34px rgba(0,0,0,.6),0 0 22px -4px var(--c)}
-.card.ready{box-shadow:0 0 0 2px var(--gold),0 0 26px var(--gold)}
+.card.ready{box-shadow:0 0 0 2px var(--gold),0 0 33px var(--gold),0 0 12px #fff3c4}
 .card.ready::after{content:'LINK!';position:absolute;z-index:4;left:50%;top:36%;transform:translate(-50%,-50%) rotate(-10deg);background:linear-gradient(90deg,var(--gold),#ffae1a);color:#2a1a00;font:italic 800 17px Kanit;padding:1px 14px;border-radius:8px;box-shadow:0 0 18px var(--gold)}
 .card.go{transform:translateY(-30px) scale(1.08)!important;box-shadow:0 0 0 3px #fff,0 0 40px var(--c);z-index:6;opacity:1;filter:none}
 .card.tutpick{outline:3px solid #fff;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(-10px)}}
@@ -216,7 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .card .lka{position:absolute;z-index:3;top:42px;left:5px;display:inline-flex;align-items:center;gap:1px;padding:0 5px;border-radius:999px;background:rgba(6,10,24,.82);border:1px solid var(--lc);color:var(--lc);font:800 9px Kanit;letter-spacing:.3px}
 .card .lka .ico{width:10px;height:10px}
 @media(max-width:560px){.card .lka{top:31px;left:3px}}
-.card.lsoon{box-shadow:0 0 0 2px rgba(255,209,102,.55),0 0 14px rgba(255,209,102,.35)}
+.card.lsoon{box-shadow:0 0 0 2px rgba(255,209,102,.69),0 0 18px rgba(255,209,102,.44)}
 .card.lsoon::after{content:'LINK';position:absolute;z-index:4;left:50%;top:36%;transform:translate(-50%,-50%) rotate(-10deg);background:rgba(42,26,0,.75);border:1px dashed var(--gold);color:var(--gold);font:italic 800 11px Kanit;padding:0 8px;border-radius:8px;opacity:.85}
 .nextq{display:flex;align-items:center;gap:6px;margin-top:6px;padding:4px 6px;border-radius:10px;background:rgba(255,255,255,.04)}
 .nextq .nql{font:800 11px Kanit;color:var(--mut,#9aa3c7);letter-spacing:.5px}
@@ -254,6 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .qxflow{animation:qxflow .5s linear infinite}@keyframes qxflow{to{stroke-dashoffset:-64}}
 .qxtrail{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:drop-shadow(0 0 8px var(--qc))}
 .qxdot circle{transition:fill .15s}.qxdot.next circle{fill:var(--qc);animation:qxp .5s infinite alternate}.qxdot.hit circle{fill:#fff;stroke:#fff}.qxdot.hit text{fill:#141a33}
+.qxdot .qxst{transition:fill .15s}.qxdot.next .qxst{fill:#fff;animation:qxp .5s infinite alternate}.qxdot.hit .qxst{fill:#ffd166}.qxdot.next .qxhalo{fill:rgba(255,255,255,.16);stroke:#fff;stroke-dasharray:none;animation:none}.qxdot.hit .qxhalo{fill:rgba(255,209,102,.18);stroke:#ffd166}
 @keyframes qxp{to{opacity:.6}}.qxres{position:absolute;left:0;right:0;text-align:center;font:italic 900 52px Kanit;pointer-events:none;animation:qxr .45s cubic-bezier(.2,1.6,.4,1)}
 .qxres.perfect{color:#ffd166;text-shadow:0 0 24px #ffb400,0 3px 0 #000}.qxres.good{color:#fff;text-shadow:0 0 18px var(--qc),0 3px 0 #000}.qxres.miss{color:#8a93b5;font-size:40px}
 @keyframes qxr{from{transform:scale(2.2) rotate(-6deg);opacity:0}}#qx.shake{animation:qxs .25s}@keyframes qxs{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -1586,9 +1587,9 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .tutpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;max-width:min(440px,90vw);padding:18px 18px 14px;border-radius:14px;border:2px solid #ffd166;background:rgba(8,10,24,.96);color:#fff;box-shadow:0 0 30px rgba(255,190,70,.4)}
 .tutpop h3{margin:0 0 8px;color:#ffd166}.tutpop p{margin:0 0 12px;line-height:1.5}.tutpop .btn{width:100%}
 /* v20261202l: LINK aura on hand cards, short HP/Energy + big NEXT 2 panel */
-body[data-view=fight] .hand .card.lsoon{animation:lkaura 1.6s ease-in-out infinite;--ag:rgba(255,209,102,.45)}
+body[data-view=fight] .hand .card.lsoon{animation:lkaura 1.6s ease-in-out infinite;--ag:rgba(255,209,102,.56)}
 body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infinite;--ag:rgba(255,214,90,.95)}
-@keyframes lkaura{0%,100%{filter:drop-shadow(0 0 4px var(--ag)) drop-shadow(0 0 10px var(--ag))}50%{filter:drop-shadow(0 0 9px var(--ag)) drop-shadow(0 0 22px var(--ag)) brightness(1.08)}}
+@keyframes lkaura{0%,100%{filter:drop-shadow(0 0 5px var(--ag)) drop-shadow(0 0 13px var(--ag)) brightness(1.06)}50%{filter:drop-shadow(0 0 11px var(--ag)) drop-shadow(0 0 28px var(--ag)) brightness(1.18)}}
 .mebar{display:flex;gap:8px;align-items:stretch;margin:6px 0 4px}
 .mebar>.tpanel{flex:0 0 50%;min-width:0;margin:0;padding:8px 10px}
 .mebar>.tpanel .tp-wave{display:none}
@@ -1628,16 +1629,16 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202l"></script>
-<script src="js/data.js?v=20261202l"></script>
-<script src="js/elem.js?v=20261202l"></script><script src="js/foes.js?v=20261202l"></script><script src="js/story.js?v=20261202l"></script><script src="lang/en.js?v=20261202l"></script><script src="lang/ja.js?v=20261202l"></script><script src="lang/zh.js?v=20261202l"></script><script src="js/i18n.js?v=20261202l"></script>
-<script src="js/art.js?v=20261202l"></script>
-<script src="js/fx.js?v=20261202l"></script>
-<script src="js/qte.js?v=20261202l"></script>
-<script src="js/beats.js?v=20261202l"></script><script src="js/game.js?v=20261202l"></script>
-<script src="js/hewie.js?v=20261202l"></script>
-<script src="js/c37.js?v=20261202l"></script>
-<script src="js/opening.js?v=20261202l"></script>
+<script src="lib/pixi.min.js?v=20261202m"></script>
+<script src="js/data.js?v=20261202m"></script>
+<script src="js/elem.js?v=20261202m"></script><script src="js/foes.js?v=20261202m"></script><script src="js/story.js?v=20261202m"></script><script src="lang/en.js?v=20261202m"></script><script src="lang/ja.js?v=20261202m"></script><script src="lang/zh.js?v=20261202m"></script><script src="js/i18n.js?v=20261202m"></script>
+<script src="js/art.js?v=20261202m"></script>
+<script src="js/fx.js?v=20261202m"></script>
+<script src="js/qte.js?v=20261202m"></script>
+<script src="js/beats.js?v=20261202m"></script><script src="js/game.js?v=20261202m"></script>
+<script src="js/hewie.js?v=20261202m"></script>
+<script src="js/c37.js?v=20261202m"></script>
+<script src="js/opening.js?v=20261202m"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
