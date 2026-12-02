@@ -25,8 +25,10 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
 async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();
  await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
- const res=await doQTE('slash',{dir:'dr',any:1,label:TX('ปลดพลัง! ปัดทิศไหนก็ได้'),color:'#ffd166'});
- FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.28:F.type==='fight'?.5:.4)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*QM[res]*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
+ if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0;
+ const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(800):800,lead:900+(MUS.beatIn?MUS.beatIn(900):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onCount:(x,pf,m)=>{uh=x;if(m)umul=m}});
+ if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;const uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
+ FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.28:F.type==='fight'?.5:.4)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
  for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
  if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
 const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.ehp'),n=fi.querySelector('.hpn');if(i)i.outerHTML=ehp(F.foe,F.type);ehpLag();if(n)n.textContent=dHP(F.foe.hp)+' / '+dHP(F.foe.max)};
@@ -176,6 +178,7 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
 const TUTX={cells:['⚡ Plasma Core Cells',"พลังงานมี 5 ช่อง ช่องที่<b>เรืองทอง</b> = พร้อมใช้ ช่องที่มี<b>น้ำแสงค่อยๆ เติม</b> = กำลังชาร์จ<br>ลงการ์ดกี่ Cost ช่องขวาสุดจะแตกตามจำนวนนั้น มองแวบเดียวก็รู้ว่าเหลือเท่าไร"],
  parry:['🗡 ปัดดาบ',"<b>ลูกศรจะขึ้นก่อน</b> ให้จำทิศไว้<br>จากนั้นวงแดงจะหดเข้า<b>วงทอง</b> ตอนนั้นค่อยปัดตามลูกศร<br>ได้ยินเสียง <b>ติ๊ก-ติ๊ก</b> แล้วปัดในจังหวะที่ 3 = PERFECT"],
  slow:['🐢 Slow-mo',"ระดับ Normal จะมี<b>Slow-mo ทุกครั้ง</b>ที่ปัดดาบ ช่วยให้ตามทัน<br>Hard จะ Slow บางครั้ง ส่วน Nightmare ไม่มี<br>(เปิด Slow ทุกระดับได้ในตั้งค่า)"],
+ ult:['🎵 Rhythm Ultimate',"ลูกศร <b>4–6 ลูก</b>จะมาตาม<b>จังหวะเพลง</b> ปัดตามลูกศร (หรือกดปุ่มลูกศร) ตอน<b>วงแดงชนวงทอง</b><br>PERFECT ติดกัน = <b>ตัวคูณดาเมจ</b>เพิ่มขึ้นเรื่อยๆ (สูงสุด ×1.6) แล้วปิดท้ายด้วย <b>FINISHER</b>"],
  echoI:['✦ Parry-Echo',"ถ้าศัตรูบุกหลายฮิต แล้วปัด <b>PERFECT ติดกัน</b> คลื่น Echo จะทำให้<b>วงทองกว้างขึ้น</b>ทุกครั้ง<br>PERFECT ครบทุกฮิต = ได้ <b>Echo Card</b>"],
  con:['✦ Weakpoint Constellation',"ศัตรูมึนงง! <b>จุดอ่อน 3–4 ดวง</b>โผล่บนตัว (ดวงที่<b>กระพริบ</b>คือดวงถัดไป)<br>ลง<b>การ์ดใบไหนก็ได้</b> = ปิดดาวอัตโนมัติ 1 ดวง หรือ<b>ยิงโดนดาวที่กระพริบ</b><br>ปิดครบก่อนหายมึนงง = <b>Constellation Shatter</b> ดาเมจก้อนโต + Energy +2"],
  echo:['✦ Echo Card!',"PERFECT ครบทุกฮิตแล้ว!<br>ลงการ์ดใบแรกตามปกติ แล้วการ์ด <b>ECHO</b> จะก๊อปการ์ดใบนั้นให้<b>ร่ายซ้ำฟรี 0⚡</b> (ใช้ได้ในเฟสสวนกลับนี้เท่านั้น)"]};

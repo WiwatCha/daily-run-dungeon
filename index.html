@@ -1585,7 +1585,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 @keyframes echop{from{box-shadow:0 0 10px #ffae3c}to{box-shadow:0 0 26px #ffd166,0 0 4px #fff}}
 .tutpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;max-width:min(440px,90vw);padding:18px 18px 14px;border-radius:14px;border:2px solid #ffd166;background:rgba(8,10,24,.96);color:#fff;box-shadow:0 0 30px rgba(255,190,70,.4)}
 .tutpop h3{margin:0 0 8px;color:#ffd166}.tutpop p{margin:0 0 12px;line-height:1.5}.tutpop .btn{width:100%}
-/* v20261202k: LINK aura on hand cards, short HP/Energy + big NEXT 2 panel */
+/* v20261202l: LINK aura on hand cards, short HP/Energy + big NEXT 2 panel */
 body[data-view=fight] .hand .card.lsoon{animation:lkaura 1.6s ease-in-out infinite;--ag:rgba(255,209,102,.45)}
 body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infinite;--ag:rgba(255,214,90,.95)}
 @keyframes lkaura{0%,100%{filter:drop-shadow(0 0 4px var(--ag)) drop-shadow(0 0 10px var(--ag))}50%{filter:drop-shadow(0 0 9px var(--ag)) drop-shadow(0 0 22px var(--ag)) brightness(1.08)}}
@@ -1628,16 +1628,16 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202k"></script>
-<script src="js/data.js?v=20261202k"></script>
-<script src="js/elem.js?v=20261202k"></script><script src="js/foes.js?v=20261202k"></script><script src="js/story.js?v=20261202k"></script><script src="lang/en.js?v=20261202k"></script><script src="lang/ja.js?v=20261202k"></script><script src="lang/zh.js?v=20261202k"></script><script src="js/i18n.js?v=20261202k"></script>
-<script src="js/art.js?v=20261202k"></script>
-<script src="js/fx.js?v=20261202k"></script>
-<script src="js/qte.js?v=20261202k"></script>
-<script src="js/beats.js?v=20261202k"></script><script src="js/game.js?v=20261202k"></script>
-<script src="js/hewie.js?v=20261202k"></script>
-<script src="js/c37.js?v=20261202k"></script>
-<script src="js/opening.js?v=20261202k"></script>
+<script src="lib/pixi.min.js?v=20261202l"></script>
+<script src="js/data.js?v=20261202l"></script>
+<script src="js/elem.js?v=20261202l"></script><script src="js/foes.js?v=20261202l"></script><script src="js/story.js?v=20261202l"></script><script src="lang/en.js?v=20261202l"></script><script src="lang/ja.js?v=20261202l"></script><script src="lang/zh.js?v=20261202l"></script><script src="js/i18n.js?v=20261202l"></script>
+<script src="js/art.js?v=20261202l"></script>
+<script src="js/fx.js?v=20261202l"></script>
+<script src="js/qte.js?v=20261202l"></script>
+<script src="js/beats.js?v=20261202l"></script><script src="js/game.js?v=20261202l"></script>
+<script src="js/hewie.js?v=20261202l"></script>
+<script src="js/c37.js?v=20261202l"></script>
+<script src="js/opening.js?v=20261202l"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
