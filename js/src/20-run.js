@@ -1,0 +1,109 @@
+// ----- run state -----
+let S={screen:'title'};const app=document.getElementById('app');
+const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,link:0,perf:0},plays:{},sync:0});
+const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
+const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
+const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
+const foeArt=foe=>{const b=bossArt();return b?['boss'+b,`art/foes/${b}boss.webp`]:foe.pat?['foe'+foe.m.id,foeSrc(foe.m)]:['echo'+foe.face,heroSrc(foe.face,{tint:1,px:512})]};
+const moodMap=()=>{const F=S.f;if(!F)return null;const b=bossArt(),id=b?b+'boss':F.foe.m&&MOODF.includes(F.foe.m.id)?F.foe.m.id:null;if(!id)return null;const o={};['angry','sneer','dazed','lunge'].forEach(k=>o[k]=`art/foes/${id}_${k}.webp`);return o};
+// NOVA avatar portrait for her lines; mood = 3rd item of the line (art/nova/<mood>.webp)
+const NOVA_MOODS=['friendly','flustered','shocked','happy','panic','confused','scheming','thinking','crying','annoyed','error','worried','glitch','dizzy','thumbsup'];
+function capAv(id,m){return`<div class="novaav capav c-${id} m-${m||'ready'}"><img src="${avSrc(id,m||'ready')}" alt="" draggable="false"></div>`}
+function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="novaav m-${m}"><img src="art/nova/${m}.webp" alt="NOVA" draggable="false"><i></i></div>`}
+function story(lines,then){if(!lines||!lines.length)return then();S.story={lines,i:0,then};S.screen='story';render()}
+function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
+ {run.field=null}
+ [1,2,4,5].forEach(i=>run.opts[i]=shuffle(R(seed,100+i),['fight','elite','rest','chest']).slice(0,2));S={screen:'map',seed,practice,run,log:[],rift:1};story([CHOICE],()=>{S.screen='map';render()})}
+function warmFight(){if(window.__auto||!FX.prewarm||!S.f)return;const ids=[...new Set((S.f.p.deck.length?S.f.p.deck:S.f.p.hand).concat(S.f.p.hand))];FX.prewarm(ids.map(id=>['cut'+id,heroSrc(id,{px:512,nobg:1})]))}
+function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','elite','ghost'].includes(F.type)||typeof document==='undefined'||!document.body.appendChild)return;const foe=F.foe,boss=F.type==='boss',d=document.createElement('div');
+ d.className='mstart '+(boss?'boss':'');d.innerHTML=`<div class="msband"><small>${boss?'WARNING · BOSS BATTLE':'ELITE BATTLE'}</small><b>MISSION START</b><span>${EL.badge(foe.el)} ${E(foe.name)}${EL.cur?` ${TX("· สนาม")}${ELEM[EL.cur].f} ${ELEM[EL.cur].i}`:''}</span></div>`;document.body.appendChild(d);S.busy=true;SFX.banner();setTimeout(()=>{d.remove();S.busy=false;render()},1700)}
+// v41: tutorial Part 2/3 = short briefings inside real fights, unlocked by fights won
+function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';let part=0;
+ if(tp<2&&(fw>=1||boss))part=2;else if(tp<3&&tp>=2&&(fw>=3||boss))part=3;if(part){S.les={p:part,i:0};S.paused=true}}
+function lesBox(){const L=LES[S.les.p],n=L.s.length,i=S.les.i,st=L.s[i],last=i>=n-1;return`<div class="coach lesbox">${heroArt('ceres')}<div><small class="tstep">${TX(L.h)} · ${i+1}/${n}</small>${TX(st.t)}<div class="row">${st.try?`<button class="btn main sm" data-a="lestry">${TX('ลองตัดผนึก ✂')}</button>`:''}<button class="btn ${st.try?'':'main'} sm" data-a="lesnext">${last?TX('เริ่มสู้ ▶'):TX('เข้าใจแล้ว ▶')}</button></div></div></div>`}
+function startFight(){if(S.f)gunReset();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&!(P.tips&&P.tips.gun)){P.tips=P.tips||{};P.tips.gun=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText(TX('🔫 ใช้การ์ดเพื่อได้กระสุน!'),'gold',TX('แล้วแตะ/กดค้างที่ศัตรูเพื่อยิง · เล็งจุดที่เรืองแสง ดาเมจ ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อก BREAK!'),'gold',TX('โจมตีให้เกจ BREAK เต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
+function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
+ const p=mkF(TX('คุณ'),40,[],r);p.lv=lvl;p.hand=['mercury','mercury','sedna','ceres'];p.ch=[1,1,1,1];p.en=5;p.hmax=HAND;p.draw=['sedna','mercury','ceres','quaoar','mercury','sedna','mercury','ceres','sedna','mercury','quaoar','mercury'];
+ const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=[TX('บทเรียน: เจอหุ่นฝึกซ้อม')];story(TUTSTORY,startFight)}
+function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Math.min(8,Math.round(i*.65+(run.pi||0)*2)):i;run.path[i]=type;
+ if(type==='rest'){S.screen='rest';return render()}
+ if(type==='chest'){S.rew=rewardOpts('chest');S.screen='reward';S.free=true;SFX.rare();return render()}
+ const r=R(S.seed,200+i);let foe;
+ if(type==='fight'||type==='elite'){const m=pick(r,type==='elite'?ELITES:MOBS),k=1.2+sc*.12;foe=mkF(m.n,Math.round(m.hp*k),[],r);foe.m=m;foe.pat=m.pat.map(x=>({...x,a:x.a&&Math.round(x.a*(1.35+sc*.08)),d:x.d&&Math.round(x.d*k)}));foe.pi=0;if(MOVES[m.id]){foe.mvs=MOVES[m.id];foe.ka=1.35+sc*.08;foe.kd=k;foe.q=[]}}
+ else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
+  foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
+ foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=!UNL().el;if(!UNL().brk&&type!=='elite')foe.bmax=-1;if(type==='elite'&&S.camp&&!P.camp.seenEl){P.camp.seenEl=1;S.unlBrk=1}foe.brk=0;foe.bmax=foe.bmax===-1?0:{fight:8,elite:10,ghost:10,boss:11}[type];foe.base=FOEBASE[type];foe.hp=foe.max=Math.round(foe.max*HPM*(S.camp?run.em||1:1));if(S.camp)foe.dmM=Math.pow(run.em||1,.8);
+ const p=mkF(TX('คุณ'),run.max,run.deck,R(S.seed,500+i));p.hp=run.hp;p.lv=lvl;
+ S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];p.hmax=HAND;p.ch=[];p.str=run.atk||0;if(run.sync>50)run.sync=50;drawN(p,HAND,S.f.r);p.en=1;p.ch=p.ch.map(()=>0);
+ if(opt.pre)story(opt.pre,startFight);else if(S.camp||S.rift)startFight();else if(type==='ghost')story(ep().ghost,startFight);else if(type==='boss')story(ep().boss,startFight);else startFight()}
+
+// ----- v13 phase 4: campaign (star map, oxygen, clones) -----
+const planetOpen=i=>{const pl=PLANETS[i];return!!pl&&!pl.lock&&(i===0||P.camp.clear.includes(PLANETS[i-1].id))};
+function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss),pool=IDS.filter(id=>CARDS[id].r<=2&&!bossIds.includes(id)&&!STARTER.includes(id));
+ const lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0,ei=0;const evs=shuffle(r,EVENTS.map((_,i)=>i));
+ const W=[['fight',40],['elite',14],['event',20],['rest',9],['gate',10],['crew',7]];
+ const NL=train?4:10;for(let k=0;k<NL;k++){const n=k===NL-1?1:k===0?2:2+Math.floor(r()*2),row=[];
+  for(let j=0;j<n;j++){let t;if(train)t=k===NL-1?'elite':pick(r,['fight','fight','gate']);else if(k===9)t='boss';else if(k===0)t='fight';else if(k===8)t=j===0?'rest':pick(r,['fight','event','gate']);
+   else{const w=W.filter(([x])=>!(x==='elite'&&k<2)&&!(x==='rest'&&k<3)&&!(x==='crew'&&k<2));t=wpick(r,w,x=>x[1])[0]}
+   row.push({t,x:(j+1)/(n+1),nx:[]})}G.push(row)}
+ if(!train&&!G.slice(3,7).some(row=>row.some(n=>n.t==='crew'))){const row=G[3+Math.floor(r()*4)];row[Math.floor(r()*row.length)].t='crew'}
+ for(let k=0;k<G.length-1;k++){const a=G[k],b=G[k+1];a.forEach((n,j)=>{const m=a.length>1?Math.round(j*(b.length-1)/(a.length-1)):0;n.nx.push(m);const o=m+(r()<.5?1:-1);if(r()<.5&&o>=0&&o<b.length&&!n.nx.includes(o))n.nx.push(o)});
+  b.forEach((_,m)=>{if(!a.some(n=>n.nx.includes(m))){let bj=0,bd=9;a.forEach((n,j)=>{const d=Math.abs(n.x-b[m].x);if(d<bd){bd=d;bj=j}});a[bj].nx.push(m)}})}
+ G.forEach(row=>row.forEach(n=>{if(n.t==='crew')n.face=lost[ci++%lost.length];if(n.t==='event')n.ev=evs[ei++%evs.length]}));return G}
+
+// ----- v14: grinding (levels, gear, ARK ship, difficulty) -----
+const GM=1.15,DIFF=[{n:'Normal',e:1,l:1,c:'#38e07b'},{n:'Hard',e:1.5,l:1.6,c:'#ffb22e'},{n:'Nightmare',e:2.2,l:2.5,c:'#ff3b4f'}];
+const difMax=pi=>{const id=PLANETS[pi].id,C=P.camp;return C.hard.includes(id)?2:C.clear.includes(id)?1:0};
+const teamHP=deck=>50+Math.min(20,P.camp.frag*2)+P.ship.med*5+(NOMETA?0:[...new Set(deck)].reduce((a,id)=>a+((P.gear[id]||{}).a||0)*2+Math.floor(lvl(id)/5),0));
+const recBP=(pi,d)=>NOMETA?0:Math.round(9000*GM*Math.pow(1.4,pi)*DIFF[d].e/100)*100;
+const SHIP={o2:['ถังออกซิเจน','O₂ สูงสุด +10 ต่อระดับ','🫧'],med:['ห้องพยาบาล','HP เริ่มต้น +5 ต่อระดับ','✚'],trn:['ห้องฝึก','EXP +10% ต่อระดับ','📈'],slv:['เครื่องเก็บซาก','เศษซากยาน +10% ต่อระดับ','⚙']},SHIPMAX=5,SHIPC=[80,160,300,500,800];
+const gearCost=n=>({scrap:Math.round(15*Math.pow(n+1,1.6)),cry:n>=4?n-3:0});const GEARMAX=10;
+if(NOMETA&&!P.mig2){let rs=0,rc=0;for(const id in P.gear){const g=P.gear[id]||{};for(const k of['a','c'])for(let i=0;i<Math.min(GEARMAX,g[k]||0);i++){const q=gearCost(i);rs+=q.scrap;rc+=q.cry||0}}P.mat.scrap+=rs;P.mat.cry+=rc;P.mig2={scrap:rs,cry:rc,t:Date.now()};saveP()}
+const canPay=c=>P.mat.scrap>=c.scrap&&P.mat.cry>=(c.cry||0);const pay=c=>{P.mat.scrap-=c.scrap;P.mat.cry-=c.cry||0};
+function gearUp(id,k){if(NOMETA)return SFX.deny();const g=P.gear[id]||(P.gear[id]={a:0,c:0}),n=g[k]||0;if(n>=GEARMAX)return SFX.deny();const c=gearCost(n);if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);g[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
+function shipUp(k){const n=P.ship[k]||0;if(n>=SHIPMAX)return SFX.deny();const c={scrap:SHIPC[n]};if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);P.ship[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
+const hw=k=>{if(window.HEWIE)setTimeout(()=>HEWIE.react(k),0)};
+const matChips=()=>`<span class="chip gold">⚙ ${TX("เศษซากยาน")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">💠 ${TX("ผลึกพลังงาน")} ${P.mat.cry}</span>`;
+function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.dif||0,difMax(pi)),train=o.train&&C.clear.includes(pl.id)?o.train:null;if(!planetOpen(pi))return SFX.deny();EL.cur=null;
+ const seed=Math.floor(Math.random()*1e8),deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice(),run=blankRun(teamHP(deck));
+ run.deck=deck;run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=dif;run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*DIFF[dif].e;run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
+ S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(train){S.screen='cmap';return render()}story(first||window.__auto?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
+const canGo=(k,j)=>{const run=S.run,a=run.at;if(!run.G[k]||!run.G[k][j])return false;return a?k===a[0]+1&&run.G[a[0]][a[1]].nx.includes(j):k===0};
+function enterNode(k,j){const run=S.run,pl=PLANETS[run.pi];if(!canGo(k,j)){SFX.deny();return}const n=run.G[k][j];run.at=[k,j];run.trail.push([k,j]);run.room=k;S.msg=null;S.rescued=null;S.armDrop=null;
+ if(run.o2>=10)run.o2-=10;else{run.o2=0;run.hp-=5;S.msg=TX('ออกซิเจนหมด! HP -5 ทุกก้าว');if(run.hp<=0){run.hp=0;S.done=false;return campFinish(false)}}
+ if(n.t==='fight')enterRoom('fight');else if(n.t==='elite')enterRoom('elite');else if(n.t==='gate')enterRoom('fight',{lim:35,gate:1});
+ else if(n.t==='crew')enterRoom('ghost',{face:n.face,name:TX('ลูกเรือถูกควบคุม · ')+CARDS[n.face].n,crew:1});
+ else if(n.t==='boss')enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre});
+ else if(n.t==='rest'){run.o2=Math.min(run.o2max||100,run.o2+15);enterRoom('rest')}
+ else if(n.t==='event'){const ev=EVENTS[n.ev];story(ev.l.concat([ev.c]),()=>{S.screen='cmap';render()})}}
+function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=DIFF[run.dif||0],tm=run.train==='mat'?2:1,xm=run.train==='xp'?2:1;
+ const sc=Math.round({fight:15,elite:30,ghost:25,boss:70}[type]*D.l*(1+.1*P.ship.slv)*tm),cr=Math.round(({elite:1,ghost:1,boss:3}[type]||0)*D.l*tm),xp=Math.round({fight:8,elite:14,ghost:14,boss:30}[type]*D.l*(1+.1*P.ship.trn)*xm);
+ P.mat.scrap+=sc;P.mat.cry+=cr;run.loot.scrap+=sc;run.loot.cry+=cr;[...new Set(run.deck)].forEach(id=>{if(P.own[id])P.xp[id]=(P.xp[id]||0)+xp});S.loot={sc,cr,xp};if(isFinite(F.lim)){const g=Math.ceil(Math.max(0,F.lim-F.time)/6);if(g){run.o2=Math.min(run.o2max||100,run.o2+g);S.log.push(`O₂ +${g}`)}}
+ if(o.gate&&!F.od)run.o2=Math.min(run.o2max||100,run.o2+20);S.gateOk=o.gate?!F.od:null;
+ if(o.crew){P.own[o.face]=(P.own[o.face]||0)+1;P.camp.crew++;S.rescued=o.face}
+ saveP()}
+function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
+ S.growth=[...new Set(run.deck)].filter(id=>P.own[id]).map(id=>{const x0=run.xp0[id]||0;P.xp[id]=(P.xp[id]||0)+(run.plays[id]||0)+(alive?20:0);const cur=P.xp[id];P.xp[id]=x0;const before=lvl(id);P.xp[id]=cur;return{id,gain:cur-x0,before,after:lvl(id)}});if(NOMETA)S.growth=[];
+ let lines;if(run.train)lines=[];else if(alive){const d=run.dif||0;S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);if(!CARDS[pl.boss].cpt)P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;lines=DEATH.concat(C.clone>=40?DEATH2:[])}
+ P.runs=(P.runs||0)+1;saveP();S.alive=alive;story(lines,()=>{S.screen='cend';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
+const cRep=t=>String(t).replace(/\{n\}/g,P.camp.clone).replace(/\{d\}/g,P.camp.clone-1).replace(/\{x\}/g,P.camp.clone+1).replace(/\{p\}/g,Math.max(1,P.camp.clone-1-((S.seed||7)%9)));
+const NICO={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],event:['✉','เหตุการณ์'],rest:['✚','จุดพัก'],crew:['★','ลูกเรือ'],gate:['⏱','ประตูเวลา'],boss:['⬢','บอส']};
+const campHead=()=>{const run=S.run,pl=PLANETS[run.pi],ec=ELEM[pl.el];return`<section class="chead" style="--ec:${ec.c}"><div class="row"><b class="cpl">${ec.i} ${E(TX(pl.n))}</b><span class="sub">${E(TX(pl.sub))}</span><span class="sp"></span><span class="chip">${TX("หมายเลข")} ${P.camp.clone}</span></div>
+ <div class="cstats"><span class="o2 ${run.o2<20?'low':''}">O₂ <b>${run.o2}</b></span><div class="o2bar"><i style="width:${run.o2/(run.o2max||100)*100}%"></i></div><span>HP <b>${run.hp}/${run.max}</b></span><span>SYNC <b>${run.sync}%</b></span><span>${TX("ชั้น")} <b>${run.at?run.at[0]+1:0}/${run.G.length}</b></span><span class="chip" style="--dc:${DIFF[run.dif||0].c}">${run.train?TX(run.train==='xp'?'เขตฝึก EXP':'เขตฝึกวัตถุดิบ'):DIFF[run.dif||0].n}</span></div></section>`};
+const capJoin=id=>`<div class="rescue capj" style="--rc:${RAR[4][1]}">${heroArt(id)}<div><b>👑 ${TX('กัปตันเข้าร่วมทีม!')}</b> ${E(CARDS[id].n)} <span class="chip gold">CPT</span><div class="sub">${E(TX(CPTK[id].t))}</div><div class="sub">"${E(TX(CARDS[id].q))}"</div></div></div>`;
+const mcCard=(g,k)=>{const c=CARDS[g.id],up=g.after>g.before,src=heroImg(g.id);return`<div class="mcc r${c.r} ${up?'up':''}" style="--rc:${RAR[c.r][1]};--k:${k}"><b class="mcn">${E(c.n)}</b><div class="mcp">${src?`<img src="${src}" alt="">`:heroArt(g.id)}${up?`<i class="mcsh"></i>${Array.from({length:7},(_,j)=>`<i class="mcsp" style="--x:${(j*37+11)%90+5}%;--y:${(j*53+7)%70+5}%;--d:${(j*.31).toFixed(2)}s"></i>`).join('')}`:''}<span class="mcx">EXP +${g.gain}</span>${up?`<b class="mcl">LEVEL UP!</b><b class="mclv">Lv${g.before} <i>→</i> <em>Lv${g.after}</em></b>`:`<b class="mclv"><em>Lv${g.after}</em></b>`}<div class="mcs">${up?statLine(g.id,g.before,g.after):''}</div><i class="mcb"><u style="width:${(xpBar(g.id)*100).toFixed(0)}%"></u></i></div>${up&&c.q?`<p class="mcq">"${E(c.q)}"</p>`:''}</div>`};
+const capReveal=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');return`<div class="crev" style="--rc:${RAR[4][1]}"><div class="crays"></div><div class="cburst"></div>${Array.from({length:18},(_,k)=>`<i class="csp" style="--x:${(k*53)%100}%;--d:${(k%6)*.25}s"></i>`).join('')}<div class="cin"><div class="cnew">NEW CAPTAIN!</div>${src?`<img class="cart" src="${src}" alt="">`:`<div class="cart">${heroArt(id)}</div>`}<div class="cinfo">${av?`<img class="cav" src="${av}" alt="">`:''}<div><b class="cnm">👑 ${E(CARDS[id].n)}</b><small>${E(TX((CPTK[id]||{}).t||''))}</small><p>“${E(TX(CARDS[id].q||''))}”</p></div></div><div class="cbtns"><button class="btn gold big" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}</button><button class="btn" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div><p class="sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า ลูกเรือ')}</p></div></div>`};
+// #14 anime-style result header: VICTORY banner, MVP heroine with a speech bubble, stat chips, expression avatars
+const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',c=CARDS[mvp]||{},src=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
+ const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);
+ return`<section class="vich ${kind}"><div class="vsl"></div><div class="vban"><b>${kind==='fail'?'DEFEAT...':kind==='clear'?'MISSION CLEAR!':'VICTORY!'}</b></div>
+ <div class="vmvp">${src?`<img src="${src}" alt="">`:heroArt(mvp)}<span class="vtag">${kind==='fail'?'...':'MVP'}</span><div class="vbub">“${E(TX(c.q||''))}”<small>— ${E(c.n||'')}</small></div></div>
+ <div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>LINK</i><b>${st.link||0}</b></span><span><i>HP</i><b>${Math.max(0,p.hp)}/${p.max}</b></span>`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
+ <div class="vavs">${avs.map((a,i)=>`<img src="${a}" style="--i:${i}" alt="">`).join('')}</div></section>`};
+const rescueBox=id=>`<div class="rescue">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(CARDS[id].n)} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div></div></div>`;
+const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
+function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
+const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
+const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
+function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;S.log.push(TX('<b>BREAK! FEVER!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText('FEVER!','gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('กดค้างยิงจุดอ่อนกลางตัว!'));if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
+// #9 + #5: the played card flies off with a USED stamp: attack cards to the enemy, shield/heal cards down into OUR HP bar, which then glows

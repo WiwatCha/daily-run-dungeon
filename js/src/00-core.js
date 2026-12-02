@@ -1,0 +1,109 @@
+// ===== Daily Run Dungeon: game logic + HTML UI. Pure logic is renderer-agnostic so it can move into a mobile wrapper later. =====
+{
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=(s,salt)=>mul((s*9973+salt*7919)>>>0);
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(r,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const wpick=(r,items,wf)=>{const w=items.map(wf),t=w.reduce((x,y)=>x+y,0);let v=r()*t;for(let i=0;i<items.length;i++){v-=w[i];if(v<=0)return items[i]}return items[items.length-1]};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const dt=new Date(),TODAY=dt.getFullYear()*10000+(dt.getMonth()+1)*100+dt.getDate();
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>window.__auto?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+const FX=window.FX;
+// ----- profile & growth -----
+const P=Object.assign({xp:{},tut:0,assist:false,mute:false,music:true},LS.get('ddr3-prof')||{});if(!P.camp)P.camp={clone:37,frag:0,clear:[],seen:{},open:0,crew:0};if(!P.camp.hard)P.camp.hard=[];if(!P.camp.night)P.camp.night=[];if(!P.mat)P.mat={scrap:0,cry:0};if(!P.gear)P.gear={};if(!P.ship)P.ship={o2:0,med:0,trn:0,slv:0};const saveP=()=>{LS.set('ddr3-prof',P);LS.set('ddr3-autot',Date.now())};
+if(P.tutP==null)P.tutP=P.tut?2:0;// v41: tutorial parts done (1 = basics fight, 2 = LINK/ult briefing, 3 = fever/dodge/boss seal briefing)
+const LVMAX=50,TH=Array.from({length:LVMAX},(_,i)=>Math.round(12*Math.pow(i,1.7)));
+const NOMETA=true;// v2: no gacha levels / star stats / gear power (Steam build). Old save data kept untouched.
+const lvM=lv=>NOMETA?1:1+.05*((lv||1)-1);const lvl=id=>NOMETA?1:lvlOld(id),lvlOld=id=>{const x=P.xp[id]||0;let l=1;for(let i=1;i<TH.length;i++)if(x>=TH[i])l=i+1;return l};
+const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=LVMAX?1:(x-TH[l-1])/(TH[l]-TH[l-1])};
+const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'],DLIM=[3,2,1,1];
+if(!P.own){P.own={...DEF_OWN};for(const id in P.xp)if(CARDS[id]&&!P.own[id])P.own[id]=1}
+for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=0;if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
+const deckLim=id=>P.own[id]?1:0;
+const deckOk=d=>Array.isArray(d)&&d.length===8&&d.every(id=>CARDS[id]&&d.filter(x=>x===id).length<=deckLim(id))&&d.filter(id=>CARDS[id]&&CARDS[id].cpt).length<=1;
+// ===== v12 phase B: stars, Arms, Battle Point, auto deck =====
+const STK=['atk','crc','crd','chg','lnk'],STN={atk:TX('พลังโจมตี'),crc:TX('โอกาสคริ'),crd:TX('คริดาเมจ'),chg:TX('ชาร์จเร็วขึ้น'),lnk:TX('เกจ LINK')};
+const ARMS={katana:{n:TX('ดาบคาตานะ'),i:'🗡️',k:'atk',v:.15,s:'slash'},bow:{n:TX('ธนู'),i:'🏹',k:'crc',v:.10,s:'arrow'},mg:{n:TX('ปืนกล'),i:'🔫',k:'chg',v:.20,s:'gun'},shuriken:{n:TX('ดาวกระจาย'),i:'✴️',k:'lnk',v:.15,s:'shuriken'},bazooka:{n:TX('บาซูก้า'),i:'💥',k:'crd',v:.30,s:'boom'}};
+const ARMK=Object.keys(ARMS),ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
+const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const favArm=id=>{const c=CARDS[id],h=hsh(id);return c.role==='atk'?['katana','bow','bazooka'][h%3]:c.role==='def'?['mg','katana'][h%2]:['shuriken','mg'][h%2]};
+const UNL=()=>{const C=P.camp||{clear:[]},c1=(C.clear||[]).length>0;return{el:c1,cap:c1,ark:c1,brk:c1||!!C.seenEl}};
+const stars=id=>Math.max(0,Math.min(STARMAX,(P.own[id]||0)-1));
+if(!P.rolls)P.rolls={};if(!P.arms)P.arms={};if(!P.eq)P.eq={};if(P.apity==null)P.apity=0;
+if(!P.v15){P.v15=1;let rf=0;for(const k in P.arms){const r=+k.split(':')[1]||0;rf+=25*(r+1)*((P.arms[k].n||1))}P.arms={};P.eq={};if(rf){P.mat=P.mat||{scrap:0,cry:0};P.mat.scrap=(P.mat.scrap||0)+rf;P.v15ref=rf}}
+// each star rolls one stat at +3..5% (stars 5 and 10 are fixed big rewards)
+function rollStar(id,n){if(n===5||n===10)return{k:n===5?'s5':'s10',v:0};const r=R(hsh(id)+n*101+(P.seedR||0),9);return{k:STK[Math.floor(r()*5)],v:3+Math.floor(r()*3)}}
+function syncRolls(id){const n=stars(id),a=P.rolls[id]||(P.rolls[id]=[]);while(a.length<n)a.push(rollStar(id,a.length+1));return a}
+for(const id in P.own)if(CARDS[id])syncRolls(id);
+const armVal=(key,id)=>{const [t,r]=key.split(':'),a=P.arms[key];if(!a||!ARMS[t])return 0;return ARMS[t].v*ARMR[+r]*(1+.1*(a.ref||0))*(id&&favArm(id)===t?FAVX:1)};
+function cardStats(id){const st={atk:0,crc:0,crd:0,chg:0,lnk:0,s5:0,s10:0};if(NOMETA)return st;const n=stars(id);st.s5=n>=5?1:0;st.s10=n>=10?1:0;st.atk+=.04*(n-st.s5-st.s10);
+ if(st.s10)st.atk+=.1;const gr=P.gear&&P.gear[id];if(gr&&gr.w){const t=favArm(id);st[ARMS[t].k]+=ARMS[t].v*.12*gr.w}if(gr&&gr.c){st.chg+=gr.c*.02;st.lnk+=gr.c*.03}st.crc+=.03*Math.floor(lvl(id)/10);st.chg=Math.min(.6,st.chg);return st}
+function bp(id){const c=CARDS[id],s=cardStats(id),lv=lvl(id);const gr=P.gear&&P.gear[id]||{};return Math.round((100+60*c.r)*lvM(lv)*(1+.03*(gr.a||0))*(1+s.atk)*(1+(.05+s.crc)*(.5+s.crd))/1.025*(1+s.chg*.8)*(1+s.lnk*.5)*(s.s5?1.05:1)*10)}
+const deckBP=d=>d.reduce((a,id)=>a+bp(id),0);
+const starsHTML=id=>{if(NOMETA)return'';const n=stars(id);return n?`<span class="stars ${n>=10?'s10':n>=5?'s5':''}">★${n}</span>`:''};
+const armChip=id=>'';const armChipOld=id=>{const k=P.eq[id];if(!k||!P.arms[k])return'';const [t,r]=k.split(':');return`<span class="armc" title="${ARMS[t].n}" style="--rc:${RAR[+r][1]}">${ARMS[t].i}</span>`};
+// deck: each character once, 8 different characters
+const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
+STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});((P.camp&&P.camp.clear)||[]).forEach(pid=>{const cq=CPT_IDS.find(k=>CARDS[k].pl===pid);if(cq&&!P.own[cq])P.own[cq]=1});
+function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]);const fe=mode==='today'?todayFields():null;
+ const sc=id=>bp(id)*(fe?1+.12*fe.filter(e=>e===CARDS[id].el).length:1),by=r=>own.filter(id=>CARDS[id].role===r).sort((a,b)=>sc(b)-sc(a));
+ const d=[...by('atk').slice(0,3),...by('def').slice(0,2),...by('sup').slice(0,1)],cap={atk:5,def:3,sup:2},n=r=>d.filter(id=>CARDS[id].role===r).length;
+ own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id)&&n(CARDS[id].role)<cap[CARDS[id].role])d.push(id)});own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id))d.push(id)});return d}
+const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
+// Arms gacha
+const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">${TX("ใส่:")} ${CARDS[who].n}</span>`:''}</button>`};
+
+if(!P.cap||!P.own[P.cap])P.cap=(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk')||null;if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bp').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
+
+function daily(){if(!P.daily||P.daily.d!==TODAY)P.daily={d:TODAY,prog:{perf:0,link:0,win:0},cl:[]};return P.daily}
+const dprog=(k,v=1)=>{if(S&&S.isTut)return;const d=daily();d.prog[k]=(d.prog[k]||0)+v};
+const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
+// ----- sound (synthesized, no files) -----
+let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();if(!loadSmp.done&&typeof loadSmp==='function'){loadSmp();loadMus()}return AC};
+function tone(f,d,type,v,f2,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,v,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v||.2;s.connect(g).connect(a.destination);s.start(t)}
+const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,null,i*gap));
+const SFX={card:()=>tone(620,.08,'triangle',.1,940),atk:()=>{noise(.14,.22);tone(240,.14,'sawtooth',.07,80)},big:()=>{noise(.3,.35);tone(300,.35,'sawtooth',.1,50)},blk:()=>{tone(900,.18,'triangle',.1);tone(1350,.22,'sine',.07,null,.04)},
+heal:()=>arp([660,880,1100],.15,'sine',.09,.07),link:()=>arp([784,988,1319,1568],.12,'square',.05,.05),hurt:()=>{noise(.22,.3);tone(150,.22,'square',.09,60)},parry:()=>{tone(1800,.12,'square',.08,2400);tone(2600,.25,'sine',.07,null,.05)},
+win:()=>arp([523,659,784,1047],.28,'triangle',.13,.12),lose:()=>arp([392,330,262,196],.32,'sine',.11,.18),click:()=>tone(460,.05,'sine',.07),
+perfect:()=>arp([1047,1568],.12,'triangle',.1,.05),good:()=>tone(880,.1,'triangle',.08),miss:()=>tone(180,.15,'sawtooth',.06,120),rare:()=>arp([880,1175,1397,1760,2093],.22,'sine',.08,.06),lvup:()=>arp([659,784,988,1319,1568],.18,'triangle',.1,.08),deny:()=>tone(160,.12,'square',.05),
+sync:()=>{arp([523,659,784,1047,1319,1568],.1,'sawtooth',.06,.04);noise(.5,.15,.25)},
+charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.07,160);noise(.18,.18)},swish:()=>{noise(.12,.28);tone(1000,.12,'sine',.05,280)},guard:()=>{tone(620,.28,'triangle',.13);tone(930,.32,'triangle',.08,null,.02)},
+shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
+ brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
+// ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
+const SMP={},SMPL=['crit','hit','hurt','pew'];
+function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
+[['big','hit',.6],['hurt','hurt',.6]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
+SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
+// ----- battle music (synthesized loop, no audio files) -----
+const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
+ const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};
+ const osc=(type,f,t,d,v,dst,det)=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;o.connect(env(t,d,v,dst));o.start(t);o.stop(t+d+.02)};
+ const kick=t=>{const o=AC.createOscillator();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);o.connect(env(t,.2,.95,bus));o.start(t);o.stop(t+.22)};
+ const nz=(t,d,v,hp)=>{if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;s.connect(f);f.connect(env(t,d,v,bus));s.start(t);s.stop(t+d+.02)};
+ const CH=[[45,[0,3,7]],[41,[0,4,7]],[43,[0,4,7]],[40,[0,4,7]]];
+ const MEL={0:[81,2],2:[84,2],4:[88,4],8:[86,2],10:[84,2],12:[83,4],16:[81,2],18:[84,2],20:[89,4],24:[88,2],26:[86,2],28:[84,4],32:[83,2],34:[86,2],36:[91,4],40:[89,2],42:[88,2],44:[86,4],48:[88,4],52:[86,2],54:[84,2],56:[83,4],60:[80,4]};
+ const sx=()=>60/(kind!=='battle'?166:152)/4;
+ function sched(s,t){const st=s%16,[root,tri]=CH[Math.floor(s/16)%4],d=sx();
+  if(st%4===0)kick(t);if(kind!=='battle'&&(st===14||st===7))kick(t);if(st===4||st===12)nz(t,.17,.5,1100);if(st%2===1)nz(t,.035,.16,7500);if(st%4===2)nz(t,.11,.1,6000);
+  osc('sawtooth',mf(root+[0,0,12,0,0,12,0,7][st%8]),t,d*.9,.17,bassF);
+  osc('square',mf(root+24+[0,tri[1],tri[2],12,tri[2],tri[1],0,tri[1]][st%8]),t,d*.8,.03,leadF);
+  if(st===0)for(const k of tri)osc('triangle',mf(root+24+k),t,d*16*.95,.028,bus);
+  if(loop%2===1||kind!=='battle'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
+  if(s%64===63)loop++}
+ return{start(k){if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(timer&&kind===k)return;this.stop(true);kind=k;
+   bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(a.destination);
+   bassF=a.createBiquadFilter();bassF.type='lowpass';bassF.frequency.value=750;bassF.Q.value=7;bassF.connect(bus);
+   leadF=a.createBiquadFilter();leadF.type='lowpass';leadF.frequency.value=3400;leadF.connect(bus);const dl=a.createDelay();dl.delayTime.value=.29;const fb=a.createGain();fb.gain.value=.3;leadF.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(bus);
+   step=0;loop=0;next=a.currentTime+.1;timer=setInterval(()=>{if(next<a.currentTime)next=a.currentTime+.05;while(next<a.currentTime+.45){sched(step,next);next+=sx();step++}},40)},
+  stop(fast){if(!timer)return;clearInterval(timer);timer=null;const b=bus;if(b&&AC){const n=AC.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.linearRampToValueAtTime(0,n+(fast?.15:.9));setTimeout(()=>b.disconnect(),1200)}},
+  playing:()=>!!timer}})();
+const ICO={atk:'<svg class="ico" viewBox="0 0 24 24"><path d="M14 3h7v7l-9 9-3 1-1-3-4 4-2-2 4-4-3-1 1-3z" fill="currentColor"/></svg>',def:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
+sup:'<svg class="ico" viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" fill="currentColor"/></svg>',ch:'<svg class="ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>',
+rest:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 1-9z" fill="currentColor"/></svg>',chest:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2H3zm0 3h18v7H3zm8 1v3h2v-3z" fill="currentColor"/></svg>',
+ghost:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-2 2 2 3-2 3 2 2-2 3 2V10a8 8 0 0 0-8-8zm-3 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="currentColor"/></svg>'};
+ICO.crown='<svg class="ico" viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z" fill="currentColor"/></svg>';ICO.skull='<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5.5 4 7v3h3v-2h4v2h3v-3c2.5-1.5 4-4 4-7a9 9 0 0 0-9-9zM8.5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="currentColor"/></svg>';
+const DOORICO={fight:'atk',elite:'ch',rest:'rest',chest:'chest',ghost:'ghost',boss:'ghost'};
