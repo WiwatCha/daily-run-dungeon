@@ -1563,6 +1563,28 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .novah.out{transition:opacity .35s,transform .35s;opacity:0;transform:translateX(-30px)}
 @keyframes nvin{from{opacity:0;transform:translateX(-60px) scale(.6)}}@keyframes nvbob{to{transform:translateY(-4px) rotate(-3deg)}}
 @media(max-width:560px){.novah{top:24%}.novah img{width:60px;height:60px}.novah .nvb{font-size:15px}}
+/* v46 Plasma Core Cells */
+.enbar.pcc{display:flex;gap:6px;align-items:stretch;height:34px!important;padding:4px 12px!important;overflow:visible;border:0!important;border-radius:0!important;min-width:150px;background:linear-gradient(180deg,#2a3346,#0d121d 55%,#1b2232)!important;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);box-shadow:inset 0 0 0 2px #5d6b84,inset 0 0 0 4px #0a0e17}
+.pcc .pc{flex:1;position:relative;transform:skewX(-28deg);border:1.5px solid rgba(255,190,90,.28);border-radius:3px;background:linear-gradient(180deg,rgba(40,52,74,.9),rgba(10,14,24,.95));overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.pcc .pc i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--f,0)*100%);background:linear-gradient(0deg,rgba(255,140,30,.75),rgba(255,214,120,.45));box-shadow:0 -2px 8px #ffcf6a;transition:height .12s linear}
+.pcc .pc.chg i::before{content:'';position:absolute;left:-20%;right:-20%;top:-3px;height:5px;background:radial-gradient(ellipse at center,#fff8d8,#ffcf6a 50%,transparent 75%);animation:pcw .9s ease-in-out infinite alternate}
+.pcc .pc.on{border-color:#ffe6a0;box-shadow:0 0 10px #ffae3c,0 0 2px #fff}
+.pcc .pc.on i{height:100%;box-shadow:none;background:linear-gradient(165deg,#fff1b8,#ffc04a 30%,#ff8a12 70%,#ffcf6a)}
+.pcc .pc.on i::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 22 L8 14 L13 24 L20 9 L26 26 L32 16 L40 20' fill='none' stroke='white' stroke-width='2.2' opacity='1'/%3E%3C/svg%3E") 0 50%/100% 70% repeat-x,linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) 0 0/300% 100%;mix-blend-mode:screen;animation:pcz 1.8s linear infinite}
+@keyframes pcz{0%{background-position:0 50%,120% 0;opacity:.55}50%{opacity:.95}100%{background-position:40px 50%,-120% 0;opacity:.55}}
+@keyframes pcw{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+.pcshard{position:fixed;width:6px;height:6px;z-index:120;pointer-events:none;background:#ffe08a;border-radius:1px;box-shadow:0 0 8px #ffae3c,0 0 2px #fff}
+.tpanel .tp-en .enbar.pcc{height:40px!important;padding:5px 12px!important}
+/* v46 QTE: arrow first, Echo */
+#qx.qx-lead .qxbig{animation:qxlead .35s ease-in-out infinite alternate}@keyframes qxlead{from{transform-origin:center;opacity:.75}to{opacity:1}}
+#qx .qxecho{position:fixed;left:50%;top:14%;transform:translateX(-50%);font:900 28px/1 system-ui;color:#ffd166;letter-spacing:2px;text-shadow:0 0 14px #ffae3c,0 0 3px #fff;animation:qxeb .5s ease-out}
+@keyframes qxeb{from{transform:translateX(-50%) scale(1.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#qx.qx-echo .qxband{stroke:#fff3b0!important;opacity:.6!important}
+.echocard{position:relative;align-self:flex-end;min-width:86px;padding:10px 8px;border-radius:12px;border:2px solid #ffd166;background:radial-gradient(circle at 50% 30%,rgba(255,209,102,.35),rgba(20,16,40,.95));color:#fff;font-weight:900;text-align:center;box-shadow:0 0 18px #ffae3c;animation:echop 1.2s ease-in-out infinite alternate;cursor:pointer}
+.echocard small{display:block;font-weight:600;font-size:11px;opacity:.85}.echocard.wait{filter:saturate(.4) brightness(.75);animation:none;cursor:default}
+@keyframes echop{from{box-shadow:0 0 10px #ffae3c}to{box-shadow:0 0 26px #ffd166,0 0 4px #fff}}
+.tutpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;max-width:min(440px,90vw);padding:18px 18px 14px;border-radius:14px;border:2px solid #ffd166;background:rgba(8,10,24,.96);color:#fff;box-shadow:0 0 30px rgba(255,190,70,.4)}
+.tutpop h3{margin:0 0 8px;color:#ffd166}.tutpop p{margin:0 0 12px;line-height:1.5}.tutpop .btn{width:100%}
 </style>
 </head>
 <body>
@@ -1579,16 +1601,16 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202h"></script>
-<script src="js/data.js?v=20261202h"></script>
-<script src="js/elem.js?v=20261202h"></script><script src="js/foes.js?v=20261202h"></script><script src="js/story.js?v=20261202h"></script><script src="lang/en.js?v=20261202h"></script><script src="lang/ja.js?v=20261202h"></script><script src="lang/zh.js?v=20261202h"></script><script src="js/i18n.js?v=20261202h"></script>
-<script src="js/art.js?v=20261202h"></script>
-<script src="js/fx.js?v=20261202h"></script>
-<script src="js/qte.js?v=20261202h"></script>
-<script src="js/game.js?v=20261202h"></script>
-<script src="js/hewie.js?v=20261202h"></script>
-<script src="js/c37.js?v=20261202h"></script>
-<script src="js/opening.js?v=20261202h"></script>
+<script src="lib/pixi.min.js?v=20261202i"></script>
+<script src="js/data.js?v=20261202i"></script>
+<script src="js/elem.js?v=20261202i"></script><script src="js/foes.js?v=20261202i"></script><script src="js/story.js?v=20261202i"></script><script src="lang/en.js?v=20261202i"></script><script src="lang/ja.js?v=20261202i"></script><script src="lang/zh.js?v=20261202i"></script><script src="js/i18n.js?v=20261202i"></script>
+<script src="js/art.js?v=20261202i"></script>
+<script src="js/fx.js?v=20261202i"></script>
+<script src="js/qte.js?v=20261202i"></script>
+<script src="js/beats.js?v=20261202i"></script><script src="js/game.js?v=20261202i"></script>
+<script src="js/hewie.js?v=20261202i"></script>
+<script src="js/c37.js?v=20261202i"></script>
+<script src="js/opening.js?v=20261202i"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
