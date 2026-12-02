@@ -6,6 +6,7 @@
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
 //            --skill mix|perfect|good|miss  --json out.json  --headed  --verbose
+//            --bal '{"h":{"boss":2},"d":{"boss":.7}}'   override BAL (foe HP/damage multipliers per room type) for tuning
 // Exit code 1 if any run had a JS error or a softlock.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
@@ -43,7 +44,7 @@ async function oneRun(n){
  const ctx=await browser.newContext({viewport:{width:1280,height:720}}),page=await ctx.newPage(),errs=[];
  page.on('pageerror',e=>errs.push('pageerror: '+(e.stack||e.message).split('\n').slice(0,3).join(' | ')));
  page.on('console',m=>{if(m.type()==='error'){const t=m.text();if(!/Failed to load resource|net::ERR|play\(\)|NotAllowedError|AudioContext/i.test(t))errs.push('console.error: '+t)}else if(m.type()==='warning'&&/^(tick|gun)\b/.test(m.text()))errs.push('caught: '+m.text())});
- await page.addInitScript(sk=>{window.__auto=sk;try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}},SKILL);
+ await page.addInitScript(([sk,bal])=>{if(bal)window.__BAL=JSON.parse(bal);window.__auto=sk;try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}},[SKILL,opt('bal')||'']);
  await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
  const start=await page.evaluate(({pl,dif})=>{const P=window.__P,ids=(typeof PLANETS!=='undefined'?PLANETS:[]).map(p=>p.id);for(let i=0;i<pl;i++)if(ids[i]&&!P.camp.clear.includes(ids[i]))P.camp.clear.push(ids[i]);P.camp.open=1;window.__act('camp',{p:String(pl),d:String(dif)});return{planet:ids[pl]||pl,ok:window.__S().screen!=='title'}},{pl:PLANET,dif:DIF});
  if(!start.ok){console.error('planet '+PLANET+' could not start (locked: coming soon, or out of range)');process.exit(2)}
