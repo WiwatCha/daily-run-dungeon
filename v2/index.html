@@ -1635,6 +1635,61 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 #slot canvas{transition:transform .25s ease-in}
 #app.slamq{animation:slamq .5s ease-out}
 @keyframes slamq{0%{transform:translate(0,0)}15%{transform:translate(-10px,8px)}30%{transform:translate(9px,-7px)}45%{transform:translate(-7px,5px)}60%{transform:translate(5px,-3px)}80%{transform:translate(-2px,1px)}100%{transform:none}}
+/* v45: 4-zone battle layout (header / HP duo / stage / unified status / hand) */
+body[data-view=fight] .chead .cstats>span:nth-child(3){display:none}
+body[data-view=fight] .tlim{width:100%;max-width:520px;padding:1px 12px}body[data-view=fight] .tlim #tlt{font:italic 900 18px/1.1 Kanit,sans-serif;min-width:54px;color:#bff6ff;text-shadow:0 0 8px rgba(61,224,255,.6)}
+body[data-view=fight] .duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 6px 4px 8px;border-radius:12px;background:linear-gradient(180deg,rgba(16,24,52,.95),rgba(6,9,20,.9));border:1px solid rgba(120,160,255,.22)}
+.duo .foeinfo{min-width:0;max-width:none!important;padding:0!important;background:none!important;border:0!important}
+.duo .foename{display:flex!important;gap:4px;align-items:center;font:700 12px/1.25 Kanit,sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd6dd}
+.duo .ftag{font-size:10px!important;padding:0 4px!important;flex:none}
+.duo .hpm{margin:1px 0 0!important}.duo .hpm .hel{display:none}
+.duo .php.tpanel{margin:0;padding:0;border:0;background:none;box-shadow:none;min-width:0}
+.duo .tpanel .tp-top{gap:4px}
+.duo .tpanel .tp-lbl{font-size:12px!important;display:flex;flex-direction:column;line-height:1}.duo .tpanel .tp-lbl b{font-size:13px}
+.duo .tpanel .tp-wave{height:30px!important;min-width:36px}
+.duo .tpanel .tp-num{font-size:11px!important}.duo .tpanel .tp-num b{font-size:22px!important}
+.duo .tpanel>.ehp.me{display:none!important}
+.duo .pz{padding:5px 9px!important;min-width:0;font-size:15px;line-height:1}
+.stagewrap>.ult{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:7;min-width:0!important;padding:8px 12px!important;font-size:14px}
+.stagewrap>.ult[disabled]{opacity:.55;filter:saturate(.4)}
+.stagewrap .sui.mechips{position:absolute;left:6px;bottom:30px;z-index:5;display:flex;gap:4px;flex-wrap:wrap;max-width:62%;pointer-events:none}.sui.mechips:empty{display:none}.sui.mechips .chip{font-size:11px;padding:1px 6px}
+.stagewrap .foest .row:empty{display:none}
+body[data-view=fight] .ustat{position:relative;display:flex;flex-direction:column;gap:4px;padding:5px 8px;border-radius:12px;background:rgba(8,12,28,.88);border:1px solid rgba(120,160,255,.2)}
+.ustat .sync{margin:0!important;grid-template-columns:auto minmax(0,1fr)!important;gap:8px!important}
+.ustat .sync>b{font-size:13px!important}.ustat .sync>b small{display:none}
+.ustat .ubar{height:12px!important}.ustat .sp-plg,.ustat .sp-ndl{display:none!important}
+.ustat .syncw::after{display:none}.ustat .syncw .chain{font-size:10px!important}
+.ustat .urow{display:flex;align-items:center;gap:6px;min-width:0}
+.ustat .uen{display:flex;align-items:center;gap:3px;flex:none}.ustat .uel{color:#ffd166;font-size:15px}
+.ustat .uen .enbar{width:clamp(70px,22vw,150px);height:14px!important;margin:0}
+.ustat .uen .ennum{font:italic 800 15px Kanit,sans-serif;color:#ffd166;white-space:nowrap}.ustat .uen .ennum small{font-size:11px;opacity:.7}
+.ustat .phstrip{flex:1 1 auto;min-width:0;margin:0;padding:3px 8px;font-size:12px;gap:6px;border-width:1.5px}
+.nxm{flex:none;display:flex;align-items:center;gap:3px;padding:2px 4px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:#cfe0ff;font:600 10px Kanit,sans-serif;cursor:pointer}
+.nxmc{position:relative;display:block;width:30px;height:30px;border-radius:7px;overflow:hidden;border:2px solid var(--c)}.nxmc+.nxmc{width:25px;height:25px;opacity:.8}
+.nxmc .nqa{position:absolute;inset:0;display:block}.nxmc .nqa img,.nxmc .nqa svg{width:100%;height:100%;object-fit:cover;object-position:top}
+.nxmc b{position:absolute;right:0;bottom:0;font-size:9px;line-height:1;padding:1px 2px;background:rgba(0,0,0,.65);border-radius:4px 0 0 0}
+.nxmc.can{box-shadow:0 0 8px var(--c)}
+.nxpop{position:absolute;right:4px;bottom:calc(100% + 6px);z-index:40;width:min(360px,94vw);cursor:pointer;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))}.nxpop .nxb{margin:0}
+body[data-view=fight] .me.hz{padding:0 2px;background:none;border:0;box-shadow:none}
+body[data-view=fight] .enrow{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0;min-height:0}
+@media (hover:none){body[data-view=fight] .enrow .enh{display:none}}
+body[data-view=fight] .stagewrap>.sui.top{position:absolute;padding:5px 8px;background:linear-gradient(180deg,rgba(5,9,22,.7),transparent);border:0;justify-content:space-between;align-items:flex-start;pointer-events:none}
+body[data-view=fight] .stagewrap>.sui.top>*{pointer-events:auto}
+body[data-view=fight] .stagewrap .bubble{margin-left:auto}
+.ustat .syncw .chain{position:absolute!important;inset:0;display:grid!important;place-items:center;padding:0!important;text-align:center!important;pointer-events:none}
+.ustat .uen .enbar{width:clamp(56px,17vw,150px)}
+@media (max-width:480px){.nxm small{display:none}}
+.ustat .phstrip b{max-width:none;flex:1 1 auto;min-width:0}@media (max-width:480px){.ustat .urow{flex-wrap:wrap;row-gap:4px}.ustat .phstrip{order:3;flex:1 1 100%}.ustat .uen{flex:1 1 auto}.ustat .uen .enbar{flex:1;width:auto}}.ustat .phstrip .phw{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0}
+body[data-view=fight] .ctrend{padding:4px 10px!important;font-size:13px!important;min-height:0}
+@media (min-width:701px){body[data-view=fight] .hand .card{max-height:24dvh}body[data-view=fight] #app>.stagewrap{min-height:28dvh}body[data-view=fight] .hand .card{max-height:23dvh}body[data-view=fight] .hand.fan{padding-bottom:62px}}
+@media (max-width:700px) and (orientation:portrait){
+ body[data-view=fight] #app{gap:5px}
+ body[data-view=fight] #app>.stagewrap{min-height:34dvh}
+ body[data-view=fight] .stagewrap .bubble{transform:scale(.88);transform-origin:top right}
+ body[data-view=fight] .hand{margin-top:2px}
+ body[data-view=fight] .hand .card{max-height:30dvh}
+ body[data-view=fight] main{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -1657,7 +1712,7 @@ body[data-view=fight] .hand .card.ready{animation:lkaura 1.1s ease-in-out infini
 <script src="js/art.js?v=20261202v2c"></script>
 <script src="js/fx.js?v=20261202v2c"></script>
 <script src="js/qte.js?v=20261202v2c"></script>
-<script src="js/beats.js?v=20261202v2c"></script><script src="v2/game.js?v=20261202v2c"></script>
+<script src="js/beats.js?v=20261202v2c"></script><script src="v2/game.js?v=20261202v2d"></script>
 <script src="js/hewie.js?v=20261202v2c"></script>
 <script src="js/c37.js?v=20261202v2c"></script>
 <script src="js/opening.js?v=20261202v2c"></script>
