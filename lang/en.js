@@ -834,3 +834,4 @@ Object.assign(window.I18N.en,{"กระสุนทอง": "gold rounds", "พ
 Object.assign(window.I18N.en,{"ทีมเรา": "TEAM"});
 (window.I18N.en["ยิงสกัดการโจมตี!"]="Shoot it down!");
 Object.assign(window.I18N.en,{"ท่าหลอก! รอจังหวะ":"FEINT! Wait for it","หลอก!":"Feint!"});
+Object.assign(window.I18N.en,{"ศัตรูมึนงง! <b>จุดอ่อน 3–4 ดวง</b>โผล่บนตัว (ดวงที่<b>กระพริบ</b>คือดวงถัดไป)<br>ลง<b>การ์ดใบไหนก็ได้</b> = ปิดดาวอัตโนมัติ 1 ดวง หรือ<b>ยิงโดนดาวที่กระพริบ</b><br>ปิดครบก่อนหายมึนงง = <b>Constellation Shatter</b> ดาเมจก้อนโต + Energy +2":"The enemy is staggered! <b>3–4 weak-point stars</b> appear on it (the <b>blinking</b> one is next)<br>Play <b>any card</b> = close one star automatically, or <b>shoot the blinking star</b><br>Close them all before the stagger ends = <b>Constellation Shatter</b>: big bonus damage + 2 Energy"});

@@ -291,7 +291,7 @@ const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
 function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
 const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
 const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
-function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;S.log.push(TX('<b>BREAK! FEVER!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText('FEVER!','gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('กดค้างยิงจุดอ่อนกลางตัว!'));if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
+function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;conStart(S.f);S.log.push(TX('<b>BREAK! FEVER!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText('FEVER!','gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('กดค้างยิงจุดอ่อนกลางตัว!'));if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
 // #9 + #5: the played card flies off with a USED stamp: attack cards to the enemy, shield/heal cards down into OUR HP bar, which then glows
 function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
  const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
@@ -311,7 +311,7 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  const res=md==='over'?'perfect':'good',m=md==='over'?1.5:1;// v42: no QTE on card play (Counter phase); OVERCHARGED = x1.5 + perfect crit
  if(c.role==='atk')p.lastHero=id;p.hand.splice(idx,1);p.ch.splice(idx,1);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;const o=applyCard(p,foe,id,r,m*styM());delete pmod(p)[id];delete pjam(p)[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('Echo Card พร้อม!'),'gold'),700)}}
  if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'));if(CK().ovc){F.ovc=(F.ovc||0)+1;if(F.ovc>=3){F.ovc=0;enAdd(1);S.log.push('<b>OVERCLOCK!</b> Energy +1');if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('OVERCLOCK!','gold'),300)}}if(o.link){F.chain=(F.chain||0)+1;addSync(Math.round((10+8*(F.chain-1))*(1+cs.lnk)));dprog('link')}else F.chain=0;
- const boost=(o.link&&c.lk.e.en||0);if(boost)enAdd(boost);
+ if(foe.stun&&F.con&&!F.con.done&&foe.hp>0)conClose(F,'card');const boost=(o.link&&c.lk.e.en||0);if(boost)enAdd(boost);
  if(foe.hp>0)addBreak((c.role==='atk'?(o.link?2:1)+(CK().brk||0)+(res==='perfect'?1:0):o.link?1:0));
  S.log.push(`<b>${c.n}</b>${res==='perfect'?' PERFECT':''}${o.link?` LINK ×${F.chain}!`:''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}${o.heal?` ${TX("ฟื้น")} ${o.heal}`:''}${boost?TX(' เร่งชาร์จทีม'):''}${c.e.buff?TX(' ทีมแรงขึ้น'):''}`);
  cardFly(c,o);if(o.heal)healFx(o.heal);if(o.blk)S.wallT=Date.now();const hits=(c.e.hits||1)+(o.link&&c.lk.e.hits?c.lk.e.hits:0);FX.roleFx(c.role,{dealt:o.dealt,blk:o.blk,heal:o.heal,hits,list:o.hl,adv:o.em>1,perfect:res==='perfect',aux:c.e.buff?'buff':c.e.en?'en':c.e.draw?'draw':null});
@@ -367,13 +367,13 @@ function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||S.les
  {if(!frz&&(S.isTut||foe.stun))enAdd(dt/enT()*(foe.stun?2:1)*(1+(CK().allChg||0)+capFx('atk')*.5));const ic=inCounter(F);for(let k=0;k<p.hand.length;k++){const v=p.ch[k]||0,cc=ecost(p,p.hand[k]),nv=!ic?0:cc?Math.min(1,(p.en||0)/cc):1;if(v<1&&nv>=1)tone(880+k*90,.07,'sine',.05);p.ch[k]=nv}}
  if(p.hand.length<HAND){F.refill-=dt;if(F.refill<=0){drawN(p,1,F.r);F.refill=.4;F.dirty=1}}
  if(!frz){F.time+=dt;
-  if(foe.stun){foe.stunT-=dt;if(foe.stunT<=0){foe.stun=0;foe.inc=1;FX.setStun(false);startCounter(F)}}// FEVER skips the next ASSAULT
+  if(foe.stun){foe.stunT-=dt;if(foe.stunT<=0){foe.stun=0;foe.inc=1;FX.setStun(false);conEnd(F);startCounter(F)}}// FEVER skips the next ASSAULT
   else if(F.ph==='assault'){foe.t+=dt;if(foe.t>=foe.T){foe.t=0;foeAction();return}}
   else{if(!isFinite(F.phT)&&S.tut==null)F.phT=CTR_T;F.phT-=dt*(S.cHold?2:1);if(F.phT<=0)startAssault(F)}
   if(!F.od&&F.time>=F.lim){F.od=1;foe.base*=.55;foe.T=Math.min(foe.T,nextT(foe));S.log.push(`<b>OVERDRIVE!</b> ${TX("หมดเวลา")} ${E(foe.name)} ${TX("คลั่ง ตีแรง ×1.5 และถี่ขึ้น")}`);bigText('OVERDRIVE!','red',TX('หมดเวลา! ศัตรูคลั่ง'));F.dirty=1}
   if(window.__auto&&F.echo&&F.echo.id&&inCounter(F)&&!S.busy)echoPlay();
   if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9;while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<.25;foe.hp-=gunBase(F)*(foe.stun?2:w?3:1)*m*(foe.inc||1);if(w)enAdd(.2)}if(foe.hp<=0){foe.hp=0;check()||render();return}}
-  if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*6;while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
+  if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*6;while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
  if(F.dirty){F.dirty=0;render()}else tickUI()}
 // ===== v16 commander gun: hold to fire, weak points, core interrupt, overcharge =====
 const GUN={hold:false,pid:null,x:0,y:0,acc:0,ammo:10,rl:0,idle:0,n:0,touch:false,t:0};
@@ -387,20 +387,20 @@ const gunPos=ev=>{GUN.x=ev.clientX;GUN.y=ev.clientY-(GUN.touch?46:0)};
 function gunDown(ev){GUN.hold=true;GUN.pid=ev.pointerId;GUN.touch=ev.pointerType==='touch';gunPos(ev);GUN.acc=1;if(ev.cancelable)ev.preventDefault()}
 function hintAmmo(){gag('dry');if(!(P.tips&&P.tips.am)){P.tips=P.tips||{};P.tips.am=1;saveP()}bigText(TX('กระสุนหมด!'),'blue',TX('การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด'))}
 function gunUp(){if(!GUN.hold)return;GUN.hold=false;GUN.pid=null;FX.aim(0,0,false)}
-function gunReset(){GUN.ammo=0;GUN.gold=0;GUN.rl=0;GUN.acc=0;GUN.cd=0;GUN.idle=0;gunUp();const F=S.f;if(F){const h=hsh(String(F.foe.name||'x'));F.spot={nx:((h%7)-3)*.035,ny:-.2+((h>>>3)%5)*.05};F.wp=null;F.wpPh=-.6;F.oc=0;F.core=null;F.wpK=''}FX.wp(false);ammoUI(GUN.ammo,gunMag(),0,false)}
+function gunReset(){GUN.ammo=0;GUN.gold=0;GUN.rl=0;GUN.acc=0;GUN.cd=0;GUN.idle=0;gunUp();const F=S.f;if(F){const h=hsh(String(F.foe.name||'x'));F.spot={nx:((h%7)-3)*.035,ny:-.2+((h>>>3)%5)*.05};F.wp=null;F.wpPh=-.6;F.oc=0;F.core=null;F.wpK='';F.con=null}FX.wp(false);FX.con(null);ammoUI(GUN.ammo,gunMag(),0,false)}
 const rnx=()=>(Math.random()-.5)*.5,rny=()=>-.3+Math.random()*.55;
 function gunStep(dt){const F=S.f;if(!F||S.screen!=='fight'){if(GUN.hold)gunUp();return}const foe=F.foe,mag=gunMag();
  if(!gunOK()){FX.aim(0,0,false);if(S.isTut)ammoUI(foe.stun?mag:GUN.ammo,mag,0,!!foe.stun);if(F.wpK&&(S.done||foe.hp<=0)){F.wpK='';FX.wp(false)}return}
  if(F.oc>0)F.oc-=dt;if(F.exp>0)F.exp-=dt;
  const sp=F.spot||{nx:0,ny:-.1};F.wpPh=(F.wpPh||0)+dt;if(F.wpPh>2.6)F.wpPh-=2.6;F.wp=F.exp>0||(F.wpPh>=0&&F.wpPh<1.1);
- const want=F.core?['core',sp.nx,sp.ny]:foe.stun?['fever',sp.nx,sp.ny]:F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}
+ const want=F.core?['core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}
  const free=F.oc>0;
  GUN.cd=Math.max(-.01,(GUN.cd||0)-dt);GUN.rl=0;if(!free&&GUN.ammo<Math.min(mag,AUTOCAP)&&!S.isTut){GUN.rel=(GUN.rel||0)+dt;if(GUN.rel>=AUTORL){GUN.rel=0;GUN.ammo++}}else GUN.rel=0;
  if(GUN.hold){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
   if(GUN.cd<=0&&S.f===F&&foe.hp>0){if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}}
  ammoUI(free?mag:GUN.ammo,mag,0,free)}
 function gunShot(){const F=S.f,{p,foe}=F,sl=document.getElementById('slot');if(!sl)return;const r=sl.getBoundingClientRect(),px=GUN.x-r.left,py=GUN.y-r.top,g=gunP(),oc=F.oc>0;
- const res=FX.shoot(px,py,gunLv(),oc);GUN.lr=res;GUN.n++;if(!smp('pew',res==='weak'||res==='core'?.5:.32,res==='weak'||res==='core'?1.12:1))tone(res==='weak'||res==='core'?1500:res==='body'?880:520,.035,res?'square':'triangle',res==='body'?.025:.04);if(!res)return;
+ const res=FX.shoot(px,py,gunLv(),oc);if(foe.stun&&F.con&&!F.con.done&&FX.conHit(px,py))conClose(F,'gun');GUN.lr=res;GUN.n++;if(!smp('pew',res==='weak'||res==='core'?.5:.32,res==='weak'||res==='core'?1.12:1))tone(res==='weak'||res==='core'?1500:res==='body'?880:520,.035,res?'square':'triangle',res==='body'?.025:.04);if(!res)return;
  let a=gunBase(F),kind=res;if(res!=='body'||oc||foe.stun){a*=3;if(res==='body')kind='oc'}if(GUN.gold>0&&!oc){a*=2;if(kind==='body')kind='oc';addBreak(.12)}if(F.exp>0&&kind==='body')kind='oc';
  if(g.sp>=3&&GUN.n%6===0){a*=3;kind=kind==='body'?'oc':kind;FX.flash('#ffd166',.08)}a*=foe.inc||1;
  const st0=foe.stun,b0=Math.floor(foe.brk||0);foe.hp-=a;F.gunD=(F.gunD||0)+a;
@@ -472,7 +472,22 @@ const TUTX={cells:['⚡ Plasma Core Cells',"พลังงานมี 5 ช่
  parry:['🗡 ปัดดาบ',"<b>ลูกศรจะขึ้นก่อน</b> ให้จำทิศไว้<br>จากนั้นวงแดงจะหดเข้า<b>วงทอง</b> ตอนนั้นค่อยปัดตามลูกศร<br>ได้ยินเสียง <b>ติ๊ก-ติ๊ก</b> แล้วปัดในจังหวะที่ 3 = PERFECT"],
  slow:['🐢 Slow-mo',"ระดับ Normal จะมี<b>Slow-mo ทุกครั้ง</b>ที่ปัดดาบ ช่วยให้ตามทัน<br>Hard จะ Slow บางครั้ง ส่วน Nightmare ไม่มี<br>(เปิด Slow ทุกระดับได้ในตั้งค่า)"],
  echoI:['✦ Parry-Echo',"ถ้าศัตรูบุกหลายฮิต แล้วปัด <b>PERFECT ติดกัน</b> คลื่น Echo จะทำให้<b>วงทองกว้างขึ้น</b>ทุกครั้ง<br>PERFECT ครบทุกฮิต = ได้ <b>Echo Card</b>"],
+ con:['✦ Weakpoint Constellation',"ศัตรูมึนงง! <b>จุดอ่อน 3–4 ดวง</b>โผล่บนตัว (ดวงที่<b>กระพริบ</b>คือดวงถัดไป)<br>ลง<b>การ์ดใบไหนก็ได้</b> = ปิดดาวอัตโนมัติ 1 ดวง หรือ<b>ยิงโดนดาวที่กระพริบ</b><br>ปิดครบก่อนหายมึนงง = <b>Constellation Shatter</b> ดาเมจก้อนโต + Energy +2"],
  echo:['✦ Echo Card!',"PERFECT ครบทุกฮิตแล้ว!<br>ลงการ์ดใบแรกตามปกติ แล้วการ์ด <b>ECHO</b> จะก๊อปการ์ดใบนั้นให้<b>ร่ายซ้ำฟรี 0⚡</b> (ใช้ได้ในเฟสสวนกลับนี้เท่านั้น)"]};
+// v47 Weakpoint Constellation: on Stagger (BREAK/FEVER) 3 stars (4 on bosses) appear; each card played or a gun hit on the lit star
+// closes the next one with a Lumen Link; all closed before Stagger ends = Constellation Shatter (bonus dmg + 2 Energy)
+const CONST={ignis:['PHOENIX',[[0,-.3],[-.24,-.08],[0,.08],[.24,-.08]]],zephyra:['ARROW',[[-.22,-.25],[0,-.05],[.22,.12],[.06,-.3]]],
+ voltis:['BOLT',[[.15,-.3],[-.12,-.1],[.12,.05],[-.1,.2]]],terra:['PEAK',[[-.24,.12],[0,-.3],[.24,.12],[0,-.02]]],
+ aqua:['WAVE',[[-.24,-.05],[-.08,-.22],[.08,.02],[.24,-.15]]],lumen:['CROSS',[[0,-.32],[-.22,0],[.22,0],[0,.18]]],noxa:['CRESCENT',[[.15,-.3],[-.12,-.15],[-.12,.1],[.15,.2]]]};
+const CON_DMG={fight:.07,elite:.06,ghost:.06,boss:.045},CON_EN=2,CON_T=1;
+function conStart(F){if(!F||S.isTut||!F.foe||F.foe.hp<=0)return;const pl=S.run&&PLANETS[S.run.pi],c=CONST[pl&&pl.id]||CONST.ignis,n=F.type==='boss'?4:3;
+ F.con={name:c[0],pts:c[1].slice(0,n),i:0,done:0};F.foe.stunT+=CON_T;F.cat=0;FX.con(F.con.pts,0);if(!window.__auto)tutShow('con')}
+function conClose(F,src){const C=F.con;if(!C||C.done)return;C.i++;FX.con(C.pts,C.i);if(!window.__auto)tone(660+C.i*220,.09,'sine',.06);
+ if(C.i<C.pts.length)return;C.done=1;const {p,foe}=F,d=hit(p,foe,Math.round(foe.max*(CON_DMG[F.type]||.06)));enAdd(CON_EN);F.conN=(F.conN||0)+1;
+ S.log.push(`<b>CONSTELLATION SHATTER!</b> ${C.name} ${dDmg(d)} · Energy +${CON_EN}`);
+ if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();bigText('CONSTELLATION SHATTER!','gold',`✦ ${C.name} · ${dDmg(d)} · Energy +${CON_EN}`)}
+ if(foe.hp<=0){foe.hp=0}F.dirty=1}
+function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
 function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!TUTX[k])return Promise.resolve();P.tips['n_'+k]=1;saveP();
  return new Promise(ok=>{const pz=S.paused;S.paused=true;const d=document.createElement('div');d.className='tutpop';d.innerHTML=`<h3>${TX(TUTX[k][0])}</h3><p>${TX(TUTX[k][1])}</p><button class="btn gold">${TX('เข้าใจแล้ว!')}</button>`;document.body.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();S.paused=pz;ok()}})}
 const echoOn=()=>window.__auto||!!(P.tips&&P.tips.n_echoI);
