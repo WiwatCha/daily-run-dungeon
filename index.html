@@ -1386,6 +1386,76 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .card .gbadge{background:#ffd166;color:#2a1a00;top:34%}.card .jbadge{background:#ff4d6d;color:#fff;top:auto;bottom:34%}
 .card.jam .art{filter:grayscale(.7)}
 .enrow .ctrend{margin-left:auto;white-space:nowrap}
+/* v43 clarity pass: labelled bars, phase banner/strip, energy drain, card outcome chips, shield wall, heal FX, tutorial font, menu/exit */
+.blab{display:inline-flex;align-items:baseline;gap:5px;font:800 11px/1.1 Kanit,sans-serif;letter-spacing:.5px;color:#fff;background:rgba(6,10,24,.78);border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:2px 7px;white-space:nowrap;text-transform:uppercase}
+.blab small{font:600 10px Kanit,sans-serif;color:#c8d2f0;text-transform:none;letter-spacing:0}
+.hpm.foe .bl-foe{border-color:#ff4d6d;color:#ffb3c0;margin-right:6px}
+.bubble{position:relative}.bubble .bl-int{position:absolute;right:calc(100% + 6px);top:6px;border-color:#ff8a5c;color:#ffc7a8}
+.brk span small{font:600 9px Kanit,sans-serif;color:#ffe9b0;margin-left:3px;letter-spacing:0}
+.sync>b small{display:block;font:600 10px Kanit,sans-serif;color:#c8d2f0;-webkit-text-fill-color:#c8d2f0}
+.enrow{flex-wrap:wrap;row-gap:4px}.enrow .bl-en{border-color:var(--gold);color:var(--gold)}.enrow .ennum{font:italic 800 17px Kanit,sans-serif;color:var(--gold)}
+.enbar{height:22px!important;border:1.5px solid rgba(255,209,102,.6)!important;min-width:140px}
+.enbar u{position:absolute;inset:0;width:calc(var(--eg,0)*100%);background:repeating-linear-gradient(-45deg,#ff4d6d 0 6px,#fff 6px 9px);opacity:.9;text-decoration:none}
+.enbar i{z-index:1}.enbar s{z-index:2;width:3px!important}
+.enpop{position:fixed;z-index:75;pointer-events:none;transform:translate(-50%,-100%);font:italic 900 26px Kanit,sans-serif;color:#ff5a6e;-webkit-text-stroke:1.5px #3a0010;text-shadow:0 0 12px rgba(255,77,109,.8);animation:enpop 1.1s ease-out forwards}
+@keyframes enpop{0%{transform:translate(-50%,-60%) scale(.6);opacity:0}15%{transform:translate(-50%,-110%) scale(1.25);opacity:1}100%{transform:translate(-50%,-230%) scale(1);opacity:0}}
+/* phase strip right above the hand */
+.phstrip{position:relative;flex:1 1 100%;display:flex;align-items:center;gap:10px;margin:2px 0 0;padding:7px 12px;border-radius:12px;font:800 15px Kanit,sans-serif;color:#fff;border:2px solid;overflow:hidden;transition:background .25s,border-color .25s}
+.phstrip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:70%}
+.phstrip .phw{flex:1;height:8px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden}.phstrip .phw i{display:block;height:100%;background:currentColor;transition:width .1s linear}
+.phstrip span{font:italic 800 15px Kanit,sans-serif;min-width:3.2em;text-align:right}
+.phstrip.ctr{background:linear-gradient(90deg,rgba(30,180,120,.45),rgba(20,80,60,.35));border-color:#3fe0a0;color:#c9ffe9;box-shadow:0 0 18px rgba(63,224,160,.45);animation:phglow 1s ease-in-out infinite alternate}
+.phstrip.asl{background:linear-gradient(90deg,rgba(200,20,50,.5),rgba(80,10,25,.4));border-color:#ff4d6d;color:#ffd0d8}
+.phstrip.fev{background:linear-gradient(90deg,rgba(255,180,40,.5),rgba(120,60,0,.4));border-color:#ffd166;color:#fff1c8}
+.phstrip b{color:#fff}
+@keyframes phglow{to{box-shadow:0 0 30px rgba(63,224,160,.8)}}
+.hand.fan.asl{position:relative}
+/* big phase switch banner */
+.phban{position:fixed;inset:0;z-index:72;pointer-events:none;display:grid;place-items:center}
+.phban .pbb{position:relative;width:100%;padding:14px 0 12px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:pbin 1.5s cubic-bezier(.2,.9,.3,1) forwards}
+.phban.ctr .pbb{background:linear-gradient(90deg,transparent,rgba(10,120,80,.92) 15%,rgba(10,120,80,.92) 85%,transparent);border-block:3px solid #3fe0a0;box-shadow:0 0 40px rgba(63,224,160,.6)}
+.phban.asl .pbb{background:linear-gradient(90deg,transparent,rgba(160,10,35,.92) 15%,rgba(160,10,35,.92) 85%,transparent);border-block:3px solid #ff4d6d;box-shadow:0 0 40px rgba(255,40,80,.6)}
+.phban b{font:italic 900 clamp(40px,9vw,76px)/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.5);text-shadow:0 4px 0 rgba(0,0,0,.35);letter-spacing:2px}
+.phban small{font:700 clamp(14px,2.6vw,20px) Kanit,sans-serif;color:#fff;text-shadow:0 2px 4px #000}
+.phban .pbi{position:absolute;left:8%;top:50%;transform:translateY(-50%);font-style:normal;font-size:clamp(34px,8vw,64px)}
+.phban.asl .pbi{animation:mpulse .35s infinite}
+@keyframes pbin{0%{transform:translateX(-110%) skewX(-12deg)}14%{transform:translateX(0) skewX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(110%) skewX(12deg);opacity:0}}
+/* card outcome chips */
+.card .oc{display:flex;flex-wrap:wrap;gap:3px;line-height:1.1}
+.card .oc i{font:800 13px Kanit,sans-serif;font-style:normal;padding:2px 6px;border-radius:7px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.card .oc .o-atk{background:rgba(255,77,109,.9);color:#fff}.card .oc .o-def{background:rgba(61,150,255,.92);color:#fff}.card .oc .o-hp{background:rgba(40,190,110,.92);color:#fff}.card .oc .o-ut{background:rgba(255,209,102,.9);color:#2a1a00;text-shadow:none;font-size:11px}
+.card .lks{font-size:10.5px;color:#fff;background:rgba(6,10,24,.8);border:1px solid var(--lc);border-radius:6px;padding:1px 5px;margin-top:3px!important;line-height:1.25}.card .lks b{color:var(--lc)}
+.card.ready .lks{background:var(--lc);color:#08101e}.card.ready .lks b{color:#08101e}
+/* shield wall: translucent barrier between team and enemy */
+.shwall{position:absolute;left:3%;right:3%;bottom:0;height:46%;z-index:3;pointer-events:none;border-top:3px solid #9fe3ff;border-radius:40% 40% 0 0/18% 18% 0 0;background:linear-gradient(180deg,rgba(61,185,255,.38),rgba(61,185,255,.12) 60%,rgba(61,185,255,.05));box-shadow:0 -6px 26px rgba(61,185,255,.7),inset 0 10px 30px rgba(159,227,255,.35);transform-origin:50% 100%}
+.shwall .shh{position:absolute;inset:0;border-radius:inherit;opacity:.45;background:radial-gradient(circle at 50% 50%,transparent 9px,rgba(159,227,255,.7) 10px,transparent 11.5px) 0 0/22px 19px;-webkit-mask:linear-gradient(180deg,#000,transparent 85%);mask:linear-gradient(180deg,#000,transparent 85%);animation:shscan 2.4s linear infinite}
+.shwall b{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:900 15px Kanit,sans-serif;color:#fff;background:rgba(10,60,110,.8);border:1.5px solid #9fe3ff;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.shwall.up{animation:shup .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes shup{0%{transform:scaleY(0);opacity:0;filter:brightness(3)}45%{transform:scaleY(1.06);opacity:1;filter:brightness(2)}100%{transform:none;filter:none}}
+@keyframes shscan{to{background-position:0 -38px}}
+/* heal */
+.healvig{position:fixed;inset:0;z-index:71;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(60,230,130,.55);animation:hvig 1.2s ease-out forwards}
+@keyframes hvig{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.healpop{position:fixed;z-index:76;pointer-events:none;transform:translate(-50%,-100%)}
+.healpop b{display:block;font:italic 900 34px Kanit,sans-serif;color:#7dffb0;-webkit-text-stroke:2px #053a1c;text-shadow:0 0 18px #3ce682;animation:hpop 1.4s ease-out forwards;white-space:nowrap}
+.healpop i{position:absolute;left:calc(50% + var(--x));top:40px;font:900 22px Kanit,sans-serif;font-style:normal;color:#7dffb0;text-shadow:0 0 10px #3ce682;opacity:0;animation:hplus 1s ease-out var(--d) forwards}
+@keyframes hpop{0%{transform:scale(.5);opacity:0}15%{transform:scale(1.3);opacity:1}30%{transform:scale(1)}100%{transform:translateY(-50px);opacity:0}}
+@keyframes hplus{0%{transform:translateY(20px);opacity:0}30%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.php.healing .ehp.me{animation:hglow 1.3s ease-out both;animation-delay:var(--hd,0ms)}
+@keyframes hglow{0%,60%{box-shadow:0 0 0 3px #7dffb0,0 0 26px #3ce682;filter:brightness(1.6)}100%{box-shadow:none;filter:none}}
+/* tutorial readability */
+.coach.tutc,.coach.lesbox{font-size:clamp(16px,2.1vw,19px);line-height:1.55;font-weight:500;color:#0d1330;padding:14px 16px;width:min(680px,calc(100% - 16px))}
+.coach.tutc b,.coach.lesbox b{font-weight:800}
+.coach .tstep{font-size:13px}
+.coach.tutc .btn,.coach.lesbox .btn{font-size:16px;padding:8px 16px}
+.tdone .tsum li,.guide li{font-size:clamp(15px,1.9vw,18px);line-height:1.6}
+/* menu / exit */
+.br-menu{flex:none;margin-left:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #59f0ff;background:rgba(6,18,30,.75);color:#bff8ff;font:700 14px Kanit,sans-serif;cursor:pointer;white-space:nowrap}
+.br-menu:hover{background:rgba(89,240,255,.2)}
+.ttl-exit{top:90.4%;width:13.5%}
+.ttl-exit span{position:absolute;left:5.8%;top:50%;transform:translateY(-50%);border-left:max(2px,.22cqw) solid #8a98b8;padding-left:1.3cqw;color:#d8e2f6;font:500 2.75cqw/1 'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+.bye{display:grid;place-items:center}.byebox{position:relative;z-index:1;text-align:center;display:grid;gap:14px;padding:30px;background:rgba(6,12,28,.8);border:1px solid #59f0ff;border-radius:18px;color:#fff}.byebox b{font:800 32px Kanit,sans-serif}.byebox p{margin:0;font-size:17px;color:#c8d2f0}
+@media (max-width:560px){.bubble .bl-int,.hpm.foe .hel{display:none}.phstrip{font-size:13px;padding:6px 9px}.card .oc i{font-size:11.5px;padding:1px 4px}.enrow .enh{display:none}}
 </style>
 </head>
 <body>
@@ -1402,16 +1472,16 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202b"></script>
-<script src="js/data.js?v=20261202b"></script>
-<script src="js/elem.js?v=20261202b"></script><script src="js/foes.js?v=20261202b"></script><script src="js/story.js?v=20261202b"></script><script src="lang/en.js?v=20261202b"></script><script src="lang/ja.js?v=20261202b"></script><script src="lang/zh.js?v=20261202b"></script><script src="js/i18n.js?v=20261202b"></script>
-<script src="js/art.js?v=20261202b"></script>
-<script src="js/fx.js?v=20261202b"></script>
-<script src="js/qte.js?v=20261202b"></script>
-<script src="js/game.js?v=20261202b"></script>
-<script src="js/hewie.js?v=20261202b"></script>
-<script src="js/c37.js?v=20261202b"></script>
-<script src="js/opening.js?v=20261202b"></script>
+<script src="lib/pixi.min.js?v=20261202c"></script>
+<script src="js/data.js?v=20261202c"></script>
+<script src="js/elem.js?v=20261202c"></script><script src="js/foes.js?v=20261202c"></script><script src="js/story.js?v=20261202c"></script><script src="lang/en.js?v=20261202c"></script><script src="lang/ja.js?v=20261202c"></script><script src="lang/zh.js?v=20261202c"></script><script src="js/i18n.js?v=20261202c"></script>
+<script src="js/art.js?v=20261202c"></script>
+<script src="js/fx.js?v=20261202c"></script>
+<script src="js/qte.js?v=20261202c"></script>
+<script src="js/game.js?v=20261202c"></script>
+<script src="js/hewie.js?v=20261202c"></script>
+<script src="js/c37.js?v=20261202c"></script>
+<script src="js/opening.js?v=20261202c"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

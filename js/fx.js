@@ -1,6 +1,6 @@
 // ===== FX: PixiJS (WebGL) battle stage + full-screen effects. Falls back to no-ops if Pixi/WebGL is unavailable. =====
 window.FX=(function(){
- const stub={ok:false,ready:Promise.resolve(),mount(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},parryResult(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
+ const stub={ok:false,ready:Promise.resolve(),mount(){},setBg(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},parryResult(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
  if(typeof PIXI==='undefined'||!window.document||!document.createElement)return stub;
  const api={ok:false};let stageApp,ovApp,W=600,H=300,OW=innerWidth,OH=innerHeight;
  const tweens=[],parts=[];let hitStop=0,lastTick=0;
@@ -23,7 +23,9 @@ window.FX=(function(){
  let foeHF,SOFT,STREAK,ovW,world,bgS,cityC,grid,dust,foeC,foeS,foeG,shadow,fxL,numL,ovDim,qC,qTgt,qTgtG,qRing,qLbl,qHint,cutC,flashG,vign;
  function txt(s,size,fill,extra){return new PIXI.Text({text:s,style:Object.assign({fontFamily:'Kanit, sans-serif',fontSize:size,fontWeight:'800',fontStyle:'italic',fill,stroke:{color:'#12001c',width:Math.max(3,size/7)},dropShadow:{color:'#000',blur:6,distance:3,alpha:.55},align:'center'},extra||{})})}
  const OVS=1.16;
+ let bgImg=null,bgUrl='';
  function drawLayer(k){const WW=Math.ceil(W*OVS),c=document.createElement('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=WW*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);let seed=7+k*31;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  if(k===0&&bgImg&&bgImg.complete&&bgImg.naturalWidth){/* per-planet battle backdrop (art/bg/<el>.webp or planet.bg), cover-fit + darken bottom so foe/UI stay readable */const iw=bgImg.naturalWidth,ih=bgImg.naturalHeight,sc=Math.max(WW/iw,H/ih);x.drawImage(bgImg,(WW-iw*sc)/2,(H-ih*sc)/2,iw*sc,ih*sc);const d=x.createLinearGradient(0,0,0,H);d.addColorStop(0,'rgba(5,8,20,.25)');d.addColorStop(.6,'rgba(5,8,20,.1)');d.addColorStop(1,'rgba(5,8,20,.6)');x.fillStyle=d;x.fillRect(0,0,WW,H);return PIXI.Texture.from(c)}
   if(k===0){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b0f3d');g.addColorStop(.55,'#162a5c');g.addColorStop(1,'#0a0f1f');x.fillStyle=g;x.fillRect(0,0,WW,H);
    const moon=x.createRadialGradient(WW*.76,H*.2,0,WW*.76,H*.2,H*.5);moon.addColorStop(0,'rgba(255,61,154,.55)');moon.addColorStop(1,'rgba(255,61,154,0)');x.fillStyle=moon;x.fillRect(0,0,WW,H);
    x.fillStyle='rgba(255,220,240,.9)';x.beginPath();x.arc(WW*.76,H*.2,H*.07,0,7);x.fill();for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.2+rnd()*.6})`;x.fillRect(rnd()*WW,rnd()*H*.55,1.4,1.4)}
@@ -93,6 +95,7 @@ window.FX=(function(){
    if(p>=1){tweens.splice(i,1);try{t.done&&t.done()}catch(e){console.warn('tween done failed',e&&e.message)}}}
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];try{q.life+=ms;const p=q.life/q.max;if(p>=1||q.s.destroyed){if(!q.s.destroyed){q.s.parent&&q.s.parent.removeChild(q.s);if(pool.length<300)pool.push(q.s);else q.s.destroy()}parts.splice(i,1);continue}q.vx*=q.drag;q.vy=q.vy*q.drag+q.g;q.s.x+=q.vx*ms/16;q.s.y+=q.vy*ms/16;
    if(q.streak){q.s.rotation=Math.atan2(q.vy,q.vx);q.s.scale.set(q.s0*(1-p)+.05,q.s0*.6)}else q.s.scale.set(q.s0+(q.s1-q.s0)*ease(p));q.s.alpha=q.a0*(1-p)}catch(e){parts.splice(i,1)}}}
+ api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
  api.mount=slot=>{if(!api.ok||!slot)return;if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);const w=Math.max(200,slot.clientWidth),h=Math.max(160,slot.clientHeight);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
  api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);foeS.texture=t;baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
  api.hitFoe=(n,kind,role,o)=>{if(!api.ok)return;o=o||{};const x=W/2,y=H*.5,c=ROLE[role]?ROLE[role].h:'#ffd166',big=kind==='p'||o.crit;if(o.crit)critFx(x,y);
