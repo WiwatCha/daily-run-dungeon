@@ -198,7 +198,7 @@
 "วัน":"Day",
 "รับรางวัลเข้าเกมวันนี้ +":"Claim today's login reward +",
 "<span class=\"sub\">รับแล้ววันนี้ พรุ่งนี้มารับต่อ</span>":"<span class=\"sub\">Claimed today. Come back tomorrow</span>",
-"· รางวัล 💎":"· Reward 💎",
+"· รางวัล 💠":"· Reward 💎",
 "<span class=\"chip\">รับแล้ว</span>":"<span class=\"chip\">Claimed</span>",
 "รับ":"Claim",
 "ยังไม่มี":"None yet",
@@ -651,7 +651,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "...ไม่ต้องสนใจค่ะ ไปต่อกันเถอะ":"...Pay it no mind. Let's keep going",
 "จะทำอย่างไรกับหลุมศพ?":"What will you do with the grave?",
 "ค้นหลุมศพ":"Search the grave",
-"เศษความทรงจำ +1 แต่ HP -8":"Memory Shard +1 but HP -8",
+"❤ เศษความทรงจำ +1 (HP สูงสุด +2 ถาวร) แต่ HP -8":"❤ Memory Shard +1 (Max HP +2 forever) but HP -8",
 "มีบันทึกเก่าอยู่ด้วย... ลายมือเหมือนของคุณเลย":"There's an old log here... the handwriting looks like yours",
 "เดินผ่านไป":"Walk past",
 "ออกซิเจน +15":"Oxygen +15",
@@ -679,7 +679,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 "ถาม NOVA ตรงๆ":"Ask NOVA directly",
 "NOVA บอกว่าไม่มีอะไร... ก็ได้":"NOVA says it's nothing... fine",
 "เก็บเงียบไว้":"Keep it quiet",
-"เศษความทรงจำ +1":"Memory Shard +1",
+"❤ เศษความทรงจำ +1 (HP สูงสุด +2 ถาวร)":"❤ Memory Shard +1 (Max HP +2 forever)",
 "...ฉันจะจำไว้ให้นะ":"...I'll remember it for you",
 "เจอห้องเก็บของของยานรุ่นเก่า ประตูยังล็อกอยู่":"You find an old ship's storeroom. The door is still locked",
 "จะเปิดห้องเก็บของอย่างไร?":"How will you open the storeroom?",
@@ -701,7 +701,7 @@ Object.assign(window.I18N.en,{"ออกซิเจนหมด! HP -5 ทุ�
 // v14 grinding
 Object.assign(window.I18N.en,{"วัตถุดิบไม่พอ":"Not enough materials",
 "Galaxy Coin":"Galaxy Coin",
-"ผลึกพลังงาน":"Energy Crystals",
+"ผลึก Lumen":"Lumen Crystals",
 "🚀 ยาน ARK (อัปเกรด)":"🚀 ARK ship (upgrades)",
 "เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียร่าง":"4-layer training zone · ends with an elite · dying here costs no body",
 "ฝึกสำเร็จ!":"Training complete!",
@@ -722,7 +722,7 @@ Object.assign(window.I18N.en,{"วัตถุดิบไม่พอ":"Not eno
 "ฟาร์มวัตถุดิบ ×2":"Farm materials ×2",
 "ปลดล็อกเมื่อเคลียร์ดาวนี้":"Unlocks after clearing this planet",
 "ยาน ARK LUMEN":"ARK LUMEN",
-"Galaxy Coinได้จากทุกการต่อสู้ ผลึกพลังงานได้จากหัวหน้า ลูกเรือที่ถูกควบคุม และบอส":"Galaxy Coins come from every fight. Crystals come from elites, controlled crew and bosses",
+"Galaxy Coinได้จากทุกการต่อสู้ ผลึก Lumenได้จากหัวหน้า ลูกเรือที่ถูกควบคุม และบอส":"Galaxy Coins come from every fight. Crystals come from elites, controlled crew and bosses",
 "ลูกเรือ: เลเวลและอุปกรณ์":"Crew: levels and gear",
 "ชุดเกราะ: HP ทีม +2 ต่อขั้น · แกนพลังงาน: ชาร์จเร็ว +2% และเกจ LINK +3% ต่อขั้น · ทุก 10 เลเวลได้โอกาสคริ +3%":"Armor: team HP +2 per tier · Core: charge +2% and LINK gauge +3% per tier · every 10 levels: crit chance +3%",
 "ในเด็ค":"In deck",
@@ -836,3 +836,5 @@ Object.assign(window.I18N.en,{"ทีมเรา": "TEAM"});
 Object.assign(window.I18N.en,{"ท่าหลอก! รอจังหวะ":"FEINT! Wait for it","หลอก!":"Feint!"});
 Object.assign(window.I18N.en,{"ศัตรูมึนงง! <b>จุดอ่อน 3–4 ดวง</b>โผล่บนตัว (ดวงที่<b>กระพริบ</b>คือดวงถัดไป)<br>ลง<b>การ์ดใบไหนก็ได้</b> = ปิดดาวอัตโนมัติ 1 ดวง หรือ<b>ยิงโดนดาวที่กระพริบ</b><br>ปิดครบก่อนหายมึนงง = <b>Constellation Shatter</b> ดาเมจก้อนโต + Energy +2":"The enemy is staggered! <b>3–4 weak-point stars</b> appear on it (the <b>blinking</b> one is next)<br>Play <b>any card</b> = close one star automatically, or <b>shoot the blinking star</b><br>Close them all before the stagger ends = <b>Constellation Shatter</b>: big bonus damage + 2 Energy"});
 Object.assign(window.I18N.en,{"ใบต่อไป":"Next","ใบที่ 2":"2nd","การ์ดใหม่ต่อท้ายทางขวาสุด (แบบเดิม)":"New cards go to the far right (classic)","ปิด (ค่าเริ่มต้น): การ์ดใบใหม่จะเข้ามาแทนที่ช่องของการ์ดที่เพิ่งใช้ ตำแหน่งการ์ดอื่นไม่ขยับ จำปุ่ม Q W E R ได้ง่าย · เปิด: การ์ดที่เหลือเลื่อนไปทางซ้าย แล้วการ์ดใหม่ต่อท้ายทางขวาสุด":"Off (default): a new card takes the slot of the card you just played, so the other cards stay put and Q W E R stay easy to remember · On: the remaining cards slide left and the new card is added on the far right","Aura LINK บนการ์ด":"LINK Aura on cards","อัตโนมัติ (ดาว 1–2)":"Auto (planets 1–2)","เปิดตลอด (ง่ายขึ้น)":"Always on (easier)","ปิด (ท้าทาย)":"Off (challenge)","แสงออร่าบอกว่าการ์ดใบไหนลงแล้วจะติด LINK · อัตโนมัติ = แสดงแค่ดาว 1–2 เพื่อเรียนรู้ แล้วปิดเองตั้งแต่ดาว 3":"The aura shows which card will trigger a LINK · Auto = shown on planets 1–2 while you learn, then turns off from planet 3","✨ ปิด Aura LINK แล้ว":"✨ LINK Aura turned off","ตั้งแต่ดาวที่ 3 เกม<b>ปิดแสงออร่า LINK</b>บนการ์ดอัตโนมัติ ให้คุณจัดคอมโบเองแบบท้าทาย<br>ถ้าอยากเล่นง่ายขึ้น เปิดกลับได้ที่ <b>ตัวเลือกเกม → Aura LINK</b> (ไม่แนะนำถ้าอยากฝึกจัด Link เอง)":"From planet 3 the game <b>turns off the LINK aura</b> on cards so you plan combos yourself<br>Want it easier? Turn it back on in <b>Options → LINK Aura</b> (not recommended if you want to master LINKs)","ลากผ่านดาว 1→":"Drag through stars 1→","เป็นรูป":"to form","ก่อนวงทองหมด":"before the gold ring runs out","ท่าพิเศษ! ตัดผนึก":"Special move! Cut the seal","ยิงจุดอ่อนศัตรู เพื่อสกัดกั้น":"Shoot the weak point to intercept","เล่นต่อ":"Resume","หรือ ทิ้งการ์ดที่ไม่ต้องการใช้ออกจากเด็ค (เพิ่มโอกาสได้การ์ดที่ดี)":"Or drop a card you don't need from the deck (better draws)","หยุดพัก":"Pause"});
+
+Object.assign(window.I18N.en,{"จัดอัตโนมัติ": "Auto-build", "สมดุล": "Balanced", "เน้นบุก": "Aggressive", "เน้นอึด": "Defensive", "กฎ: ไม่มีโล่": "Rule: No Shields", "กฎพิเศษสัปดาห์นี้": "this week's special rules", "กดบันทึกเพื่อใช้": "press Save to use", "กับ": "with", "ความสำเร็จ": "Achievements", "จบเร็ว": "End early", "ชนะทางธาตุ": "Beats element", "ชุบชีวิต (HP 50%) ได้ 1 ครั้งต่อรัน": "to revive (50% HP), once per run", "ชุบชีวิต": "Revive", "ทีมล้ม!": "Team down!", "ทุกครั้งที่ลงการ์ดจู่โจมหรือต่อ LINK · กดค้างยิงเองตอนสกัดท่าหนักและตอนศัตรูมึน": "on every attack card or LINK · hold to aim yourself during intercepts and while the enemy is stunned", "บันทึกความสำเร็จของผู้บัญชาการ ทำสำเร็จแล้วรับผลึก Lumen ได้ ไม่ต้องเข้าเกมทุกวัน": "The commander's achievements. Complete them to earn Lumen Crystals, no daily check-in needed", "ผ่าน Trial ครั้งแรกของสัปดาห์": "First Trial clear this week", "ฝึกซ้อม": "Practice", "มี": "have", "ยอมแพ้": "Give up", "รายการพร้อมรับ": "ready to claim", "ลงง่าย": "easy to play", "สมดุลบทบาทให้ต่อ LINK ได้ · ธาตุชนะทางดาวถัดไป · การ์ด Energy ต่ำ": "roles balanced for LINK · element that beats the next planet · low Energy cards", "สุ่มใหม่": "Reroll", "เล่นต่อรัน": "Continue run", "ใช้ผลึก Lumen": "Use Lumen Crystals", "🔫 ปืนยิงจุดอ่อนให้เอง!": "🔫 Your gun fires at weak points on its own!", "ผลึก Lumen": "Lumen Crystals", "ฟาร์มวัตถุดิบ ×2": "Farm materials ×2", "Chain Only": "Chain Only", "สามสี": "Tri-Color", "ดาบเดียว": "One Blade", "ไม่มีโล่": "No Shields", "ฟรีหมด": "All Free", "มือปืน": "Gunslinger", "นาฬิกาทราย": "Hourglass", "การ์ดที่ไม่ติด LINK แรงครึ่งเดียว แต่ LINK แรง ×2": "Cards without LINK deal half, LINK cards deal ×2", "ในมือมีการ์ดจู่โจม ปกป้อง และสนับสนุนครบเสมอ": "Your hand always holds an attack, a defense and a support card", "ศัตรูโจมตีเร็ว 2 เท่า แต่ปัด PERFECT ได้ +1⚡": "Enemies attack twice as fast, but each PERFECT parry gives +1⚡", "การ์ดปกป้องใช้ไม่ได้ ต้องรอดด้วยการปัดอย่างเดียว": "Defense cards are disabled. Survive by parrying alone", "การ์ดทุกใบ 0⚡ แต่ HP ทีมเหลือครึ่งเดียว": "Every card costs 0⚡, but team HP is halved", "กระสุนไม่จำกัด แต่การ์ดจู่โจมแรงลดครึ่ง": "Unlimited ammo, but attack cards deal half", "ช่วงสวนกลับเหลือ 3 วิ แต่ได้ +2⚡": "Counter phase is only 3s, but you get +2⚡", "สัปดาห์นี้": "this week", "ด่านสั้น 7 ห้อง มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้": "A short 7-room run with 1 special rule. Play as often as you like · first clear each week gives", "ผ่านแล้ว": "Cleared", "สู้ไฟต์เดียว เลือกศัตรูและกฎเอง ไม่มีรางวัล ไว้ฝึก QTE และ LINK": "One fight with the enemy and rule you choose. No rewards, just practice for QTE and LINK", "ไม่มีกฎ": "No rule", "เริ่มฝึก": "Start practice", "ชนะการต่อสู้ครั้งแรก": "Win your first fight", "ชนะการต่อสู้ 10 ครั้ง": "Win 10 fights", "ชนะการต่อสู้ 50 ครั้ง": "Win 50 fights", "ปัด PERFECT 10 ครั้ง": "10 PERFECT parries", "ปัด PERFECT 100 ครั้ง": "100 PERFECT parries", "ปัด PERFECT 500 ครั้ง": "500 PERFECT parries", "ต่อ LINK 20 ครั้ง": "20 LINKs", "ต่อ LINK 200 ครั้ง": "200 LINKs", "เคลียร์ดาวดวงแรก": "Clear your first planet", "เคลียร์ดาว 3 ดวง": "Clear 3 planets", "เคลียร์ดาวครบ 7 ดวง": "Clear all 7 planets", "ผ่าน Trial ครั้งแรก": "Clear your first Trial", "ผ่าน Trial 5 กฎ": "Clear Trials with 5 rules", "มีลูกเรือ 12 คน": "Have 12 crew", "มีลูกเรือ 20 คน": "Have 20 crew"});

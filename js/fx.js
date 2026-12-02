@@ -300,6 +300,7 @@ window.FX=(function(){
  api.blink=on=>{if(!api.ok||!foeC)return;if(on===false){tween(160,p=>{blO.x*=1-p;blO.y*=1-p},()=>{blO.x=0;blO.y=0});return}
   foeHF.texture=foeS.texture;foeHF.scale.copyFrom(foeS.scale);foeHF.alpha=.8;tween(220,p=>{foeHF.alpha=.8*(1-p)});const nx=(Math.random()<.5?-1:1)*(W*.12+Math.random()*W*.14),ny=(Math.random()-.5)*H*.12;
   glowBurst(foeC.x,foeC.y,'#ff2448',2);foeC.alpha=.2;blO.x=nx;blO.y=ny;tween(140,p=>{foeC.alpha=.2+.8*p});ring(W/2+nx,foeC.baseY+ny,'#ff2448',W*.2)};
+ api.wpPos=()=>{if(!api.ok||!foeC||!foeS)return null;const on=wpC&&wpC.visible&&wpC.on;const l=on?{x:wpC.x,y:wpC.y}:{x:(Math.random()-.5)*foeS.width*.3,y:-foeS.height*.12+(Math.random()-.5)*foeS.height*.3};const g=foeC.toGlobal(l);return{x:g.x,y:g.y,weak:!!on}};
  api.shoot=(px,py,lv,oc)=>{if(!api.ok||!foeC||!foeS.texture)return 'body';let res=null;const l=foeC.toLocal({x:px,y:py});
   if(wpC&&wpC.visible&&wpC.on&&wpC.alpha>.3&&Math.hypot(l.x-wpC.x,l.y-wpC.y)<=wpC.R*Math.max(1,1/foeC.scale.x))res=wpC.kind==='core'?'core':'weak';
   if(!res&&Math.abs(l.x)<foeS.width*.36&&Math.abs(l.y)<foeS.height*.44)res='body';

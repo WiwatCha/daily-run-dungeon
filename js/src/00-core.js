@@ -19,7 +19,7 @@ const lvM=lv=>NOMETA?1:1+.05*((lv||1)-1);const lvl=id=>NOMETA?1:lvlOld(id),lvlOl
 const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=LVMAX?1:(x-TH[l-1])/(TH[l]-TH[l-1])};
 const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'],DLIM=[3,2,1,1];
 if(!P.own){P.own={...DEF_OWN};for(const id in P.xp)if(CARDS[id]&&!P.own[id])P.own[id]=1}
-for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=0;if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
+for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=0;if(P.mat&&P.cr>0){P.mat.cry=(P.mat.cry||0)+P.cr;P.cr=0};if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
 const deckLim=id=>P.own[id]?1:0;
 const deckOk=d=>Array.isArray(d)&&d.length===8&&d.every(id=>CARDS[id]&&d.filter(x=>x===id).length<=deckLim(id))&&d.filter(id=>CARDS[id]&&CARDS[id].cpt).length<=1;
 // ===== v12 phase B: stars, Arms, Battle Point, auto deck =====
@@ -46,18 +46,25 @@ const armChip=id=>'';const armChipOld=id=>{const k=P.eq[id];if(!k||!P.arms[k])re
 // deck: each character once, 8 different characters
 const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
 STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});((P.camp&&P.camp.clear)||[]).forEach(pid=>{const cq=CPT_IDS.find(k=>CARDS[k].pl===pid);if(cq&&!P.own[cq])P.own[cq]=1});
-function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]);const fe=mode==='today'?todayFields():null;
- const sc=id=>bp(id)*(fe?1+.12*fe.filter(e=>e===CARDS[id].el).length:1),by=r=>own.filter(id=>CARDS[id].role===r).sort((a,b)=>sc(b)-sc(a));
- const d=[...by('atk').slice(0,3),...by('def').slice(0,2),...by('sup').slice(0,1)],cap={atk:5,def:3,sup:2},n=r=>d.filter(id=>CARDS[id].role===r).length;
- own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id)&&n(CARDS[id].role)<cap[CARDS[id].role])d.push(id)});own.slice().sort((a,b)=>sc(b)-sc(a)).forEach(id=>{if(d.length<8&&!d.includes(id))d.push(id)});return d}
+// Smart auto-deck: 1) role balance so every card has a LINK partner, 2) element that beats the next planet, 3) low Energy curve.
+// mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2). AUTOWHY[id] = short reason shown on the deck screen.
+let AUTOWHY={};
+function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),cap=({atk:{atk:5,def:1,sup:2},def:{atk:2,def:4,sup:2}})[mode]||{atk:3,def:3,sup:2};
+ const pl=(typeof PLANETS!=='undefined'&&PLANETS.find(p=>!P.camp.clear.includes(p.id)))||null,pe=pl&&pl.el;
+ const adv=id=>pe&&typeof EL!=='undefined'&&EL.mul(CARDS[id].el,pe)>1,d=[],why={};
+ const partner=(id,dk)=>{const c=CARDS[id];return dk.find(o=>o!==id&&((c.lk&&c.lk.after===CARDS[o].role)||(CARDS[o].lk&&CARDS[o].lk.after===c.role)))};
+ const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(partner(id,dk)?7:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
+ const n=r=>d.filter(id=>CARDS[id].role===r).length;
+ while(d.length<8){const pool=own.filter(id=>!d.includes(id)),ok=pool.filter(id=>n(CARDS[id].role)<cap[CARDS[id].role]),src=ok.length?ok:pool;if(!src.length)break;src.sort((a,b)=>sc(b,d)-sc(a,d));d.push(src[0])}
+ d.forEach(id=>{const c=CARDS[id],pt=partner(id,d);why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`LINK ${TX('กับ')} ${CARDS[pt].n}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}
 const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
 // Arms gacha
 const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">${TX("ใส่:")} ${CARDS[who].n}</span>`:''}</button>`};
 
-if(!P.cap||!P.own[P.cap])P.cap=(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk')||null;if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bp').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
+if(!P.cap||!P.own[P.cap])P.cap=(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk')||null;if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bal').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
 
 function daily(){if(!P.daily||P.daily.d!==TODAY)P.daily={d:TODAY,prog:{perf:0,link:0,win:0},cl:[]};return P.daily}
-const dprog=(k,v=1)=>{if(S&&S.isTut)return;const d=daily();d.prog[k]=(d.prog[k]||0)+v};
+const dprog=(k,v=1)=>{if(S&&S.isTut)return;P.lg=P.lg||{};P.lg[k]=(P.lg[k]||0)+v};
 const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
 // ----- sound (synthesized, no files) -----
 let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();if(!loadSmp.done&&typeof loadSmp==='function'){loadSmp();loadMus()}return AC};

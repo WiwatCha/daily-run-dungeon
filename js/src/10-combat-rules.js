@@ -2,9 +2,9 @@
 const QM={perfect:1.4,good:1,miss:.25},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,HAND=4,STUN=4,CHG=[8,7,6,5,5.5],FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},TLIM={fight:75,elite:90,ghost:90,boss:150},INC=1.8,FVMAX=20,FVCAP=40,HPM=1.6;const enT=()=>P.assist?2.4:3.0;// seconds per 1 Energy
 const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
-const CTR_T=6,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
+const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
 const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
-const ecost=(p,id)=>S.f&&S.f.echoFree===id?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0));
+const ecost=(p,id)=>S.f&&S.f.echoFree===id||TR()==='free'?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0));
 const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
@@ -46,7 +46,7 @@ const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k===
 const incM=()=>{const F=S.f;if(!F)return 1;const k=F.sty&&F.sty.k;return(S.isTut?1:INC)*(1-(CK().guard||0))*(F.od?1.5:1)*(k==='blitz'?1.15:k==='harmony'?.95:1)};
 const setSlow=on=>{if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.toggle('slowmo',on)};
 const csOf=id=>{const F=S.f;if(!F)return cardStats(id);F.cs=F.cs||{};return F.cs[id]||(F.cs[id]=cardStats(id))};
-function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),L=linkReady(f,id),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(!f.hmax)f.en-=c.c;
+function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),L=linkReady(f,id),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(f.hmax&&S.trial){if(S.trial==='chain')m*=L?2:.5;if(S.trial==='gunner'&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
  if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;if(K.blaze)f.blz=c.role==='atk'?Math.min(4,(f.blz||0)+1):0;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
  const hl=[];if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*em*ca),cc=f.critC||0,cd=f.critD||1.5;for(let k=0;k<(e.hits||1);k++){const cr=cc>0&&Math.random()<cc,d=hit(f,t,cr?Math.round(per*cd):per);dealt+=d;hl.push([d,cr])}}
  if(e.blk){blk=Math.round(e.blk*m*(f.hmax&&c.role==='def'?1+capFx('def'):1));f.blk+=blk}if(e.bash)dealt+=hit(f,t,f.blk);if(e.weak)t.weak+=e.weak;

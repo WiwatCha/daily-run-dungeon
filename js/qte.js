@@ -6,7 +6,7 @@ const DIRS={r:[1,0],l:[-1,0],u:[0,-1],d:[0,1],dr:[.7071,.7071],dl:[-.7071,.7071]
 const SHAPES=[[[-1,-.6],[-.33,.6],[.33,-.6],[1,.6],[.2,1]],[[-.9,-.8],[.9,-.8],[-.9,.8],[.9,.8],[0,0]],[[0,-1],[.6,.8],[-.95,-.3],[.95,-.3],[-.6,.8]],[[-1,.2],[-.5,-.8],[0,.4],[.5,-.8],[1,.2]],[[-.8,.8],[-.8,-.6],[0,.1],[.8,-.6],[.8,.8]]];
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const ARROW_KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+const ARROW_KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
 let active=null;
 function api(){}
 api.busy=()=>!!active;
