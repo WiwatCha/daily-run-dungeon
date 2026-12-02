@@ -1427,7 +1427,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .card .lks{font-size:10.5px;color:#fff;background:rgba(6,10,24,.8);border:1px solid var(--lc);border-radius:6px;padding:1px 5px;margin-top:3px!important;line-height:1.25}.card .lks b{color:var(--lc)}
 .card.ready .lks{background:var(--lc);color:#08101e}.card.ready .lks b{color:#08101e}
 /* shield wall: translucent barrier between team and enemy */
-.shwall{position:absolute;left:3%;right:3%;bottom:0;height:46%;z-index:3;pointer-events:none;border-top:3px solid #9fe3ff;border-radius:40% 40% 0 0/18% 18% 0 0;background:linear-gradient(180deg,rgba(61,185,255,.38),rgba(61,185,255,.12) 60%,rgba(61,185,255,.05));box-shadow:0 -6px 26px rgba(61,185,255,.7),inset 0 10px 30px rgba(159,227,255,.35);transform-origin:50% 100%}
+.shwall{position:absolute;left:2%;right:2%;bottom:0;height:13%;z-index:3;pointer-events:none;border-top:3px solid #9fe3ff;border-radius:40% 40% 0 0/18% 18% 0 0;background:linear-gradient(180deg,rgba(61,185,255,.38),rgba(61,185,255,.12) 60%,rgba(61,185,255,.05));box-shadow:0 -6px 26px rgba(61,185,255,.7),inset 0 10px 30px rgba(159,227,255,.35);transform-origin:50% 100%}
 .shwall .shh{position:absolute;inset:0;border-radius:inherit;opacity:.45;background:radial-gradient(circle at 50% 50%,transparent 9px,rgba(159,227,255,.7) 10px,transparent 11.5px) 0 0/22px 19px;-webkit-mask:linear-gradient(180deg,#000,transparent 85%);mask:linear-gradient(180deg,#000,transparent 85%);animation:shscan 2.4s linear infinite}
 .shwall b{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:900 15px Kanit,sans-serif;color:#fff;background:rgba(10,60,110,.8);border:1.5px solid #9fe3ff;border-radius:999px;padding:1px 10px;white-space:nowrap}
 .shwall.up{animation:shup .9s cubic-bezier(.2,1.4,.4,1) both}
@@ -1456,6 +1456,61 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .ttl-exit span{position:absolute;left:5.8%;top:50%;transform:translateY(-50%);border-left:max(2px,.22cqw) solid #8a98b8;padding-left:1.3cqw;color:#d8e2f6;font:500 2.75cqw/1 'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
 .bye{display:grid;place-items:center}.byebox{position:relative;z-index:1;text-align:center;display:grid;gap:14px;padding:30px;background:rgba(6,12,28,.8);border:1px solid #59f0ff;border-radius:18px;color:#fff}.byebox b{font:800 32px Kanit,sans-serif}.byebox p{margin:0;font-size:17px;color:#c8d2f0}
 @media (max-width:560px){.bubble .bl-int,.hpm.foe .hel{display:none}.phstrip{font-size:13px;padding:6px 9px}.card .oc i{font-size:11.5px;padding:1px 4px}.enrow .enh{display:none}}
+/* v44: parry QTE direction badge (separate from timing ring) */
+.qx.k-parry .qxbadge .qxarrow,.qx.k-parry.qx-wait .qxarrow{opacity:1!important;filter:none!important}
+.qx.k-parry .qxbadge circle{transition:stroke-width .1s}
+.qx.k-parry.qx-go .qxbadge circle{stroke:#fff;filter:drop-shadow(0 0 10px #ffd166)}
+.qx.k-parry.qx-pf .qxband{opacity:1;filter:drop-shadow(0 0 16px #ffd166)}
+.qx.k-parry .qxcue{transform-box:fill-box;transform-origin:center}.qx.k-parry.qx-pf .qxcue{animation:qxbump .3s infinite alternate}
+/* v44: shield emblem gauge (segmented ring + shield + electric aura) */
+.shgauge{position:absolute;left:10px;bottom:6px;z-index:4;height:clamp(64px,64%,124px);width:auto;aspect-ratio:1;pointer-events:none;display:grid;place-items:center}
+.shgauge svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px rgba(80,190,255,.9))}
+.shgauge .sg-glow{fill:rgba(40,140,255,.18);stroke:none}
+.shgauge .sg-rim{fill:none;stroke:#7fd4ff;stroke-width:2.2;stroke-dasharray:22 6 4 6;opacity:.85;transform-origin:50px 50px;animation:sgspin 9s linear infinite}
+.shgauge .sg-seg path{fill:rgba(127,212,255,.14);stroke:rgba(127,212,255,.35);stroke-width:.6}
+.shgauge .sg-seg path.on{fill:#8fdcff;stroke:#dff6ff;filter:drop-shadow(0 0 3px #5ec8ff)}
+.shgauge .sg-bolt path{fill:none;stroke:#e9f9ff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 3px #6cd0ff);opacity:0;animation:sgbolt 1.6s steps(1) infinite}
+.shgauge .sg-bolt path:nth-child(2){animation-delay:.4s}.shgauge .sg-bolt path:nth-child(3){animation-delay:.8s}.shgauge .sg-bolt path:nth-child(4){animation-delay:1.2s}
+.shgauge .sg-sh{fill:rgba(60,150,230,.55);stroke:#cfeeff;stroke-width:2.4;filter:drop-shadow(0 0 4px #7fd4ff)}
+.shgauge .sg-sh2{fill:url(#none);fill:rgba(20,70,140,.55);stroke:rgba(200,240,255,.6);stroke-width:1}
+.shgauge text{font:italic 900 24px Kanit,sans-serif;fill:#fff;paint-order:stroke;stroke:#0b3a66;stroke-width:3px}
+.shgauge small{position:absolute;bottom:-4px;font:800 11px Kanit,sans-serif;color:#cfeeff;background:rgba(8,30,60,.85);border:1px solid #7fd4ff;border-radius:6px;padding:0 6px}
+.shgauge.up{animation:sgup .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes sgspin{to{transform:rotate(360deg)}}
+@keyframes sgbolt{0%{opacity:1}12%{opacity:.2}20%{opacity:.9}30%,100%{opacity:0}}
+@keyframes sgup{0%{transform:scale(.2);opacity:0}50%{transform:scale(1.25);opacity:1}100%{transform:none}}
+.php.hasblk .ehp.me{box-shadow:0 0 0 2px #3db9ff,0 0 14px #3db9ff}
+/* v44: team panel (HP + heartbeat wave + energy) styled after the reference */
+.php.tpanel{display:block;margin:6px 0 4px;padding:10px 14px 10px;border-radius:16px;border:1.5px solid rgba(110,170,255,.45);background:linear-gradient(180deg,rgba(18,28,64,.92),rgba(10,16,40,.92));box-shadow:inset 0 0 24px rgba(70,120,255,.15),0 0 14px rgba(70,140,255,.15)}
+.tpanel .tp-top{display:flex;align-items:center;gap:12px}
+.tpanel .tp-lbl{font:800 clamp(18px,2.4vw,26px)/1 Kanit,sans-serif;color:#9fd0ff;white-space:nowrap}.tpanel .tp-lbl b{color:#dbe9ff;font-weight:800}
+.tpanel .tp-wave{flex:1;height:34px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.tpanel .tp-wave svg{width:200%;height:100%;display:block;animation:tpwave var(--ws,2s) linear infinite}
+.tpanel .tp-wave path{fill:none;stroke:var(--wc,#2ee6c8);stroke-width:1.6;filter:drop-shadow(0 0 3px var(--wc,#2ee6c8))}
+@keyframes tpwave{to{transform:translateX(-50%)}}
+.tpanel .tp-num{font:italic 900 clamp(16px,2vw,22px)/1 Kanit,sans-serif;color:#a9c4ee;white-space:nowrap}.tpanel .tp-num b{font-size:clamp(30px,4vw,46px);color:#e9f6ff;text-shadow:0 0 12px rgba(120,200,255,.6)}
+.tpanel.low .tp-num b{color:#ff6b7f;animation:mpulse .7s infinite}.tpanel.low .tp-lbl{color:#ff9aa8}
+.tpanel>.ehp.me{height:8px!important;margin:6px 0 8px;border-radius:5px}
+.tpanel .tp-en{display:flex;align-items:center;gap:0;border:2px solid #e3b24a;border-radius:10px;background:rgba(6,8,20,.6);overflow:hidden;box-shadow:0 0 12px rgba(255,190,70,.25)}
+.tpanel .tp-enl{flex:none;display:flex;flex-direction:column;justify-content:center;padding:3px 12px;border-right:2px solid #e3b24a;font:800 16px/1.05 Kanit,sans-serif;color:#ffd166;white-space:nowrap}.tpanel .tp-enl small{font:600 10px Kanit,sans-serif;color:#d8c08a}
+.tpanel .tp-en .enbar{flex:1;height:30px!important;border:0!important;border-radius:0;min-width:0;background:transparent}
+.tpanel .tp-en .enbar i{background:linear-gradient(90deg,#b8862a,#e6b44f 50%,#fff0c2)}
+.tpanel .tp-en .enbar s{width:4px!important;background:rgba(6,8,20,.95)}
+.tpanel .ennum{flex:none;padding:0 12px;font:italic 900 22px Kanit,sans-serif;color:#ffd166}.tpanel .ennum small{font-size:14px;color:#d8c08a}
+.enrow{margin:4px 0 2px}
+/* v44: team gauge neon tube + gold ultimate button */
+.sync .ubar{border:2px solid #7fdcff!important;box-shadow:0 0 0 1px rgba(160,120,255,.6),0 0 14px rgba(80,200,255,.6),inset 0 0 8px rgba(0,0,0,.6)!important;background:linear-gradient(180deg,#0b1030,#140b30)!important;border-radius:8px!important}
+.sync .ubar .rb{background:linear-gradient(90deg,#3de0ff,#4fb8ff 55%,#9a6bff 85%,#d46bff)!important;box-shadow:0 0 12px #3de0ff!important}
+.sync .ubar .bub{opacity:.35}
+.sync .ubar .unext{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed #fff;z-index:3;transform:translateX(-1px)}
+.sync .ubar .unext::before{content:'';position:absolute;top:-9px;left:-7px;border:6px solid transparent;border-top:8px solid #fff;filter:drop-shadow(0 0 3px #3de0ff)}
+.sync .ubar .ulv{font-size:14px!important}
+.sync .ult{background:linear-gradient(180deg,#ffd877,#f0a92e)!important;color:#3a2200!important;border:2px solid #ffe7a6!important;border-radius:14px!important;font:900 17px Kanit,sans-serif!important;box-shadow:0 0 16px rgba(255,190,70,.55)!important;min-width:150px}
+.sync .ult:disabled{filter:saturate(.5) brightness(.75);opacity:1}
+.enrow .phstrip{flex:1 1 320px;order:-1}.enrow .enh{order:2}
+/* v44: gold rounds */
+.ammoui .apips i.on.gold{background:linear-gradient(180deg,#fff 0 35%,#ffd166 35%)!important;box-shadow:0 0 6px #ffb400!important;border-color:#fff3c0!important}
+@media (max-width:560px){.tpanel .tp-wave{height:26px}.tpanel .tp-enl{padding:2px 8px;font-size:13px}.tpanel .ennum{font-size:18px;padding:0 8px}.sync .ult{min-width:0;font-size:14px!important}}
 </style>
 </head>
 <body>
@@ -1472,16 +1527,16 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261202d"></script>
-<script src="js/data.js?v=20261202d"></script>
-<script src="js/elem.js?v=20261202d"></script><script src="js/foes.js?v=20261202d"></script><script src="js/story.js?v=20261202d"></script><script src="lang/en.js?v=20261202d"></script><script src="lang/ja.js?v=20261202d"></script><script src="lang/zh.js?v=20261202d"></script><script src="js/i18n.js?v=20261202d"></script>
-<script src="js/art.js?v=20261202d"></script>
-<script src="js/fx.js?v=20261202d"></script>
-<script src="js/qte.js?v=20261202d"></script>
-<script src="js/game.js?v=20261202d"></script>
-<script src="js/hewie.js?v=20261202d"></script>
-<script src="js/c37.js?v=20261202d"></script>
-<script src="js/opening.js?v=20261202d"></script>
+<script src="lib/pixi.min.js?v=20261202e"></script>
+<script src="js/data.js?v=20261202e"></script>
+<script src="js/elem.js?v=20261202e"></script><script src="js/foes.js?v=20261202e"></script><script src="js/story.js?v=20261202e"></script><script src="lang/en.js?v=20261202e"></script><script src="lang/ja.js?v=20261202e"></script><script src="lang/zh.js?v=20261202e"></script><script src="js/i18n.js?v=20261202e"></script>
+<script src="js/art.js?v=20261202e"></script>
+<script src="js/fx.js?v=20261202e"></script>
+<script src="js/qte.js?v=20261202e"></script>
+<script src="js/game.js?v=20261202e"></script>
+<script src="js/hewie.js?v=20261202e"></script>
+<script src="js/c37.js?v=20261202e"></script>
+<script src="js/opening.js?v=20261202e"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

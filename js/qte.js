@@ -93,19 +93,21 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
- else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=220*slow,PW=100*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=148/T;arrow(dir,90,gd);root.classList.add('qx-wait');
+ else if(kind==='parry'){const dir=o.dir||'l',T=(o.T||820)*slow,GW=220*slow,PW=100*slow;W=T+GW+60;const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=150;root.classList.add('qx-wait');
+  // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
+  {const by=Math.min(cy+(RS+78)*s,innerHeight-62*s),B=el('g',{class:'qxbadge'},G);el('circle',{cx,cy:by,r:54*s,fill:'rgba(8,12,28,.88)',stroke:gd,'stroke-width':4*s},B);arrow(dir,26,gd,B,cx,by);const lt=el('text',{x:cx,y:by+(54+20)*s,'text-anchor':'middle','font-size':16*s,'font-weight':800,fill:gd},B);lt.textContent=TX('ทิศที่ต้องปัด')}
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
   el('circle',{cx,cy,r:(52+K*GW*.5)*s,fill:'none',stroke:'#fff','stroke-width':K*GW*s,opacity:.07},G);
   el('circle',{cx,cy,r:52*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,2*K*PW*s),opacity:.38,class:'qxband'},G);
-  const ring=el('circle',{cx,cy,r:200*s,fill:'none',stroke:pc,'stroke-width':8,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:52*s,fill:'none',stroke:'#fff','stroke-width':3,opacity:.9},G);
+  const ring=el('circle',{cx,cy,r:RS*s,fill:'none',stroke:pc,'stroke-width':8,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:52*s,fill:'none',stroke:'#fff','stroke-width':3,opacity:.9},G);
   const cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);cue.textContent=TX('รอ…');
   hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'));let warned=0;
   const early=()=>{if(!warned){warned=1;hint(TX('<b>เร็วไป! รอก่อน</b> ให้วงแดงเข้าวงทองแล้วค่อยปัด'))}};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=now(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){katana(dir,dt<=PW?'#ffd166':'#7fd4ff');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=now();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
-  st.tick=()=>{const t=now(),dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(200-52)*(1-t/T))*s);ring.setAttribute('stroke',go?gd:pc);
-   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?TX('ปัด!'):go?TX('ได้!'):TX('รอ…');if(t>T+GW)end('miss')};
+  st.tick=()=>{const t=now(),dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(RS-52)*(1-t/T))*s);ring.setAttribute('stroke',go?gd:pc);
+   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):TX('รอ…');if(t>T+GW)end('miss')};
  }
  else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
   const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
