@@ -414,7 +414,7 @@ const crkW={f:null,p:null,t:0};if(!window.__auto){const ct=setInterval(()=>{cons
  if(crkW.p!=null&&ph<crkW.p&&now-(crkW.tp||0)>160){crkW.tp=now;crackBar(document.querySelector('#app .ehp.me'),crkW.p-ph>F.p.max*.12)}crkW.f=fh;crkW.p=ph},90);if(ct&&ct.unref)ct.unref()}
 // v45: cute Nova hint when an enemy move can be shot down (full bubble the first 3 times per stage, then a small icon)
 function novaHint(){if(window.__auto)return;const R=S.run||S;R.novaN=(R.novaN||0)+1;const full=R.novaN<=3;document.querySelectorAll('.novah').forEach(e=>e.remove());
- const o=document.createElement('div');o.className='novah'+(full?'':' mini');o.innerHTML=`<img src="art/ui/nova_face.webp" alt="Nova"><span class="nvb"><small>Nova</small>${TX('ยิงสกัดการโจมตี!')} <i>🎯</i></span>`;document.body.appendChild(o);setTimeout(()=>o.classList.add('out'),full?2600:1600);setTimeout(()=>o.remove(),full?3000:2000)}
+ const o=document.createElement('div');o.className='novah'+(full?'':' mini');o.innerHTML=`<img src="art/nova/happy.webp" alt="Nova"><span class="nvb"><small>Nova</small>${TX('ยิงสกัดการโจมตี!')} <i>🎯</i></span>`;document.body.appendChild(o);setTimeout(()=>o.classList.add('out'),full?2600:1600);setTimeout(()=>o.remove(),full?3000:2000)}
 async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;
  if(window.__auto){const ok=Math.random()<(window.__auto==='miss'?.1:.35);if(ok)coreWin(F);return ok}
  F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อตัดท่า!')}`);novaHint();
