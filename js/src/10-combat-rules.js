@@ -1,6 +1,11 @@
 // ----- QTE (timing logic here, drawing in FX or DOM fallback) -----
 const QM={perfect:1.4,good:1,miss:.25},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,HAND=4,STUN=4,CHG=[8,7,6,5,5.5],FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},TLIM={fight:75,elite:90,ghost:90,boss:150},INC=1.8,FVMAX=20,FVCAP=40,HPM=1.6;const enT=()=>P.assist?2.4:3.0;// seconds per 1 Energy
-const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
+const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
+// v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
+const CTR_T=6,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
+const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
+const ecost=(p,id)=>Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0));
+const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
 let qteOn=false;
@@ -29,7 +34,7 @@ const CK=()=>{const c=capId();if(!c||!CPTK[c]||(typeof S!=='undefined'&&S.isTut)
 const capOf=id=>{const c=CARDS[id];if(!c)return null;const v=CAPV[c.role][c.r];return{role:c.role,v}};
 const capTxt=id=>{if(CPTK[id])return TX(CPTK[id].t);const k=capOf(id);if(!k)return'';return k.role==='atk'?`${TX('การ์ดจู่โจมชาร์จเร็วขึ้น')} ${Math.round(k.v*100)}%`:k.role==='def'?`${TX('การ์ดปกป้องติด LINK ได้หลังการ์ดทุกแบบ')}${k.v?` · ${TX('โล่')} +${Math.round(k.v*100)}%`:''}`:`${TX('การ์ดสนับสนุนเติมเกจทีม')} +${k.v} ${TX('ทุกครั้งที่เล่น')}`};
 const capFx=role=>{const c=capId();if(!c||S.isTut||!UNL().cap)return 0;if(CPTK[c]){const K=CPTK[c];return role==='atk'?K.atkChg||0:role==='def'?(K.defLink?K.blk||1e-9:0):role==='sup'?K.sync||0:0}const k=capOf(c);return k.role===role?k.v||1e-9:0};
-const linkReady=(f,id)=>f.lastRole!=null&&(CARDS[id].lk.after===f.lastRole||!!(f.hmax&&CARDS[id].role==='def'&&capFx('def')));
+const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||f.lastRole!=null&&(CARDS[id].lk.after===f.lastRole||!!(f.hmax&&CARDS[id].role==='def'&&capFx('def')));
 // ----- v13 deck styles: half the deck in one role (3/4 = tier II), otherwise HARMONY -----
 const STY={blitz:{n:'BLITZ',i:'⚔️',c:'#ff5a6e',d:TX('โจมตีต่อเนื่องสะสม Momentum +8% ต่อใบ (สูงสุด 5) · เกจ BREAK ขึ้นเร็ว 50% · แต่โดนตีเจ็บขึ้น 15% และโดนตีแล้ว Momentum หาย')},bastion:{n:'BASTION',i:'🛡️',c:'#3db9ff',d:TX('ปัดป้องสำเร็จเก็บ Counter Charge (สูงสุด 3) สวนกลับแรงขึ้นทีละ 50% · ท่าหนักช้าลง 30% · แต่ดาเมจการ์ด -15%')},tactician:{n:'TACTICIAN',i:'✨',c:'#4fe08f',d:TX('การ์ดสนับสนุน +2 วินาทีให้นาฬิกาและเร่งชาร์จเพื่อน · เกจทีมเต็มไว 50% · แต่ดาเมจการ์ด -10%')},harmony:{n:'HARMONY',i:'☯️',c:'#ffd166',d:TX('ทีมสมดุล ดาเมจ +5% และโดนตีเบาลง 5%')}};
 const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>c[CARDS[id].role]++);const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};
