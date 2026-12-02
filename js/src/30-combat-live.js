@@ -115,7 +115,7 @@ function gunShot(){const F=S.f,{p,foe}=F,sl=document.getElementById('slot');if(!
  if(foe.stun&&st0)feverTap(true);
  FX.gunNum(px,py,dDmg(a),kind);if(res==='core'&&F.core)FX.gunNum(px,py-30,`${F.core.h}/${F.core.need}`,'core');
  if(foe.hp<=0){foe.hp=0;gunUp();if(!S.busy)check()||render();return}hpUI();if((!st0&&foe.stun)||Math.floor(foe.brk||0)!==b0){if(S.busy)brkUI();else F.dirty=1}}
-function brkUI(){const F=S.f,b=document.querySelector&&document.querySelector('#app .foeinfo .brk');if(!F||!b)return;const foe=F.foe;b.className='brk '+(foe.stun?'on':'');b.innerHTML=`<span>BREAK</span>${foe.stun?TX('<b>มึนงง!</b>'):Array.from({length:foe.bmax},(_,k)=>`<i class="${k<foe.brk?'f':''}"></i>`).join('')}`}
+function brkUI(){const F=S.f,b=document.querySelector&&document.querySelector('#app .brk');if(!F||!b)return;const foe=F.foe;b.className='brk '+(foe.stun?'on':'');b.innerHTML=`<span>BREAK</span>${foe.stun?TX('<b>มึนงง!</b>'):Array.from({length:foe.bmax},(_,k)=>`<i class="${k<foe.brk?'f':''}"></i>`).join('')}`}
 // ----- v16d: DANGER alarm + HP bar cracks -----
 window.__danger=(s)=>danger(s);window.__GUN=GUN;
 function danger(sub){if(window.__auto)return;FX.flash('#ff1a40',.35);try{const a=ac();if(a&&!P.mute){for(let i=0;i<3;i++){tone(1046,.17,'sawtooth',.07,980,i*.38);tone(698,.17,'sawtooth',.07,660,i*.38+.19)}tone(62,.9,'sine',.22,36)}}catch(e){}
