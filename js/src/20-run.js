@@ -71,7 +71,9 @@ function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.di
  run.deck=deck;run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=dif;run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*DIFF[dif].e;run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
  S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(train){S.screen='cmap';return render()}story(first||window.__auto?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
 const canGo=(k,j)=>{const run=S.run,a=run.at;if(!run.G[k]||!run.G[k][j])return false;return a?k===a[0]+1&&run.G[a[0]][a[1]].nx.includes(j):k===0};
-function enterNode(k,j){const run=S.run,pl=PLANETS[run.pi];if(!canGo(k,j)){SFX.deny();return}const n=run.G[k][j];run.at=[k,j];run.trail.push([k,j]);run.room=k;S.msg=null;S.rescued=null;S.armDrop=null;
+// v53 Quick save (pause menu): re-write the run auto-save ('ddr3-autorun', v49) from a snapshot taken just BEFORE stepping onto this node, so 'Continue run' replays this fight from its door
+const QS={save:()=>{const n=S.qsNode;if(!S.camp||!n||(S.run&&S.run.train))return false;try{const o=JSON.parse(n.snap);localStorage.setItem('ddr3-autorun',JSON.stringify({screen:'cmap',seed:o.seed,practice:false,camp:o.camp,run:o.run,log:[]}));return true}catch(e){return false}}};
+function enterNode(k,j){const run=S.run,pl=PLANETS[run.pi];if(!canGo(k,j)){SFX.deny();return}try{S.qsNode={k,j,snap:JSON.stringify({seed:S.seed,camp:S.camp,run})}}catch(e){S.qsNode=null}const n=run.G[k][j];run.at=[k,j];run.trail.push([k,j]);run.room=k;S.msg=null;S.rescued=null;S.armDrop=null;
  if(run.o2>=10)run.o2-=10;else{run.o2=0;run.hp-=5;S.msg=TX('ออกซิเจนหมด! HP -5 ทุกก้าว');if(run.hp<=0){run.hp=0;S.done=false;return campFinish(false)}}
  if(n.t==='fight')enterRoom('fight');else if(n.t==='elite')enterRoom('elite');else if(n.t==='gate')enterRoom('fight',{lim:35,gate:1});
  else if(n.t==='crew')enterRoom('ghost',{face:n.face,name:TX('ลูกเรือถูกควบคุม · ')+CARDS[n.face].n,crew:1});

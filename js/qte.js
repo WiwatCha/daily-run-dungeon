@@ -119,18 +119,32 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   {const bt=el('text',{x:cx,y:cy+10*s,'text-anchor':'middle','font-size':30*s,opacity:.55},G);bt.textContent='🛡'}// v50: no tap-circle in the middle (players tapped it); only a small 'our team' marker
   hint(TX('มิสไซล์พุ่งมา! <b>แตะที่ตัวมิสไซล์</b>ทีละลูก ให้หมดก่อนถึงตัวเรา'));
   for(let i=0;i<n;i++){const a=-Math.PI*(.12+.76*Math.random()),sx=cx+Math.cos(a)*R0*1.25,sy=cy+Math.sin(a)*R0;const g=el('g',{class:'qxmsl'},G);
-   const tr=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'#ffb347','stroke-width':8*s,'stroke-linecap':'round',opacity:.55,filter:'url(#qxg)'},g);
-   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'rgba(255,36,72,.14)',stroke:'#ff2448','stroke-width':3},g);// v50: solid target that moves WITH the missile = tap here
-   const hd=el('polygon',{points:`${14*s},0 ${-10*s},${-8*s} ${-6*s},0 ${-10*s},${8*s}`,fill:'#fff',stroke:'#ff2448','stroke-width':3,filter:'url(#qxg)'},g);
-   ms.push({t0:i*gap,sx,sy,g,tr,tg,hd,x:sx,y:sy,dead:0})}
+   const tr=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'rgba(190,190,200,.45)','stroke-width':16*s,'stroke-linecap':'round'},g);// v53 smoke trail
+   const tr2=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'#ff8a2a','stroke-width':5*s,'stroke-linecap':'round',opacity:.8,filter:'url(#qxg)'},g);
+   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'rgba(255,36,72,.12)',stroke:'#ff2448','stroke-width':3,'stroke-dasharray':`${10*s} ${6*s}`,class:'qxlock'},g);// v50: solid target that moves WITH the missile = tap here
+   const hd=el('g',{},g),k=s;// v53: a real missile (body, warhead, fins, exhaust flame) instead of an arrowhead
+   const fl=el('g',{class:'qxflame'},hd);el('polygon',{points:`${-30*k},${-6*k} ${-62*k},0 ${-30*k},${6*k}`,fill:'#ff6a1a',filter:'url(#qxg)'},fl);el('polygon',{points:`${-30*k},${-3.5*k} ${-46*k},0 ${-30*k},${3.5*k}`,fill:'#fff3a8'},fl);
+   for(const sg of [-1,1])el('polygon',{points:`${-28*k},${sg*7*k} ${-40*k},${sg*19*k} ${-18*k},${sg*7*k}`,fill:'#c8102e',stroke:'#2a0008','stroke-width':1.5},hd);
+   el('rect',{x:-31*k,y:-7.5*k,width:50*k,height:15*k,rx:4*k,fill:'#4b525f',stroke:'#14161c','stroke-width':2},hd);
+   el('rect',{x:-31*k,y:-7.5*k,width:50*k,height:5*k,rx:3*k,fill:'#8a93a3',opacity:.6},hd);
+   el('rect',{x:-6*k,y:-7.5*k,width:8*k,height:15*k,fill:'#ffd400'},hd);el('rect',{x:-3*k,y:-7.5*k,width:2.5*k,height:15*k,fill:'#111'},hd);
+   el('path',{d:`M${19*k},${-7.5*k} Q${38*k},${-5*k} ${42*k},0 Q${38*k},${5*k} ${19*k},${7.5*k} Z`,fill:'#e0142f',stroke:'#2a0008','stroke-width':2},hd);
+   el('circle',{cx:30*k,cy:-2*k,r:2.2*k,fill:'#fff',class:'qxblink'},hd);
+   ms.push({t0:i*gap,sx,sy,g,tr,tr2,tg,hd,x:sx,y:sy,dead:0})}
+  // v53: big explosion when a missile is shot down (fireball + shockwave + debris)
+  const boom=(x,y)=>{const B=el('g',{},FXL),fb=el('circle',{cx:x,cy:y,r:10,fill:'#fff6c0',filter:'url(#qxg)'},B),f2=el('circle',{cx:x,cy:y,r:8,fill:'#ff7a1a',opacity:.9},B),sw=el('circle',{cx:x,cy:y,r:10,fill:'none',stroke:'#fff','stroke-width':6},B),db=[];
+   for(let q=0;q<10;q++){const a=q/10*Math.PI*2+Math.random()*.5;db.push([a,el('line',{x1:x,y1:y,x2:x,y2:y,stroke:q%2?'#ffd166':'#ff4d1a','stroke-width':4*s,'stroke-linecap':'round'},B)])}
+   let k2=0;const an=()=>{k2+=1/24;const e=1-Math.pow(1-Math.min(1,k2),3);fb.setAttribute('r',10+70*s*e);fb.setAttribute('opacity',Math.max(0,1-k2*1.6));f2.setAttribute('r',8+90*s*e);f2.setAttribute('opacity',Math.max(0,.9-k2));sw.setAttribute('r',10+150*s*e);sw.setAttribute('opacity',Math.max(0,1-k2));sw.setAttribute('stroke-width',Math.max(.5,6*(1-k2)));
+    for(const [a,l] of db){l.setAttribute('x1',x+Math.cos(a)*90*s*e);l.setAttribute('y1',y+Math.sin(a)*90*s*e);l.setAttribute('x2',x+Math.cos(a)*(90*s*e+18*s*(1-k2)));l.setAttribute('y2',y+Math.sin(a)*(90*s*e+18*s*(1-k2)))}
+    if(k2<1)requestAnimationFrame(an);else B.remove()};requestAnimationFrame(an);root.classList.add('qxboom');setTimeout(()=>root.classList.remove('qxboom'),260)};
   const fin=()=>{if(done<n)return;o.onCount&&o.onCount(h);end(h>=n?'perfect':h>=Math.ceil(n/2)?'good':'miss')};
-  const kill=m=>{m.dead=1;done++;h++;burst(m.x,m.y,'#ffd166',true);streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
+  const kill=m=>{m.dead=1;done++;h++;boom(m.x,m.y);burst(m.x,m.y,'#ffd166',true);streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
   st.down=(x,y)=>{let best=null,bd=1e9;for(const m of ms){if(m.dead||now()<m.t0)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<HR*1.8&&d<bd){bd=d;best=m}}if(best)kill(best)};
   st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best)kill(best)};
   st.tick=()=>{const t=now();for(const m of ms){if(m.dead)continue;const p=(t-m.t0)/T;if(p<0){m.g.setAttribute('opacity',0);continue}m.g.setAttribute('opacity',1);
     const e=p*p*(.6+.4*p),wob=Math.sin(p*9+m.t0)*30*s*(1-p),dx=cx-m.sx,dy=cy-m.sy,L=Math.hypot(dx,dy);m.x=m.sx+dx*e-dy/L*wob;m.y=m.sy+dy*e+dx/L*wob;
     const ang=Math.atan2(dy,dx)*180/Math.PI;m.hd.setAttribute('transform',`translate(${m.x},${m.y}) rotate(${ang}) scale(${1+p*.8})`);m.tg.setAttribute('cx',m.x);m.tg.setAttribute('cy',m.y);m.tg.setAttribute('r',HR*(.8+p*.4));
-    m.tr.setAttribute('x1',m.x-dx/L*60*s);m.tr.setAttribute('y1',m.y-dy/L*60*s);m.tr.setAttribute('x2',m.x);m.tr.setAttribute('y2',m.y);
+    m.tr.setAttribute('x1',m.x-dx/L*140*s);m.tr.setAttribute('y1',m.y-dy/L*140*s);m.tr.setAttribute('x2',m.x-dx/L*30*s);m.tr.setAttribute('y2',m.y-dy/L*30*s);m.tr2.setAttribute('x1',m.x-dx/L*80*s);m.tr2.setAttribute('y1',m.y-dy/L*80*s);m.tr2.setAttribute('x2',m.x-dx/L*30*s);m.tr2.setAttribute('y2',m.y-dy/L*30*s);
     if(p>=1){m.dead=1;done++;lost++;burst(cx,cy,'#ff2448',true);m.g.remove();root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);fin()}}
    setTime(t/W)};
  }

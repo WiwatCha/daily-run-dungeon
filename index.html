@@ -1789,6 +1789,42 @@ body[data-beat=a] .hand .card:not(:disabled) .art::before{animation:shA .38s eas
 @keyframes shA{0%{opacity:.9}100%{opacity:0}}@keyframes shB{0%{opacity:.9}100%{opacity:0}}
 body[data-beat=a] .sync:not(.full) .sx-ub,body[data-beat=b] .sync:not(.full) .sx-ub{animation:ubp .3s ease-out}@keyframes ubp{0%{transform:scaleY(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.lbeat{display:none}}
+
+/* ---- v53 phase 1: shortcuts, pause/quick save, next planet, break gauge under enemy HP, echo 5th slot, missile ---- */
+kbd.pck,.pckeys kbd{display:none;margin-left:6px;padding:0 6px;border-radius:5px;background:linear-gradient(180deg,#f4fbff,#b9d3e6);border-bottom:3px solid #5a7890;color:#0a1224;font:800 11px/17px 'Chakra Petch',sans-serif;font-style:normal;vertical-align:middle}
+.pckeys{display:none}
+@media (hover:hover) and (pointer:fine),(min-width:901px){kbd.pck,.pckeys kbd{display:inline-block}.pckeys{display:inline}.enrow .enh{display:inline!important;opacity:.75}.pckeys kbd{margin:0 2px}}
+.hx .hxbrk{display:flex;align-items:center;gap:3px;margin:3px 0 1px;padding:2px 6px 2px 4px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,209,102,.55);box-shadow:0 0 8px rgba(255,209,102,.25)}
+.hx .hxbrk span{flex:none;font:italic 900 11px/1 Kanit,sans-serif;color:#ffd166;margin-right:4px;letter-spacing:.6px;text-shadow:0 0 6px rgba(255,209,102,.7)}
+.hx .hxbrk i{flex:1;max-width:none;height:9px;border-radius:2px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.5);transform:skewX(-20deg)}
+.hx .hxbrk i.f{background:linear-gradient(90deg,#fff1a8,#ffd166 40%,#ff9a3d);box-shadow:0 0 10px #ffd166}
+.hx .hxbrk.on{border-color:#ffd166;background:rgba(255,170,40,.28);animation:mpulse .6s infinite}
+.hx .hxbrk.on b{font:italic 900 12px/1 Kanit,sans-serif;color:#fff3c4}
+.pausebox .pzqs{font-size:20px}.pausebox .pzqs.ok{filter:saturate(.6);opacity:.85}
+.pausebox .pznote{max-width:min(92vw,520px);margin-inline:auto;white-space:normal}
+.pausebox .pzquit{font-size:16px;opacity:.85;background:rgba(255,80,100,.18);border-color:rgba(255,120,140,.6)}
+.mcnext.mcgo{display:flex;flex-direction:column;align-items:center;line-height:1.05}.mcnext.mcgo small{font:700 14px Kanit;opacity:.75;font-style:normal}
+.mcnext.mcsub{padding:8px 26px;font-size:clamp(15px,2.4vw,19px);animation:none;background:linear-gradient(180deg,#e8f0ff,#a9bbdd);color:#14203c;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(0,0,0,.35)}
+body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,.86fr);gap:3px}
+.hand.h5 .echocard{align-self:stretch;min-width:0;margin:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;font:inherit;color:#eaffff;text-align:center;overflow:hidden;position:relative}
+.hand.h5 .echocard b{font:italic 900 15px/1 Kanit,sans-serif;letter-spacing:1px;color:#bff8ff;text-shadow:0 0 8px #3de0ff}
+.hand.h5 .echocard small{font:600 10px/1.2 Kanit,sans-serif;opacity:.8}
+.hand.h5 .echocard.empty{border:2px dashed rgba(61,224,255,.35);background:rgba(10,30,50,.25);box-shadow:none;animation:none;opacity:.6;cursor:default}
+.hand.h5 .echocard.empty b{color:rgba(191,248,255,.55);text-shadow:none}
+.hand.h5 .echocard.rdy,.hand.h5 .echocard.wait{border:2px solid #7ff3ff;background:radial-gradient(circle at 50% 30%,rgba(61,224,255,.4),rgba(8,22,44,.96));box-shadow:0 0 18px #3de0ff,inset 0 0 14px rgba(61,224,255,.35)}
+.hand.h5 .echocard.rdy{animation:echoc 1s ease-in-out infinite alternate;cursor:pointer}
+.hand.h5 .echocard.wait{filter:saturate(.45) brightness(.75);animation:none}
+@keyframes echoc{from{box-shadow:0 0 10px #3de0ff,inset 0 0 10px rgba(61,224,255,.3)}to{box-shadow:0 0 28px #7ff3ff,0 0 4px #fff,inset 0 0 18px rgba(61,224,255,.5)}}
+.hand.h5 .echocard .eca{display:block;width:70%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #7ff3ff;box-shadow:0 0 10px #3de0ff}
+.hand.h5 .echocard .eca>*{width:100%;height:100%;object-fit:cover}
+.hand.h5 .echocard .ecn{font:800 11px/1.1 Kanit,sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hand.h5 .echocard em{font:italic 900 12px/1 Kanit,sans-serif;color:#ffd166}
+.hand.h5 .echocard kbd.pck{position:absolute;top:4px;right:4px;margin:0}
+@media (max-width:900px){body[data-view=fight] .hand.h5{gap:2px}body[data-view=fight] .hand.h5 .card{max-height:27dvh}}
+.qx .qxflame{animation:qxfl .07s steps(2) infinite;transform-box:fill-box;transform-origin:100% 50%}@keyframes qxfl{50%{transform:scaleX(.72)}}
+.qx .qxblink{animation:qxbl .3s steps(2) infinite}@keyframes qxbl{50%{opacity:0}}
+.qx .qxlock{animation:qxlk .9s linear infinite}@keyframes qxlk{to{stroke-dashoffset:-32}}
+.qx.qxboom{animation:qxbm .26s}@keyframes qxbm{20%{transform:translate(-10px,6px)}45%{transform:translate(9px,-7px)}70%{transform:translate(-5px,4px)}}
 </style>
 <link rel="stylesheet" href="css/control-room.css?v=20261203cr">
 </head>
@@ -1806,16 +1842,16 @@ body[data-beat=a] .sync:not(.full) .sx-ub,body[data-beat=b] .sync:not(.full) .sx
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261203l"></script>
-<script src="js/data.js?v=20261203l"></script>
-<script src="js/elem.js?v=20261203l"></script><script src="js/foes.js?v=20261203l"></script><script src="js/story.js?v=20261203l"></script><script src="lang/en.js?v=20261203l"></script><script src="lang/ja.js?v=20261203l"></script><script src="lang/zh.js?v=20261203l"></script><script src="js/i18n.js?v=20261203l"></script>
-<script src="js/art.js?v=20261203l"></script>
-<script src="js/fx.js?v=20261203l"></script>
-<script src="js/qte.js?v=20261203l"></script>
-<script src="js/beats.js?v=20261203l"></script><script src="js/game.js?v=20261203l"></script><script src="js/lumen.js?v=20261203l"></script>
-<script src="js/hewie.js?v=20261203l"></script>
-<script src="js/c37.js?v=20261203l"></script>
-<script src="js/opening.js?v=20261203l"></script>
+<script src="lib/pixi.min.js?v=20261203p1"></script>
+<script src="js/data.js?v=20261203p1"></script>
+<script src="js/elem.js?v=20261203p1"></script><script src="js/foes.js?v=20261203p1"></script><script src="js/story.js?v=20261203p1"></script><script src="lang/en.js?v=20261203p1"></script><script src="lang/ja.js?v=20261203p1"></script><script src="lang/zh.js?v=20261203p1"></script><script src="js/i18n.js?v=20261203p1"></script>
+<script src="js/art.js?v=20261203p1"></script>
+<script src="js/fx.js?v=20261203p1"></script>
+<script src="js/qte.js?v=20261203p1"></script>
+<script src="js/beats.js?v=20261203p1"></script><script src="js/game.js?v=20261203p1"></script><script src="js/lumen.js?v=20261203p1"></script>
+<script src="js/hewie.js?v=20261203p1"></script>
+<script src="js/c37.js?v=20261203p1"></script>
+<script src="js/opening.js?v=20261203p1"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
