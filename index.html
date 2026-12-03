@@ -1884,6 +1884,22 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 @keyframes tpq{0%{width:110px;height:110px}100%{width:50px;height:50px}}@keyframes tpqb{0%{width:110px;height:110px}40%{width:70px;height:70px}65%{width:118px;height:118px}100%{width:50px;height:50px}}
 .tpe{font:900 42px Kanit;color:#ffd166}.tpe i{display:inline-block;width:16px;height:16px;margin-left:6px;border-radius:50%;border:2px solid #ffd166}.tpe i.on{background:#ffd166;box-shadow:0 0 10px #ffd166}
 .tpi{font-size:64px}
+.heatg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 8px}
+.heatc{display:grid;grid-template-columns:auto 1fr;gap:0 6px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,32,.7);color:#dfe6ff;cursor:pointer;font-family:Kanit,sans-serif}
+.heatc i{grid-row:span 2;font-style:normal;font-size:20px}.heatc b{font-size:13px}.heatc small{font-size:10.5px;line-height:1.25;color:#aab6d6}
+.heatc.on{border-color:#ff7a3d;background:rgba(90,30,10,.75);box-shadow:0 0 12px rgba(255,122,61,.5)}.heatc.lock{opacity:.45;cursor:not-allowed}
+.heatgo{width:100%}
+/* v56 fork / unknown / dark stars */
+.zst .zau2{display:none;fill:var(--zc2);opacity:.22;filter:blur(2.5px)}
+.zst.fk .zau,.zst.fk .zau2{opacity:.55}.zst.fk .zau2{display:block}
+.zst.fk .zsp{fill:#fff;stroke:#fff}
+.zst.fk.nx .zau2{animation:zpulse 1s ease-in-out .5s infinite}
+.zst.uk .zsp{fill:#9aa6c4;stroke:#cfd8ee;opacity:.5}.zst.uk .zau{opacity:.08}
+.zst.dk{pointer-events:all;cursor:crosshair}.zst.dk .zau{fill:#7a2cff;opacity:.75;animation:zpulse .7s ease-in-out infinite}.zst.dk .zsp{fill:#14091f;stroke:#b98cff;stroke-width:1.8}
+#zdx.dark{filter:drop-shadow(0 0 8px rgba(122,44,255,.6))}
+#zdx .zdkh{font:800 12px/1.2 Kanit;color:#d9c2ff;text-shadow:0 0 6px #000;text-align:center;min-height:0}
+#zdx .zmul{color:#ffd166;font-weight:900}
+.tpm{position:absolute;right:12%;top:12%;font:900 22px Kanit;color:#ffd166;text-shadow:0 0 8px #000}.tpz{position:relative}
 @media (prefers-reduced-motion:reduce){.zst.nx .zau,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
 </style>
 <link rel="stylesheet" href="css/control-room.css?v=20261203cr">
@@ -1902,16 +1918,16 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261203z1"></script>
-<script src="js/data.js?v=20261203z1"></script>
-<script src="js/elem.js?v=20261203z1"></script><script src="js/foes.js?v=20261203z1"></script><script src="js/story.js?v=20261203z1"></script><script src="lang/en.js?v=20261203z1"></script><script src="lang/ja.js?v=20261203z1"></script><script src="lang/zh.js?v=20261203z1"></script><script src="js/i18n.js?v=20261203z1"></script>
-<script src="js/art.js?v=20261203z1"></script>
-<script src="js/fx.js?v=20261203z1"></script>
-<script src="js/qte.js?v=20261203z1"></script>
-<script src="js/beats.js?v=20261203z1"></script><script src="js/game.js?v=20261203z1"></script><script src="js/lumen.js?v=20261203z1"></script>
-<script src="js/hewie.js?v=20261203z1"></script>
-<script src="js/c37.js?v=20261203z1"></script>
-<script src="js/opening.js?v=20261203z1"></script>
+<script src="lib/pixi.min.js?v=20261203z2"></script>
+<script src="js/data.js?v=20261203z2"></script>
+<script src="js/elem.js?v=20261203z2"></script><script src="js/foes.js?v=20261203z2"></script><script src="js/story.js?v=20261203z2"></script><script src="lang/en.js?v=20261203z2"></script><script src="lang/ja.js?v=20261203z2"></script><script src="lang/zh.js?v=20261203z2"></script><script src="js/i18n.js?v=20261203z2"></script>
+<script src="js/art.js?v=20261203z2"></script>
+<script src="js/fx.js?v=20261203z2"></script>
+<script src="js/qte.js?v=20261203z2"></script>
+<script src="js/beats.js?v=20261203z2"></script><script src="js/game.js?v=20261203z2"></script><script src="js/lumen.js?v=20261203z2"></script>
+<script src="js/hewie.js?v=20261203z2"></script>
+<script src="js/c37.js?v=20261203z2"></script>
+<script src="js/opening.js?v=20261203z2"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

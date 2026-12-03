@@ -3,11 +3,13 @@ const TRULES={chain:['Chain Only','การ์ดที่ไม่ติด LI
 const TRK=Object.keys(TRULES),WEEK=Math.floor((Date.now()/864e5+3)/7),TRCRY=2;
 const weekRules=()=>shuffle(R(WEEK,55),TRK.slice()).slice(0,3);
 const TR=()=>(S&&S.trial)||null;
+// v56 Heat: the same rules can be switched on in campaign (S.run.heat); trOn() checks Trial and Heat alike
+const trOn=k=>!!(S&&(S.trial===k||(S.run&&S.run.heat&&S.run.heat.includes(k))));
 const trName=k=>TRULES[k]?`${TRULES[k][2]} ${TX(TRULES[k][0])}`:'';
 function trialStart(rule,prac,mob){newRun(WEEK*10+TRK.indexOf(rule)+(prac?Date.now()%9973:0),!!prac);S.trial=rule||null;S.rift=0;if(rule==='free'){S.run.max=S.run.hp=Math.ceil(S.run.max/2)}
  if(prac){S.prac=1;S.story=null;enterRoom(mob&&mob.elite?'elite':'fight',{mob:mob&&mob.m})}}
 // "สามสี": swap a duplicate-role card in hand for a missing role from the piles
-function triFix(p){if(TR()!=='tri'||!p||!p.hand)return;for(const r of['atk','def','sup']){if(p.hand.some(id=>CARDS[id].role===r))continue;const pile=p.draw.some(id=>CARDS[id].role===r)?p.draw:p.disc,j=pile.findIndex(id=>CARDS[id].role===r);if(j<0)continue;const cnt=x=>p.hand.filter(id=>CARDS[id].role===x).length,k=p.hand.findIndex(id=>cnt(CARDS[id].role)>1);if(k<0)continue;const out=p.hand[k];p.hand[k]=pile[j];pile[j]=out;if(p.mod)delete p.mod[out];if(p.jam)delete p.jam[out]}}
+function triFix(p){if(!trOn('tri')||!p||!p.hand)return;for(const r of['atk','def','sup']){if(p.hand.some(id=>CARDS[id].role===r))continue;const pile=p.draw.some(id=>CARDS[id].role===r)?p.draw:p.disc,j=pile.findIndex(id=>CARDS[id].role===r);if(j<0)continue;const cnt=x=>p.hand.filter(id=>CARDS[id].role===x).length,k=p.hand.findIndex(id=>cnt(CARDS[id].role)>1);if(k<0)continue;const out=p.hand[k];p.hand[k]=pile[j];pile[j]=out;if(p.mod)delete p.mod[out];if(p.jam)delete p.jam[out]}}
 const trialView=()=>{const wk=weekRules(),clr=k=>P.trw&&P.trw[WEEK+':'+k],pr=S.prR||'',pf=S.prF||0,foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
  return`${backBar('TRIAL')}<section class="glass trial"><h2>⚑ TRIAL <small class="sub">${TX('สัปดาห์นี้')}</small></h2><p class="sub">${TX('ด่านสั้น 7 ห้อง มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้')} 💠${TRCRY}</p>
  <div class="trg">${wk.map(k=>`<button class="trc ${clr(k)?'done':''}" data-a="trial" data-k="${k}"><i>${TRULES[k][2]}</i><b>${TX(TRULES[k][0])}</b><small>${TX(TRULES[k][1])}</small><em>${clr(k)?'✓ '+TX('ผ่านแล้ว'):'💠'+TRCRY}</em></button>`).join('')}</div></section>

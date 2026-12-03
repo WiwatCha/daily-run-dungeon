@@ -1,11 +1,11 @@
-// v55 LINK core = Zodiac. Each foe shows a zodiac constellation on the left of the stage: every star is one card,
+// v55/v56 LINK core = Zodiac. Each foe shows a zodiac constellation on the left of the stage: every star is one card,
 // its colour is the role (red ⚔ / blue ⛨ / green ✚), its number is the order. Play the card that matches the lit star.
 // - Behind the scenes the star order is a chain of LINK recipes (A/B/C) that overlap, so every 3rd star closes a recipe
 //   (big "save point" star). A wrong card sends the chain back to the last save point (and COUNTER-CHARGE +1 hit).
 // - Card damage: on-star ×0.6, save-point star ×1, off-star ×0.2 (FEVER: no penalty). Recipes fire as before.
 // - All stars lit = SUPERNOVA. ✦ Echo (from PERFECT QTEs) stands in for one wrong card.
 // - QTE/intercept only reduce damage taken (v54).
-const ECHO_MAX=2,ZD_M={on:.6,cp:1,off:.2},FC_PCT={fight:.35,elite:.25,ghost:.25,boss:.13},RCP_PCT={fight:.11,elite:.08,ghost:.08,boss:.04};
+const ECHO_MAX=2,FC_PCT={fight:.35,elite:.25,ghost:.25,boss:.13},RCP_PCT={fight:.11,elite:.08,ghost:.08,boss:.04};
 const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว'};
 // 12 zodiac signs as one path of 7 stars each (0..100 box). Fewer stars take a subset of the same path.
 const ZSIGN={aries:['เมษ','ARIES',[[8,40],[24,28],[44,24],[62,30],[76,44],[84,62],[78,82]]],
@@ -21,7 +21,9 @@ const ZSIGN={aries:['เมษ','ARIES',[[8,40],[24,28],[44,24],[62,30],[76,44],
  aquarius:['กุมภ์','AQUARIUS',[[10,12],[28,30],[40,52],[58,36],[70,58],[86,40],[78,84]]],
  pisces:['มีน','PISCES',[[52,6],[42,26],[32,46],[24,66],[48,84],[70,64],[88,48]]]};
 const ZPLAN={ignis:['aries','leo','sagittarius'],zephyra:['gemini','libra','aquarius'],voltis:['scorpius','aquarius','aries'],terra:['taurus','virgo','capricornus'],aqua:['cancer','scorpius','pisces'],lumen:['leo','virgo','libra'],noxa:['scorpius','capricornus','pisces']};
-const ZSUB={3:[0,3,6],5:[0,1,3,5,6],7:[0,1,2,3,4,5,6]};
+const ZSUB={3:[0,3,6],6:[0,1,2,4,5,6]};
+const zMid=(a,b)=>[Math.round((a[0]+b[0])/2+5),Math.round((a[1]+b[1])/2-5)];
+const zPts=(P,n)=>n===9?[P[0],P[1],zMid(P[1],P[2]),P[2],P[3],P[4],zMid(P[4],P[5]),P[5],P[6]]:(ZSUB[n]||ZSUB[6]).map(k=>P[k]);
 const zHash=s=>{let h=7;for(const ch of String(s||''))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 // planet 1 is the learning planet until it is cleared: systems unlock floor by floor
 const lrnPl=()=>!!(S&&S.camp&&S.run&&(S.run.pi||0)===0&&typeof PLANETS!=='undefined'&&!((P.camp&&P.camp.clear)||[]).includes(PLANETS[0].id));
@@ -30,39 +32,59 @@ const qteOff=F=>!S.isTut&&lrnPl()&&runFloor()<1&&F&&F.type==='fight';// floor 1:
 const echoLocked=()=>lrnPl()&&runFloor()<2;// floor 3 adds Echo
 const firstFight=F=>lrnPl()&&runFloor()===0&&F&&F.type==='fight';
 const zName=z=>typeof LANG==='undefined'||LANG==='th'?'ราศี'+z.th:z.en;
-function zdChain(F){const pi=(S.run&&S.run.pi)||0,fl=runFloor(),pk=a=>a[Math.floor(Math.random()*a.length)];
- if(pi===0&&S.camp&&fl<2)return['A'];if(pi===0&&S.camp&&fl<4)return[pk(['A','B'])];
- if(F.type==='fight')return pk([['A','C'],['B','C'],['C','B']]);return pk([['A','C','B'],['B','C','B'],['C','B','C']])}
-function zdNew(F){if(!F||S.isTut)return;const seq=zdChain(F),roles=RCP[seq[0]].slice(),ck=[2];
- for(let j=1;j<seq.length;j++){const R=RCP[seq[j]];if(R[0]===roles[roles.length-1])roles.push(R[1],R[2]);else roles.push(...R);ck.push(roles.length-1)}
- const pl=(typeof PLANETS!=='undefined'&&S.run&&PLANETS[S.run.pi||0])||{},L=ZPLAN[pl.id]||ZPLAN.ignis,n=(F.zd&&F.zd.n)||0,key=L[(zHash(F.foe.name)+n+(F.foe.ph2?1:0))%L.length],Z=ZSIGN[key],sub=ZSUB[roles.length]||ZSUB[7];
- F.zd={key,th:Z[0],en:Z[1],pts:sub.map(k=>Z[2][k]),roles,ck,seq,i:0,base:0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
- if(!window.__auto&&S.f===F){if(seq.includes('B'))setTimeout(()=>S.f===F&&tutShow('zdB'),1400);if(roles.length>3)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
-const zdWant=F=>F&&F.zd&&F.zd.roles[F.zd.i];
-const zdMatch=(F,id)=>!!(F&&F.zd&&!F.foe.stun&&CARDS[id]&&CARDS[id].role===zdWant(F));
-// which recipe key closes at star i (for Echo filling a save-point star)
-const zdSeg=(z,i)=>{for(let j=0;j<z.ck.length;j++)if(i<=z.ck[j])return z.seq[j];return null};
-// decide how a card will count BEFORE it is applied: {on, cp, ew, off, lost, fev}
-function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;const role=CARDS[id].role,on=role===z.roles[z.i];
- if(F.foe.stun)return{on:on?1:0,cp:on&&z.ck.includes(z.i),fev:1,off:on?0:1};
- if(on)return{on:1,cp:z.ck.includes(z.i)};
- if(F.ew>0&&!echoLocked())return{on:1,cp:z.ck.includes(z.i),ew:1};
+// v56: a constellation is 1–3 segments of 3 stars. Each segment is one recipe (A/B/C); its FIRST star is a fork that
+// accepts either of two colours, and the colour you play picks the recipe (the next two stars then light up in its order).
+// Card damage is flat ×0.5 (on or off the stars); the real damage is the recipe at the closing star × Mult.
+// Mult starts at 1 each segment: each on-star card adds by rarity (N .15 · SR .25 · SSR .4 · UR .6), doubled on the closing star.
+// Wrong star = back to the segment's first star (Mult reset) + enemy +1 hit + Form −4 + LINK streak reset. Nothing else.
+const ZMUL=[.15,.25,.4,.6,.6],ZD_CARD=.5,DARK_MAX=2;
+function zdSegN(F){const fl=runFloor();if(lrnPl()&&fl<4)return 1;return F.type==='boss'?3:2}
+function zdOpts(F){const fl=runFloor();if(lrnPl()&&fl<2)return['A'];if(lrnPl()&&fl<4)return['A','B'];const a=['A','B','C'],k=Math.floor(Math.random()*3);a.splice(k,1);return Math.random()<.5?a:a.reverse()}
+function zdNew(F){if(!F||S.isTut)return;const N=zdSegN(F),segs=Array.from({length:N},()=>({k:null,o:zdOpts(F)})),roles=Array(N*3).fill(null),ck=Array.from({length:N},(_,j)=>j*3+2);
+ const pl=(typeof PLANETS!=='undefined'&&S.run&&PLANETS[S.run.pi||0])||{},L=ZPLAN[pl.id]||ZPLAN.ignis,n=(F.zd&&F.zd.n)||0,key=L[(zHash(F.foe.name)+n+(F.foe.ph2?1:0))%L.length],Z=ZSIGN[key];
+ F.zd={key,th:Z[0],en:Z[1],pts:zPts(Z[2],N*3),roles,ck,segs,i:0,base:0,mult:1,dark:(F.zd&&F.zd.dark)||0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
+ if(!window.__auto&&S.f===F){if(segs[0].o.length>1)setTimeout(()=>S.f===F&&tutShow('zdB'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
+const zdSegI=z=>Math.min(z.segs.length-1,Math.floor(z.i/3));
+const zdFork=z=>!!z&&z.i<z.roles.length&&z.i%3===0&&!z.segs[zdSegI(z)].k;
+const zdWants=F=>{const z=F&&F.zd;if(!z||z.i>=z.roles.length||z.dark>0)return[];if(zdFork(z))return z.segs[zdSegI(z)].o.map(k=>RCP[k][0]);return[z.roles[z.i]]};
+const zdWant=F=>zdWants(F)[0];
+const zdMatch=(F,id)=>!!(F&&F.zd&&!F.foe.stun&&CARDS[id]&&zdWants(F).includes(CARDS[id].role));
+// how a card will count BEFORE it is applied: {on, cp, lk, ew, off, lost, fev, dk, role, r}
+function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2;
+ if(z.dark>0&&!F.foe.stun)return{dk:1};
+ if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r};
+ if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r};
+ if(F.ew>0&&!echoLocked()&&w.length)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
  return{off:1,lost:z.i>z.base}}
-const zdMul=pk=>!pk?null:pk.fev?(pk.cp?ZD_M.cp:pk.on?ZD_M.on:.6):pk.cp?ZD_M.cp:pk.on?ZD_M.on:ZD_M.off;
-function zdApply(F,pk){const z=F.zd;if(!z||!pk)return;
- if(pk.on){const at=z.i;z.i++;if(pk.cp)z.base=z.i;F.dirty=1;zdFx(F,at,pk.cp);
+const zdMul=pk=>!pk?null:pk.fev?.6:ZD_CARD;
+const zdKey=F=>{const z=F.zd;return z&&z.segs[zdSegI(z)].k};
+function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
+ if(pk.on){const at=z.i,j=zdSegI(z),sg=z.segs[j];
+  if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=1}
+  z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
+  if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
+  zdFx(F,at,pk.cp);
   if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last')}
- else if(pk.off&&!pk.fev){if(z.i>z.base){z.i=z.base;F.dirty=1;S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวใหญ่ล่าสุด')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}zHint(F,'off')}}
-function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base){z.i=z.base;F.dirty=1}}
+ else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off')}}
+function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;if(z.i<z.roles.length){const j=zdSegI(z);z.segs[j].k=null;for(let q=j*3;q<j*3+3;q++)z.roles[q]=null}F.dirty=1;
+ if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
+function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
+// v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
+function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวมืด!')}</b> ${TX('ยิงทิ้งก่อนต่อดาว')}`);
+ if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวมืด! ยิงทิ้งก่อน'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
+function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
+ if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
+ if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงดาวมืดแตก!')}</b>`);
+ if(!window.__auto){tone(980,.06,'square',.05);setTimeout(()=>tone(520,.12,'sawtooth',.05),60);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}FX.bigNum(TX('ดาวมืดแตก!'),'gold');render()}}
 function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ Echo +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ Echo ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
- const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.cons?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
+ const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>★ SUPERNOVA!</b> ${zName(z)} ${dDmg(d)}`);
  if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText('★ SUPERNOVA!','gold',`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
  if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
 // captain (or No.37) speaks short hints with a mood portrait while hints are on
-function zHint(F,k){if(window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',w=zdWant(F);if(!w)return;
- const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: SUPERNOVA!','focus']}[k]:{next:[`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว SUPERNOVA!','focus']}[k];
+function zHint(F,k){if(window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
+ const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: SUPERNOVA!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว SUPERNOVA!','focus']}[k];
  if(L)setTimeout(()=>S.f===F&&bark(who,L[0],L[1]),k==='off'?500:200)}
 // v53 hint tiers (Aura): 2 = full (star-coloured glow + best-card nudge), 1 = small colour dot only, 0 = nothing.
 // Planet 1: floors 1–4 full, 5–7 dot, from floor 8 off (popup once). Options can force it back on, Normal only.
@@ -71,7 +93,7 @@ function hintLv(){if(S.isTut)return 2;if(hintForced())return 2;if(P.aura===false
 function hintGate(){if(S.isTut||!S.run)return;const early=(S.run.pi||0)===0&&runFloor()<7;if(hintForced()&&!early)S.run.ast=1;if(P.hintOff||early)return;P.hintOff=1;saveP();if(P.aura==null)setTimeout(()=>S.screen==='fight'&&tutShow('hintoff'),900)}
 const astTag=()=>S.run&&S.run.ast?`<b class="asttag" title="${TX('เปิดตัวช่วย LINK ในตัวเลือกเกม')}">Assist</b>`:'';
 // best-card helper: zodiac first
-function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk)return 0;if(pk.ew)return 1.2;if(pk.on)return pk.cp?4:3;return pk.lost?-3:-1}
+function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk||pk.dk)return 0;if(pk.ew)return 1.2;if(pk.on)return(pk.cp?4:3)+(pk.r||0)*(pk.cp?.5:-.15);return pk.lost?-3:-1}
 // fixed QTE rhythm per enemy: n normal, f fast, s slow, b breathe (ring grows back out, then closes), h feint (hold)
 const QPAT={fight:['nnfs','bnnf','ffsn','snbf'],big:['nhfb','fbhs','hnff','bshn']};
 function qPat(F){const L=QPAT[F.type==='fight'?'fight':'big'],t=L[(zHash(F.foe.name)+(F.foe.ph2?1:0))%L.length];F.qpi=(F.qpi||0);const k=t[F.qpi%t.length];F.qpi++;return k}
