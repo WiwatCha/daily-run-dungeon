@@ -4,7 +4,8 @@ window.FX=(function(){
  if(typeof PIXI==='undefined'||!window.document||!document.createElement)return stub;
  const api={ok:false};let stageApp,ovApp,W=600,H=300,OW=innerWidth,OH=innerHeight;
  // battery saver: lower canvas resolution (stage 1.5x, overlay 1x) instead of up to 2x
- const RES=k=>Math.min(window.LITE?(k?1:1.5):2,devicePixelRatio||1);
+ // low tier (weak phones): 1x canvases, no MSAA, 30fps, fewer particles, no live blur/text shadows
+ const RES=k=>Math.min(window.LOW?1:window.LITE?(k?1:1.5):2,devicePixelRatio||1);
  const tweens=[],parts=[];let hitStop=0,lastTick=0;
  const tween=(d,fn,done)=>tweens.push({t:0,d,fn,done});
  const ease=p=>1-Math.pow(1-p,3),back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
@@ -17,16 +18,16 @@ window.FX=(function(){
  const glowCache={};
  function shrink(img,max){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,max/Math.max(w,h));if(k>=1&&max>200)return img;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
  function svgTex(key,svg){if(svgCache[key])return svgCache[key];svgCache[key]=new Promise(res=>{const img=new Image();img.decoding='async';
-  const ok=()=>{try{const src=shrink(img,1024);const t=PIXI.Texture.from(src);t.__img=img;res(t)}catch(e){res(PIXI.Texture.WHITE)}};
+  const ok=()=>{try{const src=shrink(img,window.LOW?640:1024);const t=PIXI.Texture.from(src);t.__img=img;res(t)}catch(e){res(PIXI.Texture.WHITE)}};
   img.onload=()=>{img.decode?img.decode().then(ok,ok):ok()};img.onerror=()=>res(PIXI.Texture.WHITE);img.src=svg.charAt(0)==='<'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):svg});return svgCache[key]}
  // soft glow made once per image (replaces a full-screen blur filter that ran every frame)
  function glowTex(key,t){if(glowCache[key])return glowCache[key];const img=t.__img;if(!img)return t;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=72/Math.max(w,h),c=document.createElement('canvas'),pad=10;
   c.width=Math.round(w*k)+pad*2;c.height=Math.round(h*k)+pad*2;const x=c.getContext('2d');try{x.filter='blur(4px)'}catch(e){}x.drawImage(img,pad,pad,c.width-pad*2,c.height-pad*2);const g=PIXI.Texture.from(c);g.__pad=pad/(c.width-pad*2);return glowCache[key]=g}
  let foeHF,SOFT,STREAK,ovW,world,bgS,cityC,grid,dust,foeC,foeS,foeG,shadow,fxL,numL,ovDim,qC,qTgt,qTgtG,qRing,qLbl,qHint,cutC,flashG,vign;
- function txt(s,size,fill,extra){return new PIXI.Text({text:s,style:Object.assign({fontFamily:'Kanit, sans-serif',fontSize:size,fontWeight:'800',fontStyle:'italic',fill,stroke:{color:'#12001c',width:Math.max(3,size/7)},dropShadow:{color:'#000',blur:6,distance:3,alpha:.55},align:'center'},extra||{})})}
+ function txt(s,size,fill,extra){return new PIXI.Text({text:s,style:Object.assign({fontFamily:'Kanit, sans-serif',fontSize:size,fontWeight:'800',fontStyle:'italic',fill,stroke:{color:'#12001c',width:Math.max(3,size/7)},dropShadow:window.LOW?false:{color:'#000',blur:6,distance:3,alpha:.55},align:'center'},extra||{})})}
  const OVS=1.16;
  let bgImg=null,bgUrl='';
- function drawLayer(k){const WW=Math.ceil(W*OVS),c=document.createElement('canvas'),r=Math.min(2,devicePixelRatio||1);c.width=WW*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);let seed=7+k*31;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ function drawLayer(k){const WW=Math.ceil(W*OVS),c=document.createElement('canvas'),r=RES(0);c.width=WW*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);let seed=7+k*31;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
   if(k===0&&bgImg&&bgImg.complete&&bgImg.naturalWidth){/* per-planet battle backdrop (art/bg/<el>.webp or planet.bg), cover-fit + darken bottom so foe/UI stay readable */const iw=bgImg.naturalWidth,ih=bgImg.naturalHeight,sc=Math.max(WW/iw,H/ih);x.drawImage(bgImg,(WW-iw*sc)/2,(H-ih*sc)/2,iw*sc,ih*sc);const d=x.createLinearGradient(0,0,0,H);d.addColorStop(0,'rgba(5,8,20,.25)');d.addColorStop(.6,'rgba(5,8,20,.1)');d.addColorStop(1,'rgba(5,8,20,.6)');x.fillStyle=d;x.fillRect(0,0,WW,H);return PIXI.Texture.from(c)}
   if(k===0){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b0f3d');g.addColorStop(.55,'#162a5c');g.addColorStop(1,'#0a0f1f');x.fillStyle=g;x.fillRect(0,0,WW,H);
    const moon=x.createRadialGradient(WW*.76,H*.2,0,WW*.76,H*.2,H*.5);moon.addColorStop(0,'rgba(255,61,154,.55)');moon.addColorStop(1,'rgba(255,61,154,0)');x.fillStyle=moon;x.fillRect(0,0,WW,H);
@@ -42,9 +43,9 @@ window.FX=(function(){
   return PIXI.Texture.from(c)}
  const cam={x:0,y:0},camT={x:0,y:0};let bgF,bgN,camHit=0;
  try{addEventListener('pointermove',e=>{camT.x=(e.clientX/innerWidth-.5)*2;camT.y=(e.clientY/innerHeight-.5)*2},{passive:true});addEventListener('deviceorientation',e=>{if(e.gamma==null)return;camT.x=Math.max(-1,Math.min(1,e.gamma/22));camT.y=Math.max(-1,Math.min(1,((e.beta||45)-45)/25))},{passive:true})}catch(e){}
- const pool=[];function spawn(o){if(parts.length>260)return;const s=pool.pop()||new PIXI.Sprite(SOFT);s.texture=o.tex||SOFT;s.visible=true;s.rotation=0;s.anchor.set(.5);s.blendMode='add';s.tint=col(o.color||'#ffffff');s.x=o.x;s.y=o.y;s.alpha=o.a??1;s.scale.set(o.s||.3);if(o.rot!=null)s.rotation=o.rot;(o.layer||fxL).addChild(s);
+ const pool=[];function spawn(o){if(parts.length>(window.LOW?90:260))return;const s=pool.pop()||new PIXI.Sprite(SOFT);s.texture=o.tex||SOFT;s.visible=true;s.rotation=0;s.anchor.set(.5);s.blendMode='add';s.tint=col(o.color||'#ffffff');s.x=o.x;s.y=o.y;s.alpha=o.a??1;s.scale.set(o.s||.3);if(o.rot!=null)s.rotation=o.rot;(o.layer||fxL).addChild(s);
   parts.push({s,vx:o.vx||0,vy:o.vy||0,g:o.g||0,life:0,max:o.life||600,s0:o.s||.3,s1:o.s1??0,a0:o.a??1,drag:o.drag??.96,spin:o.spin||0,streak:!!o.tex})}
- function sparks(x,y,n,c,sp,layer){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||6)*(.4+Math.random());spawn({tex:STREAK,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:a,s:.35+Math.random()*.3,s1:.05,color:c,life:350+Math.random()*300,layer,g:.12})}}
+ function sparks(x,y,n,c,sp,layer){if(window.LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||6)*(.4+Math.random());spawn({tex:STREAK,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:a,s:.35+Math.random()*.3,s1:.05,color:c,life:350+Math.random()*300,layer,g:.12})}}
  function glowBurst(x,y,c,s,layer){spawn({x,y,s:s*.2,s1:s,color:c,a:.9,life:380,layer,drag:1})}
  function ring(x,y,c,r,layer,w){const g=new PIXI.Graphics();g.circle(0,0,40).stroke({width:w||6,color:col(c)});g.x=x;g.y=y;g.blendMode='add';(layer||fxL).addChild(g);
   tween(420,p=>{g.scale.set(.2+ease(p)*(r/40));g.alpha=1-p},()=>g.destroy())}
@@ -59,12 +60,13 @@ window.FX=(function(){
  function layoutStage(){for(const [sp,k] of [[bgS,0],[bgF,1],[bgN,2]]){const old=sp.texture;sp.texture=drawLayer(k);sp.width=W*OVS;sp.height=H;try{if(old&&old!==PIXI.Texture.EMPTY&&old.destroy)old.destroy(true)}catch(e){}}if(foeC){foeC.x=W/2;foeC.baseY=H*.56;fitFoe()}if(shadow){shadow.clear().ellipse(0,0,W*.16,H*.035).fill({color:0x000000,alpha:.45});shadow.x=W/2;shadow.y=H*.9}}
  function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
  api.ready=(async()=>{try{
-  stageApp=new PIXI.Application();await stageApp.init({width:W,height:H,backgroundAlpha:0,antialias:true,resolution:RES(0),autoDensity:true,preference:'webgl'});
-  ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:true,resolution:RES(1),autoDensity:true,preference:'webgl'});
+  stageApp=new PIXI.Application();await stageApp.init({width:W,height:H,backgroundAlpha:0,antialias:!window.LOW,resolution:RES(0),autoDensity:true,preference:'webgl'});
+  ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:!window.LOW,resolution:RES(1),autoDensity:true,preference:'webgl'});
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
-  for(const a of [stageApp,ovApp]){a.ticker.maxFPS=60;a.ticker.remove(a.render,a)}
+  for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
   const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container));
-  let stW=0,ovW0=0;stageApp.ticker.add(()=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}},null,-25);
+  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}
+   /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
   ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}},null,-25);
   SOFT=softTex();STREAK=streakTex();
   stageApp.canvas.className='pixi-stage';Object.assign(ovApp.canvas.style,{position:'fixed',inset:'0',zIndex:'40',pointerEvents:'none'});ovApp.canvas.className='pixi-ov';document.body.appendChild(ovApp.canvas);
@@ -75,10 +77,10 @@ window.FX=(function(){
   vign=new PIXI.Graphics();stageApp.stage.addChild(vign);
   ovApp.stage.addChild(ovW);ovApp.ticker.add(()=>{const c=stageApp.canvas,on=c.isConnected&&c.offsetWidth>0;ovW.visible=on;if(!on)return;const r=c.getBoundingClientRect();ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
   ovDim=new PIXI.Graphics();ovApp.stage.addChild(ovDim);qC=new PIXI.Container();qC.visible=false;ovApp.stage.addChild(qC);
-  qTgtG=new PIXI.Graphics();qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
+  qTgtG=new PIXI.Graphics();if(!window.LOW)qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
   qLbl=txt('',30,'#ffffff');qLbl.anchor.set(.5);qHint=new PIXI.Text({text:TX('แตะที่ไหนก็ได้ หรือกด Space ตอนวงทับกัน'),style:{fontFamily:'Kanit, sans-serif',fontSize:15,fill:'#c8d2f0'}});qHint.anchor.set(.5);qC.addChild(qTgtG,qTgt,qRing,qLbl,qHint);
   cutC=new PIXI.Container();ovApp.stage.addChild(cutC);flashG=new PIXI.Graphics();flashG.alpha=0;ovApp.stage.addChild(flashG);
-  for(let i=0;i<40;i++){const s=new PIXI.Sprite(SOFT);s.anchor.set(.5);s.blendMode='add';s.tint=Math.random()<.5?0xff3d9a:0x3de0ff;s.alpha=.15+Math.random()*.35;s.scale.set(.04+Math.random()*.1);s.x=Math.random()*W;s.y=Math.random()*H;s.v=.2+Math.random()*.5;dust.addChild(s)}
+  for(let i=0;i<(window.LOW?12:40);i++){const s=new PIXI.Sprite(SOFT);s.anchor.set(.5);s.blendMode='add';s.tint=Math.random()<.5?0xff3d9a:0x3de0ff;s.alpha=.15+Math.random()*.35;s.scale.set(.04+Math.random()*.1);s.x=Math.random()*W;s.y=Math.random()*H;s.v=.2+Math.random()*.5;dust.addChild(s)}
   layoutStage();let gt=0;
   stageApp.ticker.add(tk=>{try{stageTick(tk)}catch(e){console.warn('stage tick error',e&&e.message)}});
   function stageTick(tk){const ms=tk.deltaMS;lastTick=performance.now();if(hitStop>0){hitStop=Math.min(hitStop,400)-ms;return}gt+=ms;
@@ -97,6 +99,7 @@ window.FX=(function(){
    step(ms)}
   ovApp.ticker.add(tk=>{try{if(!stageApp.ticker.started||performance.now()-lastTick>250)step(tk.deltaMS)}catch(e){console.warn('ov tick error',e&&e.message)}});
   addEventListener('resize',()=>{OW=innerWidth;OH=innerHeight});
+  api.goLow=()=>{if(window.LOW)return;window.LOW=true;window.GFX='low';document.documentElement.classList.add('low');try{localStorage.setItem('ddr3-gfx-auto','low')}catch(e){}for(const a of [stageApp,ovApp]){a.ticker.maxFPS=30;try{a.renderer.resolution=1;a.renderer.resize(a.screen.width,a.screen.height,1)}catch(e){}}qTgtG.filters=null;while(dust.children.length>12)dust.children[dust.children.length-1].destroy();try{layoutStage()}catch(e){}console.info('gfx: switched to low tier')};
   api.ok=true}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
  function step(ms){for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];if(!t)continue;t.t+=ms;const p=Math.min(1,t.t/t.d);
    try{t.fn(p)}catch(e){tweens.splice(i,1);console.warn('tween dropped',e&&e.message);continue}

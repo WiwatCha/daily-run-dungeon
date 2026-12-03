@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<script>/* battery saver: on by default on phones/tablets, full effects on PC; player can toggle (ddr3-lite) */(function(){var v=null;try{v=localStorage.getItem('ddr3-lite')}catch(e){}var mob=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));window.LITE=v==null?mob:v==='1';if(window.LITE)document.documentElement.classList.add('lite')})();</script>
-<style>html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .lbeat{display:none!important}html.lite .tp-wave path,html.lite .hx-wave path{filter:none!important}html.lite .tp-wave svg,html.lite .hx-wave svg{animation:none!important}</style>
+<script>/* graphics tier (ddr3-gfx: auto|high|lite|low). auto: PC=high, phones=lite, weak Android (<=4GB RAM or <=4 cores) or measured low fps (ddr3-gfx-auto=low) = low. legacy ddr3-lite kept */(function(){var g=null,v=null,a=null;try{g=localStorage.getItem('ddr3-gfx');v=localStorage.getItem('ddr3-lite');a=localStorage.getItem('ddr3-gfx-auto')}catch(e){}var n=navigator,ua=n.userAgent,mob=/iPhone|iPad|iPod|Android/i.test(ua)||(n.maxTouchPoints>1&&/Mac/.test(n.platform||'')),and=/Android/i.test(ua);
+if(!g||g==='auto'){g=v==='0'?'high':v==='1'?'lite':!mob?'high':(a==='low'||(and&&((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))?'low':'lite';window.GFX_AUTO=true}
+window.GFX=g;window.LITE=g!=='high';window.LOW=g==='low';var c=document.documentElement.classList;if(window.LITE)c.add('lite');if(window.LOW)c.add('low')})();</script>
+<style>/* low tier: stop decorative looping animations that repaint every frame */html.low .br-tick i,html.low .bridge .br-sortie.first,html.low .bridge.st-dmg .br-bg,html.low .card .ecost .ebolt,html.low .card.r1::before,html.low .card.r2::before,html.low .card.r3,html.low .card.r3 .frm,html.low .card.r3::before,html.low .card.r4 .rar,html.low .coll.cappk .tile.pk,html.low .coll.swpk .tile.pk,html.low .deal,html.low .dpan.r4 .dpr,html.low .echocard,html.low .fever>b,html.low .hand.reveal .card.r3,html.low .hero::after,html.low .mcc.up .mcp,html.low .mcsh,html.low .msn-ped::after,html.low .novaav:is(.m-glitch,.m-error),html.low .novaorb,html.low .pcc .pc.on i::after,html.low .ped.on .pbase,html.low .phstrip.ctr,html.low .qxflow,html.low .shwall .shh,html.low .stagewrap.fev .slot,html.low .sx .pcc .pc.on,html.low .sx .sx-sh,html.low .sx .sx-u.full .sx-ub,html.low .syr .ubar .bub,html.low .tile.r4 .rar,html.low .wcore{animation:none!important}</style><style>html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .lbeat{display:none!important}html.lite .tp-wave path,html.lite .hx-wave path{filter:none!important}html.lite .tp-wave svg,html.lite .hx-wave svg{animation:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230b0f22%22/%3E%3Cpath d=%22M16 5l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8L5 13h8z%22 fill=%22%23ffd23d%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1929,16 +1931,16 @@ body[data-beat=a] .sync:not(.full) .sx-ub,body[data-beat=b] .sync:not(.full) .sx
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261203b"></script>
-<script src="js/data.js?v=20261203b"></script>
-<script src="js/elem.js?v=20261203b"></script><script src="js/foes.js?v=20261203b"></script><script src="js/story.js?v=20261203b"></script><script src="lang/en.js?v=20261203b"></script><script src="lang/ja.js?v=20261203b"></script><script src="lang/zh.js?v=20261203b"></script><script src="js/i18n.js?v=20261203b"></script>
-<script src="js/art.js?v=20261203b"></script>
-<script src="js/fx.js?v=20261203b"></script>
-<script src="js/qte.js?v=20261203b"></script>
-<script src="js/beats.js?v=20261203b"></script><script src="js/game.js?v=20261203b"></script><script src="js/lumen.js?v=20261203b"></script>
-<script src="js/hewie.js?v=20261203b"></script>
-<script src="js/c37.js?v=20261203b"></script>
-<script src="js/opening.js?v=20261203b"></script>
+<script src="lib/pixi.min.js?v=20261203c"></script>
+<script src="js/data.js?v=20261203c"></script>
+<script src="js/elem.js?v=20261203c"></script><script src="js/foes.js?v=20261203c"></script><script src="js/story.js?v=20261203c"></script><script src="lang/en.js?v=20261203c"></script><script src="lang/ja.js?v=20261203c"></script><script src="lang/zh.js?v=20261203c"></script><script src="js/i18n.js?v=20261203c"></script>
+<script src="js/art.js?v=20261203c"></script>
+<script src="js/fx.js?v=20261203c"></script>
+<script src="js/qte.js?v=20261203c"></script>
+<script src="js/beats.js?v=20261203c"></script><script src="js/game.js?v=20261203c"></script><script src="js/lumen.js?v=20261203c"></script>
+<script src="js/hewie.js?v=20261203c"></script>
+<script src="js/c37.js?v=20261203c"></script>
+<script src="js/opening.js?v=20261203c"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
