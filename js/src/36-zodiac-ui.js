@@ -43,6 +43,9 @@ const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100
 const zCard=(role,glow)=>`<span class="tpc ${glow?'g':''}" style="--zc:${ZROLE_C[role]}"><i>${ICO[role]}</i><b>${TX(ROLE[role].n)}</b></span>`;
 const zFoe=()=>`<div class="tpf"><div class="hxarm"><span>🛡 ${TX('เกราะแสง')}</span><i class="on"></i><i class="on"></i><i></i></div><div class="tpbar hp"><i style="width:70%"></i><em>HP</em></div><div class="brk hxbrk"><span>BREAK</span>${'<i class="f"></i>'.repeat(4)}${'<i></i>'.repeat(4)}</div></div>`;
 const TCARD={
+ o2:[['🫧 ออกซิเจน = ระยะทาง',`<div class="tpo2"><div class="o2t"><i style="width:100%"></i><b>100</b></div><div class="o2s"><span>👣</span><b>-${O2STEP}</b><span>👣</span><b>-${O2STEP}</b><span>⬢</span></div></div>`,`ทุกก้าวบนแผนที่ใช้ <b>O₂ ${O2STEP}</b><br>10 ชั้น = <b>${O2STEP*10}</b> แต่ถังมีแค่ 100 → <b>ต้องเติมระหว่างทาง</b>`],
+  ['หมดถัง = เสีย HP',`<div class="tpo2 bad"><div class="o2t"><i style="width:4%"></i><b>0</b></div><div class="o2h">❤ <b>-${O2HURT}</b> / ${TX('ก้าว')}</div></div>`,`O₂ ไม่พอ ก้าวนั้นจะ<b>เสีย HP ${O2HURT}</b> แทน<br>แถบ O₂ เปลี่ยนสี <b>เหลือง → ส้ม → แดง</b> ขอบจอจะเตือน`],
+  ['เติม O₂',`<div class="tpo2"><div class="o2g"><span>⏱<b>+20</b><small>${TX('ประตูเวลา')}</small></span><span>✚<b>+15</b><small>${TX('จุดพัก')}</small></span><span>⚡<b>+</b><small>${TX('ชนะเร็ว')}</small></span><span>✉<b>?</b><small>${TX('เหตุการณ์')}</small></span></div></div>`,`ผ่าน<b>ประตูเวลา</b>ทัน +20 · <b>จุดพัก</b> +15 · <b>ชนะเร็ว</b> ทุก 6 วิที่เหลือ +1<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧`]],
  zd1:[['ต่อดาว = ชนะ',zPic(['atk','def','sup'],1),'ศัตรูทุกตัวมี<b>กลุ่มดาวราศี</b>ทางซ้ายของฉาก<br><b>ดาวที่กะพริบ = การ์ดใบต่อไป</b> ตัวเลขบอกลำดับ'],
   ['สีดาว = บทบาทการ์ด',`<div class="tprow">${zCard('atk',1)}${zCard('def')}${zCard('sup')}</div>`,'<b style="color:#ff4d5e">แดง</b> = โจมตี · <b style="color:#3db9ff">ฟ้า</b> = ป้องกัน · <b style="color:#4fe08f">เขียว</b> = สนับสนุน<br>การ์ดที่ตรงกับดาวจะเรืองสีเดียวกัน'],
   ['ครบทุกดวง = SUPERNOVA',zPic(['atk','def','sup'],3,{nova:1}),'ต่อดาวครบรูป = <b>SUPERNOVA</b> ดาเมจก้อนใหญ่<br>ลงผิดดาว = เส้นแตก ย้อนไปดาวแรกของช่วง']],
@@ -56,7 +59,7 @@ const TCARD={
  boss1:[['แผงศัตรู',zFoe(),'บนลงล่าง: <b>เกราะแสง 🛡</b> → <b>HP</b> → <b>BREAK</b>'],
   ['เกราะแสง 🛡',zFoe(),'มีเกราะ = การ์ดตีได้<b>ครึ่งเดียว</b><br>ต่อดาว / ปิดช่วงดาว ทุบเกราะทีละแผ่น · <b>SUPERNOVA ทุบหมด</b>'],
   ['BREAK',zFoe(),'ต่อดาว การ์ดโจมตี ยิงจุดอ่อน = เติม BREAK<br><b>BREAK เต็ม = ศัตรูมึน (FEVER)</b> ตีแรงขึ้น ข้ามรอบบุก']]};
-const TLIB=['zd1','zdB','zd5','parry','dark','ewc','boss1'];
+const TLIB=['o2','zd1','zdB','zd5','parry','dark','ewc','boss1'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
