@@ -4,7 +4,7 @@ const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
 const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
 const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
-const ecost=(p,id)=>S.f&&S.f.echoFree===id||TR()==='free'?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0));
+const ecost=(p,id)=>S.f&&S.f.echoFree===id||TR()==='free'?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
 const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
@@ -43,6 +43,9 @@ const RCP={A:['atk','def','sup'],B:['def','atk','sup'],C:['sup','atk','def']};
 const rcpWild=(f,id)=>!!(f.hmax&&CARDS[id].role==='def'&&capFx('def'));
 const rcpStep=(f,role,wild)=>{const pr=f.rp||{},nx={},done=[];let link=false;for(const k in RCP){const R=RCP[k],i=pr[k]||0;let v=i>0&&(R[i]===role||wild)?i+1:R[0]===role?1:0;if(v>=2)link=true;if(v>=3){done.push(k);v=R[0]===role?1:0}nx[k]=v}return{nx,done,link}};
 const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||rcpStep(f,CARDS[id].role,rcpWild(f,id)).link;
+// v51: recipes this card would finish now (hand icons) / does it break existing progress (2nd+ card only: a first card that starts a recipe is never punished)
+const rcpDone=(f,id)=>rcpStep(f,CARDS[id].role,rcpWild(f,id)).done;
+const rcpBrk=(f,id)=>Object.values(f.rp||{}).some(v=>v>0)&&!linkReady(f,id);
 // ----- v13 deck styles: half the deck in one role (3/4 = tier II), otherwise HARMONY -----
 const STY={blitz:{n:'BLITZ',i:'⚔️',c:'#ff5a6e',d:TX('โจมตีต่อเนื่องสะสม Momentum +8% ต่อใบ (สูงสุด 5) · เกจ BREAK ขึ้นเร็ว 50% · แต่โดนตีเจ็บขึ้น 15% และโดนตีแล้ว Momentum หาย')},bastion:{n:'BASTION',i:'🛡️',c:'#3db9ff',d:TX('ปัดป้องสำเร็จเก็บ Counter Charge (สูงสุด 3) สวนกลับแรงขึ้นทีละ 50% · ท่าหนักช้าลง 30% · แต่ดาเมจการ์ด -15%')},tactician:{n:'TACTICIAN',i:'✨',c:'#4fe08f',d:TX('การ์ดสนับสนุน +2 วินาทีให้นาฬิกาและเร่งชาร์จเพื่อน · เกจทีมเต็มไว 50% · แต่ดาเมจการ์ด -10%')},harmony:{n:'HARMONY',i:'☯️',c:'#ffd166',d:TX('ทีมสมดุล ดาเมจ +5% และโดนตีเบาลง 5%')}};
 const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>c[CARDS[id].role]++);const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};

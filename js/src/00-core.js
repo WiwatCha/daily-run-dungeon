@@ -46,17 +46,17 @@ const armChip=id=>'';const armChipOld=id=>{const k=P.eq[id];if(!k||!P.arms[k])re
 // deck: each character once, 8 different characters
 const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
 STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});((P.camp&&P.camp.clear)||[]).forEach(pid=>{const cq=CPT_IDS.find(k=>CARDS[k].pl===pid);if(cq&&!P.own[cq])P.own[cq]=1});
-// Smart auto-deck: 1) role balance so every card has a LINK partner, 2) element that beats the next planet, 3) low Energy curve.
+// Smart auto-deck (v51): 1) recipe completeness: every card that adds a full atk+def+sup set (= recipe A/B/C) scores high, 2) element that beats the next planet, 3) low Energy curve.
 // mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2). AUTOWHY[id] = short reason shown on the deck screen.
 let AUTOWHY={};
-function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),cap=({atk:{atk:5,def:1,sup:2},def:{atk:2,def:4,sup:2}})[mode]||{atk:3,def:3,sup:2};
+function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),cap=({atk:{atk:4,def:2,sup:2},def:{atk:2,def:4,sup:2}})[mode]||{atk:3,def:3,sup:2};
  const pl=(typeof PLANETS!=='undefined'&&PLANETS.find(p=>!P.camp.clear.includes(p.id)))||null,pe=pl&&pl.el;
  const adv=id=>pe&&typeof EL!=='undefined'&&EL.mul(CARDS[id].el,pe)>1,d=[],why={};
- const partner=(id,dk)=>{const c=CARDS[id];return dk.find(o=>o!==id&&((c.lk&&c.lk.after===CARDS[o].role)||(CARDS[o].lk&&CARDS[o].lk.after===c.role)))};
- const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(partner(id,dk)?7:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
+ const sets=dk=>{const k={atk:0,def:0,sup:0};dk.forEach(x=>k[CARDS[x].role]++);return Math.min(k.atk,k.def,k.sup)},rcpG=(id,dk)=>sets([...dk,id])>sets(dk);
+ const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(rcpG(id,dk)?9:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
  const n=r=>d.filter(id=>CARDS[id].role===r).length;
  while(d.length<8){const pool=own.filter(id=>!d.includes(id)),ok=pool.filter(id=>n(CARDS[id].role)<cap[CARDS[id].role]),src=ok.length?ok:pool;if(!src.length)break;src.sort((a,b)=>sc(b,d)-sc(a,d));d.push(src[0])}
- d.forEach(id=>{const c=CARDS[id],pt=partner(id,d);why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`LINK ${TX('กับ')} ${CARDS[pt].n}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}
+ const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}
 const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
 // Arms gacha
 const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">${TX("ใส่:")} ${CARDS[who].n}</span>`:''}</button>`};

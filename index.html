@@ -1393,7 +1393,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .stagewrap.asl::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px rgba(255,30,60,.35);z-index:1}
 .card.gild{box-shadow:0 0 0 2px #ffd166,0 0 18px rgba(255,209,102,.75)!important}
 .card .gbadge,.card .jbadge{position:absolute;top:4px;right:4px;z-index:5;font:800 11px Kanit,sans-serif;padding:1px 6px;border-radius:7px;white-space:nowrap}
-.card .gbadge{background:#ffd166;color:#2a1a00;top:34%}.card .jbadge{background:#ff4d6d;color:#fff;top:auto;bottom:34%}
+.card .gbadge{background:#ffd166;color:#2a1a00;top:34%}.card .jbadge{background:#ff4d6d;color:#fff;top:auto;bottom:34%}.card .rcpb{position:absolute;top:4px;left:4px;z-index:5;font:800 12px Kanit,sans-serif;padding:1px 5px;border-radius:7px;background:rgba(10,14,30,.85);border:1px solid #ffd166;box-shadow:0 0 8px rgba(255,209,102,.6);pointer-events:none}.card .rcpb.star{left:auto;right:4px;top:auto;bottom:4px;color:#ffd166}
 .card.jam .art{filter:grayscale(.7)}
 .enrow .ctrend{margin-left:auto;white-space:nowrap}
 /* v43 clarity pass: labelled bars, phase banner/strip, energy drain, card outcome chips, shield wall, heal FX, tutorial font, menu/exit */
@@ -1929,16 +1929,16 @@ body[data-beat=a] .sync:not(.full) .sx-ub,body[data-beat=b] .sync:not(.full) .sx
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261203a"></script>
-<script src="js/data.js?v=20261203a"></script>
-<script src="js/elem.js?v=20261203a"></script><script src="js/foes.js?v=20261203a"></script><script src="js/story.js?v=20261203a"></script><script src="lang/en.js?v=20261203a"></script><script src="lang/ja.js?v=20261203a"></script><script src="lang/zh.js?v=20261203a"></script><script src="js/i18n.js?v=20261203a"></script>
-<script src="js/art.js?v=20261203a"></script>
-<script src="js/fx.js?v=20261203a"></script>
-<script src="js/qte.js?v=20261203a"></script>
-<script src="js/beats.js?v=20261203a"></script><script src="js/game.js?v=20261203a"></script><script src="js/lumen.js?v=20261203a"></script>
-<script src="js/hewie.js?v=20261203a"></script>
-<script src="js/c37.js?v=20261203a"></script>
-<script src="js/opening.js?v=20261203a"></script>
+<script src="lib/pixi.min.js?v=20261203b"></script>
+<script src="js/data.js?v=20261203b"></script>
+<script src="js/elem.js?v=20261203b"></script><script src="js/foes.js?v=20261203b"></script><script src="js/story.js?v=20261203b"></script><script src="lang/en.js?v=20261203b"></script><script src="lang/ja.js?v=20261203b"></script><script src="lang/zh.js?v=20261203b"></script><script src="js/i18n.js?v=20261203b"></script>
+<script src="js/art.js?v=20261203b"></script>
+<script src="js/fx.js?v=20261203b"></script>
+<script src="js/qte.js?v=20261203b"></script>
+<script src="js/beats.js?v=20261203b"></script><script src="js/game.js?v=20261203b"></script><script src="js/lumen.js?v=20261203b"></script>
+<script src="js/hewie.js?v=20261203b"></script>
+<script src="js/c37.js?v=20261203b"></script>
+<script src="js/opening.js?v=20261203b"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
