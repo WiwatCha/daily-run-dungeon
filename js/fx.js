@@ -3,6 +3,8 @@ window.FX=(function(){
  const stub={ok:false,ready:Promise.resolve(),mount(){},setBg(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},parryResult(){},beat(){},lumenCard(){},lstar(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},con(){},conHit:()=>false,conShatter(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
  if(typeof PIXI==='undefined'||!window.document||!document.createElement)return stub;
  const api={ok:false};let stageApp,ovApp,W=600,H=300,OW=innerWidth,OH=innerHeight;
+ // battery saver: lower canvas resolution (stage 1.5x, overlay 1x) instead of up to 2x
+ const RES=k=>Math.min(window.LITE?(k?1:1.5):2,devicePixelRatio||1);
  const tweens=[],parts=[];let hitStop=0,lastTick=0;
  const tween=(d,fn,done)=>tweens.push({t:0,d,fn,done});
  const ease=p=>1-Math.pow(1-p,3),back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
@@ -57,8 +59,13 @@ window.FX=(function(){
  function layoutStage(){for(const [sp,k] of [[bgS,0],[bgF,1],[bgN,2]]){const old=sp.texture;sp.texture=drawLayer(k);sp.width=W*OVS;sp.height=H;try{if(old&&old!==PIXI.Texture.EMPTY&&old.destroy)old.destroy(true)}catch(e){}}if(foeC){foeC.x=W/2;foeC.baseY=H*.56;fitFoe()}if(shadow){shadow.clear().ellipse(0,0,W*.16,H*.035).fill({color:0x000000,alpha:.45});shadow.x=W/2;shadow.y=H*.9}}
  function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
  api.ready=(async()=>{try{
-  stageApp=new PIXI.Application();await stageApp.init({width:W,height:H,backgroundAlpha:0,antialias:true,resolution:Math.min(2,devicePixelRatio||1),autoDensity:true,preference:'webgl'});
-  ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:true,resolution:Math.min(2,devicePixelRatio||1),autoDensity:true,preference:'webgl'});
+  stageApp=new PIXI.Application();await stageApp.init({width:W,height:H,backgroundAlpha:0,antialias:true,resolution:RES(0),autoDensity:true,preference:'webgl'});
+  ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:true,resolution:RES(1),autoDensity:true,preference:'webgl'});
+  // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
+  for(const a of [stageApp,ovApp]){a.ticker.maxFPS=60;a.ticker.remove(a.render,a)}
+  const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container));
+  let stW=0,ovW0=0;stageApp.ticker.add(()=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}},null,-25);
+  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}},null,-25);
   SOFT=softTex();STREAK=streakTex();
   stageApp.canvas.className='pixi-stage';Object.assign(ovApp.canvas.style,{position:'fixed',inset:'0',zIndex:'40',pointerEvents:'none'});ovApp.canvas.className='pixi-ov';document.body.appendChild(ovApp.canvas);
   world=new PIXI.Container();stageApp.stage.addChild(world);bgS=new PIXI.Sprite();bgF=new PIXI.Sprite();bgN=new PIXI.Sprite();world.addChild(bgS,bgF,bgN);
@@ -322,9 +329,10 @@ window.FX=(function(){
 
  // ===== v51 Lumen / Echo / Constellation (#12): beat pulse, Echo Trail on PERFECT, meteor cards + LINK constellation =====
  let bt=0,btS=false,lastBeat=0;const echoes=[];
+ api.setLite=()=>{if(!api.ok)return;try{for(const [a,k] of [[stageApp,0],[ovApp,1]])a.renderer.resize(a.screen.width,a.screen.height,RES(k))}catch(e){console.warn('lite',e)}};
  api.beat=k=>{if(!api.ok||RM)return;bt=Math.max(bt,k||.6);btS=(k||0)>=1;lastBeat=performance.now();for(const e of echoes)echoStep(e);if(lc&&lc.visible&&lc.n.length){lcPulse=1}};
  // Echo Trail: 3 after-images of the PERFECT katana arc, each beat they drift back and fade one step (time-based without music)
- function echoTrail(ox,oy,R,a0,a1){if(RM)return;const C=['#ffd166','#7fe9ff','#ff8ad8'];for(let i=0;i<3;i++){const g=new PIXI.Graphics();g.blendMode='add';crescent(g,ox,oy,R*(1+.05*(i+1)),a0-.22*(i+1),a1-.22*(i+1),26-i*5,1,C[i],.5);g.alpha=.75-i*.18;fxL.addChild(g);echoes.push({g,n:0,t:0,i})}}
+ function echoTrail(ox,oy,R,a0,a1){if(RM||window.LITE)return;const C=['#ffd166','#7fe9ff','#ff8ad8'];for(let i=0;i<3;i++){const g=new PIXI.Graphics();g.blendMode='add';crescent(g,ox,oy,R*(1+.05*(i+1)),a0-.22*(i+1),a1-.22*(i+1),26-i*5,1,C[i],.5);g.alpha=.75-i*.18;fxL.addChild(g);echoes.push({g,n:0,t:0,i})}}
  function echoStep(e){e.n++;e.t=0;const g=e.g;if(g.destroyed)return;const a0=g.alpha;g.x-=6+e.i*4;g.y+=3;tween(140,p=>{if(!g.destroyed)g.alpha=a0*(1-.45*p)})}
  function echoTick(ms){for(let i=echoes.length-1;i>=0;i--){const e=echoes[i];e.t+=ms;if(performance.now()-lastBeat>900&&e.t>380)echoStep(e);if(e.n>=3+e.i||e.g.destroyed){const g=e.g;echoes.splice(i,1);if(!g.destroyed)tween(160,p=>{g.alpha*=1-p},()=>g.destroy())}}}
  // Meteor card: the played card bursts into light streaks that fly to the enemy (or to the new LINK star)

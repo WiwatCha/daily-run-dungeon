@@ -4,7 +4,7 @@ window.LUMEN=(function(){
  const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),RC={atk:'#ff5a6e',def:'#3db9ff',sup:'#4fe08f'};
  let lastI=-1,lastK=null,flip=0,ch=0,aura=null;const B=document.body;
  function idx(Bt,e){let lo=0,hi=Bt.length-1;if(e<Bt[0])return -1;while(lo<hi){const m=(lo+hi+1)>>1;if(Bt[m]<=e)lo=m;else hi=m-1}return lo}
- function fire(strong){flip^=1;B.dataset.beat=flip?'a':'b';B.classList.toggle('bstr',!!strong);if(window.FX&&FX.beat)FX.beat(strong?1:.6)}
+ function fire(strong){if(window.LITE){if(window.FX&&FX.beat)FX.beat(strong?1:.6);return}flip^=1;B.dataset.beat=flip?'a':'b';B.classList.toggle('bstr',!!strong);if(window.FX&&FX.beat)FX.beat(strong?1:.6)}
  function off(){if(B.dataset.beat){delete B.dataset.beat;B.classList.remove('bstr')}lastI=-1}
  function tick(){requestAnimationFrame(tick);if(document.hidden||RM)return;const on=typeof S!=='undefined'&&S.screen==='fight'&&!S.paused&&typeof MUS!=='undefined'&&MUS.pos;
   if(!aura&&on){aura=document.createElement('div');aura.className='lbeat';B.appendChild(aura)}
