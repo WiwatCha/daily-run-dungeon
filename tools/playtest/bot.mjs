@@ -26,7 +26,7 @@ let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await 
 
 // One bot step, run inside the page. Returns a small state snapshot.
 const STEP=async({skill,cards})=>{
- const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{rN:F.rN||0,nova:F.fc?F.fc.n:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
+ const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{rN:F.rN||0,nova:F.zd?F.zd.n:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
  window.__auto=skill;
  if(S.screen==='fight'&&S.f){
   if(S.les){await window.__act('lesnext',{});return out()}

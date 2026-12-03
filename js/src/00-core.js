@@ -80,13 +80,17 @@ charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.0
 shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
 // ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
-const SMP={},SMPL=['crit','hit','hurt','pew','boom'];
+const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick'];
 function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
 function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
 [['big','hit',.6],['hurt','hurt',.6]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 // v53 missile intercept: loud layered explosion (sample + sub-bass thump + crackle)
-SFX.boom=()=>{const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
+SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
+// v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
+SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
+{const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(!smp('uclick',.55))c0()}}
+SFX.ui=a=>{SFX.uiT=Date.now();if(!smp(typeof S!=='undefined'&&S.screen==='title'?'tclick':'uclick',.6))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};

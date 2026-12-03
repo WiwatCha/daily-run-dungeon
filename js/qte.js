@@ -111,8 +111,8 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=nw(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){katana(dir,dt<=PW?'#ffd166':'#7fd4ff');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=nw();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
-  st.tick=()=>{const t=nw();if(LD&&t<0){hint(TX('ดูลูกศรไว้! <b>ปัดไปทางนี้</b> เมื่อวงแดงเข้าวงทอง'));return}if(LD&&TG.getAttribute('opacity')!=='1'){TG.setAttribute('opacity',1);root.classList.remove('qx-lead');hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'))}if(TK){while(tks<2&&t>=T-TK*(2-tks)){tks++;o.onTick&&o.onTick(tks)}}const dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;ring.setAttribute('r',Math.max(30,52+(RS-52)*(1-prog(t)/T0))*s);ring.setAttribute('stroke',go?gd:pc);
-   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):HD&&t>=HA&&t<HA+HD?TX('หลอก!'):TX('รอ…');if(t>T+GW)end('miss')};
+  st.tick=()=>{const t=nw();if(LD&&t<0){hint(TX('ดูลูกศรไว้! <b>ปัดไปทางนี้</b> เมื่อวงแดงเข้าวงทอง'));return}if(LD&&TG.getAttribute('opacity')!=='1'){TG.setAttribute('opacity',1);root.classList.remove('qx-lead');hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'))}if(TK){while(tks<2&&t>=T-TK*(2-tks)){tks++;o.onTick&&o.onTick(tks)}}const dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;const u=clamp(prog(t)/T0,0,1.3),rf=o.br&&!HD?(u<.4?1-.55*(u/.4):u<.65?.45+.6*((u-.4)/.25):1.05*(1-(u-.65)/.35)):1-u;ring.setAttribute('r',Math.max(30,52+(RS-52)*rf)*s);ring.setAttribute('stroke',go?gd:pc);
+   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):HD&&t>=HA&&t<HA+HD?TX('หลอก!'):o.br&&prog(t)/T0>=.4&&prog(t)/T0<.65?TX('ขยาย!'):TX('รอ…');if(t>T+GW)end('miss')};
  }
  else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
   const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
@@ -202,25 +202,25 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  else if(kind==='ultimate'){// v48 Rhythm Ultimate: n arrows land on the music beat; PERFECT streak raises the damage multiplier, then the finisher
   const n=o.n||5,per=(o.per||800)*slow,LD=Math.max(700,o.lead||1200),GW=300*slow,PW=140*slow,gd='#ffd166',pc='#ff4d6d',UD=['l','r','u','d'],AR={l:'←',r:'→',u:'↑',d:'↓'};
   const dirs=o.dirs||(()=>{const a=[];for(let k=0;k<n;k++){let d;do d=UD[Math.floor(Math.random()*4)];while(k&&d===a[k-1]&&Math.random()<.6);a.push(d)}return a})();
-  const T=k=>LD+k*per,ux=acx,uy=acy;let i=0,h=0,pf=0,stk=0,mult=1,cur=null,ring=null,cue=null,warned=0;W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
+  const T=k=>LD+k*per,ux=acx,uy=acy;let i=0,h=0,pf=0,stk=0,mult=1,cur=null,ring=null,cue=null,warned=0,ts0=0;const oc='#ff9a3d';W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
   const lb=root.querySelector('.qxlbl');if(lb)lb.style.top=Math.max(8,uy-290*s)+'px';const mt=el('text',{x:ux,y:Math.min(H0-16,uy+225*s),'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:gd,stroke:'#000','stroke-width':4,'paint-order':'stroke',class:'qxcnt'},svg);
   const q=el('text',{x:ux,y:Math.min(H0-60,uy+172*s),'text-anchor':'middle','font-size':34*s,'font-weight':900,fill:'#fff',stroke:'#000','stroke-width':3,'paint-order':'stroke'},svg);
   const setM=()=>{mt.textContent=`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
   const queue=()=>{q.innerHTML='';dirs.forEach((d,k)=>{const t=el('tspan',{dx:k?14*s:0,fill:k<i?'#5b6385':k===i?gd:'#fff','font-size':(k===i?44:30)*s},q);t.textContent=AR[d]})};
   const show=()=>{G.innerHTML='';const d=dirs[i];root.dataset.dir=d;arrow(d,95,gd,G,ux,uy);
    el('circle',{cx:ux,cy:uy,r:125*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,PW/per*160*s),opacity:.35,class:'qxband'},G);
-   ring=el('circle',{cx:ux,cy:uy,r:285*s,fill:'none',stroke:pc,'stroke-width':9,filter:'url(#qxg)'},G);
+   ts0=Math.min(now(),T(i)-200);ring=el('circle',{cx:ux,cy:uy,r:300*s,fill:'none',stroke:oc,'stroke-width':9,filter:'url(#qxg)'},G);
    cue=el('text',{x:ux,y:uy+75*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);queue();
-   hint(`${TX('ปัดตามลูกศร<b>ตอนวงแดงชนวงทอง</b>')} ${i+1}/${n}`)};
+   hint(`${TX('ปัดตามลูกศร<b>ตอนวงส้มหดถึงวงทอง</b>')} ${i+1}/${n}`)};
   const fin=()=>{G.innerHTML='';q.innerHTML='';mt.textContent=`FINISHER ×${mult.toFixed(1)}`;katana('dr',gd);setTimeout(()=>{if(!over)katana('dl',gd)},140);
    o.onCount&&o.onCount(h,pf,mult);setTimeout(()=>end(h>=n?(pf>=n?'perfect':'good'):h>0?'good':'miss'),420)};
   const next=(ok,perf)=>{if(ok){h++;const v=DIRS[dirs[i]];streak(ux-v[0]*170*s,uy-v[1]*170*s,ux+v[0]*170*s,uy+v[1]*170*s,perf?gd:'#7fd4ff');burst(ux,uy,perf?gd:'#7fd4ff',perf);o.onHit&&o.onHit(i)}
    else{burst(ux,uy,pc,true);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),200)}
    if(perf){pf++;stk++;mult=Math.min(1.6,mult+(stk>1?.15:.1))}else{stk=0;if(!ok)mult=Math.max(1,mult-.2)}setM();
    i++;warned=0;if(i>=n)fin();else show()};
-  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(i>=n)return;const t=now(),dt=Math.abs(t-T(i)),c=cosTo(dirs[i],vx,vy,kb);if(t<T(i)-GW*1.6){if(!warned){warned=1;hint(TX('<b>เร็วไป!</b> รอวงแดงชนวงทองก่อน'))}return}next(c>=.5&&dt<=GW,c>=.5&&dt<=PW)};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(i>=n)return;const t=now(),dt=Math.abs(t-T(i)),c=cosTo(dirs[i],vx,vy,kb);if(t<T(i)-GW*1.6){if(!warned){warned=1;hint(TX('<b>เร็วไป!</b> รอวงส้มหดถึงวงทองก่อน'))}return}next(c>=.5&&dt<=GW,c>=.5&&dt<=PW)};
   st.key=()=>{if(i<n)st.swipe(DIRS[dirs[i]][0],DIRS[dirs[i]][1],0,0,0,0,true)};
-  st.tick=()=>{if(i>=n||!ring)return;const t=now(),Ti=T(i),f=clamp(1-(Ti-t)/Math.min(per*1.5,Ti),0,1.15);ring.setAttribute('r',Math.max(40,125+160*(1-f))*s);const go=t>=Ti-GW,pp=Math.abs(t-Ti)<=PW;ring.setAttribute('stroke',go?gd:pc);
+  st.tick=()=>{if(i>=n||!ring)return;const t=now(),Ti=T(i),f=clamp((t-ts0)/Math.max(1,Ti-ts0),0,1.15);ring.setAttribute('r',Math.max(40,125+175*(1-f))*s);const go=t>=Ti-GW,pp=Math.abs(t-Ti)<=PW;ring.setAttribute('stroke',go?gd:oc);
    root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pp);if(cue)cue.textContent=pp?'NOW!':go?TX('ได้!'):TX('รอ…');if(t>Ti+GW)next(false,false)};
   setM();show();
  }

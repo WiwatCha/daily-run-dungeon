@@ -1830,6 +1830,61 @@ body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr)) min
 .qx .qxblink{animation:qxbl .3s steps(2) infinite}@keyframes qxbl{50%{opacity:0}}
 .qx .qxlock{animation:qxlk .9s linear infinite}@keyframes qxlk{to{stroke-dashoffset:-32}}
 .qx.qxboom{animation:qxbm .26s}@keyframes qxbm{20%{transform:translate(-10px,6px)}45%{transform:translate(9px,-7px)}70%{transform:translate(-5px,4px)}}
+/* v55 Zodiac overlay */
+#zdx{position:fixed;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:Kanit,sans-serif}
+#zdx .zcap{text-align:center;line-height:1.05;text-shadow:0 0 8px #000,0 0 14px rgba(120,170,255,.6)}
+#zdx .zcap b{display:block;font:800 clamp(12px,1.6vw,17px)/1.1 Kanit;color:#e8f1ff;letter-spacing:.5px}
+#zdx .zcap small{font:600 10px/1 Kanit;color:#9fb4dc;letter-spacing:2px;text-transform:uppercase}
+.zsvg{width:100%;flex:1;min-height:0;overflow:visible}
+.zsvg .zl{stroke:#9fb4dc;stroke-width:.9;stroke-dasharray:2 2.2;opacity:.45;transition:all .3s}
+.zsvg .zl.on{stroke:#fff6d0;stroke-width:1.8;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 2px #ffe9a8)}
+.zst .zau{fill:var(--zc);opacity:.22;filter:blur(2.5px)}
+.zst .zsp{fill:#dfe8ff;stroke:var(--zc);stroke-width:1.2;opacity:.7}
+.zst .znum{font:800 9.5px Kanit,sans-serif;fill:#fff;stroke:#000;stroke-width:1.6px;paint-order:stroke;opacity:.85}
+.zst.ck .zsp{stroke-width:1.6}
+.zst.on .zau{opacity:.6}.zst.on .zsp{fill:#fff;opacity:1;filter:drop-shadow(0 0 3px var(--zc))}
+.zst.sv .zsp{fill:#fff6d0}
+.zst.nx .zau{animation:zpulse 1s ease-in-out infinite}.zst.nx .zsp{fill:#fff;opacity:1}.zst.nx .znum{opacity:1;fill:#ffe9a8}
+.zst.pop .zsp{animation:zpop .45s ease-out}
+@keyframes zpulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.95;transform:scale(1.45)}}
+@keyframes zpop{0%{transform:scale(1)}40%{transform:scale(1.9)}100%{transform:scale(1)}}
+#zdx .zft{display:flex;gap:10px;align-items:center;font:800 12px/1 Kanit;color:#e8f1ff;text-shadow:0 0 6px #000}
+#zdx .zew{color:#ffd166}#zdx .zew i{display:inline-block;width:8px;height:8px;margin-left:3px;border-radius:50%;border:1.5px solid #ffd166}#zdx .zew i.on{background:#ffd166;box-shadow:0 0 6px #ffd166}
+#zdx.nova{animation:znova 1.2s ease-out}#zdx.brk{animation:zbrk .5s}
+@keyframes znova{0%{filter:none}20%{filter:brightness(2.4) drop-shadow(0 0 18px #fff)}100%{filter:none}}
+@keyframes zbrk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px);filter:hue-rotate(-40deg) saturate(2)}60%{transform:translateX(-4px)}}
+.zbeam{position:fixed;z-index:31;height:4px;margin-top:-2px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,var(--zc),#fff);box-shadow:0 0 10px var(--zc),0 0 3px #fff;border-radius:3px;animation:zbeam .6s ease-out forwards}
+.zbeam.big{height:7px;margin-top:-3.5px}
+@keyframes zbeam{0%{clip-path:inset(0 100% 0 0);opacity:1}35%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0}}
+.zhit{animation:zhit .6s ease-out}@keyframes zhit{0%{filter:none}25%{filter:brightness(2.2) drop-shadow(0 0 8px #fff)}100%{filter:none}}
+body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0 0 30px var(--zc),0 0 12px #fff!important}
+.card.zdot::before{content:'';position:absolute;z-index:5;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:var(--zc);box-shadow:0 0 8px var(--zc)}
+/* enemy armor plates (row above HP) */
+.hxarm{display:flex;align-items:center;gap:3px;margin:1px 0 3px;padding:2px 6px 2px 4px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(125,211,255,.6)}
+.hxarm span{flex:none;font:italic 900 11px/1 Kanit,sans-serif;color:#9fe0ff;margin-right:4px}
+.hxarm i{flex:1;height:9px;border-radius:2px;background:rgba(125,211,255,.1);border:1px dashed rgba(125,211,255,.45)}
+.hxarm i.on{background:linear-gradient(180deg,#e9f8ff,#7dd3ff 55%,#3d8fd6);border:1px solid #cdeeff;box-shadow:0 0 8px #7dd3ff}
+.hxarm.gone{opacity:.45}
+.tutskipb{position:absolute;z-index:40;top:6px;right:6px}
+/* picture-card tutorial pager */
+.tutpop.tcard{width:min(420px,92vw);max-width:none;padding:10px 14px 14px;border-color:#8fb4ff;box-shadow:0 0 30px rgba(110,160,255,.45);text-align:center}
+.tcard .tch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tcard .tch b{flex:1;text-align:left;color:#9fc0ff;font:800 13px Kanit;letter-spacing:1px}
+.tcard .tcskip,.tcard .tcx{background:none;border:1px solid rgba(255,255,255,.25);color:#cfe0ff;border-radius:8px;padding:3px 8px;font:700 12px Kanit;cursor:pointer}
+.tcard .tcpic{height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#16244a,#070a18 75%);border:1px solid rgba(143,180,255,.3);overflow:hidden;margin-bottom:8px}
+.tcard .tcbar{display:flex;align-items:center;gap:8px}.tcard .tcbar h3{flex:1;margin:0;color:#ffd166;font-size:18px}
+.tcard .tcl,.tcard .tcr{width:34px;height:34px;border-radius:50%;border:1px solid #8fb4ff;background:#16204a;color:#fff;font-size:15px;cursor:pointer}.tcard .tcl:disabled,.tcard .tcr:disabled{opacity:.25}
+.tcard p{margin:8px 0 10px;line-height:1.5;font-size:14.5px}
+.tcard .tcdots{display:flex;justify-content:center;gap:6px;margin-bottom:10px}.tcard .tcdots i{width:8px;height:8px;border-radius:50%;background:#3a4670}.tcard .tcdots i.on{background:#ffd166;box-shadow:0 0 6px #ffd166}
+.tpz{width:90%;height:100%;display:flex;align-items:center}.tpz svg{width:100%;height:100%}.tpz.nova svg{filter:drop-shadow(0 0 10px #fff)}
+.tprow{display:flex;gap:6px;justify-content:center}
+.tpc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:70px;border-radius:8px;background:#1b2340;border:2px solid #3a4670;font:700 11px Kanit;color:#fff}.tpc i{font-style:normal;font-size:20px}.tpc.g{border-color:var(--zc);box-shadow:0 0 14px var(--zc)}
+.tpf{width:86%;text-align:left}.tpf .hxbrk{display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,209,102,.55)}.tpf .hxbrk span{font:italic 900 11px Kanit;color:#ffd166;margin-right:4px}.tpf .hxbrk i{flex:1;height:9px;border-radius:2px;border:1px solid rgba(255,209,102,.5);transform:skewX(-20deg)}.tpf .hxbrk i.f{background:#ffd166}
+.tpbar{position:relative;height:16px;margin:4px 0;border-radius:4px;background:#2a1020;border:1px solid #ff5a7a;overflow:hidden}.tpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff2d55,#ff8aa0)}.tpbar em{position:relative;font:italic 900 11px/16px Kanit;padding-left:6px;color:#fff}
+.tpq{position:relative;width:120px;height:120px}.tpq i{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}.tpq .r1{width:50px;height:50px;border:6px solid rgba(255,209,102,.6)}.tpq .r2{width:110px;height:110px;border:4px solid #ff4d6d;animation:tpq 1.6s ease-in infinite}.tpq.b .r2{animation:tpqb 2.4s ease-in-out infinite}.tpq b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#ffd166}
+@keyframes tpq{0%{width:110px;height:110px}100%{width:50px;height:50px}}@keyframes tpqb{0%{width:110px;height:110px}40%{width:70px;height:70px}65%{width:118px;height:118px}100%{width:50px;height:50px}}
+.tpe{font:900 42px Kanit;color:#ffd166}.tpe i{display:inline-block;width:16px;height:16px;margin-left:6px;border-radius:50%;border:2px solid #ffd166}.tpe i.on{background:#ffd166;box-shadow:0 0 10px #ffd166}
+.tpi{font-size:64px}
+@media (prefers-reduced-motion:reduce){.zst.nx .zau,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
 </style>
 <link rel="stylesheet" href="css/control-room.css?v=20261203cr">
 </head>
@@ -1847,16 +1902,16 @@ body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr)) min
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261203p3"></script>
-<script src="js/data.js?v=20261203p3"></script>
-<script src="js/elem.js?v=20261203p3"></script><script src="js/foes.js?v=20261203p3"></script><script src="js/story.js?v=20261203p3"></script><script src="lang/en.js?v=20261203p3"></script><script src="lang/ja.js?v=20261203p3"></script><script src="lang/zh.js?v=20261203p3"></script><script src="js/i18n.js?v=20261203p3"></script>
-<script src="js/art.js?v=20261203p3"></script>
-<script src="js/fx.js?v=20261203p3"></script>
-<script src="js/qte.js?v=20261203p3"></script>
-<script src="js/beats.js?v=20261203p3"></script><script src="js/game.js?v=20261203p3"></script><script src="js/lumen.js?v=20261203p3"></script>
-<script src="js/hewie.js?v=20261203p3"></script>
-<script src="js/c37.js?v=20261203p3"></script>
-<script src="js/opening.js?v=20261203p3"></script>
+<script src="lib/pixi.min.js?v=20261203z1"></script>
+<script src="js/data.js?v=20261203z1"></script>
+<script src="js/elem.js?v=20261203z1"></script><script src="js/foes.js?v=20261203z1"></script><script src="js/story.js?v=20261203z1"></script><script src="lang/en.js?v=20261203z1"></script><script src="lang/ja.js?v=20261203z1"></script><script src="lang/zh.js?v=20261203z1"></script><script src="js/i18n.js?v=20261203z1"></script>
+<script src="js/art.js?v=20261203z1"></script>
+<script src="js/fx.js?v=20261203z1"></script>
+<script src="js/qte.js?v=20261203z1"></script>
+<script src="js/beats.js?v=20261203z1"></script><script src="js/game.js?v=20261203z1"></script><script src="js/lumen.js?v=20261203z1"></script>
+<script src="js/hewie.js?v=20261203z1"></script>
+<script src="js/c37.js?v=20261203z1"></script>
+<script src="js/opening.js?v=20261203z1"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
