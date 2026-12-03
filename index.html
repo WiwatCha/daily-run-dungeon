@@ -1893,14 +1893,21 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 /* v56 fork / unknown / dark stars */
 /* v57: star EDGE blink instead of round aura (stars close together stay readable) */
 .zst .zhit{fill:transparent;pointer-events:none}
-.zst .zed{fill:none;stroke:var(--zc);stroke-width:2.2;stroke-linejoin:round;opacity:0}
-.zst.on .zed{opacity:.95}
-.zst.nx .zed{stroke-width:2.6;animation:zedb .7s ease-in-out infinite}
-.zst.fk .zsp{fill:#fff;stroke:#fff}
-.zst.fk .zed{opacity:1;animation:zedfk 1.2s steps(1) infinite}
-.zst.fk.nx .zed{stroke-width:2.8;animation:zedfk .8s steps(1) infinite}
-@keyframes zedb{0%,100%{opacity:1}50%{opacity:.08}}
-@keyframes zedfk{0%{stroke:var(--zc)}50%{stroke:var(--zc2)}}
+/* v57b (TUM): the WHOLE star blinks in its colour (thin white outline); fork star blinks alternating its 2 colours.
+   .zed = dark halo under every star so stars/lines read on bright backgrounds */
+.zst .zed{fill:none;stroke:rgba(6,10,28,.7);stroke-width:2.4;stroke-linejoin:round}
+.zst .zsp{stroke-linejoin:round}
+.zst.on .zsp{fill:var(--zc);stroke:#fff;stroke-width:1;opacity:1;filter:drop-shadow(0 0 2px var(--zc))}
+.zst.nx .zsp{fill:var(--zc);stroke:#fff;stroke-width:1.1;opacity:1;animation:zfill .7s ease-in-out infinite}
+.zst.fk .zsp{fill:var(--zc);stroke:#fff;stroke-width:1;opacity:1;animation:zfk 1.2s steps(1) infinite}
+.zst.fk.nx .zsp{animation:zfk .8s steps(1) infinite}
+@keyframes zfill{0%,100%{fill:var(--zc);filter:drop-shadow(0 0 3px var(--zc)) brightness(1.15)}50%{fill:rgba(255,255,255,.15);filter:none}}
+@keyframes zfk{0%{fill:var(--zc);filter:drop-shadow(0 0 3px var(--zc))}50%{fill:var(--zc2);filter:drop-shadow(0 0 3px var(--zc2))}}
+/* v57b: readable lines + soft dark backdrop behind the constellation on any background */
+#zdx{isolation:isolate}
+#zdx::before{content:'';position:absolute;inset:-6% -14% -4%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(6,10,28,.5) 0,rgba(6,10,28,.32) 55%,rgba(6,10,28,0) 100%);pointer-events:none}
+.zsvg .zl{stroke:#e6eeff;stroke-width:1.3;stroke-dasharray:2.4 2;opacity:.85;filter:drop-shadow(0 0 .8px #000) drop-shadow(0 0 1.6px rgba(0,0,0,.8))}
+.zsvg .zl.on{stroke:#fff6d0;stroke-width:2.2;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 .8px #000) drop-shadow(0 0 2.5px #ffb84d)}
 .zst.uk .zsp{fill:#9aa6c4;stroke:#cfd8ee;opacity:.5}
 /* v57: dark star = grey star in chains + red rotating crosshair; shoot the chains */
 .zst .zdkg,.zst .zxh{display:none}
@@ -1925,7 +1932,7 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 @keyframes zflash{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
 #zdx .zmul{color:#ffd166;font-weight:900}
 .tpm{position:absolute;right:12%;top:12%;font:900 22px Kanit;color:#ffd166;text-shadow:0 0 8px #000}.tpz{position:relative}
-@media (prefers-reduced-motion:reduce){.zst.nx .zed,.zst.fk .zed,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.zst.nx .zsp,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
 </style>
 <link rel="stylesheet" href="css/control-room.css?v=20261203cr">
 </head>
@@ -1943,16 +1950,16 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261204a"></script>
-<script src="js/data.js?v=20261204a"></script>
-<script src="js/elem.js?v=20261204a"></script><script src="js/foes.js?v=20261204a"></script><script src="js/story.js?v=20261204a"></script><script src="lang/en.js?v=20261204a"></script><script src="lang/ja.js?v=20261204a"></script><script src="lang/zh.js?v=20261204a"></script><script src="js/i18n.js?v=20261204a"></script>
-<script src="js/art.js?v=20261204a"></script>
-<script src="js/fx.js?v=20261204a"></script>
-<script src="js/qte.js?v=20261204a"></script>
-<script src="js/beats.js?v=20261204a"></script><script src="js/game.js?v=20261204a"></script><script src="js/lumen.js?v=20261204a"></script>
-<script src="js/hewie.js?v=20261204a"></script>
-<script src="js/c37.js?v=20261204a"></script>
-<script src="js/opening.js?v=20261204a"></script>
+<script src="lib/pixi.min.js?v=20261204b"></script>
+<script src="js/data.js?v=20261204b"></script>
+<script src="js/elem.js?v=20261204b"></script><script src="js/foes.js?v=20261204b"></script><script src="js/story.js?v=20261204b"></script><script src="lang/en.js?v=20261204b"></script><script src="lang/ja.js?v=20261204b"></script><script src="lang/zh.js?v=20261204b"></script><script src="js/i18n.js?v=20261204b"></script>
+<script src="js/art.js?v=20261204b"></script>
+<script src="js/fx.js?v=20261204b"></script>
+<script src="js/qte.js?v=20261204b"></script>
+<script src="js/beats.js?v=20261204b"></script><script src="js/game.js?v=20261204b"></script><script src="js/lumen.js?v=20261204b"></script>
+<script src="js/hewie.js?v=20261204b"></script>
+<script src="js/c37.js?v=20261204b"></script>
+<script src="js/opening.js?v=20261204b"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
