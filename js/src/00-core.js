@@ -53,7 +53,7 @@ function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),c
  const pl=(typeof PLANETS!=='undefined'&&PLANETS.find(p=>!P.camp.clear.includes(p.id)))||null,pe=pl&&pl.el;
  const adv=id=>pe&&typeof EL!=='undefined'&&EL.mul(CARDS[id].el,pe)>1,d=[],why={};
  const sets=dk=>{const k={atk:0,def:0,sup:0};dk.forEach(x=>k[CARDS[x].role]++);return Math.min(k.atk,k.def,k.sup)},rcpG=(id,dk)=>sets([...dk,id])>sets(dk);
- const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(rcpG(id,dk)?9:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
+ const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(rcpG(id,dk)?14:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
  const n=r=>d.filter(id=>CARDS[id].role===r).length;
  while(d.length<8){const pool=own.filter(id=>!d.includes(id)),ok=pool.filter(id=>n(CARDS[id].role)<cap[CARDS[id].role]),src=ok.length?ok:pool;if(!src.length)break;src.sort((a,b)=>sc(b,d)-sc(a,d));d.push(src[0])}
  const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}

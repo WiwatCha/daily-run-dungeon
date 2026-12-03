@@ -5,7 +5,7 @@
 //   node tools/playtest/bot.mjs                      # 5 runs on planet 0, QTE skill = mix
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
-//            --skill mix|perfect|good|miss  --cards best|first (first = ignores LINK/card choice)  --json out.json  --headed  --verbose
+//            --skill mix|perfect|good|miss  --cards best|first|random (first/random = ignores LINK/card choice)  --json out.json  --headed  --verbose
 //            --bal '{"h":{"boss":2},"d":{"boss":.7}}'   override BAL (foe HP/damage multipliers per room type) for tuning
 // Exit code 1 if any run had a JS error or a softlock.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
@@ -26,13 +26,13 @@ let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await 
 
 // One bot step, run inside the page. Returns a small state snapshot.
 const STEP=async({skill,cards})=>{
- const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
+ const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{rN:F.rN||0,nova:F.fc?F.fc.n:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
  window.__auto=skill;
  if(S.screen==='fight'&&S.f){
   if(S.les){await window.__act('lesnext',{});return out()}
   if(S.paused){S.paused=false}
   if(!S.busy){const p=S.f.p;if(S.run&&S.run.sync>=100)await window.__act('sync',{});
-   const i=cards==='first'?p.hand.findIndex((id,k)=>(p.ch[k]||0)>=1):window.__best(p);if(i>=0&&(p.en||0)>=0)await window.__act('play',{i:String(i)});}
+   const ok=p.hand.map((id,k)=>k).filter(k=>(p.ch[k]||0)>=1),i=cards==='first'?(ok.length?ok[0]:-1):cards==='random'?(ok.length?ok[Math.floor(Math.random()*ok.length)]:-1):window.__best(p);if(i>=0&&(p.en||0)>=0)await window.__act('play',{i:String(i)});}
   window.__tick(0.1);window.__check&&0;return out()}
  const vis=el=>!el.disabled&&el.offsetParent!==null;
  const btns=[...document.querySelectorAll('#app [data-a],#app ~ * [data-a]')].filter(vis);
@@ -54,7 +54,7 @@ async function oneRun(n){
   let st;try{st=await page.evaluate(STEP,{skill:SKILL,cards:CARDS})}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
   R.steps=i;
   if(i===0){R.clone0=st.clone;R.clr0=st.clr}
-  if(st.scr==='fight'){if(!cur||cur.foe!==st.foe||cur.room!==st.room){if(cur)cur.win=true;cur={foe:st.foe,type:st.ftype,room:st.room,t:0,win:null};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;
+  if(st.scr==='fight'){if(!cur||cur.foe!==st.foe||cur.room!==st.room){if(cur)cur.win=true;cur={foe:st.foe,type:st.ftype,room:st.room,t:0,win:null};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;if(st.x)cur.x=st.x;cur.fmax=st.fmax;
    if(st.ft>FIGHT_LIMIT){R.softlock=`fight vs ${st.foe} past ${FIGHT_LIMIT}s (foe ${Math.round(st.fhp)}/${st.fmax}, you ${st.php})`;break}}
   if(st.clr>R.clr0){R.result='win';break}if(st.clone>R.clone0){R.result='lose';break}
   const sig=JSON.stringify([st.scr,st.busy,st.room,st.ft,st.php,st.fhp,st.hand,st.click]);

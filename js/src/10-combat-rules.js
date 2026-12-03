@@ -30,7 +30,8 @@ const FOCUS={"scarlet":[0.46,0.18],"linda":[0.47,0.125],"riptide":[0.47,0.21],"g
 const focusImg=(id,z)=>{const src=heroImg(id,{full:1});if(!src)return heroArt(id);const [fx,fy]=FOCUS[id]||[.5,.12],ty=Math.min(fy*z,Math.max(.22,1-z*(1-fy)));return`<img class="fimg" src="${src}" alt="" draggable="false" style="--fx:${fx};--fy:${fy};--ty:${(ty*100).toFixed(1)}%;--z:${z}">`};
 // v16: enemy-side numbers are shown ×DK (internal math stays small)
 const DK=7919,fmtC=n=>{n=Math.max(0,n);return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(Math.round(n))},dHP=v=>fmtC(Math.round(Math.max(0,v)*DK)),dDmg=a=>Math.max(1,Math.round(a*DK*(.93+Math.random()*.14))).toLocaleString('en-US');window.__dmgFmt=dDmg;
-const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;return a-b};
+const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;if(window.__auto&&S.f&&t===S.f.foe)dsAdd(window.__dk||'x',a-b);return a-b};
+const dsAdd=(k,v)=>{if(!window.__auto)return;const D=window.__ds=window.__ds||{};D[k]=(D[k]||0)+v};
 const capId=()=>{const c=P.cap;return c&&CARDS[c]&&P.own[c]?c:(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk'&&P.own[id])||null};
 const CAPV={atk:[.2,.25,.3,.35,.35],def:[0,.1,.2,.3,.3],sup:[6,8,10,12,12]};
 const CK=()=>{const c=capId();if(!c||!CPTK[c]||(typeof S!=='undefined'&&S.isTut)||!UNL().cap)return{};return CPTK[c]};
@@ -41,7 +42,7 @@ const capFx=role=>{const c=capId();if(!c||S.isTut||!UNL().cap)return 0;if(CPTK[c
 // Progress is per recipe and carries over between Counter phases; the last card of one recipe can start the next (S-A-D-A-S = C then B).
 const RCP={A:['atk','def','sup'],B:['def','atk','sup'],C:['sup','atk','def']};
 const rcpWild=(f,id)=>!!(f.hmax&&CARDS[id].role==='def'&&capFx('def'));
-const rcpStep=(f,role,wild)=>{const pr=f.rp||{},nx={},done=[];let link=false;for(const k in RCP){const R=RCP[k],i=pr[k]||0;let v=i>0&&(R[i]===role||wild)?i+1:R[0]===role?1:0;if(v>=2)link=true;if(v>=3){done.push(k);v=R[0]===role?1:0}nx[k]=v}return{nx,done,link}};
+const rcpStep=(f,role,wild)=>{const pr=f.rp||{},nx={},done=[];let link=false;for(const k in RCP){const R=RCP[k],i=pr[k]||0;let v=i>0&&(R[i]===role||wild||(f.ewk===k&&i===2))?i+1:R[0]===role?1:0;if(v>=2)link=true;if(v>=3){done.push(k);v=R[0]===role?1:0}nx[k]=v}return{nx,done,link}};
 const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||rcpStep(f,CARDS[id].role,rcpWild(f,id)).link;
 // v51: recipes this card would finish now (hand icons) / does it break existing progress (2nd+ card only: a first card that starts a recipe is never punished)
 const rcpDone=(f,id)=>rcpStep(f,CARDS[id].role,rcpWild(f,id)).done;
@@ -54,7 +55,7 @@ const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k===
 const incM=()=>{const F=S.f;if(!F)return 1;const k=F.sty&&F.sty.k;return(S.isTut?1:INC)*(1-(CK().guard||0))*(F.od?1.5:1)*(k==='blitz'?1.15:k==='harmony'?.95:1)};
 const setSlow=on=>{if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.toggle('slowmo',on);try{MUS.boost&&MUS.boost(on)}catch(e){}};
 const csOf=id=>{const F=S.f;if(!F)return cardStats(id);F.cs=F.cs||{};return F.cs[id]||(F.cs[id]=cardStats(id))};
-function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),RS=rcpStep(f,c.role,rcpWild(f,id)),L=(f.mod&&f.mod[id]==='link')||RS.link,e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(f.hmax&&S.trial){if(S.trial==='chain')m*=L?2:.5;if(S.trial==='gunner'&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
+function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),RS=rcpStep(f,c.role,rcpWild(f,id)),L=(f.mod&&f.mod[id]==='link')||RS.link,e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;if(f.hmax&&!t.stun&&!S.isTut&&!S.trial&&typeof SOLO_M!=='undefined'&&!RS.done.length)m*=L?LINK_M:SOLO_M;if(f.hmax&&S.trial){if(S.trial==='chain')m*=L?2:.5;if(S.trial==='gunner'&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
  if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;f.rp=RS.nx;if(K.blaze)f.blz=c.role==='atk'?Math.min(4,(f.blz||0)+1):0;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
  const hl=[];if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*em*ca),cc=f.critC||0,cd=f.critD||1.5;for(let k=0;k<(e.hits||1);k++){const cr=cc>0&&Math.random()<cc,d=hit(f,t,cr?Math.round(per*cd):per);dealt+=d;hl.push([d,cr])}}
  if(e.blk){blk=Math.round(e.blk*m*(f.hmax&&c.role==='def'?1+capFx('def'):1));f.blk+=blk}if(e.bash)dealt+=hit(f,t,f.blk);if(e.weak)t.weak+=e.weak;
