@@ -1,0 +1,180 @@
+/* ============================================================================
+   Control Room (bridge home) v53 — the ONLY stylesheet for this screen.
+   Layout rules that keep it from overlapping again:
+   1. Every panel lives in a CSS grid area of .br-ui. Nothing is placed with
+      position:absolute + magic top/bottom numbers.
+   2. Sizes come from the tokens below. Change a token, not a one-off value.
+   3. Text never decides box size by overflowing: labels wrap or clamp inside
+      their box, and the grid gives the free space to the character stage.
+   4. If a screen is too short, .br-ui scrolls instead of stacking panels.
+   5. Run `node tools/layout/check.mjs` before every deploy (6 screen sizes).
+   ========================================================================== */
+body[data-view=bridge]{overflow:hidden}
+body[data-view=bridge] .hud,body[data-view=bridge] #hdr,body[data-view=bridge] .note{display:none}
+body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;padding:0;z-index:5}
+
+.bridge{
+ --gold:#ffd166;--cy:#59e3ff;--ink:#e9ecff;--glass:rgba(6,9,20,.78);--line:rgba(255,255,255,.14);
+ /* spacing + safe areas */
+ --pad:clamp(10px,2.6vw,28px);--gap:clamp(8px,1.4vw,14px);
+ --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+ /* sizes */
+ --tap:40px;--r:14px;--fs-xs:11px;--fs-s:13px;--fs-m:15px;
+ --nav-icon:26px;--nav-fs:clamp(10.5px,2.9vw,13px);--go-h:64px;--orb:40px;
+ position:absolute;inset:0;overflow:hidden;background:#050812;font-family:Kanit,sans-serif;color:var(--ink)}
+.bridge button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+
+/* ---------- grid ---------- */
+.br-ui{position:absolute;inset:0;z-index:3;display:grid;min-height:0;overflow-x:hidden;overflow-y:auto;
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto auto auto minmax(140px,1fr) auto auto;
+ grid-template-areas:"top" "tick" "cap" "side" "stage" "go" "nav";
+ padding-left:var(--sal);padding-right:var(--sar);scrollbar-width:none}
+.br-ui::-webkit-scrollbar{display:none}
+.br-colL,.br-rail{display:contents}
+.br-top{grid-area:top}.br-tick{grid-area:tick}.br-cap{grid-area:cap}.br-side{grid-area:side}
+.br-stage{grid-area:stage}.br-toast{grid-area:stage}.br-sortie{grid-area:go}.br-nav{grid-area:nav}
+.br-top,.br-tick,.br-cap,.br-side,.br-sortie,.br-toast{margin-inline:var(--pad)}
+
+/* ---------- top bar ---------- */
+.br-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding-top:calc(var(--sat) + 8px);min-width:0}
+.br-logo{flex:none;font:italic 700 clamp(18px,5vw,28px)/.95 'Chakra Petch',Kanit,sans-serif;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff,#ffd8a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a1d10)}
+.br-logo small{display:block;font:700 clamp(8px,2.3vw,11px) 'Chakra Petch',sans-serif;letter-spacing:3px;-webkit-text-fill-color:var(--gold)}
+.br-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0;margin-left:auto}
+.br-res{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 6px;background:var(--glass);border:1px solid var(--line);border-radius:999px;font:700 var(--fs-m) 'Chakra Petch',sans-serif;white-space:nowrap}
+.br-res i{display:grid;place-items:center}.br-res svg{width:20px;height:20px}
+.bridge .br-gear{width:var(--tap);height:var(--tap);flex:none;display:grid;place-items:center;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.br-gear svg{width:20px;height:20px;fill:#cdd3f0}
+.br-mus svg path{fill:none;stroke:#cdd3f0;stroke-width:2;stroke-linejoin:round}.br-mus.on{border-color:#7fe3ff!important;box-shadow:0 0 12px rgba(127,227,255,.55)}.br-mus.on svg path{stroke:#7fe3ff}.br-mus.on svg circle{fill:#7fe3ff}
+.bridge .br-menu{height:var(--tap);min-width:var(--tap);flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:999px;border:1.5px solid #59f0ff;background:rgba(6,18,30,.78);color:#bff8ff;font:700 14px Kanit,sans-serif;white-space:nowrap}
+.bridge .br-menu:hover{background:rgba(89,240,255,.2)}
+.br-menu svg{width:18px;height:18px;fill:currentColor}
+
+/* ---------- status line ---------- */
+.br-tick{display:flex;align-items:center;gap:8px;margin-top:6px;font:500 clamp(11px,3vw,14px)/1.3 'Chakra Petch',Kanit,sans-serif;color:var(--cy);letter-spacing:.4px;min-width:0}
+.br-tick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-tick i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:pulse 1.2s infinite alternate}
+
+/* ---------- commander panel ---------- */
+.br-cap{position:relative;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k k" "n gun" "s s" "capt capt";align-items:center;gap:2px 10px;padding:10px 14px 12px;max-width:520px;
+ background:linear-gradient(160deg,rgba(12,20,42,.86),rgba(6,9,20,.66));border:1px solid rgba(89,227,255,.22);border-radius:var(--r);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.br-cap .k{grid-area:k;font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:3px;color:var(--gold)}
+.br-cap .n{grid-area:n;min-width:0;font:italic 700 clamp(22px,6.4vw,32px)/1.05 'Chakra Petch',Kanit,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px color-mix(in srgb,var(--ec) 60%,transparent);overflow-wrap:anywhere}
+.br-cap .s{grid-area:s;font-size:var(--fs-s);line-height:1.4;opacity:.72;margin:2px 0 4px}
+.bridge .br-gun{grid-area:gun;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;font:600 14px 'Chakra Petch',system-ui,sans-serif;white-space:nowrap;background:rgba(6,9,20,.75);border:1px solid rgba(89,227,255,.55);border-radius:10px}
+.bridge .br-gun b{color:var(--cy)}.bridge .br-gun:hover{background:rgba(20,40,70,.85)}
+.bridge .br-capt{grid-area:capt;display:flex;align-items:center;gap:10px;min-height:var(--tap);margin-top:4px;padding:4px 10px 4px 4px;background:rgba(6,9,20,.75);border:1px solid rgba(255,209,102,.5);border-radius:10px;min-width:0}
+.br-capt i{width:38px;height:38px;border-radius:8px;overflow:hidden;display:block;flex:none}.br-capt i img{width:100%;height:100%;object-fit:cover;object-position:top}
+.br-capt span{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+.br-capt small{flex-basis:100%;font:700 10px 'Chakra Petch',sans-serif;letter-spacing:2px;color:var(--gold)}
+.br-capt b{font-size:16px;line-height:1.15}.br-capt em{font:normal 600 12px 'Chakra Petch',sans-serif;opacity:.75}
+
+/* ---------- side cards: Trial / achievements / resume ---------- */
+.br-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.br-side:empty{display:none}
+.bridge .br-rift{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:8px 12px;background:linear-gradient(135deg,rgba(255,61,154,.28),rgba(6,9,20,.85));border:1px solid rgba(255,61,154,.6);border-radius:12px}
+.br-rift b{font:italic 700 14px/1.2 'Chakra Petch',Kanit,sans-serif;letter-spacing:.5px;color:#ff7ac0}
+.br-rift span{font-size:12px;line-height:1.3;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bridge .br-resume{border-color:rgba(89,227,255,.6);background:linear-gradient(135deg,rgba(89,227,255,.22),rgba(6,9,20,.85))}.br-resume b{color:var(--cy)}
+
+/* ---------- character stage (decoration; sized by layoutMates) ---------- */
+.br-stage{position:relative;min-height:0;z-index:0;pointer-events:none}
+.br-stage img{position:absolute;bottom:0;height:100%;width:auto;max-width:none}
+.bridge .br-c37{left:50%;transform:translateX(-50%);z-index:2;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:brbreathe37 4.5s ease-in-out infinite;transform-origin:50% 90%;
+ filter:drop-shadow(0 0 16px rgba(160,110,255,.45)) drop-shadow(0 0 2px rgba(200,180,255,.6)) drop-shadow(0 20px 30px #000)}
+.bridge .br-mate{right:0;height:92%;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,120,200,.25)) drop-shadow(0 16px 24px #000);animation:brbreathe 5.2s ease-in-out infinite;transform-origin:50% 100%;transition:filter .4s}
+.bridge .br-mate.m1{display:none}
+.bridge .br-mate.blush{filter:brightness(1.05) drop-shadow(0 0 18px #ff7ab8) drop-shadow(0 16px 24px #000);animation:mateshy .5s ease-in-out 2}
+.br-toast{align-self:start;z-index:4;margin-top:8px}
+
+/* ---------- Next Mission ---------- */
+.bridge .br-sortie{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:var(--go-h);margin-top:8px;padding:8px 10px 8px 12px;color:#eef3ff;border-radius:18px;
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,color-mix(in srgb,var(--ec,#59e3ff) 22%,transparent)),rgba(10,16,34,.62);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.22);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--ec,#59e3ff) 30%,transparent);transition:transform .12s,filter .12s}
+.bridge .br-sortie:hover{filter:brightness(1.08)}.bridge .br-sortie:active{transform:scale(.98)}
+.bridge .br-sortie::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-120%);animation:brshine 3.6s ease-in-out infinite;pointer-events:none}
+.bridge .br-sortie.first{animation:brfirst2 1.2s ease-in-out infinite alternate}
+.br-sortie .pl{width:var(--orb);height:var(--orb);border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,#fff,var(--ec) 45%,color-mix(in srgb,var(--ec) 35%,#000) 85%);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 18px color-mix(in srgb,var(--ec,#59e3ff) 70%,transparent)}
+.br-sortie .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.br-sortie .k{font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:2.5px;color:var(--cy)}
+.br-sortie .h{font:700 clamp(17px,4.6vw,22px)/1.15 Kanit,'Chakra Petch',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.br-sortie .d{display:none;font-size:var(--fs-s);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-sortie .go{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border-radius:999px;color:#2a1a00;font:700 15px Kanit,sans-serif;background:linear-gradient(180deg,#ffe08a,#ffb648);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(255,182,72,.45);white-space:nowrap}
+.br-sortie .go svg{width:20px;height:20px}
+.br-sortie .go em{font-style:normal;display:none}
+
+/* ---------- bottom menu (phone / tablet) ---------- */
+.br-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px;padding:4px max(4px,var(--sal)) calc(4px + var(--sab));background:linear-gradient(180deg,rgba(6,9,20,.55),rgba(6,9,20,.97) 40%);border-top:1px solid rgba(255,209,102,.25)}
+.bridge .br-nav button{position:relative;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;color:#8f97bd;text-align:center}
+.br-nav button svg{width:var(--nav-icon);height:var(--nav-icon);flex:none;fill:currentColor}
+.br-nav button>span{max-width:100%;font:600 var(--nav-fs)/1.15 Kanit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-nav button:hover{color:#dfe4ff}
+.br-nav button.on{color:var(--gold)}
+.br-nav button.on::before{content:'';position:absolute;top:-5px;left:22%;right:22%;height:3px;border-radius:2px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.br-nav button.lk{opacity:.5}
+/* plain labels everywhere: the old jagged letters broke Thai vowels/tone marks */
+.br-nav .jg{display:inline}
+.br-nav .jg i{display:inline;font-size:inherit!important;transform:none!important;background:none!important;color:inherit!important;padding:0!important;margin:0!important}
+
+/* ---------- short phones: tighten the panels so the stage keeps room ---------- */
+@media (max-height:700px) and (max-width:899px){
+ .bridge{--go-h:56px;--orb:34px}
+ .br-cap .s{display:none}
+ .br-cap{padding:8px 12px 10px;margin-top:6px}
+ .br-side{margin-top:6px}
+ .bridge .br-rift{min-height:44px;padding:6px 10px}
+ .br-rift span{-webkit-line-clamp:1}
+}
+@media (max-width:420px){.br-menu em{display:none}.bridge .br-menu{padding:0;width:var(--tap)}}
+@media (min-width:600px) and (max-width:899px){.br-nav{padding-inline:max(24px,var(--sal))}.bridge{--nav-icon:30px;--nav-fs:14px}.br-sortie .d{display:block}}
+
+/* ---------- PC / landscape: three columns ---------- */
+@media (min-width:900px),(orientation:landscape) and (min-width:640px) and (max-height:600px){
+ .bridge{--tap:44px;--nav-icon:clamp(36px,3.6vw,52px);--go-h:clamp(64px,9vh,84px);--orb:clamp(40px,5vh,52px)}
+ .br-ui{overflow:hidden;grid-template-columns:minmax(240px,min(26vw,360px)) minmax(0,1fr) minmax(300px,min(33vw,460px));
+  grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "L stage R";padding-bottom:var(--sab)}
+ .br-top{grid-column:1/-1;margin-inline:var(--pad)}
+ .br-logo{font-size:clamp(20px,2.2vw,30px)}.br-logo small{font-size:11px}
+ .br-colL{display:flex;grid-area:L;flex-direction:column;gap:var(--gap);min-height:0;padding:0 0 var(--pad) var(--pad);z-index:2;pointer-events:none}
+ .br-colL>*{pointer-events:auto;margin-inline:0}
+ .br-cap{margin-top:auto;max-width:none;grid-template-areas:"k k" "n n" "s s" "gun gun" "capt capt";padding:16px 18px 14px}
+ .bridge .br-gun{justify-self:stretch;margin-top:4px}
+ .br-rail{display:flex;grid-area:R;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto;scrollbar-width:none;padding:var(--gap) var(--pad) var(--pad) 0;z-index:2}
+ .br-rail::-webkit-scrollbar{display:none}
+ .br-rail>*{margin:0!important;flex:none}
+ .br-stage{grid-row:2;grid-column:1/3}
+ .br-toast{grid-area:stage;margin-inline:var(--gap)}
+ .br-sortie{margin-top:auto!important;gap:14px;padding:10px 12px 10px 14px}
+ .br-sortie .h{font-size:clamp(18px,1.9vw,26px)}
+ .br-sortie .d{display:block}
+ .br-sortie .go{height:48px;padding:0 16px}.br-sortie .go em{display:inline}
+ .br-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+ .br-rift b{font-size:clamp(14px,1.1vw,17px)}.br-rift span{font-size:clamp(12px,.95vw,14px)}
+ /* menu: big icon tiles, 2 columns */
+ .br-nav{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:none;border:0}
+ .bridge .br-nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:calc(var(--nav-icon) + 20px);padding:8px 12px;color:#fff;background:rgba(6,9,20,.7);border:1px solid rgba(255,255,255,.1);border-radius:14px;transition:transform .12s,background .12s}
+ .bridge .br-nav button:hover{transform:translateY(-2px);background:rgba(20,30,60,.85);border-color:rgba(255,209,102,.5)}
+ .br-nav button svg{filter:drop-shadow(2px 2px 0 #000)}
+ .br-nav button>span{font:italic 900 clamp(15px,1.45vw,22px)/1.1 Kanit,sans-serif;text-align:left}
+ .br-nav button>span{text-shadow:2px 2px 0 #05060f,3px 3px 0 rgba(255,61,154,.6)}
+ .br-nav button.on{color:#0b0f22;background:var(--gold);border-color:var(--gold);box-shadow:4px 4px 0 #ff3d9a}
+ .br-nav button.on::before{display:none}
+ .br-nav button.on>span{text-shadow:none}
+}
+/* phone held sideways: everything smaller so the 3 columns fit in ~390px of height */
+@media (orientation:landscape) and (max-height:600px){
+ .bridge{--nav-icon:26px;--tap:38px;--go-h:52px;--orb:32px;--pad:10px;--gap:6px}
+ .br-ui{grid-template-columns:minmax(200px,28vw) minmax(0,1fr) minmax(280px,38vw)}
+ .br-top{padding-top:calc(var(--sat) + 4px)}
+ .br-cap{padding:8px 12px;gap:0 8px}.br-cap .s{display:none}.br-cap .n{font-size:20px}
+ .bridge .br-nav button{min-height:40px;padding:4px 8px;gap:8px}
+ .br-nav button>span{font-size:13px}
+ .br-sortie .d{display:none}.br-sortie .go{height:38px}.br-sortie .go em{display:none}
+ .bridge .br-rift{min-height:40px;padding:4px 10px}.br-rift span{-webkit-line-clamp:1}
+}
+@keyframes brbreathe37{50%{transform:translateX(-50%) translateY(-5px)}}
+@keyframes brbreathe{50%{transform:translateY(-6px) scale(1.008)}}
+@keyframes brshine{60%,100%{transform:translateX(120%)}}
+@keyframes brfirst2{to{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.45),0 0 44px 6px rgba(255,209,102,.55);border-color:rgba(255,209,102,.7)}}
+@media (prefers-reduced-motion:reduce){.bridge .br-c37,.bridge .br-mate,.bridge .br-sortie::before,.bridge .br-sortie.first{animation:none}}
