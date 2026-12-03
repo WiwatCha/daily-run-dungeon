@@ -335,14 +335,19 @@ function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||ty
 // ===== v21 save slots: 5 separate saves (localStorage ddr3-slot-1..5), each exportable/importable as its own .json file.
 // A mid-run save keeps the run as it was on the last map/path screen (start of the current room), so a fight in progress restarts from its door.
 const SLOTN=5,slotK=i=>'ddr3-slot-'+i;let SVCK=null;
-function ckRun(){const s=S.screen;if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}}
+function ckRun(){const s=S.screen;if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
+// v57 guard: a finished planet's result (incl. NEW CAPTAIN reveal) is kept until the player leaves the result screen, so a page reload mid-story/result reopens it instead of dropping to the title
+const PENDK='ddr3-pend';
+function pendSave(){try{const o=Object.assign({},S,{story:null,screen:'cend',busy:false});localStorage.setItem(PENDK,JSON.stringify(o))}catch(e){}}
+function pendClear(){try{localStorage.removeItem(PENDK)}catch(e){}}
+function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=1;S.capSfx=0;return true}catch(e){pendClear();return false}}
 // v49 auto-save: every planet-map node snapshot goes to localStorage; Continue Run restores it
 const AUTOSV='ddr3-autorun';let AUTOK=null;
 const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);return s&&s.run&&s.camp?s:null}catch(e){return null}};
 const autoLabel=s=>`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`;
 function resumeRun(){const s=autoRun();if(!s)return false;S=s;S.screen='cmap';AUTOK=null;SFX.rare&&SFX.rare();render();return true}
 const curBP=()=>{try{return deckBP(deckOk(P.deck||[])?P.deck:DEF_DECK)}catch(e){return 0}};
-function slotData(){return{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:SVCK?JSON.parse(SVCK):null}}
+function slotData(){return{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:SVCK?JSON.parse(SVCK):autoRun()}}
 function slotInfo(d){const p=d.P||{},c=p.camp||{},s=d.S,bpn=d.bp||0;
  const where=s&&s.run?(s.camp&&PLANETS[s.run.pi]?`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`:`${TX('ฝึกซ้อม')} · ${TX('ห้อง')} ${Math.min((s.run.room||0)+1,7)}/7`):`${TX('ที่ห้องควบคุม')} · ${TX('เคลียร์ดาว')} ${(c.clear||[]).length}/${PLANETS.length}`;
  const pl=s&&s.run&&s.camp&&PLANETS[s.run.pi],img=pl?`art/maps/${pl.id}.webp`:s&&s.run?'art/bridge/mid.webp':'art/bridge/ok.webp',m=p.mat||{},cp=p.cap&&CARDS[p.cap];
@@ -357,7 +362,7 @@ function slotAct(a,b){const i=b.i==='q'?'q':b.i==='a'?'a':+b.i||0,cur=i?LS.get(s
  if(a==='sv_resume'){if(!SVCK)return;S=JSON.parse(SVCK);return render()}
  if(a==='sv_no'){S.svq=null;return render()}
  if(a==='sv_menu'){S.svm=S.svm===i?null:i;S.svq=null;return render()}
- if(a==='sv_auto'){if(!(S.svq&&S.svq.i==='a')){S.svq={i:'a',k:'auto'};return render()}const d=LS.get('ddr3-prof');if(!slotOk(d))return;return slotLoad({P:d,S:SVCK?JSON.parse(SVCK):null})}
+ if(a==='sv_auto'){if(!(S.svq&&S.svq.i==='a')){S.svq={i:'a',k:'auto'};return render()}const d=LS.get('ddr3-prof');if(!slotOk({P:d}))return;S.svq=null;return slotLoad({P:d,S:SVCK?JSON.parse(SVCK):autoRun()})}
  if(a==='sv_save'){if(cur&&i!=='q'&&!(S.svq&&S.svq.i===i&&S.svq.k==='save')){S.svq={i,k:'save'};return render()}LS.set(slotK(i),slotData());S.svq=null;S.msg=i==='q'?TX('Quick Save แล้ว'):`${TX('บันทึกลง Slot')} ${i} ${TX('แล้ว')}`;S.svm=null;SFX.rare&&SFX.rare();return render()}
  if(a==='sv_load'){if(!slotOk(cur))return;if(!(S.svq&&S.svq.i===i&&S.svq.k==='load')){S.svq={i,k:'load'};return render()}return slotLoad(cur)}
  if(a==='sv_del'){if(!cur)return;if(!(S.svq&&S.svq.i===i&&S.svq.k==='del')){S.svq={i,k:'del'};return render()}try{localStorage.removeItem(slotK(i))}catch(e){}S.svq=null;return render()}
@@ -368,9 +373,9 @@ VIEWS.slots=function(){const q=S.svq,m=S.svm,AT=LS.get('ddr3-autot');
  const askT={save:TX('เขียนทับเซฟเดิมใน Slot นี้?'),load:TX('โหลดเซฟนี้? ความคืบหน้าที่ยังไม่ได้เซฟจะหายไป'),del:TX('ลบเซฟใน Slot นี้?'),imp:TX('เขียนทับ Slot นี้ด้วยไฟล์ที่นำเข้า?'),auto:TX('โหลดออโต้เซฟ? จะกลับไปที่จุดเซฟอัตโนมัติล่าสุด')};
  const ask=(i,k)=>`<div class="svq"><span>${askT[k]}</span><button class="btn main sm" data-a="sv_${k}" data-i="${i}">${TX('ยืนยัน')}</button><button class="btn sm" data-a="sv_no">${TX('ยกเลิก')}</button></div>`;
  const thumb=inf=>`<div class="svt"><img src="${inf.img}" alt="" draggable="false" onerror="this.onerror=null;this.src='art/bridge/ok.webp'"></div>`;
- const autoD={t:AT||Date.now(),P,S:SVCK?JSON.parse(SVCK):null},ai=slotInfo(autoD),qd=LS.get(slotK('q')),qok=slotOk(qd),qi=qok?slotInfo(qd):null;
- const top=`<div class="svbig sva"><div class="svl1"><b>AUTO-SAVE</b><span class="svpill">${TX('ออโต้เซฟ')}</span><small>${E(ai.date)}</small></div>${thumb(ai)}<div class="svr">${q&&q.i==='a'?ask('a','auto'):`<button class="svload" data-a="sv_auto" data-i="a">LOAD</button>`}</div></div>
- <div class="svbig svqk"><div class="svl1"><b>QUICK SAVE</b><button class="svpill" data-a="sv_save" data-i="q">QUICK SAVE</button><small>${qok?E(qi.date):TX('ยังไม่มีเซฟด่วน · กดปุ่มด้านบนเพื่อเซฟ')}</small></div>${qok?thumb(qi):'<div class="svt none"></div>'}<div class="svr">${q&&q.i==='q'?ask('q',q.k):qok?`<button class="svload" data-a="sv_load" data-i="q">LOAD</button>`:''}</div></div>`;
+ const autoD={t:AT||Date.now(),P,S:SVCK?JSON.parse(SVCK):autoRun()},ai=slotInfo(autoD),qd=LS.get(slotK('q')),qok=slotOk(qd),qi=qok?slotInfo(qd):null;
+ const top=`<div class="svbig sva"><div class="svl1"><b>AUTO-SAVE</b><span class="svpill">${TX('ออโต้เซฟ')}</span><small>${E(ai.date)}</small></div>${thumb(ai)}<div class="svr"><button class="svload" data-a="sv_auto" data-i="a">LOAD</button></div>${q&&q.i==='a'?ask('a','auto'):''}</div>
+ <div class="svbig svqk"><div class="svl1"><b>QUICK SAVE</b><button class="svpill" data-a="sv_save" data-i="q">QUICK SAVE</button><small>${qok?E(qi.date):TX('ยังไม่มีเซฟด่วน · กดปุ่มด้านบนเพื่อเซฟ')}</small></div>${qok?thumb(qi):'<div class="svt none"></div>'}<div class="svr">${qok?`<button class="svload" data-a="sv_load" data-i="q">LOAD</button>`:''}</div>${q&&q.i==='q'?ask('q',q.k):''}</div>`;
  const rows=[];for(let i=1;i<=SLOTN;i++){const d=LS.get(slotK(i)),ok=slotOk(d),inf=ok?slotInfo(d):null,k=q&&q.i===i?q.k:null;
   if(!ok){rows.push(`<div class="svs empty"><div class="svh"><b>SLOT ${i}</b><span>+ EMPTY</span></div>${k?ask(i,k):`<div class="svc"><button class="svcreate" data-a="sv_save" data-i="${i}">＋ CREATE SAVE</button><button class="svimp" data-a="sv_imp" data-i="${i}">⬆ ${TX('นำเข้าไฟล์')}</button></div>`}</div>`);continue}
   rows.push(`<div class="svs"><div class="svh"><b>SLOT ${i}</b><span>${E(inf.date)}</span></div><div class="svb">${thumb(inf)}<div class="svi"><p>${E(inf.where)} · ${TX('รอบที่')} #${inf.run}</p><p class="svm2"><span>${GCI} ${inf.scrap.toLocaleString()}</span><span>💠 ${inf.cry.toLocaleString()}</span>${inf.cap?`<span>★ ${E(inf.cap)}</span>`:''}</p><p class="svm2">🕒 ${E(inf.date)}</p></div>
@@ -401,7 +406,7 @@ function render(){ckRun();const run=S.run;EL.off=!UNL().el;document.getElementBy
  if(view==='fight'&&S.les&&document.querySelector){const st=LES[S.les.p].s[S.les.i],el=st&&st.hl&&document.querySelector('#app '+st.hl);if(el)el.classList.add('tuthl')}
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
- if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}zdUI();
+ if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();zdUI();
  if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // iPhone/iPad only allow tilt (parallax) after the player agrees, asked once from a tap
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
@@ -582,5 +587,9 @@ window.MPL=(()=>{const sub=(e,b)=>{const el=ELEM[e],pl=PLANETS.find(x=>x.el===e)
   won(){const k=MUS.cur&&MUS.cur();if(k&&TR.some(t=>t.k===k)&&!M.lib[k]){M.lib[k]=1;saveP()}}}})();
 {const r0=render;render=function(){r0.apply(this,arguments);try{MPL.sync()}catch(e){}}}
 window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.__zdbg={zdNew,zdDark,zdShoot};window.__audioHold=on=>{window.__opOn=on?1:0;try{if(on){AMB.stop();if(MUS.playing&&MUS.playing())MUS.stop(true)}else AMB.sync()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
-render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
+// v57 crash trail: last error + last screen, read on the next boot (window.__lastCrash) to tell a JS error from an iOS tab reload
+{const k='ddr3-lasterr';try{const prev=LS.get(k),cr=LS.get('ddr3-crumb');window.__lastCrash={err:prev,crumb:cr};if(cr&&cr.s&&cr.s!=='title')console.warn('last session ended on',cr.s,prev||'(no JS error: likely the browser reloaded the tab)')}catch(e){}
+ addEventListener('error',e=>{LS.set(k,{m:String(e.message||e.error||'?').slice(0,300),s:S&&S.screen,t:Date.now()})});addEventListener('unhandledrejection',e=>{LS.set(k,{m:'promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,300),s:S&&S.screen,t:Date.now()})});
+ const r1=render;render=function(){const out=r1.apply(this,arguments);try{localStorage.setItem('ddr3-crumb',JSON.stringify({s:S.screen,t:Date.now()}))}catch(e){}return out}}
+pendBoot();render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }

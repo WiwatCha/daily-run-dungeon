@@ -89,8 +89,9 @@ SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
 // v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
 SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
-{const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(!smp('uclick',.55))c0()}}
-SFX.ui=a=>{SFX.uiT=Date.now();if(!smp(typeof S!=='undefined'&&S.screen==='title'?'tclick':'uclick',.6))tone(460,.05,'sine',.07)};
+{const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(typeof S==='undefined'||S.screen!=='fight')return;c0()}}
+// v57 (TUM): the menu click sample is for MAIN MENU buttons only (title screen). Skip/Next, Options and Control Room buttons stay silent for now
+SFX.ui=a=>{if(typeof S==='undefined'||S.screen!=='title')return;SFX.uiT=Date.now();if(!smp('tclick',.6))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};

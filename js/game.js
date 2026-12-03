@@ -90,8 +90,9 @@ SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
 // v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
 SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
-{const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(!smp('uclick',.55))c0()}}
-SFX.ui=a=>{SFX.uiT=Date.now();if(!smp(typeof S!=='undefined'&&S.screen==='title'?'tclick':'uclick',.6))tone(460,.05,'sine',.07)};
+{const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(typeof S==='undefined'||S.screen!=='fight')return;c0()}}
+// v57 (TUM): the menu click sample is for MAIN MENU buttons only (title screen). Skip/Next, Options and Control Room buttons stay silent for now
+SFX.ui=a=>{if(typeof S==='undefined'||S.screen!=='title')return;SFX.uiT=Date.now();if(!smp('tclick',.6))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};
@@ -304,7 +305,7 @@ function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=runD(run),tm=run.trai
 function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
  S.growth=[...new Set(run.deck)].filter(id=>P.own[id]).map(id=>{const x0=run.xp0[id]||0;P.xp[id]=(P.xp[id]||0)+(run.plays[id]||0)+(alive?20:0);const cur=P.xp[id];P.xp[id]=x0;const before=lvl(id);P.xp[id]=cur;return{id,gain:cur-x0,before,after:lvl(id)}});if(NOMETA)S.growth=[];
  let lines;if(run.train)lines=[];else if(alive){const d=Math.max(run.dif||0,(run.heat||[]).length>=4?2:(run.heat||[]).length>=2?1:0);S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);if(!CARDS[pl.boss].cpt)P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;lines=DEATH.concat(C.clone>=40?DEATH2:[])}
- P.runs=(P.runs||0)+1;saveP();S.alive=alive;story(lines,()=>{S.screen='cend';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
+ P.runs=(P.runs||0)+1;saveP();S.alive=alive;if(!run.train)pendSave();story(lines,()=>{S.screen='cend';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
 const cRep=t=>String(t).replace(/\{n\}/g,P.camp.clone).replace(/\{d\}/g,P.camp.clone-1).replace(/\{x\}/g,P.camp.clone+1).replace(/\{p\}/g,Math.max(1,P.camp.clone-1-((S.seed||7)%9)));
 const NICO={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],event:['✉','เหตุการณ์'],rest:['✚','จุดพัก'],crew:['★','ลูกเรือ'],gate:['⏱','ประตูเวลา'],boss:['⬢','บอส']};
 const campHead=()=>{const run=S.run,pl=PLANETS[run.pi],ec=ELEM[pl.el];return`<section class="chead" style="--ec:${ec.c}"><div class="row"><b class="cpl">${ec.i} ${E(TX(pl.n))}</b><span class="sub">${E(TX(pl.sub))}</span><span class="sp"></span><span class="chip">${TX("หมายเลข")} ${P.camp.clone}</span></div>
@@ -692,12 +693,12 @@ function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;if(z.i<z.r
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
-function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวมืด!')}</b> ${TX('ยิงทิ้งก่อนต่อดาว')}`);
- if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวมืด! ยิงทิ้งก่อน'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
+function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล่ามโซ่!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
+ if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวโดนล่ามโซ่! ใช้ปืนยิงโซ่'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
 function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
  if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
- if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงดาวมืดแตก!')}</b>`);
- if(!window.__auto){tone(980,.06,'square',.05);setTimeout(()=>tone(520,.12,'sawtooth',.05),60);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}FX.bigNum(TX('ดาวมืดแตก!'),'gold');render()}}
+ if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
+ if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
 function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ Echo +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ Echo ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
  const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
@@ -722,23 +723,27 @@ function qPat(F){const L=QPAT[F.type==='fight'?'fight':'big'],t=L[(zHash(F.foe.n
 // v55 Zodiac overlay (left side of the battle stage), cause→effect beams, and picture-card tutorials.
 // The overlay lives on <body> (outside #app) so render() never restarts its glow animations.
 const ZSTAR=(r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;d+=(k?'L':'M')+(Math.cos(a)*q).toFixed(2)+' '+(Math.sin(a)*q).toFixed(2)}return d+'Z'};
+// v57 (TUM): no round aura (it blurred stars together). The star's own EDGE blinks its colour; a fork star alternates its 2 colours.
+// Dark star = grey star wrapped in chains + red rotating crosshair -> "shoot the chains".
+const ZCHAIN=r=>{const L=r*.95,n=4;let s='';[[1,1],[1,-1]].forEach(([a,b])=>{for(let k=0;k<n;k++){const f=(k+.5)/n*2-1,x=(f*L*a).toFixed(2),y=(f*L*b).toFixed(2),rot=(a*b>0?45:-45),thin=k%2;s+=`<ellipse class="${thin?'lk2':'lk1'}" cx="${x}" cy="${y}" rx="${(L/n*1.15).toFixed(2)}" ry="${(L/n*(thin?.22:.62)).toFixed(2)}" transform="rotate(${rot} ${x} ${y})"/>`}});return s};
+const ZXH=r=>{const R=r*2.25;return`<circle r="${R.toFixed(2)}"/><path d="M0 ${(-R-2.5).toFixed(2)}V${(-R+2.5).toFixed(2)}M0 ${(R-2.5).toFixed(2)}V${(R+2.5).toFixed(2)}M${(-R-2.5).toFixed(2)} 0H${(-R+2.5).toFixed(2)}M${(R-2.5).toFixed(2)} 0H${(R+2.5).toFixed(2)}"/>`};
 function zdSVG(z,mini){const sz=i=>z.ck.includes(i)?8.5:6,P=z.pts,bg=mini?'':Array.from({length:14},(_,k)=>{const h=zHash(z.key+k);return`<circle cx="${(h%110)-5}" cy="${((h>>7)%110)-5}" r="${.4+(h%3)*.3}" fill="#cfe3ff" opacity="${.25+(h%5)*.08}"/>`}).join('');
  return`<svg viewBox="-12 -12 124 124" class="zsvg">${bg}${P.slice(1).map((p,j)=>`<line class="zl" data-j="${j}" x1="${P[j][0]}" y1="${P[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('')}
- ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zau" cx="${zfk(z,i)?-4:0}" r="${sz(i)*1.9}"/><circle class="zau2" cx="${zfk(z,i)?4:0}" r="${sz(i)*1.9}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
+ ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
 const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
 function zcol(z,i){const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);{const a1=g.querySelector('.zau'),a2=g.querySelector('.zau2');if(a1&&a2){a1.setAttribute('cx',fk?-4:0);a2.setAttribute('cx',fk?4:0)}}g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
+function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
  el.querySelectorAll('.zl').forEach(l=>l.classList.toggle('on',+l.dataset.j<z.i-1))}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}const z=F.zd,r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
+ if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
   h=Math.max(110,r.height*(land?.9:.58)),w=Math.min(r.width*(land?.3:.4),h*1.1);
  Object.assign(el.style,{left:Math.round(r.left+r.width*.015)+'px',top:Math.round(r.top+r.height*(land?.04:.15))+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'});
  if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=`<div class="zcap">${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</div>${zdSVG(z)}<div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div><div class="zdkh"></div>`;el.dataset.i=''}
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
-  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`🌑×${z.dark} ${TX('แตะดาวมืดเพื่อยิง')}`:'';
+  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}}
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
@@ -746,6 +751,10 @@ function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap')
 function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){e.classList.remove('zhit');void e.offsetWidth;e.classList.add('zhit');setTimeout(()=>e.classList.remove('zhit'),700)}},200+k*120))}
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}
  tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
+function zdChainBreak(i){const p=zdStarAt(i);
+ try{noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}catch(e){}
+ if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
+ const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;el.classList.remove('brk');void el.offsetWidth;el.classList.add('brk');setTimeout(()=>el.classList.remove('brk'),600)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
@@ -762,7 +771,7 @@ const TCARD={
  zdB:[['ดาวทางแยก',zPic(['atk','def','sup'],0,{fork:['A','B']}),'ดาวแรกของแต่ละช่วงมี <b>2 สี</b> ลงสีไหนก็ได้<br>สีที่เลือกจะบอกอีก 2 ดวงที่เหลือ · มือไม่มีสีหนึ่ง ก็ไปอีกทาง'],
   ['Mult ×',zPic(['atk','def','sup'],2,{cap:'<b class="tpm">×1.65</b>'}),'ทุกใบที่ตรงดาวเพิ่ม <b>Mult</b> ตามความหายาก<br>N +0.15 · SR +0.25 · SSR +0.4 · UR +0.6 · <b>ใบปิดช่วงได้ ×2</b><br>ปิดช่วง = ท่าพิเศษ × Mult → <b>เก็บใบแรงไว้ปิดท้าย</b>']],
  zd5:[['ดาวใหญ่ = จุดเซฟ',zPic(['atk','def','sup','sup','atk'],3,{ck:[2]}),'กลุ่มดาวมีหลายช่วง ดาวใหญ่คือ<b>จุดเซฟ</b><br>ลงผิดดาว = ย้อนไปดาวแรกของช่วงนั้น Mult หาย และศัตรูบุก +1 ฮิต']],
- dark:[['ดาวมืด 🌑',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรูปล่อย<b>ดาวมืด</b>มาบังดาวถัดไป<br><b>แตะดาวมืดเพื่อยิงทิ้ง</b> (ใช้กระสุน 1 นัด) แล้วค่อยต่อดาวต่อ']],
+ dark:[['ดาวติดโซ่ ⛓',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรู<b>ล่ามโซ่</b>ดาวถัดไป (ดาวกลายเป็นสีเทา มีเป้าแดงหมุนรอบ)<br><b>ใช้ปืน: แตะดาวติดโซ่เพื่อยิงโซ่ให้ขาด</b> (กระสุน 1 นัด) ดาวจะกลับเป็นสีเดิม แล้วต่อดาวต่อ']],
  parry:[['ปัดดาบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b>→</b></div>`,'ลูกศรขึ้นก่อน จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดตามลูกศร<br>ปัดได้ = ลดดาเมจที่โดน (ไม่ทำดาเมจศัตรู)'],
   ['จังหวะประจำศัตรู',`<div class="tpq b"><i class="r1"></i><i class="r2"></i><b>↻</b></div>`,'ศัตรูแต่ละตัวมี<b>จังหวะเดิมเสมอ</b> เร็ว/ช้า/วงขยายแล้วหด<br>จำไว้ เจอครั้งหน้าจะปัดง่ายขึ้น']],
  ewc:[['✦ Echo',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ Echo</b> (เก็บได้ 2)<br>ลงการ์ดผิดดาว Echo จะ<b>ต่อดาวแทนให้ 1 ดวง</b>']],
@@ -1122,14 +1131,19 @@ function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||ty
 // ===== v21 save slots: 5 separate saves (localStorage ddr3-slot-1..5), each exportable/importable as its own .json file.
 // A mid-run save keeps the run as it was on the last map/path screen (start of the current room), so a fight in progress restarts from its door.
 const SLOTN=5,slotK=i=>'ddr3-slot-'+i;let SVCK=null;
-function ckRun(){const s=S.screen;if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}}
+function ckRun(){const s=S.screen;if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
+// v57 guard: a finished planet's result (incl. NEW CAPTAIN reveal) is kept until the player leaves the result screen, so a page reload mid-story/result reopens it instead of dropping to the title
+const PENDK='ddr3-pend';
+function pendSave(){try{const o=Object.assign({},S,{story:null,screen:'cend',busy:false});localStorage.setItem(PENDK,JSON.stringify(o))}catch(e){}}
+function pendClear(){try{localStorage.removeItem(PENDK)}catch(e){}}
+function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=1;S.capSfx=0;return true}catch(e){pendClear();return false}}
 // v49 auto-save: every planet-map node snapshot goes to localStorage; Continue Run restores it
 const AUTOSV='ddr3-autorun';let AUTOK=null;
 const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);return s&&s.run&&s.camp?s:null}catch(e){return null}};
 const autoLabel=s=>`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`;
 function resumeRun(){const s=autoRun();if(!s)return false;S=s;S.screen='cmap';AUTOK=null;SFX.rare&&SFX.rare();render();return true}
 const curBP=()=>{try{return deckBP(deckOk(P.deck||[])?P.deck:DEF_DECK)}catch(e){return 0}};
-function slotData(){return{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:SVCK?JSON.parse(SVCK):null}}
+function slotData(){return{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:SVCK?JSON.parse(SVCK):autoRun()}}
 function slotInfo(d){const p=d.P||{},c=p.camp||{},s=d.S,bpn=d.bp||0;
  const where=s&&s.run?(s.camp&&PLANETS[s.run.pi]?`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`:`${TX('ฝึกซ้อม')} · ${TX('ห้อง')} ${Math.min((s.run.room||0)+1,7)}/7`):`${TX('ที่ห้องควบคุม')} · ${TX('เคลียร์ดาว')} ${(c.clear||[]).length}/${PLANETS.length}`;
  const pl=s&&s.run&&s.camp&&PLANETS[s.run.pi],img=pl?`art/maps/${pl.id}.webp`:s&&s.run?'art/bridge/mid.webp':'art/bridge/ok.webp',m=p.mat||{},cp=p.cap&&CARDS[p.cap];
@@ -1144,7 +1158,7 @@ function slotAct(a,b){const i=b.i==='q'?'q':b.i==='a'?'a':+b.i||0,cur=i?LS.get(s
  if(a==='sv_resume'){if(!SVCK)return;S=JSON.parse(SVCK);return render()}
  if(a==='sv_no'){S.svq=null;return render()}
  if(a==='sv_menu'){S.svm=S.svm===i?null:i;S.svq=null;return render()}
- if(a==='sv_auto'){if(!(S.svq&&S.svq.i==='a')){S.svq={i:'a',k:'auto'};return render()}const d=LS.get('ddr3-prof');if(!slotOk(d))return;return slotLoad({P:d,S:SVCK?JSON.parse(SVCK):null})}
+ if(a==='sv_auto'){if(!(S.svq&&S.svq.i==='a')){S.svq={i:'a',k:'auto'};return render()}const d=LS.get('ddr3-prof');if(!slotOk({P:d}))return;S.svq=null;return slotLoad({P:d,S:SVCK?JSON.parse(SVCK):autoRun()})}
  if(a==='sv_save'){if(cur&&i!=='q'&&!(S.svq&&S.svq.i===i&&S.svq.k==='save')){S.svq={i,k:'save'};return render()}LS.set(slotK(i),slotData());S.svq=null;S.msg=i==='q'?TX('Quick Save แล้ว'):`${TX('บันทึกลง Slot')} ${i} ${TX('แล้ว')}`;S.svm=null;SFX.rare&&SFX.rare();return render()}
  if(a==='sv_load'){if(!slotOk(cur))return;if(!(S.svq&&S.svq.i===i&&S.svq.k==='load')){S.svq={i,k:'load'};return render()}return slotLoad(cur)}
  if(a==='sv_del'){if(!cur)return;if(!(S.svq&&S.svq.i===i&&S.svq.k==='del')){S.svq={i,k:'del'};return render()}try{localStorage.removeItem(slotK(i))}catch(e){}S.svq=null;return render()}
@@ -1155,9 +1169,9 @@ VIEWS.slots=function(){const q=S.svq,m=S.svm,AT=LS.get('ddr3-autot');
  const askT={save:TX('เขียนทับเซฟเดิมใน Slot นี้?'),load:TX('โหลดเซฟนี้? ความคืบหน้าที่ยังไม่ได้เซฟจะหายไป'),del:TX('ลบเซฟใน Slot นี้?'),imp:TX('เขียนทับ Slot นี้ด้วยไฟล์ที่นำเข้า?'),auto:TX('โหลดออโต้เซฟ? จะกลับไปที่จุดเซฟอัตโนมัติล่าสุด')};
  const ask=(i,k)=>`<div class="svq"><span>${askT[k]}</span><button class="btn main sm" data-a="sv_${k}" data-i="${i}">${TX('ยืนยัน')}</button><button class="btn sm" data-a="sv_no">${TX('ยกเลิก')}</button></div>`;
  const thumb=inf=>`<div class="svt"><img src="${inf.img}" alt="" draggable="false" onerror="this.onerror=null;this.src='art/bridge/ok.webp'"></div>`;
- const autoD={t:AT||Date.now(),P,S:SVCK?JSON.parse(SVCK):null},ai=slotInfo(autoD),qd=LS.get(slotK('q')),qok=slotOk(qd),qi=qok?slotInfo(qd):null;
- const top=`<div class="svbig sva"><div class="svl1"><b>AUTO-SAVE</b><span class="svpill">${TX('ออโต้เซฟ')}</span><small>${E(ai.date)}</small></div>${thumb(ai)}<div class="svr">${q&&q.i==='a'?ask('a','auto'):`<button class="svload" data-a="sv_auto" data-i="a">LOAD</button>`}</div></div>
- <div class="svbig svqk"><div class="svl1"><b>QUICK SAVE</b><button class="svpill" data-a="sv_save" data-i="q">QUICK SAVE</button><small>${qok?E(qi.date):TX('ยังไม่มีเซฟด่วน · กดปุ่มด้านบนเพื่อเซฟ')}</small></div>${qok?thumb(qi):'<div class="svt none"></div>'}<div class="svr">${q&&q.i==='q'?ask('q',q.k):qok?`<button class="svload" data-a="sv_load" data-i="q">LOAD</button>`:''}</div></div>`;
+ const autoD={t:AT||Date.now(),P,S:SVCK?JSON.parse(SVCK):autoRun()},ai=slotInfo(autoD),qd=LS.get(slotK('q')),qok=slotOk(qd),qi=qok?slotInfo(qd):null;
+ const top=`<div class="svbig sva"><div class="svl1"><b>AUTO-SAVE</b><span class="svpill">${TX('ออโต้เซฟ')}</span><small>${E(ai.date)}</small></div>${thumb(ai)}<div class="svr"><button class="svload" data-a="sv_auto" data-i="a">LOAD</button></div>${q&&q.i==='a'?ask('a','auto'):''}</div>
+ <div class="svbig svqk"><div class="svl1"><b>QUICK SAVE</b><button class="svpill" data-a="sv_save" data-i="q">QUICK SAVE</button><small>${qok?E(qi.date):TX('ยังไม่มีเซฟด่วน · กดปุ่มด้านบนเพื่อเซฟ')}</small></div>${qok?thumb(qi):'<div class="svt none"></div>'}<div class="svr">${qok?`<button class="svload" data-a="sv_load" data-i="q">LOAD</button>`:''}</div>${q&&q.i==='q'?ask('q',q.k):''}</div>`;
  const rows=[];for(let i=1;i<=SLOTN;i++){const d=LS.get(slotK(i)),ok=slotOk(d),inf=ok?slotInfo(d):null,k=q&&q.i===i?q.k:null;
   if(!ok){rows.push(`<div class="svs empty"><div class="svh"><b>SLOT ${i}</b><span>+ EMPTY</span></div>${k?ask(i,k):`<div class="svc"><button class="svcreate" data-a="sv_save" data-i="${i}">＋ CREATE SAVE</button><button class="svimp" data-a="sv_imp" data-i="${i}">⬆ ${TX('นำเข้าไฟล์')}</button></div>`}</div>`);continue}
   rows.push(`<div class="svs"><div class="svh"><b>SLOT ${i}</b><span>${E(inf.date)}</span></div><div class="svb">${thumb(inf)}<div class="svi"><p>${E(inf.where)} · ${TX('รอบที่')} #${inf.run}</p><p class="svm2"><span>${GCI} ${inf.scrap.toLocaleString()}</span><span>💠 ${inf.cry.toLocaleString()}</span>${inf.cap?`<span>★ ${E(inf.cap)}</span>`:''}</p><p class="svm2">🕒 ${E(inf.date)}</p></div>
@@ -1188,7 +1202,7 @@ function render(){ckRun();const run=S.run;EL.off=!UNL().el;document.getElementBy
  if(view==='fight'&&S.les&&document.querySelector){const st=LES[S.les.p].s[S.les.i],el=st&&st.hl&&document.querySelector('#app '+st.hl);if(el)el.classList.add('tuthl')}
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
- if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}zdUI();
+ if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();zdUI();
  if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // iPhone/iPad only allow tilt (parallax) after the player agrees, asked once from a tap
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
@@ -1369,5 +1383,9 @@ window.MPL=(()=>{const sub=(e,b)=>{const el=ELEM[e],pl=PLANETS.find(x=>x.el===e)
   won(){const k=MUS.cur&&MUS.cur();if(k&&TR.some(t=>t.k===k)&&!M.lib[k]){M.lib[k]=1;saveP()}}}})();
 {const r0=render;render=function(){r0.apply(this,arguments);try{MPL.sync()}catch(e){}}}
 window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.__zdbg={zdNew,zdDark,zdShoot};window.__audioHold=on=>{window.__opOn=on?1:0;try{if(on){AMB.stop();if(MUS.playing&&MUS.playing())MUS.stop(true)}else AMB.sync()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
-render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
+// v57 crash trail: last error + last screen, read on the next boot (window.__lastCrash) to tell a JS error from an iOS tab reload
+{const k='ddr3-lasterr';try{const prev=LS.get(k),cr=LS.get('ddr3-crumb');window.__lastCrash={err:prev,crumb:cr};if(cr&&cr.s&&cr.s!=='title')console.warn('last session ended on',cr.s,prev||'(no JS error: likely the browser reloaded the tab)')}catch(e){}
+ addEventListener('error',e=>{LS.set(k,{m:String(e.message||e.error||'?').slice(0,300),s:S&&S.screen,t:Date.now()})});addEventListener('unhandledrejection',e=>{LS.set(k,{m:'promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,300),s:S&&S.screen,t:Date.now()})});
+ const r1=render;render=function(){const out=r1.apply(this,arguments);try{localStorage.setItem('ddr3-crumb',JSON.stringify({s:S.screen,t:Date.now()}))}catch(e){}return out}}
+pendBoot();render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }

@@ -1,23 +1,27 @@
 // v55 Zodiac overlay (left side of the battle stage), cause→effect beams, and picture-card tutorials.
 // The overlay lives on <body> (outside #app) so render() never restarts its glow animations.
 const ZSTAR=(r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;d+=(k?'L':'M')+(Math.cos(a)*q).toFixed(2)+' '+(Math.sin(a)*q).toFixed(2)}return d+'Z'};
+// v57 (TUM): no round aura (it blurred stars together). The star's own EDGE blinks its colour; a fork star alternates its 2 colours.
+// Dark star = grey star wrapped in chains + red rotating crosshair -> "shoot the chains".
+const ZCHAIN=r=>{const L=r*.95,n=4;let s='';[[1,1],[1,-1]].forEach(([a,b])=>{for(let k=0;k<n;k++){const f=(k+.5)/n*2-1,x=(f*L*a).toFixed(2),y=(f*L*b).toFixed(2),rot=(a*b>0?45:-45),thin=k%2;s+=`<ellipse class="${thin?'lk2':'lk1'}" cx="${x}" cy="${y}" rx="${(L/n*1.15).toFixed(2)}" ry="${(L/n*(thin?.22:.62)).toFixed(2)}" transform="rotate(${rot} ${x} ${y})"/>`}});return s};
+const ZXH=r=>{const R=r*2.25;return`<circle r="${R.toFixed(2)}"/><path d="M0 ${(-R-2.5).toFixed(2)}V${(-R+2.5).toFixed(2)}M0 ${(R-2.5).toFixed(2)}V${(R+2.5).toFixed(2)}M${(-R-2.5).toFixed(2)} 0H${(-R+2.5).toFixed(2)}M${(R-2.5).toFixed(2)} 0H${(R+2.5).toFixed(2)}"/>`};
 function zdSVG(z,mini){const sz=i=>z.ck.includes(i)?8.5:6,P=z.pts,bg=mini?'':Array.from({length:14},(_,k)=>{const h=zHash(z.key+k);return`<circle cx="${(h%110)-5}" cy="${((h>>7)%110)-5}" r="${.4+(h%3)*.3}" fill="#cfe3ff" opacity="${.25+(h%5)*.08}"/>`}).join('');
  return`<svg viewBox="-12 -12 124 124" class="zsvg">${bg}${P.slice(1).map((p,j)=>`<line class="zl" data-j="${j}" x1="${P[j][0]}" y1="${P[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('')}
- ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zau" cx="${zfk(z,i)?-4:0}" r="${sz(i)*1.9}"/><circle class="zau2" cx="${zfk(z,i)?4:0}" r="${sz(i)*1.9}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
+ ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
 const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
 function zcol(z,i){const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);{const a1=g.querySelector('.zau'),a2=g.querySelector('.zau2');if(a1&&a2){a1.setAttribute('cx',fk?-4:0);a2.setAttribute('cx',fk?4:0)}}g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
+function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
  el.querySelectorAll('.zl').forEach(l=>l.classList.toggle('on',+l.dataset.j<z.i-1))}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}const z=F.zd,r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
+ if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
   h=Math.max(110,r.height*(land?.9:.58)),w=Math.min(r.width*(land?.3:.4),h*1.1);
  Object.assign(el.style,{left:Math.round(r.left+r.width*.015)+'px',top:Math.round(r.top+r.height*(land?.04:.15))+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'});
  if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=`<div class="zcap">${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</div>${zdSVG(z)}<div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div><div class="zdkh"></div>`;el.dataset.i=''}
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
-  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`🌑×${z.dark} ${TX('แตะดาวมืดเพื่อยิง')}`:'';
+  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}}
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
@@ -25,6 +29,10 @@ function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap')
 function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){e.classList.remove('zhit');void e.offsetWidth;e.classList.add('zhit');setTimeout(()=>e.classList.remove('zhit'),700)}},200+k*120))}
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}
  tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
+function zdChainBreak(i){const p=zdStarAt(i);
+ try{noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}catch(e){}
+ if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
+ const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;el.classList.remove('brk');void el.offsetWidth;el.classList.add('brk');setTimeout(()=>el.classList.remove('brk'),600)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
@@ -41,7 +49,7 @@ const TCARD={
  zdB:[['ดาวทางแยก',zPic(['atk','def','sup'],0,{fork:['A','B']}),'ดาวแรกของแต่ละช่วงมี <b>2 สี</b> ลงสีไหนก็ได้<br>สีที่เลือกจะบอกอีก 2 ดวงที่เหลือ · มือไม่มีสีหนึ่ง ก็ไปอีกทาง'],
   ['Mult ×',zPic(['atk','def','sup'],2,{cap:'<b class="tpm">×1.65</b>'}),'ทุกใบที่ตรงดาวเพิ่ม <b>Mult</b> ตามความหายาก<br>N +0.15 · SR +0.25 · SSR +0.4 · UR +0.6 · <b>ใบปิดช่วงได้ ×2</b><br>ปิดช่วง = ท่าพิเศษ × Mult → <b>เก็บใบแรงไว้ปิดท้าย</b>']],
  zd5:[['ดาวใหญ่ = จุดเซฟ',zPic(['atk','def','sup','sup','atk'],3,{ck:[2]}),'กลุ่มดาวมีหลายช่วง ดาวใหญ่คือ<b>จุดเซฟ</b><br>ลงผิดดาว = ย้อนไปดาวแรกของช่วงนั้น Mult หาย และศัตรูบุก +1 ฮิต']],
- dark:[['ดาวมืด 🌑',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรูปล่อย<b>ดาวมืด</b>มาบังดาวถัดไป<br><b>แตะดาวมืดเพื่อยิงทิ้ง</b> (ใช้กระสุน 1 นัด) แล้วค่อยต่อดาวต่อ']],
+ dark:[['ดาวติดโซ่ ⛓',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรู<b>ล่ามโซ่</b>ดาวถัดไป (ดาวกลายเป็นสีเทา มีเป้าแดงหมุนรอบ)<br><b>ใช้ปืน: แตะดาวติดโซ่เพื่อยิงโซ่ให้ขาด</b> (กระสุน 1 นัด) ดาวจะกลับเป็นสีเดิม แล้วต่อดาวต่อ']],
  parry:[['ปัดดาบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b>→</b></div>`,'ลูกศรขึ้นก่อน จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดตามลูกศร<br>ปัดได้ = ลดดาเมจที่โดน (ไม่ทำดาเมจศัตรู)'],
   ['จังหวะประจำศัตรู',`<div class="tpq b"><i class="r1"></i><i class="r2"></i><b>↻</b></div>`,'ศัตรูแต่ละตัวมี<b>จังหวะเดิมเสมอ</b> เร็ว/ช้า/วงขยายแล้วหด<br>จำไว้ เจอครั้งหน้าจะปัดง่ายขึ้น']],
  ewc:[['✦ Echo',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ Echo</b> (เก็บได้ 2)<br>ลงการ์ดผิดดาว Echo จะ<b>ต่อดาวแทนให้ 1 ดวง</b>']],
