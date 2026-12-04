@@ -1960,7 +1960,16 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 @keyframes zflash{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
 #zdx .zmul{color:#ffd166;font-weight:900}
 .tpm{position:absolute;right:12%;top:12%;font:900 22px Kanit;color:#ffd166;text-shadow:0 0 8px #000}.tpz{position:relative}
-@media (prefers-reduced-motion:reduce){.zst.nx .zsp,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
+/* v59 (TUM #5) purple Buff star ★ + Buff cards */
+:root{--buf:#b46cff}
+.zst .zbfr{display:none}
+.zst.bf .zbfr{display:inline;fill:none;stroke:#c98cff;stroke-width:.9;stroke-dasharray:2.2 1.8;transform-origin:0 0;animation:zxspin 5s linear infinite;filter:drop-shadow(0 0 2px #b46cff)}
+.zst.bf .zbfr path{stroke-dasharray:none;stroke-width:.6;opacity:.5}
+.zst.bf:not(.on):not(.nx) .zsp{fill:#6a32b8;stroke:#e6ccff;stroke-width:1;opacity:1;filter:drop-shadow(0 0 3px #b46cff)}
+.zst.bf .znum{fill:#e6ccff}
+.card .o-bf{display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(180,108,255,.22);color:#f0e2ff;font-weight:800}
+.card .bfl b{color:#c98cff}.card .lks.bfl{color:#e6ccff}
+@media (prefers-reduced-motion:reduce){.zst.nx .zsp,.zst.bf .zbfr,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
 /* ===== v58 battle HUD (TUM set B: #3 Encore gauge · #5 PC layout · #6 Zodiac panel · #7 O2 · #10 enemy HP) ===== */
 /* #10 enemy HP: one red→orange→yellow gradient across the whole bar, lost cells dark, sci-fi neon frame */
 body[data-view=fight] .hx .foeinfo .ehp{border-color:#3a0d14!important;box-shadow:0 0 0 1px #ff6a5a,0 0 10px rgba(255,90,70,.55)!important}
@@ -2071,7 +2080,7 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
  body[data-view=fight] .stagewrap .ammoui{left:12px;right:auto;bottom:auto;top:128px}
 }
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204x"><link rel="stylesheet" href="css/battle-hud.css?v=20261204x">
+<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204bf"><link rel="stylesheet" href="css/battle-hud.css?v=20261204bf">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2087,17 +2096,17 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261204x"></script>
-<script src="js/data.js?v=20261204x"></script>
-<script src="js/elem.js?v=20261204x"></script><script src="js/foes.js?v=20261204x"></script><script src="js/story.js?v=20261204x"></script><script src="lang/en.js?v=20261204x"></script><script src="lang/ja.js?v=20261204x"></script><script src="lang/zh.js?v=20261204x"></script><script src="js/i18n.js?v=20261204x"></script>
-<script src="js/art.js?v=20261204x"></script>
-<script src="js/fx.js?v=20261204x"></script>
-<script src="js/qte.js?v=20261204x"></script>
-<script src="js/beats.js?v=20261204x"></script><script src="js/game.js?v=20261204x"></script><script src="js/lumen.js?v=20261204x"></script>
-<script src="js/hewie.js?v=20261204x"></script>
-<script src="js/c37.js?v=20261204x"></script>
-<script src="js/orient.js?v=20261204x"></script>
-<script src="js/opening.js?v=20261204x"></script>
+<script src="lib/pixi.min.js?v=20261204bf"></script>
+<script src="js/data.js?v=20261204bf"></script>
+<script src="js/elem.js?v=20261204bf"></script><script src="js/foes.js?v=20261204bf"></script><script src="js/story.js?v=20261204bf"></script><script src="lang/en.js?v=20261204bf"></script><script src="lang/ja.js?v=20261204bf"></script><script src="lang/zh.js?v=20261204bf"></script><script src="js/i18n.js?v=20261204bf"></script>
+<script src="js/art.js?v=20261204bf"></script>
+<script src="js/fx.js?v=20261204bf"></script>
+<script src="js/qte.js?v=20261204bf"></script>
+<script src="js/beats.js?v=20261204bf"></script><script src="js/game.js?v=20261204bf"></script><script src="js/lumen.js?v=20261204bf"></script>
+<script src="js/hewie.js?v=20261204bf"></script>
+<script src="js/c37.js?v=20261204bf"></script>
+<script src="js/orient.js?v=20261204bf"></script>
+<script src="js/opening.js?v=20261204bf"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

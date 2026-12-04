@@ -153,6 +153,7 @@ window.FX=(function(){
   if(role==='def'){/* #5: guard goes to OUR side (bottom edge), never on the enemy */ring(W/2,H*1.02,'#3db9ff',W*.45,null,4);
    for(let i=0;i<18;i++){spawn({x:W*(.1+Math.random()*.8),y:H*.55+Math.random()*H*.2,vx:(Math.random()-.5)*.6,vy:3+Math.random()*3,color:'#9fe3ff',s:.18,life:600})}
    if(big)api.flash('#3db9ff',.18);if(o.dealt)setTimeout(()=>api.hitFoe(o.dealt,'p','def'),300)}
+  if(role==='buf'){for(let i=0;i<26;i++)setTimeout(()=>spawn({x:W*(.1+Math.random()*.8),y:H*.45+Math.random()*H*.25,vx:(Math.random()-.5)*.5,vy:-(1.5+Math.random()*2.5),color:Math.random()<.6?'#b46cff':'#ffffff',s:.12+Math.random()*.16,life:650,drag:.99}),i*12);ring(W/2,H*.6,'#b46cff',W*.3,null,3);if(big)api.flash('#b46cff',.18)}
   if(role==='sup'){const c=o.aux==='buff'||o.aux==='en'?'#ffd166':'#4fe08f';/* #5: healing light rains DOWN to our team, not on the enemy */
    for(let i=0;i<22;i++)setTimeout(()=>spawn({x:W*(.1+Math.random()*.8),y:H*.5+Math.random()*H*.2,vx:(Math.random()-.5)*.4,vy:3+Math.random()*3,color:Math.random()<.5?c:'#ffffff',s:.12+Math.random()*.16,life:600,drag:.99}),i*14);
    if(o.aux==='en'||o.aux==='draw')num(o.aux==='en'?'+1 ENERGY':'DRAW!',W/2,H*.85,'#ffd166',big)}};

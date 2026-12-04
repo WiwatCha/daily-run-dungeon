@@ -116,7 +116,7 @@ const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=
    step=0;loop=0;next=a.currentTime+.1;timer=setInterval(()=>{if(next<a.currentTime)next=a.currentTime+.05;while(next<a.currentTime+.45){sched(step,next);next+=sx();step++}},40)},
   stop(fast){if(!timer)return;clearInterval(timer);timer=null;const b=bus;if(b&&AC){const n=AC.currentTime;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(b.gain.value,n);b.gain.linearRampToValueAtTime(0,n+(fast?.15:.9));setTimeout(()=>b.disconnect(),1200)}},
   playing:()=>!!timer}})();
-const ICO={atk:'<svg class="ico" viewBox="0 0 24 24"><path d="M14 3h7v7l-9 9-3 1-1-3-4 4-2-2 4-4-3-1 1-3z" fill="currentColor"/></svg>',def:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
+const ICO={buf:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7.1L12 17.3 5.7 21l1.7-7.1L2 9.2l7.1-.6z" fill="currentColor"/></svg>',atk:'<svg class="ico" viewBox="0 0 24 24"><path d="M14 3h7v7l-9 9-3 1-1-3-4 4-2-2 4-4-3-1 1-3z" fill="currentColor"/></svg>',def:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></svg>',
 sup:'<svg class="ico" viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z" fill="currentColor"/></svg>',ch:'<svg class="ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>',
 rest:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 1-9z" fill="currentColor"/></svg>',chest:'<svg class="ico" viewBox="0 0 24 24"><path d="M3 9a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v2H3zm0 3h18v7H3zm8 1v3h2v-3z" fill="currentColor"/></svg>',
 ghost:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-2 2 2 3-2 3 2 2-2 3 2V10a8 8 0 0 0-8-8zm-3 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="currentColor"/></svg>'};
@@ -143,7 +143,7 @@ function cardQTE(c){const early=S.isTut||(S.run&&S.run.room<1);if(c.role==='atk'
 const cardVal=(id,lv)=>{const c=CARDS[id],e={...c.e},m=lvM(lv);if(e.dmg)e.dmg=Math.round(e.dmg*m);if(e.blk)e.blk=Math.round(e.blk*m);if(e.heal)e.heal=Math.round(e.heal*m);return e};
 const effText=e=>{const t=[];if(e.dmg)t.push(TX('โจมตี ')+fmtC(e.dmg*DK)+(e.hits?'×'+e.hits:''));if(e.blk)t.push(TX('โล่ ')+e.blk);if(e.weak)t.push(TX('ศัตรูอ่อนแรง'));if(e.heal)t.push(TX('ฟื้น ')+e.heal);if(e.en)t.push(TX('เร่งชาร์จทีม'));if(e.draw)t.push(TX('จั่ว ')+e.draw);if(e.buff)t.push(TX('ทีมโจมตี +')+e.buff);return t.join(' · ')};
 const linkText=e=>{const t=[];if(e.dmg)t.push('+'+fmtC(e.dmg*DK)+TX(' ดาเมจ'));if(e.hits)t.push(TX('ยิงเพิ่ม ')+e.hits+TX(' ครั้ง'));if(e.blk)t.push('+'+e.blk+TX(' โล่'));if(e.bash)t.push(TX('ดาเมจเท่าโล่'));if(e.draw)t.push(TX('จั่ว ')+e.draw);if(e.en)t.push(TX('เร่งชาร์จทีม'));return t.join(' · ')};
-const mkF=(name,hp,deck,r)=>({name,hp,max:hp,blk:0,weak:0,str:0,buff:0,en:0,inc:1,deck:deck.slice(),draw:shuffle(r,deck.slice()),disc:[],hand:[],lastRole:null,st:{atk:0,def:0,sup:0,link:0,perf:0},plays:{}});
+const mkF=(name,hp,deck,r)=>({name,hp,max:hp,blk:0,weak:0,str:0,buff:0,en:0,inc:1,deck:deck.slice(),draw:shuffle(r,deck.slice()),disc:[],hand:[],lastRole:null,st:{atk:0,def:0,sup:0,buf:0,link:0,perf:0},plays:{}});
 // v20261202k: a new card fills the slot of the card just played (default); P.fillR = old style (always append on the right)
 const handOut=(f,i)=>{f.hand.splice(i,1);if(f.ch)f.ch.splice(i,1);if(!f.ch||P.fillR)return;f.holes=(f.holes||[]).map(h=>h>i?h-1:h);f.holes.push(i);f.holes.sort((a,b)=>a-b)};
 const handIns=(f,id)=>{let i=f.hand.length;if(f.ch&&!P.fillR&&f.holes&&f.holes.length){i=Math.min(f.holes.shift(),f.hand.length);f.holes=f.holes.map(h=>h>=i?h+1:h)}f.hand.splice(i,0,id);if(f.ch)f.ch.splice(i,0,0)};
@@ -175,7 +175,7 @@ const rcpBrk=(f,id)=>Object.values(f.rp||{}).some(v=>v>0)&&!linkReady(f,id);
 const STY={blitz:{n:'BLITZ',i:'⚔️',c:'#ff5a6e',d:TX('โจมตีต่อเนื่องสะสม Momentum +8% ต่อใบ (สูงสุด 5) · เกจ BREAK ขึ้นเร็ว 50% · แต่โดนตีเจ็บขึ้น 15% และโดนตีแล้ว Momentum หาย')},bastion:{n:'BASTION',i:'🛡️',c:'#3db9ff',d:TX('ปัดป้องสำเร็จเก็บ Counter Charge (สูงสุด 3) สวนกลับแรงขึ้นทีละ 50% · ท่าหนักช้าลง 30% · แต่ดาเมจการ์ด -15%')},tactician:{n:'TACTICIAN',i:'✨',c:'#4fe08f',d:TX('การ์ดสนับสนุน +2 วินาทีให้นาฬิกาและเร่งชาร์จเพื่อน · เกจทีมเต็มไว 50% · แต่ดาเมจการ์ด -10%')},harmony:{n:'HARMONY',i:'☯️',c:'#ffd166',d:TX('ทีมสมดุล ดาเมจ +5% และโดนตีเบาลง 5%')}};
 // v56: deck style comes from the recipe you close most this run (fork colour you keep choosing): A red→BLITZ, B blue→BASTION, C green→TACTICIAN
 const styRun=()=>{const z=(S.run&&S.run.zk)||{},e=Object.entries(z).sort((a,b)=>b[1]-a[1]),tot=e.reduce((a,x)=>a+x[1],0);if(!e.length||e[0][1]<3||e[0][1]/tot<.4)return null;return{k:{A:'blitz',B:'bastion',C:'tactician'}[e[0][0]],t:e[0][1]>=8?2:1}};
-const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>c[CARDS[id].role]++);const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};
+const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>{if(c[CARDS[id].role]!=null)c[CARDS[id].role]++});const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};
 const styChip=(st,full)=>`<span class="chip sty" style="--sc:${STY[st.k].c}" title="${E(STY[st.k].d)}">${STY[st.k].i} ${STY[st.k].n}${st.t>1?' II':''}</span>${full?`<span class="sub stytxt">${E(STY[st.k].d)}${st.t>1?TX(' · ขั้น II แรงขึ้น'):''}</span>`:''}`;
 const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k==='blitz'?1+(t>1?.1:.08)*(F.mom||0):k==='bastion'?.85:k==='tactician'?.9:1.05};
 const incM=()=>{const F=S.f;if(!F)return 1;const k=F.sty&&F.sty.k;return(S.isTut?1:INC)*(1-(CK().guard||0))*(F.od?1.5:1)*(k==='blitz'?1.15:k==='harmony'?.95:1)};
@@ -212,7 +212,7 @@ function autoBattle(a,b,r){const A=mkF(a.n,40,a.deck,r),B=mkF(b.n,40,b.deck,r);A
  for(let t=0;t<30;t++){ghostPrep(A,r);ghostExec(A,B,r);endTurn(A);if(B.hp<=0)return true;ghostPrep(B,r);ghostExec(B,A,r);endTurn(B);if(A.hp<=0)return false}return A.hp/A.max>=B.hp/B.max}
 // ----- run state -----
 let S={screen:'title'};const app=document.getElementById('app');
-const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,link:0,perf:0},plays:{},sync:0});
+const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,buf:0,link:0,perf:0},plays:{},sync:0});
 const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
 const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
 const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
@@ -265,7 +265,7 @@ function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.
 
 // ----- v14: grinding (levels, gear, ARK ship, difficulty) -----
 // v45 balance knobs per room type: h = foe HP ×, d = foe damage ×. Tuned with tools/playtest/bot.mjs --bal (see README)
-const BAL={h:{fight:2.6,elite:2.6,ghost:2.5,boss:6},d:{fight:.95,elite:1,ghost:1,boss:.65},r:.12};// r = extra foe damage per planet index
+const BAL={h:{fight:2.3,elite:2.6,ghost:2.5,boss:5.4},d:{fight:.9,elite:1,ghost:1,boss:.65},r:.12};// v59: fight HP 2.6→2.3, dmg .95→.9, boss HP 6→5.4 (bot, after one-colour stars)// r = extra foe damage per planet index
 const GM=1.15,DIFF=[{n:'Normal',e:1,l:1,c:'#38e07b'},{n:'Hard',e:1.5,l:1.6,c:'#ffb22e'},{n:'Nightmare',e:2.2,l:2.5,c:'#ff3b4f'}];
 // v56 HEAT replaces Hard/Nightmare: after a planet is cleared, switch on any of the 7 Trial rules; each = enemies +12%, loot +30%
 const HEAT_K=['chain','tri','onesword','noshield','free','gunner','hourglass'],HEAT_E=.12,HEAT_L=.3;
@@ -284,7 +284,7 @@ const hw=k=>{if(window.HEWIE)setTimeout(()=>HEWIE.react(k),0)};
 const matChips=()=>`<span class="chip gold">${GCI} ${TX("Galaxy Coin")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">💠 ${TX("Stellar Crystal")} ${P.mat.cry}</span>`;
 function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.dif||0,difMax(pi)),train=o.train&&C.clear.includes(pl.id)?o.train:null;if(!planetOpen(pi))return SFX.deny();EL.cur=null;
  const seed=Math.floor(Math.random()*1e8),deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice(),run=blankRun(teamHP(deck));
- run.deck=deck;run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=0;run.heat=train?[]:heatSel(pi);run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*runD(run).e;if(run.heat.includes('free')){run.max=run.hp=Math.ceil(run.max/2)}run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
+ run.deck=deck;if(!train&&!(pi===0&&!((P.camp&&P.camp.clear)||[]).includes(PLANETS[0].id)))run.deck.push(BF_IDS[Math.floor(Math.random()*BF_IDS.length)]);/* v59: 1 Buff card ★ per run after the learning planet */run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=0;run.heat=train?[]:heatSel(pi);run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*runD(run).e;if(run.heat.includes('free')){run.max=run.hp=Math.ceil(run.max/2)}run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
  S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(train){S.screen='cmap';return render()}story(first||window.__auto?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
 const canGo=(k,j)=>{const run=S.run,a=run.at;if(!run.G[k]||!run.G[k][j])return false;return a?k===a[0]+1&&run.G[a[0]][a[1]].nx.includes(j):k===0};
 // v53 Quick save (pause menu): re-write the run auto-save ('ddr3-autorun', v49) from a snapshot taken just BEFORE stepping onto this node, so 'Continue run' replays this fight from its door
@@ -400,9 +400,9 @@ function rcpFire(F,k){const {p,foe}=F,I=RCPI[k],cx=F.tri?1.5:1,zm=F.rcpMul||1;F.
  if(S.f===F&&!S.busy){if(foe.hp<=0){foe.hp=0;check()||render()}else render()}}/* fix: delayed LINK recipe hit can kill the foe */
 async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep();if(!id)return;const c=CARDS[id];
  if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}if(!inCounter(F)||(p.en||0)<ecost(p,id)||(trOn('noshield')&&c.role==='def')){SFX.deny();if(trOn('noshield')&&c.role==='def'&&!window.__auto)FX.bigNum(TX('กฎ: ไม่มีโล่'),'red');return}const md=pmod(p)[id],en0=p.en||0,zpk=F.echoFree!==id?zdPeek(F,id):null;p.zm=zdMul(zpk);p.zL=zpk?!!zpk.lk:null;p.zR=zpk?(zpk.cp&&zdKey(F)?[zdKey(F)]:[]):null;const brk=zpk?!!(zpk.off&&zpk.lost&&!zpk.fev):!S.isTut&&F.echoFree!==id&&!foe.stun&&rcpBrk(p,id),ec=ecost(p,id);p.en-=ec;enDrain(p,en0,ec);if(F.cdisc&&F.echoFree!==id&&!trOn('free'))F.cdisc=0;if(1){const add=c.role==='atk'?(CAMMO.atk+(CK().ammo||0)):0,m0=GUN.ammo;GUN.ammo=Math.min(gunMag(),GUN.ammo+add);GUN.gold=Math.min(GUN.ammo,(GUN.gold||0)+add);if(!window.__auto&&add)setTimeout(()=>S.f===F&&FX.bigNum(`+${add} ${TX('กระสุนทอง')} ×2`,'gold'),120)}
- S.busy=true;S.playing=idx;render();if(c.r>=1&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
+ S.busy=true;S.playing=idx;render();if(c.r>=1&&!c.bf&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
  const res=md==='over'?'perfect':'good',m=md==='over'?1.5:1;// v42: no QTE on card play (Counter phase); OVERCHARGED = x1.5 + perfect crit
- if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ECHO</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ECHO ${TX('ต่อดาวแทน!')}`,'gold'),200)}if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ENCORE พร้อม!'),'gold'),700)}}
+ if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;if(F.bcr&&F.bcr.n>0&&c.e.dmg){p.critC+=F.bcr.cc;p.critD+=F.bcr.cd;F.bcr.n--}window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ECHO</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ECHO ${TX('ต่อดาวแทน!')}`,'gold'),200)}if(c.bf)bfApply(F,c,!!(zpk&&zpk.bfp));if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ENCORE พร้อม!'),'gold'),700)}}
  if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'));if(CK().ovc){F.ovc=(F.ovc||0)+1;if(F.ovc>=3){F.ovc=0;enAdd(1);S.log.push('<b>OVERCLOCK!</b> Energy +1');if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('OVERCLOCK!','gold'),300)}}F.ctrN=(F.ctrN||0)+1;F.phD=(F.phD||0)+(o.dealt||0);if(o.link||o.em>1)armHit(F,1);
  if(c.role==='atk'&&o.link&&!S.isTut){const was=F.exp>0;F.exp=3.5;if(!was&&!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('EXPOSED ×2.5','gold'),550)}// v51: EXPOSED only from a LINKed attack
  if(o.rcp&&o.rcp.length&&o.em>1&&!S.isTut){armHit(F,1);enAdd(1);F.rupN=(F.rupN||0)+1;S.log.push(`<b>ELEMENTAL RUPTURE!</b> 🛡 -1 · +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('RUPTURE! 🛡-1 +1⚡','gold'),300)}/* v51 */
@@ -634,9 +634,11 @@ function check(){const {p,foe,type}=S.f,run=S.run;
    merge(p);run.hp=p.hp;dprog('win');addScore(`${TX("ชนะ")} ${foe.name}`,{fight:100,elite:250,ghost:300,boss:600}[type]);if(tg[0]){if(tg[1])addScore(`${TX("เวลา")} ${tg[0]}`,tg[1]);S.log.push(`${TX("เคลียร์เกรด")} ${tg[0]}`)}
    if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
   if(window.__auto)after();else{S.busy=true;render();setTimeout(()=>{S.busy=false;after()},1500)}return true}return false}
-const merge=p=>{for(const k in p.st)S.run.st[k]+=p.st[k];for(const k in p.plays)S.run.plays[k]=(S.run.plays[k]||0)+p.plays[k]};
+const merge=p=>{for(const k in p.st)S.run.st[k]=(S.run.st[k]||0)+p.st[k];for(const k in p.plays)S.run.plays[k]=(S.run.plays[k]||0)+p.plays[k]};
 function rewardOpts(type){const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[];
- for(let n=0;o.length<3&&n<200;n++){const v=r(),rar=type==='chest'?(v<.62?1:v<.93?2:3):type==='fight'?(v<.58?0:v<.9?1:v<.985?2:3):(v<.25?0:v<.68?1:v<.93?2:3);const bi=PLANETS.map(p=>p.boss),pool=IDS.filter(k=>CARDS[k].r===rar&&(!bi.includes(k)||P.own[k]));if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}return o}
+ for(let n=0;o.length<3&&n<200;n++){const v=r(),rar=type==='chest'?(v<.62?1:v<.93?2:3):type==='fight'?(v<.58?0:v<.9?1:v<.985?2:3):(v<.25?0:v<.68?1:v<.93?2:3);const bi=PLANETS.map(p=>p.boss),pool=IDS.filter(k=>CARDS[k].r===rar&&(!bi.includes(k)||P.own[k]));if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}
+ /* v59: Buff cards ★ come from rewards (elite/ghost/chest always offer one, fights 30%), max 3 in the run deck */
+ if(bfOn()&&o.length&&S.run.deck.filter(k=>CARDS[k]&&CARDS[k].bf).length<3&&(type!=='fight'||r()<.3))o[o.length-1]=pick(r,BF_IDS);return o}
 function habits(st){const a=st.atk+st.def?st.atk/(st.atk+st.def):.5,pl=st.atk+st.def+st.sup||1;return{aggr:+a.toFixed(2),linky:+Math.min(1,st.link/pl*1.6).toFixed(2)}}
 function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.done)return;S.done=true;EL.cur=null;
  if(alive)addScore(TX('เลือดเหลือ ×3'),run.hp*3);if(run.st.link)addScore(`LINK ${run.st.link} ${TX("ครั้ง ×15")}`,run.st.link*15);if(run.st.perf)addScore(`PERFECT ${run.st.perf} ${TX("ครั้ง ×10")}`,run.st.perf*10);
@@ -651,7 +653,7 @@ function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.d
 // - All stars lit = SUPERNOVA. ✦ Echo (from PERFECT QTEs) stands in for one wrong card.
 // - QTE/intercept only reduce damage taken (v54).
 const ECHO_MAX=2,FC_PCT={fight:.35,elite:.25,ghost:.25,boss:.13},RCP_PCT={fight:.11,elite:.08,ghost:.08,boss:.04};
-const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว'};
+const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f',buf:'#b46cff'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:'บัฟ'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว',buf:'ม่วง'},ZANY=['atk','def','sup','buf'];
 // 12 zodiac signs as one path of 7 stars each (0..100 box). Fewer stars take a subset of the same path.
 // v58 (TUM #6): shapes follow the real constellations. [th, en, points, lines, symbol]; the first N points are the playable stars
 // (6 normal, 9 boss, 3 on the first learning floors), the rest are faint background stars. Lines join stars by index.
@@ -685,33 +687,42 @@ const zName=z=>typeof LANG==='undefined'||LANG==='th'?'ราศี'+z.th:z.en;
 const ZMUL=[.15,.25,.4,.6,.6],ZD_CARD=.5,DARK_MAX=2;
 function zdSegN(F){const fl=runFloor();if(lrnPl()&&fl<4)return 1;return F.type==='boss'?3:2}
 function zdOpts(F){const fl=runFloor();if(lrnPl()&&fl<2)return['A'];if(lrnPl()&&fl<4)return['A','B'];const a=['A','B','C'],k=Math.floor(Math.random()*3);a.splice(k,1);return Math.random()<.5?a:a.reverse()}
-function zdNew(F){if(!F||S.isTut)return;const N=zdSegN(F),segs=Array.from({length:N},()=>({k:null,o:zdOpts(F)})),roles=Array(N*3).fill(null),ck=Array.from({length:N},(_,j)=>j*3+2);
+// v59 (TUM #5): ONE colour per star. No fork stars: each segment's recipe is picked when the constellation appears.
+// Purple ★ Buff star = the middle star of 1 segment (boss: 2) once the learning floors are done: ANY card lights it,
+// a Buff card on it gets its powered effect. A Buff card anywhere else = base effect, the line neither moves nor breaks.
+const bfOn=()=>!S.isTut&&!(lrnPl()&&runFloor()<4);
+function zdBfStars(F,N){if(!bfOn()||N<2)return[];const n=2,/* v59 tune (bot): 2 ★ per constellation (fights: both segments, boss: 2 of 3) to make up for the removed fork stars */j=[...Array(N).keys()].sort(()=>Math.random()-.5).slice(0,n);return j.map(x=>x*3+1).sort((a,b)=>a-b)}
+function zdNew(F){if(!F||S.isTut)return;const N=zdSegN(F),segs=Array.from({length:N},()=>{const o=zdOpts(F);return{k:o[Math.floor(Math.random()*o.length)],o}}),ck=Array.from({length:N},(_,j)=>j*3+2);
+ for(let j=1;j<N;j++)if(segs[j].k===segs[j-1].k){const alt=['A','B','C'].filter(k=>k!==segs[j-1].k&&(segs[j].o.length>1?true:k===segs[j].k));if(alt.length&&segs[j].o.length>1)segs[j].k=alt[Math.floor(Math.random()*alt.length)]}
+ const roles=segs.flatMap(g=>RCP[g.k]),bs=zdBfStars(F,N);
  const pl=(typeof PLANETS!=='undefined'&&S.run&&PLANETS[S.run.pi||0])||{},L=ZPLAN[pl.id]||ZPLAN.ignis,n=(F.zd&&F.zd.n)||0,key=L[(zHash(F.foe.name)+n+(F.foe.ph2?1:0))%L.length],Z=ZSIGN[key];
- F.zd={key,th:Z[0],en:Z[1],pts:zPts(Z[2],N*3),roles,ck,segs,i:0,base:0,mult:1,dark:(F.zd&&F.zd.dark)||0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
- if(!window.__auto&&S.f===F){if(segs[0].o.length>1)setTimeout(()=>S.f===F&&tutShow('zdB'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
+ F.zd={key,th:Z[0],en:Z[1],pts:zPts(Z[2],N*3),roles,ck,segs,bs,pre:0,i:0,base:0,mult:1,dark:(F.zd&&F.zd.dark)||0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
+ if(!window.__auto&&S.f===F){if(N>1||bs.length)setTimeout(()=>S.f===F&&tutShow('zds'),1400);if(bs.length)setTimeout(()=>S.f===F&&tutShow('zbf'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
 const zdSegI=z=>Math.min(z.segs.length-1,Math.floor(z.i/3));
 const zdFork=z=>!!z&&z.i<z.roles.length&&z.i%3===0&&!z.segs[zdSegI(z)].k;
-const zdWants=F=>{const z=F&&F.zd;if(!z||z.i>=z.roles.length||z.dark>0)return[];if(zdFork(z))return z.segs[zdSegI(z)].o.map(k=>RCP[k][0]);return[z.roles[z.i]]};
+const zdBs=(z,i)=>!!(z&&z.bs&&z.bs.includes(i==null?z.i:i));
+const zdWants=F=>{const z=F&&F.zd;if(!z||z.i>=z.roles.length||z.dark>0)return[];if(zdBs(z))return ZANY;if(zdFork(z))return z.segs[zdSegI(z)].o.map(k=>RCP[k][0]);return[z.roles[z.i]]};
 const zdWant=F=>zdWants(F)[0];
 const zdMatch=(F,id)=>!!(F&&F.zd&&!F.foe.stun&&CARDS[id]&&zdWants(F).includes(CARDS[id].role));
 // how a card will count BEFORE it is applied: {on, cp, lk, ew, off, lost, fev, dk, role, r}
-function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2;
+function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2,bs=zdBs(z),bfp=bs&&!!c.bf?1:0;
+ if(c.bf&&!bs)return{bf:1};// v59: buff card off the purple star = base effect, line untouched
  if(z.dark>0&&!F.foe.stun)return{dk:1};
- if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r};
- if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r};
+ if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r,bfp};
+ if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r,bfp,bs:bs?1:0};
  if(F.ew>0&&!echoLocked()&&w.length)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
  return{off:1,lost:z.i>z.base}}
 const zdMul=pk=>!pk?null:pk.fev?.6:ZD_CARD;
 const zdKey=F=>{const z=F.zd;return z&&z.segs[zdSegI(z)].k};
 function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
  if(pk.on){const at=z.i,j=zdSegI(z),sg=z.segs[j];
-  if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=1}
+  if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
   z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
   if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
   zdFx(F,at,pk.cp);
-  if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last')}
+  if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
  else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off')}}
-function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;if(z.i<z.roles.length){const j=zdSegI(z);z.segs[j].k=null;for(let q=j*3;q<j*3+3;q++)z.roles[q]=null}F.dirty=1;
+function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;/* v59: colours stay (one colour per star) */
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
@@ -727,10 +738,17 @@ function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHi
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>★ SUPERNOVA!</b> ${zName(z)} ${dDmg(d)}`);
  if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText('★ SUPERNOVA!','gold',`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
  if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
+// v59 Buff card effects. pw = played on the purple ★ star (powered).
+function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';
+ if(c.bf==='atk'){const v=(pw?c.bs:c.e).buff||0;if(pw)p.buff+=v-(c.e.buff||0);/* applyCard already added e.buff */t=`ATK +${v}`}
+ else if(c.bf==='mul'){const v=pw?1:.3;if(z&&z.i<z.roles.length&&z.i%3===0&&!pw)z.pre=Math.round(((z.pre||0)+v)*100)/100;else if(z)z.mult=Math.round((z.mult+v)*100)/100;t=`Mult +${v}`;F.dirty=1}
+ else if(c.bf==='crit'){F.bcr=pw?{n:3,cc:1,cd:.5}:{n:2,cc:.3,cd:0};t=pw?'CRIT ×3':'CRIT +30%'}
+ F.bfN=(F.bfN||0)+1;if(pw)F.bfP=(F.bfP||0)+1;S.log.push(`<b>★ ${c.n}</b>${pw?' POWERED!':''} ${t}`);
+ if(!window.__auto)setTimeout(()=>S.f===F&&(pw?bigText(`★ ${c.sk}!`,'gold',TX(c.bt[1])):FX.bigNum(`★ ${t}`,'gold')),180)}
 // captain (or No.37) speaks short hints with a mood portrait while hints are on
 function zHint(F,k){if(window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
  const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: SUPERNOVA!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว SUPERNOVA!','focus']}[k];
- if(L)setTimeout(()=>S.f===F&&bark(who,L[0],L[1]),k==='off'?500:200)}
+ const L2=k==='next'&&zdBs(F.zd)?[EN?'Purple ★ star: any card links. A Buff card gets full power!':'ดาวม่วง ★ ลงใบไหนก็ต่อได้ การ์ดบัฟได้พลังเต็ม!','hype']:L;if(L2)setTimeout(()=>S.f===F&&bark(who,L2[0],L2[1]),k==='off'?500:200)}
 // v53 hint tiers (Aura): 2 = full (star-coloured glow + best-card nudge), 1 = small colour dot only, 0 = nothing.
 // Planet 1: floors 1–4 full, 5–7 dot, from floor 8 off (popup once). Options can force it back on, Normal only.
 const hintForced=()=>P.aura===true&&((S.run&&S.run.dif)||0)===0;
@@ -738,7 +756,7 @@ function hintLv(){if(S.isTut)return 2;if(hintForced())return 2;if(P.aura===false
 function hintGate(){if(S.isTut||!S.run)return;const early=(S.run.pi||0)===0&&runFloor()<7;if(hintForced()&&!early)S.run.ast=1;if(P.hintOff||early)return;P.hintOff=1;saveP();if(P.aura==null)setTimeout(()=>S.screen==='fight'&&tutShow('hintoff'),900)}
 const astTag=()=>S.run&&S.run.ast?`<b class="asttag" title="${TX('เปิดตัวช่วย LINK ในตัวเลือกเกม')}">Assist</b>`:'';
 // best-card helper: zodiac first
-function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk||pk.dk)return 0;if(pk.ew)return 1.2;if(pk.on)return(pk.cp?4:3)+(pk.r||0)*(pk.cp?.5:-.15);return pk.lost?-3:-1}
+function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk||pk.dk||pk.bf)return 0;if(pk.ew)return 1.2;if(pk.bfp)return 5;if(pk.on)return(pk.cp?4:3)+(pk.r||0)*(pk.cp?.5:-.15);return pk.lost?-3:-1}
 // fixed QTE rhythm per enemy: n normal, f fast, s slow, b breathe (ring grows back out, then closes), h feint (hold)
 const QPAT={fight:['nnfs','bnnf','ffsn','snbf'],big:['nhfb','fbhs','hnff','bshn']};
 function qPat(F){const L=QPAT[F.type==='fight'?'fight':'big'],t=L[(zHash(F.foe.name)+(F.foe.ph2?1:0))%L.length];F.qpi=(F.qpi||0);const k=t[F.qpi%t.length];F.qpi++;return k}
@@ -757,12 +775,12 @@ function zdSVG(z,mini){const sz=i=>z.ck.includes(i)?8.5:6,P=z.pts,n=P.length,Zs=
    :P.slice(1).map((p,j)=>`<line class="zl" data-j="${j}" x1="${P[j][0]}" y1="${P[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join(''),
   deco=Zs?ALL.slice(n).map(p=>`<circle class="zdo" cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join(''):'';
  return`<svg viewBox="-12 -12 124 124" class="zsvg"><defs><linearGradient id="zmet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2fa"/><stop offset=".45" stop-color="#8d96a8"/><stop offset=".55" stop-color="#5d6576"/><stop offset="1" stop-color="#c3cad8"/></linearGradient></defs>${rad}${bg}${lines}${deco}
- ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
+ ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''} ${zdBs(z,i)?'bf':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zbfr"><circle r="${(sz(i)*1.75).toFixed(2)}"/><path d="${ZSTAR(sz(i)*2.25)}"/></g><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
 const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
-function zcol(z,i){const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
+function zcol(z,i){if(zdBs(z,i))return`--zc:${ZROLE_C.buf}`;const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
+function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('bf',zdBs(z,i));g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
  el.querySelectorAll('.zl:not(.zdec)').forEach(l=>l.classList.toggle('on',l.dataset.a!=null?Math.max(+l.dataset.a,+l.dataset.b)<z.i:+l.dataset.j<z.i-1))}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
@@ -789,9 +807,9 @@ function zdChainBreak(i){const p=zdStarAt(i);
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;el.classList.remove('brk');void el.offsetWidth;el.classList.add('brk');setTimeout(()=>el.classList.remove('brk'),600)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',ZROLE_C[zdWant(F)])}
+function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
-const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null};
+const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};
 const zCard=(role,glow)=>`<span class="tpc ${glow?'g':''}" style="--zc:${ZROLE_C[role]}"><i>${ICO[role]}</i><b>${TX(ROLE[role].n)}</b></span>`;
 const zFoe=()=>`<div class="tpf"><div class="hxarm"><span>🛡 ${TX('เกราะแสง')}</span><i class="on"></i><i class="on"></i><i></i></div><div class="tpbar hp"><i style="width:70%"></i><em>HP</em></div><div class="brk hxbrk"><span>BREAK</span>${'<i class="f"></i>'.repeat(4)}${'<i></i>'.repeat(4)}</div></div>`;
@@ -802,8 +820,10 @@ const TCARD={
  zd1:[['ต่อดาว = ชนะ',zPic(['atk','def','sup'],1),'ศัตรูทุกตัวมี<b>กลุ่มดาวราศี</b>ทางซ้ายของฉาก<br><b>ดาวที่กะพริบ = การ์ดใบต่อไป</b> ตัวเลขบอกลำดับ'],
   ['สีดาว = บทบาทการ์ด',`<div class="tprow">${zCard('atk',1)}${zCard('def')}${zCard('sup')}</div>`,'<b style="color:#ff4d5e">แดง</b> = โจมตี · <b style="color:#3db9ff">ฟ้า</b> = ป้องกัน · <b style="color:#4fe08f">เขียว</b> = สนับสนุน<br>การ์ดที่ตรงกับดาวจะเรืองสีเดียวกัน'],
   ['ครบทุกดวง = SUPERNOVA',zPic(['atk','def','sup'],3,{nova:1}),'ต่อดาวครบรูป = <b>SUPERNOVA</b> ดาเมจก้อนใหญ่<br>ลงผิดดาว = เส้นแตก ย้อนไปดาวแรกของช่วง']],
- zdB:[['ดาวทางแยก',zPic(['atk','def','sup'],0,{fork:['A','B']}),'ดาวแรกของแต่ละช่วงมี <b>2 สี</b> ลงสีไหนก็ได้<br>สีที่เลือกจะบอกอีก 2 ดวงที่เหลือ · มือไม่มีสีหนึ่ง ก็ไปอีกทาง'],
+ zds:[['ดาว 1 ดวง = 1 สี',zPic(['def','atk','sup'],0),'ดาวทุกดวง<b>มีสีเดียว</b> เห็นครบตั้งแต่ต้น<br>ดูดาวที่กะพริบ แล้วลงการ์ดสีนั้น · มือไม่มีสีที่ต้องการ? <b>ทิ้งการ์ด</b>หรือใช้ <b>✦ Echo</b>'],
   ['Mult ×',zPic(['atk','def','sup'],2,{cap:'<b class="tpm">×1.65</b>'}),'ทุกใบที่ตรงดาวเพิ่ม <b>Mult</b> ตามความหายาก<br>N +0.15 · SR +0.25 · SSR +0.4 · UR +0.6 · <b>ใบปิดช่วงได้ ×2</b><br>ปิดช่วง = ท่าพิเศษ × Mult → <b>เก็บใบแรงไว้ปิดท้าย</b>']],
+ zbf:[['ดาวม่วง ★ = ดาวบัฟ',zPic(['atk','buf','sup'],1,{bs:[1]}),'ดาวม่วง ★ <b>ลงการ์ดใบไหนก็ต่อได้</b><br>ถ้าลง<b>การ์ดบัฟ ★</b> ตรงดาวนี้ = <b>พลังเต็ม</b>'],
+  ['การ์ดบัฟ ★',`<div class="tprow">${zCard('buf',1)}</div>`,'การ์ดม่วง ★ ไม่ใช่ลูกเรือ ได้ 1 ใบตอนเริ่มรัน และจากรางวัล<br>ลงที่อื่น = เอฟเฟกต์ปกติ และ<b>ไม่ทำให้ดาวแตก</b> · <b>เก็บไว้รอดาวม่วง</b> ได้พลังแรงกว่ามาก<br>⚔ โอเวอร์ไดรฟ์ ทีมตีแรง · × แอมป์คอมโบ Mult · ◎ เลนส์คริ']],
  zd5:[['ดาวใหญ่ = จุดเซฟ',zPic(['atk','def','sup','sup','atk'],3,{ck:[2]}),'กลุ่มดาวมีหลายช่วง ดาวใหญ่คือ<b>จุดเซฟ</b><br>ลงผิดดาว = ย้อนไปดาวแรกของช่วงนั้น Mult หาย และศัตรูบุก +1 ฮิต']],
  dark:[['ดาวติดโซ่ ⛓',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรู<b>ล่ามโซ่</b>ดาวถัดไป (ดาวกลายเป็นสีเทา มีเป้าแดงหมุนรอบ)<br><b>ใช้ปืน: แตะดาวติดโซ่เพื่อยิงโซ่ให้ขาด</b> (กระสุน 1 นัด) ดาวจะกลับเป็นสีเดิม แล้วต่อดาวต่อ']],
  parry:[['ปัดดาบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b>→</b></div>`,'ลูกศรขึ้นก่อน จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดตามลูกศร<br>ปัดได้ = ลดดาเมจที่โดน (ไม่ทำดาเมจศัตรู)'],
@@ -812,7 +832,7 @@ const TCARD={
  boss1:[['แผงศัตรู',zFoe(),'บนลงล่าง: <b>เกราะแสง 🛡</b> → <b>HP</b> → <b>BREAK</b>'],
   ['เกราะแสง 🛡',zFoe(),'มีเกราะ = การ์ดตีได้<b>ครึ่งเดียว</b><br>ต่อดาว / ปิดช่วงดาว ทุบเกราะทีละแผ่น · <b>SUPERNOVA ทุบหมด</b>'],
   ['BREAK',zFoe(),'ต่อดาว การ์ดโจมตี ยิงจุดอ่อน = เติม BREAK<br><b>BREAK เต็ม = ศัตรูมึน (FEVER)</b> ตีแรงขึ้น ข้ามรอบบุก']]};
-const TLIB=['o2','zd1','zdB','zd5','parry','dark','ewc','boss1'];
+const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
@@ -964,7 +984,7 @@ function encState(F){if(F.echo)return{k:'rdy',f:1};if(F.ph==='assault'&&!F.foe.s
 function encFrame(F){if(!encOn(F))return'';const s=encState(F),e=F.echo,id=e&&e.id,rdy=!!(id&&inCounter(F)),tag=rdy?'button':'div';
  return`<${tag} class="encf2 ${s.k}" ${rdy?'data-a="echo"':'aria-hidden="true"'} style="--ef:${Math.round(s.f*100)}%"><i class="eff"></i><i class="efg"></i><b class="efl">ENCORE</b>${id?`<i class="eca">${heroArt(id)}</i>`:`<span class="efi">${s.k==='rdy'?'▶':'♪'}</span>`}<span class="efn">${s.k==='chg'?`PERFECT ${s.n}/${s.m}`:s.k==='rdy'?(id?E(CARDS[id].n)+' · 0⚡':TX('ลงการ์ดใบแรก = ร่ายซ้ำฟรี')):TX('PERFECT ทุกฮิต')}</span><em class="efs">${s.k==='rdy'?TX('พร้อมใช้!'):s.k==='chg'?TX('กำลังชาร์จ'):TX('ว่าง')}</em>${rdy?'<kbd class="pck">T</kbd>':''}</${tag}>`}
 function encGauge(F){const z=F&&F.zd;if(!z||S.isTut)return'';const n=z.roles.length;
- return`<div class="encg2 ${z.i>=n?'full':''}"><b class="egl">${ENC_ZD?'ENCORE <br>GAUGE':'ZODIAC <br>STARS'}</b><span class="egs">${z.roles.map((r,i)=>`<i class="${i<z.i?'on':''}" style="--c:${i<z.i&&r?ZROLE_C[r]:'#9aa3b5'}">★</i>`).join('')}</span><b class="egn">${z.i}<small>/${n}</small></b></div>`}
+ return`<div class="encg2 ${z.i>=n?'full':''}"><b class="egl">${ENC_ZD?'ENCORE <br>GAUGE':'ZODIAC <br>STARS'}</b><span class="egs">${z.roles.map((r,i)=>`<i class="${i<z.i?'on':''}" style="--c:${i<z.i&&r?(zdBs(z,i)?ZROLE_C.buf:ZROLE_C[r]):'#9aa3b5'}">★</i>`).join('')}</span><b class="egn">${z.i}<small>/${n}</small></b></div>`}
 const encLegend=()=>`<div class="enleg"><span class="emp"><i></i><b>${TX('ว่าง')}</b></span><span class="chg"><i></i><b>${TX('ชาร์จ')}</b></span><span class="rdy"><i></i><b>${TX('พร้อมใช้')}</b></span></div>`;
 function encUI(){const F=S.f;if(!F||S.screen!=='fight'||window.__auto)return;const g=encGauge(F),f=encFrame(F),st=encState(F).k;
  document.querySelectorAll('#app .encw-g').forEach(el=>{if(el.dataset.k!==g){el.dataset.k=g;el.innerHTML=g}});
@@ -1017,7 +1037,7 @@ const outChips=e=>{const t=[];if(e.dmg)t.push(`<i class="o-atk"><s>⚔</s>${fmtC
 const COSTZ='<svg class="ezap" viewBox="0 0 100 100" aria-hidden="true"><g class="ez1"><ellipse cx="50" cy="50" rx="47" ry="20" transform="rotate(-25 50 50)"/></g><g class="ez2"><ellipse cx="50" cy="50" rx="46" ry="24" transform="rotate(35 50 50)"/></g><path class="ez3" d="M8 40 L18 44 L14 50 L24 55 M80 18 L76 28 L84 30 L78 40 M70 88 L74 78 L66 76 L70 68"/><path class="ez4" d="M88 60 L80 64 L86 70 L78 76 M20 14 L26 22 L18 26 L24 34 M34 92 L40 84 L32 82"/></svg>';
 function cardHTML(id,attr,o={}){const c=CARDS[id],ro=ROLE[c.role],lv=lvl(id),e=cardVal(id,lv),adv=o.foeEl&&c.role==='atk'?EL.adv(c.el,o.foeEl):'',fb=o.field&&o.field===c.el;return`<button class="card r${c.r} ${stars(id)>=10?'aw':stars(id)>=5?'s5':''} ${adv?'eadv':''} ${fb?'efield':''} ${o.ready||o.star?'ready':o.lsoon?'lsoon':''} ${o.full?'full':''} ${o.tut?'tutpick':''} ${o.go?'go':''} ${o.mod?'gild':''} ${o.jam?'jam':''}" style="--c:${ro.h};--rc:${RAR[c.r][1]}" ${attr} ${o.dis?'disabled':''} aria-label="${c.n} ${ro.n}">
  <span class="art">${heroArt(id)}</span>${o.pop&&heroImg(id,{full:1})?`<span class="popw" aria-hidden="true"><img class="pop" src="${heroImg(id,{full:1})}" alt="" draggable="false" loading="lazy"></span>`:''}${EL.badge(c.el,'onc')}${starsHTML(id)}${armChip(id)}${adv?`<span class="advl" style="--ec:${ELEM[c.el].c}">${TX("ชนะทาง")} ${adv}</span>`:fb?`<span class="advl fl" style="--ec:${ELEM[c.el].c}">${TX("สนาม +10%")}</span>`:''}<span class="ecost" title="Energy">${COSTZ}<b>${o.cost??ccost(id)}</b><i class="ebolt">⚡</i></span>${o.mod?`<b class="gbadge" title="${GILD[o.mod].n}">✦ ${GILD[o.mod].i}</b>`:''}${o.jam?'<b class="jbadge">JAM +1</b>':''}${o.rcp&&o.rcp.length?`<b class="rcpb" title="${TX('ปิดสูตร LINK')}">${o.rcp.map(k=>RCPI[k].i).join('')}</b>`:''}${o.star?'<b class="rcpb star">✦</b>':''}${o.chg!=null?`<span class="chg" style="--ch:${o.chg.toFixed(3)}"></span>`:''}<span class="role">${ICO[c.role]}${ro.n}</span>${o.lka?`<span class="lka" style="--lc:${ROLE[c.lk.after].h}" title="${TX('LINK เมื่อเล่นต่อจาก')} ${ROLE[c.lk.after].n}">LINK←${ICO[c.lk.after]}</span>`:''}<span class="rar">${RAR[c.r][0]}</span><span class="frm"></span>${o.tag||''}
- <span class="bd"><span class="nm">${c.n}${NOMETA?'':`<small>Lv${lv}</small>`}</span><span class="tx oc">${outChips(e)}</span><span class="lk"><b style="color:var(--gold)">LINK</b> ${linkText(c.lk.e)}</span><span class="lks" style="--lc:var(--gold)">🔗 LINK <b>${linkText(c.lk.e)||''}</b></span></span></button>`}
+ <span class="bd"><span class="nm">${c.n}${NOMETA?'':`<small>Lv${lv}</small>`}</span><span class="tx oc">${c.bf?`<i class="o-bf">${TX(c.bt[0])}</i>`:outChips(e)}</span>${c.bf?`<span class="lk bfl">${TX(c.bt[1])}</span><span class="lks bfl" style="--lc:#b46cff"><b>${TX(c.bt[1])}</b></span>`:`<span class="lk"><b style="color:var(--gold)">LINK</b> ${linkText(c.lk.e)}</span><span class="lks" style="--lc:var(--gold)">🔗 LINK <b>${linkText(c.lk.e)||''}</b></span>`}</span></button>`}
 const ehpL=type=>type==='boss'?3:type==='elite'||type==='ghost'?2:1,HPC=['#ff2d55','#ff7a2e','#c43dff','#ff4fa8','#ffb22e'];
 function ehpVals(foe,type){const L=ehpL(type),per=foe.max/L,hp=Math.max(0,foe.hp),li=Math.max(1,Math.ceil(hp/per-1e-9)),inL=hp<=0?0:(hp-(li-1)*per)/per;return{L,li,inL,per}}
 function ehp(foe,type){const v=ehpVals(foe,type),lag=foe.lag!=null&&foe.lag>foe.hp?foe.lag:foe.hp,lv=ehpVals({hp:lag,max:foe.max},type),lagP=lv.li>v.li?1:lv.inL,fr=foe.hp/foe.max,
@@ -1436,7 +1456,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='tutnext'){tutAdvance();render()}
  else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}
  else if(a==='lestry'){if(window.QX&&!QX.busy())QX.run('sigil',{n:2,slow:1.5,label:TX('ลองตัดผนึก!'),pos:stagePos()}).then(r=>{SFX[r]&&SFX[r]()})}
- else if(a==='enter')enterRoom(b.t);else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
+ else if(a==='enter')enterRoom(b.t);else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm&&!CARDS[b.id].bf){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
  else if(a==='heal'){S.run.hp=Math.min(S.run.max,S.run.hp+Math.round(S.run.max*.3));SFX.heal();nextRoom()}
  else if(a==='remove'){S.run.deck.splice(+b.i,1);nextRoom()}else if(a==='home'){S={screen:'home'};saveP();render()}else if(a==='closehelp'){S.help=false;render()}
  if(['deck','gacha','shop'].includes(a))render();if(window.scrollTo&&['planet','ark','rift','cnode','opening','start','practice','random','tut','enter','home','take','skip','heal','remove','deck','gacha','shop'].includes(a))window.scrollTo({top:0})}
