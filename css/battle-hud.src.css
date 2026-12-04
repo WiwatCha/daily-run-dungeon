@@ -119,34 +119,12 @@ body.hud2[data-view=fight] .stagewrap .bubble .ftimer{position:static!important;
 body.hud2[data-view=fight] .stagewrap .bubble .ftt{font-size:$15!important}
 
 /* ===== Zodiac: hologram sphere right of the enemy ===== */
-body.hud2[data-view=fight] .fx-l{position:absolute!important;right:$455!important;top:$205!important;left:auto!important;width:$360!important;height:$380!important;display:block!important;z-index:2;pointer-events:none;background:none!important;border:0!important}
+body.hud2[data-view=fight] .fx-l{position:absolute!important;right:$425!important;top:$135!important;left:auto!important;width:$480!important;height:$560!important;display:block!important;z-index:2;pointer-events:none;background:none!important;border:0!important}
 body.hud2[data-view=fight] .fx-l .zdslot{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
 body.hud2[data-view=fight] .fx-l .encp{display:none!important}
-body.hud2 #zdx.pc{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;padding:0!important;isolation:isolate}
-body.hud2 #zdx.pc::before{display:block!important;content:'';position:absolute;left:0;right:0;top:$34;aspect-ratio:1;z-index:-1;border-radius:50%;border:1px solid rgba(53,240,255,.45);
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%236fe8ff' stroke-width='1' opacity='.45'%3E%3Cellipse cx='180' cy='180' rx='178' ry='60' transform='rotate(-14 180 180)'/%3E%3Cellipse cx='180' cy='180' rx='178' ry='120' transform='rotate(-14 180 180)' opacity='.6'/%3E%3Cellipse cx='180' cy='180' rx='60' ry='178' transform='rotate(18 180 180)'/%3E%3Cellipse cx='180' cy='180' rx='125' ry='178' transform='rotate(18 180 180)' opacity='.6'/%3E%3Cellipse cx='180' cy='180' rx='178' ry='30' transform='rotate(62 180 180)' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat,
-  radial-gradient(circle at 38% 30%,rgba(140,230,255,.35),rgba(40,90,180,.28) 40%,rgba(10,20,60,.22) 66%,rgba(10,20,60,0) 71%);
- box-shadow:inset 0 0 $40 rgba(53,240,255,.25),0 0 $30 rgba(53,240,255,.15)}
-body.hud2 #zdx.pc::after{content:'';position:absolute;left:50%;top:calc($34 + 50%);width:120%;height:calc(50% + $80);translate:-50% 0;z-index:-2;pointer-events:none;
- background:linear-gradient(to top,rgba(53,240,255,.42),rgba(53,240,255,.06) 70%,transparent);clip-path:polygon(44% 100%,56% 100%,100% 0,0 0)}
-body.hud2 #zdx.pc .zft{position:relative}
-body.hud2 #zdx.pc .zft::before{content:'';position:absolute;left:50%;top:calc(100% + $60);width:$190;height:$40;translate:-50% 0;border-radius:50%;pointer-events:none;
- background:radial-gradient(ellipse,#bffaff 0 18%,#35f0ff 30%,rgba(53,240,255,.25) 55%,transparent 72%);box-shadow:0 0 $40 #35f0ff;outline:2px solid rgba(53,240,255,.55);outline-offset:$8}
-body.hud2 #zdx.pc .zcap{background:none!important;margin:0!important;padding:0 $10!important;align-self:flex-start;text-shadow:0 0 $10 var(--cy,#35f0ff)}
-body.hud2 #zdx.pc .zcap b{font-size:$17!important;color:#bffaff!important;letter-spacing:.12em}body.hud2 #zdx.pc .zcap small{font-size:$11!important}
-body.hud2 #zdx.pc .zcap .zsym{width:$26!important;height:$26!important;font-size:$15!important}
-body.hud2 #zdx.pc .zsvg{flex:1;min-height:0;width:100%}
-body.hud2 #zdx.pc .zrad,body.hud2 #zdx.pc .zsweep{display:none}
-body.hud2 #zdx.pc .zft{font-size:$14!important}
-/* stars: only the star to press now is a blinking star in ONE colour; done = filled dot, not yet = hollow dot */
-body.hud2 #zdx.pc .zst .zed{display:none}
-body.hud2 #zdx.pc .zst:not(.nx):not(.dk) .zsp{transform:scale(.42);transform-box:fill-box;transform-origin:center;stroke-width:5;stroke-linejoin:round}
-body.hud2 #zdx.pc .zst:not(.on):not(.nx):not(.dk) .zsp{fill:none!important;stroke:#bfe9ff!important;opacity:.7;stroke-width:3.5}
-body.hud2 #zdx.pc .zst.on .zsp{fill:#e8f8ff!important;stroke:#e8f8ff!important;filter:drop-shadow(0 0 2px #9fdcff)}
-body.hud2 #zdx.pc .zst.nx .zsp{fill:var(--zc)!important;stroke:#fff!important;stroke-width:.8;filter:drop-shadow(0 0 3px var(--zc)) drop-shadow(0 0 6px var(--zc));animation:h2blink .9s ease-in-out infinite}
-@keyframes h2blink{50%{opacity:.35}}
-body.hud2 #zdx.pc .zst .znum{font-size:7px}
-body.hud2 #zdx.pc .zl{stroke:#bfe9ff;opacity:.35}body.hud2 #zdx.pc .zl.on{opacity:.85}
+/* v61 (TUM): nebula orb 1.5× (look lives in index.html "v61 Zodiac"); caption plate under the orb */
+body.hud2 #zdx.pc{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;padding:0!important}
+body.hud2 #zdx.pc .zcap b{font-size:$21!important}body.hud2 #zdx.pc .zcap small{font-size:$15!important}body.hud2 #zdx.pc .zft{font-size:$18!important}body.hud2 #zdx.pc .zmul{font-size:$22!important}
 
 /* ===== right column: our stats ===== */
 body.hud2[data-view=fight] .ustat.sx3{position:absolute!important;right:$20!important;top:$16!important;left:auto!important;bottom:auto!important;width:$400!important;max-width:none!important;display:flex!important;flex-direction:column;gap:$10!important;padding:0!important;margin:0!important;

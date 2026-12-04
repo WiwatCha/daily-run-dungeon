@@ -2115,8 +2115,85 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
  body[data-view=fight] section.me .hand.fan{padding:20px 0 0!important;margin:0}
  body[data-view=fight] .stagewrap .ammoui{left:12px;right:auto;bottom:auto;top:128px}
 }
+/* ===== v61 (TUM) Zodiac = cosmic nebula orb: soft nebula core that melts into any scene, flare stars, plate caption under it ===== */
+#zdx.zv{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;padding:0;isolation:auto;justify-content:flex-start}
+#zdx.zv::before,#zdx.zv::after{display:none}
+#zdx.zv .zsvg{flex:none;width:100%;height:auto;aspect-ratio:1;min-height:0;overflow:visible;transform-origin:50% 50%}
+#zdx.zv .zplate{position:relative;margin-top:-7%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px 5px;background:rgba(10,8,30,.82);border:1px solid rgba(53,240,255,.45);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font-family:'Chakra Petch',Kanit,sans-serif;white-space:nowrap}
+#zdx.zv .zcap{display:flex;align-items:baseline;gap:6px;margin:0;padding:0;background:none;text-align:center;text-shadow:0 0 8px #35f0ff;align-self:auto}
+#zdx.zv .zcap .zsym{width:auto;height:auto;border:0;box-shadow:none;font-size:14px;color:#8ff7ff;display:inline}
+#zdx.zv .zcap span{display:flex;align-items:baseline;gap:6px}
+#zdx.zv .zcap b{display:inline;font:700 15px/1.1 'Chakra Petch',Kanit,sans-serif;color:#8ff7ff;letter-spacing:.12em}
+#zdx.zv .zcap small{display:inline;font:500 11px/1 'Chakra Petch',Kanit,sans-serif;color:#c9f3ff;letter-spacing:.06em;text-shadow:none}
+#zdx.zv .zft{display:flex;align-self:auto;justify-content:center;gap:12px;padding:0;font:700 13px/1.15 'Chakra Petch',Kanit,sans-serif;color:#e9f7ff;text-shadow:none}
+#zdx.zv .zprog{display:inline;color:#8ff7ff}#zdx.zv .zmul{color:#fff;font-size:16px;font-weight:700;text-shadow:0 0 8px #35f0ff}#zdx.zv .zmul:empty{display:none}
+#zdx.zv .zew{color:#8ff7ff}#zdx.zv .zew:empty{display:none}#zdx.zv .zew i{border-color:#8ff7ff;width:7px;height:7px}#zdx.zv .zew i.on{background:#8ff7ff;box-shadow:0 0 6px #35f0ff}
+#zdx.zv .zdkh{margin-top:3px;font-family:'Chakra Petch',Kanit,sans-serif}
+.zv2 .zdust circle{fill:#d8e6ff}
+.zv2 .zrim{fill:none;stroke:#35f0ff;stroke-width:.6;stroke-dasharray:1 5;opacity:.28}
+.zv2 .zrnova{fill:none;stroke-width:2;opacity:0;transition:opacity .25s}
+.zv2 .zred{fill:#ff2a55;opacity:0}
+.zv2 .zl{stroke:#cdefff;stroke-width:1.2;stroke-dasharray:none;opacity:.32;filter:none;transition:opacity .3s}
+.zv2 .zl.on{stroke:#cdefff;stroke-width:1.8;stroke-dasharray:none;opacity:.85;filter:none}
+.zv2 .zl.zdec{stroke-width:.7;stroke-dasharray:none;opacity:.14}
+.zv2 .zdo{fill:#cdefff;opacity:.35}
+.zv2 .zgd{display:none;stroke:#fff;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;opacity:.95;animation:zgdf .6s linear infinite}.zv2 .zgd.on{display:inline}
+@keyframes zgdf{to{stroke-dashoffset:-9}}
+.zv2 .zst .zhit{fill:transparent;pointer-events:none}
+.zv2 .zsi,.zv2 .zfl,.zv2 .zfw,.zv2 .zhalo,.zv2 .zorb,.zv2 .zxr,.zv2 .zspk{transform-box:fill-box;transform-origin:center}
+.zv2 .zsi{transition:transform .2s}
+.zv2 .zglow,.zv2 .zhalo,.zv2 .zckr,.zv2 .zorb,.zv2 .zspk,.zv2 .zecl,.zv2 .zxr{display:none}
+.zv2 .zglow{fill:var(--zc);opacity:.22}
+.zv2 .zfl{fill:var(--zc);opacity:.6;transform:scale(.66)}
+.zv2 .zfw{fill:#fff;opacity:0}
+.zv2 .zcore{fill:var(--zc);opacity:.85}
+.zv2 .zctr{fill:#fff;opacity:.6}
+.zv2 .zst:not(.on):not(.nx):not(.dk) .zsi{opacity:.82}
+.zv2 .znum{font:700 9px 'Chakra Petch',Kanit,sans-serif;fill:#e9f7ff;stroke:#0a081e;stroke-width:2.6px;paint-order:stroke;opacity:.75}
+.zv2 .zst.on .znum,.zv2 .zst.nx .znum{opacity:.95}
+.zv2 .zst.on .zglow{display:inline}.zv2 .zst.on .zfl{opacity:.9;transform:none}.zv2 .zst.on .zfw{opacity:.9}.zv2 .zst.on .zctr{opacity:1}.zv2 .zst.on .zcore{opacity:1}
+.zv2 .zst.nx .zsi{transform:scale(1.2)}
+.zv2 .zst.nx .zglow{display:inline;opacity:.28}
+.zv2 .zst.nx .zhalo{display:inline;fill:none;stroke:var(--zc);stroke-width:1.2;animation:zhalo .9s ease-in-out infinite}
+.zv2 .zst.nx .zfl{opacity:1;transform:scale(1.25)}.zv2 .zst.nx .zfw{opacity:1;transform:scale(1.2)}.zv2 .zst.nx .zctr{opacity:1}.zv2 .zst.nx .zcore{opacity:1}
+@keyframes zhalo{50%{transform:scale(1.35);opacity:.25}}
+.zv2 .zst.ck .zckr{display:inline;fill:none;stroke:var(--zc);stroke-width:.8;opacity:.6}
+.zv2 .zst.bf .zorb{display:inline;fill:none;stroke:#e0b8ff;stroke-width:1.1;stroke-dasharray:.8 2.6;stroke-linecap:round;animation:zxspin 3s linear infinite}
+.zv2 .zst.uk .zcore{fill:#9aa6c4}
+.zv2 .zst.dk{pointer-events:all;cursor:crosshair}.zv2 .zst.dk .zhit{pointer-events:all}
+.zv2 .zst.dk .zsi{display:none}.zv2 .zst.dk .zecl,.zv2 .zst.dk .zxr{display:inline}
+.zv2 .zesm{fill:#3b1d6e;opacity:.55}.zv2 .zerg{fill:none;stroke:var(--zc);stroke-width:1;opacity:.55}.zv2 .zedk{fill:#06040f;stroke:#8a6cff;stroke-width:1.2}.zv2 .zecr{fill:#cbb8ff;opacity:.7}
+.zv2 .zech{stroke:#a7b0c2;stroke-width:2;stroke-dasharray:3 1.6;fill:none}
+.zv2 .zxr{fill:none;stroke:#ff4d5e;animation:zxspin 4s linear infinite}.zv2 .zxr circle{stroke-width:1.1;stroke-dasharray:6 3.5}.zv2 .zxr path{stroke-width:1.4}
+.zv2 .zst.dk .znum{fill:#ff8a96;opacity:1}
+.zv2 .zspk path{fill:var(--zc)}
+.zv2 .zst.pop .zfw{animation:zpopf .45s ease-out}
+.zv2 .zst.pop .zspk{display:inline;animation:zspk .5s ease-out forwards}
+@keyframes zpopf{0%{transform:scale(2.6);opacity:1}100%{transform:scale(1);opacity:.9}}
+@keyframes zspk{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.zv2 .zburst{opacity:0;transform-box:fill-box;transform-origin:center}.zv2 .zburst path{fill:#fff}
+#zdx.zv.nova{animation:none}
+#zdx.zv.nova .zrnova{opacity:.85}
+#zdx.zv.nova .zburst{animation:zbst 1.2s ease-out}
+#zdx.zv.nova .zcore{fill:#fff6d8}#zdx.zv.nova .zl{stroke:#ffe9a8;opacity:.9}
+@keyframes zbst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.6)}}
+#zdx.zv.brk{animation:none}
+#zdx.zv.brk .zsvg{animation:zglx .5s steps(1)}
+#zdx.zv.brk .zred{animation:zred .5s ease-out}
+@keyframes zglx{0%{transform:translate(0)}15%{transform:translate(3px,-2px)}30%{transform:translate(-3px,1px)}45%{transform:translate(2px,0)}60%{transform:translate(0)}}
+@keyframes zred{0%,40%{opacity:.18}100%{opacity:0}}
+/* breathes with the music: one beat flip per beat (lumen.js, off on lite/low) */
+body[data-beat=a] #zdx.zv .zsvg{animation:zbr1 .38s ease-out}body[data-beat=b] #zdx.zv .zsvg{animation:zbr2 .38s ease-out}
+@keyframes zbr1{0%{transform:scale(1.014)}100%{transform:scale(1)}}@keyframes zbr2{0%{transform:scale(1.014)}100%{transform:scale(1)}}
+html.low .zv2 .zblob,html.low .zv2 .zdust{display:none}
+html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,html.low #zdx.zv .zsvg{animation:none!important}
+@media (prefers-reduced-motion:reduce){.zv2 .zgd,.zv2 .zhalo,.zv2 .zorb,.zv2 .zxr,#zdx.zv .zsvg,#zdx.zv .zburst{animation:none!important}}
+#zdx.zv:not(.pc) .zplate{margin-top:-14%;padding:3px 9px 4px}
+#zdx.zv:not(.pc) .zcap b{font-size:12px}#zdx.zv:not(.pc) .zcap small{font-size:9.5px}#zdx.zv:not(.pc) .zcap .zsym{font-size:12px}#zdx.zv:not(.pc) .zft{font-size:11px;gap:8px}#zdx.zv:not(.pc) .zmul{font-size:13px}
+/* tutorial pictures use the same stars */
+.tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204fl"><link rel="stylesheet" href="css/battle-hud.css?v=20261204fl">
+<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204zd"><link rel="stylesheet" href="css/battle-hud.css?v=20261204zd">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2132,17 +2209,17 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261204fl"></script>
-<script src="js/data.js?v=20261204fl"></script>
-<script src="js/elem.js?v=20261204fl"></script><script src="js/foes.js?v=20261204fl"></script><script src="js/story.js?v=20261204fl"></script><script src="lang/en.js?v=20261204fl"></script><script src="lang/ja.js?v=20261204fl"></script><script src="lang/zh.js?v=20261204fl"></script><script src="js/i18n.js?v=20261204fl"></script>
-<script src="js/art.js?v=20261204fl"></script>
-<script src="js/fx.js?v=20261204fl"></script>
-<script src="js/qte.js?v=20261204fl"></script>
-<script src="js/beats.js?v=20261204fl"></script><script src="js/game.js?v=20261204fl"></script><script src="js/lumen.js?v=20261204fl"></script>
-<script src="js/hewie.js?v=20261204fl"></script>
-<script src="js/c37.js?v=20261204fl"></script>
-<script src="js/orient.js?v=20261204fl"></script>
-<script src="js/opening.js?v=20261204fl"></script>
+<script src="lib/pixi.min.js?v=20261204zd"></script>
+<script src="js/data.js?v=20261204zd"></script>
+<script src="js/elem.js?v=20261204zd"></script><script src="js/foes.js?v=20261204zd"></script><script src="js/story.js?v=20261204zd"></script><script src="lang/en.js?v=20261204zd"></script><script src="lang/ja.js?v=20261204zd"></script><script src="lang/zh.js?v=20261204zd"></script><script src="js/i18n.js?v=20261204zd"></script>
+<script src="js/art.js?v=20261204zd"></script>
+<script src="js/fx.js?v=20261204zd"></script>
+<script src="js/qte.js?v=20261204zd"></script>
+<script src="js/beats.js?v=20261204zd"></script><script src="js/game.js?v=20261204zd"></script><script src="js/lumen.js?v=20261204zd"></script>
+<script src="js/hewie.js?v=20261204zd"></script>
+<script src="js/c37.js?v=20261204zd"></script>
+<script src="js/orient.js?v=20261204zd"></script>
+<script src="js/opening.js?v=20261204zd"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
