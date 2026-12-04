@@ -11,7 +11,7 @@ const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getB
 let qteOn=false;
 function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto;const h=P.assist||!a?n-1:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto)return Promise.resolve(window.__auto==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):window.__auto);if(P.assist)return Promise.resolve('good');
  if(!window.QX)return Promise.resolve('good');qteOn=true;
- return tutIdle().then(()=>window.QX.run(kind,{...o,pos:stagePos(),sfx:r=>{SFX[r]();if(r==='perfect'&&kind==='parry')SFX.parry()},onHit:()=>SFX.card()}).then(r=>{qteOn=false;if(r==='perfect')FX.flash('#ffffff',.35);return r},()=>{qteOn=false;return 'good'}))}
+ return tutIdle().then(()=>window.QX.run(kind,{...o,pos:stagePos(),sfx:r=>{SFX[r]();if(r==='perfect'&&kind==='parry')SFX.parry()},onHit:(...a)=>{if(o.onHit)o.onHit(...a);else SFX.card()}}).then(r=>{qteOn=false;if(r==='perfect')FX.flash('#ffffff',.35);return r},()=>{qteOn=false;return 'good'}))}
 const DD=['dr','dl','r','l','ur','ul'],rdir=()=>DD[Math.floor(Math.random()*DD.length)];
 function cardQTE(c){const early=S.isTut||(S.run&&S.run.room<1);if(c.role==='atk'){if(c.r===0||(early&&c.r<3))return['slash',{dir:rdir()}];if(c.r>=3)return['trace',{n:4}];return['combo',{dirs:[rdir(),rdir()]}]}
  if(c.role==='def')return['hold',{}];return['ring',{}]}
