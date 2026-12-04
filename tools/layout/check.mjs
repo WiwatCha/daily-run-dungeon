@@ -51,7 +51,7 @@ let fail=0;
 for(const S of SIZES.filter(s=>!only||s.k===only)){
  const ctx=await browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleFactor:1,isMobile:!!S.mobile,hasTouch:!!S.mobile,locale:LOCALE}),page=await ctx.newPage(),errs=[];
  page.on('pageerror',e=>errs.push('pageerror: '+e.message));
- await page.addInitScript(()=>{try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}window.__noOpening=1});
+ await page.addInitScript(()=>{try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}));localStorage.setItem('ddr3-orient','auto')/* measure each viewport as-is (phones default to the rotated landscape frame) */}catch(e){}window.__noOpening=1});
  await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
  // busy save: 1 planet cleared (Trial on), captains owned, so every optional panel shows
  await page.evaluate(()=>{const P=window.__P;try{const ids=PLANETS.map(p=>p.id);if(!P.camp.clear.includes(ids[0]))P.camp.clear.push(ids[0]);P.camp.open=1}catch(e){}try{(typeof CPT_IDS!=='undefined'?CPT_IDS:[]).slice(0,3).forEach(k=>P.own[k]=P.own[k]||1)}catch(e){}window.__act('home',{})});
