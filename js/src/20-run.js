@@ -53,7 +53,7 @@ function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.
 
 // ----- v14: grinding (levels, gear, ARK ship, difficulty) -----
 // v45 balance knobs per room type: h = foe HP ×, d = foe damage ×. Tuned with tools/playtest/bot.mjs --bal (see README)
-const BAL={h:{fight:2.6,elite:2.6,ghost:2.5,boss:6},d:{fight:.95,elite:1,ghost:1,boss:.65},r:.12};// r = extra foe damage per planet index
+const BAL={h:{fight:2.3,elite:2.6,ghost:2.5,boss:5.4},d:{fight:.9,elite:1,ghost:1,boss:.65},r:.12};// v59: fight HP 2.6→2.3, dmg .95→.9, boss HP 6→5.4 (bot, after one-colour stars)// r = extra foe damage per planet index
 const GM=1.15,DIFF=[{n:'Normal',e:1,l:1,c:'#38e07b'},{n:'Hard',e:1.5,l:1.6,c:'#ffb22e'},{n:'Nightmare',e:2.2,l:2.5,c:'#ff3b4f'}];
 // v56 HEAT replaces Hard/Nightmare: after a planet is cleared, switch on any of the 7 Trial rules; each = enemies +12%, loot +30%
 const HEAT_K=['chain','tri','onesword','noshield','free','gunner','hourglass'],HEAT_E=.12,HEAT_L=.3;
