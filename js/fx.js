@@ -7,7 +7,8 @@ window.FX=(function(){
  // low tier (weak phones): 1x canvases, no MSAA, 30fps, fewer particles, no live blur/text shadows
  const RES=k=>Math.min(window.LOW?1:window.LITE?(k?1:1.5):2,devicePixelRatio||1);
  const tweens=[],parts=[];let hitStop=0,lastTick=0;
- const tween=(d,fn,done)=>tweens.push({t:0,d,fn,done});
+ let ovIdle=0,ovBase=99;const ovWake=()=>{ovIdle=0;try{if(ovApp&&!ovApp.ticker.started)ovApp.ticker.start()}catch(e){}};
+ const tween=(d,fn,done)=>{ovWake();return tweens.push({t:0,d,fn,done})};
  const ease=p=>1-Math.pow(1-p,3),back=p=>{const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
  const col=s=>typeof s==='number'?s:parseInt(String(s).replace('#',''),16);
  function softTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return PIXI.Texture.from(c)}
@@ -44,7 +45,7 @@ window.FX=(function(){
  const cam={x:0,y:0},camT={x:0,y:0};let bgF,bgN,camHit=0;
  try{addEventListener('pointermove',e=>{camT.x=(e.clientX/innerWidth-.5)*2;camT.y=(e.clientY/innerHeight-.5)*2},{passive:true});addEventListener('deviceorientation',e=>{if(e.gamma==null)return;camT.x=Math.max(-1,Math.min(1,e.gamma/22));camT.y=Math.max(-1,Math.min(1,((e.beta||45)-45)/25))},{passive:true})}catch(e){}
  const pool=[];function spawn(o){if(parts.length>(window.LOW?90:260))return;const s=pool.pop()||new PIXI.Sprite(SOFT);s.texture=o.tex||SOFT;s.visible=true;s.rotation=0;s.anchor.set(.5);s.blendMode='add';s.tint=col(o.color||'#ffffff');s.x=o.x;s.y=o.y;s.alpha=o.a??1;s.scale.set(o.s||.3);if(o.rot!=null)s.rotation=o.rot;(o.layer||fxL).addChild(s);
-  parts.push({s,vx:o.vx||0,vy:o.vy||0,g:o.g||0,life:0,max:o.life||600,s0:o.s||.3,s1:o.s1??0,a0:o.a??1,drag:o.drag??.96,spin:o.spin||0,streak:!!o.tex})}
+  ovWake();parts.push({s,vx:o.vx||0,vy:o.vy||0,g:o.g||0,life:0,max:o.life||600,s0:o.s||.3,s1:o.s1??0,a0:o.a??1,drag:o.drag??.96,spin:o.spin||0,streak:!!o.tex})}
  function sparks(x,y,n,c,sp,layer){if(window.LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||6)*(.4+Math.random());spawn({tex:STREAK,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:a,s:.35+Math.random()*.3,s1:.05,color:c,life:350+Math.random()*300,layer,g:.12})}}
  function glowBurst(x,y,c,s,layer){spawn({x,y,s:s*.2,s1:s,color:c,a:.9,life:380,layer,drag:1})}
  function ring(x,y,c,r,layer,w){const g=new PIXI.Graphics();g.circle(0,0,40).stroke({width:w||6,color:col(c)});g.x=x;g.y=y;g.blendMode='add';(layer||fxL).addChild(g);
@@ -64,10 +65,11 @@ window.FX=(function(){
   ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:!window.LOW,resolution:RES(1),autoDensity:true,preference:'webgl'});
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
   for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
-  const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container));
+  /* v58e: an empty (cleared) Graphics draws nothing, so it no longer forces a full-screen overlay render every frame on every screen */const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container)&&!(o.context&&o.context.instructions&&!o.context.instructions.length));
   let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}
    /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
-  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}},null,-25);
+  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}
+   /* v58e battery: off-fight with nothing to draw or animate -> stop the overlay's 60fps loop; anything added wakes it */if(!on&&!stageApp.ticker.started&&!tweens.length&&!parts.length&&ovApp.ticker.count<=ovBase){if(++ovIdle>45){ovIdle=0;ovApp.ticker.stop()}}else ovIdle=0},null,-25);
   SOFT=softTex();STREAK=streakTex();
   stageApp.canvas.className='pixi-stage';Object.assign(ovApp.canvas.style,{position:'fixed',inset:'0',zIndex:'40',pointerEvents:'none'});ovApp.canvas.className='pixi-ov';document.body.appendChild(ovApp.canvas);
   world=new PIXI.Container();stageApp.stage.addChild(world);bgS=new PIXI.Sprite();bgF=new PIXI.Sprite();bgN=new PIXI.Sprite();world.addChild(bgS,bgF,bgN);
@@ -98,6 +100,7 @@ window.FX=(function(){
    if(shakeT>0){shakeT-=ms;world.x=(Math.random()-.5)*shakeA;world.y=(Math.random()-.5)*shakeA;shakeA*=.92}else{world.x=world.y=0}
    step(ms)}
   ovApp.ticker.add(tk=>{try{if(!stageApp.ticker.started||performance.now()-lastTick>250)step(tk.deltaMS)}catch(e){console.warn('ov tick error',e&&e.message)}});
+  ovBase=ovApp.ticker.count;{const st=ovApp.stage,tk=ovApp.ticker,ac=st.addChild.bind(st),aa=st.addChildAt.bind(st),ta=tk.add.bind(tk),to=tk.addOnce.bind(tk);st.addChild=(...x)=>{ovWake();return ac(...x)};st.addChildAt=(...x)=>{ovWake();return aa(...x)};tk.add=(...x)=>{const r=ta(...x);ovWake();return r};tk.addOnce=(...x)=>{const r=to(...x);ovWake();return r}}
   addEventListener('resize',()=>{OW=innerWidth;OH=innerHeight});
   api.goLow=()=>{if(window.LOW)return;window.LOW=true;window.GFX='low';document.documentElement.classList.add('low');try{localStorage.setItem('ddr3-gfx-auto','low')}catch(e){}for(const a of [stageApp,ovApp]){a.ticker.maxFPS=30;try{a.renderer.resolution=1;a.renderer.resize(a.screen.width,a.screen.height,1)}catch(e){}}qTgtG.filters=null;while(dust.children.length>12)dust.children[dust.children.length-1].destroy();try{layoutStage()}catch(e){}console.info('gfx: switched to low tier')};
   api.ok=true}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
@@ -357,4 +360,6 @@ window.FX=(function(){
   for(let j=1;j<on.length;j++){g.moveTo(on[j-1].x,on[j-1].y).lineTo(on[j].x,on[j].y)}if(on.length>=4){g.moveTo(on[on.length-1].x,on[on.length-1].y).lineTo(on[on.length-4].x,on[on.length-4].y)}
   if(on.length>1){g.stroke({width:7+6*pu,color:0xff9a3c,alpha:.12+.18*pu});for(let j=1;j<on.length;j++){g.moveTo(on[j-1].x,on[j-1].y).lineTo(on[j].x,on[j].y)}if(on.length>=4){g.moveTo(on[on.length-1].x,on[on.length-1].y).lineTo(on[on.length-4].x,on[on.length-4].y)}g.stroke({width:2+1.5*pu,color:0xfff1c8,alpha:.65+.3*pu})}
   on.forEach((n,j)=>{const r=(j===on.length-1?9:6)*(1+.5*pu)+tw*1.5;g.circle(n.x,n.y,r*2.2).fill({color:n.c,alpha:.12+.15*pu});g.star(n.x,n.y,4,r*1.6,r*.45).fill({color:j===on.length-1?0xffffff:0xffe7a8,alpha:.95})})}
+ // v58e: any FX call wakes the sleeping overlay loop first (sleep/mount/ready excluded)
+ for(const k of Object.keys(api)){const f=api[k];if(typeof f!=='function'||k==='sleep'||k==='mount')continue;api[k]=function(){ovWake();return f.apply(this,arguments)}}
  return api})();

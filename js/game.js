@@ -82,7 +82,7 @@ shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},ma
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
 // ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
 const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk'];
-function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v=58a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;try{vicLoad()}catch(e){}SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v=58a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
 function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
 [['big','hit',.6],['hurt','hurt',.6]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
@@ -1289,7 +1289,7 @@ function ckRun(){const s=S.screen;if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){t
 const PENDK='ddr3-pend';
 function pendSave(){try{const o=Object.assign({},S,{story:null,screen:'cend',busy:false});localStorage.setItem(PENDK,JSON.stringify(o))}catch(e){}}
 function pendClear(){try{localStorage.removeItem(PENDK)}catch(e){}}
-function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=1;S.capSfx=0;return true}catch(e){pendClear();return false}}
+function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=0;S.capSfx=0;/* v58e: after an iOS tab reload the jingle plays on the first tap */return true}catch(e){pendClear();return false}}
 // v49 auto-save: every planet-map node snapshot goes to localStorage; Continue Run restores it
 const AUTOSV='ddr3-autorun';let AUTOK=null;
 const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);return s&&s.run&&s.camp?s:null}catch(e){return null}};
@@ -1343,7 +1343,21 @@ function tutArrow(){const t=S.screen==='fight'&&S.isTut&&!S.help?tutStep():null;
   const d=`M${x0},${y0} Q${cx},${cy} ${x1},${y1}`;sv2.querySelector('.tal').setAttribute('d',d);sv2.querySelector('.tal0').setAttribute('d',d);const c=sv2.querySelector('.tar');c.setAttribute('cx',x0);c.setAttribute('cy',y0);
   const tw=tag.offsetWidth||120;tag.style.left=Math.max(6,Math.min(innerWidth-tw-6,x1-tw/2))+'px';tag.style.top=(down?Math.max(y0+6,y1-44):Math.min(innerHeight-40,y1+12))+'px';
   tutArrow.r=requestAnimationFrame(step)};step()}
-function vicJingle(){if(P.mute||!P.music||window.__auto)return;try{const au=new Audio('audio/music/victory.mp3');au.volume=.75;window.__vicOn=1;AMB.stop();vicJingle.au=au;vicJingle.v=S.help?'help':S.screen;const done=()=>{if(vicJingle.au!==au)return;vicJingle.au=null;window.__vicOn=0;AMB.sync()};au.onended=au.onerror=done;const p=au.play();if(p&&p.catch)p.catch(done)}catch(e){window.__vicOn=0}}
+// v58e Victory jingle: plays through Web Audio (already unlocked by the first tap) so iOS Safari cannot block it when the
+// result screen appears without a fresh tap, and it never fights other <audio> elements. Fallback: <audio>; if that is
+// refused it retries on the next tap. A watchdog always clears __vicOn so the menu music can never stay silent.
+let VICB=null;function vicLoad(){const a=AC;if(VICB||vicLoad.on||!a||typeof fetch!=='function')return;vicLoad.on=1;fetch('audio/music/victory.mp3?v=58e').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{VICB=buf}).catch(()=>{vicLoad.on=0})}
+function vicJingle(){if(P.mute||!P.music||window.__auto)return;const view=S.help?'help':S.screen;let fin=0;const h={v:view,stop:null};
+ const done=()=>{if(fin)return;fin=1;clearTimeout(h.wd);if(vicJingle.au!==h)return;vicJingle.au=null;window.__vicOn=0;AMB.sync()};
+ const arm=ms=>{clearTimeout(h.wd);h.wd=setTimeout(done,ms)};
+ window.__vicOn=1;AMB.stop();vicJingle.au=h;vicJingle.v=view;arm(9000);
+ const viaWA=()=>{const a=ac();if(!a||a.state!=='running'||!VICB)return false;try{const g=a.createGain(),src=a.createBufferSource();g.gain.value=.75;src.buffer=VICB;src.connect(g).connect(a.destination);src.onended=done;src.start();
+  h.stop=()=>{const n=a.currentTime;try{g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.8);src.onended=null;setTimeout(()=>{try{src.stop()}catch(e){}},900)}catch(e){}};arm(VICB.duration*1000+800);return true}catch(e){return false}};
+ if(viaWA())return;
+ try{const au=new Audio('audio/music/victory.mp3');au.volume=.75;h.stop=()=>{au.onended=au.onpause=null;fadeAu(au,.04)};au.onended=au.onerror=done;au.onplaying=()=>arm(((au.duration||8)+1)*1000);
+  const retry=()=>{document.removeEventListener('pointerdown',retry,true);if(fin||vicJingle.au!==h)return;if(!viaWA()){const p2=au.play();if(p2&&p2.catch)p2.catch(done)}};
+  const p=au.play();if(p&&p.catch)p.catch(()=>{arm(15000);document.addEventListener('pointerdown',retry,true)})}catch(e){done()}}
+vicJingle.stop=()=>{const h=vicJingle.au;if(!h)return;vicJingle.au=null;clearTimeout(h.wd);try{h.stop&&h.stop()}catch(e){}window.__vicOn=0;setTimeout(()=>AMB.sync(),1000)};
 // Exit: desktop wrappers (Electron/NW.js/Tauri, e.g. a Steam build) really quit; a normal browser tab cannot be closed by a page it did not open, so we try, then show a 'game closed' screen
 function quitGame(){try{saveP()}catch(e){}const w=window;try{if(w.electronAPI&&w.electronAPI.quit)return w.electronAPI.quit();if(w.nw&&w.nw.App)return w.nw.App.quit();if(w.__TAURI__){const t=w.__TAURI__;return(t.process&&t.process.exit?t.process.exit(0):t.window&&t.window.getCurrent().close())}}catch(e){}
  try{w.close()}catch(e){}try{w.open('','_self');w.close()}catch(e){}try{if(w.top!==w)w.top.close()}catch(e){}setTimeout(()=>{if(w.closed)return;S={screen:'bye'};render()},300)}
@@ -1351,11 +1365,11 @@ function quitGame(){try{saveP()}catch(e){}const w=window;try{if(w.electronAPI&&w
 const stageBg=()=>{const r=S.run;if(S.isTut||!r)return'';const pl=S.camp&&r.pi!=null&&PLANETS[r.pi];if(pl)return pl.bg||`art/bg/${pl.el}.webp`;return EL.cur&&ELEM[EL.cur]?`art/bg/${EL.cur}.webp`:''};
 function render(){ckRun();const run=S.run;EL.off=!UNL().el;document.getElementById('hdr').textContent=S.isTut?TX('บทเรียน'):S.camp?`${TX(PLANETS[run.pi].n)} · ${TX("ชั้น")} ${run.at?run.at[0]+1:0}/${run.G.length}`:!run?'ECHOES OF LUMEN':`${TX("ด่าน #")}${S.seed||TODAY}${S.practice?TX(' · โหมดซ้อม'):''}${run&&S.screen!=='home'?` ${TX("· ห้อง")} ${Math.min(run.room+1,7)}/7`:''}`;
  const sb=document.getElementById('snd');sb.textContent=P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด');sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด');mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help)MUS.stop();else if(!MUS.playing())MUS.start(musKind());AMB.sync();const view=S.help?'help':S.screen;app.dataset.view=view;if(document.body&&document.body.dataset)document.body.dataset.view=view==='home'&&P.camp.open?'bridge':view;app.innerHTML=VIEWS[view]();{const w=app.querySelector('.tsw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}{const ho=app.querySelector&&app.querySelector('.holo');if(ho&&ho.scrollWidth>ho.clientWidth+4){const n=ho.querySelector('.hpl.next');if(n)ho.scrollLeft=parseFloat(n.style.left)/100*ho.scrollWidth-ho.clientWidth/2}}S.linkPop=0;S.elPop=0;
- if(view==='story')typeOn();if(view==='crawl')crawlRun();else if(crawlRun.on){crawlRun.on=0;crawlStop()}if(vicJingle.au&&view!==vicJingle.v){const a=vicJingle.au;vicJingle.au=null;a.onended=null;fadeAu(a,.04);window.__vicOn=0;setTimeout(()=>AMB.sync(),1000)}if(view==='intro')introRun();
+ if(view==='story')typeOn();if(view==='crawl')crawlRun();else if(crawlRun.on){crawlRun.on=0;crawlStop()}if(vicJingle.au&&view!==vicJingle.v)vicJingle.stop();if(view==='intro')introRun();
  if(view==='fight'&&S.les&&document.querySelector){const st=LES[S.les.p].s[S.les.i],el=st&&st.hl&&document.querySelector('#app '+st.hl);if(el)el.classList.add('tuthl')}
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
- if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();zdUI();swapUI();
+ if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();gunLoop(view==='fight');zdUI();swapUI();
  o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // iPhone/iPad only allow tilt (parallax) after the player agrees, asked once from a tap
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
@@ -1423,7 +1437,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
 app.addEventListener('pointerdown',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#slot'))return;if(t.closest('button'))return;if(S.isTut&&S.f&&S.f.foe.stun)feverTap();gunDown(ev)});
 window.addEventListener('pointermove',ev=>{if(GUN.hold&&ev.pointerId===GUN.pid)gunPos(ev)},{passive:true});['pointerup','pointercancel'].forEach(e=>window.addEventListener(e,ev=>{if(ev.pointerId===GUN.pid)gunUp()}));window.addEventListener('blur',()=>gunUp());
 app.addEventListener('contextmenu',ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#slot'))ev.preventDefault()});
-if(!window.__auto){const gt=setInterval(()=>{const n=performance.now(),dt=Math.min(.1,(n-(GUN.t||n))/1000);GUN.t=n;try{gunStep(dt)}catch(e){console.warn('gun',e)}},33);if(gt&&gt.unref)gt.unref()}
+/* v58e battery: the 30Hz gun loop only runs on the battle screen */let gunT=null;function gunLoop(on){if(window.__auto)return;if(on&&!gunT){GUN.t=performance.now();gunT=setInterval(()=>{const n=performance.now(),dt=Math.min(.1,(n-(GUN.t||n))/1000);GUN.t=n;if(!pageOn)return;try{gunStep(dt)}catch(e){console.warn('gun',e)}},33);if(gunT&&gunT.unref)gunT.unref()}else if(!on&&gunT){clearInterval(gunT);gunT=null;try{gunStep(0)}catch(e){}}}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='play'&&Date.now()-(S.dSw||0)<400)return;return act(b.dataset.a,b.dataset)});
 // v2 Energy: hold a hand card = 50% bullet time; swipe it down (touch) or right-click (PC) = discard
 {let cd=null;app.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.hand [data-a="play"]');if(!b||S.screen!=='fight')return;cd={i:+b.dataset.i,y:ev.clientY,x:ev.clientX};S.cHold=1});
@@ -1484,11 +1498,11 @@ function setPage(on){if(on===pageOn)return;pageOn=on;
  if(!on){try{AC&&AC.state==='running'&&AC.suspend()}catch(e){}}
  else{try{AC&&AC.state==='suspended'&&AC.resume()}catch(e){}if(S.screen==='fight'&&!S.help)MUS.start(musKind());AMB.sync()}}
 const onGesture=()=>{if(!gestured){gestured=true;setTimeout(()=>AMB.sync(),0)}};['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,onGesture,{capture:true,passive:true}));
-let lastRaf=Date.now();if(typeof requestAnimationFrame==='function'){const hb=()=>{lastRaf=Date.now();requestAnimationFrame(hb)};requestAnimationFrame(hb)}
+/* v58e battery: no endless rAF heartbeat (it kept the page drawing every frame on static screens); ping one frame per check instead */let lastRaf=Date.now(),rafAsk=0;const rafPing=()=>{if(rafAsk||typeof requestAnimationFrame!=='function')return;rafAsk=1;requestAnimationFrame(()=>{rafAsk=0;lastRaf=Date.now()})};rafPing();
 let inView=true;if(typeof IntersectionObserver==='function'){try{new IntersectionObserver(es=>{inView=es[es.length-1].isIntersecting;pageCheck()}).observe(document.body)}catch(e){}}
 const pageCheck=()=>setPage(!document.hidden&&inView&&(typeof requestAnimationFrame!=='function'||Date.now()-lastRaf<4000));
 document.addEventListener('visibilitychange',pageCheck);window.addEventListener('pagehide',()=>setPage(false));window.addEventListener('pageshow',pageCheck);
-const pgT=setInterval(pageCheck,500);if(pgT&&pgT.unref)pgT.unref();
+const pgT=setInterval(()=>{rafPing();pageCheck()},500);if(pgT&&pgT.unref)pgT.unref();
 // ----- v21 Control-room music player: replay battle BGM the player has won with. Glass card UI, playlist, favourites, repeat. -----
 // To add a song: drop audio/music/bgm/<element>_<battle|boss>_<Song_Title>.mp3 and add its file name (no .mp3) to BGM_FILES. The title shown comes from the file name.
 // Planets whose element has a bgm file use it in battle automatically; tracks unlock in the player when the player wins a fight with them.

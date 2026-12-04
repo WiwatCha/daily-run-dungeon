@@ -6,7 +6,8 @@ window.LUMEN=(function(){
  function idx(Bt,e){let lo=0,hi=Bt.length-1;if(e<Bt[0])return -1;while(lo<hi){const m=(lo+hi+1)>>1;if(Bt[m]<=e)lo=m;else hi=m-1}return lo}
  function fire(strong){if(window.LITE){if(window.FX&&FX.beat)FX.beat(strong?1:.6);return}flip^=1;B.dataset.beat=flip?'a':'b';B.classList.toggle('bstr',!!strong);if(window.FX&&FX.beat)FX.beat(strong?1:.6)}
  function off(){if(B.dataset.beat){delete B.dataset.beat;B.classList.remove('bstr')}lastI=-1}
- function tick(){requestAnimationFrame(tick);if(document.hidden||RM)return;const on=typeof S!=='undefined'&&S.screen==='fight'&&!S.paused&&typeof MUS!=='undefined'&&MUS.pos;
+ /* v58e battery: per-frame only during a fight; elsewhere a cheap 0.4s check (was an endless 60fps loop on every screen) */
+ function tick(){const on=typeof S!=='undefined'&&S.screen==='fight'&&!S.paused&&typeof MUS!=='undefined'&&MUS.pos;if(on&&!document.hidden)requestAnimationFrame(tick);else setTimeout(tick,400);if(document.hidden||RM)return;
   if(!aura&&on){aura=document.createElement('div');aura.className='lbeat';B.appendChild(aura)}
   // LINK chain broke -> constellation fades
   const c=on&&S.f&&S.f.chain||0;if(c<ch&&window.FX&&FX.lstar)FX.lstar(0);ch=c;
