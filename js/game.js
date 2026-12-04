@@ -847,7 +847,7 @@ function swapUI(){if(typeof document==='undefined'||!document.body||!document.bo
  const left=swapLeft(F),can=swapCan(F);
  document.querySelectorAll('#app .sx-nc:not(.n2),#app .nxl .nxc:first-child,#app .nxm .nxmc:first-child,#app .nqc:not(.n2)').forEach(e=>{e.dataset.a='swap';e.classList.add('swnx');e.classList.toggle('swoff',!can);e.classList.toggle('swon',!!S.swapSel);e.setAttribute('role','button');e.setAttribute('aria-label',TX('สลับการ์ด'));
   let b=e.querySelector('.swb');if(!b){b=document.createElement('b');b.className='swb';e.appendChild(b)}b.textContent=`⇄${left}`});
- if(S.swapSel)document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick')});
+ if(S.swapSel)document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick');if(!b.querySelector('.swi')){const i=document.createElement('i');i.className='swi';i.textContent='⇄';b.appendChild(i)}});
  if(S.swapIn!=null){const b=document.querySelector(`#app .hand [data-a="play"][data-i="${S.swapIn}"]`);S.swapIn=null;if(b){b.classList.remove('swin');void b.offsetWidth;b.classList.add('swin')}}
  if(S.swapSel){let h=document.getElementById('swhint');if(!h){h=document.createElement('div');h.id='swhint';document.body.appendChild(h)}h.innerHTML=`⇄ <b>${TX('แตะการ์ดในมือที่จะสลับ')}</b> · ${TX('ใบใหม่')} +${SWAP_TAX}⚡ · ${TX('ใบเก่าไปท้ายกอง')} <u data-x>✕</u>`}else{const h=document.getElementById('swhint');if(h)h.remove()}
  if(!window.__auto&&F.ph==='counter'&&!F.foe.stun&&!S.busy&&S.run&&((S.run.room||0)>=2||(S.run.at&&S.run.at[0]>=2))&&!(P.tips&&P.tips.n_swap))tutShow('swap')}
@@ -903,7 +903,7 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .swnx.swoff .swb{background:#4a5170;color:#aab;box-shadow:none}.swnx.swoff{filter:saturate(.6)}
 .swnx.swon{outline:3px solid #3db9ff;outline-offset:2px;animation:swpulse .6s ease-in-out infinite alternate}
 body.swapmode #app .hand .card.swpick{box-shadow:0 0 0 3px #3db9ff,0 0 18px #3db9ffcc!important;animation:swpulse .6s ease-in-out infinite alternate}
-body.swapmode #app .hand .card.swpick::before{content:'⇄';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:#3db9ffee;color:#061024;font:900 26px/44px system-ui,sans-serif;text-align:center;box-shadow:0 0 14px #3db9ff;pointer-events:none}
+#app .hand .card .swi{display:none}body.swapmode #app .hand .card.swpick .swi{display:block;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:#3db9ffee;color:#061024;font:900 26px/44px system-ui,sans-serif;text-align:center;box-shadow:0 0 14px #3db9ff;pointer-events:none}
 @keyframes swpulse{from{box-shadow:0 0 4px #3db9ff66}to{box-shadow:0 0 18px #3db9ffdd}}
 #app .hand .card.swin{animation:swin .45s cubic-bezier(.2,1.4,.4,1)}@keyframes swin{0%{transform:translateY(-40px) scale(.7);filter:brightness(2.4)}100%{transform:none;filter:none}}
 #swhint{position:fixed;left:50%;width:max-content;top:calc(var(--sat,0px) + 34dvh);transform:translateX(-50%);z-index:44;max-width:calc(100% - 20px);padding:8px 14px;border-radius:12px;background:#08122cee;border:2px solid #3db9ff;color:#dff3ff;font:600 14px/1.35 system-ui,sans-serif;text-align:center;pointer-events:auto}
