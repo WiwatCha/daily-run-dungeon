@@ -239,21 +239,6 @@ body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(1){--rot:-4deg;-
 body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(3){--rot:1.5deg;--y:0px}body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(4){--rot:4deg;--y:$16}
 body.hud2[data-view=fight] section.me .hand .card:active:not(:disabled){scale:.93}
 body.hud2[data-view=fight] section.me .hand .card .art{border-radius:inherit;overflow:hidden}
-/* character steps out of the frame, card-colour aura + glitter + foil sheen behind */
-body.hud2[data-view=fight] .hand .card .popw{display:block;position:absolute;left:$3;right:$3;top:-$30;bottom:$3;overflow:hidden;z-index:2;pointer-events:none;border-radius:0 0 $12 $12}
-body.hud2[data-view=fight] .hand .card .pop{position:absolute;left:50%;bottom:$50;height:$232;width:auto;max-width:none;translate:-50% 0;
- filter:drop-shadow(0 0 $3 color-mix(in srgb,var(--c) 70%,#fff)) drop-shadow(0 0 $10 var(--c)) drop-shadow(0 0 $22 var(--c)) drop-shadow(0 $4 $6 rgba(0,0,0,.6))}
-body.hud2[data-view=fight] .hand .card:has(.popw) .art .artimg{visibility:hidden}
-body.hud2[data-view=fight] .hand .card:has(.popw) .art{background:
- radial-gradient(circle at 22% 18%,#fff 0 1.2px,transparent 2px) 0 0/$37 $41,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.8px) 0 0/$29 $33,
- radial-gradient(circle at 40% 80%,color-mix(in srgb,var(--c) 40%,#fff) 0 1.4px,transparent 2.4px) 0 0/$45 $39,radial-gradient(circle at 85% 25%,#ffe9a8 0 1px,transparent 2px) 0 0/$53 $47,
- radial-gradient(ellipse 38% 30% at 35% 30%,color-mix(in srgb,var(--c) 55%,transparent),transparent 70%),radial-gradient(ellipse 34% 40% at 68% 48%,color-mix(in srgb,var(--c) 50%,transparent),transparent 70%),
- linear-gradient(125deg,transparent 20%,rgba(255,120,220,.22) 35%,rgba(120,240,255,.25) 45%,rgba(255,240,140,.22) 55%,transparent 70%),
- radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 75%,#fff),color-mix(in srgb,var(--c) 45%,#0a1020) 32%,#060a16 78%)!important}
-body.hud2[data-view=fight] .hand .card:has(.popw) .art::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 42%,rgba(255,255,255,.05) 50%,transparent 58%) 0 0/300% 100%;mix-blend-mode:screen;animation:h2sheen 6s linear infinite}
-@keyframes h2sheen{from{background-position:100% 0}to{background-position:-200% 0}}
-body.hud2[data-view=fight] .hand .card .frm{z-index:1}
-body.hud2[data-view=fight] .hand .card :is(.bd,.role,.rar,.ecost,.chg,.gbadge,.jbadge,.rcpb,.advl,.lka){z-index:4!important}
 /* ENCORE frame = 5th card */
 body.hud2[data-view=fight] section.me .hand .encw{display:block!important;flex:none;width:$180!important;height:$252!important;rotate:3deg;translate:0 $18;transform-origin:50% 100%}
 body.hud2[data-view=fight] section.me .hand .encw .encf2{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important}
@@ -289,7 +274,7 @@ body.hud2[data-view=fight] #bark .bb b{display:block;font:800 $15/1.2 Kanit!impo
 body.hud2[data-view=fight] #bark .bb span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:normal!important;text-overflow:clip!important;max-width:none!important;font:600 $16/1.35 Kanit!important;color:#fff!important}
 
 /* low-end phones: stop the decorative loops */
-html.low body.hud2 :is(.hand .card .art::after,.ammoui .lmb .lmf,#zdx.pc .zst.nx .zsp){animation:none!important}
+html.low body.hud2 :is(.ammoui .lmb .lmf,#zdx.pc .zst.nx .zsp){animation:none!important}
 html.low body.hud2[data-view=fight] .hx .foeinfo .ehp::before,html.low body.hud2[data-view=fight] .hx1 .brk.hot>i{animation:none!important}
 @media (prefers-reduced-motion:reduce){body.hud2[data-view=fight] *{animation-duration:.001s!important}}
 
