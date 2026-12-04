@@ -1336,6 +1336,42 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 .phban small{font:700 clamp(14px,2.6vw,20px) Kanit,sans-serif;color:#fff;text-shadow:0 2px 4px #000}
 .phban .pbi{position:absolute;left:8%;top:50%;transform:translateY(-50%);font-style:normal;font-size:clamp(34px,8vw,64px)}
 .phban.asl .pbi{animation:mpulse .35s infinite}
+/* v60 Flurry: hazard-striped red banner, amber edges */
+.phban.fl .pbb{background:linear-gradient(90deg,transparent,rgba(0,0,0,0) 8%),repeating-linear-gradient(-45deg,rgba(190,10,40,.95) 0 22px,rgba(110,0,22,.95) 22px 44px);border-block:4px solid #ffb020;box-shadow:0 0 60px rgba(255,40,60,.8);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.phban.fl b{color:#fff2c0}
+.qx.qxfl .qxlbl b{color:#ff6b7f;text-shadow:0 0 14px rgba(255,40,70,.8)}
+/* v60 Flurry Tactical Cyber-Ribbon (TUM mockup) */
+.flrib{position:fixed;left:0;width:100vw;top:34vh;z-index:73;pointer-events:none;transform:translateY(-50%);overflow:hidden;height:clamp(54px,9vh,86px)}
+.flrib .frb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,26px);background:rgba(15,10,25,.85);
+ clip-path:polygon(0 14%,100% 0,100% 86%,0 100%);animation:frin .15s cubic-bezier(.2,1.4,.4,1) both}
+.flrib .frb::before,.flrib .frb::after{content:'';position:absolute;left:0;right:0;height:4px;background:#ff2a55;box-shadow:0 0 14px #ff2a55,0 0 28px rgba(255,42,85,.6)}
+.flrib .frb::before{top:0;transform-origin:left;transform:skewY(-1.2deg) translateY(.55em)}.flrib .frb::after{bottom:0;transform:skewY(-1.2deg) translateY(-.55em)}
+.flrib.out .frb{animation:frout .3s ease-in both}
+@keyframes frin{from{transform:translateX(-105%)}to{transform:none}}@keyframes frout{to{transform:translateX(105%);opacity:.2}}
+.frc{display:inline-flex}.frc i{width:clamp(12px,1.8vw,22px);height:clamp(18px,3vh,30px);margin-left:-3px;background:linear-gradient(90deg,#ff2a55,#ffc24a);clip-path:polygon(0 0,55% 0,100% 50%,55% 100%,0 100%,45% 50%);animation:frblink .5s steps(1) infinite}
+.frc i:nth-child(2){animation-delay:.12s}.frc i:nth-child(3){animation-delay:.24s}.frc.r{opacity:.55}
+@keyframes frblink{0%{opacity:1}50%{opacity:.25}}
+.flrib .frn{font:italic 900 clamp(20px,3.4vw,40px)/1 Kanit,sans-serif;color:#ffe9a8;-webkit-text-stroke:1.5px #000;letter-spacing:1px}
+.flrib .frt{font:900 clamp(20px,3.6vw,44px)/1 Kanit,sans-serif;color:#fff;-webkit-text-stroke:2px #000;paint-order:stroke;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.flrib .frf{font:800 clamp(14px,2.2vw,26px)/1 Kanit,sans-serif;font-style:normal;color:#ffb3c2;-webkit-text-stroke:1px #000;white-space:nowrap}
+.fledge{position:fixed;inset:0;z-index:72;pointer-events:none;box-shadow:inset 0 0 90px 20px rgba(255,30,70,.55);animation:fledge .6s ease-out both}
+@keyframes fledge{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@media (max-width:520px){.flrib .frc.r,.flrib .frf{display:none}.flrib .frb{gap:8px}}
+/* v60 Flurry comic-strip tutorial card (TUM mockup) */
+.fltut{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:200;width:min(760px,94vw);max-height:92vh;overflow:auto;padding:12px 14px 14px;border-radius:12px;border:2px solid #ffd166;
+ background:rgba(14,22,52,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 28px rgba(255,200,80,.55),inset 0 0 20px rgba(255,200,80,.12);color:#fff;text-align:center;animation:pbin .25s ease-out}
+.flth{font:800 clamp(14px,2.4vw,20px) Kanit,sans-serif;padding:6px 8px;margin-bottom:10px;background:rgba(0,0,0,.35);border-radius:6px}.flth b{color:#ffc24a}.flth small{font-weight:600;opacity:.85}
+.flts{display:flex;align-items:stretch;justify-content:center;gap:6px}.flta{align-self:center;font-style:normal;color:#ffc24a;font-size:clamp(16px,3vw,26px)}
+.fltp{flex:1;min-width:0}.fltp p{margin:6px 0 0;font:700 clamp(11px,1.9vw,15px)/1.3 Kanit,sans-serif}.fltp p small{display:block;margin-top:2px;font-weight:600;color:#9fe6ff;font-size:.85em}.fltp .blu{color:#6fd8ff}
+.flti{height:clamp(76px,15vh,120px);border:2px solid #2a3560;border-radius:8px;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.flti b{font:900 clamp(16px,3vw,28px) Kanit,sans-serif;color:#fff;-webkit-text-stroke:1px #000}.flti.c b{color:#ffc24a}
+.flti.b{flex-direction:row;font-size:clamp(26px,5vw,44px)}.flti.b .sw{color:#ffc24a;font-weight:900}
+.flti .crd{width:clamp(22px,3.6vw,34px);height:clamp(30px,5vw,46px);border:3px solid #ffd166;border-radius:5px;background:linear-gradient(#ffe9a8,#ffb020);box-shadow:0 0 18px #ffc24a;animation:mpulse .8s infinite alternate}
+.fltb{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}.fltb .fltok{min-height:48px;padding:10px 26px;font-size:clamp(15px,2.4vw,20px)}
+.fltb kbd{font:700 12px Kanit,sans-serif;padding:3px 7px;border:1px solid #9aa4c8;border-radius:5px;background:#1a2242}
+@media (hover:none){.fltb kbd{display:none}}
+@media (max-width:460px){.flts{flex-direction:column}.flta{transform:rotate(90deg)}.flti{height:64px}}
+
 @keyframes pbin{0%{transform:translateX(-110%) skewX(-12deg)}14%{transform:translateX(0) skewX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(110%) skewX(12deg);opacity:0}}
 /* card outcome chips */
 .card .oc{display:flex;flex-wrap:wrap;gap:3px;line-height:1.1}
@@ -2080,7 +2116,7 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
  body[data-view=fight] .stagewrap .ammoui{left:12px;right:auto;bottom:auto;top:128px}
 }
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204gh"><link rel="stylesheet" href="css/battle-hud.css?v=20261204gh">
+<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204fl"><link rel="stylesheet" href="css/battle-hud.css?v=20261204fl">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2096,17 +2132,17 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261204gh"></script>
-<script src="js/data.js?v=20261204gh"></script>
-<script src="js/elem.js?v=20261204gh"></script><script src="js/foes.js?v=20261204gh"></script><script src="js/story.js?v=20261204gh"></script><script src="lang/en.js?v=20261204gh"></script><script src="lang/ja.js?v=20261204gh"></script><script src="lang/zh.js?v=20261204gh"></script><script src="js/i18n.js?v=20261204gh"></script>
-<script src="js/art.js?v=20261204gh"></script>
-<script src="js/fx.js?v=20261204gh"></script>
-<script src="js/qte.js?v=20261204gh"></script>
-<script src="js/beats.js?v=20261204gh"></script><script src="js/game.js?v=20261204gh"></script><script src="js/lumen.js?v=20261204gh"></script>
-<script src="js/hewie.js?v=20261204gh"></script>
-<script src="js/c37.js?v=20261204gh"></script>
-<script src="js/orient.js?v=20261204gh"></script>
-<script src="js/opening.js?v=20261204gh"></script>
+<script src="lib/pixi.min.js?v=20261204fl"></script>
+<script src="js/data.js?v=20261204fl"></script>
+<script src="js/elem.js?v=20261204fl"></script><script src="js/foes.js?v=20261204fl"></script><script src="js/story.js?v=20261204fl"></script><script src="lang/en.js?v=20261204fl"></script><script src="lang/ja.js?v=20261204fl"></script><script src="lang/zh.js?v=20261204fl"></script><script src="js/i18n.js?v=20261204fl"></script>
+<script src="js/art.js?v=20261204fl"></script>
+<script src="js/fx.js?v=20261204fl"></script>
+<script src="js/qte.js?v=20261204fl"></script>
+<script src="js/beats.js?v=20261204fl"></script><script src="js/game.js?v=20261204fl"></script><script src="js/lumen.js?v=20261204fl"></script>
+<script src="js/hewie.js?v=20261204fl"></script>
+<script src="js/c37.js?v=20261204fl"></script>
+<script src="js/orient.js?v=20261204fl"></script>
+<script src="js/opening.js?v=20261204fl"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

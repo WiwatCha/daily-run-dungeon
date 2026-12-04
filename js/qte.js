@@ -57,7 +57,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function end(res,silent){if(over)return;over=true;clearTimeout(fb);cancelAnimationFrame(raf);active=null;
   root.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);window.removeEventListener('keyup',onKey,true);
   if(silent){root.remove();resolve(res);return}
-  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=kind==='dodge'?(res==='perfect'?'PERFECT DODGE!':res==='good'?TX('หลบได้!'):TX('โดนเต็มๆ!')):res==='perfect'?(kind==='parry'?'PERFECT PARRY!':kind==='sigil'?'SEAL BREAK!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
+  o.sfx&&o.sfx(res);const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=o.rt&&o.rt[res]?o.rt[res]:kind==='dodge'?(res==='perfect'?'PERFECT DODGE!':res==='good'?TX('หลบได้!'):TX('โดนเต็มๆ!')):res==='perfect'?(kind==='parry'?'PERFECT PARRY!':kind==='sigil'?'SEAL BREAK!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
   if(res==='perfect')burst(cx,cy,'#ffd166',true);root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},res==='perfect'?480:380)}
  active={end};
  const setTime=f=>{timeEl.style.transform=`scaleX(${clamp(1-f,0,1)})`};
@@ -200,25 +200,26 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.tick=()=>{if(now()-tStep>per)next()};show();
  }
  else if(kind==='ultimate'){// v48 Rhythm Ultimate: n arrows land on the music beat; PERFECT streak raises the damage multiplier, then the finisher
-  const n=o.n||5,per=(o.per||800)*slow,LD=Math.max(700,o.lead||1200),GW=300*slow,PW=140*slow,gd='#ffd166',pc='#ff4d6d',UD=['l','r','u','d'],AR={l:'←',r:'→',u:'↑',d:'↓'};
+  const FL=!!o.flurry,n=o.n||5,per=(o.per||800)*slow,LD=Math.max(700,o.lead||1200),GW=(FL?230:300)*slow,PW=(FL?110:140)*slow,gd='#ffd166',pc='#ff4d6d',rs=[],UD=['l','r','u','d'],AR={l:'←',r:'→',u:'↑',d:'↓'};
   const dirs=o.dirs||(()=>{const a=[];for(let k=0;k<n;k++){let d;do d=UD[Math.floor(Math.random()*4)];while(k&&d===a[k-1]&&Math.random()<.6);a.push(d)}return a})();
-  const T=k=>LD+k*per,ux=acx,uy=acy;let i=0,h=0,pf=0,stk=0,mult=1,cur=null,ring=null,cue=null,warned=0,ts0=0;const oc='#ff9a3d';W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
+  const T=k=>LD+k*per,ux=acx,uy=acy;let i=0,h=0,pf=0,stk=0,mult=1,cur=null,ring=null,cue=null,warned=0,ts0=0;const oc=FL?'#ff2448':'#ff9a3d';if(FL)root.classList.add('qxfl');
+  /* v60 Flurry: count-in ticks at double time right before the first arrow, so the speed is heard before it is seen */if(FL&&o.onTick){const tp=per/2;for(let k=4;k>=1;k--){const at=LD-k*tp;if(at>0)setTimeout(()=>{if(!over)o.onTick(4-k)},at)}}W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
   const lb=root.querySelector('.qxlbl');if(lb)lb.style.top=Math.max(8,uy-290*s)+'px';const mt=el('text',{x:ux,y:Math.min(H0-16,uy+225*s),'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:gd,stroke:'#000','stroke-width':4,'paint-order':'stroke',class:'qxcnt'},svg);
   const q=el('text',{x:ux,y:Math.min(H0-60,uy+172*s),'text-anchor':'middle','font-size':34*s,'font-weight':900,fill:'#fff',stroke:'#000','stroke-width':3,'paint-order':'stroke'},svg);
-  const setM=()=>{mt.textContent=`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
+  const setM=()=>{mt.textContent=FL?(rs.length?`${h}/${rs.length} ${TX('ปัดได้')}`+(stk>1?` · ${stk} PERFECT`:''):`⚔ FLURRY ×${n}`):`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
   const queue=()=>{q.innerHTML='';dirs.forEach((d,k)=>{const t=el('tspan',{dx:k?14*s:0,fill:k<i?'#5b6385':k===i?gd:'#fff','font-size':(k===i?44:30)*s},q);t.textContent=AR[d]})};
   const show=()=>{G.innerHTML='';const d=dirs[i];root.dataset.dir=d;arrow(d,95,gd,G,ux,uy);
    el('circle',{cx:ux,cy:uy,r:125*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,PW/per*160*s),opacity:.35,class:'qxband'},G);
    ts0=Math.min(now(),T(i)-200);ring=el('circle',{cx:ux,cy:uy,r:300*s,fill:'none',stroke:oc,'stroke-width':9,filter:'url(#qxg)'},G);
    cue=el('text',{x:ux,y:uy+75*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);queue();
-   hint(`${TX('ปัดตามลูกศร<b>ตอนวงส้มหดถึงวงทอง</b>')} ${i+1}/${n}`)};
-  const fin=()=>{G.innerHTML='';q.innerHTML='';mt.textContent=`FINISHER ×${mult.toFixed(1)}`;katana('dr',gd);setTimeout(()=>{if(!over)katana('dl',gd)},140);
+   hint(FL?`⏩ ${TX('ปัดตามลูกศร<b>ตอนวงแดงหดถึงวงทอง</b>')} ${i+1}/${n}`:`${TX('ปัดตามลูกศร<b>ตอนวงส้มหดถึงวงทอง</b>')} ${i+1}/${n}`)};
+  const fin=()=>{G.innerHTML='';q.innerHTML='';if(FL){o.onCount&&o.onCount(h,pf,1,rs);mt.textContent='';o.rt={perfect:'ALL PERFECT!',good:'NO MISS!',miss:`${h}/${n}`};end(h>=n?(pf>=n?'perfect':'good'):'miss');return}mt.textContent=`FINISHER ×${mult.toFixed(1)}`;katana('dr',gd);setTimeout(()=>{if(!over)katana('dl',gd)},140);
    o.onCount&&o.onCount(h,pf,mult);setTimeout(()=>end(h>=n?(pf>=n?'perfect':'good'):h>0?'good':'miss'),420)};
-  const next=(ok,perf)=>{if(ok){h++;const v=DIRS[dirs[i]];streak(ux-v[0]*170*s,uy-v[1]*170*s,ux+v[0]*170*s,uy+v[1]*170*s,perf?gd:'#7fd4ff');burst(ux,uy,perf?gd:'#7fd4ff',perf);o.onHit&&o.onHit(i)}
+  const next=(ok,perf)=>{rs.push(perf?'perfect':ok?'good':'miss');o.onJudge&&o.onJudge(i,rs[i],dirs[i],i===n-1);if(ok){h++;const v=DIRS[dirs[i]];streak(ux-v[0]*170*s,uy-v[1]*170*s,ux+v[0]*170*s,uy+v[1]*170*s,perf?gd:'#7fd4ff');burst(ux,uy,perf?gd:'#7fd4ff',perf);o.onHit&&o.onHit(i)}
    else{burst(ux,uy,pc,true);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),200)}
    if(perf){pf++;stk++;mult=Math.min(1.6,mult+(stk>1?.15:.1))}else{stk=0;if(!ok)mult=Math.max(1,mult-.2)}setM();
    i++;warned=0;if(i>=n)fin();else show()};
-  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(i>=n)return;const t=now(),dt=Math.abs(t-T(i)),c=cosTo(dirs[i],vx,vy,kb);if(t<T(i)-GW*1.6){if(!warned){warned=1;hint(TX('<b>เร็วไป!</b> รอวงส้มหดถึงวงทองก่อน'))}return}next(c>=.5&&dt<=GW,c>=.5&&dt<=PW)};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(i>=n)return;const t=now(),dt=Math.abs(t-T(i)),c=cosTo(dirs[i],vx,vy,kb);if(t<T(i)-GW*1.6){if(!warned){warned=1;hint(FL?TX('<b>เร็วไป!</b> รอวงแดงหดถึงวงทองก่อน'):TX('<b>เร็วไป!</b> รอวงส้มหดถึงวงทองก่อน'))}return}next(c>=.5&&dt<=GW,c>=.5&&dt<=PW)};
   st.key=()=>{if(i<n)st.swipe(DIRS[dirs[i]][0],DIRS[dirs[i]][1],0,0,0,0,true)};
   st.tick=()=>{if(i>=n||!ring)return;const t=now(),Ti=T(i),f=clamp((t-ts0)/Math.max(1,Ti-ts0),0,1.15);ring.setAttribute('r',Math.max(40,125+175*(1-f))*s);const go=t>=Ti-GW,pp=Math.abs(t-Ti)<=PW;ring.setAttribute('stroke',go?gd:oc);
    root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pp);if(cue)cue.textContent=pp?'NOW!':go?TX('ได้!'):TX('รอ…');if(t>Ti+GW)next(false,false)};
