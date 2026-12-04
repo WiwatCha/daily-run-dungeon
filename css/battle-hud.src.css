@@ -6,7 +6,7 @@
    right = our stats (Ultimate, HP, Energy, Next 2, phase, end early) · bottom = hand + ENCORE + gun · bottom-left = shield, captain, log */
 
 /* ---- new pieces stay hidden in the old (portrait) layout ---- */
-.brk .brn,.sx-ul2,.sx-st,.phstrip .phi,.phstrip .phh,.ammoui .glv,.ammoui .lmb,.card .popw,.o2x .o2lu{display:none}
+.brk .brn,.sx-ul2,.sx-st,.phstrip .phi,.phstrip .phh,.ammoui .glv,.ammoui .lmb,.ammoui .ahol,.card .popw,.o2x .o2lu{display:none}
 .o2x .o2i em{font-style:normal}
 
 body.hud2[data-view=fight]{--u:min(calc(100vw / 1920),calc(100vh / 1080));--cy:#35f0ff;--em:#29f2a8;--au:#ffc84a;--cr:#ff3a55;--pu:#b46bff;
@@ -248,7 +248,15 @@ body.hud2[data-view=fight] .stagewrap .ammoui{position:absolute!important;left:a
  grid-template-columns:1fr auto!important;grid-template-areas:"lv lv" "gun gun" "num lmb" "pips pips"!important;row-gap:$8!important;column-gap:$8!important;align-items:center!important;border:1.5px solid #47c8ff55!important;
  background:linear-gradient(160deg,#07203aee,#04101eee)!important;rotate:5deg;translate:0 $10;transform-origin:50% 100%}
 body.hud2[data-view=fight] .stagewrap .ammoui .glv{display:block;grid-area:lv;font:800 $15/1.2 Kanit;color:#a9d8ef;letter-spacing:.04em}
-body.hud2[data-view=fight] .stagewrap .ammoui .agun{width:100%!important;height:$84!important}
+body.hud2[data-view=fight] .stagewrap .ammoui .agun{display:none!important}
+/* v59d (TUM): gun = the hologram from the weapon-upgrade screen (art/ark/gun_holo.webp) */
+body.hud2[data-view=fight] .stagewrap .ammoui .ahol{display:block;grid-area:gun;position:relative;height:$124;margin:-$4 -$6 0;overflow:hidden;border-radius:$6;
+ background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(71,200,255,.35),transparent 70%),linear-gradient(rgba(71,200,255,.07) 1px,transparent 1px) 0 0/$14 $14,linear-gradient(90deg,rgba(71,200,255,.07) 1px,transparent 1px) 0 0/$14 $14}
+body.hud2[data-view=fight] .stagewrap .ammoui .ahol img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 $6 rgba(80,220,255,.8)) brightness(1.15);animation:h2holo 3.2s ease-in-out infinite}
+body.hud2[data-view=fight] .stagewrap .ammoui .ahol::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 $3,rgba(120,230,255,.12) $3 $4),linear-gradient(transparent 40%,rgba(160,240,255,.28) 50%,transparent 60%) 0 0/100% 300%;animation:h2scan 2.6s linear infinite}
+body.hud2[data-view=fight] .stagewrap .ammoui.empty .ahol img,body.hud2[data-view=fight] .stagewrap .ammoui.low .ahol img{filter:drop-shadow(0 0 $6 rgba(255,90,110,.8)) hue-rotate(160deg) brightness(1.1)}
+@keyframes h2holo{0%,100%{translate:0 0;opacity:.95}50%{translate:0 -$3;opacity:1}92%{opacity:.95}94%{opacity:.6}96%{opacity:1}}
+@keyframes h2scan{from{background-position:0 0,0 100%}to{background-position:0 0,0 -200%}}
 body.hud2[data-view=fight] .stagewrap .ammoui .anum{font-size:$56!important;justify-self:start!important}body.hud2[data-view=fight] .stagewrap .ammoui .anum small{font-size:$24!important}
 body.hud2[data-view=fight] .stagewrap .ammoui .apips{gap:$5!important;justify-content:space-between!important;flex-wrap:wrap}
 body.hud2[data-view=fight] .stagewrap .ammoui .apips i{width:$15!important;height:$28!important;border-radius:$6 $6 $2 $2!important;border-width:2px!important}
@@ -274,7 +282,7 @@ body.hud2[data-view=fight] #bark .bb b{display:block;font:800 $15/1.2 Kanit!impo
 body.hud2[data-view=fight] #bark .bb span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:normal!important;text-overflow:clip!important;max-width:none!important;font:600 $16/1.35 Kanit!important;color:#fff!important}
 
 /* low-end phones: stop the decorative loops */
-html.low body.hud2 :is(.ammoui .lmb .lmf,#zdx.pc .zst.nx .zsp){animation:none!important}
+html.low body.hud2 :is(.ammoui .lmb .lmf,.ammoui .ahol img,.ammoui .ahol::after,#zdx.pc .zst.nx .zsp){animation:none!important}
 html.low body.hud2[data-view=fight] .hx .foeinfo .ehp::before,html.low body.hud2[data-view=fight] .hx1 .brk.hot>i{animation:none!important}
 @media (prefers-reduced-motion:reduce){body.hud2[data-view=fight] *{animation-duration:.001s!important}}
 
