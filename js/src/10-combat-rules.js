@@ -4,7 +4,7 @@ const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
 const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
 const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
-const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
+const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)+(p.swp&&p.swp[id]||0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
 const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};

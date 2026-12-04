@@ -128,7 +128,7 @@ const ccost=id=>{const c=CARDS[id];return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
 const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
 const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
-const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
+const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)+(p.swp&&p.swp[id]||0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
 const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
@@ -383,7 +383,7 @@ function meHit(role,o){const el=document.querySelector('#app .php');if(!el)retur
  ov.innerHTML=`<i class="mering"></i><b class="metx">${def?`🛡 +${o.blk||0} ${TX('โล่ทีมเรา!')}`:o.heal?`✚ +${o.heal} HP ${TX('ทีมเรา!')}`:o.aux==='buff'?TX('⬆ ทีมเราแรงขึ้น!'):TX('✦ ทีมเราได้บัฟ!')}</b>`+Array.from({length:10},(_,k)=>`<i class="mep" style="--x:${Math.random()*100}%;--d:${k*45}ms">${def?'◆':'✚'}</i>`).join('');
  document.body.appendChild(ov);setTimeout(()=>ov.remove(),1300)}
 const dScroll=()=>setTimeout(()=>{const h=document.getElementById('dcoll');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start',behavior:'smooth'})},60),dTop=()=>setTimeout(()=>{const t=document.querySelector('#app .tteam');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'})},60);
-function discardCard(idx){const F=S.f;if(!F||S.isTut||S.busy||S.screen!=='fight')return;const {p}=F,id=p.hand[idx];if(!id)return;if((F.dcd||0)>F.time){SFX.deny();return}F.dcd=F.time+3;handOut(p,idx);delete pmod(p)[id];delete pjam(p)[id];p.disc.push(id);enAdd(.5);F.refill=Math.max(F.refill,.25);SFX.click();if(!window.__auto)FX.bigNum('DISCARD +0.5⚡','blue');render()}
+function discardCard(idx){const F=S.f;if(!F||S.isTut||S.busy||S.screen!=='fight')return;const {p}=F,id=p.hand[idx];if(!id)return;if((F.dcd||0)>F.time){SFX.deny();return}F.dcd=F.time+3;handOut(p,idx);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.disc.push(id);enAdd(.5);F.refill=Math.max(F.refill,.25);SFX.click();if(!window.__auto)FX.bigNum('DISCARD +0.5⚡','blue');render()}
 // v50 LINK recipe effects (A Starfall / B Echo Guard / C Lumen Surge) + Constellation when all 3 are done in one fight
 const RCPI={A:{n:'Starfall',i:'🔺',c:'#ff5a6e',t:'ระเบิดดาเมจเพิ่ม 50% ของดาเมจการ์ดรอบนี้'},B:{n:'Star Guard',i:'🔷',c:'#3db9ff',t:'ได้โล่ + ช่วง PERFECT กว้างขึ้น 3 ครั้งถัดไป'},C:{n:'Lumen Surge',i:'🟢',c:'#4fe08f',t:'Energy +1 รอบหน้า + เกจท่าไม้ตาย +20% + การ์ดใบถัดไป −1⚡'}};
 function formAdd(F,v){if(!F||S.isTut)return;F.form=Math.max(0,Math.min(100,(F.form==null?50:F.form)+v))}
@@ -402,7 +402,7 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}if(!inCounter(F)||(p.en||0)<ecost(p,id)||(trOn('noshield')&&c.role==='def')){SFX.deny();if(trOn('noshield')&&c.role==='def'&&!window.__auto)FX.bigNum(TX('กฎ: ไม่มีโล่'),'red');return}const md=pmod(p)[id],en0=p.en||0,zpk=F.echoFree!==id?zdPeek(F,id):null;p.zm=zdMul(zpk);p.zL=zpk?!!zpk.lk:null;p.zR=zpk?(zpk.cp&&zdKey(F)?[zdKey(F)]:[]):null;const brk=zpk?!!(zpk.off&&zpk.lost&&!zpk.fev):!S.isTut&&F.echoFree!==id&&!foe.stun&&rcpBrk(p,id),ec=ecost(p,id);p.en-=ec;enDrain(p,en0,ec);if(F.cdisc&&F.echoFree!==id&&!trOn('free'))F.cdisc=0;if(1){const add=c.role==='atk'?(CAMMO.atk+(CK().ammo||0)):0,m0=GUN.ammo;GUN.ammo=Math.min(gunMag(),GUN.ammo+add);GUN.gold=Math.min(GUN.ammo,(GUN.gold||0)+add);if(!window.__auto&&add)setTimeout(()=>S.f===F&&FX.bigNum(`+${add} ${TX('กระสุนทอง')} ×2`,'gold'),120)}
  S.busy=true;S.playing=idx;render();if(c.r>=1&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
  const res=md==='over'?'perfect':'good',m=md==='over'?1.5:1;// v42: no QTE on card play (Counter phase); OVERCHARGED = x1.5 + perfect crit
- if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ECHO</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ECHO ${TX('ต่อดาวแทน!')}`,'gold'),200)}if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ENCORE พร้อม!'),'gold'),700)}}
+ if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ECHO</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ECHO ${TX('ต่อดาวแทน!')}`,'gold'),200)}if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ENCORE พร้อม!'),'gold'),700)}}
  if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'));if(CK().ovc){F.ovc=(F.ovc||0)+1;if(F.ovc>=3){F.ovc=0;enAdd(1);S.log.push('<b>OVERCLOCK!</b> Energy +1');if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('OVERCLOCK!','gold'),300)}}F.ctrN=(F.ctrN||0)+1;F.phD=(F.phD||0)+(o.dealt||0);if(o.link||o.em>1)armHit(F,1);
  if(c.role==='atk'&&o.link&&!S.isTut){const was=F.exp>0;F.exp=3.5;if(!was&&!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('EXPOSED ×2.5','gold'),550)}// v51: EXPOSED only from a LINKed attack
  if(o.rcp&&o.rcp.length&&o.em>1&&!S.isTut){armHit(F,1);enAdd(1);F.rupN=(F.rupN||0)+1;S.log.push(`<b>ELEMENTAL RUPTURE!</b> 🛡 -1 · +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('RUPTURE! 🛡-1 +1⚡','gold'),300)}/* v51 */
@@ -416,9 +416,10 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
 async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();
  await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
- if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0;
- const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onCount:(x,pf,m)=>{uh=x;if(m)umul=m}});
- if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;const uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
+ if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0,upf=null;
+ const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
+ if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;let uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
+ {const od=await odChain(F,{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,res,uh,pf:upf});uq*=od.m;if(od.m>1)S.log.push(`<b>OVERDRIVE</b> ×${od.m.toFixed(2)}${od.burst?' · CAPTAIN BURST':''}`)}
  FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
  window.__dk='ult';for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
  window.__dk=null;if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
@@ -824,6 +825,112 @@ function tutCards(pages,o){o=o||{};return new Promise(ok=>{if(!pages||!pages.len
   d.querySelector('.tcok').onclick=()=>{if(last)close();else{i++;draw()}};const sk=d.querySelector('.tcskip');if(sk)sk.onclick=()=>{P.skipTut=1;saveP();close()}};
  draw();document.body.appendChild(d)};go()})}
 function tutLib(){const pg=[];TLIB.forEach(k=>TCARD[k].forEach(x=>pg.push(x)));return tutCards(pg,{lib:1})}
+// ===== v58c Set C: SWAP 1:1 (hand card <-> Next Card) + Rhythm Ultimate OVERDRIVE CHAIN + CAPTAIN BURST =====
+// SWAP: tap the Next Card (or press S), then tap a hand card (or 1-4 / QWER). The Next Card takes that slot at its normal cost +1⚡,
+// the swapped-out card goes to the BOTTOM of the draw pile (not lost). 2 swaps per fight. Never pauses the clock.
+const SWAP_MAX=2,SWAP_TAX=1;
+const pswp=p=>p.swp||(p.swp={});
+const swapLeft=F=>F?Math.max(0,SWAP_MAX-(F.swU||0)):0;
+const swapCan=F=>!!(F&&S.f===F&&S.screen==='fight'&&!S.isTut&&!S.les&&!S.busy&&!S.paused&&F.p.draw.length&&swapLeft(F)>0&&F.foe.hp>0&&F.p.hp>0);
+function swapToggle(on){const F=S.f;if(on==null)on=!S.swapSel;if(on&&!swapCan(F)){SFX.deny();if(!window.__auto&&F&&!swapLeft(F))FX.bigNum&&FX.bigNum(TX('สลับครบ 2 ครั้งแล้ว'),'red');return render()}
+ S.swapSel=on?F:null;SFX.click();render()}
+function swapDo(k){const F=S.f;S.swapSel=null;if(!swapCan(F))return SFX.deny();const p=F.p,out=p.hand[k];if(!out)return SFX.deny();
+ const inn=p.draw.pop();p.hand[k]=inn;p.draw.unshift(out);delete pswp(p)[out];delete pmod(p)[out];delete pjam(p)[out];pswp(p)[inn]=SWAP_TAX;F.swU=(F.swU||0)+1;S.swapIn=k;
+ S.log.push(`<b>⇄ SWAP</b> ${CARDS[inn].n} ⇄ ${CARDS[out].n} (${TX('ไปท้ายกอง')}) · +${SWAP_TAX}⚡`);
+ if(!window.__auto){SFX.link&&SFX.link();FX.bigNum&&FX.bigNum(`⇄ SWAP · ${TX('เหลือ')} ${swapLeft(F)}`,'blue')}render()}
+// bot helper: swap when nothing in hand fits the Zodiac but the Next Card does
+function swapBest(p){const F=S.f;if(!swapCan(F)||F.foe.stun||!F.zd)return -1;const nx=p.draw[p.draw.length-1],v=zdVal(F,p,nx);if(v<=0)return -1;
+ if(p.hand.some(id=>zdVal(F,p,id)>0))return -1;if((p.en||0)<ecost(p,nx)+SWAP_TAX)return -1;let w=-1,ws=9;p.hand.forEach((id,k)=>{const s=zdVal(F,p,id);if(s<ws){ws=s;w=k}});if(w>=0)swapDo(w);return w}
+// marks the Next Card as a SWAP button and lights the hand while choosing. Runs after every render (outside the HUD templates).
+function swapUI(){if(typeof document==='undefined'||!document.body||!document.body.classList)return;const F=S.f,fight=S.screen==='fight'&&F&&!S.isTut;
+ if(S.swapSel&&(S.swapSel!==F||!swapCan(F)))S.swapSel=null;document.body.classList.toggle('swapmode',!!S.swapSel);if(!fight)return;
+ const left=swapLeft(F),can=swapCan(F);
+ document.querySelectorAll('#app .sx-nc:not(.n2),#app .nxl .nxc:first-child,#app .nxm .nxmc:first-child,#app .nqc:not(.n2)').forEach(e=>{e.dataset.a='swap';e.classList.add('swnx');e.classList.toggle('swoff',!can);e.classList.toggle('swon',!!S.swapSel);e.setAttribute('role','button');e.setAttribute('aria-label',TX('สลับการ์ด'));
+  let b=e.querySelector('.swb');if(!b){b=document.createElement('b');b.className='swb';e.appendChild(b)}b.textContent=`⇄${left}`});
+ if(S.swapSel)document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick')});
+ if(S.swapIn!=null){const b=document.querySelector(`#app .hand [data-a="play"][data-i="${S.swapIn}"]`);S.swapIn=null;if(b){b.classList.remove('swin');void b.offsetWidth;b.classList.add('swin')}}
+ if(S.swapSel){let h=document.getElementById('swhint');if(!h){h=document.createElement('div');h.id='swhint';document.body.appendChild(h)}h.innerHTML=`⇄ <b>${TX('แตะการ์ดในมือที่จะสลับ')}</b> · ${TX('ใบใหม่')} +${SWAP_TAX}⚡ · ${TX('ใบเก่าไปท้ายกอง')} <u data-x>✕</u>`}else{const h=document.getElementById('swhint');if(h)h.remove()}
+ if(!window.__auto&&F.ph==='counter'&&!F.foe.stun&&!S.busy&&S.run&&((S.run.room||0)>=2||(S.run.at&&S.run.at[0]>=2))&&!(P.tips&&P.tips.n_swap))tutShow('swap')}
+if(typeof window!=='undefined'){window.__swapBest=swapBest;window.__od={ask:odAsk,burst:capBurst}}
+if(typeof document!=='undefined'&&document.addEventListener){
+ document.addEventListener('keydown',e=>{if(S.screen!=='fight'||e.repeat)return;if(e.code==='KeyS'){e.preventDefault();swapToggle()}else if(e.code==='Escape'&&S.swapSel){e.stopPropagation();swapToggle(false)}},true);
+ document.addEventListener('click',e=>{if(S.swapSel&&e.target.closest&&e.target.closest('#swhint'))swapToggle(false)});}
+
+// OVERDRIVE CHAIN: after a clean Ultimate (every arrow hit) choose FINISH (bank it) or GO (another, faster round).
+// Each cleared round: +25% (+10% more if all PERFECT). Up to 2 extra rounds. A miss in an extra round loses ONLY the chain bonus.
+// CAPTAIN BURST: all PERFECT in the first round = full-screen captain + line, damage ×1.15.
+const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15};
+function odPer(base,k){let t=Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil(OD.minPer/h),Math.round(t/h))*h}return Math.round(t)}
+function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='perfect');
+ return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
+  const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
+  d.innerHTML=`<div class="odp"><b class="odt">OVERDRIVE ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
+  <div class="odb"><button class="odx" data-o="0"><b>${TX('จบ')}</b><small>${TX('รับดาเมจ')}${bonus?` +${Math.round(bonus*100)}%`:''}</small></button>
+  <button class="odg" data-o="1"><b>${TX('ต่อ!')} ▶▶</b><small>${TX('บีตเร็วขึ้น')} · ${TX('ถึง')} +${Math.round(nb*100)}%${OD.pf?`/${Math.round((nb+OD.pf)*100)}%`:''}</small></button></div>
+  <i class="odbar"><u style="animation-duration:${OD.ask}s"></u></i><small class="odw">${TX('พลาดในรอบต่อ = เสียแค่โบนัส ดาเมจพื้นฐานยังได้')}</small></div>`;
+  let done=0;const fin=v=>{if(done)return;done=1;clearTimeout(t);document.removeEventListener('keydown',kd,true);d.remove();(v?SFX.link:SFX.click)&&(v?SFX.link:SFX.click)();res(v)};
+  const kd=e=>{const c=e.code;if(c==='ArrowRight'||c==='Space'||c==='Enter'||c==='KeyU'||c==='Digit2'){e.preventDefault();e.stopPropagation();fin(1)}else if(c==='ArrowLeft'||c==='Escape'||c==='Digit1'){e.preventDefault();e.stopPropagation();fin(0)}};
+  d.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-o]');if(b){e.preventDefault();fin(b.dataset.o==='1')}});document.addEventListener('keydown',kd,true);
+  document.body.appendChild(d);const t=setTimeout(()=>fin(0),OD.ask*1000)})}
+async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
+ if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
+  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');
+  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`OVERDRIVE ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  document.body.classList.remove('odon');F._odLast=r;
+  if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText('OVERDRIVE BREAK','red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
+  bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);
+  if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`OVERDRIVE ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
+ let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
+ if(S.run){S.run.odN=(S.run.odN||0)+(k>0&&!broke?1:0)}
+ return{m,bonus,rounds:broke?0:Math.max(0,Math.min(k,OD.max)),broke,burst:allPf}}
+// CAPTAIN BURST: full-screen captain art + their line (tap to skip, ~1.6s)
+function capBurst(F){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return Promise.resolve();
+ const id=(UNL().cap&&capId())||F.p.lastHero||'mercury',c=CARDS[id]||{n:'',q:''},rm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ SFX.ur&&SFX.ur();return new Promise(res=>{const d=document.createElement('div');d.className='cpburst'+(rm?' rm':'');
+  d.innerHTML=`<i class="cpb-r"></i><img class="cpb-i" src="${heroSrc(id,{px:1024,nobg:1})}" alt=""><div class="cpb-t"><small>ALL PERFECT</small><b>CAPTAIN BURST!</b><em>×${OD.burst} ${TX('ดาเมจ')}</em></div><div class="cpb-q"><b>${E(c.n)}</b><span>“${E(c.q||TX('ทีมเรา ลุย!'))}”</span></div>`;
+  let done=0;const fin=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();res()},260)};d.addEventListener('pointerdown',fin);document.body.appendChild(d);setTimeout(fin,rm?900:1650)})}
+
+// picture-card tutorials (shown once): swap on first fight from floor 3 / room 3, overdrive at the first choice
+TCARD.swap=[
+ ['⇄ SWAP 1:1',`<div class="tpsw"><span class="tpc" style="--zc:#3db9ff"><i>⛨</i><b>${TX('ถัดไป')}</b></span><b class="tpsa">⇄</b><span class="tpc g" style="--zc:#ff5a6e"><i>⚔</i><b>${TX('ในมือ')}</b></span></div>`,`${TX('มือไม่ตรงดาว? <b>แตะการ์ดถัดไป</b> แล้วแตะการ์ดในมือ = <b>สลับกัน</b>')}<br>${TX('PC: กด <b>S</b> แล้ว 1–4')}`],
+ [TX('ราคาของการสลับ'),`<div class="tpsw"><span class="tpc g" style="--zc:#3db9ff"><i>⛨</i><b>⚡+1</b></span><span class="tpsd">⤵ ${TX('ท้ายกอง')}</span><b class="tpsn">⇄2</b></div>`,`${TX('ใบที่สลับเข้ามา <b>ใช้ ⚡ +1</b> จากราคาปกติ')}<br>${TX('ใบที่สลับออก<b>ไปอยู่ท้ายกอง</b> ไม่หาย')}<br>${TX('ใช้ได้ <b>ไฟต์ละ 2 ครั้ง</b> (ตัวเลขบนการ์ดถัดไป)')}`]];
+TCARD.od=[
+ ['▶▶ OVERDRIVE CHAIN',`<div class="tpod"><span class="odx"><b>${TX('จบ')}</b></span><span class="odg"><b>${TX('ต่อ!')} ▶▶</b></span></div>`,`${TX('ปัดครบทุกลูกแล้ว เลือก <b>จบ</b> = รับดาเมจเลย')}<br>${TX('หรือ <b>ต่อ</b> = อีกรอบ บีตเร็วขึ้น ได้ <b>+25%</b> (PERFECT ครบ +35%) สูงสุด 2 รอบ')}`],
+ [TX('เสี่ยงแค่โบนัส'),`<div class="tpod"><span class="odg"><b>+50%</b></span><b class="tpsa">✕</b><span class="odx"><b>+0%</b></span></div>`,`${TX('พลาดในรอบต่อ = <b>เสียแค่โบนัสที่สะสม</b> ดาเมจพื้นฐานยังได้ครบ')}<br>${TX('ไม่เลือกใน 3 วิ = จบให้อัตโนมัติ')}<br>${TX('★ PERFECT ครบรอบแรก = <b>CAPTAIN BURST</b> ×1.15')}`]];
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.id='swodcss';st.textContent=`
+.swnx{cursor:pointer;touch-action:manipulation;transition:transform .12s}.swnx:active{transform:scale(.94)}
+.swnx .swb{position:absolute;right:-6px;top:-8px;z-index:3;min-width:24px;height:20px;padding:0 4px;border-radius:10px;background:#3db9ff;color:#061024;font:900 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 8px #3db9ffaa;pointer-events:none}
+.swnx.swoff .swb{background:#4a5170;color:#aab;box-shadow:none}.swnx.swoff{filter:saturate(.6)}
+.swnx.swon{outline:3px solid #3db9ff;outline-offset:2px;animation:swpulse .6s ease-in-out infinite alternate}
+body.swapmode #app .hand .card.swpick{box-shadow:0 0 0 3px #3db9ff,0 0 18px #3db9ffcc!important;animation:swpulse .6s ease-in-out infinite alternate}
+body.swapmode #app .hand .card.swpick::before{content:'⇄';position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:#3db9ffee;color:#061024;font:900 26px/44px system-ui,sans-serif;text-align:center;box-shadow:0 0 14px #3db9ff;pointer-events:none}
+@keyframes swpulse{from{box-shadow:0 0 4px #3db9ff66}to{box-shadow:0 0 18px #3db9ffdd}}
+#app .hand .card.swin{animation:swin .45s cubic-bezier(.2,1.4,.4,1)}@keyframes swin{0%{transform:translateY(-40px) scale(.7);filter:brightness(2.4)}100%{transform:none;filter:none}}
+#swhint{position:fixed;left:50%;width:max-content;top:calc(var(--sat,0px) + 34dvh);transform:translateX(-50%);z-index:44;max-width:calc(100% - 20px);padding:8px 14px;border-radius:12px;background:#08122cee;border:2px solid #3db9ff;color:#dff3ff;font:600 14px/1.35 system-ui,sans-serif;text-align:center;pointer-events:auto}
+#swhint u{display:inline-block;margin-left:8px;min-width:32px;min-height:32px;line-height:32px;border-radius:50%;background:#1c2c55;text-decoration:none;cursor:pointer}
+.odask{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(circle,#2a0b3dcc,#05081599);padding:12px}
+.odp{width:min(520px,100%);text-align:center;color:#fff;font-family:system-ui,sans-serif}
+.odt{display:block;font:900 clamp(28px,8vw,48px)/1.05 system-ui,sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#ffd166,#ff5ad8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff5ad888)}
+.odp>small{display:block;margin:4px 0 14px;color:#cfd6ff}.odp em{font-style:normal;color:#ffd166;font-weight:900}
+.odb{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.odb button,.tpod span{min-height:96px;border-radius:16px;border:3px solid;display:grid;place-content:center;gap:4px;font-family:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
+.odb b,.tpod b{font-size:clamp(22px,6vw,30px);font-weight:900}.odb small{font-size:13px;opacity:.9}
+.odx{background:#16203f;border-color:#7d8bc4}.odg{background:linear-gradient(160deg,#7a1f8a,#ff5ad8);border-color:#ffd166;box-shadow:0 0 22px #ff5ad8aa;animation:swpulse .5s ease-in-out infinite alternate}
+.odbar{display:block;height:6px;margin:14px 0 6px;border-radius:3px;background:#ffffff22;overflow:hidden}.odbar u{display:block;height:100%;background:#ffd166;transform-origin:left;animation:odt linear forwards}
+@keyframes odt{from{transform:scaleX(1)}to{transform:scaleX(0)}}.odw{color:#aab3dd;font-size:12px}
+body.odon #qte{background:radial-gradient(circle,#3a0b4acc,#050815aa)}
+.cpburst{position:fixed;inset:0;z-index:96;overflow:hidden;background:linear-gradient(115deg,#05081500 30%,#ffd16633 50%,#05081500 70%),#050815d9;animation:cpbin .25s ease-out;cursor:pointer}
+.cpburst.out{opacity:0;transition:opacity .25s}.cpb-r{position:absolute;inset:-50%;background:repeating-conic-gradient(#ffd16622 0 6deg,#0000 6deg 18deg);animation:cpbspin 6s linear infinite}
+.cpb-i{position:absolute;right:-4%;bottom:0;height:min(92dvh,120vw);max-width:none;filter:drop-shadow(0 0 24px #ffd166aa);animation:cpbslide .45s cubic-bezier(.2,1.2,.4,1)}
+.cpb-t{position:absolute;left:5%;top:12%;color:#fff;font-family:system-ui,sans-serif;text-shadow:0 2px 0 #000}.cpb-t small{display:block;color:#ffd166;font-weight:900;letter-spacing:.2em}
+.cpb-t b{display:block;font:900 clamp(34px,10vw,72px)/1 system-ui,sans-serif;font-style:italic;color:#ffd166;-webkit-text-stroke:2px #000}.cpb-t em{font-style:normal;font-weight:900;font-size:clamp(18px,5vw,28px)}
+.cpb-q{position:absolute;left:4%;right:4%;bottom:8%;max-width:560px;padding:12px 16px;border-radius:14px;background:#0b1430ee;border:2px solid #ffd166;color:#fff;font:600 clamp(15px,4.2vw,20px)/1.35 system-ui,sans-serif}.cpb-q b{display:block;color:#ffd166;font-size:.85em}
+.cpburst.rm .cpb-r,.cpburst.rm .cpb-i{animation:none}
+@keyframes cpbin{from{opacity:0}}@keyframes cpbspin{to{transform:rotate(1turn)}}@keyframes cpbslide{from{transform:translateX(40%);opacity:0}}
+.tpsw,.tpod{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 0}.tpod span{min-height:64px;min-width:110px;cursor:default}.tpsa{font-size:30px;color:#3db9ff}.tpsd{color:#aab3dd;font-weight:700}.tpsn{padding:2px 8px;border-radius:10px;background:#3db9ff;color:#061024}
+.bfx.red b{color:#ffb3c0;-webkit-text-stroke:2px #4a0412;text-shadow:0 0 26px #ff2d55}.bfx.red .bsl{background:linear-gradient(90deg,transparent,#fff 40%,#ff2d55 60%,transparent);box-shadow:0 0 30px #ff2d55}
+@media (prefers-reduced-motion:reduce){.swnx.swon,body.swapmode #app .hand .card.swpick,.odg{animation:none}}
+`;document.head.appendChild(st)}
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
@@ -1248,7 +1355,7 @@ function render(){ckRun();const run=S.run;EL.off=!UNL().el;document.getElementBy
  if(view==='fight'&&S.les&&document.querySelector){const st=LES[S.les.p].s[S.les.i],el=st&&st.hl&&document.querySelector('#app '+st.hl);if(el)el.classList.add('tuthl')}
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
- if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();zdUI();
+ if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();zdUI();swapUI();
  o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // iPhone/iPad only allow tilt (parallax) after the player agrees, asked once from a tap
 function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D||typeof D.requestPermission!=='function')return;askTilt.done=1;D.requestPermission().catch(()=>{})}catch(e){}}
@@ -1262,7 +1369,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  if(a==='boon'){const run=S.run,bo=RBOON[S.rb||0];if(bo.k==='mhp'){run.max+=6;run.hp+=6}else if(bo.k==='sync')run.sync=Math.min(100,(run.sync||0)+50);else if(bo.k==='o2')run.o2=Math.min(run.o2max||100,(run.o2||0)+25);else if(bo.k==='coin'){P.mat.scrap=(P.mat.scrap||0)+40;saveP()}SFX.heal&&SFX.heal();nextRoom();return}
  if(a==='revive'||a==='giveup'){if(!S.revAsk||!S.f)return;S.revAsk=false;const p=S.f.p;if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);saveP();SFX.heal&&SFX.heal();FX.flash&&FX.flash('#9ff3ff',.5);render();return}S.run.hp=0;merge(p);SFX.lose();S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},400);return}
  if(a==='reroll'){if(!S.rew||(P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rrN=(S.rrN||0)+1;S.rew=rewardOpts(S.rewType||'fight');saveP();SFX.rare();render();return}
- if(a==='play'){if(S.busy)return;return playCard(+b.i)}if(a==='endctr'){const F=S.f;if(F&&F.ph==='counter'&&!S.busy&&!F.foe.stun&&isFinite(F.phT)){F.carry=(F.carry||0)+1;startAssault(F);SFX.click();render()}return}if(a==='nxpeek'){S.nxOpen=!S.nxOpen;SFX.click();return render()}if(a==='pzhome'||a==='pzquit'){if(!S.paused)return;const sv=qsCan();if(!sv){if(a==='pzhome'&&!S.pzq){S.pzq=1;SFX.click();return render()}if(a==='pzquit'&&!S.pzx){S.pzx=1;SFX.click();return render()}}if(sv)QS.save();try{MUS.stop(true)}catch(e){}try{FX.reset&&FX.reset()}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;saveP();S={screen:'home',msg:sv?TX('บันทึกแล้ว · กด "เล่นต่อรัน" เพื่อกลับไปที่ไฟต์นี้'):null};SFX.click();if(a==='pzquit')return quitGame();return render()}if(a==='pzsave'){if(!S.paused||!qsCan())return;S.qsOk=QS.save()?1:0;(S.qsOk?SFX.good:SFX.deny)();return render()}/* pause menu: quit to main menu (escape hatch) */if(a==='pause'){if(S.busy||tutBusy())return;S.paused=!S.paused;S.pzq=0;S.pzx=0;S.qsOk=0;try{MUS.muffle&&MUS.muffle(S.paused)}catch(e){}SFX.click();return render()}if(a==='sync')return syncStrike();SFX.click();
+ if(a==='play'){if(S.busy)return;if(S.swapSel)return swapDo(+b.i);return playCard(+b.i)}if(a==='swap'){if(S.busy)return;return swapToggle()}if(a==='endctr'){const F=S.f;if(F&&F.ph==='counter'&&!S.busy&&!F.foe.stun&&isFinite(F.phT)){F.carry=(F.carry||0)+1;startAssault(F);SFX.click();render()}return}if(a==='nxpeek'){S.nxOpen=!S.nxOpen;SFX.click();return render()}if(a==='pzhome'||a==='pzquit'){if(!S.paused)return;const sv=qsCan();if(!sv){if(a==='pzhome'&&!S.pzq){S.pzq=1;SFX.click();return render()}if(a==='pzquit'&&!S.pzx){S.pzx=1;SFX.click();return render()}}if(sv)QS.save();try{MUS.stop(true)}catch(e){}try{FX.reset&&FX.reset()}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;saveP();S={screen:'home',msg:sv?TX('บันทึกแล้ว · กด "เล่นต่อรัน" เพื่อกลับไปที่ไฟต์นี้'):null};SFX.click();if(a==='pzquit')return quitGame();return render()}if(a==='pzsave'){if(!S.paused||!qsCan())return;S.qsOk=QS.save()?1:0;(S.qsOk?SFX.good:SFX.deny)();return render()}/* pause menu: quit to main menu (escape hatch) */if(a==='pause'){if(S.busy||tutBusy())return;S.paused=!S.paused;S.pzq=0;S.pzx=0;S.qsOk=0;try{MUS.muffle&&MUS.muffle(S.paused)}catch(e){}SFX.click();return render()}if(a==='sync')return syncStrike();SFX.click();
  if(['start','practice','random','tut','camp','rift','opening','newgame'].includes(a))askTilt();
  if(a==='start'||a==='rift')newRun(TODAY,false);else if(a==='camp')campStart(+b.p,{dif:+b.d||0,train:b.tr||null});else if(a==='planet'){S={screen:'planet',pi:+b.p};render()}else if(a==='ark'){S={screen:'ark'};render()}else if(a==='gearup')gearUp(b.id,b.s);else if(a==='arkm'){S.arkm=b.k;render()}else if(a==='lsel'){S.lsel=b.id;render()}else if(a==='hsec'){S.hsec=b.k;render()}else if(a==='pawdeal'){S={screen:'shop',sf:'all'};render();window.scrollTo&&window.scrollTo({top:0})}else if(a==='shipup')shipUp(b.k);else if(a==='cnode')enterNode(+b.k,+b.j);else if(a==='noop')return;
  else if(a==='opening'){S={screen:'crawl'};render()}
