@@ -37,7 +37,7 @@ function odPer(base,k){let t=Math.max(OD.minPer,base*Math.pow(OD.speed,k));const
 function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='perfect');
  return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
   const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
-  d.innerHTML=`<div class="odp"><b class="odt">OVERDRIVE ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
+  d.innerHTML=`<div class="odp"><b class="odt">${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
   <div class="odb"><button class="odx" data-o="0"><b>${TX('จบ')}</b><small>${TX('รับดาเมจ')}${bonus?` +${Math.round(bonus*100)}%`:''}</small></button>
   <button class="odg" data-o="1"><b>${TX('ต่อ!')} ▶▶</b><small>${TX('บีตเร็วขึ้น')} · ${TX('ถึง')} +${Math.round(nb*100)}%${OD.pf?`/${Math.round((nb+OD.pf)*100)}%`:''}</small></button></div>
   <i class="odbar"><u style="animation-duration:${OD.ask}s"></u></i><small class="odw">${TX('พลาดในรอบต่อ = เสียแค่โบนัส ดาเมจพื้นฐานยังได้')}</small></div>`;
@@ -48,11 +48,11 @@ function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='p
 async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
  if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
   let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');
-  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`OVERDRIVE ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
   document.body.classList.remove('odon');F._odLast=r;
-  if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText('OVERDRIVE BREAK','red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
+  if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
   bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);
-  if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`OVERDRIVE ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
+  if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`${TX('ท่าไม้ตายต่อเนื่อง')} ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
  let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
  if(S.run){S.run.odN=(S.run.odN||0)+(k>0&&!broke?1:0)}
  return{m,bonus,rounds:broke?0:Math.max(0,Math.min(k,OD.max)),broke,burst:allPf}}
@@ -68,7 +68,7 @@ TCARD.swap=[
  ['⇄ SWAP 1:1',`<div class="tpsw"><span class="tpc" style="--zc:#3db9ff"><i>⛨</i><b>${TX('ถัดไป')}</b></span><b class="tpsa">⇄</b><span class="tpc g" style="--zc:#ff5a6e"><i>⚔</i><b>${TX('ในมือ')}</b></span></div>`,`${TX('มือไม่ตรงดาว? <b>แตะการ์ดถัดไป</b> แล้วแตะการ์ดในมือ = <b>สลับกัน</b>')}<br>${TX('PC: กด <b>S</b> แล้ว 1–4')}`],
  [TX('ราคาของการสลับ'),`<div class="tpsw"><span class="tpc g" style="--zc:#3db9ff"><i>⛨</i><b>⚡+1</b></span><span class="tpsd">⤵ ${TX('ท้ายกอง')}</span><b class="tpsn">⇄2</b></div>`,`${TX('ใบที่สลับเข้ามา <b>ใช้ ⚡ +1</b> จากราคาปกติ')}<br>${TX('ใบที่สลับออก<b>ไปอยู่ท้ายกอง</b> ไม่หาย')}<br>${TX('ใช้ได้ <b>ไฟต์ละ 2 ครั้ง</b> (ตัวเลขบนการ์ดถัดไป)')}`]];
 TCARD.od=[
- ['▶▶ OVERDRIVE CHAIN',`<div class="tpod"><span class="odx"><b>${TX('จบ')}</b></span><span class="odg"><b>${TX('ต่อ!')} ▶▶</b></span></div>`,`${TX('ปัดครบทุกลูกแล้ว เลือก <b>จบ</b> = รับดาเมจเลย')}<br>${TX('หรือ <b>ต่อ</b> = อีกรอบ บีตเร็วขึ้น ได้ <b>+25%</b> (PERFECT ครบ +35%) สูงสุด 2 รอบ')}`],
+ ['▶▶ ท่าไม้ตายต่อเนื่อง',`<div class="tpod"><span class="odx"><b>${TX('จบ')}</b></span><span class="odg"><b>${TX('ต่อ!')} ▶▶</b></span></div>`,`${TX('ปัดครบทุกลูกแล้ว เลือก <b>จบ</b> = รับดาเมจเลย')}<br>${TX('หรือ <b>ต่อ</b> = อีกรอบ บีตเร็วขึ้น ได้ <b>+25%</b> (PERFECT ครบ +35%) สูงสุด 2 รอบ')}`],
  [TX('เสี่ยงแค่โบนัส'),`<div class="tpod"><span class="odg"><b>+50%</b></span><b class="tpsa">✕</b><span class="odx"><b>+0%</b></span></div>`,`${TX('พลาดในรอบต่อ = <b>เสียแค่โบนัสที่สะสม</b> ดาเมจพื้นฐานยังได้ครบ')}<br>${TX('ไม่เลือกใน 3 วิ = จบให้อัตโนมัติ')}<br>${TX('★ PERFECT ครบรอบแรก = <b>CAPTAIN BURST</b> ×1.15')}`]];
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.id='swodcss';st.textContent=`
 .swnx{cursor:pointer;touch-action:manipulation;transition:transform .12s}.swnx:active{transform:scale(.94)}

@@ -206,7 +206,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   /* v60 Flurry: count-in ticks at double time right before the first arrow, so the speed is heard before it is seen */if(FL&&o.onTick){const tp=per/2;for(let k=4;k>=1;k--){const at=LD-k*tp;if(at>0)setTimeout(()=>{if(!over)o.onTick(4-k)},at)}}W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
   const lb=root.querySelector('.qxlbl');if(lb)lb.style.top=Math.max(8,uy-290*s)+'px';const mt=el('text',{x:ux,y:Math.min(H0-16,uy+225*s),'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:gd,stroke:'#000','stroke-width':4,'paint-order':'stroke',class:'qxcnt'},svg);
   const q=el('text',{x:ux,y:Math.min(H0-60,uy+172*s),'text-anchor':'middle','font-size':34*s,'font-weight':900,fill:'#fff',stroke:'#000','stroke-width':3,'paint-order':'stroke'},svg);
-  const setM=()=>{mt.textContent=FL?(rs.length?`${h}/${rs.length} ${TX('ปัดได้')}`+(stk>1?` · ${stk} PERFECT`:''):`⚔ FLURRY ×${n}`):`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
+  const setM=()=>{mt.textContent=FL?(rs.length?`${h}/${rs.length} ${TX('ปัดได้')}`+(stk>1?` · ${stk} PERFECT`:''):`⚔ ${TX('โจมตีรัว')} ×${n}`):`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
   const queue=()=>{q.innerHTML='';dirs.forEach((d,k)=>{const t=el('tspan',{dx:k?14*s:0,fill:k<i?'#5b6385':k===i?gd:'#fff','font-size':(k===i?44:30)*s},q);t.textContent=AR[d]})};
   const show=()=>{G.innerHTML='';const d=dirs[i];root.dataset.dir=d;arrow(d,95,gd,G,ux,uy);
    el('circle',{cx:ux,cy:uy,r:125*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,PW/per*160*s),opacity:.35,class:'qxband'},G);

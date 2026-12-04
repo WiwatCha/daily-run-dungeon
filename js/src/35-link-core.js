@@ -3,10 +3,10 @@
 // - Behind the scenes the star order is a chain of LINK recipes (A/B/C) that overlap, so every 3rd star closes a recipe
 //   (big "save point" star). A wrong card sends the chain back to the last save point (and COUNTER-CHARGE +1 hit).
 // - Card damage: on-star ×0.6, save-point star ×1, off-star ×0.2 (FEVER: no penalty). Recipes fire as before.
-// - All stars lit = SUPERNOVA. ✦ Echo (from PERFECT QTEs) stands in for one wrong card.
+// - All stars lit = SUPERNOVA. ✦ Echo (player-facing: Wildcard / ดาวแทน) (from PERFECT QTEs) stands in for one wrong card.
 // - QTE/intercept only reduce damage taken (v54).
 const ECHO_MAX=2,FC_PCT={fight:.35,elite:.25,ghost:.25,boss:.13},RCP_PCT={fight:.11,elite:.08,ghost:.08,boss:.04};
-const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f',buf:'#b46cff'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:'บัฟ'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว',buf:'ม่วง'},ZANY=['atk','def','sup','buf'];
+const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f',buf:'#b46cff'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:'เสริม'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว',buf:'ม่วง'},ZANY=['atk','def','sup','buf'];
 // 12 zodiac signs as one path of 7 stars each (0..100 box). Fewer stars take a subset of the same path.
 // v58 (TUM #6): shapes follow the real constellations. [th, en, points, lines, symbol]; the first N points are the playable stars
 // (6 normal, 9 boss, 3 on the first learning floors), the rest are faint background stars. Lines join stars by index.
@@ -79,17 +79,17 @@ function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
-function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล่ามโซ่!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
- if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวโดนล่ามโซ่! ใช้ปืนยิงโซ่'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
+function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล็อก!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
+ if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวโดนล็อก! ยิงปืนปลดล็อก'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
 function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
  if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
  if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
  if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
-function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ Echo +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ Echo ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
+function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
  const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
- F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>★ SUPERNOVA!</b> ${zName(z)} ${dDmg(d)}`);
- if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText('★ SUPERNOVA!','gold',`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
+ F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);
+ if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
  if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
 // v59 Buff card effects. pw = played on the purple ★ star (powered).
 function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';
@@ -100,8 +100,8 @@ function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';
  if(!window.__auto)setTimeout(()=>S.f===F&&(pw?bigText(`★ ${c.sk}!`,'gold',TX(c.bt[1])):FX.bigNum(`★ ${t}`,'gold')),180)}
 // captain (or No.37) speaks short hints with a mood portrait while hints are on
 function zHint(F,k){if(window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
- const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: SUPERNOVA!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว SUPERNOVA!','focus']}[k];
- const L2=k==='next'&&zdBs(F.zd)?[EN?'Purple ★ star: any card links. A Buff card gets full power!':'ดาวม่วง ★ ลงใบไหนก็ต่อได้ การ์ดบัฟได้พลังเต็ม!','hype']:L;if(L2)setTimeout(()=>S.f===F&&bark(who,L2[0],L2[1]),k==='off'?500:200)}
+ const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: Nova Blast!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว ดาวระเบิด!','focus']}[k];
+ const L2=k==='next'&&zdBs(F.zd)?[EN?'Boost Star ★: any card connects. A Boost Card gets full power!':'ดาวเสริมพลัง ★ ลงใบไหนก็ต่อได้ การ์ดเสริมได้พลังเต็ม!','hype']:L;if(L2)setTimeout(()=>S.f===F&&bark(who,L2[0],L2[1]),k==='off'?500:200)}
 // v53 hint tiers (Aura): 2 = full (star-coloured glow + best-card nudge), 1 = small colour dot only, 0 = nothing.
 // Planet 1: floors 1–4 full, 5–7 dot, from floor 8 off (popup once). Options can force it back on, Normal only.
 const hintForced=()=>P.aura===true&&((S.run&&S.run.dif)||0)===0;
