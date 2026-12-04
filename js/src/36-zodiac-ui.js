@@ -30,7 +30,8 @@ function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTim
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}
  tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
 function zdChainBreak(i){const p=zdStarAt(i);
- try{noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}catch(e){}
+ // v58 (TUM): Gun SHOT Chain Break sample, synth chime only as fallback
+ try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
  if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
  const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}

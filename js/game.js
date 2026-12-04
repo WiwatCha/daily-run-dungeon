@@ -81,18 +81,18 @@ charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.0
 shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
 // ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
-const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick'];
-function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk'];
+function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v=58a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
 function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
 [['big','hit',.6],['hurt','hurt',.6]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
-// v53 missile intercept: loud layered explosion (sample + sub-bass thump + crackle)
+// v53 missile intercept (v58: mboom cut to a 0.6 s blast that starts at sample 0): loud layered explosion (sample + sub-bass thump + crackle)
 SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
 // v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
 SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
 {const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(typeof S==='undefined'||S.screen!=='fight')return;c0()}}
-// v57 (TUM): the menu click sample is for MAIN MENU buttons only (title screen). Skip/Next, Options and Control Room buttons stay silent for now
-SFX.ui=a=>{if(typeof S==='undefined'||S.screen!=='title')return;SFX.uiT=Date.now();if(!smp('tclick',.6))tone(460,.05,'sine',.07)};
+// v57 (TUM): title-screen buttons use the main-menu click. v58 (TUM): every Control Room button (menu, Trial, Achievements, sortie, top-right tools) uses the Button Click sample (uclick). Skip/Next and Options stay silent
+SFX.ui=(a,b)=>{if(typeof S==='undefined')return;const t=S.screen==='title',h=S.screen==='home'&&a!=='mateshy'&&(a!=='locked'||(b&&b.k==='home'));if(!t&&!h)return;SFX.uiT=Date.now();if(!smp(t?'tclick':'uclick',t?.6:.7))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};
@@ -770,7 +770,8 @@ function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTim
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}
  tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
 function zdChainBreak(i){const p=zdStarAt(i);
- try{noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}catch(e){}
+ // v58 (TUM): Gun SHOT Chain Break sample, synth chime only as fallback
+ try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
  if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
  const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
@@ -1232,7 +1233,7 @@ const REVC=3;
 const RBOON=[{k:'mhp',i:'❤',t:'HP สูงสุด +6 (รอบนี้)'},{k:'sync',i:'⚡',t:'เกจทีม +50%'},{k:'o2',i:'🫧',t:'O₂ +25',camp:1},{k:'coin',i:'🪙',t:'Galaxy Coin +40',camp:1}];
 const rbPick=cur=>{const ok=RBOON.map((b,i)=>i).filter(i=>i!==cur&&(!RBOON[i].camp||S.camp));return ok[Math.floor(Math.random()*ok.length)]};
 const UI_NOSND=['play','sync','echo','introsnd','assist','lesnext'];
-async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a);if(trialAct(a,b))return;
+async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b);if(trialAct(a,b))return;
  if(a==='rreroll'){if((P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rb=rbPick(S.rb);saveP();SFX.rare();render();return}
  if(a==='boon'){const run=S.run,bo=RBOON[S.rb||0];if(bo.k==='mhp'){run.max+=6;run.hp+=6}else if(bo.k==='sync')run.sync=Math.min(100,(run.sync||0)+50);else if(bo.k==='o2')run.o2=Math.min(run.o2max||100,(run.o2||0)+25);else if(bo.k==='coin'){P.mat.scrap=(P.mat.scrap||0)+40;saveP()}SFX.heal&&SFX.heal();nextRoom();return}
  if(a==='revive'||a==='giveup'){if(!S.revAsk||!S.f)return;S.revAsk=false;const p=S.f.p;if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);saveP();SFX.heal&&SFX.heal();FX.flash&&FX.flash('#9ff3ff',.5);render();return}S.run.hp=0;merge(p);SFX.lose();S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},400);return}
@@ -1253,7 +1254,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a);
  else if(a==='mplayer'){window.MPL&&window.MPL.toggle()}
  else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'){S={screen:a};render()}
  else if(a==='gunup'){const k=b.k,g=gunP(),c=gunCost(k);if(c==null||(P.mat.scrap||0)<c)return;P.mat.scrap-=c;g[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดปืนแล้ว!'),'gold',GUNUP[k][0]()+' LV '+g[k]);return}
- else if(a==='locked'){SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
+ else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
  else if(a==='fwd'){const el=document.getElementById(b.t);if(el)el.click();return}
  else if(a==='setlng'){if(typeof setLang==='function')setLang(b.l);return}
  else if(a==='choose'){const s=S.story,o=s.lines[s.i][2][+b.k],run=S.run,cp=!!S.camp,x=o[1];if(cp){const hp=v=>{run.hp=Math.max(1,Math.min(run.max,run.hp+v))},o2=v=>{run.o2=Math.max(0,Math.min(run.o2max||100,run.o2+v))};

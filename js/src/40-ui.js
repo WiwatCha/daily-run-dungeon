@@ -415,7 +415,7 @@ const REVC=3;
 const RBOON=[{k:'mhp',i:'❤',t:'HP สูงสุด +6 (รอบนี้)'},{k:'sync',i:'⚡',t:'เกจทีม +50%'},{k:'o2',i:'🫧',t:'O₂ +25',camp:1},{k:'coin',i:'🪙',t:'Galaxy Coin +40',camp:1}];
 const rbPick=cur=>{const ok=RBOON.map((b,i)=>i).filter(i=>i!==cur&&(!RBOON[i].camp||S.camp));return ok[Math.floor(Math.random()*ok.length)]};
 const UI_NOSND=['play','sync','echo','introsnd','assist','lesnext'];
-async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a);if(trialAct(a,b))return;
+async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b);if(trialAct(a,b))return;
  if(a==='rreroll'){if((P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rb=rbPick(S.rb);saveP();SFX.rare();render();return}
  if(a==='boon'){const run=S.run,bo=RBOON[S.rb||0];if(bo.k==='mhp'){run.max+=6;run.hp+=6}else if(bo.k==='sync')run.sync=Math.min(100,(run.sync||0)+50);else if(bo.k==='o2')run.o2=Math.min(run.o2max||100,(run.o2||0)+25);else if(bo.k==='coin'){P.mat.scrap=(P.mat.scrap||0)+40;saveP()}SFX.heal&&SFX.heal();nextRoom();return}
  if(a==='revive'||a==='giveup'){if(!S.revAsk||!S.f)return;S.revAsk=false;const p=S.f.p;if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);saveP();SFX.heal&&SFX.heal();FX.flash&&FX.flash('#9ff3ff',.5);render();return}S.run.hp=0;merge(p);SFX.lose();S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},400);return}
@@ -436,7 +436,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a);
  else if(a==='mplayer'){window.MPL&&window.MPL.toggle()}
  else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'){S={screen:a};render()}
  else if(a==='gunup'){const k=b.k,g=gunP(),c=gunCost(k);if(c==null||(P.mat.scrap||0)<c)return;P.mat.scrap-=c;g[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดปืนแล้ว!'),'gold',GUNUP[k][0]()+' LV '+g[k]);return}
- else if(a==='locked'){SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
+ else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
  else if(a==='fwd'){const el=document.getElementById(b.t);if(el)el.click();return}
  else if(a==='setlng'){if(typeof setLang==='function')setLang(b.l);return}
  else if(a==='choose'){const s=S.story,o=s.lines[s.i][2][+b.k],run=S.run,cp=!!S.camp,x=o[1];if(cp){const hp=v=>{run.hp=Math.max(1,Math.min(run.max,run.hp+v))},o2=v=>{run.o2=Math.max(0,Math.min(run.o2max||100,run.o2+v))};
