@@ -109,7 +109,7 @@ const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=
   if(loop%2===1||kind!=='battle'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
   if(s%64===63)loop++}
  return{start(k){if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(timer&&kind===k)return;this.stop(true);kind=k;
-   bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(a.destination);
+   bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(duckOut(a));
    bassF=a.createBiquadFilter();bassF.type='lowpass';bassF.frequency.value=750;bassF.Q.value=7;bassF.connect(bus);
    leadF=a.createBiquadFilter();leadF.type='lowpass';leadF.frequency.value=3400;leadF.connect(bus);const dl=a.createDelay();dl.delayTime.value=.29;const fb=a.createGain();fb.gain.value=.3;leadF.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(bus);
    step=0;loop=0;next=a.currentTime+.1;timer=setInterval(()=>{if(next<a.currentTime)next=a.currentTime+.05;while(next<a.currentTime+.45){sched(step,next);next+=sx();step++}},40)},

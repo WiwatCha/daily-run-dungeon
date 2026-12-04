@@ -47,13 +47,13 @@ function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='p
   document.body.appendChild(d);const t=setTimeout(()=>fin(0),OD.ask*1000)})}
 async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
  if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
-  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');
-  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');ULT.riser(.76,k);
+  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
   document.body.classList.remove('odon');F._odLast=r;
   if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
   bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);
   if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`${TX('ท่าไม้ตายต่อเนื่อง')} ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
- let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
+ ULT.end();let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
  if(S.run){S.run.odN=(S.run.odN||0)+(k>0&&!broke?1:0)}
  return{m,bonus,rounds:broke?0:Math.max(0,Math.min(k,OD.max)),broke,burst:allPf}}
 // CAPTAIN BURST: full-screen captain art + their line (tap to skip, ~1.6s)

@@ -110,7 +110,7 @@ const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=
   if(loop%2===1||kind!=='battle'){const m=MEL[s%64];if(m){osc('sawtooth',mf(m[0]),t,d*m[1]*1.1,.055,leadF,-8);osc('square',mf(m[0]),t,d*m[1]*1.1,.035,leadF,8)}}
   if(s%64===63)loop++}
  return{start(k){if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(timer&&kind===k)return;this.stop(true);kind=k;
-   bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(a.destination);
+   bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.2,a.currentTime+.8);const comp=a.createDynamicsCompressor();bus.connect(comp);comp.connect(duckOut(a));
    bassF=a.createBiquadFilter();bassF.type='lowpass';bassF.frequency.value=750;bassF.Q.value=7;bassF.connect(bus);
    leadF=a.createBiquadFilter();leadF.type='lowpass';leadF.frequency.value=3400;leadF.connect(bus);const dl=a.createDelay();dl.delayTime.value=.29;const fb=a.createGain();fb.gain.value=.3;leadF.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(bus);
    step=0;loop=0;next=a.currentTime+.1;timer=setInterval(()=>{if(next<a.currentTime)next=a.currentTime+.05;while(next<a.currentTime+.45){sched(step,next);next+=sx();step++}},40)},
@@ -415,13 +415,13 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  if(c.role==='atk'){SFX.swish();o.hl.forEach((h,i)=>setTimeout(h[1]?SFX.crit:i===o.hl.length-1&&res==='perfect'?SFX.impact:SFX.big,110+i*110))}if(o.crits)S.log.push(`CRITICAL ×${o.crits}!`);else if(c.role==='def'){SFX.shield();if(o.dealt)setTimeout(SFX.big,300)}else{SFX.magic();if(o.heal)SFX.heal()}
  if(o.link){setTimeout(SFX.link,90);S.linkPop=F.chain}if(o.em>1){S.elPop=EL.adv(c.el,foe.el);S.log.push(`${ELEM[c.el].i} ${TX("ธาตุชนะทาง! ดาเมจ")} ${S.elPop}`)}if(res==='perfect'&&Math.random()<.35)bark(id,c.q);
  F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
-async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();
+async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();ULT.open();
  await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
  if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0,upf=null;
- const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
+ const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
  if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;let uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
  {const od=await odChain(F,{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,res,uh,pf:upf});uq*=od.m;if(od.m>1)S.log.push(`<b>${TX('ท่าไม้ตายต่อเนื่อง')}</b> ×${od.m.toFixed(2)}${od.burst?' · CAPTAIN BURST':''}`)}
- FX.ultimate&&FX.ultimate();SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
+ FX.ultimate&&FX.ultimate();ULT.finish()||SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
  window.__dk='ult';for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
  window.__dk=null;if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
 const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.ehp'),n=fi.querySelector('.hpn');if(i)i.outerHTML=ehp(F.foe,F.type);ehpLag();if(n)n.textContent=dHP(F.foe.hp)+' / '+dHP(F.foe.max)};
@@ -958,13 +958,13 @@ function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='p
   document.body.appendChild(d);const t=setTimeout(()=>fin(0),OD.ask*1000)})}
 async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
  if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
-  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');
-  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');ULT.riser(.76,k);
+  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
   document.body.classList.remove('odon');F._odLast=r;
   if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
   bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);
   if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`${TX('ท่าไม้ตายต่อเนื่อง')} ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
- let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
+ ULT.end();let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
  if(S.run){S.run.odN=(S.run.odN||0)+(k>0&&!broke?1:0)}
  return{m,bonus,rounds:broke?0:Math.max(0,Math.min(k,OD.max)),broke,burst:allPf}}
 // CAPTAIN BURST: full-screen captain art + their line (tap to skip, ~1.6s)
@@ -1015,6 +1015,54 @@ body.odon #qte{background:radial-gradient(circle,#3a0b4acc,#050815aa)}
 .bfx.red b{color:#ffb3c0;-webkit-text-stroke:2px #4a0412;text-shadow:0 0 26px #ff2d55}.bfx.red .bsl{background:linear-gradient(90deg,transparent,#fff 40%,#ff2d55 60%,transparent);box-shadow:0 0 30px #ff2d55}
 @media (prefers-reduced-motion:reduce){.swnx.swon,body.swapmode #app .hand .card.swpick,.odg{animation:none}}
 `;document.head.appendChild(st)}
+
+// ===== v62 Ultimate synth SFX (Web Audio only, no files) =====
+// open: BGM duck + sub-bass drop + crystal chime · hit: +1 semitone per hit (PERFECT bright + sparkle / GOOD dull, low-passed)
+// Overdrive round: synth riser + harsher notes (distortion + sub) · finish: 80ms silence gap -> sub-boom + plasma slash + crystal shatter
+// Music ducking: every fight BGM (sample + synth fallback) goes through duckOut(); respects mute, bot runs and the lite/low graphics modes (fewer layers).
+let DKN=null;
+function duckOut(a){if(!DKN||DKN.context!==a){DKN=a.createGain();DKN.gain.value=1;DKN.connect(a.destination)}return DKN}
+const ULT=(()=>{let out=null,shp=null,nb=null,step=0;
+ const ok=()=>(P.mute||window.__auto)?null:ac(),lite=()=>window.GFX==='low'||window.GFX==='lite';
+ const bus=a=>{if(!out||out.context!==a){const c=a.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=5;c.attack.value=.002;c.release.value=.2;out=a.createGain();out.gain.value=.85;out.connect(c);c.connect(a.destination)}return out};
+ const curve=a=>{if(!shp||shp.ctx!==a){const n=1024,c=new Float32Array(n),k=28;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}shp={ctx:a,c}}return shp.c};
+ const noiseBuf=a=>{if(!nb||nb.sampleRate!==a.sampleRate){nb=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nb};
+ const env=(a,t,atk,d,v,dst)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+d);g.connect(dst);return g};
+ const osc=(a,dst,type,f,t,d,v,f2,atk,det)=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);if(det)o.detune.value=det;o.connect(env(a,t,atk||.004,d,v,dst));o.start(t);o.stop(t+(atk||.004)+d+.05)};
+ const nz=(a,dst,t,d,v,ft,f,f2,q,atk)=>{const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const fl=a.createBiquadFilter();fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;s.connect(fl);fl.connect(env(a,t,atk||.003,d,v,dst));s.start(t,Math.random()*.5);s.stop(t+(atk||.003)+d+.05)};
+ const drive=(a,dst,amt)=>{const w=a.createWaveShaper();w.curve=curve(a);w.oversample=lite()?'none':'2x';const g=a.createGain();g.gain.value=amt||.5;w.connect(g);g.connect(dst);return w};
+ // dip the fight music: to `lv` in `at` s, hold `hold` s, back to full over `rel` s
+ const duck=(a,lv,at,hold,rel,t0)=>{if(!DKN||DKN.context!==a)return;const n=t0||a.currentTime,g=DKN.gain;g.cancelScheduledValues(n);g.setValueAtTime(Math.max(g.value,.0001),n);g.linearRampToValueAtTime(lv,n+at);g.setValueAtTime(lv,n+at+hold);g.linearRampToValueAtTime(1,n+at+hold+rel)};
+ const chime=(a,dst,t,v)=>{[2093,3136,4186,5274,6272].slice(0,lite()?3:5).forEach((f,i)=>{osc(a,dst,'sine',f,t+i*.035,1.3-i*.15,v);if(!lite())osc(a,dst,'sine',f*2.76,t+i*.035,.4,v*.25)})};
+ const R={od:0,
+  on:()=>!!ok(),
+  // 1. Ultimate opens
+  open(){const a=ok();if(!a)return;step=0;R.od=0;const t=a.currentTime+.02,d=bus(a);duck(a,.22,.08,.9,.9);
+   osc(a,d,'sine',140,t,1.1,.75,32,.01);osc(a,d,'triangle',70,t,.9,.35,30,.01);nz(a,d,t,.35,.18,'lowpass',400,60,.7);
+   chime(a,d,t+.12,.06)},
+  // 2. each QTE hit: pitch climbs 1 semitone per hit; PERFECT = bright + sparkle, GOOD = dull (low-pass)
+  hit(perf){const a=ok();if(!a)return false;const t=a.currentTime,d=bus(a),f=523.25*Math.pow(2,Math.min(step,19)/12),od=R.od;step++;
+   if(perf){osc(a,d,'triangle',f,t,.32,.24);osc(a,d,'sine',f*2,t,.22,.1);osc(a,d,'sine',f*4,t+.01,.14,.05);nz(a,d,t,.09,.09,'highpass',7000,0,.7);if(!lite())osc(a,d,'sine',f*6,t+.025,.1,.03)}
+   else{const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.5;lp.connect(d);osc(a,lp,'square',f,t,.24,.1);osc(a,lp,'triangle',f/2,t,.2,.12)}
+   if(od){const w=drive(a,d,.32+.08*od);osc(a,w,'sawtooth',f/2,t,.26,.5,0,.003,-8);osc(a,w,'sawtooth',f/2,t,.26,.4,0,.003,8);osc(a,d,'sine',f/4,t,.3,.35,f/5)}
+   return true},
+  // 3. Overdrive round starts: synth riser over `dur` s (the count-in), then harsher notes for that round
+  riser(dur,k){const a=ok();if(!a)return;R.od=k||1;const t=a.currentTime,d=bus(a),D=Math.max(.4,dur||.75);
+   const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(7000,t+D);
+   const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+D);g.gain.exponentialRampToValueAtTime(.0001,t+D+.08);lp.connect(g);g.connect(d);
+   [-12,12].forEach(det=>{const o=a.createOscillator();o.type='sawtooth';o.detune.value=det;o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(880,t+D);o.connect(lp);o.start(t);o.stop(t+D+.1)});
+   const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(8000,t+D);
+   const ng=a.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.16,t+D);ng.gain.exponentialRampToValueAtTime(.0001,t+D+.06);s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t);s.stop(t+D+.1);
+   duck(a,.5,D*.6,D*.4,.5)},
+  end(){R.od=0},
+  // 4. finisher: 80 ms full silence, then sub-boom + plasma slash + crystal shatter
+  finish(){const a=ok();if(!a)return false;R.od=0;const n=a.currentTime,t=n+.08,d=bus(a);
+   if(out){out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(.0001,n);out.gain.setValueAtTime(.85,t)}duck(a,.0001,.01,.07,1.4,n);
+   const w=drive(a,d,.55);osc(a,w,'sine',95,t,1.3,.9,26,.003);osc(a,d,'sine',48,t,1.5,.6,24,.01);nz(a,d,t,.22,.5,'lowpass',260,50,.8,.002);
+   nz(a,d,t+.01,.28,.32,'bandpass',4200,700,3);osc(a,d,'sawtooth',2400,t+.01,.22,.12,180);if(!lite())osc(a,d,'square',1600,t+.02,.18,.05,120);
+   const N=lite()?6:14;for(let i=0;i<N;i++){const tt=t+.05+Math.random()*.32,f=2200+Math.random()*5200;osc(a,d,'sine',f,tt,.08+Math.random()*.22,.035+Math.random()*.03)}
+   nz(a,d,t+.04,.5,.12,'highpass',5500,9000,.8);chime(a,d,t+.12,.035);return true}};
+ return R})();
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
@@ -1563,7 +1611,7 @@ const BEATS={"bgm/dark_battle_Midnight_Gambit":[159.205,0.1],"bgm/dark_boss_The_
  MUS.beatPer=ms=>{const gr=MUS.grid();if(!gr)return ms;const k=Math.max(1,Math.round(ms/1000/gr));return Math.round(k*gr*1000)};
  MUS.synthOn=()=>o.playing();MUS.cur=()=>kk;
  MUS.start=k=>{if(!gestured||!pageOn||P.mute||!P.music||S.screen!=='fight')return;const a=ac();if(!a)return;if(!MUSB[k]){if(!MLOOP[k])return o.start(k);const fb=k.endsWith('_boss')?'boss':'battle';if(!MUSB[fb])return o.start('battle');k=fb}if(src&&kk===k)return;MUS.stop(true);kk=k;
-  g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+.8);g.connect(a.destination);src=a.createBufferSource();src.buffer=MUSB[k];src.loop=true;const lp=MLOOP[k];if(lp&&lp[1]<=MUSB[k].duration){src.loopStart=lp[0];src.loopEnd=lp[1]}mf=a.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;src.connect(mf);mf.connect(g);src.start();t0=a.currentTime};
+  g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+.8);g.connect(duckOut(a));src=a.createBufferSource();src.buffer=MUSB[k];src.loop=true;const lp=MLOOP[k];if(lp&&lp[1]<=MUSB[k].duration){src.loopStart=lp[0];src.loopEnd=lp[1]}mf=a.createBiquadFilter();mf.type='lowpass';mf.frequency.value=20000;src.connect(mf);mf.connect(g);src.start();t0=a.currentTime};
  MUS.muffle=on=>{if(!mf||!AC)return;const n=AC.currentTime;mf.frequency.cancelScheduledValues(n);mf.frequency.setValueAtTime(mf.frequency.value,n);mf.frequency.exponentialRampToValueAtTime(on?650:20000,n+(on?.15:.35))};
  /* v53: QTE slow-mo = music LOUDER (excitement); muffle is now used for Pause only */MUS.boost=on=>{if(!g||!AC)return;const n=AC.currentTime;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(on?.5:.3,n+(on?.12:.4))};
  MUS.stop=fast=>{o.stop(fast);if(src&&AC){const s0=src,g0=g,n=AC.currentTime;g0.gain.cancelScheduledValues(n);g0.gain.setValueAtTime(g0.gain.value,n);g0.gain.linearRampToValueAtTime(0,n+(fast?.15:.9));setTimeout(()=>{try{s0.stop();g0.disconnect()}catch(e){}},1100)}src=null;g=null;kk=null};
