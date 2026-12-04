@@ -1,6 +1,6 @@
 // ----- run state -----
 let S={screen:'title'};const app=document.getElementById('app');
-const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,link:0,perf:0},plays:{},sync:0});
+const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,buf:0,link:0,perf:0},plays:{},sync:0});
 const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
 const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
 const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
@@ -72,7 +72,7 @@ const hw=k=>{if(window.HEWIE)setTimeout(()=>HEWIE.react(k),0)};
 const matChips=()=>`<span class="chip gold">${GCI} ${TX("Galaxy Coin")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">💠 ${TX("Stellar Crystal")} ${P.mat.cry}</span>`;
 function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.dif||0,difMax(pi)),train=o.train&&C.clear.includes(pl.id)?o.train:null;if(!planetOpen(pi))return SFX.deny();EL.cur=null;
  const seed=Math.floor(Math.random()*1e8),deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice(),run=blankRun(teamHP(deck));
- run.deck=deck;run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=0;run.heat=train?[]:heatSel(pi);run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*runD(run).e;if(run.heat.includes('free')){run.max=run.hp=Math.ceil(run.max/2)}run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
+ run.deck=deck;if(!train&&!(pi===0&&!((P.camp&&P.camp.clear)||[]).includes(PLANETS[0].id)))run.deck.push(BF_IDS[Math.floor(Math.random()*BF_IDS.length)]);/* v59: 1 Buff card ★ per run after the learning planet */run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=0;run.heat=train?[]:heatSel(pi);run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*runD(run).e;if(run.heat.includes('free')){run.max=run.hp=Math.ceil(run.max/2)}run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
  S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(train){S.screen='cmap';return render()}story(first||window.__auto?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
 const canGo=(k,j)=>{const run=S.run,a=run.at;if(!run.G[k]||!run.G[k][j])return false;return a?k===a[0]+1&&run.G[a[0]][a[1]].nx.includes(j):k===0};
 // v53 Quick save (pause menu): re-write the run auto-save ('ddr3-autorun', v49) from a snapshot taken just BEFORE stepping onto this node, so 'Continue run' replays this fight from its door

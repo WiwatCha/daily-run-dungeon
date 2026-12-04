@@ -13,12 +13,12 @@ function zdSVG(z,mini){const sz=i=>z.ck.includes(i)?8.5:6,P=z.pts,n=P.length,Zs=
    :P.slice(1).map((p,j)=>`<line class="zl" data-j="${j}" x1="${P[j][0]}" y1="${P[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join(''),
   deco=Zs?ALL.slice(n).map(p=>`<circle class="zdo" cx="${p[0]}" cy="${p[1]}" r="1.8"/>`).join(''):'';
  return`<svg viewBox="-12 -12 124 124" class="zsvg"><defs><linearGradient id="zmet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2fa"/><stop offset=".45" stop-color="#8d96a8"/><stop offset=".55" stop-color="#5d6576"/><stop offset="1" stop-color="#c3cad8"/></linearGradient></defs>${rad}${bg}${lines}${deco}
- ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
+ ${P.map((p,i)=>`<g class="zst ${z.ck.includes(i)?'ck':''} ${zdBs(z,i)?'bf':''}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" style="${zcol(z,i)}"><circle class="zhit" r="${sz(i)*2.1}"/><g class="zbfr"><circle r="${(sz(i)*1.75).toFixed(2)}"/><path d="${ZSTAR(sz(i)*2.25)}"/></g><g class="zxh">${ZXH(sz(i))}</g><path class="zed" d="${ZSTAR(sz(i)+2.4)}"/><path class="zsp" d="${ZSTAR(sz(i))}"/><g class="zdkg" transform="scale(1.6)"><path class="zdks" d="${ZSTAR(sz(i))}"/><g class="zch">${ZCHAIN(sz(i))}</g></g><text class="znum" x="${sz(i)*.95+1}" y="${sz(i)+5}">${i+1}</text></g>`).join('')}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
 const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
-function zcol(z,i){const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
+function zcol(z,i){if(zdBs(z,i))return`--zc:${ZROLE_C.buf}`;const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
+function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('bf',zdBs(z,i));g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
  el.querySelectorAll('.zl:not(.zdec)').forEach(l=>l.classList.toggle('on',l.dataset.a!=null?Math.max(+l.dataset.a,+l.dataset.b)<z.i:+l.dataset.j<z.i-1))}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
@@ -45,9 +45,9 @@ function zdChainBreak(i){const p=zdStarAt(i);
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;el.classList.remove('brk');void el.offsetWidth;el.classList.add('brk');setTimeout(()=>el.classList.remove('brk'),600)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',ZROLE_C[zdWant(F)])}
+function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
-const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null};
+const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};
 const zCard=(role,glow)=>`<span class="tpc ${glow?'g':''}" style="--zc:${ZROLE_C[role]}"><i>${ICO[role]}</i><b>${TX(ROLE[role].n)}</b></span>`;
 const zFoe=()=>`<div class="tpf"><div class="hxarm"><span>🛡 ${TX('เกราะแสง')}</span><i class="on"></i><i class="on"></i><i></i></div><div class="tpbar hp"><i style="width:70%"></i><em>HP</em></div><div class="brk hxbrk"><span>BREAK</span>${'<i class="f"></i>'.repeat(4)}${'<i></i>'.repeat(4)}</div></div>`;
@@ -58,8 +58,10 @@ const TCARD={
  zd1:[['ต่อดาว = ชนะ',zPic(['atk','def','sup'],1),'ศัตรูทุกตัวมี<b>กลุ่มดาวราศี</b>ทางซ้ายของฉาก<br><b>ดาวที่กะพริบ = การ์ดใบต่อไป</b> ตัวเลขบอกลำดับ'],
   ['สีดาว = บทบาทการ์ด',`<div class="tprow">${zCard('atk',1)}${zCard('def')}${zCard('sup')}</div>`,'<b style="color:#ff4d5e">แดง</b> = โจมตี · <b style="color:#3db9ff">ฟ้า</b> = ป้องกัน · <b style="color:#4fe08f">เขียว</b> = สนับสนุน<br>การ์ดที่ตรงกับดาวจะเรืองสีเดียวกัน'],
   ['ครบทุกดวง = SUPERNOVA',zPic(['atk','def','sup'],3,{nova:1}),'ต่อดาวครบรูป = <b>SUPERNOVA</b> ดาเมจก้อนใหญ่<br>ลงผิดดาว = เส้นแตก ย้อนไปดาวแรกของช่วง']],
- zdB:[['ดาวทางแยก',zPic(['atk','def','sup'],0,{fork:['A','B']}),'ดาวแรกของแต่ละช่วงมี <b>2 สี</b> ลงสีไหนก็ได้<br>สีที่เลือกจะบอกอีก 2 ดวงที่เหลือ · มือไม่มีสีหนึ่ง ก็ไปอีกทาง'],
+ zds:[['ดาว 1 ดวง = 1 สี',zPic(['def','atk','sup'],0),'ดาวทุกดวง<b>มีสีเดียว</b> เห็นครบตั้งแต่ต้น<br>ดูดาวที่กะพริบ แล้วลงการ์ดสีนั้น · มือไม่มีสีที่ต้องการ? <b>ทิ้งการ์ด</b>หรือใช้ <b>✦ Echo</b>'],
   ['Mult ×',zPic(['atk','def','sup'],2,{cap:'<b class="tpm">×1.65</b>'}),'ทุกใบที่ตรงดาวเพิ่ม <b>Mult</b> ตามความหายาก<br>N +0.15 · SR +0.25 · SSR +0.4 · UR +0.6 · <b>ใบปิดช่วงได้ ×2</b><br>ปิดช่วง = ท่าพิเศษ × Mult → <b>เก็บใบแรงไว้ปิดท้าย</b>']],
+ zbf:[['ดาวม่วง ★ = ดาวบัฟ',zPic(['atk','buf','sup'],1,{bs:[1]}),'ดาวม่วง ★ <b>ลงการ์ดใบไหนก็ต่อได้</b><br>ถ้าลง<b>การ์ดบัฟ ★</b> ตรงดาวนี้ = <b>พลังเต็ม</b>'],
+  ['การ์ดบัฟ ★',`<div class="tprow">${zCard('buf',1)}</div>`,'การ์ดม่วง ★ ไม่ใช่ลูกเรือ ได้ 1 ใบตอนเริ่มรัน และจากรางวัล<br>ลงที่อื่น = เอฟเฟกต์ปกติ และ<b>ไม่ทำให้ดาวแตก</b> · <b>เก็บไว้รอดาวม่วง</b> ได้พลังแรงกว่ามาก<br>⚔ โอเวอร์ไดรฟ์ ทีมตีแรง · × แอมป์คอมโบ Mult · ◎ เลนส์คริ']],
  zd5:[['ดาวใหญ่ = จุดเซฟ',zPic(['atk','def','sup','sup','atk'],3,{ck:[2]}),'กลุ่มดาวมีหลายช่วง ดาวใหญ่คือ<b>จุดเซฟ</b><br>ลงผิดดาว = ย้อนไปดาวแรกของช่วงนั้น Mult หาย และศัตรูบุก +1 ฮิต']],
  dark:[['ดาวติดโซ่ ⛓',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรู<b>ล่ามโซ่</b>ดาวถัดไป (ดาวกลายเป็นสีเทา มีเป้าแดงหมุนรอบ)<br><b>ใช้ปืน: แตะดาวติดโซ่เพื่อยิงโซ่ให้ขาด</b> (กระสุน 1 นัด) ดาวจะกลับเป็นสีเดิม แล้วต่อดาวต่อ']],
  parry:[['ปัดดาบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b>→</b></div>`,'ลูกศรขึ้นก่อน จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดตามลูกศร<br>ปัดได้ = ลดดาเมจที่โดน (ไม่ทำดาเมจศัตรู)'],
@@ -68,7 +70,7 @@ const TCARD={
  boss1:[['แผงศัตรู',zFoe(),'บนลงล่าง: <b>เกราะแสง 🛡</b> → <b>HP</b> → <b>BREAK</b>'],
   ['เกราะแสง 🛡',zFoe(),'มีเกราะ = การ์ดตีได้<b>ครึ่งเดียว</b><br>ต่อดาว / ปิดช่วงดาว ทุบเกราะทีละแผ่น · <b>SUPERNOVA ทุบหมด</b>'],
   ['BREAK',zFoe(),'ต่อดาว การ์ดโจมตี ยิงจุดอ่อน = เติม BREAK<br><b>BREAK เต็ม = ศัตรูมึน (FEVER)</b> ตีแรงขึ้น ข้ามรอบบุก']]};
-const TLIB=['o2','zd1','zdB','zd5','parry','dark','ewc','boss1'];
+const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
