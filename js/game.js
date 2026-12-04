@@ -230,8 +230,9 @@ function warmFight(){if(window.__auto||!FX.prewarm||!S.f)return;const ids=[...ne
 function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','elite','ghost'].includes(F.type)||typeof document==='undefined'||!document.body.appendChild)return;const foe=F.foe,boss=F.type==='boss',d=document.createElement('div');
  d.className='mstart '+(boss?'boss':'');d.innerHTML=`<div class="msband"><small>${boss?'WARNING · BOSS BATTLE':'ELITE BATTLE'}</small><b>MISSION START</b><span>${EL.badge(foe.el)} ${E(foe.name)}${EL.cur?` ${TX("· สนาม")}${ELEM[EL.cur].f} ${ELEM[EL.cur].i}`:''}</span></div>`;document.body.appendChild(d);S.busy=true;SFX.banner();setTimeout(()=>{d.remove();S.busy=false;render()},1700)}
 // v41: tutorial Part 2/3 = short briefings inside real fights, unlocked by fights won
-function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';let part=0;
- if(tp<2&&(fw>=1||boss))part=2;else if(tp<3&&tp>=2&&(fw>=3||boss))part=3;if(part){S.les={p:part,i:0};S.paused=true}}
+// v59 (TUM): the old coach box (Part 2/3) is gone. Part 2 (LINK recipes/COMBO) is outdated; Part 3 moved to picture cards ('fever').
+function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;S.les=null;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';
+ if(tp<3&&(fw>=3||boss)){P.tutP=3;saveP();setTimeout(()=>S.f===F&&tutShow('fever'),1500)}}
 function lesBox(){const L=LES[S.les.p],n=L.s.length,i=S.les.i,st=L.s[i],last=i>=n-1;return`<div class="coach lesbox">${heroArt('ceres')}<div><small class="tstep">${TX(L.h)} · ${i+1}/${n}</small>${TX(st.t)}<div class="row">${st.try?`<button class="btn main sm" data-a="lestry">${TX('ลองตัดผนึก ✂')}</button>`:''}<button class="btn ${st.try?'':'main'} sm" data-a="lesnext">${last?TX('เริ่มสู้ ▶'):TX('เข้าใจแล้ว ▶')}</button></div></div></div>`}
 function startFight(){if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&!(P.tips&&P.tips.gun2)){P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText(TX('🔫 กดค้างที่ศัตรูเพื่อยิง!'),'gold',TX('ยิงได้ช่วงสวนกลับ · การ์ดโจมตี = กระสุน +3 · ยิงจุดที่กระพริบ แรง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อก BREAK!'),'gold',TX('โจมตีให้เกจ BREAK เต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
 function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
@@ -825,6 +826,10 @@ const TCARD={
  zbf:[['ดาวม่วง ★ = ดาวบัฟ',zPic(['atk','buf','sup'],1,{bs:[1]}),'ดาวม่วง ★ <b>ลงการ์ดใบไหนก็ต่อได้</b><br>ถ้าลง<b>การ์ดบัฟ ★</b> ตรงดาวนี้ = <b>พลังเต็ม</b>'],
   ['การ์ดบัฟ ★',`<div class="tprow">${zCard('buf',1)}</div>`,'การ์ดม่วง ★ ไม่ใช่ลูกเรือ ได้ 1 ใบตอนเริ่มรัน และจากรางวัล<br>ลงที่อื่น = เอฟเฟกต์ปกติ และ<b>ไม่ทำให้ดาวแตก</b> · <b>เก็บไว้รอดาวม่วง</b> ได้พลังแรงกว่ามาก<br>⚔ โอเวอร์ไดรฟ์ ทีมตีแรง · × แอมป์คอมโบ Mult · ◎ เลนส์คริ']],
  zd5:[['ดาวใหญ่ = จุดเซฟ',zPic(['atk','def','sup','sup','atk'],3,{ck:[2]}),'กลุ่มดาวมีหลายช่วง ดาวใหญ่คือ<b>จุดเซฟ</b><br>ลงผิดดาว = ย้อนไปดาวแรกของช่วงนั้น Mult หาย และศัตรูบุก +1 ฮิต']],
+ fever:[['⭐ FEVER',zFoe(),'⭐ <b>FEVER</b>: แถบ BREAK เต็ม = ศัตรูมึน 4 วิ<br>รับดาเมจ ×1.5 ใช้การ์ดแรงตอนนี้!'],
+  ['ปัดหลบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b style="color:#3bd67a">→</b></div>`,'<b style="color:#3bd67a">ลูกศรสีเขียว</b> = บล็อกไม่ได้!<br>รอวงแดงเข้าวงทอง แล้ว<b>ปัดหลบ</b>'],
+  ['ท่าหนัก',`<div class="tpi">⚔</div>`,'<b>ท่าหนัก</b> (จอแดง): ฟันตามเส้นสีทองให้ครบทุกเส้น'],
+  ['ท่าพิเศษบอส',zPic(['atk','def','sup'],0),'<b>ท่าพิเศษบอส</b>: ลากผ่านดาว 1→2→3 ตามรูป ก่อนวงทองหมด']],
  dark:[['ดาวติดโซ่ ⛓',zPic(['atk','def','sup'],1,{dark:1}),'ปัดดาบ <b>MISS</b> = ศัตรู<b>ล่ามโซ่</b>ดาวถัดไป (ดาวกลายเป็นสีเทา มีเป้าแดงหมุนรอบ)<br><b>ใช้ปืน: แตะดาวติดโซ่เพื่อยิงโซ่ให้ขาด</b> (กระสุน 1 นัด) ดาวจะกลับเป็นสีเดิม แล้วต่อดาวต่อ']],
  parry:[['ปัดดาบ',`<div class="tpq"><i class="r1"></i><i class="r2"></i><b>→</b></div>`,'ลูกศรขึ้นก่อน จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดตามลูกศร<br>ปัดได้ = ลดดาเมจที่โดน (ไม่ทำดาเมจศัตรู)'],
   ['จังหวะประจำศัตรู',`<div class="tpq b"><i class="r1"></i><i class="r2"></i><b>↻</b></div>`,'ศัตรูแต่ละตัวมี<b>จังหวะเดิมเสมอ</b> เร็ว/ช้า/วงขยายแล้วหด<br>จำไว้ เจอครั้งหน้าจะปัดง่ายขึ้น']],
@@ -832,7 +837,7 @@ const TCARD={
  boss1:[['แผงศัตรู',zFoe(),'บนลงล่าง: <b>เกราะแสง 🛡</b> → <b>HP</b> → <b>BREAK</b>'],
   ['เกราะแสง 🛡',zFoe(),'มีเกราะ = การ์ดตีได้<b>ครึ่งเดียว</b><br>ต่อดาว / ปิดช่วงดาว ทุบเกราะทีละแผ่น · <b>SUPERNOVA ทุบหมด</b>'],
   ['BREAK',zFoe(),'ต่อดาว การ์ดโจมตี ยิงจุดอ่อน = เติม BREAK<br><b>BREAK เต็ม = ศัตรูมึน (FEVER)</b> ตีแรงขึ้น ข้ามรอบบุก']]};
-const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1'];
+const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1','fever'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
