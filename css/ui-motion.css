@@ -1,0 +1,22 @@
+/* v58f UI polish (CSS only, one-shot, transform/opacity only: no blur/filter, nothing loops).
+   1) Stagger: js uiEnter() tags result-screen pieces with .sgi and --sd (0..12) when a screen is first entered.
+   2) Press feedback: menu/result buttons squash to .95 on press and spring back (back-out); grow on hover on mouse devices.
+      Uses the separate `scale` property so it stacks on existing transform animations (pulse, skew). Not applied in fights. */
+@keyframes sgin{from{opacity:0;translate:0 16px}}
+.sgi{animation:sgin .4s cubic-bezier(.2,.8,.3,1.15) calc(var(--sd,0)*50ms) backwards}
+/* keep the existing pulse on the big next-planet button, starting after it has risen in */
+.mcnext.sgi{animation:sgin .4s cubic-bezier(.2,.8,.3,1.15) calc(var(--sd,0)*50ms) backwards,pulse .8s calc(var(--sd,0)*50ms + .4s) infinite alternate}
+.mcnext.mcsub.sgi{animation:sgin .4s cubic-bezier(.2,.8,.3,1.15) calc(var(--sd,0)*50ms) backwards}
+/* growth cards already pop one by one: start them after their panel has arrived */
+#app.sgon .mcc{animation-delay:calc(.35s + var(--k,0)*.05s)}
+
+body:not([data-view=fight]) :is(.btn,.mcnext,.br-sortie,.br-nav button,.br-rift,.br-gun,.br-capt,.br-menu,.br-gear,.ttl-hot,.ttl-load,.svload,.mbtn){transition:scale .28s cubic-bezier(.34,1.7,.64,1),box-shadow .2s,background-color .2s,color .2s,filter .2s}
+body:not([data-view=fight]) :is(.btn,.mcnext,.br-sortie,.br-nav button,.br-rift,.br-gun,.br-capt,.br-menu,.br-gear,.ttl-hot,.ttl-load,.svload,.mbtn):not(:disabled):active{scale:.95;transition-duration:.07s;transition-timing-function:ease-out}
+/* the old .btn:active / .br-sortie:active transform squash is replaced by the scale above (avoid a double squash) */
+body:not([data-view=fight]) .btn:active,.bridge .br-sortie:active{transform:none}
+@media (hover:hover) and (pointer:fine){
+ body:not([data-view=fight]) :is(.btn,.br-nav button,.br-rift,.br-gun,.br-capt,.br-menu,.br-gear,.ttl-hot,.ttl-load,.svload,.mbtn):not(:disabled):not(:active):hover{scale:1.05}
+ /* wide buttons: smaller grow so they stay inside their column */
+ body:not([data-view=fight]) :is(.mcnext,.br-sortie):not(:active):hover{scale:1.03}
+}
+@media (prefers-reduced-motion:reduce){.sgi,.mcnext.mcsub.sgi{animation:none}.mcnext.sgi{animation:pulse .8s infinite alternate}body :is(.btn,.mcnext,.br-sortie,.br-nav button,.br-rift,.br-gun,.br-capt,.br-menu,.br-gear,.ttl-hot,.ttl-load,.svload,.mbtn){scale:none!important}}
