@@ -72,9 +72,9 @@ function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
   if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
   z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
   if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
-  zdFx(F,at,pk.cp);
+  zdFx(F,at,pk.cp);softDone('zd1');
   if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
- else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off')}}
+ else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off');softMiss('zd1')}}
 function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;/* v59: colours stay (one colour per star) */
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
@@ -89,7 +89,7 @@ function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
  const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);
- if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
+ if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',kill?TX('ต่อดาวครบรูป = ชนะ! นี่คือหัวใจของการต่อสู้'):`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',kill?.8:.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
  if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
 // v59 Buff card effects. pw = played on the purple ★ star (powered).
 function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';

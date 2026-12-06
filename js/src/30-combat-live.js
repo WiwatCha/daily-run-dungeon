@@ -227,7 +227,7 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
    if(sl>1){setSlow(true)}
    res=await doQTE('parry',{br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;
    if(sl>1){setSlow(false)}
-  FX.parryResult(res,at);if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
+  FX.parryResult(res,at);if(res==='miss')softMiss('parry');if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c);await sleep(420)}
  if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk);if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
  const last=(F.aN||1)<=1;p.inc=1;if(last)p.blk=0;F.psh=0;p.buff=0;endTurn(foe);foe.t=0;if(!foe.stun){F.aN=(F.aN||1)-1;if(F.aN<=0)startCounter(F);else foe.T=F.od?BEAT*.75:BEAT}
@@ -267,7 +267,8 @@ function conClose(F,src,role){const C=F.con;if(!C||C.done)return;if(src==='card'
  if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();bigText('WEAKPOINT SHATTER!','gold',`✦ ${C.name} · ${dDmg(d)} · Energy +${CON_EN}`)}
  if(foe.hp<=0){foe.hp=0}F.dirty=1}
 function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
-function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();
+function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
+
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
 const auraOn=()=>hintLv()>=2;
 const echoOn=()=>window.__auto||!!(P.tips&&P.tips.n_echoI);
@@ -287,7 +288,7 @@ function tickUI(){const F=S.f;if(!F||S.screen!=='fight')return;encUI();const {p,
 
  const fb=q('ftb');if(fb){const as=F.ph==='assault',f=foe.stun?foe.stunT/STUN:as?foe.t/foe.T:isFinite(F.phT)?1-F.phT/CTR_T:0;fb.style.width=(Math.min(1,Math.max(0,f))*100)+'%';fb.parentNode.classList.toggle('hot',!foe.stun&&(as?foe.T-foe.t<.8:F.phT<1.5));{const im=q('itm');if(im)im.textContent=foe.stun?` · ${Math.max(0,foe.stunT).toFixed(1)} ${TX('วิ')}`:as?` ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX('วิ')}`:isFinite(F.phT)?` ×${F.nextN} · ${Math.max(0,F.phT).toFixed(1)} ${TX('วิ')}`:''}q('ftt').textContent=foe.stun?`${TX("มึนงงอีก")} ${Math.max(0,foe.stunT).toFixed(1)} ${TX("วิ")}`:as?`${TX('ศัตรูบุก')} ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX("วิ")}`:isFinite(F.phT)?`${TX('สวนกลับ!')} ${Math.max(0,F.phT).toFixed(1)} ${TX("วิ")} · ${TX('ต่อไป: ศัตรูบุก')} ×${F.nextN}`:TX('สวนกลับ!')}
  const tb=q('tlb');if(tb&&isFinite(F.lim)){const rem=Math.max(0,F.lim-F.time);tb.style.width=(rem/F.lim*100)+'%';q('tlt').textContent=F.od?TX('คลั่ง!'):Math.ceil(rem)+TX(' วิ');tb.parentNode.classList.toggle('warn',!F.od&&rem<10);tb.parentNode.classList.toggle('od',!!F.od)}
- const ts=tutStep(),hi=!ts&&F.idle>5&&!S.busy&&hintLv()>=2?bestCard(p):-1;
+ const ts=tutStep(),hi=!ts&&F.idle>(lrnPl()&&runFloor()<2&&inCounter(F)?0:5)&&!S.busy&&hintLv()>=2?bestCard(p):-1;
  document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{const k=+b.dataset.i,id=p.hand[k];if(!id)return;const dis=cardDis(p,k,ts),full=(p.ch[k]||0)>=1;if(b.disabled!==dis)b.disabled=dis;b.classList.toggle('full',full);b.classList.toggle('nen',!full);zdCard(b,F,id);b.classList.toggle('hintme',k===hi);const cg=b.querySelector('.chg');if(cg)cg.style.setProperty('--ch',(p.ch[k]||0).toFixed(3))});
  {const ps=q('phs');if(ps){const st=foe.stun,as=!st&&F.ph==='assault',k=st?'fev':as?'asl':'ctr';if(!ps.classList.contains(k)){ps.className='phstrip '+k}const l=q('phl'),tx=phLabel(F);if(l&&l.textContent!==tx)l.textContent=tx;const f=st?foe.stunT/STUN:as?1-foe.t/foe.T:isFinite(F.phT)?F.phT/CTR_T:1;q('phb').style.width=(Math.min(1,Math.max(0,f))*100)+'%';q('pht').textContent=st?Math.max(0,foe.stunT).toFixed(1)+TX(' วิ'):as?'':isFinite(F.phT)?Math.max(0,F.phT).toFixed(1)+TX(' วิ'):''}}
  {const eb=q('enb');if(eb){enCellsUpd(eb,p.en||0);const et=q('ent');if(et)et.textContent=Math.floor(p.en||0)}}
