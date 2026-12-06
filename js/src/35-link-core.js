@@ -72,9 +72,9 @@ function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
   if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
   z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
   if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
-  zdFx(F,at,pk.cp);
+  zdFx(F,at,pk.cp);softDone('zd1');
   if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
- else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off')}}
+ else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off');softMiss('zd1')}}
 function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;/* v59: colours stay (one colour per star) */
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}

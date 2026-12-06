@@ -1,0 +1,43 @@
+// v63 (TUM mockup OK): soft tips. The first time a system appears, a one-line chip sits next to it (plus a ghost hand for the
+// first star) and the game keeps running. Missing the same thing twice in a fight turns the chip amber with an ⓘ button (key I)
+// that opens the full picture cards; a third miss opens them once by itself. Every lesson stays in 📖 สอนเล่น.
+const SOFT={
+ zd1:{t:()=>{const w=S.f&&zdWant(S.f),c=w&&ZROLE_C[w],EN=typeof LANG!=='undefined'&&LANG!=='th',R={atk:['Red','attack'],def:['Blue','defense'],sup:['Green','support'],buf:['Purple','any']}[w];if(!w||!R)return'ดาวที่กะพริบ = การ์ดใบต่อไป';return EN?`<b style="color:${c}">${R[0]}</b> star blinking → play <b style="color:${c}">${R[1]}</b>`:`ดาว<b style="color:${c}">${ZROLE_S[w]}</b>กะพริบ → ลงการ์ด<b style="color:${c}">${ZROLE_N[w]}</b>`},dyn:1,k:'NOVA · ต่อดาวครบ = ดาวระเบิด',at:()=>sStar(),ghost:1},
+ zds:{t:()=>'ดาว 1 ดวง = 1 สี · ใบที่ปิดช่วงได้ Mult ×2',k:'เก็บการ์ดแรงไว้ปิดช่วง',at:()=>sStar()},
+ dark:{t:()=>'ดาวโดนล็อก! <b>แตะดาวสีเทา</b>เพื่อยิงปลด',k:'ใช้กระสุน 1 นัด',at:()=>sStar()},
+ ewc:{t:()=>'✦ ดาวแทน: ลงผิดดาวได้ 1 ครั้ง ไม่เสียคอมโบ',k:'ได้จาก PERFECT',at:()=>sEl('#zdx .zew')||sStar()},
+ parry:{t:()=>'ปัดตาม<b>ลูกศร</b> ตอนวงแดงชนวงทอง',k:'ปัดได้ = ลดดาเมจที่โดน',at:()=>sStage(.22)},
+ slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
+ echoI:{t:()=>'ปัด <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
+ swap:{t:()=>'⇄ แตะ<b>การ์ดถัดไป</b> แล้วแตะการ์ดในมือ = สลับ',k:'ใบที่สลับเข้า +1⚡ · ไฟต์ละ 2 ครั้ง',at:()=>sEl('[data-a="nxpeek"]')},
+ o2:{t:()=>'🫧 ก้าวละ −13 · ถึงบอสต้องเติม O₂ ระหว่างทาง',k:'O₂ หมด = เสีย HP แทน',at:()=>sEl('#app .o2bar')}};
+const SMISS={zd1:'ผิดดาว',parry:'ปัดพลาด'};
+const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return b.width?b:null};
+const sStar=()=>{const z=S.f&&S.f.zd;return z?sEl(`#zdx .zst[data-i="${z.i}"] .zcore`)||sEl(`#zdx .zst[data-i="${z.i}"]`)||sEl('#zdx'):null};
+const sStage=f=>{const b=sEl('#app .stagewrap');return b?{left:b.left+b.width*.5,top:b.top+b.height*f,width:0,height:0,right:b.left+b.width*.5,bottom:b.top+b.height*f,mid:1}:null};
+const softOn=()=>!(window.__auto||P.skipTut||typeof document==='undefined'||!document.body||!document.body.appendChild);
+function softTip(k,amber){if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>n.remove());
+ const d=document.createElement('div');d.className='stip'+(amber?' amber':'');d.dataset.k=k;const mood=amber?'worried':'friendly';
+ d.innerHTML=`<img src="art/nova/${mood}.webp" alt=""><div><small>${amber?`${TX(SMISS[k]||'พลาด')} ×${amber}`:TX(T.k)}</small><span>${T.dyn?T.t():TX(T.t())}</span></div><button class="sinfo" title="I">ⓘ ${TX('ดูวิธี')}${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' · I':''}</button>`;
+ d.querySelector('.sinfo').onclick=e=>{e.stopPropagation();softFull(k)};document.body.appendChild(d);softPlace(d);
+ const iv=setInterval(()=>{if(!d.isConnected){clearInterval(iv);return}softPlace(d)},250);
+ setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},amber?9000:7000);
+ if(T.ghost&&!amber)setTimeout(()=>softGhost(),500)}
+function softPlace(d){const T=SOFT[d.dataset.k],a=T&&T.at();if(!a){d.style.visibility='hidden';return}d.style.visibility='';
+ const sw=sEl('#app .stagewrap'),W=sw&&S.screen==='fight'?Math.min(innerWidth,sw.right):innerWidth,H=innerHeight,w=d.offsetWidth,h=d.offsetHeight;let x,y;
+ if(a.mid){x=a.left-w/2;y=a.top-h/2}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6)x=a.left-w-10;if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
+ d.style.left=Math.round(Math.max(6,Math.min(W-w-6,x)))+'px';d.style.top=Math.round(Math.max(6,Math.min(H-h-6,y)))+'px'}
+// ghost hand: from the card the hint points at to the blinking star, once
+function softGhost(){if(!softOn()||!S.f)return;const c=document.querySelector('#app .hand .hintme')||document.querySelector('#app .hand .zon'),s=sStar();if(!c||!s)return;
+ const b=c.getBoundingClientRect(),g=document.createElement('i');g.className='sghost';g.textContent='👆';document.body.appendChild(g);
+ const x0=b.left+b.width/2,y0=b.top+b.height*.35,x1=s.left+s.width/2,y1=s.top+s.height/2;
+ const an=g.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:0},{transform:`translate(${x0}px,${y0}px) scale(.9)`,opacity:1,offset:.15},{transform:`translate(${x1}px,${y1}px) scale(.9)`,opacity:1,offset:.75},{transform:`translate(${x1}px,${y1}px) scale(1.2)`,opacity:0}],{duration:1600,easing:'ease-in-out'});an.onfinish=()=>g.remove()}
+function softFull(k){document.querySelectorAll('.stip').forEach(n=>n.remove());const pg=TCARD[k]||(TUTX[k]?[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]]:null);if(pg)tutCards(pg)}
+function softDone(k){document.querySelectorAll(`.stip[data-k="${k}"]:not(.amber)`).forEach(n=>{n.classList.add('out');setTimeout(()=>n.remove(),300)})}
+// mistakes per fight: 2 = amber chip with ⓘ, 3 = full cards once (per lesson, ever)
+function softMiss(k){const F=S.f;if(!F||S.isTut||!softOn())return;F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;P.tips=P.tips||{};
+ if(n===2)setTimeout(()=>S.f===F&&softTip(k,n),700);else if(n>=3&&!P.tips['f_'+k]){P.tips['f_'+k]=1;saveP();setTimeout(()=>S.f===F&&softFull(k),900)}}
+// result screen: one tip from what was missed most this fight
+function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!k||m[k]<2||!SOFT[k])return'';
+ return`<div class="stipline">💡 ${TX('เคล็ดลับ')}: ${SOFT[k].dyn?SOFT[k].t():TX(SOFT[k].t())} <button class="btn sm" data-a="softfull" data-k="${k}">ⓘ ${TX('ดูวิธี')}</button></div>`}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.repeat){const c=document.querySelector('.stip');if(c){e.preventDefault();softFull(c.dataset.k)}}});

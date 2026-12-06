@@ -1934,6 +1934,14 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 /* picture-card tutorial pager */
 .tutpop.tcard{width:min(420px,92vw);max-width:none;padding:10px 14px 14px;border-color:#8fb4ff;box-shadow:0 0 30px rgba(110,160,255,.45);text-align:center}
 .tcard .tch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tcard .tch b{flex:1;text-align:left;color:#9fc0ff;font:800 13px Kanit;letter-spacing:1px}
+.stip{position:fixed;z-index:9000;display:flex;gap:8px;align-items:center;max-width:min(440px,86vw);padding:6px 10px 6px 6px;background:linear-gradient(90deg,rgba(6,30,48,.94),rgba(6,30,48,.8));border:1.5px solid #3de0ff;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 0 18px rgba(61,224,255,.45);color:#e8f4ff;font:600 15px/1.25 Kanit;pointer-events:auto;animation:stipIn .25s ease-out;transition:opacity .35s}
+.stip img{width:34px;height:34px;border-radius:50%;flex:none;background:#123}.stip small{display:block;font-weight:400;font-size:11px;color:#9fe9ff}.stip.out{opacity:0}
+.stip .sinfo{display:none;flex:none;margin-left:4px;padding:3px 9px;background:none;border:1.5px solid #ffb547;color:#ffd79a;font:700 12px Kanit;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.stip.amber{border-color:#ffb547;box-shadow:0 0 18px rgba(255,181,71,.5);background:linear-gradient(90deg,rgba(48,28,6,.95),rgba(48,28,6,.82))}.stip.amber small{color:#ffd79a}.stip.amber .sinfo{display:block}
+@keyframes stipIn{from{opacity:0;transform:translateY(6px)}}
+.sghost{position:fixed;left:0;top:0;z-index:9001;font-size:40px;font-style:normal;pointer-events:none;margin:-20px 0 0 -14px;filter:drop-shadow(0 0 8px #3de0ff)}
+.stipline{margin:6px auto;max-width:520px;padding:6px 12px;border:1px solid #ffb547;background:rgba(48,28,6,.7);color:#ffe2b0;font:600 14px Kanit;text-align:center}.stipline .btn.sm{padding:2px 8px;font-size:12px;margin-left:6px}
+@media (max-width:520px){.stip{font-size:13px}.stip img{width:26px;height:26px}}
 [data-a="tutlib"]{position:relative}.tlnew{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font:700 11px/18px Kanit;font-style:normal;box-shadow:0 0 8px #ff3b4e;animation:bob .6s infinite alternate}
 .tcard .tcskip,.tcard .tcx{background:none;border:1px solid rgba(255,255,255,.25);color:#cfe0ff;border-radius:8px;padding:3px 8px;font:700 12px Kanit;cursor:pointer}
 .tcard .tcpic{height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#16244a,#070a18 75%);border:1px solid rgba(143,180,255,.3);overflow:hidden;margin-bottom:8px}
@@ -2194,7 +2202,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261206a"><link rel="stylesheet" href="css/battle-hud.css?v=20261206a">
+<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261206b"><link rel="stylesheet" href="css/battle-hud.css?v=20261206b">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2210,17 +2218,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261206a"></script>
-<script src="js/data.js?v=20261206a"></script>
-<script src="js/elem.js?v=20261206a"></script><script src="js/foes.js?v=20261206a"></script><script src="js/story.js?v=20261206a"></script><script src="lang/en.js?v=20261206a"></script><script src="lang/ja.js?v=20261206a"></script><script src="lang/zh.js?v=20261206a"></script><script src="js/i18n.js?v=20261206a"></script>
-<script src="js/art.js?v=20261206a"></script>
-<script src="js/fx.js?v=20261206a"></script>
-<script src="js/qte.js?v=20261206a"></script>
-<script src="js/beats.js?v=20261206a"></script><script src="js/game.js?v=20261206a"></script><script src="js/lumen.js?v=20261206a"></script>
-<script src="js/hewie.js?v=20261206a"></script>
-<script src="js/c37.js?v=20261206a"></script>
-<script src="js/orient.js?v=20261206a"></script>
-<script src="js/opening.js?v=20261206a"></script>
+<script src="lib/pixi.min.js?v=20261206b"></script>
+<script src="js/data.js?v=20261206b"></script>
+<script src="js/elem.js?v=20261206b"></script><script src="js/foes.js?v=20261206b"></script><script src="js/story.js?v=20261206b"></script><script src="lang/en.js?v=20261206b"></script><script src="lang/ja.js?v=20261206b"></script><script src="lang/zh.js?v=20261206b"></script><script src="js/i18n.js?v=20261206b"></script>
+<script src="js/art.js?v=20261206b"></script>
+<script src="js/fx.js?v=20261206b"></script>
+<script src="js/qte.js?v=20261206b"></script>
+<script src="js/beats.js?v=20261206b"></script><script src="js/game.js?v=20261206b"></script><script src="js/lumen.js?v=20261206b"></script>
+<script src="js/hewie.js?v=20261206b"></script>
+<script src="js/c37.js?v=20261206b"></script>
+<script src="js/orient.js?v=20261206b"></script>
+<script src="js/opening.js?v=20261206b"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

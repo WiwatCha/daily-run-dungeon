@@ -339,7 +339,7 @@ const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastH
  const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);
  return`<section class="vich ${kind}"><div class="vsl"></div><div class="vban"><b>${kind==='fail'?'DEFEAT...':kind==='clear'?'MISSION CLEAR!':'VICTORY!'}</b></div>
  <div class="vmvp">${src?`<img src="${src}" alt="">`:heroArt(mvp)}<span class="vtag">${kind==='fail'?'...':'MVP'}</span><div class="vbub">“${E(TX(c.q||''))}”<small>— ${E(c.n||'')}</small></div></div>
- <div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>CHAIN</i><b>${st.link||0}</b></span>${S.isTut?'':`<span><i>RANK</i><b>${formRank(F)}</b></span>`}`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
+ ${softTipLine(F)}<div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>CHAIN</i><b>${st.link||0}</b></span>${S.isTut?'':`<span><i>RANK</i><b>${formRank(F)}</b></span>`}`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
  <div class="vavs">${avs.map((a,i)=>`<img src="${a}" style="--i:${i}" alt="">`).join('')}</div></section>`};
 // v50 #7: team HP shown at the top of the Victory screen, same bar style as in battle
 const vicHP=()=>{const F=S.f,p=F&&F.p;if(!p)return'';const fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f';
@@ -604,7 +604,7 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
    if(sl>1){setSlow(true)}
    res=await doQTE('parry',{br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;
    if(sl>1){setSlow(false)}
-  FX.parryResult(res,at);if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
+  FX.parryResult(res,at);if(res==='miss')softMiss('parry');if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c);await sleep(420)}
  if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk);if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
  const last=(F.aN||1)<=1;p.inc=1;if(last)p.blk=0;F.psh=0;p.buff=0;endTurn(foe);foe.t=0;if(!foe.stun){F.aN=(F.aN||1)-1;if(F.aN<=0)startCounter(F);else foe.T=F.od?BEAT*.75:BEAT}
@@ -644,7 +644,8 @@ function conClose(F,src,role){const C=F.con;if(!C||C.done)return;if(src==='card'
  if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();bigText('WEAKPOINT SHATTER!','gold',`✦ ${C.name} · ${dDmg(d)} · Energy +${CON_EN}`)}
  if(foe.hp<=0){foe.hp=0}F.dirty=1}
 function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
-function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();
+function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
+
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
 const auraOn=()=>hintLv()>=2;
 const echoOn=()=>window.__auto||!!(P.tips&&P.tips.n_echoI);
@@ -761,9 +762,9 @@ function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
   if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
   z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
   if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
-  zdFx(F,at,pk.cp);
+  zdFx(F,at,pk.cp);softDone('zd1');
   if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
- else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off')}}
+ else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off');softMiss('zd1')}}
 function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;/* v59: colours stay (one colour per star) */
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
@@ -1066,6 +1067,49 @@ const ULT=(()=>{let out=null,shp=null,nb=null,step=0;
    const N=lite()?6:14;for(let i=0;i<N;i++){const tt=t+.05+Math.random()*.32,f=2200+Math.random()*5200;osc(a,d,'sine',f,tt,.08+Math.random()*.22,.035+Math.random()*.03)}
    nz(a,d,t+.04,.5,.12,'highpass',5500,9000,.8);chime(a,d,t+.12,.035);return true}};
  return R})();
+// v63 (TUM mockup OK): soft tips. The first time a system appears, a one-line chip sits next to it (plus a ghost hand for the
+// first star) and the game keeps running. Missing the same thing twice in a fight turns the chip amber with an ⓘ button (key I)
+// that opens the full picture cards; a third miss opens them once by itself. Every lesson stays in 📖 สอนเล่น.
+const SOFT={
+ zd1:{t:()=>{const w=S.f&&zdWant(S.f),c=w&&ZROLE_C[w],EN=typeof LANG!=='undefined'&&LANG!=='th',R={atk:['Red','attack'],def:['Blue','defense'],sup:['Green','support'],buf:['Purple','any']}[w];if(!w||!R)return'ดาวที่กะพริบ = การ์ดใบต่อไป';return EN?`<b style="color:${c}">${R[0]}</b> star blinking → play <b style="color:${c}">${R[1]}</b>`:`ดาว<b style="color:${c}">${ZROLE_S[w]}</b>กะพริบ → ลงการ์ด<b style="color:${c}">${ZROLE_N[w]}</b>`},dyn:1,k:'NOVA · ต่อดาวครบ = ดาวระเบิด',at:()=>sStar(),ghost:1},
+ zds:{t:()=>'ดาว 1 ดวง = 1 สี · ใบที่ปิดช่วงได้ Mult ×2',k:'เก็บการ์ดแรงไว้ปิดช่วง',at:()=>sStar()},
+ dark:{t:()=>'ดาวโดนล็อก! <b>แตะดาวสีเทา</b>เพื่อยิงปลด',k:'ใช้กระสุน 1 นัด',at:()=>sStar()},
+ ewc:{t:()=>'✦ ดาวแทน: ลงผิดดาวได้ 1 ครั้ง ไม่เสียคอมโบ',k:'ได้จาก PERFECT',at:()=>sEl('#zdx .zew')||sStar()},
+ parry:{t:()=>'ปัดตาม<b>ลูกศร</b> ตอนวงแดงชนวงทอง',k:'ปัดได้ = ลดดาเมจที่โดน',at:()=>sStage(.22)},
+ slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
+ echoI:{t:()=>'ปัด <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
+ swap:{t:()=>'⇄ แตะ<b>การ์ดถัดไป</b> แล้วแตะการ์ดในมือ = สลับ',k:'ใบที่สลับเข้า +1⚡ · ไฟต์ละ 2 ครั้ง',at:()=>sEl('[data-a="nxpeek"]')},
+ o2:{t:()=>'🫧 ก้าวละ −13 · ถึงบอสต้องเติม O₂ ระหว่างทาง',k:'O₂ หมด = เสีย HP แทน',at:()=>sEl('#app .o2bar')}};
+const SMISS={zd1:'ผิดดาว',parry:'ปัดพลาด'};
+const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return b.width?b:null};
+const sStar=()=>{const z=S.f&&S.f.zd;return z?sEl(`#zdx .zst[data-i="${z.i}"] .zcore`)||sEl(`#zdx .zst[data-i="${z.i}"]`)||sEl('#zdx'):null};
+const sStage=f=>{const b=sEl('#app .stagewrap');return b?{left:b.left+b.width*.5,top:b.top+b.height*f,width:0,height:0,right:b.left+b.width*.5,bottom:b.top+b.height*f,mid:1}:null};
+const softOn=()=>!(window.__auto||P.skipTut||typeof document==='undefined'||!document.body||!document.body.appendChild);
+function softTip(k,amber){if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>n.remove());
+ const d=document.createElement('div');d.className='stip'+(amber?' amber':'');d.dataset.k=k;const mood=amber?'worried':'friendly';
+ d.innerHTML=`<img src="art/nova/${mood}.webp" alt=""><div><small>${amber?`${TX(SMISS[k]||'พลาด')} ×${amber}`:TX(T.k)}</small><span>${T.dyn?T.t():TX(T.t())}</span></div><button class="sinfo" title="I">ⓘ ${TX('ดูวิธี')}${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' · I':''}</button>`;
+ d.querySelector('.sinfo').onclick=e=>{e.stopPropagation();softFull(k)};document.body.appendChild(d);softPlace(d);
+ const iv=setInterval(()=>{if(!d.isConnected){clearInterval(iv);return}softPlace(d)},250);
+ setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},amber?9000:7000);
+ if(T.ghost&&!amber)setTimeout(()=>softGhost(),500)}
+function softPlace(d){const T=SOFT[d.dataset.k],a=T&&T.at();if(!a){d.style.visibility='hidden';return}d.style.visibility='';
+ const sw=sEl('#app .stagewrap'),W=sw&&S.screen==='fight'?Math.min(innerWidth,sw.right):innerWidth,H=innerHeight,w=d.offsetWidth,h=d.offsetHeight;let x,y;
+ if(a.mid){x=a.left-w/2;y=a.top-h/2}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6)x=a.left-w-10;if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
+ d.style.left=Math.round(Math.max(6,Math.min(W-w-6,x)))+'px';d.style.top=Math.round(Math.max(6,Math.min(H-h-6,y)))+'px'}
+// ghost hand: from the card the hint points at to the blinking star, once
+function softGhost(){if(!softOn()||!S.f)return;const c=document.querySelector('#app .hand .hintme')||document.querySelector('#app .hand .zon'),s=sStar();if(!c||!s)return;
+ const b=c.getBoundingClientRect(),g=document.createElement('i');g.className='sghost';g.textContent='👆';document.body.appendChild(g);
+ const x0=b.left+b.width/2,y0=b.top+b.height*.35,x1=s.left+s.width/2,y1=s.top+s.height/2;
+ const an=g.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:0},{transform:`translate(${x0}px,${y0}px) scale(.9)`,opacity:1,offset:.15},{transform:`translate(${x1}px,${y1}px) scale(.9)`,opacity:1,offset:.75},{transform:`translate(${x1}px,${y1}px) scale(1.2)`,opacity:0}],{duration:1600,easing:'ease-in-out'});an.onfinish=()=>g.remove()}
+function softFull(k){document.querySelectorAll('.stip').forEach(n=>n.remove());const pg=TCARD[k]||(TUTX[k]?[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]]:null);if(pg)tutCards(pg)}
+function softDone(k){document.querySelectorAll(`.stip[data-k="${k}"]:not(.amber)`).forEach(n=>{n.classList.add('out');setTimeout(()=>n.remove(),300)})}
+// mistakes per fight: 2 = amber chip with ⓘ, 3 = full cards once (per lesson, ever)
+function softMiss(k){const F=S.f;if(!F||S.isTut||!softOn())return;F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;P.tips=P.tips||{};
+ if(n===2)setTimeout(()=>S.f===F&&softTip(k,n),700);else if(n>=3&&!P.tips['f_'+k]){P.tips['f_'+k]=1;saveP();setTimeout(()=>S.f===F&&softFull(k),900)}}
+// result screen: one tip from what was missed most this fight
+function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!k||m[k]<2||!SOFT[k])return'';
+ return`<div class="stipline">💡 ${TX('เคล็ดลับ')}: ${SOFT[k].dyn?SOFT[k].t():TX(SOFT[k].t())} <button class="btn sm" data-a="softfull" data-k="${k}">ⓘ ${TX('ดูวิธี')}</button></div>`}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.repeat){const c=document.querySelector('.stip');if(c){e.preventDefault();softFull(c.dataset.k)}}});
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
@@ -1529,7 +1573,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='introsnd'){const v=document.querySelector('#introv');if(v){v.muted=false;v.play().catch(()=>{})}const b=document.querySelector('#app .intro-snd');if(b)b.hidden=true}
  else if(a.startsWith('sv_'))return slotAct(a,b);else if(a==='ttlcont'){if(!resumeRun()){S={screen:'home'};render()}}else if(a==='resume'){resumeRun()}else if(a==='ttlopt'){S={screen:'settings',from:'title'};render()}else if(a==='title'){S={screen:'title'};render()}else if(a==='exitgame'){try{MUS.stop()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}quitGame()}
  else if(a==='crawlend'){if(S.screen!=='crawl')return;crawlRun.on=0;crawlStop();const first0=!P.camp.open&&!P.tut&&!P.skipTut;if(first0){P.camp.op2=1;saveP()}story(first0?OPENING.slice(2,12):OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut&&!P.skipTut){P.tut=1;saveP();campStart(0,{dif:0})}else{S={screen:'home'};render()}});}
- else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();else if(a==='tutlib'){tutLib();return}else if(a==='skiptut'){P.skipTut=P.skipTut?0:1;if(!P.skipTut)P.tips={};saveP();render();return}else if(a==='tutskip'){if(!S.isTut)return;P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();try{MUS.stop(true)}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;S={screen:'home'};render();return}
+ else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();else if(a==='tutlib'){tutLib();return}else if(a==='softfull'){softFull(b.k);return}else if(a==='skiptut'){P.skipTut=P.skipTut?0:1;if(!P.skipTut)P.tips={};saveP();render();return}else if(a==='tutskip'){if(!S.isTut)return;P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();try{MUS.stop(true)}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;S={screen:'home'};render();return}
  else if(a==='assist'){P.assist=!P.assist;saveP();return}else if(a==='echo'){echoPlay();return}else if(a==='heat'){const k=b.k;P.heatSel=(P.heatSel||[]).includes(k)?P.heatSel.filter(x=>x!==k):[...(P.heatSel||[]),k];saveP();render();return}else if(a==='setaura'){const v=b.o;P.aura=v==='on'?true:v==='off'?false:null;saveP();render();return}else if(a==='slowall'){P.slowAll=!P.slowAll;saveP();return}else if(a==='fillr'){P.fillR=!P.fillR;saveP();return}
  else if(a==='wipe'){if(!S.wipeAsk){S.wipeAsk=1;return render()}try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!=='drf-lang'&&k!=='ddr3-orient')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));sessionStorage&&sessionStorage.clear()}catch(e){}window.__wiped=1;location.reload();return}
  else if(a==='wipeno'){S.wipeAsk=0;return render()}

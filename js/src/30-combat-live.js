@@ -227,7 +227,7 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
    if(sl>1){setSlow(true)}
    res=await doQTE('parry',{br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;
    if(sl>1){setSlow(false)}
-  FX.parryResult(res,at);if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
+  FX.parryResult(res,at);if(res==='miss')softMiss('parry');if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c);await sleep(420)}
  if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk);if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
  const last=(F.aN||1)<=1;p.inc=1;if(last)p.blk=0;F.psh=0;p.buff=0;endTurn(foe);foe.t=0;if(!foe.stun){F.aN=(F.aN||1)-1;if(F.aN<=0)startCounter(F);else foe.T=F.od?BEAT*.75:BEAT}
@@ -267,7 +267,8 @@ function conClose(F,src,role){const C=F.con;if(!C||C.done)return;if(src==='card'
  if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();bigText('WEAKPOINT SHATTER!','gold',`✦ ${C.name} · ${dDmg(d)} · Energy +${CON_EN}`)}
  if(foe.hp<=0){foe.hp=0}F.dirty=1}
 function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
-function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();
+function tutShow(k){P.tips=P.tips||{};if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
+
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
 const auraOn=()=>hintLv()>=2;
 const echoOn=()=>window.__auto||!!(P.tips&&P.tips.n_echoI);

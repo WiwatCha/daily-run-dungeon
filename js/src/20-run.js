@@ -126,7 +126,7 @@ const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastH
  const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);
  return`<section class="vich ${kind}"><div class="vsl"></div><div class="vban"><b>${kind==='fail'?'DEFEAT...':kind==='clear'?'MISSION CLEAR!':'VICTORY!'}</b></div>
  <div class="vmvp">${src?`<img src="${src}" alt="">`:heroArt(mvp)}<span class="vtag">${kind==='fail'?'...':'MVP'}</span><div class="vbub">“${E(TX(c.q||''))}”<small>— ${E(c.n||'')}</small></div></div>
- <div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>CHAIN</i><b>${st.link||0}</b></span>${S.isTut?'':`<span><i>RANK</i><b>${formRank(F)}</b></span>`}`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
+ ${softTipLine(F)}<div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>CHAIN</i><b>${st.link||0}</b></span>${S.isTut?'':`<span><i>RANK</i><b>${formRank(F)}</b></span>`}`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
  <div class="vavs">${avs.map((a,i)=>`<img src="${a}" style="--i:${i}" alt="">`).join('')}</div></section>`};
 // v50 #7: team HP shown at the top of the Victory screen, same bar style as in battle
 const vicHP=()=>{const F=S.f,p=F&&F.p;if(!p)return'';const fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f';
