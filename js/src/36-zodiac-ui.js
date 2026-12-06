@@ -100,10 +100,11 @@ function tutOpen(){if(TUTQ.n++===0){TUTQ.pz=!!S.paused;try{MUS.muffle&&MUS.muffl
 function tutClose(){if(--TUTQ.n>0)return;TUTQ.n=0;if(!S.paused)try{MUS.muffle&&MUS.muffle(false)}catch(e){}const w=TUTQ.w;TUTQ.w=[];w.forEach(r=>r());if(S.screen==='fight')try{render()}catch(e){}}
 function tutCards(pages,o){o=o||{};return new Promise(ok=>{if(!pages||!pages.length)return ok();
  const go=()=>{if(TUTQ.n>0)return tutIdle().then(go);if(!o.lib&&!tutSafe())return setTimeout(go,250);tutOpen();let i=0;const d=document.createElement('div');d.className='tutpop tcard';
- const draw=()=>{const [t,pic,txt]=pages[i],last=i===pages.length-1;d.innerHTML=`<div class="tch"><b>${TX('สอนเล่น')}</b>${o.lib?'':`<button class="tcskip">${TX('ข้ามทั้งหมด')} ⏭</button>`}<button class="tcx" aria-label="close">✕</button></div>
+ const draw=()=>{const [t,pic,txt]=pages[i],last=i===pages.length-1;d.innerHTML=`<div class="tch"><b>${TX('สอนเล่น')}</b>${o.lib?'':`<button class="tcskip">${TX('ข้ามบทนี้')} ⏭</button>`}<button class="tcx" aria-label="close">✕</button></div>
   <div class="tcpic">${pic||''}</div><div class="tcbar"><button class="tcl" ${i?'':'disabled'}>◀</button><h3>${TX(t)}</h3><button class="tcr" ${last?'disabled':''}>▶</button></div><p>${TX(txt)}</p>
   <div class="tcdots">${pages.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><button class="btn gold tcok">${last?TX('เข้าใจแล้ว!'):TX('ถัดไป ▶')}</button>`;
   const close=()=>{d.remove();tutClose();SFX.click&&SFX.click();ok()};d.querySelector('.tcx').onclick=close;d.querySelector('.tcl').onclick=()=>{if(i>0){i--;draw()}};d.querySelector('.tcr').onclick=()=>{if(i<pages.length-1){i++;draw()}};
-  d.querySelector('.tcok').onclick=()=>{if(last)close();else{i++;draw()}};const sk=d.querySelector('.tcskip');if(sk)sk.onclick=()=>{P.skipTut=1;saveP();close()}};
+  d.querySelector('.tcok').onclick=()=>{if(last)close();else{i++;draw()}};const sk=d.querySelector('.tcskip');if(sk)sk.onclick=close};// v63: skip = this lesson only (it stays in 📖 with a red dot), not every future lesson
  draw();document.body.appendChild(d)};go()})}
-function tutLib(){const pg=[];TLIB.forEach(k=>TCARD[k].forEach(x=>pg.push(x)));return tutCards(pg,{lib:1})}
+const tutNew=()=>TLIB.filter(k=>P.tips&&P.tips['n_'+k]&&!(P.libSeen||{})[k]).length;
+function tutLib(){P.libSeen=P.libSeen||{};TLIB.forEach(k=>{if(P.tips&&P.tips['n_'+k])P.libSeen[k]=1});saveP();try{document.querySelectorAll('.tlnew').forEach(n=>n.remove())}catch(e){}const pg=[];TLIB.forEach(k=>TCARD[k].forEach(x=>pg.push(x)));return tutCards(pg,{lib:1})}

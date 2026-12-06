@@ -1934,6 +1934,7 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 /* picture-card tutorial pager */
 .tutpop.tcard{width:min(420px,92vw);max-width:none;padding:10px 14px 14px;border-color:#8fb4ff;box-shadow:0 0 30px rgba(110,160,255,.45);text-align:center}
 .tcard .tch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tcard .tch b{flex:1;text-align:left;color:#9fc0ff;font:800 13px Kanit;letter-spacing:1px}
+[data-a="tutlib"]{position:relative}.tlnew{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b4e;color:#fff;font:700 11px/18px Kanit;font-style:normal;box-shadow:0 0 8px #ff3b4e;animation:bob .6s infinite alternate}
 .tcard .tcskip,.tcard .tcx{background:none;border:1px solid rgba(255,255,255,.25);color:#cfe0ff;border-radius:8px;padding:3px 8px;font:700 12px Kanit;cursor:pointer}
 .tcard .tcpic{height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#16244a,#070a18 75%);border:1px solid rgba(143,180,255,.3);overflow:hidden;margin-bottom:8px}
 .tcard .tcbar{display:flex;align-items:center;gap:8px}.tcard .tcbar h3{flex:1;margin:0;color:#ffd166;font-size:18px}
@@ -2193,7 +2194,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261204tf"><link rel="stylesheet" href="css/battle-hud.css?v=20261204tf">
+<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261206a"><link rel="stylesheet" href="css/battle-hud.css?v=20261206a">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2209,17 +2210,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261204tf"></script>
-<script src="js/data.js?v=20261204tf"></script>
-<script src="js/elem.js?v=20261204tf"></script><script src="js/foes.js?v=20261204tf"></script><script src="js/story.js?v=20261204tf"></script><script src="lang/en.js?v=20261204tf"></script><script src="lang/ja.js?v=20261204tf"></script><script src="lang/zh.js?v=20261204tf"></script><script src="js/i18n.js?v=20261204tf"></script>
-<script src="js/art.js?v=20261204tf"></script>
-<script src="js/fx.js?v=20261204tf"></script>
-<script src="js/qte.js?v=20261204tf"></script>
-<script src="js/beats.js?v=20261204tf"></script><script src="js/game.js?v=20261204tf"></script><script src="js/lumen.js?v=20261204tf"></script>
-<script src="js/hewie.js?v=20261204tf"></script>
-<script src="js/c37.js?v=20261204tf"></script>
-<script src="js/orient.js?v=20261204tf"></script>
-<script src="js/opening.js?v=20261204tf"></script>
+<script src="lib/pixi.min.js?v=20261206a"></script>
+<script src="js/data.js?v=20261206a"></script>
+<script src="js/elem.js?v=20261206a"></script><script src="js/foes.js?v=20261206a"></script><script src="js/story.js?v=20261206a"></script><script src="lang/en.js?v=20261206a"></script><script src="lang/ja.js?v=20261206a"></script><script src="lang/zh.js?v=20261206a"></script><script src="js/i18n.js?v=20261206a"></script>
+<script src="js/art.js?v=20261206a"></script>
+<script src="js/fx.js?v=20261206a"></script>
+<script src="js/qte.js?v=20261206a"></script>
+<script src="js/beats.js?v=20261206a"></script><script src="js/game.js?v=20261206a"></script><script src="js/lumen.js?v=20261206a"></script>
+<script src="js/hewie.js?v=20261206a"></script>
+<script src="js/c37.js?v=20261206a"></script>
+<script src="js/orient.js?v=20261206a"></script>
+<script src="js/opening.js?v=20261206a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
