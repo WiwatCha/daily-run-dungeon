@@ -59,7 +59,7 @@ window.FX=(function(){
   if(crit){const ct=txt('CRITICAL!',30,'#ffe27a',{stroke:{color:'#7a1200',width:6}});ct.anchor.set(.5);ct.x=x0;ct.y=y-sz*.62;ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*.62-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>ct.destroy())}}
  let shakeT=0,shakeA=0,kb=0,sq=0,kx=0,ky=0;const shake=(a,t)=>{shakeA=Math.max(shakeA,a);shakeT=Math.max(shakeT,t||250)};
  function layoutStage(){for(const [sp,k] of [[bgS,0],[bgF,1],[bgN,2]]){const old=sp.texture;sp.texture=drawLayer(k);sp.width=W*OVS;sp.height=H;try{if(old&&old!==PIXI.Texture.EMPTY&&old.destroy)old.destroy(true)}catch(e){}}if(foeC){foeC.x=W/2;foeC.baseY=H*.56;fitFoe()}if(shadow){shadow.clear().ellipse(0,0,W*.16,H*.035).fill({color:0x000000,alpha:.45});shadow.x=W/2;shadow.y=H*.9}}
- function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
+ function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width)*(FOESZ[foeK]||1);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
  api.ready=(async()=>{try{
   stageApp=new PIXI.Application();await stageApp.init({width:W,height:H,backgroundAlpha:0,antialias:!window.LOW,resolution:RES(0),autoDensity:true,preference:'webgl'});
   ovApp=new PIXI.Application();await ovApp.init({resizeTo:window,backgroundAlpha:0,antialias:!window.LOW,resolution:RES(1),autoDensity:true,preference:'webgl'});
@@ -116,7 +116,7 @@ window.FX=(function(){
  // ===== v64 Crab Dreadnought rig: body = 30x30 MeshPlane deformed by radial handles, 4 leg sprites rotate around their roots.
  // Ported from the "enemy attack moves" demo (foe-anim/crab). Layers sheet art/foes/crab_layers.webp: 512 cells, row1 body/legLF/legLB, row2 legRF/legRB.
  // It sits inside foeC on top of foeS (hidden), copies foeS scale/tint, and plays a pose per game move. Off on LOW tier (static image is used).
- const RIGS={foecrab:'art/foes/crab_layers.webp'};let rig=null,rigK='';
+ const RIGS={foecrab:'art/foes/crab_layers.webp',foecrablet:'art/foes/crab_layers.webp'},FOESZ={foecrablet:.72};let rig=null,rigK='',foeK='';
  const CR={feet:[.5,.86],pods:{c:[.5,.24],r:.19,pv:[.5,.4]},armL:{c:[.28,.43],r:.08,pv:[.34,.45]},armR:{c:[.73,.43],r:.08,pv:[.66,.45]},rimL:{c:[.17,.33],r:.13,pv:[.3,.3]},rimR:{c:[.83,.33],r:.13,pv:[.7,.3]},root:{LF:[.39,.57],LB:[.21,.51],RF:[.63,.58],RB:[.8,.5]}};
  const CH=['pods','armL','armR','rimL','rimR'],CREST={bx:0,by:0,bsx:1,bsy:1,br:0,clawLx:0,clawLy:0,clawLr:0,clawRx:0,clawRy:0,clawRr:0};CH.forEach(h=>{CREST[h+'x']=0;CREST[h+'y']=0;CREST[h+'r']=0;CREST[h+'s']=1});
  const sym=(n,x,y,r,s)=>{const o={};o[n+'Lx']=-x;o[n+'Ly']=y;o[n+'Lr']=-r;o[n+'Rx']=x;o[n+'Ry']=y;o[n+'Rr']=r;if(s!=null){o[n+'Ls']=s;o[n+'Rs']=s}return o};
@@ -153,7 +153,7 @@ window.FX=(function(){
     const mv=(sp,x,y,q)=>{sp.x=sp.bx+x*512*q;sp.y=sp.by+y*512*q};mv(r.L.LF,st.clawLx,st.clawLy,.5);mv(r.L.RF,st.clawRx,st.clawRy,.5);mv(r.L.LB,st.clawLx,st.clawLy,.3);mv(r.L.RB,st.clawRx,st.clawRy,.3);
     const D=r.buf.data,B=r.base;for(let i=0;i<B.length;i+=2){const x=B[i],y=B[i+1],u=x/512,v=y/512;let dx=0,dy=0;for(const h of CH){const R=CR[h],ru=u-R.c[0],rv=v-R.c[1],dd=Math.sqrt(ru*ru+rv*rv)/R.r;if(dd>=1)continue;const w=(1-dd*dd)**2,ro=st[h+'r'],sc=st[h+'s'],px=R.pv[0]*512,py=R.pv[1]*512,lx=(x-px)*sc,ly=(y-py)*sc,c0=Math.cos(ro),s0=Math.sin(ro);dx+=w*(px+lx*c0-ly*s0+st[h+'x']*512-x);dy+=w*(py+lx*s0+ly*c0+st[h+'y']*512-y)}D[i]=x+dx;D[i+1]=y+dy}r.buf.update();
     r.body.scale.set(st.bsx,st.bsy);r.body.rotation=st.br;r.body.x=st.bx*512;r.body.y=512*(CR.feet[1]-.5)+st.by*512}}}
- api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);foeS.texture=t;rigOff();if(RIGS[key]&&!window.LOW)rigOn(key);baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
+ api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);foeK=key;foeS.texture=t;rigOff();if(RIGS[key]&&!window.LOW)rigOn(key);baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
  api.hitFoe=(n,kind,role,o)=>{if(!api.ok)return;o=o||{};const x=W/2,y=H*.5,c=ROLE[role]?ROLE[role].h:'#ffd166',big=kind==='p'||o.crit;if(o.crit)critFx(x,y);
   slash(x,y,-.6+Math.random()*.3,c,W*.55);if(big){setTimeout(()=>slash(x,y,.6,'#ffd166',W*.6),60);ring(x,y,'#ffd166',W*.35);hitStop=70}
   sparks(x,y,big?28:16,big?'#ffd166':c,big?9:6);glowBurst(x,y,big?'#ffd166':'#ffffff',big?3:1.8);kb=big?40:22;shake(big?20:11,big?320:220);/* v45 heavy hits: hit-stop + squash */hitStop=Math.max(hitStop,o.crit?120:big?95:45);sq=Math.max(sq,big?.16:.09);

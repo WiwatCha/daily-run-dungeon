@@ -21,6 +21,8 @@ const MOVES={
  orcus:{c:'#c8c8d8',ch:[[MV('เคียวคู่','combo',{a:7,h:2}),MV('ตั้งท่า','guard',{d:8})],[MV('วงเคียวมรณะ','spinslash',{a:4,h:3})],[MV('เล็งคอ','charge',{ch:1}),MV('ประหาร','lunge',{a:9,hv:1})]],
   p2:[[MV('เคียวคู่','combo',{a:7,h:2}),MV('ประหาร','lunge',{a:11,hv:1})],[MV('วงเคียวมรณะ','spin',{a:4,h:3}),MV('เคียวคู่','combo',{a:7,h:2})]]},
  crab:{c:'#e0303c',ch:[[MV('หดกระดอง','guard',{d:10}),MV('ก้ามคู่','combo',{a:6,h:2})],[MV('ชาร์จปืนก้าม','charge',{ch:1}),MV('ลำแสงแกนดิน','beam',{a:10,hv:1})],[MV('กระสุนหินชุด','volley',{a:4,h:3}),MV('ทุบก้ามถล่ม','slam',{a:10,hv:1})]],
-  p2:[[MV('ทุบก้ามถล่ม','slam',{a:12,hv:1}),MV('แทงขาเหล็ก','lunge',{a:8})],[MV('ชาร์จปืนก้าม','charge',{ch:1}),MV('ลำแสงแกนดิน','beam',{a:10,hv:1})],[MV('กระสุนหินชุด','volley',{a:4,h:4}),MV('ก้ามคู่','combo',{a:6,h:2})]]}};
+  p2:[[MV('ทุบก้ามถล่ม','slam',{a:12,hv:1}),MV('แทงขาเหล็ก','lunge',{a:8})],[MV('ชาร์จปืนก้าม','charge',{ch:1}),MV('ลำแสงแกนดิน','beam',{a:10,hv:1})],[MV('กระสุนหินชุด','volley',{a:4,h:4}),MV('ก้ามคู่','combo',{a:6,h:2})]]},
+ crablet:{c:'#e0303c',ch:[[MV('ก้ามหนีบ','lunge',{a:6}),MV('หดกระดอง','guard',{d:6})],[MV('ก้ามคู่','combo',{a:4,h:2})],[MV('หดกระดอง','guard',{d:6}),MV('ทุบก้าม','slam',{a:8,hv:1})]],
+  p2:[[MV('ก้ามคู่','combo',{a:4,h:2}),MV('ทุบก้าม','slam',{a:8,hv:1})],[MV('กระสุนหินชุด','volley',{a:3,h:2}),MV('ก้ามหนีบ','lunge',{a:6})]]}};
 // echo bosses (champion copies) fight with their hero role's style
 const ECHOMV={atk:['combo','lunge','spinslash','slide','leap'],def:['slam','guard'],sup:['beam','summon']};
