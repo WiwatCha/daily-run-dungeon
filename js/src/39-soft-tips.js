@@ -10,6 +10,8 @@ const SOFT={
  slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
  echoI:{t:()=>'ปัด <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
  swap:{t:()=>'⇄ แตะ<b>การ์ดถัดไป</b> แล้วแตะการ์ดในมือ = สลับ',k:'ใบที่สลับเข้า +1⚡ · ไฟต์ละ 2 ครั้ง',at:()=>sEl('[data-a="nxpeek"]')},
+ lethal:{t:()=>'☠ ท่านี้<b>แรงพอจะล้มทีม</b> · ปัดให้ทัน หรือลงโล่ก่อน',k:'ตัวเลข = ดาเมจจริงถ้าปัดพลาด',at:()=>sEl('#app .bubble.lethal')||sStage(.2)},
+ lstand:{t:()=>'รอดหวุดหวิด! เริ่มตาศัตรูด้วย HP ≥80% = <b>รอดที่ 1 HP</b>',k:'ตีอีกครั้งตายจริง · รีบฮีลหรือลงโล่',at:()=>sStage(.3)},
  o2:{t:()=>'🫧 ก้าวละ −13 · ถึงบอสต้องเติม O₂ ระหว่างทาง',k:'O₂ หมด = เสีย HP แทน',at:()=>sEl('#app .o2bar')}};
 const SMISS={zd1:'ผิดดาว',parry:'ปัดพลาด'};
 const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return b.width?b:null};
@@ -41,3 +43,6 @@ function softMiss(k){const F=S.f;if(!F||S.isTut||!softOn())return;F.sm=F.sm||{};
 function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!k||m[k]<2||!SOFT[k])return'';
  return`<div class="stipline">💡 ${TX('เคล็ดลับ')}: ${SOFT[k].dyn?SOFT[k].t():TX(SOFT[k].t())} <button class="btn sm" data-a="softfull" data-k="${k}">ⓘ ${TX('ดูวิธี')}</button></div>`}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.repeat){const c=document.querySelector('.stip');if(c){e.preventDefault();softFull(c.dataset.k)}}});
+
+// v65: lethal-move warning + last stand lessons (also listed in 📖)
+Object.assign(TUTX,{lethal:['☠ ท่าอันตราย','ป้ายแดงบนท่าต่อไปของศัตรู = ถ้าปัดพลาดทั้งหมด <b>ทีมจะล้ม</b><br>ตัวเลขคือดาเมจจริงที่โดนเมื่อปัดพลาด · ปัดให้ทัน หรือลงการ์ดโล่ก่อนตาศัตรู'],lstand:['💢 รอดหวุดหวิด','ถ้าเริ่มตาศัตรูด้วย HP ตั้งแต่ 80% ขึ้นไป แล้วโดนตีจนล้ม <b>ทีมจะรอดที่ 1 HP</b><br>ใช้ได้ตาละครั้ง · ตีอีกครั้งตายจริง รีบฮีลหรือลงโล่']});
