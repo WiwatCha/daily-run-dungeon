@@ -2014,7 +2014,18 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 .zst.bf .znum{fill:#e6ccff}
 .card .o-bf{display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(180,108,255,.22);color:#f0e2ff;font-weight:800}
 .card .bfl b{color:#c98cff}.card .lks.bfl{color:#e6ccff}
-@media (prefers-reduced-motion:reduce){.zst.nx .zsp,.zst.bf .zbfr,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
+/* v66 (TUM): chained star blinks hard + gun panel flashes red */
+#zdkp{position:fixed;z-index:31;width:0;height:0;pointer-events:none}
+#zdkp i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:3px solid #ff2b40;box-shadow:0 0 14px #ff2b40,inset 0 0 10px rgba(255,43,64,.6);animation:zdkp 1s ease-out infinite}
+#zdkp i.r2{animation-delay:.5s}
+#zdkp b{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);white-space:nowrap;pointer-events:auto;cursor:crosshair;padding:4px 10px;border-radius:6px;background:#ff2b40;color:#fff;font:800 13px/1.1 Kanit,sans-serif;box-shadow:0 0 12px #ff2b40;animation:zdkb .6s steps(2) infinite}
+@keyframes zdkp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes zdkb{50%{background:#7a0d18;box-shadow:none}}
+.zst.dk,.zv2 .zst.dk{animation:zdkg .6s ease-in-out infinite}
+@keyframes zdkg{0%,100%{filter:drop-shadow(0 0 3px #ff2b40) drop-shadow(0 0 8px #ff2b40)}50%{filter:none}}
+body[data-view=fight] .ammoui.zdcall{outline:4px solid #ff2b40!important;outline-offset:-4px!important;animation:zdcall2 .6s steps(2) infinite!important}
+@keyframes zdcall2{50%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){#zdkp i,#zdkp b,.zst.dk,body[data-view=fight] .ammoui.zdcall,.zst.nx .zsp,.zst.bf .zbfr,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
 /* ===== v58 battle HUD (TUM set B: #3 Encore gauge · #5 PC layout · #6 Zodiac panel · #7 O2 · #10 enemy HP) ===== */
 /* #10 enemy HP: one red→orange→yellow gradient across the whole bar, lost cells dark, sci-fi neon frame */
 body[data-view=fight] .hx .foeinfo .ehp{border-color:#3a0d14!important;box-shadow:0 0 0 1px #ff6a5a,0 0 10px rgba(255,90,70,.55)!important}
@@ -2202,7 +2213,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261203cr"><link rel="stylesheet" href="css/ui-motion.css?v=20261206v65"><link rel="stylesheet" href="css/battle-hud.css?v=20261206v65">
+<link rel="stylesheet" href="css/control-room.css?v=20261206dk"><link rel="stylesheet" href="css/ui-motion.css?v=20261206dk"><link rel="stylesheet" href="css/battle-hud.css?v=20261206dk">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2218,17 +2229,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261206v65"></script>
-<script src="js/data.js?v=20261206v65"></script>
-<script src="js/elem.js?v=20261206v65"></script><script src="js/foes.js?v=20261206v65"></script><script src="js/story.js?v=20261206v65"></script><script src="lang/en.js?v=20261206v65"></script><script src="lang/ja.js?v=20261206v65"></script><script src="lang/zh.js?v=20261206v65"></script><script src="js/i18n.js?v=20261206v65"></script>
-<script src="js/art.js?v=20261206v65"></script>
-<script src="js/fx.js?v=20261206v65"></script>
-<script src="js/qte.js?v=20261206v65"></script>
-<script src="js/beats.js?v=20261206v65"></script><script src="js/game.js?v=20261206v65"></script><script src="js/lumen.js?v=20261206v65"></script>
-<script src="js/hewie.js?v=20261206v65"></script>
-<script src="js/c37.js?v=20261206v65"></script>
-<script src="js/orient.js?v=20261206v65"></script>
-<script src="js/opening.js?v=20261206v65"></script>
+<script src="lib/pixi.min.js?v=20261206dk"></script>
+<script src="js/data.js?v=20261206dk"></script>
+<script src="js/elem.js?v=20261206dk"></script><script src="js/foes.js?v=20261206dk"></script><script src="js/story.js?v=20261206dk"></script><script src="lang/en.js?v=20261206dk"></script><script src="lang/ja.js?v=20261206dk"></script><script src="lang/zh.js?v=20261206dk"></script><script src="js/i18n.js?v=20261206dk"></script>
+<script src="js/art.js?v=20261206dk"></script>
+<script src="js/fx.js?v=20261206dk"></script>
+<script src="js/qte.js?v=20261206dk"></script>
+<script src="js/beats.js?v=20261206dk"></script><script src="js/game.js?v=20261206dk"></script><script src="js/lumen.js?v=20261206dk"></script>
+<script src="js/hewie.js?v=20261206dk"></script>
+<script src="js/c37.js?v=20261206dk"></script>
+<script src="js/orient.js?v=20261206dk"></script>
+<script src="js/opening.js?v=20261206dk"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

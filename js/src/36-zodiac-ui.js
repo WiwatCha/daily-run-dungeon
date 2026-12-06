@@ -37,7 +37,7 @@ function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.data
  const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(gd&&ga&&gb&&!(z.dark>0)&&!F.foe.stun);
  if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
- if(!ok){if(el)el.remove();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
+ if(!ok){if(el)el.remove();zdPing(null);return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
  if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);el.classList.add('zv');
  if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
  else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
@@ -47,7 +47,14 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
  if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
-  el.querySelector('.zew').innerHTML=echoLocked()?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}}
+  el.querySelector('.zew').innerHTML=echoLocked()?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
+ zdPing(z)}
+// v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
+function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
+ if(!on){if(pg)pg.remove();return}
+ if(pg)return;pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>⛓ ${TX('แตะยิงโซ่!')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
+ const loop=()=>{if(!pg.isConnected)return;const F=S.f,zz=F&&F.zd;if(!zz||!(zz.dark>0)||F.foe.stun||S.screen!=='fight'||!document.getElementById('zdx')){pg.remove();return}
+  const g=document.querySelector(`#zdx .zst[data-i="${zz.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(at){pg.style.left=Math.round(at[0])+'px';pg.style.top=Math.round(at[1])+'px';pg.style.display=''}else pg.style.display='none';requestAnimationFrame(loop)};loop()}
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
  const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
