@@ -42,7 +42,7 @@ function o2Box(){const run=S.run;if(!S.camp||!run||run.train||S.isTut)return'';c
 const qsCan=()=>!!(S.camp&&S.run&&!S.run.train&&S.qsNode&&S.screen==='fight');
 function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.clear.length>0,done=LS.get('ddr3-run-'+TODAY);
  let ni=PLANETS.findIndex((pl,i)=>planetOpen(i)&&!C.clear.includes(pl.id));if(ni<0){ni=0;PLANETS.forEach((pl,i)=>{if(planetOpen(i))ni=i})}
- const pl=PLANETS[ni],ec=ELEM[pl.el],dm=difMax(ni),full=heroImg(cap,{full:1})||heroSrc(cap,{full:1}),crew=IDS.filter(id=>P.own[id]).length;
+ const pl=PLANETS[ni],ec=ELEM[pl.el],dm=difMax(ni),full=heroImg(cap,{full:1})||heroSrc(cap,{full:1}),crew=ALLIDS.filter(id=>P.own[id]).length;
  const nav=[['home',TX('ห้องควบคุม')],['stars',TX('แผนที่ดาว')],['deck',TX('ลูกเรือ')],['shop',TX('สรรหา')],['ark',TX('ยาน ARK')],['riftv','Trial']];
  const nc=C.clear.length,bst=nc<2?'dmg':nc<5?'mid':'ok';
  // Layout: every panel is a grid area of .br-ui (css/control-room.css). Check with: node tools/layout/check.mjs
@@ -50,7 +50,7 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  <div class="br-ui">
  <div class="br-stage">${brMates().map((id,k)=>`<img class="br-mate m${k}" src="art/heroes/${id}_full.webp" alt="${E(CARDS[id].n)}" draggable="false" data-a="mateshy" data-id="${id}">`).join('')}<img class="br-hero br-c37" src="art/heroes/c37_full.webp" alt="" draggable="false"></div>
  <header class="br-top"><div class="br-logo" data-box>Echoes<small>OF LUMEN</small></div><div class="br-tools"><span class="br-res" data-box title="${TX('Galaxy Coin')}"><i>${bsvg('scrap')}</i>${(P.mat.scrap||0).toLocaleString()}</span><span class="br-res" data-box title="${TX('Stellar Crystal')}"><i>${bsvg('cry')}</i>${P.mat.cry||0}</span><button class="br-gear br-mus ${window.MPL&&window.MPL.on()?'on':''}" data-a="mplayer" aria-label="${TX('เครื่องเล่นเพลง')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v12"/><circle cx="6.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="15" r="2.8"/></svg></button><button class="br-gear" data-a="settings" aria-label="${TX('ตั้งค่า')}">${bsvg('gear')}</button><button class="br-menu" data-a="title" aria-label="${TX('เมนูหลัก')}">${bsvg('exit')}<em>${TX('เมนูหลัก')}</em></button></div></header>
- <div class="br-colL"><div class="br-tick" data-box><i></i><span>${bst==='dmg'?TX('⚠ ตัวยานเสียหาย'):bst==='mid'?TX('ซ่อมชั่วคราว'):TX('ระบบยานสมบูรณ์')} · ${TX('หมายเลข')} ${C.clone} · ${TX('ลูกเรือ')} ${crew}/30</span></div>
+ <div class="br-colL"><div class="br-tick" data-box><i></i><span>${bst==='dmg'?TX('⚠ ตัวยานเสียหาย'):bst==='mid'?TX('ซ่อมชั่วคราว'):TX('ระบบยานสมบูรณ์')} · ${TX('หมายเลข 37')} V${VER()} · ${TX('ลูกเรือ')} ${crew}/37</span></div>
  <section class="br-cap" data-box><span class="k">COMMANDER</span><span class="n">${TX('หมายเลข 37')}</span><button class="br-gun" data-a="gun">🔫 ${TX('ปืน')} <b>LV ${gunTot()}</b></button><span class="s">${TX('ผู้บัญชาการยาน ARK LUMEN · ร่างโคลนที่ตื่นขึ้นหลังยานชน')}</span>${UNL().cap?`<button class="br-capt" data-a="deck"><i>${heroArt(cap)}</i><span><small>CAPTAIN</small><b>${E(cc.n)}</b><em>${ROLE[CARDS[cap].role].n}</em></span></button>`:''}</section></div>
  ${S.msg?`<div class="toastm br-toast">${E(S.msg)}</div>`:''}
  <div class="br-rail">
@@ -173,7 +173,7 @@ intro(){return`<section class="intro"><video id="introv" src="art/title/intro.mp
 home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift=C.clear.length>0;
  const tog=`<label class="toggle"><input type="checkbox" data-a="assist" ${P.assist?'checked':''}> ${TX("โหมดช่วยกดจังหวะ (ได้ GOOD อัตโนมัติ เหมาะกับเล่นบนรถ)")}</label>`;
  if(!C.open)return`<section class="hero"><div class="three">${['neptune','uranus','pluto'].map((i,k)=>`<div class="hp${k}">${heroArt(i)}</div>`).join('')}</div>
- <div class="ep"><small>ARK LUMEN · 2099</small><b>ECHOES OF LUMEN</b><span class="sub">${TX("ยาน ARK LUMEN หายไปในหลุมดำ ลูกเรือ 30 คนกระจายอยู่บนดาว 7 ดวง")}</span>
+ <div class="ep"><small>ARK LUMEN · 2099</small><b>ECHOES OF LUMEN</b><span class="sub">${TX("ยาน ARK LUMEN หายไปในหลุมดำ ลูกเรือ 29 คนกระจายอยู่บนดาว 7 ดวง")}</span>
  <div class="row cta"><button class="btn main big" data-a="opening">${TX("▶ เริ่มการเดินทาง")}</button>${P.tut?'':`<button class="btn" data-a="tut">${TX("บทเรียน Part 1 (1 นาที)")}</button>`}</div>${tog}</div></section>`;
  return bridge()},
 stars(){const C=P.camp;
@@ -182,8 +182,8 @@ stars(){const C=P.camp;
  const btn=(xy,i)=>{const pl=PLANETS[i];if(!pl)return'';const open=planetOpen(i),ok=C.clear.includes(pl.id),ec=ELEM[pl.el],cls=`${ok?'done':''} ${open?'open':'lock'} ${open&&!ok?'next':''}`;
   return`<button class="hpl ${cls}" style="left:${xy[0]}%;top:${xy[1]}%;width:${xy[2]}%;--ec:${ec.c}" data-a="${open?'planet':'noop'}" data-p="${i}" ${open?'':'disabled'} aria-label="${E(TX(pl.n))}">${ok?'<i class="hok">✓</i>':open?'':'<i class="hlk">🔒</i>'}</button>
   <div class="hlb ${cls}" style="left:${xy[3]}%;top:${xy[4]}%;--ec:${ec.c}"><b>${E(TX(pl.n))}</b><small>${ok?TX('เคลียร์แล้ว ✓'):open?E(TX(pl.sub)):pl.lock?TX('เร็วๆ นี้'):TX('เคลียร์ดาวก่อนหน้าก่อน')}</small></div>`};
- return`${backBar(TX('แผนที่ดวงดาว'))}${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<section class="glass hohead"><div class="row"><h2>${TX("แผนที่ดวงดาว")}</h2><span class="sp"></span><span class="chip">${TX("หมายเลข")} ${C.clone}</span><span class="chip gold">${TX("ข้อมูลโคลน")} ${C.frag}</span></div>
- <p class="sub">${TX("ลูกเรือที่ช่วยแล้ว")} <b>${IDS.filter(id=>P.own[id]).length}/30</b> ${TX("· ตายแล้วจะกลับมาเป็นหมายเลขถัดไป HP สูงสุดเพิ่มตามข้อมูลโคลน")}</p></section>
+ return`${backBar(TX('แผนที่ดวงดาว'))}${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<section class="glass hohead"><div class="row"><h2>${TX("แผนที่ดวงดาว")}</h2><span class="sp"></span><span class="chip">${TX("หมายเลข 37")} · Version ${VER()}</span><span class="chip gold">${TX("ข้อมูลโคลน")} ${C.frag}</span></div>
+ <p class="sub">${TX("ลูกเรือที่ช่วยแล้ว")} <b>${ALLIDS.filter(id=>P.own[id]).length}/37</b> ${TX("· ตายแล้วจะกลับมาเป็นหมายเลขถัดไป HP สูงสุดเพิ่มตามข้อมูลโคลน")}</p></section>
  <section class="holo"><div class="hostage">${SPOS.map(btn).join('')}</div></section><p class="sub center hoswipe">${TX('← ปัดซ้าย-ขวาเพื่อดูดาวทั้งหมด →')}</p>
 `},
 riftv(){return trialView()},
@@ -209,7 +209,7 @@ cmap(){const run=S.run,G=run.G,H=G.length*76,a=run.at,tr=run.trail.map(x=>x.join
 cend(){const run=S.run,pl=PLANETS[run.pi],fl=Math.min(run.trail.length,run.G.length),tot=run.G.length||1,first=S.alive&&S.firstClear&&!run.train;
  const rows=[['🪐',TX(pl.n),''],['🧭',TX('ชั้นที่ผ่าน'),`${fl}/${tot}`]];
  if(first&&!CARDS[pl.boss].cpt)rows.push(['🤝',`${TX("ลูกเรือกลับมา")} ${CARDS[pl.boss].n}`,'+1']);if(first&&S.newCap)rows.push(['👑',`${TX('กัปตันเข้าร่วมทีม!')} ${CARDS[S.newCap].n}`,'CPT']);if(S.unlMain)rows.push(['🔓',TX('ปลดล็อกระบบใหม่!'),'NEW']);
- if(!S.alive)rows.push(['🧬',TX("หมายเลขถัดไป"),'#'+P.camp.clone],['❤',TX("ข้อมูลโคลน"),String(P.camp.frag)],['❤️',`HP ${TX("สูงสุด")}`,String(50+Math.min(20,P.camp.frag*2))]);
+ if(!S.alive)rows.push(['🧬',TX("ร่างถัดไป"),'Version '+VER()],['❤',TX("ข้อมูลโคลน"),String(P.camp.frag)],['❤️',`HP ${TX("สูงสุด")}`,String(50+Math.min(20,P.camp.frag*2))]);
  const ttl=run.train?(S.alive?'TRAINING CLEAR!':'TRAINING FAILED'):S.alive?'PLANET CLEAR!':'MISSION FAILED';let nxp=S.alive&&!run.train?PLANETS.findIndex((p2,i)=>i>run.pi&&planetOpen(i)&&!P.camp.clear.includes(p2.id)):-1;if(S.alive&&!run.train&&nxp<0&&planetOpen(run.pi+1))nxp=run.pi+1;
  return`${first&&S.newCap&&!S.capShown?capReveal(S.newCap):''}<div class="mcl-wrap ${S.alive?'':'fail'}"><div class="mc-top">${E(TX(pl.n))} · ${TX('ชั้น')} ${fl}/${tot}${astTag()}</div><h2 class="mc-title">${ttl}</h2><div class="mc-grid"><div class="mc-left">
  <section class="mcpan"><h3>${TX("สรุปภารกิจ")}</h3><ul class="mcrows">${rows.map(([i,l,v])=>`<li><span class="mi">${i}</span><span class="ml">${E(l)}</span><b>${E(v)}</b></li>`).join('')}</ul>
@@ -321,7 +321,7 @@ function crawlRun(){crawlStop();crawlRun.on=1;const el=document.querySelector&&d
  // #1 tighter ending: cut to NOVA as soon as the last line reaches the upper screen; the English NOVA voiceover sets the pace when sound is on
  const go=voDur=>{const sp=voDur?endD/Math.max(20,voDur-5.4):34,dur=Math.max(30,dist/sp),endT=voDur?voDur+.8:5+endD/sp+1.2;el.style.setProperty('--cr-d',(-dist)+'px');el.style.animationDuration=dur+'s';clearTimeout(crawlRun.t);crawlRun.t=setTimeout(()=>{const c=document.querySelector('#app .crawl');if(c)c.classList.add('out');setTimeout(()=>act('crawlend'),600)},rm?60000:endT*1000)};
  if(rm){el.classList.add('still')}
- if(!P.mute&&P.music){try{const bg=crawlRun.bg=new Audio('audio/music/crawl_bgm.mp3');bg.volume=.14;const p=bg.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}if(P.mute||rm){go(0);return}try{const au=crawlRun.au=new Audio('audio/vo/crawl_en.mp3');au.volume=.95;let done=0;const fb=setTimeout(()=>{if(!done){done=1;go(0)}},1500);au.onloadedmetadata=()=>{if(done||crawlRun.au!==au||S.screen!=='crawl')return;done=1;clearTimeout(fb);go(au.duration);const p=au.play();if(p&&p.catch)p.catch(()=>{})};au.onerror=()=>{if(!done){done=1;clearTimeout(fb);go(0)}};au.load()}catch(e){go(0)}}
+ if(!P.mute&&P.music){try{const bg=crawlRun.bg=new Audio('audio/music/crawl_bgm.mp3');bg.volume=.14;const p=bg.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}if(P.mute||rm){go(0);return}try{const au=crawlRun.au=new Audio('audio/vo/crawl_en.mp3?v=20261207c');au.volume=.95;let done=0;const fb=setTimeout(()=>{if(!done){done=1;go(0)}},1500);au.onloadedmetadata=()=>{if(done||crawlRun.au!==au||S.screen!=='crawl')return;done=1;clearTimeout(fb);go(au.duration);const p=au.play();if(p&&p.catch)p.catch(()=>{})};au.onerror=()=>{if(!done){done=1;clearTimeout(fb);go(0)}};au.load()}catch(e){go(0)}}
 // ----- v15 ambient space music for every screen outside battle (WebAudio synth, no files) -----
 const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0,ci=0;const mf=n=>440*Math.pow(2,(n-69)/12);
  const CH=[[38,[0,7,15,22,26]],[34,[0,7,16,21,26]],[36,[0,7,14,19,27]],[33,[0,7,15,22,24]]],BL=[74,77,79,81,84,86,89,91];

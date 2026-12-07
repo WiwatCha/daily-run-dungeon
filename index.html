@@ -488,6 +488,17 @@ body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 .o2ban.t-low .o2bh{background:repeating-linear-gradient(135deg,#ffa25c 0 14px,#ff7a3d 14px 28px)}.o2ban.t-crit .o2bh,.o2ban.t-empty .o2bh{color:#fff;background:repeating-linear-gradient(135deg,#ff3b4f 0 14px,#b0142b 14px 28px)}
 .o2bb{display:flex;gap:10px;align-items:center;padding:8px 12px}.o2bb img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#1b2448;border:2px solid #ffffff44;flex:none}.o2bb b{display:block;color:#ffd166;font-size:13px}.o2bb span{color:#fff;font-size:15px;line-height:1.35}
 .o2ban.out{animation:o2out .45s ease-in forwards}@keyframes o2in{0%{opacity:0;transform:translate(-50%,-30px) scale(.8)}100%{opacity:1;transform:translate(-50%,0)}}@keyframes o2out{to{opacity:0;transform:translate(-50%,-20px) scale(.95)}}@keyframes o2shake{25%{margin-left:-6px}75%{margin-left:6px}}
+/* v67 map banter + path lines: small chamfered bubble, bottom-left, never blocks taps */
+.mtalk{position:relative;margin:8px auto 0;width:min(420px,100%);pointer-events:none}
+.mtalk.fx{position:fixed;margin:0;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:110;width:min(360px,calc(50vw - 260px))}
+.mtalk .mtb{display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;background:linear-gradient(135deg,#0b1530f0,#0a0f22f0);border:1px solid #3fe0ff88;box-shadow:0 0 18px #3fe0ff33;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:mtin .3s ease-out both}
+.mtalk img{width:46px;height:46px;object-fit:cover;object-position:top;border-radius:6px;flex:none;background:#0004}
+.mtalk b{display:block;font-size:12px;color:#7fe9ff;letter-spacing:.04em}.mtalk span{display:block;font-size:14px;line-height:1.35;color:#eef4ff}
+@keyframes mtin{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+/* v67 whisper before controlled fights: one purple line, fades by itself */
+.whisper{position:fixed;left:50%;top:30%;z-index:130;transform:translateX(-50%);width:min(560px,92vw);text-align:center;font-size:clamp(18px,3.2vw,28px);font-style:italic;letter-spacing:.06em;color:#d9b3ff;text-shadow:0 0 12px #a14dff,0 0 28px #6a1bff;pointer-events:none;animation:whin 3.4s ease-in-out both}
+@keyframes whin{0%{opacity:0;filter:blur(6px)}18%{opacity:1;filter:blur(0)}75%{opacity:.9}100%{opacity:0;filter:blur(4px)}}
+@media (prefers-reduced-motion:reduce){.whisper,.mtalk .mtb{animation:none}}
 .o2hurt{position:fixed;inset:0;z-index:110;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,transparent 30%,rgba(255,20,50,.55));animation:o2hurt 1.3s ease-out forwards}.o2hurt b{font:900 54px Kanit,sans-serif;color:#ff4d61;text-shadow:0 0 18px #ff0030,0 3px 0 #000}.o2hurt span{font:800 20px Kanit,sans-serif;color:#fff;text-shadow:0 2px 6px #000}
 @keyframes o2hurt{0%{opacity:0}10%{opacity:1}70%{opacity:1}100%{opacity:0}}
 .tpo2{width:88%;display:flex;flex-direction:column;gap:12px;align-items:center}.tpo2 .o2t{position:relative;width:100%;height:22px;border-radius:12px;background:#ffffff1a;border:2px solid #8ff3ff66;overflow:hidden}.tpo2 .o2t i{display:block;height:100%;background:linear-gradient(90deg,#3db9ff,#8ff3ff);animation:tpo2d 3s ease-in-out infinite}.tpo2 .o2t b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#061626;text-shadow:0 0 4px #fff}
@@ -2213,7 +2224,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261206dk"><link rel="stylesheet" href="css/ui-motion.css?v=20261206dk"><link rel="stylesheet" href="css/battle-hud.css?v=20261206dk">
+<link rel="stylesheet" href="css/control-room.css?v=20261207a"><link rel="stylesheet" href="css/ui-motion.css?v=20261207a"><link rel="stylesheet" href="css/battle-hud.css?v=20261207a">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2229,17 +2240,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261206dk"></script>
-<script src="js/data.js?v=20261206dk"></script>
-<script src="js/elem.js?v=20261206dk"></script><script src="js/foes.js?v=20261206dk"></script><script src="js/story.js?v=20261206dk"></script><script src="lang/en.js?v=20261206dk"></script><script src="lang/ja.js?v=20261206dk"></script><script src="lang/zh.js?v=20261206dk"></script><script src="js/i18n.js?v=20261206dk"></script>
-<script src="js/art.js?v=20261206dk"></script>
-<script src="js/fx.js?v=20261206dk"></script>
-<script src="js/qte.js?v=20261206dk"></script>
-<script src="js/beats.js?v=20261206dk"></script><script src="js/game.js?v=20261206dk"></script><script src="js/lumen.js?v=20261206dk"></script>
-<script src="js/hewie.js?v=20261206dk"></script>
-<script src="js/c37.js?v=20261206dk"></script>
-<script src="js/orient.js?v=20261206dk"></script>
-<script src="js/opening.js?v=20261206dk"></script>
+<script src="lib/pixi.min.js?v=20261207a"></script>
+<script src="js/data.js?v=20261207a"></script>
+<script src="js/elem.js?v=20261207a"></script><script src="js/foes.js?v=20261207a"></script><script src="js/story.js?v=20261207a"></script><script src="lang/en.js?v=20261207a"></script><script src="lang/ja.js?v=20261207a"></script><script src="lang/zh.js?v=20261207a"></script><script src="js/i18n.js?v=20261207a"></script>
+<script src="js/art.js?v=20261207a"></script>
+<script src="js/fx.js?v=20261207a"></script>
+<script src="js/qte.js?v=20261207a"></script>
+<script src="js/beats.js?v=20261207a"></script><script src="js/game.js?v=20261207a"></script><script src="js/lumen.js?v=20261207a"></script>
+<script src="js/hewie.js?v=20261207a"></script>
+<script src="js/c37.js?v=20261207a"></script>
+<script src="js/orient.js?v=20261207a"></script>
+<script src="js/opening.js?v=20261207a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
