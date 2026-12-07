@@ -1759,6 +1759,14 @@ body[data-view=fight] .sx .phstrip{flex:none!important;width:100%;margin:0!impor
 #bark.subt .bb::before,#bark.subt .bb::after{display:none}
 #bark.subt .bb b{display:inline;flex:none;font:800 11px Kanit;color:#ff9ac8}
 #bark.subt .bb span{min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 13.5px/1.25 Kanit;color:#fff}
+/* v72 (TUM mockup OK): portrait dialogue = full-width strip at the stage's bottom edge, 16px text, 2 lines, no "..." cut */
+body:not(.hud2) #bark.subt{border-radius:0!important;padding:6px 12px 6px 6px!important;background:linear-gradient(100deg,rgba(4,22,40,.95),rgba(4,22,40,.86))!important;border-left:4px solid #3de0ff!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none!important}
+body:not(.hud2) #bark.subt .bav,body:not(.hud2) #bark.subt .bav.avm{width:48px!important;height:48px!important;padding:0!important;overflow:hidden!important;border:2px solid #3de0ff!important;border-radius:50%!important;background:#0a1630!important;box-shadow:none!important;animation:none}
+body:not(.hud2) #bark.subt .bav img,body:not(.hud2) #bark.subt .bav svg{display:block;width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;object-fit:cover!important;object-position:50% 30%!important}
+body:not(.hud2) #bark.subt .bb{display:block!important;flex:1!important;padding-left:4px!important;white-space:normal!important}
+body:not(.hud2) #bark.subt .bb b{display:block!important;font:800 12px Kanit!important;color:#ff9ac8!important}
+body:not(.hud2) #bark.subt.nv .bb b{color:#7ff3ff!important}
+body:not(.hud2) #bark.subt .bb span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow:hidden;font:600 16px/1.3 Kanit!important}
 .novah.subt{gap:6px;padding:3px 12px 3px 3px;border-radius:999px;background:rgba(8,12,28,.86);box-shadow:0 0 0 1.5px #7ff3ff,0 4px 14px rgba(0,0,0,.55)}
 .novah.subt img,.novah.subt.mini img{width:42px;height:42px;border-width:2px;animation:none}
 .novah.subt .nvb,.novah.subt.mini .nvb{padding:0;background:none;box-shadow:none;color:#fff;font:800 13.5px/1.2 Kanit;display:flex;gap:6px;align-items:baseline}
@@ -2277,8 +2285,33 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 #zdx.zv:not(.pc) .zcap b{font-size:12px}#zdx.zv:not(.pc) .zcap small{font-size:9.5px}#zdx.zv:not(.pc) .zcap .zsym{font-size:12px}#zdx.zv:not(.pc) .zft{font-size:11px;gap:8px}#zdx.zv:not(.pc) .zmul{font-size:13px}
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
+/* v72 (TUM mockup OK): first-run "how do you want to learn?" picker */
+.lpk{position:fixed;inset:0;z-index:9800;display:flex;align-items:center;justify-content:center;overflow:auto;font-family:Kanit;color:#fff;background:radial-gradient(ellipse at 50% 45%,rgba(5,9,20,.55),rgba(5,9,20,.94)),#050914 url(art/bg/team_bridge.webp) center/cover;animation:tpin .35s ease-out}
+.lpk.out{transition:opacity .25s;opacity:0}@keyframes tpin{from{opacity:0;transform:scale(1.03)}}
+.lpk-w{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:1000px;padding:24px}
+.lpk-n{display:flex;align-items:center;gap:16px;max-width:900px}
+.lpk-n img{width:110px;height:110px;border-radius:50%;border:3px solid #7ff3ff;box-shadow:0 0 24px #3de0ff;background:#0a1630;flex:none;object-fit:cover}
+.lpk-q{flex:1;min-width:0;background:rgba(4,22,40,.92);border-left:4px solid #3de0ff;padding:12px 20px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.lpk-q small{display:block!important;position:static!important;color:#7ff3ff!important;font:700 15px 'Chakra Petch',Kanit;letter-spacing:1px}.lpk-q b{display:block;color:#fff!important;font:600 24px/1.35 Kanit}
+.lpk-o{display:flex;align-items:stretch;gap:32px;width:100%}
+.lpk-c{all:unset;box-sizing:border-box;flex:1;cursor:pointer;padding:2px;text-align:left;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2) 45%,rgba(255,255,255,.08) 70%,var(--c1));clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px);filter:drop-shadow(0 18px 28px rgba(0,0,0,.65)) drop-shadow(0 0 18px var(--gl));transition:transform .2s,filter .2s}
+.lpk-c.a{--c1:#7ff3ff;--c2:#1a7fa8;--gl:rgba(61,224,255,.35);transform:translateY(-6px)}.lpk-c.b{--c1:#ffd27a;--c2:#a8641a;--gl:rgba(255,181,71,.22)}
+.lpk-c:hover,.lpk-c:focus-visible{transform:translateY(-10px);filter:drop-shadow(0 22px 30px rgba(0,0,0,.7)) drop-shadow(0 0 26px var(--gl))}
+.lpk-in{position:relative;display:block;height:100%;box-sizing:border-box;padding:26px 26px 22px;clip-path:polygon(23px 0,100% 0,100% calc(100% - 23px),calc(100% - 23px) 100%,0 100%,0 23px);background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.10),transparent 55%),linear-gradient(165deg,#0b2d47,#051424 70%);overflow:hidden}
+.lpk-c.b .lpk-in{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.10),transparent 55%),linear-gradient(165deg,#3d2a0c,#160d03 70%)}
+.lpk-in::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+.lpk-in::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--c1),transparent)}
+.lpk-ic{display:inline-grid!important;place-items:center;width:64px;height:64px;font-size:36px!important;line-height:1!important;font-style:normal;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.4)}
+.lpk-c h2{font:800 30px/1.15 Kanit;margin:14px 0 4px;color:var(--c1);text-shadow:0 0 14px var(--gl)}
+.lpk-c p{margin:0;font:400 18px/1.45 Kanit;color:#dbe9ff}.lpk-c ul{margin:12px 0 0;padding-left:20px;font:400 17px/1.55 Kanit;color:#c4d6f0}
+.lpk-tag{position:absolute;top:18px;right:20px;font:700 13px Kanit;padding:4px 12px;background:linear-gradient(90deg,#7ff3ff,#3de0ff);color:#04121f;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.lpk-k{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font:700 17px Kanit;padding:9px 22px;color:#04121f;background:linear-gradient(180deg,var(--c1),var(--c2));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.lpk-k kbd{font:700 13px 'Chakra Petch',Kanit;padding:1px 7px;background:rgba(4,18,31,.85);color:var(--c1)}
+.lpk-f{font:400 17px Kanit;color:#9fb6d6;text-align:center}.lpk-f b{color:#ffd79a}
+@media (max-width:640px){.lpk{align-items:flex-start}.lpk-w{gap:16px;padding:20px 14px}.lpk-n img{width:72px;height:72px}.lpk-q b{font-size:18px}.lpk-o{flex-direction:column;gap:18px}.lpk-c.a{transform:none}.lpk-in{padding:18px 18px 16px}.lpk-ic{width:48px;height:48px;font-size:28px!important}.lpk-c h2{font-size:23px}.lpk-c p{font-size:15.5px}.lpk-c ul{font-size:14.5px}.lpk-k{font-size:15px;margin-top:10px}.lpk-f{font-size:14.5px}}
+@media (max-height:560px) and (min-width:641px){.lpk-w{gap:8px;padding:8px 24px}.lpk-n{max-width:none}.lpk-c.a{transform:none}.lpk-n img{width:60px;height:60px}.lpk-q b{font-size:17px}.lpk-in{padding:14px 18px}.lpk-ic{width:40px;height:40px;font-size:22px!important}.lpk-c h2{font-size:21px;margin-top:6px}.lpk-c p{font-size:14px}.lpk-c ul{font-size:13px;margin-top:6px}.lpk-k{margin-top:8px;font-size:14px;padding:6px 14px}.lpk-f{font-size:13px}}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261207bp"><link rel="stylesheet" href="css/ui-motion.css?v=20261207bp"><link rel="stylesheet" href="css/battle-hud.css?v=20261207bp">
+<link rel="stylesheet" href="css/control-room.css?v=20261207bq"><link rel="stylesheet" href="css/ui-motion.css?v=20261207bq"><link rel="stylesheet" href="css/battle-hud.css?v=20261207bq">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2294,18 +2327,18 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261207bp"></script>
-<script src="js/data.js?v=20261207bp"></script>
-<script src="js/elem.js?v=20261207bp"></script><script src="js/foes.js?v=20261207bp"></script><script src="js/story.js?v=20261207bp"></script><script src="lang/en.js?v=20261207bp"></script><script src="lang/ja.js?v=20261207bp"></script><script src="lang/zh.js?v=20261207bp"></script><script src="js/i18n.js?v=20261207bp"></script>
-<script src="js/art.js?v=20261207bp"></script>
-<script src="js/rig.js?v=20261207bp"></script>
-<script src="js/fx.js?v=20261207bp"></script>
-<script src="js/qte.js?v=20261207bp"></script>
-<script src="js/beats.js?v=20261207bp"></script><script src="js/game.js?v=20261207bp"></script><script src="js/lumen.js?v=20261207bp"></script>
-<script src="js/hewie.js?v=20261207bp"></script>
-<script src="js/c37.js?v=20261207bp"></script>
-<script src="js/orient.js?v=20261207bp"></script>
-<script src="js/opening.js?v=20261207bp"></script>
+<script src="lib/pixi.min.js?v=20261207bq"></script>
+<script src="js/data.js?v=20261207bq"></script>
+<script src="js/elem.js?v=20261207bq"></script><script src="js/foes.js?v=20261207bq"></script><script src="js/story.js?v=20261207bq"></script><script src="lang/en.js?v=20261207bq"></script><script src="lang/ja.js?v=20261207bq"></script><script src="lang/zh.js?v=20261207bq"></script><script src="js/i18n.js?v=20261207bq"></script>
+<script src="js/art.js?v=20261207bq"></script>
+<script src="js/rig.js?v=20261207bq"></script>
+<script src="js/fx.js?v=20261207bq"></script>
+<script src="js/qte.js?v=20261207bq"></script>
+<script src="js/beats.js?v=20261207bq"></script><script src="js/game.js?v=20261207bq"></script><script src="js/lumen.js?v=20261207bq"></script>
+<script src="js/hewie.js?v=20261207bq"></script>
+<script src="js/c37.js?v=20261207bq"></script>
+<script src="js/orient.js?v=20261207bq"></script>
+<script src="js/opening.js?v=20261207bq"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>
