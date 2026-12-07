@@ -51,7 +51,7 @@ function mkLB(C){const s=C.s,W0=C.W0,H0=C.H0;let SL=null,SK=null;const TCH=windo
 /* v75 free sword: during a fight our right hand always holds the energy sword (bottom right of the battle view). Holding still on the battle view = the left-hand gun fires as before; a quick swipe = a sword slash with its swish; while the gun cannot fire, any drag is a slash */
 const redFlash=()=>{try{const d=document.createElement('div');d.className='qxredf';document.body.appendChild(d);setTimeout(()=>d.remove(),450)}catch(e){}};
 /* v76 slash lines per foe (stage-box coords 0-1): L = the blade paths of one blow (a start, q bend, b end), w = thickness, mk = the rig's screen marks on a miss. SLS = each foe's colours: c energy, h core, gh afterimages, tk heat ticks */
-const SLS={_:{c:'#ff3b5c',h:'#ffe3e8'},orcus:{c:'#b26bff',h:'#f6ecff',gh:2,w:1.15},varuna:{c:'#8a7dff',h:'#ebe8ff',gh:3},reaper:{c:'#9dff1f',h:'#f2ffe0',gh:1},goliath:{c:'#ff5a1f',h:'#ffe4cc',tk:1,w:1.45},x9:{c:'#ff8a1f',h:'#fff0d8',tk:1,w:1.2},hornet:{c:'#ff2d55',h:'#ffe0e8',w:.85}};
+const SLS={_:{c:'#ff3b5c',h:'#ffe3e8'},orcus:{c:'#b26bff',h:'#f6ecff',gh:2,w:1.15,hue:-75},varuna:{c:'#8a7dff',h:'#ebe8ff',gh:3,hue:-95},reaper:{c:'#9dff1f',h:'#f2ffe0',gh:1,hue:95},goliath:{c:'#ff5a1f',h:'#ffe4cc',tk:1,w:1.45,hue:14},x9:{c:'#ff8a1f',h:'#fff0d8',tk:1,w:1.2,hue:24},hornet:{c:'#ff2d55',h:'#ffe0e8',w:.85}};
 const slL=(a,b,q)=>q?{a,b,q}:{a,b},slS=(L,mk,w)=>({L,mk,w}),slMir=sh=>({...sh,L:sh.L.map(l=>{const f=p=>p&&[1-p[0],p[1]];return{a:f(l.a),b:f(l.b),q:f(l.q)}}),mk:(sh.mk||[]).map(m=>[m[0],m[1]&&m[1].dir?{...m[1],dir:-m[1].dir}:m[1]])});
 const SL_D1=slS([slL([.2,0],[.8,1],[.58,.3])],[['dslash',{dir:1,d:900}]]),SL_D2=slMir(SL_D1),
  SL_X=slS([slL([.2,0],[.8,1],[.58,.3]),slL([.8,0],[.2,1],[.42,.3])],[['dslash',{dir:-1,d:900}],['xflash',{}]]),
@@ -69,9 +69,18 @@ const SLM={orcus:{double:[SL_THR,slMir(SL_THR)],reap:[SL_D1,{...SL_D2,mk:[['dsla
  goliath:{hook:[SL_PUN,slMir(SL_PUN)],dash:[slS([slL([.1,.6],[.9,.56])],[['glassCrack',{d:1100}]],1.7)],quake:[SL_GND]},
  x9:{pierce:[SL_PUN]},hornet:{dive:[SL_STAB]}};
 /* a missed blow stays on the screen as a cut in its own shape (on top of the rig's mark), then fades */
-const slScar=(lines,SY,s)=>{try{const W0=innerWidth,H0=innerHeight,sv=document.createElementNS(NS,'svg');sv.setAttribute('class','qxscar');sv.setAttribute('viewBox',`0 0 ${W0} ${H0}`);sv.setAttribute('width',W0);sv.setAttribute('height',H0);
- for(const pts of lines){const d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');for(const [c,w,o2] of [['rgba(0,0,0,.55)',16,1],[SY.c,34,.75],['#fff',7,1]]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',(w*s).toFixed(1));p.setAttribute('opacity',o2);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');sv.appendChild(p)}}
- document.body.appendChild(sv);setTimeout(()=>sv.remove(),900)}catch(e){}};
+/* v77 STARFIRE (TUM pick A): the blow itself = a flaming crescent blade texture swept along the slash path (white-hot leading edge), tinted per foe; drawn into any svg */
+let sfN=0;const SFW=1024,SFH=303,SFI='art/fx/starfire_slash.webp';
+const sfSweep=(svg,pts,SY,s,o2)=>{o2=o2||{};const a=pts[0],b=pts[pts.length-1],m=pts[(pts.length/2)|0],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,ang=Math.atan2(dy,dx)*180/Math.PI,bend=(dx*(m[1]-a[1])-dy*(m[0]-a[0]))>=0?1:-1,k=len/SFW,ky=k*(o2.th||.75)*bend;
+ const df=svg.querySelector('defs')||svg.insertBefore(document.createElementNS(NS,'defs'),svg.firstChild),id='qxsf'+(++sfN),cp=document.createElementNS(NS,'clipPath');cp.setAttribute('id',id);const cr=document.createElementNS(NS,'rect');cr.setAttribute('x',-20);cr.setAttribute('y',-SFH);cr.setAttribute('height',SFH*2);cr.setAttribute('width',0);cp.appendChild(cr);df.appendChild(cp);
+ const g=document.createElementNS(NS,'g');g.setAttribute('transform',`translate(${a[0].toFixed(1)},${a[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${k.toFixed(4)},${ky.toFixed(4)})`);
+ const im=document.createElementNS(NS,'image');im.setAttribute('href',SFI);im.setAttribute('x',0);im.setAttribute('y',-SFH*.22);im.setAttribute('width',SFW);im.setAttribute('height',SFH);im.setAttribute('preserveAspectRatio','none');im.setAttribute('clip-path',`url(#${id})`);g.appendChild(im);
+ const ld=document.createElementNS(NS,'ellipse');ld.setAttribute('ry',SFH*.13);ld.setAttribute('rx',60);ld.setAttribute('cy',SFH*.02);ld.setAttribute('fill','#fff6f8');ld.setAttribute('opacity',0);g.appendChild(ld);svg.appendChild(g);
+ const T0=performance.now(),SW=o2.sw||120,HO=o2.hold||100,FD=o2.fade||600,cut=o2.cut!=null?o2.cut:1;
+ const an=()=>{const t=performance.now()-T0,r=Math.min(1,t/SW)*cut;cr.setAttribute('width',(r*(SFW+40)).toFixed(0));ld.setAttribute('cx',(r*SFW).toFixed(0));ld.setAttribute('opacity',t<SW?.95:0);const f=t<SW+HO?1:Math.max(0,1-(t-SW-HO)/FD);g.setAttribute('opacity',f.toFixed(2));if(f>0&&g.isConnected)requestAnimationFrame(an);else{g.remove();cp.remove()}};requestAnimationFrame(an);return g};
+/* a missed blow lands on the screen as the full STARFIRE slash in its own shape (on top of the rig's mark), then burns out */
+const slScar=(lines,SY,s,th)=>{try{const W0=innerWidth,H0=innerHeight,sv=document.createElementNS(NS,'svg');sv.setAttribute('class','qxscar');sv.setAttribute('viewBox',`0 0 ${W0} ${H0}`);sv.setAttribute('width',W0);sv.setAttribute('height',H0);document.body.appendChild(sv);
+ for(const pts of lines)sfSweep(sv,pts,SY,s,{th:th||.75});setTimeout(()=>sv.remove(),1100)}catch(e){}};
 const FREE=(()=>{if(typeof document==='undefined')return null;let host=null,A=null,L=null,dg=null,k0='';
  const box=()=>{try{return window.FX&&FX.stageBox&&FX.stageBox()}catch(e){return null}},sw=()=>{try{api.swing&&api.swing()}catch(e){}};
  const want=()=>document.body&&document.body.dataset.view==='fight'&&!active&&!document.getElementById('qx')&&!document.querySelector('.ultra')&&!window.__auto&&api.freeOn!==false;
@@ -214,8 +223,8 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
     el('path',{d:`M${-16*s},${-12*s} L${4*s},0 L${-16*s},${12*s}`,class:'qxsl-ar',transform:`translate(${ex[0].toFixed(1)},${ex[1].toFixed(1)}) rotate(${ang.toFixed(1)})`,'stroke-width':4*s},g);
     LN.push({pts,len,tl,gl,co})}
    const m=LN[0].pts[9],m1=LN[0].pts[8],dx=m[0]-m1[0],dy=m[1]-m1[1],l=Math.hypot(dx,dy)||1,sg=((-dy/l)*(m[0]-(B.l+B.r)/2)+(dx/l)*(m[1]-(top+bot)/2))>=0?1:-1,bx=m[0]-dy/l*34*s*sg,by=m[1]+dx/l*34*s*sg;
-   const ring=el('circle',{cx:m[0],cy:m[1],r:74*s,class:'qxsl-r',opacity:0},g),bd=el('g',{class:'qxsl-n',transform:`translate(${bx.toFixed(1)},${by.toFixed(1)})`},g);el('path',{d:`M${-15*s},${-8*s} L${-7*s},${-16*s} L${15*s},${-16*s} L${15*s},${8*s} L${7*s},${16*s} L${-15*s},${16*s}Z`},bd);const tx=el('text',{'text-anchor':'middle',y:7*s,'font-size':20*s},bd);tx.textContent=String(i+1);
-   return{i,sh,g,LN,ring,bd,m,t0,S:t0+D,gold:false,act:false,done:false,res:null}});
+   const O=LN[0].pts[0],ring=el('circle',{cx:O[0],cy:O[1],r:150*s,class:'qxsl-r',opacity:0},g),sgS=el('g',{class:'qxsl-st',transform:`translate(${O[0].toFixed(1)},${O[1].toFixed(1)})`,opacity:0},g),stp=el('path',{d:'M0,-1 L.2,-.2 L1,0 L.2,.2 L0,1 L-.2,.2 L-1,0 L-.2,-.2Z',filter:'url(#qxg)'},sgS),EM=Array.from({length:9},(_,k)=>({a:k*.7+Math.random()*.5,r:(110+Math.random()*120)*s,d:Math.random()*.45,e:el('circle',{r:2.6*s,class:'qxsl-em',opacity:0},g)})),bd=el('g',{class:'qxsl-n',transform:`translate(${bx.toFixed(1)},${by.toFixed(1)})`},g);el('path',{d:`M${-15*s},${-8*s} L${-7*s},${-16*s} L${15*s},${-16*s} L${15*s},${8*s} L${7*s},${16*s} L${-15*s},${16*s}Z`},bd);const tx=el('text',{'text-anchor':'middle',y:7*s,'font-size':20*s},bd);tx.textContent=String(i+1);
+   return{i,sh,g,LN,ring,sg:sgS,stp,EM,O,bd,m,t0,S:t0+D,gold:false,act:false,done:false,res:null}});
   // the rig plays the real move on our clock: windup during the warning, each blow lands with its line (extra lines replay the last blow)
   if(RC&&RC.hits&&RC.hits.length&&window.RIG&&RIG.drive){const H=RC.hits,h0=H[0],r0=Math.max(0,Math.min(RC.t,h0-420)),K=[[0,Math.max(0,r0-140)],[Math.max(10,WV[0].S-760*slow),r0]];
    WV.forEach((w,i)=>{if(i<H.length){K.push([w.S,H[i]])}else{const hl=H[H.length-1],X=Math.min(320,hl);K.push([WV[i-1].S+GAP*.35,hl-X],[w.S,hl])}});const lk=K[K.length-1];K.push([lk[0]+260,lk[1]+260]);
@@ -234,11 +243,11 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const finish=()=>{if(fin||!WV.every(w=>w.done))return;fin=true;setTimeout(LB.end,520);clearTimeout(fb2);const m=WV.filter(w=>w.res==='miss').length,pn=WV.filter(w=>w.res==='perfect').length;setTimeout(()=>end(m>n/3?'miss':!m&&pn>=n/2?'perfect':'good'),m>n/3?0:150)};
   const half=(pts,c,dx,dy)=>{const pl=el('polyline',{points:pts.map(p=>p.join(',')).join(' '),class:'qxsl-h','stroke-width':6*s,stroke:c},FXL);const t0=performance.now(),an=()=>{const k=(performance.now()-t0)/420;if(k>=1){pl.remove();return}pl.setAttribute('transform',`translate(${(dx*k*90*s).toFixed(1)},${(dy*k*90*s).toFixed(1)})`);pl.setAttribute('opacity',(1-k).toFixed(2));requestAnimationFrame(an)};requestAnimationFrame(an)};
   const cutW=(w,H2,ux,uy)=>{if(w.done)return;w.done=true;const pf=w.gold;w.res=pf?'perfect':'good';const c=pf?gd:'#7fd4ff',l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;
-   w.g.remove();for(const L of w.LN){const k=L===H2.L?H2.k+1:9;half(L.pts.slice(0,k+1),c,-uy,ux);half(L.pts.slice(k),c,uy,-ux)}
+   w.g.remove();for(const L of w.LN)sfSweep(FXL,L.pts,SY,s,{th:w.LN.length>2?.32:.6*(w.sh.w||1),sw:70,hold:20,fade:200,cut:L===H2.L?Math.max(.2,(H2.k+1)/18):.5});for(const L of w.LN){const k=L===H2.L?H2.k+1:9;half(L.pts.slice(0,k+1),c,-uy,ux);half(L.pts.slice(k),c,uy,-ux)}
    burst(H2.x,H2.y,c,true);streak(H2.x-ux*120*s,H2.y-uy*120*s,H2.x+ux*120*s,H2.y+uy*120*s,pf?'#fff3c4':'#bff6ff');for(let q=0;q<(pf?16:10);q++){const A=Math.random()*6.28,r=(40+Math.random()*90)*s;const sp=el('line',{x1:H2.x,y1:H2.y,x2:H2.x+Math.cos(A)*r,y2:H2.y+Math.sin(A)*r,stroke:q%2?gd:SY.h,'stroke-width':3*s,'stroke-linecap':'round'},FXL);setTimeout(()=>sp.remove(),240)}
    if(pf){const tx=el('text',{x:H2.x,y:H2.y-40*s,'text-anchor':'middle',class:'qxsl-pf','font-size':30*s},FXL);tx.textContent='PERFECT';setTimeout(()=>tx.remove(),620)}
    o.onParry&&o.onParry(pf);root.classList.add('qxclash');setTimeout(()=>root.classList.remove('qxclash'),200);try{window.FX&&FX.hitStop&&FX.hitStop((pf?120:70)*HS);window.FX&&FX.shakeK&&FX.shakeK(pf?18:10,pf?260:180)}catch(e){}o.onHit&&o.onHit();finish()};
-  const missW=w=>{w.done=true;w.res='miss';o.onMiss&&o.onMiss();redFlash();w.g.remove();slScar(w.LN.map(L=>L.pts),SY,s);let mk=false;for(const q of (w.sh.mk||[]))try{if(window.RIG&&RIG.mark&&RIG.mark(q[0],q[1]))mk=true}catch(e){}try{window.FX&&FX.shakeK&&FX.shakeK(22,320)}catch(e){}finish()};
+  const missW=w=>{w.done=true;w.res='miss';o.onMiss&&o.onMiss();redFlash();w.g.remove();slScar(w.LN.map(L=>L.pts),SY,s,w.LN.length>2?.4:.95*(w.sh.w||1));let mk=false;for(const q of (w.sh.mk||[]))try{if(window.RIG&&RIG.mark&&RIG.mark(q[0],q[1]))mk=true}catch(e){}try{window.FX&&FX.shakeK&&FX.shakeK(22,320)}catch(e){}finish()};
   const live=w=>!w.done&&now()>=w.t0-60;
   st.down=(x,y)=>{if(down&&down.rb){lastP=null;return}lastP=[x,y];LB.start(x,y)};st.up=()=>{lastP=null;LB.end()};
   st.move=(x,y)=>{if(down&&down.rb)return;if(down)LB.move(x,y);if(!down||fin)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];if(Math.hypot(q[0]-p[0],q[1]-p[1])<4)return;lastP=q;for(const w of WV)if(live(w)){const H2=hitW(w,p,q);if(H2)cutW(w,H2,q[0]-p[0],q[1]-p[1])}};
@@ -246,11 +255,11 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.tick=()=>{const t=now();
    for(const w of WV){if(w.done)continue;const tl=t-w.t0;
     if(tl<0){const k=clamp(1-(-tl)/WN,0,1),pu=.5+.5*Math.sin(t/90);for(const L of w.LN)L.tl.setAttribute('opacity',(.55+.35*k*pu+.1).toFixed(2));continue}
-    if(!w.act){w.act=true;w.g.classList.add('on');burst(w.LN[0].pts[0][0],w.LN[0].pts[0][1],SY.c);w.ring.setAttribute('opacity',1)}
+    if(!w.act){w.act=true;w.g.classList.add('on');burst(w.O[0],w.O[1],SY.c);w.ring.setAttribute('opacity',1);w.sg.setAttribute('opacity',1)}
     const u=tl/D;if(u>=1){missW(w);continue}
     for(const L of w.LN){L.co.setAttribute('stroke-dashoffset',(L.len*(1-Math.min(1,u*1.15))).toFixed(1));L.gl.setAttribute('opacity',(.2+.55*u).toFixed(2));L.tl.setAttribute('opacity',(1-u*.6).toFixed(2))}
-    w.ring.setAttribute('r',((16+58*(1-u))*s).toFixed(1));
-    const gold=tl>=D-GLD;if(gold!==w.gold){w.gold=gold;w.g.classList.toggle('gold',gold);if(gold)burst(w.m[0],w.m[1],gd)}}};
+    const e2=u*u;w.ring.setAttribute('r',((16+134*(1-e2))*s).toFixed(1));w.stp.setAttribute('transform',`rotate(${(t*.12).toFixed(1)}) scale(${((12+30*e2)*s*(w.gold?1.25:1)).toFixed(1)})`);for(const q of w.EM){const k=clamp((u-q.d)/(1-q.d),0,1),r=q.r*(1-k);q.e.setAttribute('cx',(w.O[0]+Math.cos(q.a)*r).toFixed(1));q.e.setAttribute('cy',(w.O[1]+Math.sin(q.a)*r).toFixed(1));q.e.setAttribute('opacity',k>0&&k<1?.9:0)}
+    const gold=tl>=D-GLD;if(gold!==w.gold){w.gold=gold;w.g.classList.toggle('gold',gold);if(gold){burst(w.O[0],w.O[1],'#fff',true);burst(w.m[0],w.m[1],gd)}}}root.classList.toggle('qx-edge',WV.some(w=>w.act&&!w.done))};
  }
  else if(kind==='parry'&&o.wave){/* v73 WAVE PARRY: the foe swings and a slash wave flies at us. Drag across it before it lands = parried; wait until it turns gold = PERFECT. No gauge, no arrow, no early miss. */
   const LV=o.lv||0,TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},pc='#ff3b5c',gd='#ffc533';
