@@ -315,12 +315,14 @@ window.FX=(function(){
   if(wpC.kind!==kind)drawWP(kind);wpC.x=nx*(foeS.width||W*.3);wpC.y=ny*(foeS.height||H*.6);if(!wpC.on){wpC.on=1;wpC.visible=true;const a0=wpC.visible?wpC.alpha:0;tween(220,p=>{if(wpC.on)wpC.alpha=a0+(1-a0)*p})}};
  // v47 Weakpoint Constellation: stars + Lumen Link lines on the foe
  let conC=null,conG=null,conP=null,conT=0;
- api.con=(pts,i)=>{if(!api.ok||!foeC)return;if(!conC){conC=new PIXI.Container();conG=new PIXI.Graphics();conG.blendMode='add';conC.addChild(conG);foeC.addChild(conC);
-   stageApp.ticker.add(tk=>{if(!conP||!conC.visible)return;conT+=tk.deltaMS;conDraw()})}
+ api.con=(pts,i)=>{if(!api.ok||!foeC)return;if(!conC){conC=new PIXI.Container();conG=new PIXI.Graphics();conG.blendMode='add';conC.addChild(conG);ovW.addChildAt(conC,0);
+   /* stars live on the overlay above the rigged foe (RIG draws on ovApp), mirroring foeC's transform inside world-mirrored ovW */
+   ovApp.ticker.add(()=>{if(conC.visible)conSync()});stageApp.ticker.add(tk=>{if(!conP||!conC.visible)return;conT+=tk.deltaMS;conDraw()})}
   if(!pts){if(conP&&conC.visible){const a0=conC.alpha;conP=null;tween(300,p=>{conC.alpha=a0*(1-p)},()=>{if(!conP)conC.visible=false})}return}
-  const fresh=!conP;conP={pts,i};conC.visible=true;if(fresh){conC.alpha=0;tween(260,p=>{conC.alpha=p})}foeC.addChild(conC);
+  const fresh=!conP;conP={pts,i};conC.visible=true;if(fresh){conC.alpha=0;tween(260,p=>{conC.alpha=p})}if(conC.parent!==ovW||ovW.getChildIndex(conC)!==0)ovW.addChildAt(conC,0);conSync();
   if(i>0){const q=pts[i-1],w=foeS.width||W*.3,h=foeS.height||H*.6,g=foeC.toGlobal({x:q[0]*w,y:q[1]*h});sparks(g.x,g.y,10,'#ffd166',7);glowBurst(g.x,g.y,'#ffd166',1.4)}};
- function conDraw(){const g=conG,{pts,i}=conP,w=foeS.width||W*.3,h=foeS.height||H*.6,P=pts.map(q=>[q[0]*w,q[1]*h]),pu=.5+.5*Math.sin(conT/140),k=1/Math.max(.4,foeC.scale.x);g.clear();
+ function conSync(){conC.position.copyFrom(foeC.position);conC.scale.copyFrom(foeC.scale);conC.pivot.copyFrom(foeC.pivot);conC.rotation=foeC.rotation}
+ function conDraw(){conSync();const g=conG,{pts,i}=conP,w=foeS.width||W*.3,h=foeS.height||H*.6,P=pts.map(q=>[q[0]*w,q[1]*h]),pu=.5+.5*Math.sin(conT/140),k=1/Math.max(.4,foeC.scale.x);g.clear();
   for(let j=0;j+1<P.length;j++){const on=j<i;g.moveTo(P[j][0],P[j][1]).lineTo(P[j+1][0],P[j+1][1]);g.stroke({width:(on?5:1.5)*k,color:on?0xffd166:0x7fe9ff,alpha:on?.95:.25})
    if(on){g.moveTo(P[j][0],P[j][1]).lineTo(P[j+1][0],P[j+1][1]);g.stroke({width:12*k,color:0xff9a3c,alpha:.25})}}
   P.forEach((q,j)=>{const done=j<i,cur=j===i,r=(done?9:cur?14+5*pu:7)*k;

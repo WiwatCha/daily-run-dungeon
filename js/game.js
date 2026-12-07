@@ -793,7 +793,8 @@ function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;con
  if(z.dark>0&&!F.foe.stun)return{dk:1};
  if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r,bfp};
  if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r,bfp,bs:bs?1:0};
- if(F.ew>0&&!echoLocked()&&w.length)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
+ /* v73d (TUM bug: wrong colour still connected): Echo ✦ fills ONLY the last star of a segment that is already 2/3 lit, as its tutorial says. Before, it filled any star, so a wrong card looked like it passed. */
+ if(F.ew>0&&!echoLocked()&&w.length&&cp&&z.i>z.base)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
  return{off:1,lost:z.i>z.base}}
 const zdMul=pk=>!pk?null:pk.fev?.6:ZD_CARD;
 const zdKey=F=>{const z=F.zd;return z&&z.segs[zdSegI(z)].k};
