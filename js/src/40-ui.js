@@ -55,7 +55,7 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  ${S.msg?`<div class="toastm br-toast">${E(S.msg)}</div>`:''}
  <div class="br-rail">
  <nav class="br-nav">${nav.map(([k,t])=>{const lk=(k==='ark'&&!UNL().ark)||(k==='riftv'&&!rift);return`<button class="${k==='home'?'on':''} ${lk?'lk':''}" data-a="${k==='home'||lk?'locked':k}" data-k="${k}">${bsvg(k)}<span class="jg">${lk?'🔒 ':''}${jag(t,k)}</span></button>`}).join('')}</nav>
- <div class="br-side">${rift?`<button class="br-rift" data-a="riftv"><b>TRIAL</b><span>${weekRules().map(k=>TRULES[k][2]).join(' ')} · ${TX('กฎพิเศษสัปดาห์นี้')}</span></button>`:''}<button class="br-rift br-log" data-a="clogv"><b>🏆 Captain Achievements</b><span>${clogReady()?`💠 ${clogReady()} ${TX('รายการพร้อมรับ')}`:TX('รับ 💠 ได้ครั้งเดียวต่อรายการ')}</span></button>${autoRun()?`<button class="br-rift br-resume" data-a="resume"><b>▶ ${TX('เล่นต่อรัน')}</b><span>${E(autoLabel(autoRun()))}</span></button>`:''}</div>
+ <div class="br-side">${rift?`<button class="br-rift" data-a="riftv"><b>TRIAL</b><span>${weekRules().map(k=>TRULES[k][2]).join(' ')} · ${TX('กฎพิเศษสัปดาห์นี้')}</span></button>`:''}<button class="br-rift br-crew ${shNew()?'nw':''}" data-a="crewv"><b>📜 CREW LOG</b><span>${shNew()?`◆ ${TX('เศษความจริงใหม่')} ${shNew()}`:`${TX('ลูกเรือ')} ${crew}/37 · ${TX('เศษความจริง')} ${shCount()}/22`}</span></button><button class="br-rift br-log" data-a="clogv"><b>🏆 Captain Achievements</b><span>${clogReady()?`💠 ${clogReady()} ${TX('รายการพร้อมรับ')}`:TX('รับ 💠 ได้ครั้งเดียวต่อรายการ')}</span></button>${autoRun()?`<button class="br-rift br-resume" data-a="resume"><b>▶ ${TX('เล่นต่อรัน')}</b><span>${E(autoLabel(autoRun()))}</span></button>`:''}</div>
  <button class="br-sortie ${C.clear.length?'':'first'}" data-a="planet" data-p="${ni}"><span class="pl"></span><span class="tx"><span class="k">NEXT MISSION</span><span class="h">${E(TX(pl.n))}</span><span class="d">${E(TX(pl.sub))}</span></span><span class="go"><em>${TX('ออกเดินทาง')}</em>${bsvg('go')}</span></button>
  </div></div></div>`}
 // Control-room menu: ransom-note style letters (uneven size/tilt/colour), split by grapheme so Thai marks stay attached
@@ -145,6 +145,29 @@ const CLOG=[['fw1','ชนะการต่อสู้ครั้งแรก
  ['cr12','มีลูกเรือ 12 คน',()=>IDS.filter(id=>P.own[id]).length,12,2],['cr20','มีลูกเรือ 20 คน',()=>IDS.filter(id=>P.own[id]).length,20,3]];
 const clogReady=()=>CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g).length;
 function clogClaim(k){const x=CLOG.find(c=>c[0]===k);if(!x)return;P.clog=P.clog||{};if(P.clog[k]||x[2]()<x[3])return SFX.deny&&SFX.deny();P.clog[k]=1;P.mat.cry=(P.mat.cry||0)+x[4];saveP();SFX.rare();render()}
+// v69 crew log: squads + truth shards (data in js/story.js: SQUAD, GREET, SHARDS, SHARD_TIER)
+function syncLog(){const C=P.camp;if(!C)return[];C.log=C.log||[];for(const id in SQUAD)if(P.own[id]&&!C.log.includes(id))C.log.push(id);return C.log}
+const shOpen=()=>{const n=((P.camp&&P.camp.clear)||[]).length;let o=0;SHARD_TIER.forEach(([m,need])=>{if(n>=need)o=m});return o};
+const allAboard=()=>ALLIDS.every(id=>P.own[id]);
+const shCount=()=>Math.min(syncLog().length,shOpen())+(allAboard()?1:0);
+const shNew=()=>Math.max(0,shCount()-((P.camp&&P.camp.shSeen)||0));
+const cvImg=id=>`style="background-image:url(art/heroes/${id}_card.webp)"`;
+function crewView(){const C=P.camp,log=syncLog(),open=shOpen(),tab=S.ctab||'shards';
+ if(S.cvFrom==null){S.cvFrom=C.shSeen||0;C.shSeen=shCount();saveP()}
+ const crew=ALLIDS.filter(id=>P.own[id]).length,caps=[...new Set(Object.values(SQUAD))];
+ const team=caps.map(cp=>{const h=!!P.own[cp],m=Object.keys(SQUAD).filter(id=>SQUAD[id]===cp),g=m.filter(id=>P.own[id]).length;
+  return`<div class="cv-sq ${h?'':'off'}" style="--c:${ELEM[CARDS[cp].el]?ELEM[CARDS[cp].el].c:'#59f0ff'}"><div class="cv-cap" ${cvImg(cp)}></div><div class="cv-sqn">${E(CARDS[cp].n)}${h?'':`<em>${TX('ยังไม่พบ')}</em>`}<small>${g}/${m.length}</small></div>${m.map(id=>P.own[id]?`<div class="cv-mem" ${cvImg(id)}><i>${E(CARDS[id].n)}</i></div>`:`<div class="cv-mem miss"><i>???</i></div>`).join('')}</div>`}).join('');
+ const row=(i,id,txt,who)=>`<div class="cv-sh ${i>=S.cvFrom?'new':''}"><div class="no">${i+1}</div><div class="pf" ${id?cvImg(id):''}></div><p><b>${E(who)}</b>${E(TX(txt))}${i>=S.cvFrom?`<em>${TX('ใหม่')}</em>`:''}</p></div>`;
+ let lo=0,sh='';
+ SHARD_TIER.forEach(([m,need],t)=>{const size=m-lo;
+  if(open>=m){const got=Math.max(0,Math.min(log.length,m)-lo);sh+=`<div class="cv-th">${TX('ช่วง')} ${t+1} · ${TX('เปิดแล้ว')}<span>${got}/${size}</span></div>`;
+   for(let i=lo;i<m;i++)sh+=i<log.length?row(i,log[i],SHARDS[i],CARDS[log[i]].n):`<div class="cv-sh next"><div class="no">${i+1}</div><div class="pf"></div><p>${TX('ช่วยลูกเรือคนถัดไปเพื่อฟังชิ้นนี้')}</p></div>`}
+  else{const pend=Math.max(0,Math.min(log.length,m)-lo);sh+=`<div class="cv-lock"><b>⛓ ${TX('ช่วง')} ${t+1} · ${TX('ชิ้น')} ${lo+1}-${m}</b><p>${TX('เปิดหลังชนะดาวดวงที่')} ${need}</p>${pend?`<span class="pend">${TX('ลูกเรือนึกบางอย่างออกแล้ว รอเปิดช่วงนี้')}: ${pend}</span>`:''}</div>`}
+  lo=m});
+ sh+=allAboard()?row(21,'nova',SHARDS[21],TX('ทุกคน')):`<div class="cv-last"><b>${TX('ชิ้นที่')} 22</b>${TX('ช่วยลูกเรือให้ครบ 37 คน')}</div>`;
+ return`${backBar('CREW LOG')}<section class="crewlog t-${tab}"><div class="cv-kpi"><div><small>${TX('ลูกเรือ')}</small>${crew}<span>/37</span></div><div class="pu"><small>${TX('เศษความจริง')}</small><b>${shCount()}</b><span>/22</span></div></div>
+ <div class="cv-tabs"><button class="${tab==='team'?'on':''}" data-a="crewtab" data-t="team">${TX('ทีมกัปตัน')}</button><button class="${tab==='shards'?'on':''}" data-a="crewtab" data-t="shards">${TX('เศษความจริง')}</button></div>
+ <div class="cv-wrap"><section class="cv-pan cv-team"><h2>${TX('ทีมกัปตัน')} · 7</h2><div class="cv-sqs">${team}</div></section><section class="cv-pan cv-shards"><h2>${TX('เศษความจริง')}</h2>${sh}</section></div></section>`}
 const clogView=()=>`${backBar("Captain Achievements")}<section class="glass clog"><h2>🏆 Captain Achievements</h2><div class="clhelp"><p>${TX('ทำเป้าหมายให้สำเร็จ แล้วกดรับ 💠 Stellar Crystal')}</p><p>${TX('แต่ละรายการรับได้ <b>ครั้งเดียว</b> ไม่มีรีเซ็ต ไม่ต้องเข้าเกมทุกวัน')}</p><p>${TX('<b>💠 ใช้ทำอะไรได้:</b> ชุบชีวิตทีมตอนแพ้ (💠3, HP 50%, 1 ครั้งต่อรัน) · สุ่มกำลังเสริมหลังชนะใหม่ (💠1) · สุ่มรางวัลที่จุดพักใหม่ (💠1)')}</p><p class="clhave">💠 ${TX('มีอยู่')} <b>${P.mat.cry||0}</b></p></div><div class="clg">${CLOG.map(([k,n,v,g,r])=>{const c=Math.min(g,v()),got=(P.clog||{})[k],ok=c>=g;return`<div class="clr ${got?'got':ok?'ok':''}"><div><b>${TX(n)}</b>${bar(c,g,'gold')}<small class="sub">${c}/${g}</small></div>${got?`<span class="chip">✓</span>`:`<button class="btn sm ${ok?'gold':''}" data-a="clog" data-k="${k}" ${ok?'':'disabled'}>💠${r}</button>`}</div>`}).join('')}</div></section>`;
 const statLine=(id,a,b)=>{const x=cardVal(id,a),y=cardVal(id,b),t=[];for(const [k,n] of [['dmg',TX('ดาเมจ')],['blk',TX('โล่')],['heal',TX('ฟื้น')]])if(x[k]!==y[k])t.push(`${n} ${x[k]} → <b>${y[k]}</b>`);return t.join(' · ')};
 const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}${own?starsHTML(id)+armChip(id):''}${own&&!o.noi?`<span class="tinfo" data-a="card" data-id="${id}">i</span>`:''}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span><span class="ts">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:TX('ยังไม่มี')}</span></button>`};
@@ -190,6 +213,7 @@ stars(){const C=P.camp;
 `},
 riftv(){return trialView()},
 clogv(){return clogView()},
+crewv(){return crewView()},
 gun(){const g=gunP(),sc=P.mat.scrap||0,bd=Math.round(.0009*(1+.18*g.pw)*(g.sp>=2?1.3:1)*10000)/100;
  const NI={pw:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',mg:'<path d="M5 9a2 2 0 0 1 4 0v11H5zM10 7a2 2 0 0 1 4 0v13h-4zM15 9a2 2 0 0 1 4 0v11h-4z"/>',sp:'<path d="M12 2 4 9l3 13h10l3-13zm0 4 4 4-2 8h-4l-2-8z"/>'},NC={pw:'#ff6a2e',mg:'#ffc23d',sp:'#4fe6ff'};
  const row=k=>{const [nm,ds,mx]=GUNUP[k],lv=g[k],c=gunCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${nm()} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${ds(lv)}</p></div>
@@ -251,7 +275,7 @@ ark(){const own=ALLIDS.filter(id=>P.own[id]).sort((a,b)=>(P.deck||[]).includes(b
 crawl(){const C=CRAWL,T=x=>E(cRep(TX(x)));return`<section class="crawl" aria-label="${TX('ภาค XXXVII')}"><div class="cr-stars"></div><div class="cr-stars b"></div><p class="cr-intro">${T(C.intro)}</p>
  <div class="cr-tilt"><div class="cr-text"><p class="cr-ep">${T(C.ep)}</p><h2 class="cr-title">${T(C.title)}<small>${T(C.sub)}</small></h2>${C.paras.map(x=>`<p>${T(x)}</p>`).join('')}<ul>${C.goals.map(x=>`<li>${T(x)}</li>`).join('')}</ul><p>${T(C.last)}</p><p class="cr-end">${T(C.end)}<small>${T(C.end2)}</small></p></div></div>
  <button class="btn cr-skip" data-a="crawlend">${TX('ข้าม ⏭')}</button></section>`},
-story(){const s=S.story,[who,txt]=s.lines[s.i];if(who==='?')return`<section class="vnscene choice"><div class="vnbg"></div><div class="vnbox"><span class="who sys">${TX("คำสั่งของคุณ")}</span><p>${E(cRep(TX(txt)))}</p><div class="choices">${s.lines[s.i][2].map((o,k)=>`<button class="btn choice" data-a="choose" data-k="${k}"><b>${E(TX(o[0]))}</b><span class="sub">${E(TX(o[2]))}</span></button>`).join('')}</div></div></section>`;return`<section class="vnscene ${who==='nex'?'evil':''}"><div class="vnbg"></div><div class="vnchar" key="${s.i}">${who===NOVA?novaAv(s.lines[s.i][2]):AVM[who]&&(s.lines[s.i][2]||!CARDS[who])?capAv(who,s.lines[s.i][2]):heroArt(who,{full:1})}</div>
+story(){const s=S.story,[who,txt]=s.lines[s.i];if(s.voI!==s.i){s.voI=s.i;voPlay(txt)}if(who==='?')return`<section class="vnscene choice"><div class="vnbg"></div><div class="vnbox"><span class="who sys">${TX("คำสั่งของคุณ")}</span><p>${E(cRep(TX(txt)))}</p><div class="choices">${s.lines[s.i][2].map((o,k)=>`<button class="btn choice" data-a="choose" data-k="${k}"><b>${E(TX(o[0]))}</b><span class="sub">${E(TX(o[2]))}</span></button>`).join('')}</div></div></section>`;return`<section class="vnscene ${who==='nex'?'evil':''}"><div class="vnbg"></div><div class="vnchar" key="${s.i}">${who===NOVA?novaAv(s.lines[s.i][2]):AVM[who]&&(s.lines[s.i][2]||!CARDS[who])?capAv(who,s.lines[s.i][2]):heroArt(who,{full:1})}</div>
  <div class="vnbox ${who===SYS?'caption':'speech'}"><span class="who ${who==='nex'?'villain':who===SYS?'sys':who===NOVA?'nova':''}">${who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':who==='c37'?TX('หมายเลข 37'):CARDS[who].n}</span><p>${E(cRep(TX(txt)))}</p><div class="row end"><span class="sub">${S.isTut?TX('บทนำ'):'ECHOES OF LUMEN'} · ${s.i+1}/${s.lines.length}</span><span class="sp"></span><button class="btn sm" data-a="sskip">${TX("ข้าม")}</button><button class="btn main" data-a="snext">${s.i<s.lines.length-1?TX('ต่อไป'):TX('ไปกันเลย!')}</button></div></div></section>`},
 map(){const run=S.run,i=run.room,opts=run.opts[i]||[run.path[i]];return track()+`
  <div class="stats"><span>${TX("เลือด")} <b>${run.hp}/${run.max}</b></span><span>${TX("หน่วย")} <b>${run.deck.length}</b> ${TX("ใบ")}</span><span>SYNC <b>${run.sync}%</b></span><span>${TX("คะแนน")} <b class="goldt">${run.score}</b></span></div>
@@ -469,7 +493,8 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='wipeno'){S.wipeAsk=0;return render()}
  else if(a==='setgfx'){try{localStorage.setItem('ddr3-gfx',b.o);localStorage.removeItem('ddr3-lite');if(b.o==='auto')localStorage.removeItem('ddr3-gfx-auto')}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}else if(a==='setori'){try{localStorage.setItem('ddr3-orient',b.o)}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}
  else if(a==='mplayer'){window.MPL&&window.MPL.toggle()}
- else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'){S={screen:a};render()}
+ else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'||a==='crewv'){S={screen:a};render()}
+ else if(a==='crewtab'){S.ctab=b.t;render()}
  else if(a==='gunup'){const k=b.k,g=gunP(),c=gunCost(k);if(c==null||(P.mat.scrap||0)<c)return;P.mat.scrap-=c;g[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดปืนแล้ว!'),'gold',GUNUP[k][0]()+' LV '+g[k]);return}
  else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
  else if(a==='fwd'){const el=document.getElementById(b.t);if(el)el.click();return}
@@ -497,7 +522,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
  
  else if(a==='clog'){return clogClaim(b.k)}
- else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length)S.story.then();else render()}else if(a==='sskip')S.story.then();
+ else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}
  else if(a==='tutgo'){S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()}
  else if(a==='tutnext'){tutAdvance();render()}
  else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}

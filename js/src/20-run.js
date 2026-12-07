@@ -11,7 +11,10 @@ const NOVA_MOODS=['friendly','flustered','shocked','happy','panic','confused','s
 function capAv(id,m){return`<div class="novaav capav c-${id} m-${m||'ready'}"><img src="${avSrc(id,m||'ready')}" alt="" draggable="false"></div>`}
 function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="novaav m-${m}"><img src="art/nova/${m}.webp" alt="NOVA" draggable="false"><i></i></div>`}
 // v67: one purple whisper line before fights with controlled crew / brainwashed bosses (story/echoes-of-lumen-script-v2.md §3)
-function whisper(){const F=S.f;if(!F||S.isTut||!S.camp||window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';d.textContent=TX(WHISPER[Math.floor(Math.random()*WHISPER.length)]);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+function whisper(){const F=S.f;if(!F||S.isTut||!S.camp||window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';const wl=WHISPER[Math.floor(Math.random()*WHISPER.length)];d.textContent=TX(wl);voPlay(wl);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+// v70 voice-over: plays the recorded English line for a Thai source line (VO in js/story.js), on top of any language's text
+function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
+function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto||typeof Audio==='undefined')return;try{const a=voPlay.au=new Audio('audio/vo/en/'+VO[txt]+'.mp3?v=20261207d');a.volume=.95;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function story(lines,then){if(!lines||!lines.length)return then();S.story={lines,i:0,then};S.screen='story';render()}
 function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
  {run.field=null}
@@ -91,7 +94,7 @@ function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=runD(run),tm=run.trai
  const sc=Math.round({fight:15,elite:30,ghost:25,boss:70}[type]*D.l*(1+.1*P.ship.slv)*tm),cr=Math.round(({elite:1,ghost:1,boss:3}[type]||0)*D.l*tm),xp=Math.round({fight:8,elite:14,ghost:14,boss:30}[type]*D.l*(1+.1*P.ship.trn)*xm);
  P.mat.scrap+=sc;P.mat.cry+=cr;run.loot.scrap+=sc;run.loot.cry+=cr;[...new Set(run.deck)].forEach(id=>{if(P.own[id])P.xp[id]=(P.xp[id]||0)+xp});S.loot={sc,cr,xp};if(isFinite(F.lim)){const g=Math.ceil(Math.max(0,F.lim-F.time)/6);if(g){run.o2=Math.min(run.o2max||100,run.o2+g);S.log.push(`O₂ +${g}`)}}
  if(o.gate&&!F.od)run.o2=Math.min(run.o2max||100,run.o2+20);S.gateOk=o.gate?!F.od:null;
- if(o.crew){P.own[o.face]=(P.own[o.face]||0)+1;P.camp.crew++;S.rescued=o.face}
+ if(o.crew){P.own[o.face]=(P.own[o.face]||0)+1;P.camp.crew++;syncLog();S.rescued=o.face}
  saveP()}
 function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
  S.growth=[...new Set(run.deck)].filter(id=>P.own[id]).map(id=>{const x0=run.xp0[id]||0;P.xp[id]=(P.xp[id]||0)+(run.plays[id]||0)+(alive?20:0);const cur=P.xp[id];P.xp[id]=x0;const before=lvl(id);P.xp[id]=cur;return{id,gain:cur-x0,before,after:lvl(id)}});if(NOMETA)S.growth=[];
@@ -142,7 +145,12 @@ const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastH
 // v50 #7: team HP shown at the top of the Victory screen, same bar style as in battle
 const vicHP=()=>{const F=S.f,p=F&&F.p;if(!p)return'';const fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f';
  return`${astTag()}<div class="vhpbar"><span class="tp-lbl">HP <b>${TX('ทีมเรา')}</b></span><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(fr*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div><span class="tp-num">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>`};
-const rescueBox=id=>`<div class="rescue">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(CARDS[id].n)} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div></div></div>`;
+const rescueBox=id=>`<div class="rescue">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(CARDS[id].n)} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}${rescueTalk(id)}</div></div>`;
+function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[id]?`<div class="rs-greet"><b>${E(CARDS[cp].n)}:</b> ${E(TX(GREET[id]))}</div>`:`<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div>`;
+ if(!C||!cp||P.own[id]>1)return h;const i=syncLog().indexOf(id);if(i<0)return h;
+ if(i<shOpen()){h+=`<div class="rs-shard"><small>◆ ${TX('เศษความจริง')} #${i+1}</small>"${E(TX(SHARDS[i]))}"</div>`;if(!C.shTut){C.shTut=1;S.shTut=id}if(S.shTut===id)h+=`<div class="rs-nova"><i></i>NOVA: ${TX('เศษความทรงจำของลูกเรือถูกบันทึกไว้แล้วค่ะ เปิดดูได้ที่ CREW LOG ในห้องควบคุม')}</div>`}
+ else h+=`<div class="rs-shard dim">"${TX('...มีบางอย่างในหัว แต่ยังนึกไม่ออก')}"</div>`;
+ return h}
 const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
 function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
 const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
