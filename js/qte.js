@@ -7,7 +7,7 @@ const SHAPES=[[[-1,-.6],[-.33,.6],[.33,-.6],[1,.6],[.2,1]],[[-.9,-.8],[.9,-.8],[
 /* low tier: skip the SVG gaussian-blur glow (repaints every frame on weak phones) */const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a){if(k==='filter'&&window.LOW)continue;e.setAttribute(k,a[k])}if(p)p.appendChild(e);return e};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ARROW_KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
-let active=null;
+let active=null;try{if(/[?&]wave=1/.test(location.search))new Image().src='art/ui/mc_sword_arm.webp'}catch(e){}
 function api(){}
 api.busy=()=>!!active;
 api.cancel=()=>{if(active)active.end('miss',true)};
@@ -65,7 +65,29 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   return {x:bx,y:by}}
  function tutHand(x0,y0,x1,y1,txt){const h=document.createElement('div');h.className='qxhand';root.appendChild(h);let k=0;const mv=()=>{if(over||!h.isConnected)return;k=(k+.012)%1.25;const u=Math.min(1,k);h.style.transform=`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px)`;h.style.opacity=k>1?0:.9;requestAnimationFrame(mv)};requestAnimationFrame(mv);
   const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>⏱ SLOW ×0.3 · ${TX('ท่าใหม่')}</i>${o.tut>1?txt:''}`;b.style.top=Math.max(cy+70*s,Math.min(H0-110,(WP&&WP.box?WP.box.b:H0)-130*s))+'px';root.appendChild(b)}
- /* v73b light blade (wave parry + missiles): the drag IS our energy sword. Drawn live; every stroke stays on screen as a slash scar that fades out (it outlives the QTE overlay) */
+/* v74 first-person energy sword (?wave=1): only our arm + sword rise from the bottom edge of the battle view while the foe attacks. The hand slides along under the pointer, the arm leans toward it and the blade reaches from the emitter to the pointer; let go and it swings back to a ready guard */
+ const ARM=o.wave&&(kind==='parry'||kind==='shoot')&&o.arm!==0?(()=>{
+  const bx=(WP&&WP.box)||(window.FX&&FX.stageBox&&FX.stageBox())||{l:0,t:0,r:W0,b:H0},bl=Math.max(0,bx.l),br=Math.min(W0,bx.r),bt=Math.max(0,bx.t),bb=Math.min(H0,bx.b),bw=br-bl,bh=bb-bt,TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+  const PT=W0<=H0,AH=clamp(Math.min(bh*(PT?.56:.5),bw*(PT?.72:.62)),150,400),AW=AH*2/3,PY=bb+AH*.3,EX=-.005*AW,EY=-.9*AH,REST=bl+bw*(PT?.62:.66),RL=AH*.62,clip=`inset(${bt}px ${W0-br}px ${H0-bb}px ${bl}px)`;
+  const wrap=document.createElement('div');wrap.className='qxarm';wrap.style.clipPath=clip;const img=document.createElement('img');img.src='art/ui/mc_sword_arm.webp';img.alt='';img.draggable=false;img.style.width=AW+'px';img.style.height=AH+'px';wrap.appendChild(img);root.insertBefore(wrap,svg);
+  const bs=el('svg',{class:'qxblade',width:W0,height:H0,viewBox:`0 0 ${W0} ${H0}`});bs.style.clipPath=clip;root.appendChild(bs);
+  const sm=el('polygon',{class:'qxbl-s'},bs),gl=el('polygon',{class:'qxbl-g',filter:'url(#qxg)'},bs),bd=el('polygon',{class:'qxbl-b'},bs),cr=el('polygon',{class:'qxbl-c'},bs),em=el('circle',{class:'qxbl-e',r:9*s,filter:'url(#qxg)'},bs);
+  let hx=REST,ang=-8,lift=AH*.9,tx=null,ty=null,P=null,fk=null,Hs=[],last=performance.now();
+  /* tapered energy blade: narrow at the emitter, widest a third of the way up, sharp point */
+  const shape=(ex,ey,x,y,w)=>{const dx=x-ex,dy=y-ey,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,L=[],R=[];for(const [t,k] of [[0,.7],[.3,1],[.86,.78],[1,0]]){const px=ex+dx*t,py=ey+dy*t;L.push((px+nx*w*k).toFixed(1)+','+(py+ny*w*k).toFixed(1));R.push((px-nx*w*k).toFixed(1)+','+(py-ny*w*k).toFixed(1))}return L.concat(R.reverse().slice(1)).join(' ')};
+  const frame=()=>{if(!root.isConnected)return;requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(50,t-last);last=t;const fx=fk&&t-fk.t<240?fk:null,tg=P||fx;
+   const wx=tg?clamp(tg.x+bw*(PT?.08:.14),bl+AW*.45,br-AW*.45):REST;hx+=(wx-hx)*(1-Math.exp(-dt/(tg?55:120)));
+   lift+=((over?AH*.9:tg?-AH*.07:Math.sin(t/420)*AH*.012)-lift)*(1-Math.exp(-dt/(over?90:70)));const py=PY+lift;
+   const wa=tg?clamp(Math.atan2(tg.x-hx,py-tg.y)*57.3,-62,62):-8+Math.sin(t/700)*2;ang+=(wa-ang)*(1-Math.exp(-dt/(tg?40:110)));
+   img.style.transform=`translate(${(hx-AW/2).toFixed(1)}px,${(py-AH).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`;
+   const a=ang/57.3,ca=Math.cos(a),sa=Math.sin(a),ex=hx+EX*ca-EY*sa,ey=py+EX*sa+EY*ca,rx=ex+sa*RL,ry=ey-ca*RL;
+   if(tx==null){tx=rx;ty=ry}if(P){tx=P.x;ty=P.y}else{const g=1-Math.exp(-dt/(fx?30:90));tx+=((fx?fx.x:rx)-tx)*g;ty+=((fx?fx.y:ry)-ty)*g}
+   let bx2=tx,by2=ty;const bl2=Math.hypot(bx2-ex,by2-ey);if(bl2<RL*.45){const k=RL*.45/(bl2||1);bx2=ex+(bl2?(bx2-ex)*k:sa*RL*.45);by2=ey+(bl2?(by2-ey)*k:-ca*RL*.45)}
+   const w=(TCH?11:9)*s*(1+.07*Math.sin(t/37));gl.setAttribute('points',shape(ex,ey,bx2,by2,w*2.3));bd.setAttribute('points',shape(ex,ey,bx2,by2,w));cr.setAttribute('points',shape(ex,ey,bx2,by2,w*.42));em.setAttribute('cx',ex.toFixed(1));em.setAttribute('cy',ey.toFixed(1));
+   /* fast swing: a faint fan between the emitter and the last few tip positions (motion smear) */Hs.push([bx2,by2]);if(Hs.length>7)Hs.shift();const sp=Math.hypot(bx2-Hs[0][0],by2-Hs[0][1]);if(sp>50*s){sm.setAttribute('points',[[ex,ey],...Hs].map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));sm.setAttribute('opacity',Math.min(.5,sp/(500*s)).toFixed(2))}else sm.setAttribute('opacity',0)};
+  requestAnimationFrame(frame);
+  return{aim(x,y){P={x,y}},release(){P=null},flick(x,y){fk={x,y,t:performance.now()};o.onSwing&&o.onSwing()}}})():null;
+  /* v73b light blade (wave parry + missiles): the drag IS our energy sword. Drawn live; every stroke stays on screen as a slash scar that fades out (it outlives the QTE overlay) */
  const LB=(()=>{let SL=null,SK=null;const TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches,BWD=(TCH?24:21)*s;
   const layer=()=>{SL=document.getElementById('qxscars');if(!SL){SL=el('svg',{id:'qxscars'});document.body.appendChild(SL);const df=el('defs',{},SL),f=el('filter',{id:'qxsg',x:'-60%',y:'-60%',width:'220%',height:'220%'},df);el('feGaussianBlur',{stdDeviation:'9'},f)}SL.setAttribute('width',W0);SL.setAttribute('height',H0);SL.setAttribute('viewBox',`0 0 ${W0} ${H0}`)};
   /* blade profile: razor thin at the start, swelling toward the tip, then a sharp point (like a real energy slash) */
@@ -76,9 +98,9 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   /* when the stroke ends: splinter streaks shoot along it and past its tip */
   const shards=k=>{const P=k.p,n=P.length,a=P[Math.max(0,n-4)],b=P[n-1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;for(let q=0;q<5;q++){const i0=Math.floor(n*(.15+Math.random()*.4)),off=(Math.random()-.5)*BWD*2.6,pts=[];for(let m=i0;m<n;m++){const c=P[Math.max(0,m-1)],d=P[Math.min(n-1,m+1)],dl=Math.hypot(d[0]-c[0],d[1]-c[1])||1;pts.push((P[m][0]-(d[1]-c[1])/dl*off).toFixed(1)+','+(P[m][1]+(d[0]-c[0])/dl*off).toFixed(1))}const ext=(30+Math.random()*70)*s;pts.push((b[0]-uy*off*.4+ux*ext).toFixed(1)+','+(b[1]+ux*off*.4+uy*ext).toFixed(1));el('polyline',{points:pts.join(' '),class:'qxsc-s','stroke-width':(1.5+Math.random()*2.5)*s},k.g)}
    for(let q=0;q<10;q++){const m=P[Math.floor(Math.random()*n)];spark(m[0],m[1],(ux*(40+Math.random()*90)+(Math.random()-.5)*70)*s,(uy*(40+Math.random()*90)+(Math.random()-.5)*70)*s)}};
-  const fin=()=>{if(!SK)return;const k=SK;SK=null;if(k.p.length<3){k.g.remove();return}SK=k;SK.p=k.p.slice(-36);draw(false);SK=null;shards(k);k.g.classList.add('fade');setTimeout(()=>k.g.remove(),1000)};
-  return{start(x,y){fin();layer();const g=el('g',{class:'qxsc'},SL);SK={g,len:0,sw:0,p:[[x,y]],a:el('polygon',{class:'qxsc-a',filter:'url(#qxsg)'},g),b:el('polygon',{class:'qxsc-b'},g),c:el('polygon',{class:'qxsc-c'},g),h:el('circle',{r:BWD*.8,class:'qxsc-h',filter:'url(#qxsg)',opacity:0},g)}},
-   move(x,y){if(!SK)return;const q=SK.p[SK.p.length-1],d=Math.hypot(x-q[0],y-q[1]);if(d>=3){SK.p.push([x,y]);if(SK.p.length>60)SK.p.shift();draw(true);SK.len+=d;if(!SK.sw&&SK.len>=70*s){SK.sw=1;o.onSwing&&o.onSwing()}/* every real swing makes the sword sound, hit or miss; a long drag that turns back swings again */else if(SK.sw&&SK.len>=520*s){SK.len=0;SK.sw=0}if(d>10*s&&Math.random()<.6)spark(x,y,(Math.random()-.5)*90*s,(Math.random()-.5)*90*s)}},end:fin}})();
+  const fin=()=>{ARM&&ARM.release();if(!SK)return;const k=SK;SK=null;if(k.p.length<3){k.g.remove();return}SK=k;SK.p=k.p.slice(-36);draw(false);SK=null;shards(k);k.g.classList.add('fade');setTimeout(()=>k.g.remove(),1000)};
+  return{start(x,y){fin();layer();ARM&&ARM.aim(x,y);const g=el('g',{class:'qxsc'},SL);SK={g,len:0,sw:0,p:[[x,y]],a:el('polygon',{class:'qxsc-a',filter:'url(#qxsg)'},g),b:el('polygon',{class:'qxsc-b'},g),c:el('polygon',{class:'qxsc-c'},g),h:el('circle',{r:BWD*.8,class:'qxsc-h',filter:'url(#qxsg)',opacity:0},g)}},
+   move(x,y){ARM&&down&&ARM.aim(x,y);if(!SK)return;const q=SK.p[SK.p.length-1],d=Math.hypot(x-q[0],y-q[1]);if(d>=3){SK.p.push([x,y]);if(SK.p.length>60)SK.p.shift();draw(true);SK.len+=d;if(!SK.sw&&SK.len>=70*s){SK.sw=1;o.onSwing&&o.onSwing()}/* every real swing makes the sword sound, hit or miss; a long drag that turns back swings again */else if(SK.sw&&SK.len>=520*s){SK.len=0;SK.sw=0}if(d>10*s&&Math.random()<.6)spark(x,y,(Math.random()-.5)*90*s,(Math.random()-.5)*90*s)}},end:fin}})();
  // ---- pointer + trail ----
  let down=null,moved=false;
  const onDown=e=>{e.preventDefault();down={x:e.clientX,y:e.clientY,t:now()};tpts=[[e.clientX,e.clientY]];moved=false;try{root.setPointerCapture(e.pointerId)}catch(_){}st.down&&st.down(e.clientX,e.clientY)};
@@ -160,7 +182,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    /* the wave is knocked away along OUR cut */w.kx=ux;w.ky=uy;w.kt=now();w.g.classList.add('cut');root.classList.add('qxclash');setTimeout(()=>root.classList.remove('qxclash'),200);try{window.FX&&FX.hitStop&&FX.hitStop((pf?120:70)*HS);window.FX&&FX.shakeK&&FX.shakeK(pf?18:10,pf?260:180)}catch(e){}o.onHit&&o.onHit();finish()};
   st.down=(x,y)=>{lastP=[x,y];LB.start(x,y);if(RG&&!fin)for(const w of WV)if(!w.done&&w.u>.04&&Math.hypot(x-w.x,y-w.y)<=Math.max(w.L*.85,(TOUCH?46:34)*s)){if(o.onShot)o.onShot(w.x,w.y);else streak(mx,Math.min(H0,B.b)-10*s,w.x,w.y,'#ffe08a');cutW(w,w.x-mx,w.y-B.b);break}};st.up=()=>{lastP=null;LB.end()};
   st.move=(x,y)=>{if(down)LB.move(x,y);if(!down||fin)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];if(Math.hypot(q[0]-p[0],q[1]-p[1])<4)return;lastP=q;for(const w of WV)if(!w.done&&w.u>.04&&dseg([w.x,w.y],p,q)<=w.L*.8)cutW(w,q[0]-p[0],q[1]-p[1])};
-  st.key=()=>{let b=null;for(const w of WV)if(!w.done&&w.u>.04&&(!b||w.u>b.u))b=w;if(b)cutW(b,1,-.6)};st.swipe=null;
+  st.key=()=>{let b=null;for(const w of WV)if(!w.done&&w.u>.04&&(!b||w.u>b.u))b=w;if(b){ARM&&ARM.flick(b.x,b.y);cutW(b,1,-.6)}};st.swipe=null;
   st.tick=()=>{const t=now();let pk=0;
    for(const w of WV){const tl=t-w.t0;if(tl<0)continue;if(tl<D*.6)pk=(w.i%2?-1:1)*clamp(tl/(260*slow),0,1);
     if(w.done){if(w.kt!=null){const k=(t-w.kt)/260;w.g.setAttribute('transform',`translate(${w.x+w.kx*k*260*s},${w.y+w.ky*k*260*s}) rotate(${w.rot+k*140}) scale(${w.L/100*(1+k*.4)})`);w.g.setAttribute('opacity',Math.max(0,1-k))}continue}
@@ -253,7 +275,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   if(o.wave){/* v73c: missiles can also be cut down with the light blade */root.classList.add('qx-wave');hint(TX('มิสไซล์พุ่งมา! <b>แตะยิง</b>หรือ<b>ลากฟัน</b>ให้หมดก่อนถึงตัวเรา'));let lp=null;const d0=st.down,ds=(c,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?clamp(((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2,0,1):0;return Math.hypot(c[0]-a[0]-dx*t,c[1]-a[1]-dy*t)};
    st.down=(x,y)=>{LB.start(x,y);lp=[x,y];d0(x,y)};st.up=()=>{lp=null;LB.end()};
    st.move=(x,y)=>{if(!down)return;LB.move(x,y);if(!lp){lp=[x,y];return}const a=lp,b=[x,y];if(Math.hypot(b[0]-a[0],b[1]-a[1])<4)return;lp=b;for(const m of ms){if(m.dead||now()<m.t0)continue;if(ds([m.x,m.y],a,b)<=HR*1.1){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;streak(m.x-ux*90*s,m.y-uy*90*s,m.x+ux*90*s,m.y+uy*90*s,'#bff6ff');kill(m,true)}}}}
-  st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best)kill(best)};
+  st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best){if(o.wave&&ARM)ARM.flick(best.x,best.y);kill(best)}};
   st.tick=()=>{const t=now();for(const m of ms){if(m.dead)continue;const p=(t-m.t0)/T;if(p<0){m.g.setAttribute('opacity',0);continue}m.g.setAttribute('opacity',1);
     const e=p*p*(.6+.4*p),wob=Math.sin(p*9+m.t0)*30*s*(1-p),dx=cx-m.sx,dy=cy-m.sy,L=Math.hypot(dx,dy);m.x=m.sx+dx*e-dy/L*wob;m.y=m.sy+dy*e+dx/L*wob;
     const ang=Math.atan2(dy,dx)*180/Math.PI;m.hd.setAttribute('transform',`translate(${m.x},${m.y}) rotate(${ang}) scale(${1+p*.8})`);m.tg.setAttribute('cx',m.x);m.tg.setAttribute('cy',m.y);m.tg.setAttribute('r',HR*(.8+p*.4));
