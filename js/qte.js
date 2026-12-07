@@ -253,6 +253,28 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
     if(p>=1){m.dead=1;done++;lost++;burst(cx,cy,'#ff2448',true);m.g.remove();root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);fin()}}
    setTime(t/W)};
  }
+ else if(kind==='dodge'&&o.wave){/* v73d LANE DODGE: the half of the view the attack will sweep lights up green and fills. Swipe to the other side before it is full = dodged; wait for gold = PERFECT. Same rule as the wave parry: you can only fail by being hit. */
+  const LV=o.lv||0,n=o.n||1,B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},D=[1300,1100,950][LV]*slow,GLD=[340,270,210][LV]*slow,gc='#45ff9a',gd='#ffc533',sc='#7ff3ff',SET=LV?['l','r','u','d']:['l','r'],OPP={l:'r',r:'l',u:'d',d:'u'};
+  const bx=B.l,by=Math.max(B.t,0),bw=B.r-B.l,bh=Math.min(B.b,H0)-by;let i=0,h=0,pf=0,ts=0,cur=null,wait=1,last=null;W=(D+520)*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);root.classList.add('qx-lane');
+  {const pt=el('pattern',{id:'qxhz',width:36*s,height:36*s,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('rect',{x:0,y:0,width:16*s,height:36*s,fill:'#fff'},pt)}
+  const slide=dir=>{try{const sl=document.getElementById('slot');if(!sl)return;const v=DIRS[dir];sl.style.transition='transform .11s ease-out';sl.style.transform=`translate(${-v[0]*7}%,${-v[1]*5}%)`;setTimeout(()=>{sl.style.transition='transform .28s ease-in-out';sl.style.transform=''},300)}catch(e){}};/* the view shifts the way WE moved */
+  const show=()=>{G.innerHTML='';let dz=SET[Math.floor(Math.random()*SET.length)];if(n>1&&dz===last)dz=SET[(SET.indexOf(dz)+1)%SET.length];last=dz;const safe=OPP[dz],hz=dz==='l'||dz==='r';
+   const R=dz==='l'?{x:bx,y:by,w:bw/2,h:bh}:dz==='r'?{x:bx+bw/2,y:by,w:bw/2,h:bh}:dz==='u'?{x:bx,y:by,w:bw,h:bh/2}:{x:bx,y:by+bh/2,w:bw,h:bh/2};root.dataset.dir=safe;
+   el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:gc,opacity:.13},G);el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:'url(#qxhz)',opacity:.1},G);
+   const fill=el('rect',{x:R.x,y:R.y,width:hz?R.w:0,height:hz?0:R.h,fill:gc,opacity:.34,class:'qxlz-f'},G),brd=el('rect',{x:R.x+3,y:R.y+3,width:R.w-6,height:R.h-6,fill:'none',stroke:gc,'stroke-width':6*s,class:'qxlz-b',filter:'url(#qxg)'},G);
+   const v=DIRS[safe],ax=bx+bw/2+v[0]*bw*.25,ay=by+bh/2+v[1]*bh*.25;arrow(safe,Math.min(110,(hz?bw:bh)/s*.16),sc,G,ax,ay).classList.add('qxlz-a');
+   const cue=el('text',{x:R.x+R.w/2,y:R.y+R.h/2+12*s,'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:'#fff',stroke:'#04121f','stroke-width':6*s,'paint-order':'stroke',class:'qxcue'},G);cue.textContent='✕';
+   if(n>1)for(let k=0;k<n;k++)el('circle',{cx:bx+bw/2+(k-(n-1)/2)*30*s,cy:by+bh-26*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
+   hint(`${TX('ป้องไม่ได้! <b>ปัดหนีไปฝั่งลูกศร</b> ก่อนแถบเขียวเต็ม · รอ<b style="color:#ffc533">สีทอง</b> = PERFECT')}${n>1?` ${i+1}/${n}`:''}`);
+   if(o.tut&&!i){tutHand(ax-v[0]*90*s,ay-v[1]*90*s,ax+v[0]*70*s,ay+v[1]*70*s,TX('พื้นที่<b style="color:#45ff9a">เขียว</b> = ป้องไม่ได้ · <b>ปัดหนีไปอีกฝั่ง</b>ก่อนแถบเต็ม'));const tb=root.querySelector('.qxtut');if(tb)tb.style.top=Math.max(8,by+bh-(H0>W0?150:120)*s)+'px';if(o.tut>1)root.classList.add('qx-tutc')}
+   cur={dz,safe,R,fill,brd,hz,gold:false,ax,ay};ts=now();wait=0};
+  const resolve=(ok,perf)=>{wait=1;const c=cur;if(ok){h++;if(perf)pf++;slide(c.safe);c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('fill','#eafff3');c.fill.setAttribute('opacity',.85);c.fill.classList.add('pass');burst(c.ax,c.ay,perf?gd:sc,true);const v=DIRS[c.safe];streak(c.ax-v[0]*150*s,c.ay-v[1]*150*s,c.ax+v[0]*110*s,c.ay+v[1]*110*s,perf?gd:sc);try{window.FX&&FX.hitStop&&perf&&FX.hitStop(70)}catch(e){}o.onHit&&o.onHit(i)}
+   else{c.fill.setAttribute('fill','#ff2448');c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('opacity',.6);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);try{window.FX&&FX.shakeK&&FX.shakeK(14,220)}catch(e){}}
+   i++;if(i>=n){o.onCount&&o.onCount(h,pf);setTimeout(()=>end(h>=n?(pf>=n?'perfect':'good'):h>=Math.ceil(n/2)&&n>1?'good':'miss'),ok?160:0)}else setTimeout(()=>{if(!over)show()},420)};
+  st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(wait)return;const c=cosTo(cur.safe,vx,vy,kb);if(c<.5){if(!LV){hint(TX('<b>อีกทาง!</b> ปัดหนีออกจากพื้นที่เขียว'));return}resolve(false);return}resolve(true,now()-ts>=D-GLD)};
+  st.key=()=>{if(!LV&&!wait)resolve(true,now()-ts>=D-GLD)};/* Normal: Space also dodges (timing only) */
+  st.tick=()=>{if(wait||!cur)return;const t=now()-ts,u=clamp(t/D,0,1),c=cur;c.fill.setAttribute(c.hz?'height':'width',(c.hz?c.R.h:c.R.w)*u);const g=t>=D-GLD;if(g!==c.gold){c.gold=g;c.brd.setAttribute('stroke',g?gd:gc);c.fill.setAttribute('fill',g?gd:gc);root.classList.toggle('qx-pf',g);if(g)burst(c.ax,c.ay,gd)}if(t>=D)resolve(false)};show();
+ }
  else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;const RD=WP?110:230;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
    if(!WP)el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
