@@ -617,6 +617,7 @@ function buildMoves(F){const M={},A=F.atk;
    deform(.02*b+(st.glow>.6?.015:0));
    // anchor the rig on the static sprite: same feet, same size (static art = the F.src crop of the 768 cell)
    const kk=A.h/F.src[3];S=1.5*kk;ox=A.x+(F.feet[0]*768-F.src[0]-F.src[2]/2)*kk;oy=A.y+(F.feet[1]*768-F.src[1]-F.src[3]/2)*kk;
+   {/* v77b (TUM playtest): a spin is a left/right flip of a flat picture, so mid-turn it went paper-thin (and held there when the parry slows the move). Never narrower than 55%; a spinning foe gets a strong aura instead */const ay=Math.abs(st.bsy),ax=Math.abs(st.bsx);if(ax<.8*ay){st.glow=Math.max(st.glow,.75);if(ax<.55*ay)st.bsx=(st.bsx<0?-1:1)*.55*ay}}
    body.scale.set(S*st.bsx,S*st.bsy);body.rotation=st.br;body.alpha=(hideBody?0:st.al*bodyMul)*vis;body.position.set(ox+st.bx*T*S,oy+st.by*T*S);
    trauma=Math.max(0,trauma-dt/600);const sh=trauma*trauma*W()*.03,ti=performance.now()/1000;world.position.set(sh*Math.sin(ti*53),sh*Math.cos(ti*41));
    const c=loc(F.core);glow.position.set(c.x,c.y);glow.scale.set((.2+st.glow*.45)*S*T/300);glow.alpha=Math.min(1,st.glow)*vis;
