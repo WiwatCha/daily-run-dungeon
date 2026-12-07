@@ -18,7 +18,7 @@ const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getB
 const sStar=()=>{const z=S.f&&S.f.zd;return z?sEl(`#zdx .zst[data-i="${z.i}"] .zcore`)||sEl(`#zdx .zst[data-i="${z.i}"]`)||sEl('#zdx'):null};
 const sStage=f=>{const b=sEl('#app .stagewrap');return b?{left:b.left+b.width*.5,top:b.top+b.height*f,width:0,height:0,right:b.left+b.width*.5,bottom:b.top+b.height*f,mid:1}:null};
 const softOn=()=>!(window.__auto||P.skipTut||typeof document==='undefined'||!document.body||!document.body.appendChild);
-function softTip(k,amber){if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>n.remove());
+function softTip(k,amber){if(nvSelf()){novaTip(k,!!amber);return}if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>n.remove());
  const d=document.createElement('div');d.className='stip'+(amber?' amber':'');d.dataset.k=k;const mood=amber?'worried':'friendly';
  d.innerHTML=`<img src="art/nova/${mood}.webp" alt=""><div><small>${amber?`${TX(SMISS[k]||'พลาด')} ×${amber}`:TX(T.k)}</small><span>${T.dyn?T.t():TX(T.t())}</span></div><button class="sinfo" title="I">ⓘ ${TX('ดูวิธี')}${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' · I':''}</button>`;
  d.querySelector('.sinfo').onclick=e=>{e.stopPropagation();softFull(k)};document.body.appendChild(d);softPlace(d);
@@ -37,7 +37,7 @@ function softGhost(){if(!softOn()||!S.f)return;const c=document.querySelector('#
 function softFull(k){document.querySelectorAll('.stip').forEach(n=>n.remove());const pg=TCARD[k]||(TUTX[k]?[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]]:null);if(pg)tutCards(pg)}
 function softDone(k){document.querySelectorAll(`.stip[data-k="${k}"]:not(.amber)`).forEach(n=>{n.classList.add('out');setTimeout(()=>n.remove(),300)})}
 // mistakes per fight: 2 = amber chip with ⓘ, 3 = full cards once (per lesson, ever)
-function softMiss(k){const F=S.f;if(!F||S.isTut||!softOn())return;F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;P.tips=P.tips||{};
+function softMiss(k){const F=S.f;if(!F||S.isTut)return;if(nvSelf()){F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;if(n===2)setTimeout(()=>S.f===F&&novaTip(k,1),700);return}if(!softOn())return;F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;P.tips=P.tips||{};
  if(n===2)setTimeout(()=>S.f===F&&softTip(k,n),700);else if(n>=3&&!P.tips['f_'+k]){P.tips['f_'+k]=1;saveP();setTimeout(()=>S.f===F&&softFull(k),900)}}
 // result screen: one tip from what was missed most this fight
 function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!k||m[k]<2||!SOFT[k])return'';
