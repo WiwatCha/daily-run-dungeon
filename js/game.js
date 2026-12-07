@@ -285,7 +285,7 @@ function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.
 
 // ----- v14: grinding (levels, gear, ARK ship, difficulty) -----
 // v45 balance knobs per room type: h = foe HP ×, d = foe damage ×. Tuned with tools/playtest/bot.mjs --bal (see README)
-const BAL={h:{fight:2.3,elite:2.35,ghost:2.5,boss:5.4},d:{fight:.9,elite:1,ghost:1,boss:.65},r:.12};// v59: fight HP 2.6→2.3, dmg .95→.9, boss HP 6→5.4 (bot, after one-colour stars)// r = extra foe damage per planet index · v80: elite HP 2.6→2.35 (elites now carry 1-2 affixes)
+const BAL={h:{fight:2.3,elite:2.5,ghost:2.5,boss:5.4},d:{fight:.9,elite:1,ghost:1,boss:.65},r:.12};// v59: fight HP 2.6→2.3, dmg .95→.9, boss HP 6→5.4 (bot, after one-colour stars)// r = extra foe damage per planet index · v80: elite HP 2.6→2.5 (elites now carry 1-2 affixes)
 const GM=1.15,DIFF=[{n:'Normal',e:1,l:1,c:'#38e07b'},{n:'Hard',e:1.5,l:1.6,c:'#ffb22e'},{n:'Nightmare',e:2.2,l:2.5,c:'#ff3b4f'}];
 // v56 HEAT replaces Hard/Nightmare: after a planet is cleared, switch on any of the 7 Trial rules; each = enemies +12%, loot +30%
 const HEAT_K=['chain','tri','onesword','noshield','free','gunner','hourglass'],HEAT_E=.12,HEAT_L=.3;
@@ -1250,7 +1250,7 @@ function qBag(F){const big=F.type!=='fight',pi=vPi(),tr=afx(F.foe,'trick'),P=['n
 function qPat(F){if(!F.qb||!F.qb.length)F.qb=qBag(F).split('');let k=F.qb.shift();
  /* no 3 of the same tempo in a row */if(F.ql===k&&F.ql2===k){const j=F.qb.findIndex(x=>x!==k);if(j>=0){const x=F.qb[j];F.qb[j]=k;k=x}}
  if(k==='h'&&F.type==='fight'&&vPi()<2&&!afx(F.foe,'trick'))k='n';F.ql2=F.ql;F.ql=k;F.qpi=(F.qpi||0)+1;return k}
-const QDF={n:1,f:1.3,s:.85,b:1.15,h:1.25};
+const QDF={n:.9,f:1.15,s:.8,b:1,h:1.1};/* averages ~1 over the old fixed patterns, so only real extra difficulty (combos, Swift) moves the bot */
 const qDf=(F,k)=>(QDF[k]||1)*(afx(F.foe,'swift')?1.2:1);
 const qSpd=F=>afx(F.foe,'swift')?.82:1;
 /* move chains: never the same chain twice in a row; from planet 2 two chains can join into a combo */

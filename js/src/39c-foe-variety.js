@@ -25,7 +25,7 @@ function qBag(F){const big=F.type!=='fight',pi=vPi(),tr=afx(F.foe,'trick'),P=['n
 function qPat(F){if(!F.qb||!F.qb.length)F.qb=qBag(F).split('');let k=F.qb.shift();
  /* no 3 of the same tempo in a row */if(F.ql===k&&F.ql2===k){const j=F.qb.findIndex(x=>x!==k);if(j>=0){const x=F.qb[j];F.qb[j]=k;k=x}}
  if(k==='h'&&F.type==='fight'&&vPi()<2&&!afx(F.foe,'trick'))k='n';F.ql2=F.ql;F.ql=k;F.qpi=(F.qpi||0)+1;return k}
-const QDF={n:1,f:1.3,s:.85,b:1.15,h:1.25};
+const QDF={n:.9,f:1.15,s:.8,b:1,h:1.1};/* averages ~1 over the old fixed patterns, so only real extra difficulty (combos, Swift) moves the bot */
 const qDf=(F,k)=>(QDF[k]||1)*(afx(F.foe,'swift')?1.2:1);
 const qSpd=F=>afx(F.foe,'swift')?.82:1;
 /* move chains: never the same chain twice in a row; from planet 2 two chains can join into a combo */
