@@ -4,12 +4,30 @@
 <script>/* graphics tier (ddr3-gfx: auto|high|lite|low). auto: PC=high, phones=lite, weak Android (<=4GB RAM or <=4 cores) or measured low fps (ddr3-gfx-auto=low) = low. legacy ddr3-lite kept */(function(){var g=null,v=null,a=null;try{g=localStorage.getItem('ddr3-gfx');v=localStorage.getItem('ddr3-lite');a=localStorage.getItem('ddr3-gfx-auto')}catch(e){}var n=navigator,ua=n.userAgent,mob=/iPhone|iPad|iPod|Android/i.test(ua)||(n.maxTouchPoints>1&&/Mac/.test(n.platform||'')),and=/Android/i.test(ua);
 if(!g||g==='auto'){g=v==='0'?'high':v==='1'?'lite':!mob?'high':(a==='low'||(and&&((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))?'low':'lite';window.GFX_AUTO=true}
 window.GFX=g;window.LITE=g!=='high';window.LOW=g==='low';var c=document.documentElement.classList;if(window.LITE)c.add('lite');if(window.LOW)c.add('low')})();</script>
-<style>/* low tier: stop decorative looping animations that repaint every frame */html.low .br-tick i,html.low .bridge .br-sortie.first,html.low .bridge.st-dmg .br-bg,html.low .card .ecost .ebolt,html.low .card.r1::before,html.low .card.r2::before,html.low .card.r3,html.low .card.r3 .frm,html.low .card.r3::before,html.low .card.r4 .rar,html.low .coll.cappk .tile.pk,html.low .coll.swpk .tile.pk,html.low .deal,html.low .dpan.r4 .dpr,html.low .echocard,html.low .fever>b,html.low .hand.reveal .card.r3,html.low .hero::after,html.low .mcc.up .mcp,html.low .mcsh,html.low .msn-ped::after,html.low .novaav:is(.m-glitch,.m-error),html.low .novaorb,html.low .pcc .pc.on i::after,html.low .ped.on .pbase,html.low .phstrip.ctr,html.low .qxflow,html.low .shwall .shh,html.low .stagewrap.fev .slot,html.low .sx .pcc .pc.on,html.low .sx .sx-sh,html.low .sx .sx-u.full .sx-ub,html.low .syr .ubar .bub,html.low .tile.r4 .rar,html.low .wcore{animation:none!important}</style><style>html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .lbeat{display:none!important}html.lite .tp-wave path,html.lite .hx-wave path{filter:none!important}html.lite .tp-wave svg,html.lite .hx-wave svg{animation:none!important}</style>
+<style>/* low tier: stop decorative looping animations that repaint every frame */html.low .br-tick i,html.low .bridge .br-sortie.first,html.low .bridge.st-dmg .br-bg,html.low .card .ecost .ebolt,html.low .card.r1::before,html.low .card.r2::before,html.low .card.r3,html.low .card.r3 .frm,html.low .card.r3::before,html.low .card.r4 .rar,html.low .coll.cappk .tile.pk,html.low .coll.swpk .tile.pk,html.low .deal,html.low .dpan.r4 .dpr,html.low .echocard,html.low .fever>b,html.low .hand.reveal .card.r3,html.low .hero::after,html.low .mcc.up .mcp,html.low .mcsh,html.low .msn-ped::after,html.low .novaav:is(.m-glitch,.m-error),html.low .novaorb,html.low .pcc .pc.on i::after,html.low .ped.on .pbase,html.low .phstrip.ctr,html.low .qxflow,html.low .shwall .shh,html.low .stagewrap.fev .slot,html.low .sx .pcc .pc.on,html.low .sx .sx-sh,html.low .sx .sx-u.full .sx-ub,html.low .syr .ubar .bub,html.low .tile.r4 .rar,html.low .wcore{animation:none!important}
+/* v68 title: logo + menu in HTML over the text-free cover (Echoes of Lumen: Starlight Counter) */
+.ttl-logo{position:absolute;left:45%;top:4%;width:36%;margin:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:end;column-gap:1.2cqw;pointer-events:none;font-family:'Chakra Petch',system-ui,sans-serif;text-align:center;animation:tlin 1.4s .2s ease both}
+.ttl-logo .tl-a,.ttl-logo .tl-b{font-weight:700;font-size:7.4cqw;line-height:.9;letter-spacing:.04em;background:linear-gradient(180deg,#fff 0%,#c9fbff 45%,#4fe3ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1.1cqw rgba(79,227,255,.55)) drop-shadow(0 .35cqw 0 #031423);transform:skewX(-8deg)}
+.ttl-logo .tl-a{grid-column:1/3}
+.ttl-logo .tl-of{font-weight:600;font-size:2.2cqw;color:#ffcf5a;letter-spacing:.2em;align-self:center;justify-self:end;text-shadow:0 0 .8cqw rgba(255,190,60,.7)}
+.ttl-logo .tl-b{justify-self:start}
+.ttl-logo .tl-sub{grid-column:1/3;margin-top:1.1cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;font-weight:700;font-size:1.9cqw;letter-spacing:.3em;white-space:nowrap;color:#ffcf5a;text-shadow:0 0 1cqw rgba(255,190,60,.75)}
+.ttl-logo .tl-sub i{display:block;width:5cqw;height:max(2px,.2cqw);background:linear-gradient(90deg,transparent,#ffcf5a);transform:skewY(-20deg)}
+.ttl-logo .tl-sub i:last-child{transform:scaleX(-1) skewY(-20deg)}
+@keyframes tlin{from{opacity:0;letter-spacing:.3em;filter:blur(6px)}to{opacity:1}}
+.ttl-menu{position:absolute;right:3%;bottom:4%;width:max-content;min-width:20%;display:flex;flex-direction:column;gap:.55cqw;padding:1.2cqw 1.4cqw;background:linear-gradient(90deg,rgba(4,12,26,.0),rgba(4,12,26,.78) 22%);clip-path:polygon(1.4cqw 0,100% 0,100% calc(100% - 1.4cqw),calc(100% - 1.4cqw) 100%,0 100%,0 1.4cqw)}
+.ttl-mi{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;display:flex;align-items:center;padding:.3cqw 1.1cqw;border-left:max(2px,.22cqw) solid #59f0ff;color:#e8fbff;font:600 max(13px,1.8cqw)/1 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;transition:background .2s,transform .15s}
+.ttl-mi.main{color:#fff;font-size:max(15px,2.2cqw);text-shadow:0 0 1cqw rgba(89,240,255,.7)}
+.ttl-mi.dim{border-left-color:#8a98b8;color:#b8c3da}
+.ttl-mi:hover,.ttl-mi:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));transform:translateX(.4cqw);outline:none}
+@media (prefers-reduced-motion:reduce){.ttl-logo{animation:none}}
+@media (orientation:portrait){.ttl-box{margin-bottom:min(240px,40vh)}.ttl-menu{top:calc(100% + 20px);bottom:auto;right:auto;left:50%;transform:translateX(-50%);min-width:min(72vw,320px);gap:6px;padding:14px 18px;background:rgba(4,12,26,.82);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}.ttl-mi{min-height:42px;font-size:16px}.ttl-mi.main{font-size:19px}.ttl-logo .tl-sub{letter-spacing:.2em}}
+</style><style>html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .lbeat{display:none!important}html.lite .tp-wave path,html.lite .hx-wave path{filter:none!important}html.lite .tp-wave svg,html.lite .hx-wave svg{animation:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230b0f22%22/%3E%3Cpath d=%22M16 5l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8L5 13h8z%22 fill=%22%23ffd23d%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1f">
-<title>Echoes of Lumen</title>
+<title>Echoes of Lumen: Starlight Counter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,700;1,700&family=Kanit:ital,wght@0,400;0,600;0,800;1,800&display=swap" rel="stylesheet">
 <style>
@@ -2224,7 +2242,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261207a"><link rel="stylesheet" href="css/ui-motion.css?v=20261207a"><link rel="stylesheet" href="css/battle-hud.css?v=20261207a">
+<link rel="stylesheet" href="css/control-room.css?v=20261207b"><link rel="stylesheet" href="css/ui-motion.css?v=20261207b"><link rel="stylesheet" href="css/battle-hud.css?v=20261207b">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2240,17 +2258,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261207a"></script>
-<script src="js/data.js?v=20261207a"></script>
-<script src="js/elem.js?v=20261207a"></script><script src="js/foes.js?v=20261207a"></script><script src="js/story.js?v=20261207a"></script><script src="lang/en.js?v=20261207a"></script><script src="lang/ja.js?v=20261207a"></script><script src="lang/zh.js?v=20261207a"></script><script src="js/i18n.js?v=20261207a"></script>
-<script src="js/art.js?v=20261207a"></script>
-<script src="js/fx.js?v=20261207a"></script>
-<script src="js/qte.js?v=20261207a"></script>
-<script src="js/beats.js?v=20261207a"></script><script src="js/game.js?v=20261207a"></script><script src="js/lumen.js?v=20261207a"></script>
-<script src="js/hewie.js?v=20261207a"></script>
-<script src="js/c37.js?v=20261207a"></script>
-<script src="js/orient.js?v=20261207a"></script>
-<script src="js/opening.js?v=20261207a"></script>
+<script src="lib/pixi.min.js?v=20261207b"></script>
+<script src="js/data.js?v=20261207b"></script>
+<script src="js/elem.js?v=20261207b"></script><script src="js/foes.js?v=20261207b"></script><script src="js/story.js?v=20261207b"></script><script src="lang/en.js?v=20261207b"></script><script src="lang/ja.js?v=20261207b"></script><script src="lang/zh.js?v=20261207b"></script><script src="js/i18n.js?v=20261207b"></script>
+<script src="js/art.js?v=20261207b"></script>
+<script src="js/fx.js?v=20261207b"></script>
+<script src="js/qte.js?v=20261207b"></script>
+<script src="js/beats.js?v=20261207b"></script><script src="js/game.js?v=20261207b"></script><script src="js/lumen.js?v=20261207b"></script>
+<script src="js/hewie.js?v=20261207b"></script>
+<script src="js/c37.js?v=20261207b"></script>
+<script src="js/orient.js?v=20261207b"></script>
+<script src="js/opening.js?v=20261207b"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>

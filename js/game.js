@@ -1313,8 +1313,10 @@ function pawShop(){const d=dealId(),on=d&&P.deal!==TODAY,c=d&&CARDS[d],full=d?SH
  <div class="pawk"><div class="hwslot"></div></div></div></div>`}
 const VIEWS={
 // v16 title screen: cover art with the menu baked in; buttons are hotspots over it (CONTINUE is drawn when a save exists)
-title(){const cont=!!(P.camp&&P.camp.open);return`<section class="ttl"><div class="ttl-box"><img class="ttl-bg" src="art/title/cover.webp" alt="Echoes of Lumen" draggable="false">
- ${cont?`<button class="ttl-hot ttl-cont" data-a="ttlcont"><span>CONTINUE</span></button>`:''}<button class="ttl-load" data-a="sv_open" data-from="title">LOAD GAME</button><button class="ttl-hot ttl-new" data-a="newgame" aria-label="NEW GAME"></button><button class="ttl-hot ttl-opt" data-a="ttlopt" aria-label="OPTION"></button><button class="ttl-hot ttl-exit" data-a="exitgame" aria-label="EXIT GAME"><span>EXIT GAME</span></button></div></section>`},
+title(){const cont=!!(P.camp&&P.camp.open);// v68: text-free cover art + logo and menu in HTML (rename / translate without new art)
+ return`<section class="ttl"><div class="ttl-box"><img class="ttl-bg" src="art/title/cover.webp?v=20261207b" alt="" draggable="false">
+ <h1 class="ttl-logo" aria-label="Echoes of Lumen: Starlight Counter"><span class="tl-a">ECHOES</span><span class="tl-of">OF</span><span class="tl-b">LUMEN</span><span class="tl-sub"><i></i>STARLIGHT COUNTER<i></i></span></h1>
+ <nav class="ttl-menu">${cont?`<button class="ttl-mi main" data-a="ttlcont">CONTINUE</button>`:''}<button class="ttl-mi ${cont?'':'main'}" data-a="newgame">NEW GAME</button><button class="ttl-mi" data-a="sv_open" data-from="title">LOAD GAME</button><button class="ttl-mi" data-a="ttlopt">OPTION</button><button class="ttl-mi dim" data-a="exitgame">EXIT GAME</button></nav></div></section>`},
 bye(){return`<section class="ttl bye"><div class="byebox"><b>${TX('ปิดเกมแล้ว')}</b><p>${TX('บันทึกความคืบหน้าแล้ว · เบราว์เซอร์ไม่อนุญาตให้เกมปิดแท็บเอง กด Ctrl+W (Mac: ⌘+W) หรือปิดแท็บนี้')}</p><button class="btn main" data-a="title">${TX('← กลับเมนูหลัก')}</button></div></section>`},
 intro(){return`<section class="intro"><video id="introv" src="art/title/intro.mp4" playsinline preload="auto"></video><button class="btn intro-snd" data-a="introsnd" hidden>${TX('🔊 แตะเพื่อเปิดเสียง')}</button><button class="btn cr-skip" data-a="introend">${TX('ข้าม ⏭')}</button></section>`},
 home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift=C.clear.length>0;
