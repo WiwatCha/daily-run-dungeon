@@ -688,7 +688,8 @@ function tutShow(k){P.tips=P.tips||{};if(nvSelf()){novaTip(k);return Promise.res
 
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
 const auraOn=()=>hintLv()>=2;
-const echoOn=()=>window.__auto||!!(P.tips&&P.tips.n_echoI);
+// v73g fix: ENCORE used to unlock only after the Echo tip popup was seen, so 'learn by yourself' / 'off' (P.skipTut, v72 picker) never got ENCORE. Those modes skip the popup, so they get ENCORE right away (echoLocked still holds it until floor 3 on planet 1).
+const echoOn=()=>window.__auto||!!P.skipTut||!!(P.tips&&P.tips.n_echoI);
 const slowQ=()=>{if(window.__auto)return 1;const d=(S.run&&S.run.dif)||0;return P.slowAll||S.isTut||d===0?1.6:d===1&&Math.random()<.25?1.6:1};
 // v46 Parry-Echo: PERFECT streak through one assault widens the window; all-PERFECT (2+ hits) grants an Echo Card for the next Counter
 function echoHit(F,res){if(res==null||!echoOn())return;if(res==='perfect'){F.ech=(F.ech||0)+1;if(F.ech>=2&&!window.__auto){bigText('PARRY ×'+F.ech,'gold',TX('ช่วง PERFECT กว้างขึ้น!'));SFX.echo&&SFX.echo(F.ech)}}else{if((F.ech||0)>=2&&!window.__auto)FX.bigNum&&FX.bigNum(TX('สตรีคขาด'),'blue');F.ech=0;F.echX=1}}
