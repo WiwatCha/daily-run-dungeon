@@ -2310,8 +2310,11 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 .lpk-f{font:400 17px Kanit;color:#9fb6d6;text-align:center}.lpk-f b{color:#ffd79a}
 @media (max-width:640px){.lpk{align-items:flex-start}.lpk-w{gap:16px;padding:20px 14px}.lpk-n img{width:72px;height:72px}.lpk-q b{font-size:18px}.lpk-o{flex-direction:column;gap:18px}.lpk-c.a{transform:none}.lpk-in{padding:18px 18px 16px}.lpk-ic{width:48px;height:48px;font-size:28px!important}.lpk-c h2{font-size:23px}.lpk-c p{font-size:15.5px}.lpk-c ul{font-size:14.5px}.lpk-k{font-size:15px;margin-top:10px}.lpk-f{font-size:14.5px}}
 @media (max-height:560px) and (min-width:641px){.lpk-w{gap:8px;padding:8px 24px}.lpk-n{max-width:none}.lpk-c.a{transform:none}.lpk-n img{width:60px;height:60px}.lpk-q b{font-size:17px}.lpk-in{padding:14px 18px}.lpk-ic{width:40px;height:40px;font-size:22px!important}.lpk-c h2{font-size:21px;margin-top:6px}.lpk-c p{font-size:14px}.lpk-c ul{font-size:13px;margin-top:6px}.lpk-k{margin-top:8px;font-size:14px;padding:6px 14px}.lpk-f{font-size:13px}}
+/* v73 wave parry */
+.qxwave .qxwv-g{fill:#ff3b5c;opacity:.6}.qxwave .qxwv-c{fill:#ff3b5c}.qxwave.gold .qxwv-g,.qxwave.gold .qxwv-c{fill:#ffc533}.qxwave.cut .qxwv-g,.qxwave.cut .qxwv-c{fill:#bff6ff}
+.qx-wave .qxtrail{stroke:#bff6ff;stroke-width:9;filter:drop-shadow(0 0 8px #3de0ff)}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261207bq"><link rel="stylesheet" href="css/ui-motion.css?v=20261207bq"><link rel="stylesheet" href="css/battle-hud.css?v=20261207bq">
+<link rel="stylesheet" href="css/control-room.css?v=20261207br"><link rel="stylesheet" href="css/ui-motion.css?v=20261207br"><link rel="stylesheet" href="css/battle-hud.css?v=20261207br">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2327,18 +2330,18 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261207bq"></script>
-<script src="js/data.js?v=20261207bq"></script>
-<script src="js/elem.js?v=20261207bq"></script><script src="js/foes.js?v=20261207bq"></script><script src="js/story.js?v=20261207bq"></script><script src="lang/en.js?v=20261207bq"></script><script src="lang/ja.js?v=20261207bq"></script><script src="lang/zh.js?v=20261207bq"></script><script src="js/i18n.js?v=20261207bq"></script>
-<script src="js/art.js?v=20261207bq"></script>
-<script src="js/rig.js?v=20261207bq"></script>
-<script src="js/fx.js?v=20261207bq"></script>
-<script src="js/qte.js?v=20261207bq"></script>
-<script src="js/beats.js?v=20261207bq"></script><script src="js/game.js?v=20261207bq"></script><script src="js/lumen.js?v=20261207bq"></script>
-<script src="js/hewie.js?v=20261207bq"></script>
-<script src="js/c37.js?v=20261207bq"></script>
-<script src="js/orient.js?v=20261207bq"></script>
-<script src="js/opening.js?v=20261207bq"></script>
+<script src="lib/pixi.min.js?v=20261207br"></script>
+<script src="js/data.js?v=20261207br"></script>
+<script src="js/elem.js?v=20261207br"></script><script src="js/foes.js?v=20261207br"></script><script src="js/story.js?v=20261207br"></script><script src="lang/en.js?v=20261207br"></script><script src="lang/ja.js?v=20261207br"></script><script src="lang/zh.js?v=20261207br"></script><script src="js/i18n.js?v=20261207br"></script>
+<script src="js/art.js?v=20261207br"></script>
+<script src="js/rig.js?v=20261207br"></script>
+<script src="js/fx.js?v=20261207br"></script>
+<script src="js/qte.js?v=20261207br"></script>
+<script src="js/beats.js?v=20261207br"></script><script src="js/game.js?v=20261207br"></script><script src="js/lumen.js?v=20261207br"></script>
+<script src="js/hewie.js?v=20261207br"></script>
+<script src="js/c37.js?v=20261207br"></script>
+<script src="js/orient.js?v=20261207br"></script>
+<script src="js/opening.js?v=20261207br"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>
