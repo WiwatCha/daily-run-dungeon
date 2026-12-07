@@ -66,9 +66,9 @@ window.FX=(function(){
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
   for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
   /* v58e: an empty (cleared) Graphics draws nothing, so it no longer forces a full-screen overlay render every frame on every screen */const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container)&&!(o.context&&o.context.instructions&&!o.context.instructions.length));
-  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}
+  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
    /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
-  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}
+  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){try{ovApp.render()}catch(e){if(!api.__ro){api.__ro=1;console.warn('overlay render failed',e&&e.message)}}ovW0=on?1:0}
    /* v58e battery: off-fight with nothing to draw or animate -> stop the overlay's 60fps loop; anything added wakes it */if(!on&&!stageApp.ticker.started&&!tweens.length&&!parts.length&&ovApp.ticker.count<=ovBase){if(++ovIdle>45){ovIdle=0;ovApp.ticker.stop()}}else ovIdle=0},null,-25);
   SOFT=softTex();STREAK=streakTex();
   stageApp.canvas.className='pixi-stage';Object.assign(ovApp.canvas.style,{position:'fixed',inset:'0',zIndex:'40',pointerEvents:'none'});ovApp.canvas.className='pixi-ov';document.body.appendChild(ovApp.canvas);
