@@ -90,7 +90,7 @@ ADAPT = r"""
   function play(id){hideBody=false;bodyMul=1;tsc=1;if(plane)plane.tint=0xffffff;clearLive();cur=MOV[id];curId=id;t=0;evI=0;holdT=0;trem=0;stopT=0}
 """ + helpers + "\n" + fxlib + "\n" + deform + r"""
   // GOOD parry: the blow is blocked, so skip marks on the screen and soften the hit
-  for(const k of SOFTX){const f=fx[k];if(typeof f==='function')fx[k]=function(){if(!softM)return f.apply(this,arguments)}}
+  const RAW={};for(const k of SOFTX){const f=fx[k];RAW[k]=f;if(typeof f==='function')fx[k]=function(){if(!softM)return f.apply(this,arguments)}}
   {const h=fx.hit;fx.hit=o=>{o=o||{};if(softM)o=Object.assign({},o,{shake:(o.shake||0)*.35,flash:null,slash:0,cross:0,stop:Math.min(o.stop||0,60)});h(o);try{H.shake(10+16*(o.shake||0),260);H.stop(o.stop||0)}catch(e){}}}
   {const q=fx.quake;fx.quake=function(){q.apply(this,arguments);try{H.shake(softM?8:22,420)}catch(e){}}}
   async function load(id){const f=FOES[id];if(!f)return false;if(READY[id])return true;if(LOADING[id])return LOADING[id];
@@ -101,13 +101,18 @@ ADAPT = r"""
     if(id==='gonggong'){const a=await Promise.all(['ice_shard_side','ice_shard_front','ice_shatter'].map(n=>ldImg(BASE+n+'.webp')));ICE=a.map(TXI)}
     return READY[id]=true})().catch(e=>{console.warn('rig load',id,e&&e.message);return false})}
   function show(on){if(on&&!hidden){hidden=true;H.hideStatic(true)}if(!on&&hidden){hidden=false;H.hideStatic(false)}}
-  function stopAll(){cur=null;mode=0;softM=false;clearLive();vis=0;body.alpha=0;show(false);root.visible=false;tsc=1;hideBody=false}
+  function stopAll(){drv=null;cur=null;mode=0;softM=false;clearLive();vis=0;body.alpha=0;show(false);root.visible=false;tsc=1;hideBody=false}
   api.setFoe=id=>{if(dead)return;try{stopAll();want=id&&FOES[id]?id:null;F=null;if(!want)return;load(want).then(ok=>{try{if(ok&&want===id&&!dead)setFoe(id)}catch(e){fail(e)}})}catch(e){fail(e)}};
   const off=()=>dead||!!window.NORIG||!!window.LOW||!F;
-  api.busy=()=>!off()&&mode===1&&!!cur;
+  api.busy=()=>!off()&&(mode===1||mode===3)&&!!cur;
+  /* v76 rig-driven slash parry: the QTE drives the move's clock (ms) so each blow lands when its slash line does: the foe keeps moving, no freeze */
+  let drv=null;
+  api.cur=()=>{if(off()||!cur||mode!==1)return null;const hs=[];for(const e of cur.ev)if(e[1]==='hit'&&!hs.includes(e[0]))hs.push(e[0]);return{row:F.row,mv:curId,t,hits:hs}};
+  api.drive=fn=>{if(off()||!cur)return false;drv=fn;mode=3;softM=true;return true};
+  api.mark=(k,o)=>{if(off())return false;const f=RAW[k]||fx[k];if(typeof f!=='function')return false;try{f(o||{});return true}catch(e){return false}};
   api.wind=nm=>{if(off())return false;try{const m=MAP[F.row]||{};let k=m[nm];if(!k&&window.TX)for(const th in m)if(TX(th)===nm){k=m[th];break}/* names are translated in place for EN/JA/ZH */if(!k||!MOV[k])return false;play(k);mode=1;const ks=F.row+'.'+k;cutT=CUT[ks]!=null?CUT[ks]:Math.max(0,((cur.ev.find(e=>e[1]==='hit')||[600])[0])-120);softM=false;vis=1;show(true);return true}catch(e){fail(e);return false}};
   // res: perfect|good|miss|null. inc: damage multiplier the game settled on (0 = no damage)
-  api.impact=(res,inc)=>{if(off()||!cur||mode!==1)return false;try{
+  api.impact=(res,inc)=>{if(off()||!cur||(mode!==1&&mode!==3))return false;try{if(mode===3){drv=null;cutT=t}
    if(res==='perfect'||(res==null&&inc===0)){play('parried');mode=2;softM=false;return true}
    softM=res==='good'||(res==null&&inc>0&&inc<1);
    if(t<cutT){while(evI<cur.ev.length&&cur.ev[evI][0]<cutT)evI++;t=cutT}mode=2;trem=0;return true}catch(e){fail(e);return false}};
@@ -129,7 +134,7 @@ ADAPT = r"""
    if(off()&&cur){stopAll();return}
    root.visible=A.vis;
    const raw=Math.min(tk.deltaMS,34);let dt=raw*tsc;if(stopT>0){stopT-=dt;dt=0}idleT+=dt;
-   let st;if(cur){const lim=mode===1?cutT:1e9;t=Math.min(t+dt,lim);
+   let st;if(cur){if(mode===3){let q=null;try{q=drv&&drv()}catch(e){}if(q==null){drv=null;mode=1;cutT=t;holdT=0}else{if(q<t){evI=0;while(evI<cur.ev.length&&cur.ev[evI][0]<=q)evI++}t=Math.max(0,q)}}else{const lim=mode===1?cutT:1e9;t=Math.min(t+dt,lim)}
     while(evI<cur.ev.length&&cur.ev[evI][0]<=t&&(mode!==1||cur.ev[evI][0]<cutT)){const e=cur.ev[evI++];if(e[1]==='ph'||SKIP[e[1]]||!fx[e[1]])continue;try{fx[e[1]](e[2])}catch(err){console.warn('rig fx',e[1],err&&err.message)}}
     if(mode===1&&t>=cutT){holdT+=raw;trem=1;tremEnd=t+1;if(holdT>14000){mode=2}}
     st=poseAt(cur,t);if(mode===1&&t>=cutT)st.glow=Math.max(st.glow,.45+.35*Math.abs(Math.sin(holdT/130)));
