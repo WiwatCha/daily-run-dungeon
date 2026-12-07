@@ -112,6 +112,12 @@ ADAPT = r"""
    softM=res==='good'||(res==null&&inc>0&&inc<1);
    if(t<cutT){while(evI<cur.ev.length&&cur.ev[evI][0]<cutT)evI++;t=cutT}mode=2;trem=0;return true}catch(e){fail(e);return false}};
   api.brk=()=>{if(off()||!MOV.brk)return false;try{play('brk');mode=2;softM=false;vis=Math.max(vis,.01);show(true);return true}catch(e){fail(e);return false}};
+  /* v70 parry cues: screen point (CSS px) of the current foe's weapon: tip + pivot, so the QTE can glow the weapon, draw the strike trail and put the PERFECT glint on it */
+  const WPN={x9:'swordArm',hornet:'armUR',reaper:'fangR',varuna:'spear',goliath:'armR',raven:'armUR',mars:'barrel',gonggong:'cannon',orcus:'knifeArm'};
+  api.weapon=()=>{try{if(off()||!F||!H||!H.app)return null;const sp=parts[WPN[F.row]];const c=H.app.canvas,r=c&&c.getBoundingClientRect(),k=r&&H.app.screen.width?r.width/H.app.screen.width:1;if(!r)return null;
+   const cv=q=>({x:r.left+q.x*k,y:r.top+q.y*k});
+   if(sp&&sp.L){const L=sp.L;return{tip:cv(sp.toGlobal(new PIXI.Point(L.tip[0]*T,L.tip[1]*T))),piv:cv(sp.toGlobal(new PIXI.Point(L.pv[0]*T,L.pv[1]*T))),core:cv(toScreen(F.core[0],F.core[1]))}}
+   const q=cv(toScreen(F.core[0],F.core[1]));return{tip:q,piv:q,core:q}}catch(e){return null}};
   api.noDaze=()=>!!(F&&F.noDaze&&!off());/* raven keeps its own body on BREAK (cracks), no swap to the dazed picture */
   api.clear=()=>{try{stopAll()}catch(e){}};
   api.off=()=>{try{stopAll()}catch(e){}};

@@ -16,11 +16,13 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  if(active)active.end('miss',true);
  const W0=innerWidth,H0=innerHeight,s=clamp(Math.min(W0,H0*0.9)/520,.62,1.25);
  // v45: parry/dodge = big swipe arrow at SCREEN CENTER, timing ring moved aside (right in landscape, below in portrait)
+ /* v70 parry cues: when the foe's weapon is known, every parry/dodge cue sits ON the weapon (glow, strike trail, timing ring + PERFECT glint at the tip); no big arrow mid-screen */
+ const WP=(kind==='parry'||kind==='dodge')&&o.wp?o.wp():null;if(WP)o.pos={x:WP.tip.x,y:WP.tip.y};
  const split=(kind==='parry'||kind==='dodge')&&!o.pos,land=W0>H0*1.1,acx=W0/2,acy=H0*(land?.5:.47);
- const pos=o.pos||(split?(land?{x:W0/2+330*s,y:H0*.5}:{x:W0/2,y:acy+250*s}):{x:W0/2,y:H0*.5});const cx=clamp(pos.x,150*s,W0-150*s),cy=clamp(pos.y,170*s,H0-170*s);
+ const pos=o.pos||(split?(land?{x:W0/2+330*s,y:H0*.5}:{x:W0/2,y:acy+250*s}):{x:W0/2,y:H0*.5});const cx=WP?clamp(pos.x,70*s,W0-70*s):clamp(pos.x,150*s,W0-150*s),cy=WP?clamp(pos.y,90*s,H0-90*s):clamp(pos.y,170*s,H0-170*s);
  const col=o.color||'#3de0ff',slow=o.slow||1;
  const root=document.createElement('div');root.id='qx';root.className='qx k-'+kind;root.dataset.dir=o.dir||(o.dirs||[]).join(',');root.style.setProperty('--qc',col);
- root.innerHTML=`<div class="qxlbl" style="top:${split&&!land?Math.max(8,acy-245*s):Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
+ if(WP)root.classList.add('qx-wp');root.innerHTML=`<div class="qxlbl" style="top:${WP?Math.max(8,Math.min(cy-150*s,H0*.16)):split&&!land?Math.max(8,acy-245*s):Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
  const svg=el('svg',{class:'qxsvg',width:W0,height:H0,viewBox:`0 0 ${W0} ${H0}`});root.appendChild(svg);
  const defs=el('defs',{},svg);const fl=el('filter',{id:'qxg',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);el('feGaussianBlur',{stdDeviation:'5',result:'b'},fl);const fm=el('feMerge',{},fl);el('feMergeNode',{in:'b'},fm);el('feMergeNode',{in:'SourceGraphic'},fm);
  const G=el('g',{},svg),FXL=el('g',{},svg),trail=el('polyline',{class:'qxtrail',points:''},svg);
@@ -43,6 +45,21 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function bigArrow(dir,c){const B=el('g',{class:'qxbadge qxbig'},G),v=DIRS[dir],L=125*s;
   el('line',{x1:acx-v[0]*L,y1:acy-v[1]*L,x2:acx+v[0]*L,y2:acy+v[1]*L,stroke:'rgba(4,8,20,.75)','stroke-width':54*s,'stroke-linecap':'round'},B);
   arrow(dir,125,c,B,acx,acy);return B}
+ // v70: weapon glow (red = parry, green = dodge), strike trail from the tip, PERFECT glint, first-time ghost hand
+ function wglow(c){if(!WP)return;const a=WP.piv,b={x:cx,y:cy},g=el('g',{class:'qxwg'},G);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':26*s,'stroke-linecap':'round',opacity:.45,filter:'url(#qxg)'},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':9*s,'stroke-linecap':'round',opacity:.9},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#fff','stroke-width':2.4*s,'stroke-linecap':'round',opacity:.9},g);el('circle',{cx:b.x,cy:b.y,r:22*s,fill:c,opacity:.5,filter:'url(#qxg)'},g);return g}
+ function strikePath(dir){const v=DIRS[dir],L=250*s,bend=55*s,x0=cx+v[0]*28*s,y0=cy+v[1]*28*s,x1=clamp(x0+v[0]*L,24,W0-24),y1=clamp(y0+v[1]*L,24,H0-24),qx=(x0+x1)/2-v[1]*bend,qy=(y0+y1)/2+v[0]*bend;return{d:`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,x0,y0,x1,y1,qx,qy,ang:Math.atan2(y1-qy,x1-qx)}}
+ function trailCue(dir,c){const P=strikePath(dir),g=el('g',{class:'qxarrow qxtrailcue'},G);
+  el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':30*s,'stroke-linecap':'round',opacity:.3,filter:'url(#qxg)'},g);el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':11*s,'stroke-linecap':'round'},g);
+  el('path',{d:P.d,fill:'none',stroke:'#fff','stroke-width':3*s,'stroke-linecap':'round','stroke-dasharray':`${16*s} ${14*s}`,class:'qxflow'},g);
+  const h=34*s,a=P.ang;el('polygon',{points:[[P.x1+Math.cos(a)*h*.6,P.y1+Math.sin(a)*h*.6],[P.x1+Math.cos(a+2.5)*h,P.y1+Math.sin(a+2.5)*h],[P.x1+Math.cos(a-2.5)*h,P.y1+Math.sin(a-2.5)*h]].map(q=>q.join(',')).join(' '),fill:c,stroke:'#fff','stroke-width':2},g);return P}
+ function glintAt(c){const g=el('g',{class:'qxglint',opacity:0,transform:`translate(${cx},${cy})`},G);const st=(r,a)=>el('polygon',{points:[0,1,2,3,4,5,6,7].map(k=>{const A=-Math.PI/2+k*Math.PI/4+a,R=k%2?r*.16:r;return (Math.cos(A)*R).toFixed(1)+','+(Math.sin(A)*R).toFixed(1)}).join(' '),fill:'#fff',filter:'url(#qxg)'},g);
+  el('circle',{r:30*s,fill:c,opacity:.45,filter:'url(#qxg)'},g);st(48*s,0);st(24*s,Math.PI/8);return g}
+ function setGlint(gl,on){if(!gl)return;const v=on?1:0;if(gl._v===v)return;gl._v=v;gl.setAttribute('opacity',v);if(on){gl.classList.remove('pop');void gl.getBBox();gl.classList.add('pop')}}
+ function chevrons(dir,c){if(!WP)return;const v=DIRS[dir],bx=clamp(WP.core.x+v[0]*170*s,60*s,W0-60*s),by=clamp(WP.core.y+v[1]*150*s,80*s,H0-80*s),g=el('g',{class:'qxarrow qxchev',transform:`translate(${bx},${by}) rotate(${Math.atan2(v[1],v[0])*180/Math.PI})`},G);
+  for(let k=0;k<3;k++){const x=k*34*s;el('polyline',{points:`${x-14*s},${-26*s} ${x+12*s},0 ${x-14*s},${26*s}`,fill:'none',stroke:c,'stroke-width':9*s,'stroke-linecap':'round','stroke-linejoin':'round',opacity:1-k*.25,filter:'url(#qxg)'},g)}
+  return {x:bx,y:by}}
+ function tutHand(x0,y0,x1,y1,txt){const h=document.createElement('div');h.className='qxhand';root.appendChild(h);let k=0;const mv=()=>{if(over||!h.isConnected)return;k=(k+.012)%1.25;const u=Math.min(1,k);h.style.transform=`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px)`;h.style.opacity=k>1?0:.9;requestAnimationFrame(mv)};requestAnimationFrame(mv);
+  const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>⏱ SLOW ×0.3 · ${TX('ท่าใหม่')}</i>${o.tut>1?txt:''}`;b.style.top=Math.min(H0-110,Math.max(cy,WP?WP.core.y:cy)+150*s)+'px';root.appendChild(b)}
  // ---- pointer + trail ----
  let down=null,moved=false;
  const onDown=e=>{e.preventDefault();down={x:e.clientX,y:e.clientY,t:now()};tpts=[[e.clientX,e.clientY]];moved=false;try{root.setPointerCapture(e.pointerId)}catch(_){}st.down&&st.down(e.clientX,e.clientY)};
@@ -98,30 +115,30 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
- else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,WM=o.wm||1,GW=220*slow*Math.min(1.3,WM),PW=100*slow*WM,LD=o.lead||0,nw=()=>now()-LD,TK=o.tick||0;let tks=0;W=T+GW+60+LD;if(LD)root.classList.add('qx-lead');if(o.echo){root.classList.add('qx-echo');const eb=document.createElement('div');eb.className='qxecho';eb.textContent='PARRY ×'+o.echo;root.appendChild(eb);burst(cx,cy,'#ffd166',1)}if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=150;root.classList.add('qx-wait');
+ else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,WM=o.wm||1,GW=220*slow*Math.min(1.3,WM),PW=100*slow*WM,LD=o.lead||0,nw=()=>now()-LD,TK=o.tick||0;let tks=0;W=T+GW+60+LD;if(LD)root.classList.add('qx-lead');if(o.echo){root.classList.add('qx-echo');const eb=document.createElement('div');eb.className='qxecho';eb.textContent='PARRY ×'+o.echo;root.appendChild(eb);burst(cx,cy,'#ffd166',1)}if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=WP?120:150;root.classList.add('qx-wait');
   // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
-  bigArrow(dir,gd);const TG=el('g',{class:'qxtg',opacity:LD?0:1},G);
+  let GL=null;if(WP){wglow(pc);const P=trailCue(dir,'#ff3b5c');if(o.tut)tutHand(P.x0,P.y0,P.x1,P.y1,TX('อาวุธ<b style="color:#ff3b5c">แดง</b> = ปัด · ปัดตามทิศเส้น ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'))}else bigArrow(dir,gd);const TG=el('g',{class:'qxtg',opacity:LD?0:1},G);
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
   el('circle',{cx,cy,r:(52+K*GW*.5)*s,fill:'none',stroke:'#fff','stroke-width':K*GW*s,opacity:.07},TG);
   el('circle',{cx,cy,r:52*s,fill:'none',stroke:gd,'stroke-width':Math.max(10,2*K*PW*s),opacity:.38,class:'qxband'},TG);
   const ring=el('circle',{cx,cy,r:RS*s,fill:'none',stroke:pc,'stroke-width':8,filter:'url(#qxg)'},TG);el('circle',{cx,cy,r:52*s,fill:'none',stroke:'#fff','stroke-width':3,opacity:.9},TG);
-  const cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},TG);cue.textContent=TX('รอ…');
-  hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'));let warned=0;
-  const early=()=>{if(!warned){warned=1;hint(TX('<b>เร็วไป! รอก่อน</b> ให้วงแดงเข้าวงทองแล้วค่อยปัด'))}};
+  const cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':26*s,'font-weight':900,fill:'#fff',class:'qxcue'},TG);cue.textContent=TX('รอ…');if(WP){GL=glintAt(gd);cue.setAttribute('y',cy+(RS+34)*s)}
+  const H1=()=>hint(WP?(o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('<b>ปัดตามเส้นแดง</b> ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'):(o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'));H1();let warned=0;
+  const early=()=>{if(!warned){warned=1;hint(WP?TX('<b>เร็วไป! รอก่อน</b> ให้ปลายอาวุธวิ้งแล้วค่อยปัด'):TX('<b>เร็วไป! รอก่อน</b> ให้วงแดงเข้าวงทองแล้วค่อยปัด'))}};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{const t=nw(),c=cosTo(dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){early();return}const ok=dt<=GW;if(ok){katana(dir,dt<=PW?'#ffd166':'#7fd4ff');o.onHit&&o.onHit()}end(grade(ok,dt<=PW&&c>=.5))};
   st.up=()=>{if(moved||over)return;const t=nw();if(t<T-GW){early();return}end(Math.abs(t-T)<=GW?'good':'miss')};
   st.key=()=>st.swipe(DIRS[dir][0],DIRS[dir][1],0,0,0,0,true);
-  st.tick=()=>{const t=nw();if(LD&&t<0){hint(TX('ดูลูกศรไว้! <b>ปัดไปทางนี้</b> เมื่อวงแดงเข้าวงทอง'));return}if(LD&&TG.getAttribute('opacity')!=='1'){TG.setAttribute('opacity',1);root.classList.remove('qx-lead');hint((o.ranged?TX('กระสุนมา! '):TX('ศัตรูฟันมา! '))+TX('รอวงแดงหดเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดตามลูกศร</b> · ทันพอดี = PERFECT'))}if(TK){while(tks<2&&t>=T-TK*(2-tks)){tks++;o.onTick&&o.onTick(tks)}}const dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;const u=clamp(prog(t)/T0,0,1.3),rf=o.br&&!HD?(u<.4?1-.55*(u/.4):u<.65?.45+.6*((u-.4)/.25):1.05*(1-(u-.65)/.35)):1-u;ring.setAttribute('r',Math.max(30,52+(RS-52)*rf)*s);ring.setAttribute('stroke',go?gd:pc);
-   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):HD&&t>=HA&&t<HA+HD?TX('หลอก!'):o.br&&prog(t)/T0>=.4&&prog(t)/T0<.65?TX('ขยาย!'):TX('รอ…');if(t>T+GW)end('miss')};
+  st.tick=()=>{const t=nw();if(LD&&t<0){hint(WP?TX('ดูเส้นแดงไว้! <b>ปัดไปทางนี้</b> ตอนปลายอาวุธวิ้ง'):TX('ดูลูกศรไว้! <b>ปัดไปทางนี้</b> เมื่อวงแดงเข้าวงทอง'));return}if(LD&&TG.getAttribute('opacity')!=='1'){TG.setAttribute('opacity',1);root.classList.remove('qx-lead');H1()}if(TK){while(tks<2&&t>=T-TK*(2-tks)){tks++;o.onTick&&o.onTick(tks)}}const dt=Math.abs(t-T),go=t>=T-GW,pf=dt<=PW;const u=clamp(prog(t)/T0,0,1.3),rf=o.br&&!HD?(u<.4?1-.55*(u/.4):u<.65?.45+.6*((u-.4)/.25):1.05*(1-(u-.65)/.35)):1-u;ring.setAttribute('r',Math.max(30,52+(RS-52)*rf)*s);ring.setAttribute('stroke',go?gd:pc);
+   root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);setGlint(GL,pf);cue.textContent=pf?'NOW!':go?TX('ได้!'):HD&&t>=HA&&t<HA+HD?TX('หลอก!'):o.br&&prog(t)/T0>=.4&&prog(t)/T0<.65?TX('ขยาย!'):TX('รอ…');if(t>T+GW)end('miss')};
  }
  else if(kind==='shoot'){// missiles fly at the player: tap each to shoot it down before it lands
   const n=o.n||3,T=(o.T||1700)*slow,gap=(o.gap||380)*slow,R0=Math.min(W0,H0)*.5,HR=Math.max(40,52*s),ms=[];let h=0,lost=0,done=0;W=T+gap*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   {const bt=el('text',{x:cx,y:cy+10*s,'text-anchor':'middle','font-size':30*s,opacity:.55},G);bt.textContent='🛡'}// v50: no tap-circle in the middle (players tapped it); only a small 'our team' marker
-  hint(TX('มิสไซล์พุ่งมา! <b>แตะที่ตัวมิสไซล์</b>ทีละลูก ให้หมดก่อนถึงตัวเรา'));
+  hint(TX('มิสไซล์พุ่งมา! <b>แตะที่ตัวมิสไซล์</b>ทีละลูก ให้หมดก่อนถึงตัวเรา'));if(o.tut>1){const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>${TX('ท่าใหม่')}</i>`+TX('เป้า<b style="color:#ffd166">เหลือง</b> = แตะยิงสกัด · แตะที่ตัวมิสไซล์ก่อนถึงตัวเรา');b.style.top=Math.min(H0-110,cy+150*s)+'px';root.appendChild(b)}
   for(let i=0;i<n;i++){const a=-Math.PI*(.12+.76*Math.random()),sx=cx+Math.cos(a)*R0*1.25,sy=cy+Math.sin(a)*R0;const g=el('g',{class:'qxmsl'},G);
    const tr=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'rgba(190,190,200,.45)','stroke-width':16*s,'stroke-linecap':'round'},g);// v53 smoke trail
    const tr2=el('line',{x1:sx,y1:sy,x2:sx,y2:sy,stroke:'#ff8a2a','stroke-width':5*s,'stroke-linecap':'round',opacity:.8,filter:'url(#qxg)'},g);
-   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'rgba(255,36,72,.12)',stroke:'#ff2448','stroke-width':3,'stroke-dasharray':`${10*s} ${6*s}`,class:'qxlock'},g);// v50: solid target that moves WITH the missile = tap here
+   const tg=el('circle',{cx:sx,cy:sy,r:HR*.8,fill:'rgba(255,209,102,.16)',stroke:'#ffd166',/* v70 colour code: yellow = tap to shoot */'stroke-width':3,'stroke-dasharray':`${10*s} ${6*s}`,class:'qxlock'},g);// v50: solid target that moves WITH the missile = tap here
    const hd=el('g',{},g),k=s;// v53: a real missile (body, warhead, fins, exhaust flame) instead of an arrowhead
    const fl=el('g',{class:'qxflame'},hd);el('polygon',{points:`${-30*k},${-6*k} ${-62*k},0 ${-30*k},${6*k}`,fill:'#ff6a1a',filter:'url(#qxg)'},fl);el('polygon',{points:`${-30*k},${-3.5*k} ${-46*k},0 ${-30*k},${3.5*k}`,fill:'#fff3a8'},fl);
    for(const sg of [-1,1])el('polygon',{points:`${-28*k},${sg*7*k} ${-40*k},${sg*19*k} ${-18*k},${sg*7*k}`,fill:'#c8102e',stroke:'#2a0008','stroke-width':1.5},hd);
@@ -148,17 +165,17 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
     if(p>=1){m.dead=1;done++;lost++;burst(cx,cy,'#ff2448',true);m.g.remove();root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);fin()}}
    setTime(t/W)};
  }
- else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
+ else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;const RD=WP?150:230;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
-   el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
-   if(split)bigArrow(dir,gc);else arrow(dir,90,gc);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#ffd166','stroke-width':Math.max(10,2*182/T*PW*s),opacity:.38,class:'qxband'},G);ring=el('circle',{cx,cy,r:230*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':3},G);st.cue=el('text',{x:cx,y:cy+9*s,'text-anchor':'middle','font-size':24*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);root.classList.add('qx-wait');
+   if(!WP)el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
+   let CH=null;if(WP){wglow(gc);CH=chevrons(dir,gc)}else if(split)bigArrow(dir,gc);else arrow(dir,90,gc);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#ffd166','stroke-width':Math.max(10,2*182/T*PW*s),opacity:.38,class:'qxband'},G);ring=el('circle',{cx,cy,r:RD*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':3},G);if(WP){st.gl=glintAt(gc);if(o.tut&&!i)tutHand(cx,cy,CH.x,CH.y,TX('อาวุธ<b style="color:#7dffb0">เขียว</b> = ป้องไม่ได้ · ปัดหลบตามลูกศรเขียว ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'))}st.cue=el('text',{x:cx,y:WP?cy+(RD+30)*s:cy+9*s,'text-anchor':'middle','font-size':24*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);root.classList.add('qx-wait');
    G.querySelectorAll('.qxq').forEach(e=>e.remove());if(n>1)for(let k=0;k<n;k++)el('circle',{cx:cx+(k-(n-1)/2)*30*s,cy:cy+160*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
-   hint(`${TX('บล็อกไม่ได้! รอวงแดงเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดหลบตามลูกศรสีเขียว</b>')}${n>1?` ${i+1}/${n}`:''}`);ts=now()};
+   hint(`${WP?TX('บล็อกไม่ได้! <b>ปัดหลบตามลูกศรเขียว</b> ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'):TX('บล็อกไม่ได้! รอวงแดงเข้า<b style="color:#ffd166">วงทอง</b> แล้ว<b>ปัดหลบตามลูกศรสีเขียว</b>')}${n>1?` ${i+1}/${n}`:''}`);ts=now()};
   const next=(ok,perf)=>{st.wait=1;if(ok){h++;if(perf)pf++;const v=DIRS[st.dir];streak(cx,cy,cx+v[0]*190*s,cy+v[1]*190*s,gc);burst(cx+v[0]*120*s,cy+v[1]*120*s,perf?'#ffd166':gc,perf);o.onHit&&o.onHit(i)}else{burst(cx,cy,rc,true);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220)}
    i++;if(i>=n){o.onCount&&o.onCount(h,pf);end(h>=n?(pf>=n?'perfect':'good'):'miss')}else setTimeout(()=>{if(!over)show()},260)};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(st.wait)return;const t=now()-ts,c=cosTo(st.dir,vx,vy,kb),dt=Math.abs(t-T);if(t<T-GW){hint(TX('<b>เร็วไป!</b> ศัตรูตามทัน'));next(false);return}next(c>=.6&&dt<=GW,c>=.6&&dt<=PW)};
   st.key=()=>st.swipe(DIRS[st.dir][0],DIRS[st.dir][1],0,0,0,0,true);
-  st.tick=()=>{if(st.wait||!ring)return;const t=now()-ts;ring.setAttribute('r',Math.max(30,48+(230-48)*(1-t/T))*s);const go=t>=T-GW,pf=Math.abs(t-T)<=PW;ring.setAttribute('stroke',go?gc:rc);root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);if(st.cue)st.cue.textContent=pf?TX('หลบ!'):go?TX('ได้!'):TX('รอ…');if(t>T+GW)next(false)};show();
+  st.tick=()=>{if(st.wait||!ring)return;const t=now()-ts;ring.setAttribute('r',Math.max(30,48+(RD-48)*(1-t/T))*s);setGlint(st.gl,Math.abs(t-T)<=PW);const go=t>=T-GW,pf=Math.abs(t-T)<=PW;ring.setAttribute('stroke',go?gc:rc);root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);root.classList.toggle('qx-pf',pf);if(st.cue)st.cue.textContent=pf?TX('หลบ!'):go?TX('ได้!'):TX('รอ…');if(t>T+GW)next(false)};show();
  }
  else if(kind==='sigil'){// v41 boss special, v20261202m: big 4-point STAR nodes (Weakpoint-Constellation look) in a screen zone (corners/center), wide hit area, swept-segment hit test
   const n=o.n||3,per=(o.per||2600)*slow,rc='#ff2448',gd='#ffd166',cy0='#7fe9ff';let i=0,h=0,pf=0,ts=0,sg=null,gi=null,lz=-1,lp=null;W=per*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
