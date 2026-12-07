@@ -49,7 +49,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  // v70: weapon glow (red = parry, green = dodge), strike trail from the tip, PERFECT glint, first-time ghost hand
  let WGL=[];function wglow(c){WGL=[];if(!WP||WP.st)return;/* still picture: no weapon layer to light up, the trail + glint carry the cue */const a=WP.piv,b={x:cx,y:cy},g=el('g',{class:'qxwg'},G);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':26*s,'stroke-linecap':'round',opacity:.45,filter:'url(#qxg)'},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':9*s,'stroke-linecap':'round',opacity:.9},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#fff','stroke-width':2.4*s,'stroke-linecap':'round',opacity:.9},g);el('circle',{cx:b.x,cy:b.y,r:22*s,fill:c,opacity:.5,filter:'url(#qxg)'},g);WGL=[...g.querySelectorAll('line')];return g}
  /* the rig keeps moving (windup still settling, idle sway): every cue follows the weapon each frame */
- function track(){if(!WP||WP.st||!o.wp)return;const w=o.wp();if(!w||w.st)return;const dx=w.tip.x-WP.tip.x,dy=w.tip.y-WP.tip.y;G.setAttribute('transform',`translate(${dx.toFixed(1)},${dy.toFixed(1)})`);for(const l of WGL){l.setAttribute('x1',w.piv.x-dx);l.setAttribute('y1',w.piv.y-dy)}}
+ function track(){if(!WP||WP.st||!o.wp||o.wave)return;const w=o.wp();if(!w||w.st)return;const dx=w.tip.x-WP.tip.x,dy=w.tip.y-WP.tip.y;G.setAttribute('transform',`translate(${dx.toFixed(1)},${dy.toFixed(1)})`);for(const l of WGL){l.setAttribute('x1',w.piv.x-dx);l.setAttribute('y1',w.piv.y-dy)}}
  function strikePath(dir){const v=DIRS[dir],B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},m=30*s,lx=Math.max(24,B.l+m),hx=Math.min(W0-24,B.r-m),ly=Math.max(24,H0*.15,B.t+m),hy=Math.min(H0-24,B.b-m),x0=cx+v[0]*28*s,y0=cy+v[1]*28*s;
   /* keep the whole trail inside the battle view: shorten it along its own direction (never bend the direction) */let L=250*s;if(v[0]>0)L=Math.min(L,(hx-x0)/v[0]);if(v[0]<0)L=Math.min(L,(lx-x0)/v[0]);if(v[1]>0)L=Math.min(L,(hy-y0)/v[1]);if(v[1]<0)L=Math.min(L,(ly-y0)/v[1]);L=Math.max(L,110*s);
   const bend=L*.22,x1=x0+v[0]*L,y1=y0+v[1]*L,qx=(x0+x1)/2-v[1]*bend,qy=(y0+y1)/2+v[0]*bend;return{d:`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,x0,y0,x1,y1,qx,qy,ang:Math.atan2(y1-qy,x1-qx)}}
@@ -119,6 +119,35 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const release=()=>{if(!holding||over)return;holding=false;const ok=p>=Z[0]&&p<=Z[1];if(ok){burst(cx,cy-20*s,col,true);o.onHit&&o.onHit()}end(grade(ok,p>=PZ[0]&&p<=PZ[1]))};
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
+ }
+ else if(kind==='parry'&&WP&&o.wave){/* v73 WAVE PARRY: the foe swings and a slash wave flies at us. Drag across it before it lands = parried; wait until it turns gold = PERFECT. No gauge, no arrow, no early miss. */
+  const LV=o.lv||0,TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,B=WP.box||{l:0,t:0,r:W0,b:H0},pc='#ff3b5c',gd='#ffc533';
+  const D=[1250,1050,900][LV]*slow,GLD=[340,270,210][LV]*slow*(o.wm||1),LD=(o.lead||0)*.5+(o.hold||0),n=o.n||1,GAP=430*slow,bw=B.r-B.l,mx=(B.l+B.r)/2,SZ=TOUCH?1.15:1,push=k=>{try{window.RIG&&RIG.push&&RIG.push(k)}catch(e){}};
+  W=LD+(n-1)*GAP+D+200;root.classList.add('qx-wave');clearTimeout(fb);const fb2=setTimeout(()=>{push(0);end('miss')},W+2500);push(0);
+  const WV=[];for(let i=0;i<n;i++){const sd=i%2?-1:1,ex=clamp(mx+(i?sd*bw*.16:(cx<mx?-1:1)*bw*.05),B.l+90*s,B.r-90*s),ey=Math.min(H0-70*s,Math.max(cy+190*s,B.b-80*s)),qx=(cx+ex)/2+sd*70*s,qy=(cy+ey)/2-30*s;
+   const g=el('g',{class:'qxwave',opacity:0},G);el('path',{d:'M-100,0 Q0,-80 100,0 Q0,-18 -100,0 Z',class:'qxwv-g',filter:'url(#qxg)'},g);el('path',{d:'M-100,0 Q0,-80 100,0 Q0,-18 -100,0 Z',class:'qxwv-c'},g);el('path',{d:'M-92,-3 Q0,-64 92,-3',fill:'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round'},g);
+   WV.push({i,g,ex,ey,qx,qy,t0:LD+i*GAP,tilt:sd*22,x:cx,y:cy,L:0,u:0,gold:false,done:false,res:null})}
+  if(o.tut>1)root.classList.add('qx-tutc');hint(TX('<b>ลากฟันผ่านคลื่นดาบ</b>ก่อนถึงตัว · รอให้เป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));
+  if(o.tut){const w=WV[0],h=document.createElement('div');h.className='qxhand';root.appendChild(h);const u=.82,v=1-u,hx=v*v*cx+2*v*u*w.qx+u*u*w.ex,hy=v*v*cy+2*v*u*w.qy+u*u*w.ey,tc=w.t0+D*u,R=150*s;
+   const mv=()=>{if(over||!h.isConnected)return;const t=now(),k=clamp((t-(tc-220*slow))/(440*slow),0,1);h.style.transform=`translate(${hx-R+2*R*k}px,${hy+R*.55-1.1*R*k}px)`;h.style.opacity=t<tc-500*slow||k>=1?.3:.95;requestAnimationFrame(mv)};requestAnimationFrame(mv);
+   if(o.tut>1){const bx=document.createElement('div');bx.className='qxtut';bx.innerHTML=`<i>⏱ SLOW · ${TX('ท่าใหม่')}</i>`+TX('ศัตรูฟัน<b style="color:#ff3b5c">คลื่นดาบ</b>มา · <b>ลากฟันผ่านมัน</b>ก่อนถึงตัว');bx.style.top=Math.max(8,B.t+8)+'px';root.appendChild(bx)}}
+  const dseg=(c,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?clamp(((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2,0,1):0;return Math.hypot(c[0]-a[0]-dx*t,c[1]-a[1]-dy*t)};
+  let lastP=null,fin=false;
+  const finish=()=>{if(fin||!WV.every(w=>w.done))return;fin=true;clearTimeout(fb2);push(0);const m=WV.filter(w=>w.res==='miss').length,pf=WV.every(w=>w.res==='perfect');setTimeout(()=>end(m?'miss':pf?'perfect':'good'),m?0:150)};
+  const cutW=(w,sx,sy)=>{if(w.done)return;w.done=true;const pf=w.gold;w.res=pf?'perfect':'good';const l=Math.hypot(sx,sy)||1,ux=sx/l,uy=sy/l,c=pf?gd:'#7fd4ff',R=w.L*1.25;
+   burst(w.x,w.y,c,true);streak(w.x-ux*R,w.y-uy*R,w.x+ux*R,w.y+uy*R,pf?'#fff3c4':'#bff6ff');for(let q=0;q<12;q++){const A=Math.random()*6.28,r=(40+Math.random()*80)*s;const sp=el('line',{x1:w.x,y1:w.y,x2:w.x+Math.cos(A)*r,y2:w.y+Math.sin(A)*r,stroke:q%2?gd:'#fff','stroke-width':3*s,'stroke-linecap':'round'},FXL);setTimeout(()=>sp.remove(),220)}
+   /* the wave is knocked away along OUR cut */w.kx=ux;w.ky=uy;w.kt=now();w.g.classList.add('cut');root.classList.add('qxclash');setTimeout(()=>root.classList.remove('qxclash'),200);try{window.FX&&FX.hitStop&&FX.hitStop(pf?120:70);window.FX&&FX.shakeK&&FX.shakeK(pf?18:10,pf?260:180)}catch(e){}o.onHit&&o.onHit();finish()};
+  st.down=(x,y)=>{lastP=[x,y]};st.up=()=>{lastP=null};
+  st.move=(x,y)=>{if(!down||fin)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];if(Math.hypot(q[0]-p[0],q[1]-p[1])<4)return;lastP=q;for(const w of WV)if(!w.done&&w.u>.04&&dseg([w.x,w.y],p,q)<=w.L*.8)cutW(w,q[0]-p[0],q[1]-p[1])};
+  st.key=()=>{let b=null;for(const w of WV)if(!w.done&&w.u>.04&&(!b||w.u>b.u))b=w;if(b)cutW(b,1,-.6)};st.swipe=null;
+  st.tick=()=>{const t=now();let pk=0;
+   for(const w of WV){const tl=t-w.t0;if(tl<0)continue;if(tl<D*.6)pk=(w.i%2?-1:1)*clamp(tl/(260*slow),0,1);
+    if(w.done){if(w.kt!=null){const k=(t-w.kt)/260;w.g.setAttribute('transform',`translate(${w.x+w.kx*k*260*s},${w.y+w.ky*k*260*s}) rotate(${w.rot+k*140}) scale(${w.L/100*(1+k*.4)})`);w.g.setAttribute('opacity',Math.max(0,1-k))}continue}
+    const u=tl/D;if(u>=1){w.done=true;w.res='miss';w.g.setAttribute('opacity',0);burst(w.ex,w.ey,pc,true);finish();continue}
+    const v=1-u,x=v*v*cx+2*v*u*w.qx+u*u*w.ex,y=v*v*cy+2*v*u*w.qy+u*u*w.ey;w.u=u;w.x=x;w.y=y;w.L=(34+116*Math.pow(u,1.5))*s*SZ;w.rot=Math.atan2(w.ey-cy,w.ex-cx)*180/Math.PI-90+w.tilt;
+    const gold=tl>=D-GLD;if(gold!==w.gold){w.gold=gold;w.g.classList.toggle('gold',gold);if(gold)burst(x,y,gd)}
+    w.g.setAttribute('opacity',Math.min(1,u*8));w.g.setAttribute('transform',`translate(${x},${y}) rotate(${w.rot}) scale(${w.L/100})`)}
+   if(!fin)push(pk)};
  }
  else if(kind==='parry'&&WP&&o.blade){/* v72 BLADE PARRY (Soulslike): the strike sweeps along a visible arc from the weapon tip toward us; cut ACROSS the arc right where the blade head is. Band width = difficulty (+30% on touch) */
   const T0=(o.T||820)*slow,LD=o.lead||0,D=Math.max(520,T0*.9),HD=o.hold||0,tS=LD+Math.max(0,T0-D)+HD,tE=tS+D,GW=(o.gw||200)*slow,PW=(o.pw||95)*slow*(o.wm||1),TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,BW=(o.bw||84)*s*(TOUCH?1.3:1),pc='#ff3b5c',gd='#ffd166';

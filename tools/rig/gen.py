@@ -84,7 +84,7 @@ ADAPT = r"""
   const W=()=>app.screen.width,Hh=()=>app.screen.height;
 """ + "  " + ln(toScr) + "\n" + setfoe + "\n" + ln(poseA) + r"""
   let tsc=1,lastClaw=-1,cur=null,curId='',t=0,stopT=0,trauma=0,trem=0,tremEnd=0,flickEnd=0,rumEnd=0,evI=0,slow=1,idleT=0;
-  let mode=0,cutT=0,holdT=0,vis=0,softM=false,hidden=false,want=null,tmo=0;
+  let pushK=0;const PSW={varuna:.75,x9:.75};let mode=0,cutT=0,holdT=0,vis=0,softM=false,hidden=false,want=null,tmo=0;
   function setPh(){}
   function clearLive(){for(let i=live.length-1;i>=0;i--){try{live[i].o.destroy()}catch(e){}live.splice(i,1)}}
   function play(id){hideBody=false;bodyMul=1;tsc=1;if(plane)plane.tint=0xffffff;clearLive();cur=MOV[id];curId=id;t=0;evI=0;holdT=0;trem=0;stopT=0}
@@ -119,6 +119,7 @@ ADAPT = r"""
    const cv=q=>({x:r.left+q.x*k,y:r.top+q.y*k});
    if(sp&&sp.visible!==false&&sp.alpha>.2){return{tip:cv(sp.toGlobal(new PIXI.Point(wd[1][0]*T,wd[1][1]*T))),piv:cv(sp.toGlobal(new PIXI.Point(wd[2][0]*T,wd[2][1]*T))),core:cv(toScreen(F.core[0],F.core[1]))}}
    const q=cv(toScreen(F.core[0],F.core[1]));return{tip:q,piv:q,core:q,st:1}}/* no measured weapon (reaper: its scythes swap sides between moves): cue on the body, no weapon glow */catch(e){return null}};
+  api.push=k=>{pushK=Math.max(-1,Math.min(1,+k||0))};
   api.noDaze=()=>!!(F&&F.noDaze&&!off());/* raven keeps its own body on BREAK (cracks), no swap to the dazed picture */
   api.clear=()=>{try{stopAll()}catch(e){}};
   api.off=()=>{try{stopAll()}catch(e){}};
@@ -138,6 +139,7 @@ ADAPT = r"""
    const I=F.idle,ph=idleT/I.per*6.283,b=Math.sin(ph);
    st.bsy*=1+I.amp*b;st.bsx*=1-I.amp*.45*b;st.glow=Math.max(st.glow,.12+.08*b);if(I.hover)st.by+=I.hover*Math.sin(ph*.5);
    if(trem&&t<tremEnd){st.bx+=(Math.random()-.5)*.006;st.by+=(Math.random()-.5)*.004}else trem=0;
+   if(pushK&&mode===1){const pk=Math.abs(pushK),wk=WPN[F.row];st.bsx*=1+.07*pk;st.bsy*=1+.07*pk;if(wk)st[wk[0]+'r']=(st[wk[0]+'r']||0)+(PSW[F.row]||.7)*pushK}/* v73 wave parry: the foe really swings while its slash wave flies */
    if(I.rumble&&parts.treads){const r=(cur&&t<rumEnd)?1:.15;parts.treads.x=parts.treads.bx+(Math.random()-.5)*3*r}
    if(cur&&t<flickEnd&&Math.random()<.25)st.glow*=.15;
    const n=dt/16.67;
