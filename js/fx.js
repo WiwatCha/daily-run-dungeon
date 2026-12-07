@@ -236,7 +236,7 @@ window.FX=(function(){
   if(m==='angry'){foeG.tint=0xff1a30;tween(500,p=>{foeG.alpha=.9})}else if(m==='sneer'){tween(420,p=>{mvO.r=-.08*Math.sin(p*Math.PI);mvO.y=-8*Math.sin(p*Math.PI)})}
   else if(m==='dazed'){tween(700,p=>{mvO.r=.1*Math.sin(p*18)*(1-p);mvO.x=6*Math.sin(p*12)*(1-p)})}
   if(ms)moodT=setTimeout(()=>api.mood(''),ms);if(!m){if(foeS.texture!==baseTex){foeS.texture=baseTex;fitFoe()}foeG.visible=true;foeG.tint=0xff2448}};
- api.foeWindup=type=>{if(!api.ok||!foeS.texture)return;if(charge)api.parryResult('cancel');const warn=txt('!',70,'#ff4d6d');warn.anchor.set(.5);warn.x=W*.5;warn.y=H*.3;numL.addChild(warn);let blade=null;if(type!=='ranged'){blade=new PIXI.Sprite(STREAK);blade.anchor.set(.5);blade.tint=0xff2050;blade.blendMode='add';blade.rotation=-.85;blade.height=10;blade.x=W*.6;blade.y=H*.42;fxL.addChild(blade)}
+ api.foeWindup=(type,nb)=>{/* nb: no red guide streak (wave parry) */if(!api.ok||!foeS.texture)return;if(charge)api.parryResult('cancel');const warn=txt('!',70,'#ff4d6d');warn.anchor.set(.5);warn.x=W*.5;warn.y=H*.3;numL.addChild(warn);let blade=null;if(type!=='ranged'&&!nb){blade=new PIXI.Sprite(STREAK);blade.anchor.set(.5);blade.tint=0xff2050;blade.blendMode='add';blade.rotation=-.85;blade.height=10;blade.x=W*.6;blade.y=H*.42;fxL.addChild(blade)}
   let orb=null;if(type==='ranged'){orb=new PIXI.Sprite(SOFT);orb.anchor.set(.5);orb.blendMode='add';orb.tint=0xff3050;orb.x=W/2;orb.y=H*.52;fxL.addChild(orb)}charge={type,t:0,warn,orb,blade}};
  api.parryResult=(res,type)=>{if(!api.ok)return;const c=charge;charge=null;foeG.tint=0xff2448;if(c){c.warn.destroy();c.orb&&c.orb.destroy();c.blade&&c.blade.destroy()}if(res==='cancel')return;
   const fx0=W/2,fy0=H*.5,ix=W/2,iy=H*.84;
