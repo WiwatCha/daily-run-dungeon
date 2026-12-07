@@ -7,7 +7,7 @@ const SHAPES=[[[-1,-.6],[-.33,.6],[.33,-.6],[1,.6],[.2,1]],[[-.9,-.8],[.9,-.8],[
 /* low tier: skip the SVG gaussian-blur glow (repaints every frame on weak phones) */const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a){if(k==='filter'&&window.LOW)continue;e.setAttribute(k,a[k])}if(p)p.appendChild(e);return e};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ARROW_KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
-let active=null;try{if(/[?&]wave=1/.test(location.search))new Image().src='art/ui/mc_sword_arm.webp'}catch(e){}
+let active=null;try{if(/[?&]wave=1/.test(location.search))for(const k of ['','_l','_r','_w','_f'])new Image().src='art/ui/mc_sword_arm'+k+'.webp'}catch(e){}
 function api(){}
 api.busy=()=>!!active;
 api.cancel=()=>{if(active)active.end('miss',true)};
@@ -69,24 +69,26 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  const ARM=o.wave&&(kind==='parry'||kind==='shoot')&&o.arm!==0?(()=>{
   const bx=(WP&&WP.box)||(window.FX&&FX.stageBox&&FX.stageBox())||{l:0,t:0,r:W0,b:H0},bl=Math.max(0,bx.l),br=Math.min(W0,bx.r),bt=Math.max(0,bx.t),bb=Math.min(H0,bx.b),bw=br-bl,bh=bb-bt,TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
   const PT=W0<=H0,AH=clamp(Math.min(bh*(PT?.56:.5),bw*(PT?.72:.62)),150,400),AW=AH*2/3,PY=bb+AH*.3,EX=-.005*AW,EY=-.9*AH,REST=bl+bw*(PT?.62:.66),RL=AH*.62,clip=`inset(${bt}px ${W0-br}px ${H0-bb}px ${bl}px)`;
-  const wrap=document.createElement('div');wrap.className='qxarm';wrap.style.clipPath=clip;const img=document.createElement('img');img.src='art/ui/mc_sword_arm.webp';img.alt='';img.draggable=false;img.style.width=AW+'px';img.style.height=AH+'px';wrap.appendChild(img);root.insertBefore(wrap,svg);
+  /* v74b five hand poses (base art + four made on the local model): emitter point in the picture (0..1) and the hilt's own tilt in degrees */const PS=[['',.495,.103,0],['_l',.187,.191,-42],['_r',.768,.173,28],['_w',.851,.39,32],['_f',.126,.691,-100]].map(([k,x,y,a])=>({k,x,y,a}));
+  const wrap=document.createElement('div');wrap.className='qxarm';wrap.style.clipPath=clip;for(const p of PS){const im=document.createElement('img');im.src='art/ui/mc_sword_arm'+p.k+'.webp';im.alt='';im.draggable=false;im.style.width=AW+'px';im.style.height=AH+'px';im.style.opacity=p.k?0:1;wrap.appendChild(im);p.im=im}root.insertBefore(wrap,svg);let pose=PS[0],gT=0,fu=-1e9,pv={x:0,y:0,t:0,vx:0};
   const bs=el('svg',{class:'qxblade',width:W0,height:H0,viewBox:`0 0 ${W0} ${H0}`});bs.style.clipPath=clip;root.appendChild(bs);
   const sm=el('polygon',{class:'qxbl-s'},bs),gl=el('polygon',{class:'qxbl-g',filter:'url(#qxg)'},bs),bd=el('polygon',{class:'qxbl-b'},bs),cr=el('polygon',{class:'qxbl-c'},bs),em=el('circle',{class:'qxbl-e',r:9*s,filter:'url(#qxg)'},bs);
   let hx=REST,ang=-8,lift=AH*.9,tx=null,ty=null,P=null,fk=null,Hs=[],last=performance.now();
   /* tapered energy blade: narrow at the emitter, widest a third of the way up, sharp point */
   const shape=(ex,ey,x,y,w)=>{const dx=x-ex,dy=y-ey,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,L=[],R=[];for(const [t,k] of [[0,.7],[.3,1],[.86,.78],[1,0]]){const px=ex+dx*t,py=ey+dy*t;L.push((px+nx*w*k).toFixed(1)+','+(py+ny*w*k).toFixed(1));R.push((px-nx*w*k).toFixed(1)+','+(py-ny*w*k).toFixed(1))}return L.concat(R.reverse().slice(1)).join(' ')};
   const frame=()=>{if(!root.isConnected)return;requestAnimationFrame(frame);const t=performance.now(),dt=Math.min(50,t-last);last=t;const fx=fk&&t-fk.t<240?fk:null,tg=P||fx;
-   const wx=tg?clamp(tg.x+bw*(PT?.08:.14),bl+AW*.45,br-AW*.45):REST;hx+=(wx-hx)*(1-Math.exp(-dt/(tg?55:120)));
+   const wx=tg?clamp(REST+(tg.x+bw*(PT?.04:.08)-REST)*(PT?.35:.55),bl+AW*.45,br-AW*.45):REST;/* the hand follows only part of the way, so the arm visibly leans into the cut */hx+=(wx-hx)*(1-Math.exp(-dt/(tg?55:120)));
    lift+=((over?AH*.9:tg?-AH*.07:Math.sin(t/420)*AH*.012)-lift)*(1-Math.exp(-dt/(over?90:70)));const py=PY+lift;
-   const wa=tg?clamp(Math.atan2(tg.x-hx,py-tg.y)*57.3,-62,62):-8+Math.sin(t/700)*2;ang+=(wa-ang)*(1-Math.exp(-dt/(tg?40:110)));
-   img.style.transform=`translate(${(hx-AW/2).toFixed(1)}px,${(py-AH).toFixed(1)}px) rotate(${ang.toFixed(2)}deg)`;
-   const a=ang/57.3,ca=Math.cos(a),sa=Math.sin(a),ex=hx+EX*ca-EY*sa,ey=py+EX*sa+EY*ca,rx=ex+sa*RL,ry=ey-ca*RL;
+   const wa=tg?clamp(Math.atan2(tg.x-hx,py-tg.y)*57.3,-80,70):-8+Math.sin(t/700)*2;ang+=(wa-ang)*(1-Math.exp(-dt/(tg?40:110)));
+   /* pick the pose: a short wind-up right after we grab, a follow-through after a fast swing to the left, otherwise the pose whose hilt already leans the way we aim */if(P&&pv.vx<-1.6*s)fu=t;let np=fx&&t-fk.t<90||P&&t-gT<100?PS[3]:t-fu<170?PS[4]:ang<(pose===PS[1]?-8:-13)?PS[1]:ang>(pose===PS[2]?7:12)?PS[2]:PS[0];if(np!==pose){pose.im.style.opacity=0;np.im.style.opacity=1;pose=np}
+   /* poses whose emitter sits low in the picture are raised, so the hilt stays at about the same height */const py2=py-(pose.y-.103)*AH*.75,rot=clamp(ang-pose.a,-34,34),a=rot/57.3,ca=Math.cos(a),sa=Math.sin(a),EXp=(pose.x-.5)*AW,EYp=(pose.y-1)*AH,ex=hx+EXp*ca-EYp*sa,ey=py2+EXp*sa+EYp*ca,ta=(pose.a+rot)/57.3,rx=ex+Math.sin(ta)*RL,ry=ey-Math.cos(ta)*RL;
+   const tf=`translate(${(hx-AW/2).toFixed(1)}px,${(py2-AH).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;for(const p of PS)p.im.style.transform=tf;
    if(tx==null){tx=rx;ty=ry}if(P){tx=P.x;ty=P.y}else{const g=1-Math.exp(-dt/(fx?30:90));tx+=((fx?fx.x:rx)-tx)*g;ty+=((fx?fx.y:ry)-ty)*g}
-   let bx2=tx,by2=ty;const bl2=Math.hypot(bx2-ex,by2-ey);if(bl2<RL*.45){const k=RL*.45/(bl2||1);bx2=ex+(bl2?(bx2-ex)*k:sa*RL*.45);by2=ey+(bl2?(by2-ey)*k:-ca*RL*.45)}
+   let bx2=tx,by2=ty;const bl2=Math.hypot(bx2-ex,by2-ey);if(bl2<RL*.45){const k=RL*.45/(bl2||1);bx2=ex+(bl2?(bx2-ex)*k:Math.sin(ta)*RL*.45);by2=ey+(bl2?(by2-ey)*k:-Math.cos(ta)*RL*.45)}
    const w=(TCH?11:9)*s*(1+.07*Math.sin(t/37));gl.setAttribute('points',shape(ex,ey,bx2,by2,w*2.3));bd.setAttribute('points',shape(ex,ey,bx2,by2,w));cr.setAttribute('points',shape(ex,ey,bx2,by2,w*.42));em.setAttribute('cx',ex.toFixed(1));em.setAttribute('cy',ey.toFixed(1));
    /* fast swing: a faint fan between the emitter and the last few tip positions (motion smear) */Hs.push([bx2,by2]);if(Hs.length>7)Hs.shift();const sp=Math.hypot(bx2-Hs[0][0],by2-Hs[0][1]);if(sp>50*s){sm.setAttribute('points',[[ex,ey],...Hs].map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));sm.setAttribute('opacity',Math.min(.5,sp/(500*s)).toFixed(2))}else sm.setAttribute('opacity',0)};
   requestAnimationFrame(frame);
-  return{aim(x,y){P={x,y}},release(){P=null},flick(x,y){fk={x,y,t:performance.now()};o.onSwing&&o.onSwing()}}})():null;
+  return{aim(x,y){const t=performance.now();if(!P){gT=t;pv={x,y,t,vx:0}}else if(t-pv.t>8){pv={x,y,t,vx:(x-pv.x)/(t-pv.t)*.6+pv.vx*.4}}P={x,y}},release(){P=null},flick(x,y){fk={x,y,t:performance.now()};o.onSwing&&o.onSwing()}}})():null;
   /* v73b light blade (wave parry + missiles): the drag IS our energy sword. Drawn live; every stroke stays on screen as a slash scar that fades out (it outlives the QTE overlay) */
  const LB=(()=>{let SL=null,SK=null;const TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches,BWD=(TCH?24:21)*s;
   const layer=()=>{SL=document.getElementById('qxscars');if(!SL){SL=el('svg',{id:'qxscars'});document.body.appendChild(SL);const df=el('defs',{},SL),f=el('filter',{id:'qxsg',x:'-60%',y:'-60%',width:'220%',height:'220%'},df);el('feGaussianBlur',{stdDeviation:'9'},f)}SL.setAttribute('width',W0);SL.setAttribute('height',H0);SL.setAttribute('viewBox',`0 0 ${W0} ${H0}`)};
