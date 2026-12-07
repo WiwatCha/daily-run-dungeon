@@ -82,9 +82,10 @@ charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.0
 shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
 // ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
-const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk','eswish'/* v73f: MC energy sword swing (TUM's SFX) */,'pulse'/* v73e: enemy energy shot (TUM's SFX) */,'sparry'/* v75b: parry success (TUM's SWORD PARRY) */,'sfdmg'/* v78: STARFIRE hits the player (TUM's SW-SLASH-DAMAGE) */];
-function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;try{vicLoad()}catch(e){}SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v=58g').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
+const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk','eswish'/* v73f: MC energy sword swing (TUM's SFX) */,'pulse'/* v73e: enemy energy shot (TUM's SFX) */,'sparry'/* v75b: parry success (TUM's SWORD PARRY) */,'sfdmg'/* v78: STARFIRE hits the player (TUM's SW-SLASH-DAMAGE) */,'yip','arf'/* v79: Hewie puppy barks */];
+function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;try{vicLoad()}catch(e){}SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v=79a').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
 function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
+/* v79: Hewie barks when you walk into his shop (js/hewie.js calls it) */window.hwBark=()=>{try{loadSmp();smp(Math.random()<.5?'yip':'arf',.7)}catch(e){}};
 [['big','hit',.6],['hurt','hurt',.75]].forEach(([k,n,v])=>{const o=SFX[k];SFX[k]=(...a)=>{if(!smp(n,v))o(...a)}});
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 // v53 missile intercept (v58: mboom cut to a 0.6 s blast that starts at sample 0): loud layered explosion (sample + sub-bass thump + crackle)
@@ -1269,7 +1270,7 @@ const qsCan=()=>!!(S.camp&&S.run&&!S.run.train&&S.qsNode&&S.screen==='fight');
 function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.clear.length>0,done=LS.get('ddr3-run-'+TODAY);
  let ni=PLANETS.findIndex((pl,i)=>planetOpen(i)&&!C.clear.includes(pl.id));if(ni<0){ni=0;PLANETS.forEach((pl,i)=>{if(planetOpen(i))ni=i})}
  const pl=PLANETS[ni],ec=ELEM[pl.el],dm=difMax(ni),full=heroImg(cap,{full:1})||heroSrc(cap,{full:1}),crew=ALLIDS.filter(id=>P.own[id]).length;
- const nav=[['home',TX('ห้องควบคุม')],['stars',TX('แผนที่ดาว')],['deck',TX('ลูกเรือ')],['shop',TX('สรรหา')],['ark',TX('ยาน ARK')],['riftv','Trial']];
+ const nav=[['home',TX('ห้องควบคุม')],['stars',TX('แผนที่ดาว')],['deck',TX('ลูกเรือ')],['shop',TX('ไถ่ตัว')],['ark',TX('ยาน ARK')],['riftv','Trial']];
  const nc=C.clear.length,bst=nc<2?'dmg':nc<5?'mid':'ok';
  // Layout: every panel is a grid area of .br-ui (css/control-room.css). Check with: node tools/layout/check.mjs
  return`<div class="bridge st-${bst}" style="--ec:${ec.c}"><div class="br-bg" style="background-image:url(art/bridge/${bst}.webp)"></div>${bst==='dmg'?'<div class="br-alarm"></div><div class="br-spark"></div>':''}<div class="br-shade"></div>
@@ -1358,10 +1359,10 @@ function rHelp(){const n=deckRoles(),need=rNeed();return`<b>${TX('เลือ�
 // ===== v20 recruit terminal (replaces gacha): pick exactly who you want, pay scrap =====
 const SHOPC=[100,250,500,1000],shopCost=id=>SHOPC[CARDS[id].r]*((P.own[id]||0)?.6:1)*(dealOn(id)?.5:1)|0;
 // Paw-Shop daily deal: one SR+ recruit at -50%, once per day (P.deal = day it was used)
-const dealId=()=>{const pool=IDS.filter(id=>shopOK(id)&&CARDS[id].r>=1);return pool.length?pool[hsh('deal'+TODAY)%pool.length]:null},dealOn=id=>id===dealId()&&P.deal!==TODAY;
+const dealId=()=>{const pool=IDS.filter(id=>shopOK(id)&&CARDS[id].r>=1&&!(NOMETA&&P.own[id]));return pool.length?pool[hsh('deal'+TODAY)%pool.length]:null},dealOn=id=>id===dealId()&&P.deal!==TODAY;
 const shopOK=id=>{const c=CARDS[id];if(!c||c.cpt)return false;const bossIds=PLANETS.map(p=>p.boss);return!bossIds.includes(id)||!!P.own[id]};
-function buy(id){if(!shopOK(id)||(P.own[id]||0)>=STARMAX+1){SFX.deny();return}const c=shopCost(id);if((P.mat.scrap||0)<c){SFX.deny();S.msg=TX('Galaxy Coinไม่พอ · ออกภารกิจบนดาวเพื่อเก็บเพิ่ม');render();return hw('deny')}
- const dl=dealOn(id);P.mat.scrap-=c;if(dl)P.deal=TODAY;const g=grant(id);saveP();S.shopRes=g;S.msg=null;(CARDS[id].r>=2?SFX.rare:SFX.card)();render();hw(dl?'deal':'buy')}
+function buy(id){if(!shopOK(id)||(NOMETA&&P.own[id])||(P.own[id]||0)>=STARMAX+1){SFX.deny();return}const c=shopCost(id);if((P.mat.scrap||0)<c){SFX.deny();S.msg=TX('Galaxy Coinไม่พอ · ออกภารกิจบนดาวเพื่อเก็บเพิ่ม');render();return hw('deny')}
+ const dl=dealOn(id);P.mat.scrap-=c;if(dl)P.deal=TODAY;const g=grant(id);if(g.isNew)g.note=TX('เป็นอิสระแล้ว! กลับมาร่วมทีม');saveP();S.shopRes=g;S.msg=null;(CARDS[id].r>=2?SFX.rare:SFX.card)();render();hw(dl?'deal':'free')}
 // v49 Captain's Log: achievements that pay Stellar Crystals (replaces the 7-day login + daily quests; nothing to do daily)
 const CLOG=[['fw1','ชนะการต่อสู้ครั้งแรก',()=>P.fw||0,1,1],['fw10','ชนะการต่อสู้ 10 ครั้ง',()=>P.fw||0,10,2],['fw50','ชนะการต่อสู้ 50 ครั้ง',()=>P.fw||0,50,3],
  ['pf10','ปัด PERFECT 10 ครั้ง',()=>(P.lg||{}).perf||0,10,1],['pf100','ปัด PERFECT 100 ครั้ง',()=>(P.lg||{}).perf||0,100,2],['pf500','ปัด PERFECT 500 ครั้ง',()=>(P.lg||{}).perf||0,500,3],
@@ -1555,11 +1556,11 @@ card(){const id=S.cid,c=CARDS[id],st=cardStats(id),n=stars(id),rl=P.rolls[id]||[
  ${NOMETA?'':`<section class="glass"><h2>${TX("อุปกรณ์")}</h2><p class="sub">${TX("อาวุธ เกราะ และแกนพลังงานอัปเกรดได้ที่ยาน ARK")} · ${ARMS[fav].i} ${ARMS[fav].n} +${(P.gear[id]||{}).w||0}</p>${UNL().ark?`<button class="btn gold" data-a="ark">${TX("ไปยาน ARK")}</button>`:''}</section>`}`},
 shop(){const f=S.sf||'all',r=S.shopRes,ids=IDS.filter(id=>shopOK(id)&&(f==='all'||(f==='new'?!P.own[id]:CARDS[id].role===f))).sort((a,b)=>dealOn(b)-dealOn(a)||(P.own[a]?1:0)-(P.own[b]?1:0)||CARDS[a].r-CARDS[b].r||shopCost(a)-shopCost(b));
  const fb=(k,t)=>`<button class="btn sm ${f===k?'on':''}" data-a="sfilt" data-f="${k}">${t}</button>`;
- return`${backBar(TX('ศูนย์สรรหาลูกเรือ'))}<section class="glass pawv pawtop">${pawShop()}</section><section class="glass shopv"><div class="row"><h2>${TX('ศูนย์สรรหาลูกเรือ')}</h2><span class="sp"></span><span class="chip gold">${GCI} ${(P.mat.scrap||0).toLocaleString()}</span></div>
- <p class="sub">${TX('ไม่มีการสุ่ม เลือกคนที่อยากได้แล้วใช้Galaxy Coinแลกได้เลย · ซื้อซ้ำคนเดิม = ได้ดาวเพิ่ม (ถูกลง 40%) · ลูกเรือระดับบอสต้องช่วยบนดาวก่อน · กัปตัน CPT ได้จากการเคลียร์ดาวเท่านั้น')}</p>
+ return`${backBar(TX('ไถ่ตัวลูกเรือ'))}<section class="glass pawv pawtop">${pawShop()}</section><section class="glass shopv"><div class="row"><h2>${TX('ไถ่ตัวลูกเรือ')}</h2><span class="sp"></span><span class="chip gold">${GCI} ${(P.mat.scrap||0).toLocaleString()}</span></div>
+ <p class="sub">${TX('ลูกเรือของเราถูกโจรอวกาศจับไปขายเป็นทาส ใช้Galaxy Coinไถ่ตัวให้เป็นอิสระ แล้วเธอจะกลับมาร่วมทีม · บางคนไม่ได้ถูกจับหรอก แค่หลงความน่ารักของ Hewie จนไม่ยอมกลับยาน · ลูกเรือระดับบอสต้องช่วยบนดาวก่อน · กัปตัน CPT ได้จากการเคลียร์ดาวเท่านั้น')}</p>
  <div class="rhelp">${rHelp()}</div><div class="row sfil">${fb('all',TX('ทั้งหมด'))}${fb('new',TX('ยังไม่มี'))}${fb('atk',ICO.atk+ROLE.atk.n)}${fb('def',ICO.def+ROLE.def.n)}${fb('sup',ICO.sup+ROLE.sup.n)}</div>
  ${r?`<div class="shopres"><div class="srart">${heroArt(r.id)}</div><div><b>${E(CARDS[r.id].n)}</b> <span class="chip gold">${E(r.note)}</span></div></div>`:''}
- <div class="shopg">${ids.map(id=>{const c=shopCost(id),mx=(P.own[id]||0)>=STARMAX+1,can=(P.mat.scrap||0)>=c&&!mx;return`<div class="shopi ${dealOn(id)?'deal':''}">${dealOn(id)?'<span class="dribbon">-50%</span>':''}${tile(id)}${rGuide(id)}<button class="btn sm ${can?'main':''}" data-a="buy" data-id="${id}" ${can?'':'disabled'}>${mx?TX('ดาวเต็ม'):`${P.own[id]?'★+1':TX('รับเข้าทีม')} · ${GCI}${c.toLocaleString()}`}</button></div>`}).join('')}</div></section>`},
+ <div class="shopg">${ids.map(id=>{const c=shopCost(id),mx=NOMETA?!!P.own[id]:(P.own[id]||0)>=STARMAX+1,can=(P.mat.scrap||0)>=c&&!mx;return`<div class="shopi ${dealOn(id)?'deal':''}">${dealOn(id)?'<span class="dribbon">-50%</span>':''}${tile(id)}${rGuide(id)}<button class="btn sm ${can?'main':''}" data-a="buy" data-id="${id}" ${can?'':'disabled'}>${mx?(NOMETA?TX('อยู่ในทีมแล้ว ✓'):TX('ดาวเต็ม')):`${P.own[id]?'★+1':TX('ไถ่ตัว')} · ${GCI}${c.toLocaleString()}`}</button></div>`}).join('')}</div></section>`},
 help(){return`<section class="glass"><h2>${TX("วิธีเล่นใน 30 วินาที")}</h2>${guide()}<h2>${TX("ธาตุ")}</h2>${EL.chart()}<p class="sub">${TX("ไม่ชอบกดจังหวะ? เปิด")} "${TX("โหมดช่วยกดจังหวะ")}" ${TX("ในหน้าแรก")}</p><div class="row"><button class="btn main" data-a="closehelp">${TX("ปิด")}</button></div></section>`}};
 // ----- v16 intro video: NEW GAME's click is the gesture that lets it play with sound; if the browser still blocks it, play muted + offer a tap -----
 function introRun(){const v=document.querySelector&&document.querySelector('#introv');if(!v||window.__auto)return act('introend');
