@@ -275,3 +275,7 @@ html.low body.hud2[data-view=fight] .hx .foeinfo .ehp::before,html.low body.hud2
  body.hud2[data-view=fight] .hand [data-a=play]::after{top:-$22!important;min-width:$40!important;height:$36!important;padding:0 $8!important;font-size:$20!important;line-height:$30!important;border-bottom-width:$4!important}
 }
 @media (pointer:coarse){body.hud2[data-view=fight] .hand [data-a=play]::after,body.hud2[data-view=fight] .sx3 .sx-un::after,body.hud2[data-view=fight] .ctrend .pck{display:none!important}}
+/* v75 (TUM): gun + ammo panel sits just left of the leftmost hand card (same look); the hand shifts right to make room and the Nova/MC hint box rises above the gun so nothing covers it */
+body.hud2[data-view=fight] section.me{right:$598!important}
+body.hud2[data-view=fight] .stagewrap .ammoui{right:auto!important;left:$256!important}
+body.hud2[data-view=fight] #bark{bottom:$345!important}
