@@ -65,6 +65,14 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   return {x:bx,y:by}}
  function tutHand(x0,y0,x1,y1,txt){const h=document.createElement('div');h.className='qxhand';root.appendChild(h);let k=0;const mv=()=>{if(over||!h.isConnected)return;k=(k+.012)%1.25;const u=Math.min(1,k);h.style.transform=`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px)`;h.style.opacity=k>1?0:.9;requestAnimationFrame(mv)};requestAnimationFrame(mv);
   const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>⏱ SLOW ×0.3 · ${TX('ท่าใหม่')}</i>${o.tut>1?txt:''}`;b.style.top=Math.max(cy+70*s,Math.min(H0-110,(WP&&WP.box?WP.box.b:H0)-130*s))+'px';root.appendChild(b)}
+ /* v73b light blade (wave parry + missiles): the drag IS our energy sword. Drawn live; every stroke stays on screen as a slash scar that fades out (it outlives the QTE overlay) */
+ const LB=(()=>{let SL=null,SK=null;const TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches,BWD=(TCH?17:14)*s;
+  const layer=()=>{SL=document.getElementById('qxscars');if(!SL){SL=el('svg',{id:'qxscars'});document.body.appendChild(SL);const df=el('defs',{},SL),f=el('filter',{id:'qxsg',x:'-50%',y:'-50%',width:'200%',height:'200%'},df);el('feGaussianBlur',{stdDeviation:'7'},f)}SL.setAttribute('width',W0);SL.setAttribute('height',H0);SL.setAttribute('viewBox',`0 0 ${W0} ${H0}`)};
+  const ribbon=(P,live)=>{const n=P.length;if(n<2)return'';const Lf=[],Rt=[];for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,t=i/(n-1),h=BWD*(live?Math.pow(t,.7)*(t>.93?(1-t)/.07*.6+.4:1):Math.pow(Math.sin(Math.PI*t),.55));Lf.push((P[i][0]-dy/l*h).toFixed(1)+','+(P[i][1]+dx/l*h).toFixed(1));Rt.push((P[i][0]+dy/l*h).toFixed(1)+','+(P[i][1]-dx/l*h).toFixed(1))}return Lf.concat(Rt.reverse()).join(' ')};
+  const draw=live=>{if(!SK)return;const P=live?SK.p.slice(-16):SK.p,pts=ribbon(P,live);SK.a.setAttribute('points',pts);SK.b.setAttribute('points',pts);SK.c.setAttribute('points',P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));const h=P[P.length-1];SK.h.setAttribute('cx',h[0]);SK.h.setAttribute('cy',h[1]);SK.h.setAttribute('opacity',live?1:0)};
+  const fin=()=>{if(!SK)return;const k=SK;SK=null;if(k.p.length<3){k.g.remove();return}SK=k;SK.p=k.p.slice(-34);draw(false);SK=null;k.g.classList.add('fade');setTimeout(()=>k.g.remove(),1000)};
+  return{start(x,y){fin();layer();const g=el('g',{class:'qxsc'},SL);SK={g,p:[[x,y]],a:el('polygon',{class:'qxsc-a',filter:'url(#qxsg)'},g),b:el('polygon',{class:'qxsc-b'},g),c:el('polyline',{class:'qxsc-c'},g),h:el('circle',{r:BWD*.9,class:'qxsc-h',filter:'url(#qxsg)',opacity:0},g)}},
+   move(x,y){if(!SK)return;const q=SK.p[SK.p.length-1];if(Math.hypot(x-q[0],y-q[1])>=3){SK.p.push([x,y]);if(SK.p.length>60)SK.p.shift();draw(true)}},end:fin}})();
  // ---- pointer + trail ----
  let down=null,moved=false;
  const onDown=e=>{e.preventDefault();down={x:e.clientX,y:e.clientY,t:now()};tpts=[[e.clientX,e.clientY]];moved=false;try{root.setPointerCapture(e.pointerId)}catch(_){}st.down&&st.down(e.clientX,e.clientY)};
@@ -122,29 +130,35 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  }
  else if(kind==='parry'&&WP&&o.wave){/* v73 WAVE PARRY: the foe swings and a slash wave flies at us. Drag across it before it lands = parried; wait until it turns gold = PERFECT. No gauge, no arrow, no early miss. */
   const LV=o.lv||0,TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,B=WP.box||{l:0,t:0,r:W0,b:H0},pc='#ff3b5c',gd='#ffc533';
-  const D=[1250,1050,900][LV]*slow,GLD=[340,270,210][LV]*slow*(o.wm||1),LD=(o.lead||0)*.5+(o.hold||0),n=o.n||1,GAP=430*slow,bw=B.r-B.l,mx=(B.l+B.r)/2,SZ=TOUCH?1.15:1,push=k=>{try{window.RIG&&RIG.push&&RIG.push(k)}catch(e){}};
-  W=LD+(n-1)*GAP+D+200;root.classList.add('qx-wave');clearTimeout(fb);const fb2=setTimeout(()=>{push(0);end('miss')},W+2500);push(0);
-  const WV=[];for(let i=0;i<n;i++){const sd=i%2?-1:1,ex=clamp(mx+(i?sd*bw*.16:(cx<mx?-1:1)*bw*.05),B.l+90*s,B.r-90*s),ey=Math.min(H0-70*s,Math.max(cy+190*s,B.b-80*s)),qx=(cx+ex)/2+sd*70*s,qy=(cy+ey)/2-30*s;
-   const g=el('g',{class:'qxwave',opacity:0},G);el('path',{d:'M-100,0 Q0,-80 100,0 Q0,-18 -100,0 Z',class:'qxwv-g',filter:'url(#qxg)'},g);el('path',{d:'M-100,0 Q0,-80 100,0 Q0,-18 -100,0 Z',class:'qxwv-c'},g);el('path',{d:'M-92,-3 Q0,-64 92,-3',fill:'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round'},g);
-   WV.push({i,g,ex,ey,qx,qy,t0:LD+i*GAP,tilt:sd*22,x:cx,y:cy,L:0,u:0,gold:false,done:false,res:null})}
-  if(o.tut>1)root.classList.add('qx-tutc');hint(TX('<b>ลากฟันผ่านคลื่นดาบ</b>ก่อนถึงตัว · รอให้เป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));
+  const D=[1250,1050,900][LV]*slow,GLD=[340,270,210][LV]*slow*(o.wm||1),LD=(o.lead||0)*.5+(o.hold||0),n=o.n||1,GAP=430*slow,bw=B.r-B.l,mx=(B.l+B.r)/2,SZ=TOUCH?1.15:1,push=k=>{try{window.RIG&&RIG.push&&RIG.push(k)}catch(e){}},RG=!!o.ranged;
+  W=LD+(n-1)*GAP+D+200;root.classList.add('qx-wave');clearTimeout(fb);const fb2=setTimeout(()=>{push(0);LB.end();end('miss')},W+2500);push(0);
+  const WV=[];for(let i=0;i<n;i++){const sd=i%2?-1:1,ex=clamp(mx+(i?sd*bw*.16:(cx<mx?-1:1)*bw*.05),B.l+90*s,B.r-90*s),ey=Math.min(H0-70*s,Math.max(cy+190*s,B.b-80*s)),CR='M-100,0 Q0,-80 100,0 Q0,-18 -100,0 Z';let qx=(cx+ex)/2+sd*70*s,qy=(cy+ey)/2-30*s;
+   /* the wave leaves the weapon the way the foe really attacks: a slash flies off sideways from the blade (the way it swings), a shot flies straight out of the muzzle; then it bends in toward us */
+   if(!WP.st&&WP.piv){const ax=cx-WP.piv.x,ay=cy-WP.piv.y,al=Math.hypot(ax,ay);if(al>20*s){const R=Math.min(230*s,Math.hypot(ex-cx,ey-cy)*.55),dx=RG?ax/al:-ay/al*sd,dy=RG?ay/al:ax/al*sd;qx=clamp(cx+dx*R,B.l+40*s,B.r-40*s);qy=clamp(cy+dy*R,B.t+40*s,B.b-60*s)}}
+   const gh=[0,1,2].map(k=>{const q=el('g',{class:'qxwave qxwv-gh'+(RG?' shot':''),opacity:0},G);RG?el('circle',{r:46,class:'qxwv-c'},q):el('path',{d:CR,class:'qxwv-c'},q);return q});
+   const g=el('g',{class:'qxwave'+(RG?' shot':''),opacity:0},G);
+   if(RG){el('circle',{r:74,class:'qxwv-g',filter:'url(#qxg)'},g);el('circle',{r:46,class:'qxwv-c'},g);el('circle',{r:20,fill:'#fff'},g);el('circle',{r:92,class:'qxwv-r'},g);for(const a of [0,90,180,270])el('line',{x1:78,y1:0,x2:108,y2:0,class:'qxwv-r',transform:`rotate(${a})`},g)}
+   else{el('path',{d:CR,class:'qxwv-g',filter:'url(#qxg)'},g);el('path',{d:CR,class:'qxwv-c'},g);el('path',{d:'M-92,-3 Q0,-64 92,-3',fill:'none',stroke:'#fff','stroke-width':4,'stroke-linecap':'round'},g)}
+   WV.push({i,g,gh,born:false,ex,ey,qx,qy,t0:LD+i*GAP,tilt:sd*22,x:cx,y:cy,L:0,u:0,gold:false,done:false,res:null})}
+  if(o.tut>1)root.classList.add('qx-tutc');hint(RG?TX('<b>แตะยิงสกัด</b>หรือลากฟันกระสุนพลังงาน · รอให้เป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'):TX('<b>ลากฟันผ่านคลื่นดาบ</b>ก่อนถึงตัว · รอให้เป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));
   if(o.tut){const w=WV[0],h=document.createElement('div');h.className='qxhand';root.appendChild(h);const u=.82,v=1-u,hx=v*v*cx+2*v*u*w.qx+u*u*w.ex,hy=v*v*cy+2*v*u*w.qy+u*u*w.ey,tc=w.t0+D*u,R=150*s;
    const mv=()=>{if(over||!h.isConnected)return;const t=now(),k=clamp((t-(tc-220*slow))/(440*slow),0,1);h.style.transform=`translate(${hx-R+2*R*k}px,${hy+R*.55-1.1*R*k}px)`;h.style.opacity=t<tc-500*slow||k>=1?.3:.95;requestAnimationFrame(mv)};requestAnimationFrame(mv);
-   if(o.tut>1){const bx=document.createElement('div');bx.className='qxtut';bx.innerHTML=`<i>⏱ SLOW · ${TX('ท่าใหม่')}</i>`+TX('ศัตรูฟัน<b style="color:#ff3b5c">คลื่นดาบ</b>มา · <b>ลากฟันผ่านมัน</b>ก่อนถึงตัว');bx.style.top=Math.max(8,B.t+8)+'px';root.appendChild(bx)}}
+   if(o.tut>1){const bx=document.createElement('div');bx.className='qxtut';bx.innerHTML=`<i>⏱ SLOW · ${TX('ท่าใหม่')}</i>`+(RG?TX('ศัตรูยิง<b style="color:#ff7a3c">กระสุนพลังงาน</b>มา · <b>แตะยิงสกัด</b> หรือลากฟันก็ได้'):TX('ศัตรูฟัน<b style="color:#ff3b5c">คลื่นดาบ</b>มา · <b>ลากฟันผ่านมัน</b>ก่อนถึงตัว'));bx.style.top=Math.max(8,B.t+8)+'px';root.appendChild(bx)}}
   const dseg=(c,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?clamp(((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2,0,1):0;return Math.hypot(c[0]-a[0]-dx*t,c[1]-a[1]-dy*t)};
   let lastP=null,fin=false;
-  const finish=()=>{if(fin||!WV.every(w=>w.done))return;fin=true;clearTimeout(fb2);push(0);const m=WV.filter(w=>w.res==='miss').length,pf=WV.every(w=>w.res==='perfect');setTimeout(()=>end(m?'miss':pf?'perfect':'good'),m?0:150)};
-  const cutW=(w,sx,sy)=>{if(w.done)return;w.done=true;const pf=w.gold;w.res=pf?'perfect':'good';const l=Math.hypot(sx,sy)||1,ux=sx/l,uy=sy/l,c=pf?gd:'#7fd4ff',R=w.L*1.25;
+  const finish=()=>{if(fin||!WV.every(w=>w.done))return;fin=true;setTimeout(LB.end,520);clearTimeout(fb2);push(0);const m=WV.filter(w=>w.res==='miss').length,pf=WV.every(w=>w.res==='perfect');setTimeout(()=>end(m?'miss':pf?'perfect':'good'),m?0:150)};
+  const cutW=(w,sx,sy)=>{if(w.done)return;w.done=true;w.gh.forEach(q=>q.setAttribute('opacity',0));const pf=w.gold;w.res=pf?'perfect':'good';const l=Math.hypot(sx,sy)||1,ux=sx/l,uy=sy/l,c=pf?gd:'#7fd4ff',R=w.L*1.25;
    burst(w.x,w.y,c,true);streak(w.x-ux*R,w.y-uy*R,w.x+ux*R,w.y+uy*R,pf?'#fff3c4':'#bff6ff');for(let q=0;q<12;q++){const A=Math.random()*6.28,r=(40+Math.random()*80)*s;const sp=el('line',{x1:w.x,y1:w.y,x2:w.x+Math.cos(A)*r,y2:w.y+Math.sin(A)*r,stroke:q%2?gd:'#fff','stroke-width':3*s,'stroke-linecap':'round'},FXL);setTimeout(()=>sp.remove(),220)}
    /* the wave is knocked away along OUR cut */w.kx=ux;w.ky=uy;w.kt=now();w.g.classList.add('cut');root.classList.add('qxclash');setTimeout(()=>root.classList.remove('qxclash'),200);try{window.FX&&FX.hitStop&&FX.hitStop(pf?120:70);window.FX&&FX.shakeK&&FX.shakeK(pf?18:10,pf?260:180)}catch(e){}o.onHit&&o.onHit();finish()};
-  st.down=(x,y)=>{lastP=[x,y]};st.up=()=>{lastP=null};
-  st.move=(x,y)=>{if(!down||fin)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];if(Math.hypot(q[0]-p[0],q[1]-p[1])<4)return;lastP=q;for(const w of WV)if(!w.done&&w.u>.04&&dseg([w.x,w.y],p,q)<=w.L*.8)cutW(w,q[0]-p[0],q[1]-p[1])};
+  st.down=(x,y)=>{lastP=[x,y];LB.start(x,y);if(RG&&!fin)for(const w of WV)if(!w.done&&w.u>.04&&Math.hypot(x-w.x,y-w.y)<=Math.max(w.L*.85,(TOUCH?46:34)*s)){if(o.onShot)o.onShot(w.x,w.y);else streak(mx,Math.min(H0,B.b)-10*s,w.x,w.y,'#ffe08a');cutW(w,w.x-mx,w.y-B.b);break}};st.up=()=>{lastP=null;LB.end()};
+  st.move=(x,y)=>{if(down)LB.move(x,y);if(!down||fin)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];if(Math.hypot(q[0]-p[0],q[1]-p[1])<4)return;lastP=q;for(const w of WV)if(!w.done&&w.u>.04&&dseg([w.x,w.y],p,q)<=w.L*.8)cutW(w,q[0]-p[0],q[1]-p[1])};
   st.key=()=>{let b=null;for(const w of WV)if(!w.done&&w.u>.04&&(!b||w.u>b.u))b=w;if(b)cutW(b,1,-.6)};st.swipe=null;
   st.tick=()=>{const t=now();let pk=0;
    for(const w of WV){const tl=t-w.t0;if(tl<0)continue;if(tl<D*.6)pk=(w.i%2?-1:1)*clamp(tl/(260*slow),0,1);
     if(w.done){if(w.kt!=null){const k=(t-w.kt)/260;w.g.setAttribute('transform',`translate(${w.x+w.kx*k*260*s},${w.y+w.ky*k*260*s}) rotate(${w.rot+k*140}) scale(${w.L/100*(1+k*.4)})`);w.g.setAttribute('opacity',Math.max(0,1-k))}continue}
-    const u=tl/D;if(u>=1){w.done=true;w.res='miss';w.g.setAttribute('opacity',0);burst(w.ex,w.ey,pc,true);finish();continue}
-    const v=1-u,x=v*v*cx+2*v*u*w.qx+u*u*w.ex,y=v*v*cy+2*v*u*w.qy+u*u*w.ey;w.u=u;w.x=x;w.y=y;w.L=(34+116*Math.pow(u,1.5))*s*SZ;w.rot=Math.atan2(w.ey-cy,w.ex-cx)*180/Math.PI-90+w.tilt;
+    const u=tl/D;if(u>=1){w.done=true;w.res='miss';w.g.setAttribute('opacity',0);w.gh.forEach(q=>q.setAttribute('opacity',0));burst(w.ex,w.ey,pc,true);finish();continue}
+    const v=1-u,x=v*v*cx+2*v*u*w.qx+u*u*w.ex,y=v*v*cy+2*v*u*w.qy+u*u*w.ey;w.u=u;w.x=x;w.y=y;w.L=(34+116*Math.pow(u,1.5))*s*SZ;const at=uu=>{const vv=1-uu;return[vv*vv*cx+2*vv*uu*w.qx+uu*uu*w.ex,vv*vv*cy+2*vv*uu*w.qy+uu*uu*w.ey]},hd=Math.atan2(2*v*(w.qy-cy)+2*u*(w.ey-w.qy),2*v*(w.qx-cx)+2*u*(w.ex-w.qx))*180/Math.PI;w.rot=RG?t*.25:hd+90;if(!w.born){w.born=true;burst(cx,cy,pc,true);streak(cx,cy,w.qx,w.qy,pc)}
+    w.gh.forEach((q,k)=>{const uu=u-(k+1)*.05;if(uu<=0){q.setAttribute('opacity',0);return}const P=at(uu);q.setAttribute('opacity',(.34-k*.1)*Math.min(1,u*8));q.setAttribute('transform',`translate(${P[0]},${P[1]}) rotate(${w.rot}) scale(${(34+116*Math.pow(uu,1.5))*s*SZ/100})`)});
     const gold=tl>=D-GLD;if(gold!==w.gold){w.gold=gold;w.g.classList.toggle('gold',gold);if(gold)burst(x,y,gd)}
     w.g.setAttribute('opacity',Math.min(1,u*8));w.g.setAttribute('transform',`translate(${x},${y}) rotate(${w.rot}) scale(${w.L/100})`)}
    if(!fin)push(pk)};
@@ -225,9 +239,12 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    let k2=0;const an=()=>{k2+=1/24;const e=1-Math.pow(1-Math.min(1,k2),3);fb.setAttribute('r',10+70*s*e);fb.setAttribute('opacity',Math.max(0,1-k2*1.6));f2.setAttribute('r',8+90*s*e);f2.setAttribute('opacity',Math.max(0,.9-k2));sw.setAttribute('r',10+150*s*e);sw.setAttribute('opacity',Math.max(0,1-k2));sw.setAttribute('stroke-width',Math.max(.5,6*(1-k2)));
     for(const [a,l] of db){l.setAttribute('x1',x+Math.cos(a)*90*s*e);l.setAttribute('y1',y+Math.sin(a)*90*s*e);l.setAttribute('x2',x+Math.cos(a)*(90*s*e+18*s*(1-k2)));l.setAttribute('y2',y+Math.sin(a)*(90*s*e+18*s*(1-k2)))}
     if(k2<1)requestAnimationFrame(an);else B.remove()};requestAnimationFrame(an);root.classList.add('qxboom');setTimeout(()=>root.classList.remove('qxboom'),260)};
-  const fin=()=>{if(done<n)return;o.onCount&&o.onCount(h);end(h>=n?'perfect':h>=Math.ceil(n/2)?'good':'miss')};
-  const kill=m=>{m.dead=1;done++;h++;boom(m.x,m.y);burst(m.x,m.y,'#ffd166',true);streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
+  const fin=()=>{if(done<n)return;setTimeout(LB.end,520);o.onCount&&o.onCount(h);end(h>=n?'perfect':h>=Math.ceil(n/2)?'good':'miss')};
+  const kill=(m,cut)=>{m.dead=1;done++;h++;boom(m.x,m.y);burst(m.x,m.y,'#ffd166',true);if(cut){}else if(o.onShot)o.onShot(m.x,m.y);else streak(cx,cy+40*s,m.x,m.y,'#3de0ff');m.g.remove();o.onHit&&o.onHit();fin()};
   st.down=(x,y)=>{let best=null,bd=1e9;for(const m of ms){if(m.dead||now()<m.t0)continue;const d=Math.hypot(m.x-x,m.y-y);if(d<HR*1.8&&d<bd){bd=d;best=m}}if(best)kill(best)};
+  if(o.wave){/* v73c: missiles can also be cut down with the light blade */root.classList.add('qx-wave');hint(TX('มิสไซล์พุ่งมา! <b>แตะยิง</b>หรือ<b>ลากฟัน</b>ให้หมดก่อนถึงตัวเรา'));let lp=null;const d0=st.down,ds=(c,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?clamp(((c[0]-a[0])*dx+(c[1]-a[1])*dy)/L2,0,1):0;return Math.hypot(c[0]-a[0]-dx*t,c[1]-a[1]-dy*t)};
+   st.down=(x,y)=>{LB.start(x,y);lp=[x,y];d0(x,y)};st.up=()=>{lp=null;LB.end()};
+   st.move=(x,y)=>{if(!down)return;LB.move(x,y);if(!lp){lp=[x,y];return}const a=lp,b=[x,y];if(Math.hypot(b[0]-a[0],b[1]-a[1])<4)return;lp=b;for(const m of ms){if(m.dead||now()<m.t0)continue;if(ds([m.x,m.y],a,b)<=HR*1.1){const l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l;streak(m.x-ux*90*s,m.y-uy*90*s,m.x+ux*90*s,m.y+uy*90*s,'#bff6ff');kill(m,true)}}}}
   st.key=()=>{let best=null,bp=-1;for(const m of ms){if(m.dead||now()<m.t0)continue;const p=(now()-m.t0)/T;if(p>bp){bp=p;best=m}}if(best)kill(best)};
   st.tick=()=>{const t=now();for(const m of ms){if(m.dead)continue;const p=(t-m.t0)/T;if(p<0){m.g.setAttribute('opacity',0);continue}m.g.setAttribute('opacity',1);
     const e=p*p*(.6+.4*p),wob=Math.sin(p*9+m.t0)*30*s*(1-p),dx=cx-m.sx,dy=cy-m.sy,L=Math.hypot(dx,dy);m.x=m.sx+dx*e-dy/L*wob;m.y=m.sy+dy*e+dx/L*wob;
