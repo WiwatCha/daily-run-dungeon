@@ -1,6 +1,6 @@
 // ===== FX: PixiJS (WebGL) battle stage + full-screen effects. Falls back to no-ops if Pixi/WebGL is unavailable. =====
 window.FX=(function(){
- const stub={ok:false,ready:Promise.resolve(),mount(){},setBg(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},parryResult(){},beat(){},lumenCard(){},lstar(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},con(){},conHit:()=>false,conShatter(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
+ const stub={ok:false,ready:Promise.resolve(),mount(){},setBg(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},foeImpact(){},parryResult(){},beat(){},lumenCard(){},lstar(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},con(){},conHit:()=>false,conShatter(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
  if(typeof PIXI==='undefined'||!window.document||!document.createElement)return stub;
  const api={ok:false};let stageApp,ovApp,W=600,H=300,OW=innerWidth,OH=innerHeight;
  // battery saver: lower canvas resolution (stage 1.5x, overlay 1x) instead of up to 2x
@@ -18,7 +18,7 @@ window.FX=(function(){
  const safeP=(pr,ms,onTimeout)=>Promise.race([pr,new Promise(res=>setTimeout(()=>{try{onTimeout&&onTimeout()}catch(e){}res()},ms))]);
  const glowCache={};
  function shrink(img,max){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,max/Math.max(w,h));if(k>=1&&max>200)return img;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
- function svgTex(key,svg){if(svgCache[key])return svgCache[key];svgCache[key]=new Promise(res=>{const img=new Image();img.decoding='async';
+ function svgTex(key,svg){if(svgCache[key])return svgCache[key];svgCache[key]=new Promise(res=>{const img=new Image();img.decoding='async';/* v69: pictures may come from another origin (preview hosts redirect them): ask for CORS so WebGL accepts them */if(svg.charAt(0)!=='<')img.crossOrigin='anonymous';
   const ok=()=>{try{const src=shrink(img,window.LOW?640:1024);const t=PIXI.Texture.from(src);t.__img=img;res(t)}catch(e){res(PIXI.Texture.WHITE)}};
   img.onload=()=>{img.decode?img.decode().then(ok,ok):ok()};img.onerror=()=>res(PIXI.Texture.WHITE);img.src=svg.charAt(0)==='<'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):svg});return svgCache[key]}
  // soft glow made once per image (replaces a full-screen blur filter that ran every frame)
@@ -66,9 +66,9 @@ window.FX=(function(){
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
   for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
   /* v58e: an empty (cleared) Graphics draws nothing, so it no longer forces a full-screen overlay render every frame on every screen */const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container)&&!(o.context&&o.context.instructions&&!o.context.instructions.length));
-  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){stageApp.render();stW=on?1:0}
+  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
    /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
-  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){ovApp.render();ovW0=on?1:0}
+  ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){try{ovApp.render()}catch(e){if(!api.__ro){api.__ro=1;console.warn('overlay render failed',e&&e.message)}}ovW0=on?1:0}
    /* v58e battery: off-fight with nothing to draw or animate -> stop the overlay's 60fps loop; anything added wakes it */if(!on&&!stageApp.ticker.started&&!tweens.length&&!parts.length&&ovApp.ticker.count<=ovBase){if(++ovIdle>45){ovIdle=0;ovApp.ticker.stop()}}else ovIdle=0},null,-25);
   SOFT=softTex();STREAK=streakTex();
   stageApp.canvas.className='pixi-stage';Object.assign(ovApp.canvas.style,{position:'fixed',inset:'0',zIndex:'40',pointerEvents:'none'});ovApp.canvas.className='pixi-ov';document.body.appendChild(ovApp.canvas);
@@ -102,18 +102,21 @@ window.FX=(function(){
   ovApp.ticker.add(tk=>{try{if(!stageApp.ticker.started||performance.now()-lastTick>250)step(tk.deltaMS)}catch(e){console.warn('ov tick error',e&&e.message)}});
   ovBase=ovApp.ticker.count;{const st=ovApp.stage,tk=ovApp.ticker,ac=st.addChild.bind(st),aa=st.addChildAt.bind(st),ta=tk.add.bind(tk),to=tk.addOnce.bind(tk);st.addChild=(...x)=>{ovWake();return ac(...x)};st.addChildAt=(...x)=>{ovWake();return aa(...x)};tk.add=(...x)=>{const r=ta(...x);ovWake();return r};tk.addOnce=(...x)=>{const r=to(...x);ovWake();return r}}
   addEventListener('resize',()=>{OW=innerWidth;OH=innerHeight});
-  api.goLow=()=>{if(window.LOW)return;window.LOW=true;window.GFX='low';document.documentElement.classList.add('low');try{localStorage.setItem('ddr3-gfx-auto','low')}catch(e){}for(const a of [stageApp,ovApp]){a.ticker.maxFPS=30;try{a.renderer.resolution=1;a.renderer.resize(a.screen.width,a.screen.height,1)}catch(e){}}qTgtG.filters=null;while(dust.children.length>12)dust.children[dust.children.length-1].destroy();try{layoutStage()}catch(e){}console.info('gfx: switched to low tier')};
+  api.goLow=()=>{if(window.LOW)return;window.LOW=true;try{window.RIG&&RIG.off()}catch(e){}window.GFX='low';document.documentElement.classList.add('low');try{localStorage.setItem('ddr3-gfx-auto','low')}catch(e){}for(const a of [stageApp,ovApp]){a.ticker.maxFPS=30;try{a.renderer.resolution=1;a.renderer.resize(a.screen.width,a.screen.height,1)}catch(e){}}qTgtG.filters=null;while(dust.children.length>12)dust.children[dust.children.length-1].destroy();try{layoutStage()}catch(e){}console.info('gfx: switched to low tier')};
+  /* v69 RIG: layered foe animations (js/rig.js) drawn on the overlay while a foe acts, anchored on the static sprite */
+  try{if(window.RIG&&!window.NORIG)RIG.init({app:ovApp,anchor:()=>{if(!foeS||!foeS.texture||!foeS.__bs)return null;const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0,r=c.getBoundingClientRect(),k=r.width/W||1;return{x:r.left+(world.x+foeC.x)*k,y:r.top+(world.y+foeC.y)*k,h:foeS.texture.height*foeS.__bs*k,vis:on}},
+   hideStatic:h=>{foeS.renderable=foeG.renderable=foeHF.renderable=!h},shake:(a,t)=>shake(a,t),stop:ms=>{hitStop=Math.max(hitStop,Math.min(ms||0,160))}})}catch(e){console.warn('rig init',e)}
   api.ok=true}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
  function step(ms){for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];if(!t)continue;t.t+=ms;const p=Math.min(1,t.t/t.d);
    try{t.fn(p)}catch(e){tweens.splice(i,1);console.warn('tween dropped',e&&e.message);continue}
    if(p>=1){tweens.splice(i,1);try{t.done&&t.done()}catch(e){console.warn('tween done failed',e&&e.message)}}}
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];try{q.life+=ms;const p=q.life/q.max;if(p>=1||q.s.destroyed){if(!q.s.destroyed){q.s.parent&&q.s.parent.removeChild(q.s);if(pool.length<300)pool.push(q.s);else q.s.destroy()}parts.splice(i,1);continue}q.vx*=q.drag;q.vy=q.vy*q.drag+q.g;q.s.x+=q.vx*ms/16;q.s.y+=q.vy*ms/16;
    if(q.streak){q.s.rotation=Math.atan2(q.vy,q.vx);q.s.scale.set(q.s0*(1-p)+.05,q.s0*.6)}else q.s.scale.set(q.s0+(q.s1-q.s0)*ease(p));q.s.alpha=q.a0*(1-p)}catch(e){parts.splice(i,1)}}}
- api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
+ api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
  // v57: park the battle stage off-fight (story, results, menus) so iPhone Safari is not killed for memory/GPU load mid-transition
  api.sleep=()=>{if(api.ok&&stageApp.ticker.started)stageApp.ticker.stop()};
  api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);const w=Math.max(200,slot.clientWidth),h=Math.max(160,slot.clientHeight);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
- api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);foeS.texture=t;baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
+ api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);foeS.texture=t;baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();try{window.RIG&&RIG.setFoe((/^foe([a-z0-9]+)$/.exec(key)||[])[1]||null)}catch(e){}foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
  api.hitFoe=(n,kind,role,o)=>{if(!api.ok)return;o=o||{};const x=W/2,y=H*.5,c=ROLE[role]?ROLE[role].h:'#ffd166',big=kind==='p'||o.crit;if(o.crit)critFx(x,y);
   slash(x,y,-.6+Math.random()*.3,c,W*.55);if(big){setTimeout(()=>slash(x,y,.6,'#ffd166',W*.6),60);ring(x,y,'#ffd166',W*.35);hitStop=70}
   sparks(x,y,big?28:16,big?'#ffd166':c,big?9:6);glowBurst(x,y,big?'#ffd166':'#ffffff',big?3:1.8);kb=big?40:22;shake(big?20:11,big?320:220);/* v45 heavy hits: hit-stop + squash */hitStop=Math.max(hitStop,o.crit?120:big?95:45);sq=Math.max(sq,big?.16:.09);
@@ -133,7 +136,7 @@ window.FX=(function(){
   if(last&&perf){hitStop=90;shake(10,220)}};
  api.parry=()=>{if(!api.ok)return;const x=W/2,y=H*.7;hitStop=110;glowBurst(x,y,'#ffffff',3.5);ring(x,y,'#ffd166',W*.4,null,8);ring(x,y,'#3de0ff',W*.25);sparks(x,y,36,'#ffd166',11);num('PARRY!',x,y-50,'#ffd166',true);api.flash('#ffffff',.6)};
  api.foeAttack=()=>{if(!api.ok)return;tween(260,p=>{const k=Math.sin(p*Math.PI);foeC.scale.set(1+k*.18);foeC.y+=k*10})};
- api.foeDie=()=>{if(!api.ok)return;const x=W/2,y=H*.5;hitStop=160;for(let i=0;i<3;i++)setTimeout(()=>{ring(x,y,i?'#3de0ff':'#ffd166',W*.5);sparks(x+(Math.random()-.5)*80,y+(Math.random()-.5)*60,26,i%2?'#ff3d9a':'#ffd166',10);glowBurst(x,y,'#ffffff',4)},i*120);
+ api.foeDie=()=>{if(!api.ok)return;try{window.RIG&&RIG.clear()}catch(e){}const x=W/2,y=H*.5;hitStop=160;for(let i=0;i<3;i++)setTimeout(()=>{ring(x,y,i?'#3de0ff':'#ffd166',W*.5);sparks(x+(Math.random()-.5)*80,y+(Math.random()-.5)*60,26,i%2?'#ff3d9a':'#ffd166',10);glowBurst(x,y,'#ffffff',4)},i*120);
   shake(20,500);tween(600,p=>{foeC.alpha=1-p;foeC.scale.set(1+p*.3)})};
  // ---- anime action FX ----
  let stunC=null;const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);let charge=null;
@@ -166,7 +169,9 @@ window.FX=(function(){
    if(o.aux==='en'||o.aux==='draw')num(o.aux==='en'?'+1 ENERGY':'DRAW!',W/2,H*.85,'#ffd166',big)}};
  let mvO={x:0,y:0,r:0,s:1},mvA=0;
  // v13: per-move enemy attack animations (offsets applied by the stage ticker)
- api.foeMove=(mv,c)=>{if(!api.ok||!foeS.texture)return;const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
+ /* v69: nm = the game's move name; mapped moves play the layered rig windup instead (impact: api.foeImpact) */
+ api.foeImpact=(res,inc)=>{if(!api.ok)return;try{window.RIG&&RIG.impact(res,inc)}catch(e){}};
+ api.foeMove=(mv,c,nm)=>{if(!api.ok||!foeS.texture)return;try{if(nm&&window.RIG&&RIG.wind(nm))return}catch(e){}const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
   const orb=(s0)=>{const o=new PIXI.Sprite(SOFT);o.anchor.set(.5);o.blendMode='add';o.tint=col(C);o.scale.set(s0||.5);fxL.addChild(o);return o};
   if(mv==='lunge'){tween(300,p=>{mvO.x=-18*ease(p);mvO.s=1-.1*p},()=>tween(170,p=>{mvO.x=-18+18*p;mvO.s=.9+.6*ease(p);mvO.y=H*.1*p},()=>{speedLines(C,cx,H*.7);slash(cx,H*.7,-.7,C,W*.7);shake(12);tween(280,p=>{mvO.s=1.5-.5*p;mvO.y=H*.1*(1-p)},end)}))}
   else if(mv==='slam'){tween(320,p=>{mvO.y=-H*.22*ease(p);mvO.s=1+.08*p},()=>tween(130,p=>{mvO.y=-H*.22+H*.3*p;mvO.s=1.08+.12*p},()=>{ring(cx,H*.85,C,W*.6,null,10);ring(cx,H*.85,'#ffffff',W*.35);sparks(cx,H*.85,30,C,10);shake(24,380);tween(250,p=>{mvO.y=H*.08*(1-p);mvO.s=1.2-.2*p},end)}))}
@@ -209,7 +214,7 @@ window.FX=(function(){
     if(perf){echoTrail(ox,oy,R,a0,a1);ovSlash('#ffd166');api.flash('#ffffff',.55)}},75)},120)}
  // v14: big attacks burst out of the stage toward the player (overlay sprite), and enemy moods
  let lungeC=null,lungeS=null,moodT=null,moodK='',moodTex={},baseTex=null;
- api.foeLunge=c=>new Promise(res=>{try{if(!api.ok||!foeS.texture||!ovApp)return res();const C=col(c||'#ff2448');if(!lungeC){lungeC=new PIXI.Container();ovApp.stage.addChildAt(lungeC,0)}
+ api.foeLunge=c=>new Promise(res=>{try{if(!api.ok||!foeS.texture||!ovApp)return res();if(window.RIG&&RIG.busy())return res();/* v69: the rig windup is already on screen */const C=col(c||'#ff2448');if(!lungeC){lungeC=new PIXI.Container();ovApp.stage.addChildAt(lungeC,0)}
   mvA++;tween(420,p=>{mvO.s=1-.16*ease(p);mvO.y=-H*.03*ease(p);mvO.x=(Math.random()-.5)*10*p},()=>{try{
    const r=stageApp.canvas.getBoundingClientRect(),k=r.width/W,b=foeS.getBounds(),cx=r.left+(b.x+b.width/2)*k,cy=r.top+(b.y+b.height/2)*k;
    const s=new PIXI.Sprite(moodTex.lunge||foeS.texture);s.anchor.set(.5);const w0=b.width*k;s.scale.set(w0/s.texture.width);const s0=s.scale.x;s.x=cx;s.y=cy;s.tint=0xffd0d0;
@@ -223,7 +228,7 @@ window.FX=(function(){
  // moods: optional textures art/foes/<id>_<mood>.webp; without them the mood is shown with motion and glow only
  api.setMoods=async map=>{moodTex={};moodK='';baseTex=foeS&&foeS.texture;if(!api.ok||!map)return;for(const k in map){try{moodTex[k]=await PIXI.Assets.load(map[k])}catch(e){}}};
  api.mood=(m,ms)=>{if(!api.ok||!foeS||!foeS.texture)return;clearTimeout(moodT);if(!baseTex)baseTex=foeS.texture;moodK=m||'';
-  const nt=m!=='lunge'&&moodTex[m]||baseTex;if(foeS.texture!==nt){foeS.texture=nt;fitFoe()}foeG.visible=nt===baseTex;
+  const nt=m!=='lunge'&&!(m==='dazed'&&window.RIG&&RIG.noDaze())&&moodTex[m]||baseTex;if(foeS.texture!==nt){foeS.texture=nt;fitFoe()}foeG.visible=nt===baseTex;
   if(m==='angry'){foeG.tint=0xff1a30;tween(500,p=>{foeG.alpha=.9})}else if(m==='sneer'){tween(420,p=>{mvO.r=-.08*Math.sin(p*Math.PI);mvO.y=-8*Math.sin(p*Math.PI)})}
   else if(m==='dazed'){tween(700,p=>{mvO.r=.1*Math.sin(p*18)*(1-p);mvO.x=6*Math.sin(p*12)*(1-p)})}
   if(ms)moodT=setTimeout(()=>api.mood(''),ms);if(!m){if(foeS.texture!==baseTex){foeS.texture=baseTex;fitFoe()}foeG.visible=true;foeG.tint=0xff2448}};
@@ -243,7 +248,7 @@ window.FX=(function(){
  api.setStun=on=>{if(!api.ok)return;if(stunC){stunC.destroy({children:true});stunC=null}foeS.tint=0xffffff;if(!on)return;stunC=new PIXI.Container();for(let i=0;i<5;i++){const q=txt('★',24,'#ffd166');q.anchor.set(.5);stunC.addChild(q)}numL.addChild(stunC);foeS.tint=0xa8aec4};
  api.ultimate=()=>{if(!api.ok)return;impactFrame();hitStop=240;camHit=1;speedLines('#ffd166');ovSlash('#ffd166');setTimeout(()=>ovSlash('#ff6bd5'),170);setTimeout(()=>ovSlash('#3de0ff'),340);shake(30,800);api.flash('#ffffff',.85);
   const x=W/2,y=H*.5;for(let i=0;i<5;i++)setTimeout(()=>{ring(x,y,['#ffd166','#ff6bd5','#3de0ff'][i%3],W*(.35+i*.12),null,8);sparks(x+(Math.random()-.5)*W*.3,y+(Math.random()-.5)*H*.3,18,i%2?'#ff6bd5':'#ffd166',13);glowBurst(x,y,'#ffffff',4+i);slash(x,y,-1+Math.random()*2,'#ffd166',W*.9)},120+i*120)};
- api.breakFx=()=>{if(!api.ok)return;hitStop=220;api.flash('#ffffff',.6);const x=W/2,y=H*.5;
+ api.breakFx=()=>{if(!api.ok)return;try{window.RIG&&RIG.brk()}catch(e){}hitStop=220;api.flash('#ffffff',.6);const x=W/2,y=H*.5;
   for(let i=0;i<24;i++){const z=8+Math.random()*18,g=new PIXI.Graphics().poly([0,-z,z*.7,z*.5,-z*.6,z*.4]).fill({color:0xcfefff,alpha:.9}).stroke({width:1.5,color:0xffffff});g.x=x+(Math.random()-.5)*60;g.y=y+(Math.random()-.5)*60;g.blendMode='add';fxL.addChild(g);
    const a=Math.random()*6.28,v=4+Math.random()*9,sp=(Math.random()-.5)*.4;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-3;tween(750,p=>{g.x+=vx;g.y+=vy;vy+=.35;g.rotation+=sp;g.alpha=1-p},()=>g.destroy())}
   ring(x,y,'#ffd166',W*.6,null,10);ring(x,y,'#ffffff',W*.4);glowBurst(x,y,'#ffd166',5);sparks(x,y,30,'#ffd166',12);shake(24,500);kb=40;
@@ -262,7 +267,7 @@ window.FX=(function(){
   let fin=false;const end=()=>{if(fin)return;fin=true;ovApp.ticker.remove(tk);if(!C.destroyed)C.destroy({children:true})};
   return safeP(new Promise(done=>tween(560,p=>{const a=Math.min(1,p/.22),b=p>.78?(p-.78)/.22:0;C.x=-(1-ease(a))*w+ease(b)*w;C.alpha=1-b},()=>{end();done()})),1400,end)};
  // ---- overlay: QTE ----
- api.qteShow=(color,label,pos,dim)=>{if(!api.ok)return;const cx=pos?pos.x:innerWidth/2,cy=pos?pos.y:innerHeight/2;ovApp.canvas.style.pointerEvents='auto';ovDim.clear().rect(0,0,innerWidth,innerHeight).fill({color:0x050815,alpha:dim??.5});ovDim.alpha=1;
+ api.qteShow=(color,label,pos,dim)=>{if(!api.ok)return;const cx=pos?pos.x:innerWidth/2,cy=pos?pos.y:innerHeight/2;ovApp.canvas.style.pointerEvents='auto';ovDim.clear().rect(0,0,innerWidth,innerHeight).fill({color:0x050815,alpha:dim??0});ovDim.alpha=1;
   qC.visible=true;qC.alpha=1;qC.x=cx;qC.y=cy;const c=col(color);qTgtG.clear().circle(0,0,62).stroke({width:14,color:c});qTgt.clear().circle(0,0,62).stroke({width:5,color:0xffffff}).circle(0,0,4).fill({color:0xffffff});
   qRing.clear().circle(0,0,62).stroke({width:8,color:c}).circle(0,0,62).stroke({width:20,color:c,alpha:.25});qLbl.text=label;qLbl.y=-130;qHint.y=125;qRing.visible=true;qRing.scale.set(2.6)};
  api.qteRing=s=>{if(api.ok)qRing.scale.set(s)};
@@ -340,7 +345,7 @@ window.FX=(function(){
  api.ammo=(n,mag,rl,oc)=>{if(!api.ok)return;const key=n+'/'+mag+'/'+(rl>0?Math.ceil(rl*10):0)+(oc?'o':'');if(key===ammoK)return;ammoK=key;if(!ammoG){ammoG=new PIXI.Graphics();numL.parent.addChild(ammoG)}const g=ammoG;g.clear();
   const bw=Math.max(3,Math.min(7,(W*.32)/mag-2)),x0=W-12-(bw+2)*mag,y0=H-22;for(let i=0;i<mag;i++)g.roundRect(x0+i*(bw+2),y0,bw,12,1.5).fill({color:oc?0xffd166:i<n?0x59e3ff:0x2a3350,alpha:i<n||oc?1:.8});
   if(rl>0){g.roundRect(x0,y0+15,(bw+2)*mag-2,3,1.5).fill({color:0x2a3350});g.roundRect(x0,y0+15,((bw+2)*mag-2)*(1-rl),3,1.5).fill({color:0xffd166})}};
- api.reset=()=>{try{if(lc){lc.n=[];lc.visible=false;lc.fading=0}echoes.splice(0).forEach(e=>e.g.destroyed||e.g.destroy());if(wpC)wpC.visible=false;if(conC){conC.visible=false;conP=null}if(aimG)aimG.visible=false;blO.x=0;blO.y=0}catch(e){}if(!api.ok)return;try{tweens.length=0;hitStop=0;if(charge){charge.warn&&!charge.warn.destroyed&&charge.warn.destroy();charge.orb&&!charge.orb.destroyed&&charge.orb.destroy();charge.blade&&!charge.blade.destroyed&&charge.blade.destroy();charge=null}
+ api.reset=()=>{try{window.RIG&&RIG.clear()}catch(e){}try{if(lc){lc.n=[];lc.visible=false;lc.fading=0}echoes.splice(0).forEach(e=>e.g.destroyed||e.g.destroy());if(wpC)wpC.visible=false;if(conC){conC.visible=false;conP=null}if(aimG)aimG.visible=false;blO.x=0;blO.y=0}catch(e){}if(!api.ok)return;try{tweens.length=0;hitStop=0;if(charge){charge.warn&&!charge.warn.destroyed&&charge.warn.destroy();charge.orb&&!charge.orb.destroyed&&charge.orb.destroy();charge.blade&&!charge.blade.destroyed&&charge.blade.destroy();charge=null}
   clearCut();if(lungeS){lungeS.edge&&lungeS.edge.destroy();lungeS.destroy();lungeS=null}qC.visible=false;qC.alpha=1;ovDim.alpha=0;flashG.alpha=0;ovApp.canvas.style.pointerEvents='none';vign.alpha=0;foeC.scale.set(1);foeC.alpha=1;if(!stageApp.ticker.started)stageApp.ticker.start()}catch(e){console.warn('reset',e)}};
 
  // ===== v51 Lumen / Echo / Constellation (#12): beat pulse, Echo Trail on PERFECT, meteor cards + LINK constellation =====
