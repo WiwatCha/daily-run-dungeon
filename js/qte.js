@@ -120,6 +120,43 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
+ else if(kind==='parry'&&WP&&o.blade){/* v72 BLADE PARRY (Soulslike): the strike sweeps along a visible arc from the weapon tip toward us; cut ACROSS the arc right where the blade head is. Band width = difficulty (+30% on touch) */
+  const T0=(o.T||820)*slow,LD=o.lead||0,D=Math.max(520,T0*.9),HD=o.hold||0,tS=LD+Math.max(0,T0-D)+HD,tE=tS+D,GW=(o.gw||200)*slow,PW=(o.pw||95)*slow*(o.wm||1),TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,BW=(o.bw||84)*s*(TOUCH?1.3:1),pc='#ff3b5c',gd='#ffd166';
+  W=tE+GW+120;root.classList.add('qx-blade');clearTimeout(fb);setTimeout(()=>end('miss'),W+2500);
+  // arc: weapon tip -> our side (bottom of the battle view), bulging sideways
+  const B=WP.box||{l:0,t:0,r:W0,b:H0},Sx=cx,Sy=cy,Ex=clamp(Sx<(B.l+B.r)/2?Sx+(B.r-B.l)*.32:Sx-(B.r-B.l)*.32,B.l+60*s,B.r-60*s),Ey=Math.min(B.b-40*s,Math.max(Sy+200*s,(B.t+B.b)*.5+150*s)),side=Sx<(B.l+B.r)/2?-1:1,Qx=(Sx+Ex)/2+side*170*s,Qy=(Sy+Ey)/2-40*s;
+  const N=48,AP=[];for(let k=0;k<=N;k++){const u=k/N,v=1-u;AP.push([v*v*Sx+2*v*u*Qx+u*u*Ex,v*v*Sy+2*v*u*Qy+u*u*Ey])}
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;/* blade accelerates then settles like a real swing */
+  const tAt=k=>tS+D*(function(){const g=k/N;let lo=0,hi=1;for(let i=0;i<20;i++){const m=(lo+hi)/2;if(ease(m)<g)lo=m;else hi=m}return lo})();const TK=AP.map((_,k)=>tAt(k));
+  const d=`M${Sx},${Sy} Q${Qx},${Qy} ${Ex},${Ey}`;wglow(pc);
+  el('path',{d,fill:'none',stroke:pc,'stroke-width':BW,'stroke-linecap':'round',opacity:.13},G);/* band = the cut zone; its width IS the difficulty */
+  el('path',{d,fill:'none',stroke:pc,'stroke-width':BW,'stroke-linecap':'butt',opacity:.7,'stroke-dasharray':`1.5 ${7*s}`,class:'qxband2'},G);
+  const edge=el('path',{d,fill:'none',stroke:'#fff','stroke-width':2.5*s,'stroke-linecap':'round',opacity:.5,'stroke-dasharray':`${8*s} ${10*s}`},G);
+  const GL=glintAt(gd);
+  const trailP=el('path',{d,fill:'none',stroke:'#fff','stroke-width':Math.min(BW*.3,18*s),'stroke-linecap':'round',opacity:0,filter:'url(#qxg)'},G),L=trailP.getTotalLength?trailP.getTotalLength():800;
+  const head=el('g',{opacity:0,class:'qxhead'},G);el('circle',{r:Math.min(BW*.4,30*s),fill:pc,opacity:.6,filter:'url(#qxg)'},head);el('circle',{r:Math.min(BW*.16,12*s),fill:'#fff'},head);
+  const cue=el('text',{x:Ex,y:Ey+BW*.5+26*s,'text-anchor':'middle','font-size':22*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);cue.textContent=TX('รอ…');
+  hint(TX('ดาบจะฟันมาตาม<b style="color:#ff3b5c">แนวแดง</b> · <b>ลากตัดขวางแนว</b>ตรงที่ดาบกำลังมาถึง'));
+  if(o.tut){const k=Math.round(N*.62),a=AP[k],b=AP[k+1],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1,nx=-ty/l,ny=tx/l,h=document.createElement('div');h.className='qxhand';root.appendChild(h);
+   const R=BW*1.4,hx0=a[0]+nx*R,hy0=a[1]+ny*R,hx1=a[0]-nx*R,hy1=a[1]-ny*R,tc=TK[k];const mv=()=>{if(over||!h.isConnected)return;const t=now(),u=clamp((t-(tc-260*slow))/(520*slow),0,1);h.style.transform=`translate(${hx0+(hx1-hx0)*u}px,${hy0+(hy1-hy0)*u}px)`;h.style.opacity=t<tc-600*slow||u>=1?.35:.95;requestAnimationFrame(mv)};requestAnimationFrame(mv);
+   if(o.tut>1){const bx=document.createElement('div');bx.className='qxtut';bx.innerHTML=`<i>⏱ SLOW · ${TX('ท่าใหม่')}</i>`+TX('ดาบฟันมาตาม<b style="color:#ff3b5c">แนวแดง</b> · ลากตัดขวางแนว<b>ตอนหัวดาบมาถึงจุดนั้น</b>');bx.style.top=Math.max(8,B.t+8)+'px';root.appendChild(bx)}}
+  const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy,t=L2?clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2,0,1):0;return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)};
+  let warned=0,lastP=null,done=false;
+  const judge=(k,sx,sy,kb)=>{if(done)return;const t=now(),dt=t-TK[k];if(dt<-GW){if(!o.strict&&!warned){warned=1;hint(TX('<b>เร็วไป!</b> รอดาบมาถึงจุดที่ลากก่อน'));lastP=null;return}done=true;end('miss');return}
+   const a=AP[Math.max(0,k-1)],b=AP[Math.min(N,k+1)],bvx=b[0]-a[0],bvy=b[1]-a[1],bl=Math.hypot(bvx,bvy)||1,sl=Math.hypot(sx,sy)||1,dot=kb?-1:(bvx*sx+bvy*sy)/(bl*sl);
+   const ok=Math.abs(dt)<=GW,pf=ok&&Math.abs(dt)<=PW&&dot<=.35;done=true;
+   if(ok){const P=AP[k];burst(P[0],P[1],pf?gd:'#7fd4ff',true);streak(P[0]-sx/sl*120*s,P[1]-sy/sl*120*s,P[0]+sx/sl*120*s,P[1]+sy/sl*120*s,pf?gd:'#cfefff');for(let q=0;q<10;q++){const A=Math.random()*6.28,R=(40+Math.random()*70)*s;const sp=el('line',{x1:P[0],y1:P[1],x2:P[0]+Math.cos(A)*R,y2:P[1]+Math.sin(A)*R,stroke:q%2?gd:'#fff','stroke-width':3*s,'stroke-linecap':'round'},FXL);setTimeout(()=>sp.remove(),220)}
+    root.classList.add('qxclash');try{window.FX&&FX.hitStop&&FX.hitStop(pf?120:70);window.FX&&FX.shakeK&&FX.shakeK(pf?18:10,pf?260:180)}catch(e){}o.onHit&&o.onHit()}
+   setTimeout(()=>end(pf?'perfect':ok?'good':'miss'),ok?140:0)};
+  st.down=(x,y)=>{lastP=[x,y]};
+  st.move=(x,y)=>{if(!down||done)return;if(!lastP){lastP=[x,y];return}const p=lastP,q=[x,y];lastP=q;let bk=-1,bd=1e9;for(let k=0;k<=N;k++){const dd=dseg(AP[k],p,q);if(dd<bd){bd=dd;bk=k}}if(bd<=BW/2)judge(bk,q[0]-p[0],q[1]-p[1])};
+  st.up=()=>{lastP=null};
+  st.key=()=>{const t=now();let k=0;while(k<N&&TK[k]<t)k++;judge(k,0,0,true)};/* keyboard: Space/arrow = cut where the blade head is now (timing only) */
+  st.tick=()=>{const t=now();const go=t>=tS-120;root.classList.toggle('qx-wait',!go);root.classList.toggle('qx-go',go);
+   if(t>=tS&&t<=tE+GW){const u=clamp((t-tS)/D,0,1),g=ease(u),i=Math.min(N,Math.round(g*N)),P=AP[i];head.setAttribute('opacity',1);head.setAttribute('transform',`translate(${P[0]},${P[1]})`);trailP.setAttribute('opacity',.85);{const Lt=L*.22,a=L*g;trailP.setAttribute('stroke-dasharray',`0 ${Math.max(0,a-Lt)} ${Math.min(Lt,a)} ${L*2}`)};cue.textContent=TX('ตัด!')}
+   else if(t<tS){cue.textContent=t>tS-260*slow?'!':TX('รอ…')}
+   setGlint(GL,t>=tS-200*slow&&t<tS);if(t>tE+GW&&!done){done=true;end('miss')}};
+ }
  else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,WM=o.wm||1,GW=220*slow*Math.min(1.3,WM),PW=100*slow*WM,LD=o.lead||0,nw=()=>now()-LD,TK=o.tick||0;let tks=0;W=T+GW+60+LD;if(LD)root.classList.add('qx-lead');if(o.echo){root.classList.add('qx-echo');const eb=document.createElement('div');eb.className='qxecho';eb.textContent='PARRY ×'+o.echo;root.appendChild(eb);burst(cx,cy,'#ffd166',1)}if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=WP?92:150;root.classList.add('qx-wait');
   // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
   let GL=null;if(WP){wglow(pc);const P=trailCue(dir,'#ff3b5c');if(o.tut)tutHand(P.x0,P.y0,P.x1,P.y1,TX('อาวุธ<b style="color:#ff3b5c">แดง</b> = ปัด · ปัดตามทิศเส้น ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'))}else bigArrow(dir,gd);const TG=el('g',{class:'qxtg',opacity:LD?0:1},G);
