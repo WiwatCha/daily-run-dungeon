@@ -490,8 +490,8 @@ html[lang=ja] body,html[lang=zh] body{font-family:'Kanit','Noto Sans JP','Noto S
 .tlim.warn .tlw i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}.tlim.warn{animation:tlp .5s infinite alternate;border-color:#ff4d6d}
 .tlim.od{border-color:#ff1a40;background:rgba(80,0,15,.85)}.tlim.od #tlt{color:#ff4d6d;font-weight:900;letter-spacing:.5px}.tlim.od .tlw i{width:100%!important;background:repeating-linear-gradient(45deg,#ff1a40 0 8px,#7a0016 8px 16px)}
 @keyframes tlp{to{box-shadow:0 0 16px #ff4d6d}}
-body.slowmo #app{filter:saturate(.35) brightness(.6) contrast(1.15);transition:filter .25s}
-body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 35%,rgba(120,0,20,.55) 100%);animation:smv 1.2s infinite alternate}
+body.slowmo #app{filter:saturate(.8) contrast(1.05);transition:filter .25s}/* v71: slow-mo no longer darkens the scene, the foe animation must stay readable (TUM) */
+body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 62%,rgba(120,0,20,.32) 100%);animation:smv 1.2s infinite alternate}
 @keyframes smv{to{opacity:.6}}
 .qx.k-slashes .qxlbl b{color:#ff4d6d}
 .stagewrap.fev .slot{cursor:pointer;box-shadow:0 0 0 3px #ffd166,0 0 28px #ffb347;animation:fevp .35s infinite alternate}
@@ -1591,7 +1591,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 #qx.qx-lead .qxbig{animation:qxlead .35s ease-in-out infinite alternate}@keyframes qxlead{from{transform-origin:center;opacity:.75}to{opacity:1}}
 /* v70 parry cues on the weapon */#qx .qxhand{position:absolute;left:-26px;top:-10px;width:52px;height:52px;font-size:46px;line-height:52px;text-align:center;pointer-events:none;filter:drop-shadow(0 0 8px #7fe9ff) drop-shadow(0 2px 2px #000);opacity:0}#qx .qxhand::before{content:'👆'}
 #qx .qxtut{position:absolute;left:50%;transform:translateX(-50%);max-width:min(92vw,520px);box-sizing:border-box;padding:8px 16px;border:1.5px solid #ff3b5c;border-radius:6px;background:rgba(7,10,24,.9);font:600 17px/1.45 Kanit;color:#fff;text-align:center;pointer-events:none;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}#qx .qxtut i{display:block;font:800 13px Kanit;font-style:normal;color:#7fe9ff;letter-spacing:.5px}
-#qx.k-dodge .qxtut{border-color:#7dffb0}#qx.k-shoot .qxtut{border-color:#ffd166}#qx .qxglint{transition:opacity .06s}
+#qx.k-dodge .qxtut{border-color:#7dffb0}#qx.k-shoot .qxtut{border-color:#ffd166}#qx .qxglint{transition:opacity .06s}#qx.qx-wp .qxlbl b{font-size:19px}#qx.qx-tutc .qxlbl{display:none}#qx.qx-wp .qxlbl{gap:2px}#qx.qx-wp.qx-wait .qxarrow{opacity:.9;filter:none}
 @media (max-width:560px){#qx .qxtut{font-size:14px;padding:6px 10px}}
 #qx .qxecho{position:fixed;left:50%;top:14%;transform:translateX(-50%);font:900 28px/1 system-ui;color:#ffd166;letter-spacing:2px;text-shadow:0 0 14px #ffae3c,0 0 3px #fff;animation:qxeb .5s ease-out}
 @keyframes qxeb{from{transform:translateX(-50%) scale(1.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}

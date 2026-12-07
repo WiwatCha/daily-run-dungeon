@@ -22,7 +22,8 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  const pos=o.pos||(split?(land?{x:W0/2+330*s,y:H0*.5}:{x:W0/2,y:acy+250*s}):{x:W0/2,y:H0*.5});const cx=WP?clamp(pos.x,70*s,W0-70*s):clamp(pos.x,150*s,W0-150*s),cy=WP?clamp(pos.y,90*s,H0-90*s):clamp(pos.y,170*s,H0-170*s);
  const col=o.color||'#3de0ff',slow=o.slow||1;
  const root=document.createElement('div');root.id='qx';root.className='qx k-'+kind;root.dataset.dir=o.dir||(o.dirs||[]).join(',');root.style.setProperty('--qc',col);
- if(WP)root.classList.add('qx-wp');root.innerHTML=`<div class="qxlbl" style="top:${WP?Math.max(8,Math.min(cy-150*s,H0*.16)):split&&!land?Math.max(8,acy-245*s):Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
+ if(WP)root.classList.add('qx-wp');if(WP&&o.tut>1&&H0<520)root.classList.add('qx-tutc');/* short landscape phone: the teaching caption replaces the hint pill */const WB=WP&&WP.box||{t:0,b:H0},lblT=WP?(cy<(WB.t+WB.b)/2?Math.max(8,WB.b-(o.tut>1?205:o.tut?120:64)*s):Math.max(8,WB.t+8)):0;/* v71: hint pill sits on the side of the battle view away from the weapon */
+ root.innerHTML=`<div class="qxlbl" style="top:${WP?lblT:split&&!land?Math.max(8,acy-245*s):Math.max(8,cy-205*s)}px"><b></b><span class="qxhint"></span><i class="qxtime"><u></u></i></div>`;
  const svg=el('svg',{class:'qxsvg',width:W0,height:H0,viewBox:`0 0 ${W0} ${H0}`});root.appendChild(svg);
  const defs=el('defs',{},svg);const fl=el('filter',{id:'qxg',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);el('feGaussianBlur',{stdDeviation:'5',result:'b'},fl);const fm=el('feMerge',{},fl);el('feMergeNode',{in:'b'},fm);el('feMergeNode',{in:'SourceGraphic'},fm);
  const G=el('g',{},svg),FXL=el('g',{},svg),trail=el('polyline',{class:'qxtrail',points:''},svg);
@@ -46,8 +47,12 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   el('line',{x1:acx-v[0]*L,y1:acy-v[1]*L,x2:acx+v[0]*L,y2:acy+v[1]*L,stroke:'rgba(4,8,20,.75)','stroke-width':54*s,'stroke-linecap':'round'},B);
   arrow(dir,125,c,B,acx,acy);return B}
  // v70: weapon glow (red = parry, green = dodge), strike trail from the tip, PERFECT glint, first-time ghost hand
- function wglow(c){if(!WP)return;const a=WP.piv,b={x:cx,y:cy},g=el('g',{class:'qxwg'},G);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':26*s,'stroke-linecap':'round',opacity:.45,filter:'url(#qxg)'},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':9*s,'stroke-linecap':'round',opacity:.9},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#fff','stroke-width':2.4*s,'stroke-linecap':'round',opacity:.9},g);el('circle',{cx:b.x,cy:b.y,r:22*s,fill:c,opacity:.5,filter:'url(#qxg)'},g);return g}
- function strikePath(dir){const v=DIRS[dir],L=250*s,bend=55*s,x0=cx+v[0]*28*s,y0=cy+v[1]*28*s,x1=clamp(x0+v[0]*L,24,W0-24),y1=clamp(y0+v[1]*L,24,H0-24),qx=(x0+x1)/2-v[1]*bend,qy=(y0+y1)/2+v[0]*bend;return{d:`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,x0,y0,x1,y1,qx,qy,ang:Math.atan2(y1-qy,x1-qx)}}
+ let WGL=[];function wglow(c){WGL=[];if(!WP||WP.st)return;/* still picture: no weapon layer to light up, the trail + glint carry the cue */const a=WP.piv,b={x:cx,y:cy},g=el('g',{class:'qxwg'},G);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':26*s,'stroke-linecap':'round',opacity:.45,filter:'url(#qxg)'},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:c,'stroke-width':9*s,'stroke-linecap':'round',opacity:.9},g);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#fff','stroke-width':2.4*s,'stroke-linecap':'round',opacity:.9},g);el('circle',{cx:b.x,cy:b.y,r:22*s,fill:c,opacity:.5,filter:'url(#qxg)'},g);WGL=[...g.querySelectorAll('line')];return g}
+ /* the rig keeps moving (windup still settling, idle sway): every cue follows the weapon each frame */
+ function track(){if(!WP||WP.st||!o.wp)return;const w=o.wp();if(!w||w.st)return;const dx=w.tip.x-WP.tip.x,dy=w.tip.y-WP.tip.y;G.setAttribute('transform',`translate(${dx.toFixed(1)},${dy.toFixed(1)})`);for(const l of WGL){l.setAttribute('x1',w.piv.x-dx);l.setAttribute('y1',w.piv.y-dy)}}
+ function strikePath(dir){const v=DIRS[dir],B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},m=30*s,lx=Math.max(24,B.l+m),hx=Math.min(W0-24,B.r-m),ly=Math.max(24,H0*.15,B.t+m),hy=Math.min(H0-24,B.b-m),x0=cx+v[0]*28*s,y0=cy+v[1]*28*s;
+  /* keep the whole trail inside the battle view: shorten it along its own direction (never bend the direction) */let L=250*s;if(v[0]>0)L=Math.min(L,(hx-x0)/v[0]);if(v[0]<0)L=Math.min(L,(lx-x0)/v[0]);if(v[1]>0)L=Math.min(L,(hy-y0)/v[1]);if(v[1]<0)L=Math.min(L,(ly-y0)/v[1]);L=Math.max(L,110*s);
+  const bend=L*.22,x1=x0+v[0]*L,y1=y0+v[1]*L,qx=(x0+x1)/2-v[1]*bend,qy=(y0+y1)/2+v[0]*bend;return{d:`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,x0,y0,x1,y1,qx,qy,ang:Math.atan2(y1-qy,x1-qx)}}
  function trailCue(dir,c){const P=strikePath(dir),g=el('g',{class:'qxarrow qxtrailcue'},G);
   el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':30*s,'stroke-linecap':'round',opacity:.3,filter:'url(#qxg)'},g);el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':11*s,'stroke-linecap':'round'},g);
   el('path',{d:P.d,fill:'none',stroke:'#fff','stroke-width':3*s,'stroke-linecap':'round','stroke-dasharray':`${16*s} ${14*s}`,class:'qxflow'},g);
@@ -59,7 +64,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   for(let k=0;k<3;k++){const x=k*34*s;el('polyline',{points:`${x-14*s},${-26*s} ${x+12*s},0 ${x-14*s},${26*s}`,fill:'none',stroke:c,'stroke-width':9*s,'stroke-linecap':'round','stroke-linejoin':'round',opacity:1-k*.25,filter:'url(#qxg)'},g)}
   return {x:bx,y:by}}
  function tutHand(x0,y0,x1,y1,txt){const h=document.createElement('div');h.className='qxhand';root.appendChild(h);let k=0;const mv=()=>{if(over||!h.isConnected)return;k=(k+.012)%1.25;const u=Math.min(1,k);h.style.transform=`translate(${x0+(x1-x0)*u}px,${y0+(y1-y0)*u}px)`;h.style.opacity=k>1?0:.9;requestAnimationFrame(mv)};requestAnimationFrame(mv);
-  const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>⏱ SLOW ×0.3 · ${TX('ท่าใหม่')}</i>${o.tut>1?txt:''}`;b.style.top=Math.min(H0-110,Math.max(cy,WP?WP.core.y:cy)+150*s)+'px';root.appendChild(b)}
+  const b=document.createElement('div');b.className='qxtut';b.innerHTML=`<i>⏱ SLOW ×0.3 · ${TX('ท่าใหม่')}</i>${o.tut>1?txt:''}`;b.style.top=Math.max(cy+70*s,Math.min(H0-110,(WP&&WP.box?WP.box.b:H0)-130*s))+'px';root.appendChild(b)}
  // ---- pointer + trail ----
  let down=null,moved=false;
  const onDown=e=>{e.preventDefault();down={x:e.clientX,y:e.clientY,t:now()};tpts=[[e.clientX,e.clientY]];moved=false;try{root.setPointerCapture(e.pointerId)}catch(_){}st.down&&st.down(e.clientX,e.clientY)};
@@ -115,7 +120,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.down=start;st.up=release;st.key=start;st.keyup=release;
   st.tick=()=>{if(holding){p=(now()-hs)/FILL;bar.setAttribute('width',Math.min(1,p)*gw);sh.setAttribute('r',(50+p*30)*s);sh.setAttribute('opacity',.4+p*.6);if(p>=1.02){holding=false;txt.textContent=TX('นานไป!');end('miss')}}else if(now()>W)end('miss')};
  }
- else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,WM=o.wm||1,GW=220*slow*Math.min(1.3,WM),PW=100*slow*WM,LD=o.lead||0,nw=()=>now()-LD,TK=o.tick||0;let tks=0;W=T+GW+60+LD;if(LD)root.classList.add('qx-lead');if(o.echo){root.classList.add('qx-echo');const eb=document.createElement('div');eb.className='qxecho';eb.textContent='PARRY ×'+o.echo;root.appendChild(eb);burst(cx,cy,'#ffd166',1)}if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=WP?120:150;root.classList.add('qx-wait');
+ else if(kind==='parry'){const dir=o.dir||'l',T0=(o.T||820)*slow,HD=o.hold||0,T=T0+HD,HA=T0*.55,prog=t=>t<HA?t:t<HA+HD?HA:t-HD,WM=o.wm||1,GW=220*slow*Math.min(1.3,WM),PW=100*slow*WM,LD=o.lead||0,nw=()=>now()-LD,TK=o.tick||0;let tks=0;W=T+GW+60+LD;if(LD)root.classList.add('qx-lead');if(o.echo){root.classList.add('qx-echo');const eb=document.createElement('div');eb.className='qxecho';eb.textContent='PARRY ×'+o.echo;root.appendChild(eb);burst(cx,cy,'#ffd166',1)}if(HD)root.classList.add('qx-feint');const pc='#ff4d6d',gd='#ffd166',K=98/T,RS=WP?92:150;root.classList.add('qx-wait');
   // v44: direction lives in its own badge BELOW the timing ring (no overlap): read the arrow first, then watch the ring
   let GL=null;if(WP){wglow(pc);const P=trailCue(dir,'#ff3b5c');if(o.tut)tutHand(P.x0,P.y0,P.x1,P.y1,TX('อาวุธ<b style="color:#ff3b5c">แดง</b> = ปัด · ปัดตามทิศเส้น ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'))}else bigArrow(dir,gd);const TG=el('g',{class:'qxtg',opacity:LD?0:1},G);
   // v41: clear timing target: gold PERFECT band on the target ring, faint GOOD zone, center cue WAIT -> NOW
@@ -165,7 +170,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
     if(p>=1){m.dead=1;done++;lost++;burst(cx,cy,'#ff2448',true);m.g.remove();root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);fin()}}
    setTime(t/W)};
  }
- else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;const RD=WP?150:230;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
+ else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;const RD=WP?110:230;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];
    if(!WP)el('rect',{x:dir==='u'?0:dir==='l'?cx:0,y:dir==='u'?cy:0,width:dir==='u'?W0:dir==='l'?W0-cx:cx,height:dir==='u'?H0-cy:H0,fill:'rgba(255,36,72,.16)',class:'qxdz'},G);
    let CH=null;if(WP){wglow(gc);CH=chevrons(dir,gc)}else if(split)bigArrow(dir,gc);else arrow(dir,90,gc);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#ffd166','stroke-width':Math.max(10,2*182/T*PW*s),opacity:.38,class:'qxband'},G);ring=el('circle',{cx,cy,r:RD*s,fill:'none',stroke:rc,'stroke-width':10,filter:'url(#qxg)'},G);el('circle',{cx,cy,r:48*s,fill:'none',stroke:'#fff','stroke-width':3},G);if(WP){st.gl=glintAt(gc);if(o.tut&&!i)tutHand(cx,cy,CH.x,CH.y,TX('อาวุธ<b style="color:#7dffb0">เขียว</b> = ป้องไม่ได้ · ปัดหลบตามลูกศรเขียว ตอนปลายอาวุธ<b style="color:#ffd166">วิ้ง ✦</b>'))}st.cue=el('text',{x:cx,y:WP?cy+(RD+30)*s:cy+9*s,'text-anchor':'middle','font-size':24*s,'font-weight':900,fill:'#fff',class:'qxcue'},G);root.classList.add('qx-wait');
@@ -244,7 +249,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  }
  else{W=1350*slow;const T=900*slow;const ring=el('circle',{cx,cy,r:150*s,fill:'none',stroke:col,'stroke-width':8},G);el('circle',{cx,cy,r:58*s,fill:'none',stroke:'#fff','stroke-width':5},G);hint(TX('แตะจอตอนวงหดชนวงขาว (เป็นสีทอง)'));
   st.down=()=>{const dt=Math.abs(now()-T);end(dt<=120?'perfect':dt<=280?'good':'miss')};st.key=st.down;st.tick=()=>{const t=now();ring.setAttribute('r',Math.max(20,(58+(150-58)*(1-t/T)))*s);ring.setAttribute('stroke',Math.abs(t-T)<=280?'#ffd166':col);if(t>W)end('miss')}}
- const loop=()=>{if(over)return;const t=now();setTime(t/W);st.tick&&st.tick(t);if(!over)raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ const loop=()=>{if(over)return;const t=now();setTime(t/W);track();st.tick&&st.tick(t);if(!over)raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 })};
 window.QX=api;
 })();
