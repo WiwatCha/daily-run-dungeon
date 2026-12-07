@@ -64,7 +64,7 @@ ADAPT = r"""
  // a GOOD parry blocks the blow: no screen damage marks
  const SOFTX=['crescent','neckcut','bw','glassCrack','dslash','xflash','claw','clawCode','bite','biteCode','hole','frost','shatter'];
  const POSEF={goliath:[['goliath','goliath_slam'],['golDash','goliath_dash_side'],['golHit','goliath_dash_hit']],orcus:[['orcusExec','orcus_exec'],['orcusFollow','orcus_follow'],['orcusStab','orcus_stab']]};
- const ldImg=src=>new Promise(r=>{const im=new Image();im.decoding='async';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+ const ldImg=src=>new Promise(r=>{const im=new Image();im.decoding='async';im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
  const TXI=i=>i&&PIXI.Texture.from(i);
  let H=null,inited=false,dead=false;
  api.init=host=>{if(inited||dead)return;inited=true;try{boot(host)}catch(e){fail(e)}};

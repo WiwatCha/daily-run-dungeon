@@ -18,7 +18,7 @@ window.FX=(function(){
  const safeP=(pr,ms,onTimeout)=>Promise.race([pr,new Promise(res=>setTimeout(()=>{try{onTimeout&&onTimeout()}catch(e){}res()},ms))]);
  const glowCache={};
  function shrink(img,max){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,max/Math.max(w,h));if(k>=1&&max>200)return img;const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
- function svgTex(key,svg){if(svgCache[key])return svgCache[key];svgCache[key]=new Promise(res=>{const img=new Image();img.decoding='async';
+ function svgTex(key,svg){if(svgCache[key])return svgCache[key];svgCache[key]=new Promise(res=>{const img=new Image();img.decoding='async';/* v69: pictures may come from another origin (preview hosts redirect them): ask for CORS so WebGL accepts them */if(svg.charAt(0)!=='<')img.crossOrigin='anonymous';
   const ok=()=>{try{const src=shrink(img,window.LOW?640:1024);const t=PIXI.Texture.from(src);t.__img=img;res(t)}catch(e){res(PIXI.Texture.WHITE)}};
   img.onload=()=>{img.decode?img.decode().then(ok,ok):ok()};img.onerror=()=>res(PIXI.Texture.WHITE);img.src=svg.charAt(0)==='<'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):svg});return svgCache[key]}
  // soft glow made once per image (replaces a full-screen blur filter that ran every frame)
@@ -112,7 +112,7 @@ window.FX=(function(){
    if(p>=1){tweens.splice(i,1);try{t.done&&t.done()}catch(e){console.warn('tween done failed',e&&e.message)}}}
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];try{q.life+=ms;const p=q.life/q.max;if(p>=1||q.s.destroyed){if(!q.s.destroyed){q.s.parent&&q.s.parent.removeChild(q.s);if(pool.length<300)pool.push(q.s);else q.s.destroy()}parts.splice(i,1);continue}q.vx*=q.drag;q.vy=q.vy*q.drag+q.g;q.s.x+=q.vx*ms/16;q.s.y+=q.vy*ms/16;
    if(q.streak){q.s.rotation=Math.atan2(q.vy,q.vx);q.s.scale.set(q.s0*(1-p)+.05,q.s0*.6)}else q.s.scale.set(q.s0+(q.s1-q.s0)*ease(p));q.s.alpha=q.a0*(1-p)}catch(e){parts.splice(i,1)}}}
- api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
+ api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
  // v57: park the battle stage off-fight (story, results, menus) so iPhone Safari is not killed for memory/GPU load mid-transition
  api.sleep=()=>{if(api.ok&&stageApp.ticker.started)stageApp.ticker.stop()};
  api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);const w=Math.max(200,slot.clientWidth),h=Math.max(160,slot.clientHeight);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
