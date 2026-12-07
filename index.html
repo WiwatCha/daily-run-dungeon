@@ -22,6 +22,38 @@ window.GFX=g;window.LITE=g!=='high';window.LOW=g==='low';var c=document.document
 .ttl-mi:hover,.ttl-mi:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));transform:translateX(.4cqw);outline:none}
 @media (prefers-reduced-motion:reduce){.ttl-logo{animation:none}}
 @media (orientation:portrait){.ttl-box{margin-bottom:min(240px,40vh)}.ttl-menu{top:calc(100% + 20px);bottom:auto;right:auto;left:50%;transform:translateX(-50%);min-width:min(72vw,320px);gap:6px;padding:14px 18px;background:rgba(4,12,26,.82);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}.ttl-mi{min-height:42px;font-size:16px}.ttl-mi.main{font-size:19px}.ttl-logo .tl-sub{letter-spacing:.2em}}
+/* v69 crew log */
+body[data-view=crewv] main{max-width:1320px}body[data-view=crewv] #app{max-width:none!important;width:100%}
+.rs-greet{margin-top:4px;padding:4px 8px;border-left:3px solid #ff6b8b;background:rgba(255,107,139,.08);font-size:14px}.rs-greet b{color:#ff9bb0}
+.rs-shard{margin-top:6px;padding:5px 8px;border-left:3px solid #b98cff;background:rgba(185,140,255,.12);color:#e8dcff;font-size:14px}.rs-shard small{display:block;font:700 11px 'Chakra Petch',sans-serif;color:#b98cff;letter-spacing:.08em}.rs-shard.dim{color:#8f86a8;font-style:italic}
+.rs-nova{margin-top:6px;display:flex;gap:8px;align-items:center;font-size:13px;color:#bff8ff}.rs-nova i{width:28px;height:28px;border-radius:50%;flex:none;background:url(art/heroes/nova_card.webp) center 10%/cover;border:1px solid #59f0ff}
+.bridge .br-crew{background:linear-gradient(135deg,rgba(185,140,255,.3),rgba(6,9,20,.85));border-color:rgba(185,140,255,.65)}.br-crew b{color:#d9c2ff}.br-crew.nw{animation:cvpl 1.6s infinite}@keyframes cvpl{50%{box-shadow:0 0 14px rgba(185,140,255,.8)}}
+.crewlog{position:relative;display:flex;flex-direction:column;height:calc(100dvh - 76px);min-height:0;color:#dfeeff}
+.cv-kpi{position:absolute;right:52px;top:-50px;display:flex;gap:8px}.cv-kpi>div{padding:3px 10px;background:rgba(10,30,50,.85);border-left:3px solid #59f0ff;font:700 20px/1 'Chakra Petch',sans-serif}.cv-kpi small{display:block;font:500 11px Kanit,sans-serif;color:#9ab;white-space:nowrap}.cv-kpi span{font-size:.6em;color:#9ab}.cv-kpi .pu{border-color:#b98cff}.cv-kpi .pu b{color:#d9c2ff}
+.cv-tabs{display:none}
+.cv-wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+.cv-pan{background:linear-gradient(180deg,rgba(12,26,48,.88),rgba(6,14,28,.88));border:1px solid rgba(89,240,255,.22);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:10px 14px;overflow:auto;min-height:0}
+.cv-pan h2{margin:0 0 6px;font:700 14px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:#7fe9ff}
+.cv-team{display:flex;flex-direction:column}.cv-sqs{flex:1;display:flex;flex-direction:column;--h:clamp(40px,calc((100dvh - 200px)/7 - 8px),120px)}
+.cv-sq{flex:1;display:flex;align-items:center;gap:10px;padding:3px 0;border-bottom:1px dashed rgba(89,240,255,.12);position:relative}
+.cv-cap{width:var(--h);height:var(--h);flex:none;border:2px solid var(--c);background:#0a1830 center 12%/cover;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.cv-sq.off .cv-cap{filter:grayscale(1) brightness(.35);border-color:#6a7d9c}.cv-sq.off .cv-sqn{color:#8a9ab8}
+.cv-sqn{width:96px;flex:none;font:600 15px/1.25 Kanit,sans-serif;color:var(--c)}.cv-sqn small{display:block;color:#9ab;font-weight:400;font-size:12px}.cv-sqn em{display:block;font:400 12px Kanit;color:#ff8a8a;font-style:normal}
+.cv-mem{height:var(--h);width:calc(var(--h)*.78);flex:none;position:relative;background:#0a1830 center 15%/cover;border:1px solid rgba(255,255,255,.25)}
+.cv-mem i{position:absolute;left:0;right:0;bottom:0;font:500 11px/1.3 Kanit,sans-serif;text-align:center;background:rgba(0,0,0,.72);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-mem.miss{background:#081222;border:1px dashed #3b4f6e}.cv-mem.miss::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 26px 'Chakra Petch',sans-serif;color:#3b4f6e}.cv-mem.miss i{color:#5d7090}
+.cv-th{display:flex;align-items:center;gap:8px;margin-top:4px;font:700 13px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.06em;color:#d9c2ff;padding:5px 10px;background:linear-gradient(90deg,rgba(150,100,255,.25),transparent)}.cv-th span{margin-left:auto;font-size:12px;color:#b9a6e0}
+.cv-sh{display:grid;grid-template-columns:28px 36px 1fr;gap:8px;align-items:start;padding:7px 4px;border-bottom:1px solid rgba(185,140,255,.12)}
+.cv-sh .no{font:700 16px 'Chakra Petch',sans-serif;color:#b98cff;text-align:center}.cv-sh .pf{width:36px;height:36px;border-radius:50%;background:#0a1830 center 12%/cover;border:1px solid #b98cff}
+.cv-sh p{margin:0;color:#e8dcff;font-size:14px}.cv-sh p b{display:block;font:500 11px Kanit,sans-serif;color:#9d8cc0}.cv-sh p em{margin-left:6px;font:700 10px 'Chakra Petch',sans-serif;background:#b98cff;color:#120a24;padding:1px 6px;font-style:normal;vertical-align:2px}
+.cv-sh.next p{color:#5d7090;font-style:italic}.cv-sh.next .pf{border-style:dashed;border-color:#3b4f6e;background:#081222}
+.cv-lock{padding:12px;margin:8px 0;border:1px solid #6b5a2a;background:repeating-linear-gradient(-45deg,rgba(255,190,60,.08) 0 10px,transparent 10px 20px)}.cv-lock b{font:700 13px 'Chakra Petch',Kanit,sans-serif;color:#ffcf5a}.cv-lock p{margin:4px 0 0;color:#c8b994;font-size:13px}
+.cv-lock .pend{display:inline-block;margin-top:6px;font:600 12px Kanit,sans-serif;color:#120a24;background:#d9c2ff;padding:2px 8px;animation:cvpd 1.6s infinite}@keyframes cvpd{50%{opacity:.6}}
+.cv-last{margin-top:8px;padding:12px;border:1px solid transparent;background:linear-gradient(#0a1426,#0a1426) padding-box,linear-gradient(90deg,#ff6b8b,#ffcf5a,#59f0ff,#b98cff) border-box;text-align:center;color:#9ab;font-size:13px}.cv-last b{display:block;font:700 13px 'Chakra Petch',sans-serif;color:#ffe08a;letter-spacing:.1em}
+@media (max-width:700px){.cv-wrap{grid-template-columns:1fr}.cv-tabs{display:flex;margin-bottom:8px}.cv-tabs button{all:unset;flex:1;text-align:center;padding:8px;font:700 14px Kanit,sans-serif;border-bottom:2px solid #24344f;color:#9ab;cursor:pointer}.cv-tabs button.on{border-color:#b98cff;color:#fff}
+ .crewlog.t-team .cv-shards,.crewlog.t-shards .cv-team{display:none}.cv-kpi{position:static;justify-content:flex-end;margin:-2px 0 6px}.cv-kpi>div{font-size:16px;padding:2px 7px}.cv-kpi small{font-size:10px}
+ .cv-sqs{--h:clamp(36px,min(calc((100dvh - 250px)/7 - 6px),calc((100vw - 70px)/4.3)),100px)}.cv-sq{gap:6px}.cv-sqn{position:absolute;left:0;bottom:4px;width:var(--h);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.72);text-align:center;font-size:11px;line-height:1.2;padding:1px 0}.cv-sqn small{display:inline;font-size:10px;margin-left:3px}.cv-sqn em{display:none}.cv-mem i{font-size:10px}}
+@media (max-height:450px) and (orientation:landscape){.cv-sqs{--h:clamp(34px,calc((100dvh - 150px)/7 - 4px),60px)}.cv-sqn{font-size:12px;width:70px}.cv-sqn em{display:none}}
 </style><style>html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .lbeat{display:none!important}html.lite .tp-wave path,html.lite .hx-wave path{filter:none!important}html.lite .tp-wave svg,html.lite .hx-wave svg{animation:none!important}</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230b0f22%22/%3E%3Cpath d=%22M16 5l3 8h8l-6.5 5 2.5 8-7-5-7 5 2.5-8L5 13h8z%22 fill=%22%23ffd23d%22/%3E%3C/svg%3E">
 <meta charset="utf-8">
@@ -2242,7 +2274,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261207b"><link rel="stylesheet" href="css/ui-motion.css?v=20261207b"><link rel="stylesheet" href="css/battle-hud.css?v=20261207b">
+<link rel="stylesheet" href="css/control-room.css?v=20261207c"><link rel="stylesheet" href="css/ui-motion.css?v=20261207c"><link rel="stylesheet" href="css/battle-hud.css?v=20261207c">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2258,17 +2290,17 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261207b"></script>
-<script src="js/data.js?v=20261207b"></script>
-<script src="js/elem.js?v=20261207b"></script><script src="js/foes.js?v=20261207b"></script><script src="js/story.js?v=20261207b"></script><script src="lang/en.js?v=20261207b"></script><script src="lang/ja.js?v=20261207b"></script><script src="lang/zh.js?v=20261207b"></script><script src="js/i18n.js?v=20261207b"></script>
-<script src="js/art.js?v=20261207b"></script>
-<script src="js/fx.js?v=20261207b"></script>
-<script src="js/qte.js?v=20261207b"></script>
-<script src="js/beats.js?v=20261207b"></script><script src="js/game.js?v=20261207b"></script><script src="js/lumen.js?v=20261207b"></script>
-<script src="js/hewie.js?v=20261207b"></script>
-<script src="js/c37.js?v=20261207b"></script>
-<script src="js/orient.js?v=20261207b"></script>
-<script src="js/opening.js?v=20261207b"></script>
+<script src="lib/pixi.min.js?v=20261207c"></script>
+<script src="js/data.js?v=20261207c"></script>
+<script src="js/elem.js?v=20261207c"></script><script src="js/foes.js?v=20261207c"></script><script src="js/story.js?v=20261207c"></script><script src="lang/en.js?v=20261207c"></script><script src="lang/ja.js?v=20261207c"></script><script src="lang/zh.js?v=20261207c"></script><script src="js/i18n.js?v=20261207c"></script>
+<script src="js/art.js?v=20261207c"></script>
+<script src="js/fx.js?v=20261207c"></script>
+<script src="js/qte.js?v=20261207c"></script>
+<script src="js/beats.js?v=20261207c"></script><script src="js/game.js?v=20261207c"></script><script src="js/lumen.js?v=20261207c"></script>
+<script src="js/hewie.js?v=20261207c"></script>
+<script src="js/c37.js?v=20261207c"></script>
+<script src="js/orient.js?v=20261207c"></script>
+<script src="js/opening.js?v=20261207c"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 </body>
 </html>
