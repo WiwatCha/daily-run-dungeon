@@ -9,7 +9,7 @@ const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
 let qteOn=false;
-function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto;const h=P.assist||!a?n-1:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto)return Promise.resolve(window.__auto==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):window.__auto);if(P.assist)return Promise.resolve('good');
+function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto;const h=P.assist||!a?n-1:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto){if(window.__auto!=='mix')return Promise.resolve(window.__auto);/* v80: o.df = how hard this QTE is (tempo, Swift): >1 = more misses, fewer PERFECT */const df=o.df||1,u=Math.random(),pP=.3/df,pM=Math.min(.6,.21*df);return Promise.resolve(u<pP?'perfect':u>1-pM?'miss':'good')}if(P.assist)return Promise.resolve('good');
  if(!window.QX)return Promise.resolve('good');qteOn=true;
  return tutIdle().then(()=>window.QX.run(kind,{...o,pos:stagePos(),sfx:r=>{SFX[r]();if(r==='perfect'&&kind==='parry')SFX.parry()},onHit:(...a)=>{if(o.onHit)o.onHit(...a);else SFX.card()}}).then(r=>{qteOn=false;if(r==='perfect')FX.flash('#ffffff',.35);return r},()=>{qteOn=false;return 'good'}))}
 const DD=['dr','dl','r','l','ur','ul'],rdir=()=>DD[Math.floor(Math.random()*DD.length)];
@@ -30,7 +30,7 @@ const FOCUS={"scarlet":[0.46,0.18],"linda":[0.47,0.125],"riptide":[0.47,0.21],"g
 const focusImg=(id,z)=>{const src=heroImg(id,{full:1});if(!src)return heroArt(id);const [fx,fy]=FOCUS[id]||[.5,.12],ty=Math.min(fy*z,Math.max(.22,1-z*(1-fy)));return`<img class="fimg" src="${src}" alt="" draggable="false" style="--fx:${fx};--fy:${fy};--ty:${(ty*100).toFixed(1)}%;--z:${z}">`};
 // v16: enemy-side numbers are shown ×DK (internal math stays small)
 const DK=7919,fmtC=n=>{n=Math.max(0,n);return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(Math.round(n))},dHP=v=>fmtC(Math.round(Math.max(0,v)*DK)),dDmg=a=>Math.max(1,Math.round(a*DK*(.93+Math.random()*.14))).toLocaleString('en-US');window.__dmgFmt=dDmg;
-const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;if(t.hp<=0&&S.f&&t===S.f.p)lastStand(S.f);if(window.__auto&&S.f&&t===S.f.foe)dsAdd(window.__dk||'x',a-b);return a-b};
+const hit=(s,t,a)=>{a=Math.round(a*(s.dmM||1)*afxDm(s))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;if(t.hp<=0&&S.f&&t===S.f.p)lastStand(S.f);if(window.__auto&&S.f&&t===S.f.foe)dsAdd(window.__dk||'x',a-b);return a-b};
 const dsAdd=(k,v)=>{if(!window.__auto)return;const D=window.__ds=window.__ds||{};D[k]=(D[k]||0)+v};
 const capId=()=>{const c=P.cap;return c&&CARDS[c]&&P.own[c]?c:(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk'&&P.own[id])||null};
 const CAPV={atk:[.2,.25,.3,.35,.35],def:[0,.1,.2,.3,.3],sup:[6,8,10,12,12]};
@@ -57,7 +57,7 @@ const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k===
 // v65 vertical slice: what one enemy hit really does if the parry is missed (same maths as hit()), the whole next enemy turn,
 // and LAST STAND: a team that started the enemy turn at >= LS_TH of max HP survives a lethal turn at 1 HP (Hades/Zelda style)
 const LS_TH=.8;
-const missDmg=(e,a)=>{let v=Math.round(a*(e.dmM||1))+(e.str||0);if(e.weak>0)v=Math.floor(v*.7);return Math.max(0,Math.round(v*incM()))};
+const missDmg=(e,a)=>{let v=Math.round(a*(e.dmM||1)*afxDm(e))+(e.str||0);if(e.weak>0)v=Math.floor(v*.7);return Math.max(0,Math.round(v*incM()))};
 function threatOf(F){const e=F&&F.foe,p=F&&F.p;if(!e||e.stun||e.hp<=0)return 0;const n=Math.max(1,F.ph==='assault'?(F.aN||1):(F.nextN||1));
  if(!e.pat)return Math.max(0,Math.round(((e.intent&&e.intent.dmg)||0)*incM()*(1+.25*(n-1)))-(p.blk||0));
  const x=curMv(e);if(!x||!x.a)return 0;const h=x.h||1,fa=Math.round(x.a*(x.hv?.5:1));let d=(n-1)*h*missDmg(e,fa)+h*missDmg(e,x.a);if(e.charged)d+=n>1?missDmg(e,fa):h*missDmg(e,x.a);return Math.max(0,d-(p.blk||0))}
@@ -84,16 +84,16 @@ const ghostPrep=(g,r)=>{drawN(g,g.hs||4,r);ghostPlan(g,r)};
 function ghostExec(g,t,r,log){g.blk=0;g.en=3;g.lastRole=null;g.rp=null;g.buff=0;
  for(const id of g.plan){const i=g.hand.indexOf(id);if(i<0||CARDS[id].c>g.en)continue;g.hand.splice(i,1);const o=applyCard(g,t,id,r);g.disc.push(id);if(log)log(`${TX("เอคโค่ใช้")} ${CARDS[id].n}${o.link?' LINK!':''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}`);if(t.hp<=0)break}
  g.disc.push(...g.hand);g.hand=[];g.plan=[]}
-function enemyAct(e,p,log){e.blk=0;const x=curMv(e);nextMv(e);
+function enemyAct(e,p,log){e.blk=0;const x=curMv(e);nextMv(e);afxRegen(e);
  if(x.a){const m=e.charged?2:1;e.charged=false;let dm=0;for(let k=0;k<(x.h||1);k++)dm+=hit(e,p,x.a*m);log(`${e.name} ${TX("โจมตี")} ${dm} ${TX("ดาเมจ")}`)}
  if(x.d){e.blk+=x.d;log(`${e.name} ${TX("สร้างโล่")} ${x.d}`)}if(x.ch){e.charged=true;log(`${e.name} ${TX("ชาร์จพลัง! ท่าหน้าแรง ×2")}`)}}
-const scaleMv=(e,x)=>({...x,a:x.a&&Math.round(x.a*(e.ka||1)),d:x.d&&Math.round(x.d*(e.kd||1))});
-const curMv=e=>{if(!e.pat)return null;if(e.mvs){if(!e.q||!e.q.length)e.q=pick(Math.random,e.ph2&&e.mvs.p2?e.mvs.p2:e.mvs.ch).map(x=>scaleMv(e,x));return e.q[0]}return e.pat[e.pi%e.pat.length]};
+const scaleMv=(e,x)=>({...x,a:x.a&&Math.round(x.a*(e.ka||1)),d:x.d&&Math.round(x.d*(e.kd||1)*(afx(e,'bulwark')?1.6:1))});
+const curMv=e=>{if(!e.pat)return null;if(e.mvs){if(!e.q||!e.q.length)e.q=pickChain(e).map(x=>scaleMv(e,x));return e.q[0]}return e.pat[e.pi%e.pat.length]};
 const nextMv=e=>{if(e.mvs)e.q.shift();else e.pi++};
 const mvOf=f=>f.mvs?curMv(f).mv:f.pat?(willAttack(f)?'lunge':'guard'):pick(Math.random,ECHOMV[(f.plan&&f.plan[0]&&CARDS[f.plan[0]]&&CARDS[f.plan[0]].role)||'atk']);
 const willAttack=e=>e.pat?!!curMv(e).a:e.intent.dmg>0;
 function intentOf(e){if(e.stun)return{c:'var(--gold)',h:TX('ศัตรูมึน!'),t:TX('แตะศัตรูรัวๆ · รับดาเมจ ×1.5')};if(S.f&&S.f.foe===e&&S.f.fl&&S.f.ph!=='assault')return{c:'#ff1a40',h:`⚔ ${TX('โจมตีรัว')} ×${S.f.fl.n}`,t:TX('⏩ ฟันรัวเร็วเต็มสปีด ไม่มี Slow-mo · อ่านคิวลูกศรก่อน'),fl:1};if(S.f&&S.f.foe===e&&heavyNext(S.f)){const x=curMv(e);return{c:'#ff1a40',h:`⚠ ${x&&x.nm?E(x.nm):TX('ท่าหนัก')}`,t:TX('ท่าหนัก! Slow motion เตรียมฟันสวนตามเส้น')}}if(!e.pat)return{c:'var(--atk)',h:`${ICO.atk} ${e.intent.dmg}${e.intent.blk?` <small>${TX("โล่")} ${e.intent.blk}</small>`:''}`,t:TX('ท่าชุดถัดไป เตรียมโล่หรือปัดสวน')};
- const x=curMv(e),nm=x.nm?`<b>${E(x.nm)}</b> · `:'',mn=x.nm?`<small class="mvn">${E(x.nm)}</small>`:'';if(x.a){const v=missDmg(e,x.a*(e.charged?2:1));return{c:'var(--atk)',h:`${ICO.atk} ${v}${x.h>1?'×'+x.h:''}${mn}`,t:nm+TX('จะโจมตี! เตรียมโล่ หรือปัดสวน')}}
+ const x=curMv(e),nm=(x.ub?`<b>${TX('ท่าผสม')}</b> · `:'')+(x.nm?`<b>${E(x.nm)}</b> · `:''),mn=x.nm?`<small class="mvn">${E(x.nm)}</small>`:'';if(x.a){const v=missDmg(e,x.a*(e.charged?2:1));return{c:'var(--atk)',h:`${ICO.atk} ${v}${x.h>1?'×'+x.h:''}${mn}`,t:nm+TX('จะโจมตี! เตรียมโล่ หรือปัดสวน')}}
  if(x.d)return{c:'var(--def)',h:`${ICO.def} ${x.d}${mn}`,t:nm+TX('จะตั้งโล่ จังหวะบุกปลอดภัย')};return{c:'var(--gold)',h:`${ICO.ch} ${TX("ชาร์จ")}${mn}`,t:nm+TX('ท่าถัดไปแรง ×2! เตรียมโล่')}}
 function ghostDeck(r,h,size,boost){const d=['mercury','mercury','sedna','sedna','ceres'];while(d.length<size)d.push(wpick(r,IDS,k=>{const c=CARDS[k];return(c.role==='atk'?.4+h.aggr:c.role==='def'?1.4-h.aggr:.6)*(c.r===3?boost*.35:c.r===2?boost:c.r===1?.7:1)}));return d}
 function autoBattle(a,b,r){const A=mkF(a.n,40,a.deck,r),B=mkF(b.n,40,b.deck,r);A.h=a.h;B.h=b.h;
