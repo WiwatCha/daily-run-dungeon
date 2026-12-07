@@ -170,6 +170,9 @@ window.FX=(function(){
  let mvO={x:0,y:0,r:0,s:1},mvA=0;
  // v13: per-move enemy attack animations (offsets applied by the stage ticker)
  /* v69: nm = the game's move name; mapped moves play the layered rig windup instead (impact: api.foeImpact) */
+ /* v70: where the foe's weapon is on screen (CSS px). Rigged foes give the real weapon layer; a still picture falls back to its upper right (where most weapons are drawn) */
+ api.wpn=()=>{try{const c=stageApp&&stageApp.canvas,r=c&&c.getBoundingClientRect(),box=r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null;const w=window.RIG&&RIG.weapon&&RIG.weapon(),inB=q=>box&&q.x>=box.l&&q.x<=box.r&&q.y>=box.t&&q.y<=box.b;if(w&&inB(w.tip)&&inB(w.core)){w.box=box;return w}if(!api.ok||!foeS||!foeS.texture||!box)return null;const k=r.width/W,b=foeS.getBounds(),X=x=>r.left+x*k,Y=y=>r.top+y*k;
+  return{tip:{x:X(b.x+b.width*.78),y:Y(b.y+b.height*.3)},piv:{x:X(b.x+b.width*.55),y:Y(b.y+b.height*.48)},core:{x:X(b.x+b.width*.5),y:Y(b.y+b.height*.45)},st:1,box}}catch(e){return null}};
  api.foeImpact=(res,inc)=>{if(!api.ok)return;try{window.RIG&&RIG.impact(res,inc)}catch(e){}};
  api.foeMove=(mv,c,nm)=>{if(!api.ok||!foeS.texture)return;try{if(nm&&window.RIG&&RIG.wind(nm))return}catch(e){}const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
   const orb=(s0)=>{const o=new PIXI.Sprite(SOFT);o.anchor.set(.5);o.blendMode='add';o.tint=col(C);o.scale.set(s0||.5);fxL.addChild(o);return o};

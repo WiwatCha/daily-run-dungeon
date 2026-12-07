@@ -202,6 +202,8 @@ async function flurryRun(F,at,log){const {p,foe}=F,n=F.flN0||F.aN,R=S.run||S,fir
  S.log.push(`<b>FLURRY ×${n}</b> PERFECT ${pN} · MISS ${mN}`);
  if(!window.__auto)setTimeout(()=>S.f===F&&bigText(pN===n?'ALL PERFECT!':mN===0?'NO MISS!':`${TX('ปัดได้')} ${n-mN}/${n}`,mN===0?'gold':'red',mN===0?(P.assist?TX('โหมดช่วยกด: ไม่ได้เบิ้ลฟรี'):TX('ปัดได้ครบทั้งชุด · ได้เบิ้ลฟรี!')):`${TX('พลาด')} ${mN} ${TX('ครั้ง')}`),250);
  return res}
+/* v70: first time a move is met (per move name and per kind p=parry d=dodge), its QTE runs in slow-mo with a ghost hand. Saved, never repeats */
+function mvTut(nm,k){if(window.__auto||S.isTut||!nm)return 0;P.tips=P.tips||{};const m=P.tips.mv=P.tips.mv||{},key=k+':'+nm;if(m[key])return 0;const full=!m[k];m[key]=1;m[k]=1;saveP();return full?2:1}/* 2 = first of its colour: hand + caption; 1 = new move, same colour: slow-mo + hand only */
 async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p.hp;S.busy=true;F.nsh=0;F.psh=0;F.swd=0;
  if(!S.isTut&&!foe.ph2&&(foe.mvs&&foe.mvs.p2||F.type==='boss')&&foe.hp<foe.max*.5){foe.ph2=1;if(foe.mvs)foe.q=[];S.log.push(`<b>PHASE 2</b> ${E(foe.name)} ${TX("เปลี่ยนรูปแบบการโจมตี!")}`);bigText('PHASE 2','red',`${foe.name} ${TX("เอาจริงแล้ว!")}`);FX.flash('#ff1a40',.4);await sleep(900)}
  render();let res=null;
@@ -211,22 +213,23 @@ async function foeAction(){const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p
   const hv=window.__forceHV?(window.__forceHV=0,1):heavyNext(F);F.atkN=(F.atkN||0)+1;F.hv=hv?1:0;const ub=!hv&&dodgeNext(F);F.ub=ub?1:0;
   if(hv&&await coreCut(F)){res=null;F.hv=0;p.inc=0}
   else if(ub){const first=!(P.tips&&P.tips.dg),n={fight:1,elite:2,ghost:2,boss:3}[F.type]||1;let hh=0;FX.mood('angry');danger(TX('บล็อกไม่ได้! เตรียมปัดหลบตามลูกศรสีเขียว'));
-   if(!window.__auto){await sleep(first?1500:650);const w=MUS.beatIn?MUS.beatIn((F.type==='boss'?700:760)*(first?1.45:1)):0;if(w>40)await sleep(w)}setSlow(true);res=await doQTE('dodge',{n,label:TX('หลบ!'),slow:first?1.45:1,T:F.type==='boss'?700:760,onCount:a=>{hh=a}});setSlow(false);
+   if(!window.__auto){await sleep(first?1500:650);const w=MUS.beatIn?MUS.beatIn((F.type==='boss'?700:760)*(first?1.45:1)):0;if(w>40)await sleep(w)}const tu=mvTut((curMv(foe)||{}).nm||'','d');setSlow(true);res=await doQTE('dodge',{wp:FX.wpn,tut:tu,n,label:TX('หลบ!'),slow:tu?3.3:first?1.45:1,T:F.type==='boss'?700:760,onCount:a=>{hh=a}});setSlow(false);if(tu&&res==='miss'){res='good';hh=Math.max(hh,Math.ceil(n/2))}
    if(window.__auto||P.assist||!window.QX)hh=res==='miss'?0:n;if(first){P.tips=P.tips||{};P.tips.dg=1;saveP()}
    F.ubh=hh;F.ubn=n;p.blk=0;p.inc=(hh>=n?0:((n-hh)/n)*1.5)*incM();if(res==='miss')FX.mood('sneer',1200)}
   else if(hv){let n={fight:3,elite:4,ghost:4,boss:5}[F.type]+(F.type==='boss'&&foe.hp<foe.max*.5?1:0);let h=0;FX.mood('angry');setSlow(true);const sig=F.type==='boss'&&!!window.QX;if(sig)n=Math.max(2,n-2);danger(sig?TX('ท่าพิเศษบอส! ลากตัดผนึกในวงแดงตามรูป ก่อนวงทองหมด'):TX('ฟันสวนตามเส้นให้ครบ ลดดาเมจครั้งละ 20%'));FX.flash('#ff1a40',.3);if(window.__auto)await sleep(600);else{await FX.foeCharge(foe.mvs&&foe.mvs.c);await FX.foeLunge(foe.mvs&&foe.mvs.c)}
    res=await doQTE(sig?'sigil':'slashes',{n,per:sig?[4600,3600,2600][(S.run&&S.run.dif)||0]:MUS.beatPer?MUS.beatPer(1150):undefined,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
    FX.lungeEnd(h>=n?'perfect':h>=n/2?'good':'miss');FX.mood(h>=n?'dazed':h<n/2?'sneer':'',1300);F.hvh=h;F.hvn=n;p.inc=(h>=n?0:Math.max(0,1-(sig?.8/n:.2)*h))*(foe.charged?1:F.type==='boss'&&S.camp?2:1.4)*incM()}
   else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะที่ตัวมิสไซล์ทีละลูก'));novaHint();if(!window.__auto)await sleep(450);
-   res=await doQTE('shoot',{n,label:TX('ยิงสกัด!'),onHit:()=>{SFX.boom();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}},T:S.isTut?2300:1700+ICPT(),onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
+   res=await doQTE('shoot',{tut:mvTut('__shoot','s'),n,label:TX('ยิงสกัด!'),onHit:()=>{SFX.boom();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}},T:S.isTut?2300:1700+ICPT(),onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
   else{const qk=S.isTut?'n':qPat(F),pT=S.isTut?1100:Math.round(900*({f:.72,s:1.35,b:1.6}[qk]||1)),bi=MUS.beatIn||(()=>0);/* v55: fixed rhythm per enemy (qPat): fast / slow / breathe / feint; strike still lands on the music beat */const fe=!S.isTut&&!window.__auto&&qk==='h';let hold=0;
    /* v46: arrow shows first (lead), slow-mo by difficulty, 2 count-in ticks on the beat, Echo widens the PERFECT window */
    if(!S.isTut){await tutShow('parry');if((S.run&&S.run.dif||0)===0||P.slowAll)await tutShow('slow')}
    const sl=slowQ(),LD=window.__auto?0:Math.round((S.run&&S.run.dif===2?360:520)*(sl>1?1.25:1)),gm=(MUS.grid&&MUS.grid())*1000||0,TK=gm?Math.round(gm):Math.round(420*sl),eN=F.ech||0;
    if(fe){hold=300+bi(LD+pT*sl+300,.5)}else{const w=bi(LD+pT*sl);if(w>40)await sleep(w)}
-   if(sl>1){setSlow(true)}
-   res=await doQTE('parry',{br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;
-   if(sl>1){setSlow(false)}
+   const mvN=(curMv(foe)||{}).nm||'',tu=mvTut(mvN,'p');
+   if(sl>1||tu){setSlow(true)}
+   res=await doQTE('parry',{wp:FX.wpn,tut:tu,br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:tu?sl*3.3:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;if(tu&&res==='miss')res='good';/* v70: the slow-mo teaching run never punishes */
+   if(sl>1||tu){setSlow(false)}
   FX.parryResult(res,at);if(res==='miss')softMiss('parry');if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM()}}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);await sleep(420)}
  if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */FX.foeImpact&&FX.foeImpact(res,p.inc);deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk);if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}

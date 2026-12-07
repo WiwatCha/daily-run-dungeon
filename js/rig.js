@@ -575,6 +575,13 @@ function buildMoves(F){const M={},A=F.atk;
    softM=res==='good'||(res==null&&inc>0&&inc<1);
    if(t<cutT){while(evI<cur.ev.length&&cur.ev[evI][0]<cutT)evI++;t=cutT}mode=2;trem=0;return true}catch(e){fail(e);return false}};
   api.brk=()=>{if(off()||!MOV.brk)return false;try{play('brk');mode=2;softM=false;vis=Math.max(vis,.01);show(true);return true}catch(e){fail(e);return false}};
+  /* v70 parry cues: screen point (CSS px) of the current foe's weapon: tip + pivot, so the QTE can glow the weapon, draw the strike trail and put the PERFECT glint on it */
+  /* [layer, weapon tip, weapon butt] in the layer picture (0-1), measured from the art: farthest opaque pixel from the pivot, then farthest from that tip */
+  const WPN={x9:['swordArm',[.953,.234],[.13,.818]],hornet:['armUR',[.995,.344],[.693,.526]],varuna:['spear',[.839,.281],[.156,.839]],goliath:['armR',[.88,.755],[.844,.042]],raven:['armUR',[.911,.38],[.703,.547]],mars:['barrel',[.76,.656],[.536,.625]],gonggong:['cannon',[.708,.594],[.214,.49]],orcus:['knifeArm',[.719,.714],[.552,.385]]};
+  api.weapon=()=>{try{if(off()||!F||!H||!H.app)return null;const wd=WPN[F.row],sp=wd&&parts[wd[0]];const c=H.app.canvas,r=c&&c.getBoundingClientRect(),k=r&&H.app.screen.width?r.width/H.app.screen.width:1;if(!r)return null;
+   const cv=q=>({x:r.left+q.x*k,y:r.top+q.y*k});
+   if(sp&&sp.visible!==false&&sp.alpha>.2){return{tip:cv(sp.toGlobal(new PIXI.Point(wd[1][0]*T,wd[1][1]*T))),piv:cv(sp.toGlobal(new PIXI.Point(wd[2][0]*T,wd[2][1]*T))),core:cv(toScreen(F.core[0],F.core[1]))}}
+   const q=cv(toScreen(F.core[0],F.core[1]));return{tip:q,piv:q,core:q,st:1}}/* no measured weapon (reaper: its scythes swap sides between moves): cue on the body, no weapon glow */catch(e){return null}};
   api.noDaze=()=>!!(F&&F.noDaze&&!off());/* raven keeps its own body on BREAK (cracks), no swap to the dazed picture */
   api.clear=()=>{try{stopAll()}catch(e){}};
   api.off=()=>{try{stopAll()}catch(e){}};
