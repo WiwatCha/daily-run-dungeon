@@ -211,22 +211,25 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const LV=o.lv||0,TOUCH=matchMedia&&matchMedia('(pointer:coarse)').matches,B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},gd='#ffc533';
   const RC=(()=>{try{return window.RIG&&RIG.cur&&RIG.cur()}catch(e){return null}})(),SY=SLS[RC&&RC.row]||SLS._,base=(RC&&SLM[RC.row]&&SLM[RC.row][RC.mv])||[SL_D1,slMir(SL_D1)];
   const shp=base.slice();for(let i=0;shp.length<Math.max(1,(o.n||[2,3,4][LV])-1);i++)shp.push(slMir(base[i%base.length]));const n=shp.length;
-  const D=[1250,1050,900][LV]*slow,GLD=[340,270,210][LV]*slow*(o.wm||1),WN=(o.warn!=null?o.warn:[1000,850,700][LV])*slow,LD=WN+(o.hold||0),GAP=[560,500,440][LV]*slow,HS=n>1?.55:1,TOL=(TOUCH?20:14)*s;
-  W=LD+(n-1)*GAP+D+200;root.classList.add('qx-wave','qx-sl');root.style.setProperty('--slc',SY.c);root.style.setProperty('--slh',SY.h);clearTimeout(fb);const fb2=setTimeout(()=>{LB.end();end('miss')},W+2500);
-  const top=Math.max(B.t,0)+Math.max(92*s,(B.b-B.t)*.18),bot=Math.min(B.b,H0)-Math.min(190*s,(B.b-B.t)*.3),bw=B.r-B.l,bh=bot-top,P=q=>[B.l+q[0]*bw,top+q[1]*bh];
+  /* v78 NOVA PREDICT (TUM playtest: too many dashed lines at once): one blow at a time. Nova first traces the blow as a faint cyan ghost slash that leaves an energy aura along its path, then the real blow comes down that path; cutting anywhere on the aura parries */const PR=!!o.pred,PD=560*slow;
+  const D=(PR?[950,820,700]:[1250,1050,900])[LV]*slow,GLD=[340,270,210][LV]*slow*(o.wm||1),WN=PR?PD+120*slow:(o.warn!=null?o.warn:[1000,850,700][LV])*slow,LD=WN+(o.hold||0),GAP=PR?D-GLD+PD:[560,500,440][LV]*slow,HS=n>1?.55:1,TOL=(PR?(TOUCH?42:34):(TOUCH?20:14))*s;
+  W=LD+(n-1)*GAP+D+200;root.classList.add('qx-wave','qx-sl');if(PR)root.classList.add('qx-pred');root.style.setProperty('--slc',SY.c);root.style.setProperty('--slh',SY.h);clearTimeout(fb);const fb2=setTimeout(()=>{LB.end();end('miss')},W+2500);
+  hint(PR?TX('Nova ทำนายทางดาบให้ก่อน · <b>ฟันใส่แนวพลังงาน</b> · ดาวเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'):TX('<b>ลากตัดเส้นฟัน</b>ก่อนวงหดถึงเส้น · เส้นเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));const hpR=(()=>{try{return root.querySelector('.qxlbl').getBoundingClientRect()}catch(e){return null}})(),top=Math.max(Math.max(B.t,0)+Math.max(92*s,(B.b-B.t)*.18),hpR&&hpR.bottom<(B.t+B.b)/2&&hpR.right>B.l&&hpR.left<B.r?hpR.bottom+46*s:0),/* below the hint pill when it sits over the battle view (portrait) */bot=Math.min(B.b,H0)-Math.min(190*s,(B.b-B.t)*.3),bw=B.r-B.l,bh=bot-top,P=q=>[B.l+q[0]*bw,top+q[1]*bh];
   const smp=ln=>{const a=P(ln.a),b=P(ln.b),q=ln.q?P(ln.q):[(a[0]+b[0])/2,(a[1]+b[1])/2],r=[];for(let k=0;k<=18;k++){const u=k/18,v=1-u;r.push([v*v*a[0]+2*v*u*q[0]+u*u*b[0],v*v*a[1]+2*v*u*q[1]+u*u*b[1]])}return r};
   const pd=pts=>'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L'),plen=pts=>{let L=0;for(let k=1;k<pts.length;k++)L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);return L};
   const WV=shp.map((sh,i)=>{const t0=LD+i*GAP,g=el('g',{class:'qxsl'},G),ww=(sh.w||1)*(SY.w||1),LN=[];
    for(const ln of sh.L){const pts=smp(ln),d=pd(pts),len=plen(pts),ex=pts[18],e0=pts[16],ang=Math.atan2(ex[1]-e0[1],ex[0]-e0[0])*180/Math.PI;
     for(let k=1;k<=(SY.gh||0);k++)el('path',{d,class:'qxsl-gh',transform:`translate(${(k*9*s).toFixed(1)},${(-k*7*s).toFixed(1)})`,'stroke-width':4*s*ww,opacity:(.38-k*.12).toFixed(2)},g);
+    const au=PR?el('path',{d,class:'qxsl-au','stroke-width':(64*s*ww).toFixed(1),filter:'url(#qxg)',opacity:0},g):null,pg=PR?el('path',{d,class:'qxsl-pg','stroke-width':(12*s*ww).toFixed(1),filter:'url(#qxg)','stroke-dasharray':`${len.toFixed(1)} ${len.toFixed(1)}`,'stroke-dashoffset':len.toFixed(1),opacity:0},g):null;
     const tl=el('path',{d,class:'qxsl-t','stroke-width':(5*s*ww).toFixed(1),'stroke-dasharray':`${(16*s).toFixed(1)} ${(11*s).toFixed(1)}`},g);
     if(SY.tk)for(let k=2;k<18;k+=3){const p0=pts[k],p1=pts[k+1],dx=p1[0]-p0[0],dy=p1[1]-p0[1],l=Math.hypot(dx,dy)||1,nx=-dy/l*11*s*ww,ny=dx/l*11*s*ww;el('line',{x1:p0[0]-nx,y1:p0[1]-ny,x2:p0[0]+nx,y2:p0[1]+ny,class:'qxsl-tk','stroke-width':3*s},g)}
     const gl=el('path',{d,class:'qxsl-g','stroke-width':(13*s*ww).toFixed(1),filter:'url(#qxg)',opacity:0},g),co=el('path',{d,class:'qxsl-c','stroke-width':(4.5*s*ww).toFixed(1),'stroke-dasharray':`${len.toFixed(1)} ${len.toFixed(1)}`,'stroke-dashoffset':len.toFixed(1)},g);
     el('path',{d:`M${-16*s},${-12*s} L${4*s},0 L${-16*s},${12*s}`,class:'qxsl-ar',transform:`translate(${ex[0].toFixed(1)},${ex[1].toFixed(1)}) rotate(${ang.toFixed(1)})`,'stroke-width':4*s},g);
-    LN.push({pts,len,tl,gl,co})}
+    LN.push({pts,len,tl,gl,co,au,pg})}
    const m=LN[0].pts[9],m1=LN[0].pts[8],dx=m[0]-m1[0],dy=m[1]-m1[1],l=Math.hypot(dx,dy)||1,sg=((-dy/l)*(m[0]-(B.l+B.r)/2)+(dx/l)*(m[1]-(top+bot)/2))>=0?1:-1,bx=m[0]-dy/l*34*s*sg,by=m[1]+dx/l*34*s*sg;
    const O=LN[0].pts[0],ring=el('circle',{cx:O[0],cy:O[1],r:150*s,class:'qxsl-r',opacity:0},g),sgS=el('g',{class:'qxsl-st',transform:`translate(${O[0].toFixed(1)},${O[1].toFixed(1)})`,opacity:0},g),stp=el('path',{d:'M0,-1 L.2,-.2 L1,0 L.2,.2 L0,1 L-.2,.2 L-1,0 L-.2,-.2Z',filter:'url(#qxg)'},sgS),EM=Array.from({length:9},(_,k)=>({a:k*.7+Math.random()*.5,r:(110+Math.random()*120)*s,d:Math.random()*.45,e:el('circle',{r:2.6*s,class:'qxsl-em',opacity:0},g)})),bd=el('g',{class:'qxsl-n',transform:`translate(${bx.toFixed(1)},${by.toFixed(1)})`},g);el('path',{d:`M${-15*s},${-8*s} L${-7*s},${-16*s} L${15*s},${-16*s} L${15*s},${8*s} L${7*s},${16*s} L${-15*s},${16*s}Z`},bd);const tx=el('text',{'text-anchor':'middle',y:7*s,'font-size':20*s},bd);tx.textContent=String(i+1);
-   return{i,sh,g,LN,ring,sg:sgS,stp,EM,O,bd,m,t0,S:t0+D,gold:false,act:false,done:false,res:null}});
+   const pl=PR?el('text',{x:O[0],y:O[1]-34*s,'text-anchor':'middle',class:'qxsl-pt','font-size':15*s,opacity:0},g):null;if(pl)pl.textContent='◈ NOVA PREDICT';if(PR)g.setAttribute('opacity',0);
+   return{i,sh,g,LN,ring,sg:sgS,stp,EM,O,bd,pl,m,t0,S:t0+D,gold:false,act:false,done:false,res:null}});
   // the rig plays the real move on our clock: windup during the warning, each blow lands with its line (extra lines replay the last blow)
   if(RC&&RC.hits&&RC.hits.length&&window.RIG&&RIG.drive){const H=RC.hits,h0=H[0],r0=Math.max(0,Math.min(RC.t,h0-420)),K=[[0,Math.max(0,r0-140)],[Math.max(10,WV[0].S-760*slow),r0]];
    WV.forEach((w,i)=>{if(i<H.length){K.push([w.S,H[i]])}else{const hl=H[H.length-1],X=Math.min(320,hl);K.push([WV[i-1].S+GAP*.35,hl-X],[w.S,hl])}});const lk=K[K.length-1];K.push([lk[0]+260,lk[1]+260]);
@@ -234,7 +237,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    try{RIG.drive(()=>{if(over)return null;const q=now();if(q>=K[K.length-1][0])return null;let k=1;while(k<K.length-1&&K[k][0]<q)k++;const a=K[k-1],b=K[k],u=clamp((q-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*u})}catch(e){}}
   {const bn=document.createElement('div');bn.className='qxwarnb';bn.innerHTML=`<b>⚠ ${TX('ศัตรูจะฟัน')} ×${n}</b><i>${TX('ลากตัดเส้น!')}</i>`;bn.style.top=Math.round(top+bh*.5)+'px';root.appendChild(bn);setTimeout(()=>bn.classList.add('go'),Math.max(0,WN-180));setTimeout(()=>bn.remove(),WN+400)}
   o.onWarn&&o.onWarn(WN);
-  if(o.tut>1)root.classList.add('qx-tutc');hint(TX('<b>ลากตัดเส้นฟัน</b>ก่อนวงหดถึงเส้น · เส้นเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));
+  if(o.tut>1)root.classList.add('qx-tutc');hint(PR?TX('Nova ทำนายทางดาบให้ก่อน · <b>ฟันใส่แนวพลังงาน</b> · ดาวเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'):TX('<b>ลากตัดเส้นฟัน</b>ก่อนวงหดถึงเส้น · เส้นเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT'));
   if(o.tut){const w=WV[0],h=document.createElement('div');h.className='qxhand';root.appendChild(h);const p0=w.LN[0].pts[8],p1=w.LN[0].pts[10],ddx=p1[0]-p0[0],ddy=p1[1]-p0[1],dl=Math.hypot(ddx,ddy)||1,nx=-ddy/dl,ny=ddx/dl,R=120*s,tc=w.S-GLD*.5;
    const mv=()=>{if(over||!h.isConnected)return;const t=now(),k=clamp((t-(tc-260*slow))/(420*slow),0,1);h.style.transform=`translate(${w.m[0]+nx*R*(1-2*k)}px,${w.m[1]+ny*R*(1-2*k)}px)`;h.style.opacity=t<tc-600*slow||k>=1?.3:.95;requestAnimationFrame(mv)};requestAnimationFrame(mv);
    if(o.tut>1){const bx=document.createElement('div');bx.className='qxtut';bx.innerHTML=`<i>⏱ SLOW · ${TX('ท่าใหม่')}</i>`+TX('เส้นประ = <b style="color:#ff3b5c">ทางดาบศัตรู</b> · <b>ลากตัดเส้น</b>ตอนวงหดเข้ามา');bx.style.top=Math.max(8,B.t+8)+'px';root.appendChild(bx)}}
@@ -256,6 +259,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   st.key=()=>{let b=null;for(const w of WV)if(live(w)&&(!b||w.t0<b.t0))b=w;if(b){ARM&&ARM.flick(b.m[0],b.m[1]);cutW(b,{x:b.m[0],y:b.m[1],k:9,L:b.LN[0]},1,-.6)}};st.swipe=null;
   st.tick=()=>{const t=now();
    for(const w of WV){if(w.done)continue;const tl=t-w.t0;
+    if(PR&&tl<0){const pk=(tl+PD)/PD;if(pk<0)continue;if(!w.pv){w.pv=1;w.g.setAttribute('opacity',1);try{o.onPredict&&o.onPredict(w.i)}catch(e){}}for(const L of w.LN){L.pg.setAttribute('stroke-dashoffset',(L.len*(1-Math.min(1,pk/.55))).toFixed(1));L.pg.setAttribute('opacity',(pk<.55?.95:.95-(pk-.55)/.45*.7).toFixed(2));L.au.setAttribute('opacity',Math.min(.42,pk*.8).toFixed(2))}if(w.pl)w.pl.setAttribute('opacity',(pk<.7?1:1-(pk-.7)/.3).toFixed(2));continue}
     if(tl<0){const k=clamp(1-(-tl)/WN,0,1),pu=.5+.5*Math.sin(t/90);for(const L of w.LN)L.tl.setAttribute('opacity',(.55+.35*k*pu+.1).toFixed(2));continue}
     if(!w.act){w.act=true;w.g.classList.add('on');burst(w.O[0],w.O[1],SY.c);w.ring.setAttribute('opacity',1);w.sg.setAttribute('opacity',1)}
     const u=tl/D;if(u>=1){missW(w);continue}
