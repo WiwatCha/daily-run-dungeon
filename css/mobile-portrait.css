@@ -79,3 +79,171 @@
  body[data-view=fight] #zdx{flex-direction:column-reverse!important;justify-content:flex-end!important}
  body[data-view=fight] #zdx .zplate{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0 0 2px!important}
 }
+/* v82 proposal: phone portrait fight HUD, minimal top + bottom, quiet battle area */
+@media (orientation:portrait) and (max-width:560px){
+ /* ---- TOP: planet/timer row ---- */
+ body[data-view=fight] .chead{height:22px!important;min-height:0!important;padding:0 8px!important}
+ body[data-view=fight] .chead .cpl{font-size:11px!important}
+ body[data-view=fight] .chead #tlt{font-size:13px!important}
+ body[data-view=fight] .chead .tli{font-size:10px!important}
+ body[data-view=fight] .chead .cstats{height:20px!important;font-size:10px!important}
+ body[data-view=fight] .chead .cstats>span:last-child,body[data-view=fight] .chead .cstats>span:last-child *{font-size:10px!important}
+ body[data-view=fight] .chead .tlw{bottom:-1px!important;height:2px!important}
+ /* ---- TOP: O2 = one thin row ---- */
+ body[data-view=fight] .o2x{height:20px!important;min-height:0!important;padding:0 8px 0 4px!important;display:flex!important;align-items:center;gap:6px;border-width:1px!important}
+ body[data-view=fight] .o2x .o2i{width:16px!important;height:16px!important;flex:none;position:static!important}
+ body[data-view=fight] .o2x .o2i em{font-size:7px!important}
+ body[data-view=fight] .o2x .o2v{font-size:12px!important;position:static!important;flex:none;min-width:30px}
+ body[data-view=fight] .o2x .o2c{position:static!important;flex:1;height:6px!important;width:auto!important;display:flex!important;gap:2px}
+ body[data-view=fight] .o2x .o2c i{position:static!important;flex:1;height:6px!important;width:auto!important}
+ body[data-view=fight] .o2x .o2h{display:none!important}
+ body[data-view=fight] .o2x .o2t{position:static!important;font-size:8px!important;padding:1px 5px!important;height:auto!important;line-height:1.2!important;flex:none}
+ /* ---- TOP: enemy = the biggest bar here ---- */
+ body[data-view=fight] .hx1 .foeinfo{padding:3px 8px 4px!important;row-gap:2px!important}
+ body[data-view=fight] .hx1 .hx-l,body[data-view=fight] .hx1 .hx-l *{font-size:10px!important;line-height:1.1!important}
+ body[data-view=fight] .hx1 .hx-v .hpn{font-size:11px!important}
+ body[data-view=fight] .hx1 .ehp{height:16px!important}
+ body[data-view=fight] .hx1 .ehp>i{height:14px!important}
+ body[data-view=fight] .hx1 .hxarm,body[data-view=fight] .hx1 .hxbrk{height:14px!important}
+ body[data-view=fight] .hx1 .hx-pz{width:30px!important}
+
+ /* ---- BATTLE AREA: smaller, quieter call-outs ---- */
+ /* enemy move badge */
+ body[data-view=fight] .stagewrap .bubble{transform:scale(.8);transform-origin:100% 0}
+ /* constellation plate */
+ body[data-view=fight] #zdx .zplate{transform:scale(.78)!important;transform-origin:0 0}
+ /* control hint (swipe = slash) */
+ body[data-view=fight] #mcsword .mcsw-lb{font-size:9px!important;opacity:.75}
+ /* room ticker: gone in portrait, the log is in the pause menu */
+ body[data-view=fight] .stagewrap .sui.ticker{display:none!important}
+ /* Nova / captain line: one slim pill at the bottom edge of the stage */
+ body[data-view=fight] #bark.subt .bav,body[data-view=fight] #bark.subt .bav.avm{width:26px!important;height:26px!important}
+ body[data-view=fight] #bark.subt{padding:2px 10px 2px 2px!important;max-width:88vw!important}
+ body[data-view=fight] #bark.subt .bb b{font-size:9px!important}
+ body[data-view=fight] #bark.subt .bb span{font-size:11px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-view=fight] #bark.subt .bb{flex-direction:row!important;align-items:center!important;gap:5px!important;max-width:calc(88vw - 40px)}
+}
+/* big banners (enemy attack / our turn / PARRY / DANGER): about half size on a phone */
+@media (orientation:portrait) and (max-width:560px){
+ .bfx b{font-size:clamp(26px,8vw,40px)!important;letter-spacing:1px!important}
+ .bfx small{font-size:11px!important;margin-top:2px!important}
+ .bfx .bsl{height:5px!important}
+ .danger .dz{height:10px!important}
+ .danger{box-shadow:inset 0 0 0 3px #ff1a3c,inset 0 0 60px rgba(255,20,50,.55)!important}
+ .danger .dgc{bottom:auto!important;top:96px!important}
+ .danger .dgc b{font-size:20px!important;padding:2px 14px!important}
+ .danger .dgc span{font-size:11px!important;margin-bottom:3px!important}
+}
+@media (orientation:portrait) and (max-width:560px){
+ /* phase banners "ศัตรูบุก! / ตาเราบุก!": thin strip, not a wall */
+ .phban .pbb{padding:4px 0 3px!important;border-block-width:1.5px!important}
+ .phban b{font-size:24px!important;-webkit-text-stroke:1px rgba(0,0,0,.5)!important}
+ .phban small{font-size:10px!important}
+ .phban .pbi{font-size:20px!important}
+ .phban{place-items:start center!important;padding-top:30vh}
+ /* QTE call-outs */
+ .qxlbl b{font-size:14px!important}
+ #qx .qxwarnb{padding:3px 12px!important;border-width:1.5px!important}
+ #qx .qxwarnb b{font-size:14px!important}
+ #qx .qxwarnb i{font-size:10px!important}
+ #qx .qxtut{font-size:11px!important;padding:3px 10px!important;max-width:80vw!important}
+ #qx .qxtut i{font-size:9px!important}
+ .qxres{font-size:26px!important}
+ .qxres.miss{font-size:22px!important}
+ /* Nova tips */
+ .stip{max-width:72vw!important;padding:3px 8px 3px 3px!important;font-size:11px!important}
+ .stip img{width:22px!important;height:22px!important}
+ .stip small{font-size:9px!important}
+ /* gun ammo box: compact corner */
+ body[data-view=fight] #ammoui{transform:scale(.7);transform-origin:100% 100%}
+}
+@media (orientation:portrait) and (max-width:560px){
+ /* O2 order: icon · % · bar · STABLE */
+ body[data-view=fight] .o2x .o2i{order:0}body[data-view=fight] .o2x .o2v{order:1}body[data-view=fight] .o2x .o2c{order:2}body[data-view=fight] .o2x .o2t{order:3}
+ /* enemy: name row on top, HP bar across the whole width */
+ body[data-view=fight] .hx1 .foeinfo{grid-template-columns:minmax(0,1fr) auto auto auto auto!important;grid-template-areas:"l a m b v" "r r r r r"!important}
+ body[data-view=fight] .hx1 .hx-r,body[data-view=fight] .hx1 .hx-bw{width:100%!important}
+ body[data-view=fight] .hx1 .ehp{width:100%!important}
+ /* team HP: big number + the heartbeat line, like PC (hx-r = [hx-bw (bar + wave), hx-n]) */
+ body[data-view=fight] .sx3 .sx-m{height:26px!important;gap:6px!important;padding:0 2px!important}
+ body[data-view=fight] .sx3 .sx-m .hx-l{flex:none!important}
+ body[data-view=fight] .sx3 .sx-m .hx-l>b,body[data-view=fight] .sx3 .sx-m .hx-l>i{display:none!important}
+ body[data-view=fight] .sx3 .sx-m .hx-l span{font-size:9px!important}
+ body[data-view=fight] .sx3 .sx-m>.hx-r{display:flex!important;align-items:center;gap:6px;flex:1 1 auto!important;min-width:0;height:26px!important;margin:0!important}
+ body[data-view=fight] .sx3 .sx-m .hx-n{order:0;flex:none;font-size:22px!important;line-height:1!important;margin:0!important}
+ body[data-view=fight] .sx3 .sx-m .hx-n small{font-size:12px!important}
+ body[data-view=fight] .sx3 .sx-m .hx-bw{order:1;position:relative!important;flex:1 1 auto!important;min-width:0;width:auto!important;height:24px!important;margin:0!important;left:auto!important;top:auto!important}
+ body[data-view=fight] .sx3 .sx-m .ehp.me{position:absolute!important;left:0;right:0;bottom:1px;top:auto!important;width:auto!important;height:6px!important}
+ body[data-view=fight] .sx3 .sx-m .ehp.me>i{height:100%!important}
+ body[data-view=fight] .sx3 .sx-m .hx-wave{display:block!important;position:absolute!important;inset:0 0 8px 0!important;width:auto!important;height:auto!important}
+ body[data-view=fight] .sx3 .sx-m .hx-wave svg{height:100%!important}
+ body[data-view=fight] .sx3 .sx-m .hx-wave path{stroke:#5dffc4!important;stroke-width:2!important}
+ body[data-view=fight] .sx3 .sx-m.low .hx-wave path{stroke:#ff5a70!important}
+ /* energy row a bit slimmer, phase strip slimmer */
+ body[data-view=fight] .sx3 .sx-e,body[data-view=fight] .sx3 .sx-e .enbar{height:14px!important}
+ body[data-view=fight] .sx3 .phstrip{height:20px!important}
+ body[data-view=fight] .sx3 .phstrip #phl{font-size:11px!important}
+ body[data-view=fight] .sx3 .phstrip #pht{font-size:12px!important}
+ body[data-view=fight] .sx3 .sx-r .sx-nc{height:46px!important}
+}
+/* TUM 8 Dec #2: enemy HP 2/3 left + O2 1/3 right on one row, pause in the top-right corner */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .chead{order:0;padding-right:44px!important}
+ body[data-view=fight] .hx.hx1{order:1;width:calc(67% - 2px)!important;height:36px!important;min-height:0!important;align-self:flex-start;margin:0!important}
+ body[data-view=fight] .hx1 .foeinfo{height:36px!important;box-sizing:border-box}
+ body[data-view=fight] .o2x{order:2;width:33%!important;height:36px!important;align-self:flex-end;margin:-36px 0 0!important;box-sizing:border-box;
+  display:grid!important;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;grid-template-areas:"i v t" "c c c";column-gap:4px;row-gap:3px;padding:3px 6px!important;align-content:center}
+ body[data-view=fight] .o2x .o2i{grid-area:i;width:13px!important;height:13px!important}
+ body[data-view=fight] .o2x .o2v{grid-area:v;min-width:0!important;font-size:11px!important;line-height:13px!important}
+ body[data-view=fight] .o2x .o2t{grid-area:t;justify-self:end;font-size:7px!important;padding:1px 4px!important}
+ body[data-view=fight] .o2x .o2c{grid-area:c;width:100%!important;height:6px!important}
+ body[data-view=fight] .o2x .o2c i{height:6px!important}
+ body[data-view=fight] .stagewrap{order:3}
+ body[data-view=fight] .ustat{order:4}body[data-view=fight] section.me{order:5}
+ body[data-view=fight] .hx1 .hx-pz{position:fixed!important;top:8px;right:10px;width:32px!important;height:20px!important;z-index:30;margin:0!important}
+ body[data-view=fight] .hx1 .hx-pz i{font-size:11px!important}
+ body[data-view=fight] .hx.hx1{grid-template-columns:1fr!important}
+}
+/* TUM 8 Dec #3: premium ULT button: gunmetal chamfer, prismatic rim, charge fill + 4 slanted pips, shimmer when ready */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .mact .mult{position:relative;flex:1.5!important;overflow:hidden;isolation:isolate;gap:5px!important;
+  border:1.5px solid transparent!important;
+  background:linear-gradient(135deg,#232a44 0%,#11162a 45%,#1b2138 55%,#0c1022 100%) padding-box,
+   linear-gradient(90deg,#ff5a78,#ffd23d,#3dff9a,#3de0ff,#c08cff,#ff5a78) border-box!important;
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)!important;
+  font:italic 800 12px/1 'Chakra Petch',Kanit,sans-serif!important;letter-spacing:.14em;color:#fff!important;opacity:1!important}
+ body[data-view=fight] .mact .mult .mu-fill{position:absolute;z-index:-1;left:0;top:0;bottom:0;width:var(--ul,0%);transition:width .4s ease;
+  background:repeating-linear-gradient(-45deg,rgba(255,255,255,.10) 0 4px,transparent 4px 8px),linear-gradient(90deg,rgba(255,90,120,.45),rgba(255,210,61,.45),rgba(61,255,154,.45),rgba(61,224,255,.45),rgba(192,140,255,.5));
+  box-shadow:inset -2px 0 0 #fff}
+ body[data-view=fight] .mact .mult .mu-pips{position:absolute;right:7px;bottom:3px;display:flex;gap:2px}
+ body[data-view=fight] .mact .mult .mu-pips em{width:7px;height:3px;transform:skewX(-35deg);background:rgba(255,255,255,.18)}
+ body[data-view=fight] .mact .mult .mu-pips em.on{background:#ffe27a;box-shadow:0 0 4px #ffd23d}
+ body[data-view=fight] .mact .mult b{font-size:13px!important;color:#ffe27a;text-shadow:0 0 6px #ffb400,0 0 12px #ff6bd5;font-style:normal}
+ body[data-view=fight] .mact .mult small{display:none}
+ body[data-view=fight] .mact .mult:disabled{filter:saturate(.75) brightness(.9)}
+ body[data-view=fight] .mact .mult.rdy{animation:muglow 1s ease-in-out infinite alternate!important;color:#fff!important}
+ body[data-view=fight] .mact .mult.rdy .mu-fill{width:100%;background:linear-gradient(90deg,#ff5a78,#ffd23d,#3dff9a,#3de0ff,#c08cff);opacity:.85}
+ body[data-view=fight] .mact .mult.rdy::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:musweep 1.6s ease-in-out infinite}
+ body[data-view=fight] .mact .mult.rdy{text-shadow:0 1px 0 #3a1050,0 0 8px #fff}
+ @keyframes musweep{to{left:120%}}
+ @keyframes muglow{from{filter:brightness(1)}to{filter:brightness(1.3)}}
+ html.low body[data-view=fight] .mact .mult.rdy,html.low body[data-view=fight] .mact .mult.rdy::after{animation:none!important}
+ body[data-view=fight] .mact .ms{flex:.6!important}
+ body[data-view=fight] .mact .mend{flex:1.1!important}
+}
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .mact .mult:disabled{filter:none!important}
+ body[data-view=fight] .mact .mult.rdy .mu-fill{opacity:1!important;box-shadow:none!important;background:linear-gradient(90deg,#e0335a,#f0a800,#14c977,#1aa8e0,#8c4dff)!important}
+ body[data-view=fight] .mact .mult.rdy{color:#fff!important;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)!important}
+ body[data-view=fight] .mact .mult.rdy b{color:#fff!important;text-shadow:0 0 6px #fff,0 0 12px #ffd23d!important}
+}
+/* TUM 8 Dec #4: constellation up into the free space beside the sign plate */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] #zdx{flex-direction:column!important;justify-content:flex-start!important}
+ body[data-view=fight] #zdx>svg{margin-top:-18px!important}
+ body[data-view=fight] #zdx .zplate{position:absolute!important;top:0!important;left:2px!important;z-index:2;transform:scale(.72)!important;transform-origin:0 0}
+}
+/* TUM 8 Dec #5: the ★ n/m chip repeated the constellation plate: gone, ULT gets the room */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .mact .ms{display:none!important}
+}
