@@ -58,7 +58,7 @@ const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k===
 // and LAST STAND: a team that started the enemy turn at >= LS_TH of max HP survives a lethal turn at 1 HP (Hades/Zelda style)
 const LS_TH=.8;
 const missDmg=(e,a)=>{let v=Math.round(a*(e.dmM||1)*afxDm(e))+(e.str||0);if(e.weak>0)v=Math.floor(v*.7);return Math.max(0,Math.round(v*incM()))};
-function threatOf(F){const e=F&&F.foe,p=F&&F.p;if(!e||e.stun||e.hp<=0)return 0;const n=Math.max(1,F.ph==='assault'?(F.aN||1):(F.nextN||1));
+function threatOf(F){if(sqOn(F)&&!S.isTut)return sqThreat(F);const e=F&&F.foe,p=F&&F.p;if(!e||e.stun||e.hp<=0)return 0;const n=Math.max(1,F.ph==='assault'?(F.aN||1):(F.nextN||1));
  if(!e.pat)return Math.max(0,Math.round(((e.intent&&e.intent.dmg)||0)*incM()*(1+.25*(n-1)))-(p.blk||0));
  const x=curMv(e);if(!x||!x.a)return 0;const h=x.h||1,fa=Math.round(x.a*(x.hv?.5:1));let d=(n-1)*h*missDmg(e,fa)+h*missDmg(e,x.a);if(e.charged)d+=n>1?missDmg(e,fa):h*missDmg(e,x.a);return Math.max(0,d-(p.blk||0))}
 const lethalNext=F=>!!(F&&!S.isTut&&F.p.hp>0&&threatOf(F)>=F.p.hp);
