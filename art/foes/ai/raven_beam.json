@@ -1,0 +1,52 @@
+{
+ "name": "raven_beam",
+ "sourceClip": "raven/beam/loop/s1",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 294,
+ "cols": 7,
+ "rows": 2,
+ "count": 13,
+ "parts": {
+  "windup": [
+   0,
+   6
+  ],
+  "hold": [
+   7,
+   7
+  ],
+  "release": [
+   8,
+   12
+  ]
+ },
+ "loop": false,
+ "srcStill": "raven.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  115,
+  640,
+  490
+ ],
+ "stillRectInFrame": [
+  53.4,
+  22.8,
+  276.6,
+  231.6
+ ],
+ "feetInFrame": [
+  117.8,
+  253.5
+ ],
+ "centreInFrame": [
+  191.7,
+  139.9
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

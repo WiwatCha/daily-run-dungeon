@@ -1,0 +1,52 @@
+{
+ "name": "varuna_hurt",
+ "sourceClip": "varuna/hurt/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   0
+  ],
+  "hold": [
+   1,
+   1
+  ],
+  "release": [
+   2,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "varuna.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  58.8,
+  69.0,
+  266.4,
+  276.6
+ ],
+ "feetInFrame": [
+  267.8,
+  345.0
+ ],
+ "centreInFrame": [
+  210.3,
+  190.6
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

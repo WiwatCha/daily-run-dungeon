@@ -1,0 +1,73 @@
+{
+ "name": "x9_charge",
+ "sourceClip": "x9/charge/loop/s1",
+ "fps": 12,
+ "frameW": 657,
+ "frameH": 614,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   4
+  ],
+  "hold": [
+   5,
+   5
+  ],
+  "release": [
+   6,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "x9.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  86,
+  106,
+  510,
+  476
+ ],
+ "stillRectInFrame": [
+  79.2,
+  213.2,
+  318.5,
+  347.1
+ ],
+ "feetInFrame": [
+  148.8,
+  559.6
+ ],
+ "centreInFrame": [
+  230.3,
+  384.3
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2]).",
+ "zoom": {
+  "peakScale": 1.7,
+  "perFrameScale": [
+   1.0,
+   0.942,
+   1.012,
+   1.231,
+   1.542,
+   1.7,
+   1.67,
+   1.591,
+   1.479,
+   1.35,
+   1.221,
+   1.109,
+   1.03,
+   1.0
+  ],
+  "anchor": "feet",
+  "note": "2D scale-up toward the camera added on top of the LTX clip; frame canvas enlarged, normal pose stays at the same pixel size/position as stillRectInFrame"
+ }
+}

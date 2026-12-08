@@ -1,0 +1,52 @@
+{
+ "name": "mars_minigun",
+ "sourceClip": "mars/minigun/loop/s1",
+ "fps": 12,
+ "frameW": 304,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   0
+  ],
+  "hold": [
+   1,
+   1
+  ],
+  "release": [
+   2,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "mars.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  132,
+  0,
+  508,
+  640
+ ],
+ "stillRectInFrame": [
+  4.2,
+  69.0,
+  216.6,
+  276.6
+ ],
+ "feetInFrame": [
+  16.5,
+  345.0
+ ],
+ "centreInFrame": [
+  94.6,
+  199.5
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

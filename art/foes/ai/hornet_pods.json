@@ -1,0 +1,52 @@
+{
+ "name": "hornet_pods",
+ "sourceClip": "hornet/pods/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   2
+  ],
+  "hold": [
+   3,
+   3
+  ],
+  "release": [
+   4,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "hornet.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  53.4,
+  92.4,
+  276.6,
+  229.8
+ ],
+ "feetInFrame": [
+  116.2,
+  315.0
+ ],
+ "centreInFrame": [
+  190.5,
+  202.4
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

@@ -588,6 +588,8 @@ function buildMoves(F){const M={},A=F.atk;
    if(sp&&sp.visible!==false&&sp.alpha>.2){return{tip:cv(sp.toGlobal(new PIXI.Point(wd[1][0]*T,wd[1][1]*T))),piv:cv(sp.toGlobal(new PIXI.Point(wd[2][0]*T,wd[2][1]*T))),core:cv(toScreen(F.core[0],F.core[1]))}}
    const q=cv(toScreen(F.core[0],F.core[1]));return{tip:q,piv:q,core:q,st:1}}/* no measured weapon (reaper: its scythes swap sides between moves): cue on the body, no weapon glow */catch(e){return null}};
   api.push=k=>{pushK=Math.max(-1,Math.min(1,+k||0))};
+  /* v81 AI clips (js/aianim.js): hide the layered body while a generated sprite-sheet clip plays the move; read the move clock to sync windup/hold */
+  api.hideBody=on=>{hideBody=!!on};let quiet=false;const QOK={hit:1,tremble:1};api.quiet=on=>{quiet=!!on};/* the AI clip draws its own beams/flashes: keep only hit-stop/shake */api.state=()=>off()||!cur?null:{t,cutT,mode};
   api.noDaze=()=>!!(F&&F.noDaze&&!off());/* raven keeps its own body on BREAK (cracks), no swap to the dazed picture */
   api.clear=()=>{try{stopAll()}catch(e){}};
   api.off=()=>{try{stopAll()}catch(e){}};
@@ -598,7 +600,7 @@ function buildMoves(F){const M={},A=F.atk;
    root.visible=A.vis;
    const raw=Math.min(tk.deltaMS,34);let dt=raw*tsc;if(stopT>0){stopT-=dt;dt=0}idleT+=dt;
    let st;if(cur){if(mode===3){let q=null;try{q=drv&&drv()}catch(e){}if(q==null){drv=null;mode=1;cutT=t;holdT=0}else{if(q<t){evI=0;while(evI<cur.ev.length&&cur.ev[evI][0]<=q)evI++}t=Math.max(0,q)}}else{const lim=mode===1?cutT:1e9;t=Math.min(t+dt,lim)}
-    while(evI<cur.ev.length&&cur.ev[evI][0]<=t&&(mode!==1||cur.ev[evI][0]<cutT)){const e=cur.ev[evI++];if(e[1]==='ph'||SKIP[e[1]]||!fx[e[1]])continue;try{fx[e[1]](e[2])}catch(err){console.warn('rig fx',e[1],err&&err.message)}}
+    while(evI<cur.ev.length&&cur.ev[evI][0]<=t&&(mode!==1||cur.ev[evI][0]<cutT)){const e=cur.ev[evI++];if(e[1]==='ph'||SKIP[e[1]]||!fx[e[1]]||(quiet&&!QOK[e[1]]))continue;try{fx[e[1]](e[2])}catch(err){console.warn('rig fx',e[1],err&&err.message)}}
     if(mode===1&&t>=cutT){holdT+=raw;trem=1;tremEnd=t+1;if(holdT>14000){mode=2}}
     st=poseAt(cur,t);if(mode===1&&t>=cutT)st.glow=Math.max(st.glow,.45+.35*Math.abs(Math.sin(holdT/130)));
     if(mode===2&&t>=cur.keys[cur.keys.length-1][0]){cur=null;mode=0;softM=false;tsc=1;hideBody=false}}

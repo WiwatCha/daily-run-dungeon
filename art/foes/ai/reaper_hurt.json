@@ -1,0 +1,52 @@
+{
+ "name": "reaper_hurt",
+ "sourceClip": "reaper/hurt/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   0
+  ],
+  "hold": [
+   1,
+   1
+  ],
+  "release": [
+   2,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "reaper.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  53.4,
+  83.4,
+  276.6,
+  248.4
+ ],
+ "feetInFrame": [
+  102.0,
+  330.8
+ ],
+ "centreInFrame": [
+  191.3,
+  205.0
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

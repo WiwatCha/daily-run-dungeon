@@ -1,0 +1,52 @@
+{
+ "name": "gonggong_blast",
+ "sourceClip": "gonggong/blast/loop/s4",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 270,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   1
+  ],
+  "hold": [
+   2,
+   2
+  ],
+  "release": [
+   3,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "gonggong.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  112,
+  640,
+  450
+ ],
+ "stillRectInFrame": [
+  53.4,
+  15.0,
+  276.6,
+  250.8
+ ],
+ "feetInFrame": [
+  99.8,
+  264.8
+ ],
+ "centreInFrame": [
+  158.7,
+  145.1
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

@@ -1,0 +1,52 @@
+{
+ "name": "mars_bash",
+ "sourceClip": "mars/bash/loop/s4",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 338,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   9
+  ],
+  "hold": [
+   10,
+   10
+  ],
+  "release": [
+   11,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "mars.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  108,
+  542,
+  476
+ ],
+ "stillRectInFrame": [
+  98.5,
+  5.0,
+  255.8,
+  326.6
+ ],
+ "feetInFrame": [
+  113.2,
+  331.5
+ ],
+ "centreInFrame": [
+  205.4,
+  159.2
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

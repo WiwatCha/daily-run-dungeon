@@ -1,0 +1,52 @@
+{
+ "name": "goliath_beam",
+ "sourceClip": "goliath/beam/loop/s4",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   7
+  ],
+  "hold": [
+   8,
+   8
+  ],
+  "release": [
+   9,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "goliath.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  53.4,
+  69.6,
+  276.6,
+  276.0
+ ],
+ "feetInFrame": [
+  144.0,
+  345.0
+ ],
+ "centreInFrame": [
+  192.6,
+  197.8
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

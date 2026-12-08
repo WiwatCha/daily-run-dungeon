@@ -1,0 +1,20 @@
+{
+ "name": "linda_ult",
+ "sourceClip": "captain_linda/ult/s1",
+ "fps": 24,
+ "frames": 81,
+ "duration": 3.375,
+ "width": 540,
+ "height": 720,
+ "hitTime": 0.25,
+ "hitFrame": 6,
+ "hitMethod": "frame with the largest opaque FX coverage",
+ "srcStill": "linda_full.webp",
+ "stillRectInVideo": [
+  108.8,
+  100.3,
+  322.5,
+  561.6
+ ],
+ "mp4Background": "#1a1f29"
+}
