@@ -111,6 +111,4 @@ function hintGate(){if(S.isTut||!S.run)return;const early=(S.run.pi||0)===0&&run
 const astTag=()=>S.run&&S.run.ast?`<b class="asttag" title="${TX('เปิดตัวช่วย LINK ในตัวเลือกเกม')}">Assist</b>`:'';
 // best-card helper: zodiac first
 function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk||pk.dk||pk.bf)return 0;if(pk.ew)return 1.2;if(pk.bfp)return 5;if(pk.on)return(pk.cp?4:3)+(pk.r||0)*(pk.cp?.5:-.15);return pk.lost?-3:-1}
-// fixed QTE rhythm per enemy: n normal, f fast, s slow, b breathe (ring grows back out, then closes), h feint (hold)
-const QPAT={fight:['nnfs','bnnf','ffsn','snbf'],big:['nhfb','fbhs','hnff','bshn']};
-function qPat(F){const L=QPAT[F.type==='fight'?'fight':'big'],t=L[(zHash(F.foe.name)+(F.foe.ph2?1:0))%L.length];F.qpi=(F.qpi||0);const k=t[F.qpi%t.length];F.qpi++;return k}
+// QTE rhythm (n normal, f fast, s slow, b breathe, h feint): v80 random bag per fight, see qPat in 39c-foe-variety.js
