@@ -4,12 +4,12 @@
 // windup frames play while the rig winds up, the HOLD frame stays until the parry result, then release frames.
 // PERFECT parry -> the foe's hurt clip (stagger). Big player hits also play the hurt clip now and then.
 // Captains: Scarlet / Tempest / Linda Ultimate cut-in is a full-screen alpha video (MP4 framed on Safari).
-// Off on the low graphics tier, in bot mode (__auto) and with ?aia=0. Any error -> the old rig / still art.
+// Off when the player picks the low graphics tier, in bot mode (__auto) and with ?aia=0. Any error -> the old rig / still art.
 window.AIA=(function(){
  const api={ok:false,hasUlt:()=>false,ult:()=>Promise.resolve()};
  let Q=null;try{Q=new URLSearchParams(location.search)}catch(e){}
  if(typeof PIXI==='undefined'||!window.RIG||(Q&&Q.get('aia')==='0'))return api;
- const FB='art/foes/ai/',CB='art/captains/ult/',V='?v=81a';
+ const FB='art/foes/ai/',CB='art/captains/ult/',V='?v=81b';
  const T=s=>typeof TX==='function'?TX(s):s;
  // game move name (Thai source) -> clip name(s) (art/foes/ai/<foe>_<clip>.webp). An array = pick one at random.
  const MAP={
@@ -22,7 +22,10 @@ window.AIA=(function(){
   mars:{'กราดปืนกล':'minigun','พ่นไฟเผา':'bash'},
   gonggong:{'ปืนใหญ่ทะเลลึก':'blast'}};
  const HURT={goliath:1,hornet:1,mars:1,orcus:1,raven:1,reaper:1,varuna:1,x9:1};
- const off=()=>!!window.LOW||!!window.__auto||!!window.NORIG;
+ // v81b: only a *chosen* low tier turns the clips off. The auto fps check (fx.goLow) used to switch phones to low
+ // for good, which silently hid every AI clip and Ultimate video. Clips run without the rig too (time-based windup).
+ let PICKLOW=false;try{PICKLOW=localStorage.getItem('ddr3-gfx')==='low'}catch(e){}
+ const off=()=>PICKLOW||!!window.__auto||!!window.NORIG;
  const CL={};// key foe_clip -> {j,fr:[textures]} | 'load' | null
  function load(k){if(CL[k]!==undefined)return;CL[k]='load';
   fetch(FB+k+'.json'+V).then(r=>r.ok?r.json():null).then(j=>{if(!j){CL[k]=null;return}
