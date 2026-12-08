@@ -1,0 +1,52 @@
+{
+ "name": "orcus_hurt",
+ "sourceClip": "orcus/hurt/loop/s2",
+ "fps": 12,
+ "frameW": 378,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   1
+  ],
+  "hold": [
+   2,
+   2
+  ],
+  "release": [
+   3,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "orcus.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  630,
+  640
+ ],
+ "stillRectInFrame": [
+  104.4,
+  69.0,
+  174.6,
+  276.6
+ ],
+ "feetInFrame": [
+  120.0,
+  345.0
+ ],
+ "centreInFrame": [
+  176.3,
+  191.5
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}
