@@ -35,7 +35,7 @@ function mkArm(C){const host=C.host,W0=C.W0,H0=C.H0,s=C.s;
    /* fast swing: a faint fan between the emitter and the last few tip positions (motion smear) */Hs.push([bx2,by2]);if(Hs.length>7)Hs.shift();const sp=Math.hypot(bx2-Hs[0][0],by2-Hs[0][1]);if(sp>50*s){sm.setAttribute('points',[[ex,ey],...Hs].map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '));sm.setAttribute('opacity',Math.min(.5,sp/(500*s)).toFixed(2))}else sm.setAttribute('opacity',0)};
   requestAnimationFrame(frame);
   return{aim(x,y){const t=performance.now();if(!P){gT=t;pv={x,y,t,vx:0}}else if(t-pv.t>8){pv={x,y,t,vx:(x-pv.x)/(t-pv.t)*.6+pv.vx*.4}}P={x,y}},release(){P=null},flick(x,y){fk={x,y,t:performance.now()};C.onSwing&&C.onSwing()}}}
-function mkLB(C){const s=C.s,W0=C.W0,H0=C.H0;let SL=null,SK=null,idleT=0;const SL0=()=>false;const TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches,BWD=(TCH?24:21)*s;
+function mkLB(C){const s=C.s,W0=C.W0,H0=C.H0;let SL=null,SK=null,idleT=0;const SL0=()=>false;const TCH=window.matchMedia&&matchMedia('(pointer:coarse)').matches,BWD=(TCH?24:21)*s*(W0<H0&&W0<600?.33:1);/* v83 (TUM fb3): phone sword trail at 33% */
   const layer=()=>{SL=document.getElementById('qxscars');if(!SL){SL=el('svg',{id:'qxscars'});document.body.appendChild(SL);const df=el('defs',{},SL),f=el('filter',{id:'qxsg',x:'-60%',y:'-60%',width:'220%',height:'220%'},df);el('feGaussianBlur',{stdDeviation:'9'},f)}SL.setAttribute('width',W0);SL.setAttribute('height',H0);SL.setAttribute('viewBox',`0 0 ${W0} ${H0}`)};
   /* blade profile: razor thin at the start, swelling toward the tip, then a sharp point (like a real energy slash) */
   const prof=(t,live)=>live?Math.pow(t,.8)*(t>.9?(1-t)/.1*.75+.25:1):Math.pow(t,1.15)*(t>.84?Math.max(0,(1-t)/.16):1)*1.15;
@@ -107,6 +107,17 @@ const FREE=(()=>{if(typeof document==='undefined')return null;let host=null,A=nu
   if(d>=(ms?6:12)&&(ms||dt<200)){dg.on=true;L.start(dg.x,dg.y);for(const q of dg.pts)L.move(q[0],q[1])}else if(!ms&&dt>=200)dg=null},{passive:true,capture:true});
  const up=e=>{if(!dg||e.pointerId!==dg.id)return;if(dg.on&&L)L.end();dg=null};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  setInterval(sync,200);addEventListener('resize',()=>setTimeout(sync,80));return{sync}})();
+/* v83 (TUM fb6): a tiny pixel-art MC stands in the red zone during a dodge and jumps the way you swipe. Drawn in code as SEPARATE LAYERS (cloak, legs, torso, upper/lower arm, hand, sword, head, hair, eyes) so it can be rigged later.
+   16x16 grid; s = px per cell. On success: hop + dust; on a hit: red flash + fall. */
+const MC_L=[['cloak','#2b6cff',[[4,7,8,7]]],['legs','#1b2440',[[5,12,2,3],[9,12,2,3]],[['#e8f6ff',5,14,2,1],['#e8f6ff',9,14,2,1]]],['torso','#e8f6ff',[[5,7,6,5]],[['#3de0ff',7,8,2,2]]],
+ ['armU','#e8f6ff',[[11,7,2,3]]],['armL','#cfe6ff',[[12,9,2,2]]],['hand','#ffd9b8',[[12,11,2,1]]],['sword','#7fe9ff',[[13,3,1,8]],[['#ffffff',13,3,1,2],['#ffd166',12,10,3,1]]],
+ ['head','#ffd9b8',[[5,2,6,5]]],['hair','#3a2a6b',[[4,1,8,2],[4,3,1,3],[11,3,1,2]]],['eyes','#04121f',[[6,4,1,1],[9,4,1,1]]]];
+function mkMC(parent,x,y,size){const g=el('g',{class:'qxmc',transform:`translate(${x},${y})`},parent),b=el('g',{class:'qxmc-b'},g),c=size/16;
+ for(const L of MC_L){const lg=el('g',{class:'mcl-'+L[0]},b);for(const r of L[2])el('rect',{x:(r[0]-8)*c,y:(r[1]-15)*c,width:r[2]*c,height:r[3]*c,fill:L[1]},lg);if(L[3])for(const r of L[3])el('rect',{x:(r[1]-8)*c,y:(r[2]-15)*c,width:r[3]*c,height:r[4]*c,fill:r[0]},lg)}
+ el('ellipse',{cx:0,cy:c,rx:size*.32,ry:c*1.2,fill:'#000',opacity:.35,class:'qxmc-sh'},g);g.insertBefore(g.lastChild,b);return g}
+function mcJump(g,vx,vy,ok,size){if(!g)return;const b=g.querySelector('.qxmc-b');if(!b)return;if(ok){const d=size*1.6;b.style.transition='transform .22s cubic-bezier(.2,.9,.3,1)';b.style.transform=`translate(${vx*d}px,${vy*d-size*.6}px)`;setTimeout(()=>{b.style.transform=`translate(${vx*d}px,${vy*d}px)`;
+  for(let k=0;k<5;k++){const p=el('circle',{cx:vx*d+(Math.random()-.5)*size*.8,cy:vy*d+size*.05,r:size*(.05+Math.random()*.06),fill:'#d8c8a8',class:'qxmc-dust'},g);setTimeout(()=>p.remove(),420)}},200)}
+ else{g.classList.add('hurt');b.style.transition='transform .35s ease-in';b.style.transformOrigin='0 0';b.style.transform=`rotate(${vx>0?-80:80}deg) translate(0,${size*.2}px)`}}
 api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  if(typeof document==='undefined'||!document.body){resolve('good');return}
  if(active)active.end('miss',true);
@@ -128,6 +139,9 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  let over=false,raf=0,t0=performance.now(),W=1500,tpts=[];const now=()=>performance.now()-t0;
  const st={};const fb=setTimeout(()=>end('miss'),9000*slow);
  function hint(h){hintEl.innerHTML=h}
+ /* v83 (TUM): ONE instruction line at the foot of the battle view, same place every QTE (Nova steps aside during QTEs) */
+ const SB=(window.FX&&FX.stageBox&&FX.stageBox())||{l:0,t:0,r:W0,b:H0},placeLbl=()=>{const lb=root.querySelector('.qxlbl');if(!lb)return;lb.classList.add('q1l');lb.style.top=Math.max(8,SB.b-46)+'px';lb.style.left=(SB.l+8)+'px';lb.style.right=Math.max(0,W0-SB.r+8)+'px'};placeLbl();try{window.FX&&FX.aim&&FX.aim(0,0,false)}catch(e){}
+ const resY=()=>{try{const f=window.FX&&FX.foeTop&&FX.foeTop();if(f)return clamp(f.y-10,SB.t+70,SB.b-140)}catch(e){}return cy-40*s};
  function burst(x,y,c,big){const r0=el('circle',{cx:x,cy:y,r:10,fill:'none',stroke:c||'#fff','stroke-width':big?8:5,filter:'url(#qxg)'},FXL);let k=0;const a=()=>{k+=1/14;if(k>=1||over&&!big){r0.remove();return}r0.setAttribute('r',10+(big?110:60)*k);r0.setAttribute('opacity',1-k);requestAnimationFrame(a)};requestAnimationFrame(a)}
  function streak(x1,y1,x2,y2,c){const l=el('line',{x1,y1,x2,y2,stroke:c||'#fff','stroke-width':16,'stroke-linecap':'round',filter:'url(#qxg)',class:'qxstreak'},FXL);const l2=el('line',{x1,y1,x2,y2,stroke:'#fff','stroke-width':4,'stroke-linecap':'round'},FXL);setTimeout(()=>{l.remove();l2.remove()},380)}
  function katana(dir,c){const v=DIRS[dir],L=170*s,x0=cx-v[0]*L,y0=cy-v[1]*L,x1=cx+v[0]*L,y1=cy+v[1]*L,qx=cx-v[1]*70*s,qy=cy+v[0]*70*s,d=`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,len=L*2.4;
@@ -149,9 +163,9 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function strikePath(dir){const v=DIRS[dir],B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},m=30*s,lx=Math.max(24,B.l+m),hx=Math.min(W0-24,B.r-m),ly=Math.max(24,H0*.15,B.t+m),hy=Math.min(H0-24,B.b-m),x0=cx+v[0]*28*s,y0=cy+v[1]*28*s;
   /* keep the whole trail inside the battle view: shorten it along its own direction (never bend the direction) */let L=250*s;if(v[0]>0)L=Math.min(L,(hx-x0)/v[0]);if(v[0]<0)L=Math.min(L,(lx-x0)/v[0]);if(v[1]>0)L=Math.min(L,(hy-y0)/v[1]);if(v[1]<0)L=Math.min(L,(ly-y0)/v[1]);L=Math.max(L,110*s);
   const bend=L*.22,x1=x0+v[0]*L,y1=y0+v[1]*L,qx=(x0+x1)/2-v[1]*bend,qy=(y0+y1)/2+v[0]*bend;return{d:`M${x0},${y0} Q${qx},${qy} ${x1},${y1}`,x0,y0,x1,y1,qx,qy,ang:Math.atan2(y1-qy,x1-qx)}}
- function trailCue(dir,c){const P=strikePath(dir),g=el('g',{class:'qxarrow qxtrailcue'},G);
-  el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':30*s,'stroke-linecap':'round',opacity:.3,filter:'url(#qxg)'},g);el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':11*s,'stroke-linecap':'round'},g);
-  el('path',{d:P.d,fill:'none',stroke:'#fff','stroke-width':3*s,'stroke-linecap':'round','stroke-dasharray':`${16*s} ${14*s}`,class:'qxflow'},g);
+ function trailCue(dir,c){const P=strikePath(dir),g=el('g',{class:'qxarrow qxtrailcue'},G),tk=innerWidth<innerHeight&&innerWidth<600?.67:1;/* v83 (TUM fb3): phone attack line at 67% */
+  el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':30*s*tk,'stroke-linecap':'round',opacity:.3,filter:'url(#qxg)'},g);el('path',{d:P.d,fill:'none',stroke:c,'stroke-width':11*s*tk,'stroke-linecap':'round'},g);
+  el('path',{d:P.d,fill:'none',stroke:'#fff','stroke-width':3*s*tk,'stroke-linecap':'round','stroke-dasharray':`${16*s} ${14*s}`,class:'qxflow'},g);
   const h=34*s,a=P.ang;el('polygon',{points:[[P.x1+Math.cos(a)*h*.6,P.y1+Math.sin(a)*h*.6],[P.x1+Math.cos(a+2.5)*h,P.y1+Math.sin(a+2.5)*h],[P.x1+Math.cos(a-2.5)*h,P.y1+Math.sin(a-2.5)*h]].map(q=>q.join(',')).join(' '),fill:c,stroke:'#fff','stroke-width':2},g);return P}
  function glintAt(c){const g=el('g',{class:'qxglint',opacity:0,transform:`translate(${cx},${cy})`},G);const st=(r,a)=>el('polygon',{points:[0,1,2,3,4,5,6,7].map(k=>{const A=-Math.PI/2+k*Math.PI/4+a,R=k%2?r*.16:r;return (Math.cos(A)*R).toFixed(1)+','+(Math.sin(A)*R).toFixed(1)}).join(' '),fill:'#fff',filter:'url(#qxg)'},g);
   el('circle',{r:30*s,fill:c,opacity:.45,filter:'url(#qxg)'},g);st(48*s,0);st(24*s,Math.PI/8);return g}
@@ -179,7 +193,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  function end(res,silent){if(over)return;over=true;clearTimeout(fb);cancelAnimationFrame(raf);active=null;try{LB.end()}catch(e){}
   root.removeEventListener('pointerdown',onDown);window.removeEventListener('keydown',onKey,true);window.removeEventListener('keyup',onKey,true);
   if(silent){root.remove();resolve(res);return}
-  o.sfx&&o.sfx(res);if(o.noLbl&&res!=='miss'){root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},300);return}const r=document.createElement('div');r.className='qxres '+res;r.style.top=(cy-40*s)+'px';r.textContent=o.rt&&o.rt[res]?o.rt[res]:kind==='dodge'?(res==='perfect'?'PERFECT DODGE!':res==='good'?TX('หลบได้!'):TX('โดนเต็มๆ!')):res==='perfect'?(kind==='parry'?'PERFECT PARRY!':kind==='sigil'?'SEAL BREAK!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
+  o.sfx&&o.sfx(res);if(o.noLbl&&res!=='miss'){root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},300);return}const r=document.createElement('div');r.className='qxres '+res;r.style.top=resY()+'px';r.textContent=o.rt&&o.rt[res]?o.rt[res]:kind==='dodge'?(res==='perfect'?'PERFECT DODGE!':res==='good'?TX('หลบได้!'):TX('โดนเต็มๆ!')):res==='perfect'?(kind==='parry'?'PERFECT PARRY!':kind==='sigil'?'SEAL BREAK!':'PERFECT!'):res==='good'?(kind==='parry'?TX('ปัดได้!'):'GOOD'):'MISS';root.appendChild(r);
   if(res==='perfect')burst(cx,cy,'#ffd166',true);root.classList.add('done');setTimeout(()=>{root.remove();resolve(res)},res==='perfect'?480:380)}
  active={end};
  const setTime=f=>{timeEl.style.transform=`scaleX(${clamp(1-f,0,1)})`};
@@ -427,7 +441,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  }
  else if(kind==='dodge'&&o.wave){/* v73d LANE DODGE: the half of the view the attack will sweep lights up green and fills. Swipe to the other side before it is full = dodged; wait for gold = PERFECT. Same rule as the wave parry: you can only fail by being hit. */
   const LV=o.lv||0,n=o.n||1,B=WP&&WP.box||{l:0,t:0,r:W0,b:H0},D=[1300,1100,950][LV]*slow,GLD=[340,270,210][LV]*slow,gc='#ff2a55'/* v78: the hit zone is red (HUD rule: red = enemy/danger) */,gd='#ffc533',sc='#7ff3ff',SET=LV?['l','r','u','d']:['l','r'],OPP={l:'r',r:'l',u:'d',d:'u'};
-  const bx=B.l,by=Math.max(B.t,0),bw=B.r-B.l,bh=Math.min(B.b,H0)-by;let i=0,h=0,pf=0,ts=0,cur=null,wait=1,last=null;W=(D+520)*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);root.classList.add('qx-lane');
+  const bx=B.l,by=Math.max(B.t,0),bw=B.r-B.l,bh=Math.min(B.b,H0)-by;let i=0,h=0,pf=0,ts=0,cur=null,wait=1,last=null;W=(D+520)*n+400;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);root.classList.add('qx-lane');let DGN=0;try{DGN=+(localStorage.getItem('ddr3-dgn')||0);localStorage.setItem('ddr3-dgn',DGN+1)}catch(e){}/* v83 (TUM): the 'swipe = dodge' words on the sign only for the first 2 dodges per save; arrows after that */
   {const pt=el('pattern',{id:'qxhz',width:36*s,height:36*s,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);el('rect',{x:0,y:0,width:16*s,height:36*s,fill:'#fff'},pt)}
   const slide=dir=>{try{const sl=document.getElementById('slot');if(!sl)return;const v=DIRS[dir];sl.style.transition='transform .11s ease-out';sl.style.transform=`translate(${-v[0]*7}%,${-v[1]*5}%)`;setTimeout(()=>{sl.style.transition='transform .28s ease-in-out';sl.style.transform=''},300)}catch(e){}};/* the view shifts the way WE moved */
   const show=()=>{G.innerHTML='';let dz=SET[Math.floor(Math.random()*SET.length)];if(n>1&&dz===last)dz=SET[(SET.indexOf(dz)+1)%SET.length];last=dz;const safe=OPP[dz],hz=dz==='l'||dz==='r';
@@ -435,16 +449,16 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:gc,opacity:.13},G);el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:'url(#qxhz)',opacity:.1},G);
    const fill=el('rect',{x:R.x,y:R.y,width:hz?R.w:0,height:hz?0:R.h,fill:gc,opacity:.34,class:'qxlz-f'},G),brd=el('rect',{x:R.x+3,y:R.y+3,width:R.w-6,height:R.h-6,fill:'none',stroke:gc,'stroke-width':6*s,class:'qxlz-b',filter:'url(#qxg)'},G);
    const v=DIRS[safe],ax=bx+bw/2+v[0]*bw*.25,ay=by+bh/2+v[1]*bh*.25;/* v78 (TUM): a transparent hologram sign with thick arrows on the safe side; cyan, flashing gold at the PERFECT moment */
-   const hs=document.createElement('div');hs.className='qxholo';const hw2=150*s+8,hh2=65*s+8;hs.style.left=clamp(ax,bx+hw2,bx+bw-hw2)+'px';hs.style.top=clamp(ay,by+hh2,by+bh-hh2)+'px';hs.style.setProperty('--hs',s);hs.innerHTML=`<div class="qxholo-c" style="transform:rotate(${{r:0,d:90,l:180,u:-90}[safe]}deg)"><i></i><i></i><i></i></div><b>${TX({r:'ปัดขวา = หลบ',l:'ปัดซ้าย = หลบ',u:'ปัดขึ้น = หลบ',d:'ปัดลง = หลบ'}[safe])}</b>`;root.appendChild(hs);
-   const cue=el('text',{x:R.x+R.w/2,y:R.y+R.h/2+12*s,'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:'#fff',stroke:'#04121f','stroke-width':6*s,'paint-order':'stroke',class:'qxcue'},G);cue.textContent='⚠';
-   if(n>1)for(let k=0;k<n;k++)el('circle',{cx:bx+bw/2+(k-(n-1)/2)*30*s,cy:by+bh-26*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
-   hint(`${TX('ป้องไม่ได้! <b>ปัดหนีไปตามป้าย</b> ก่อนแถบแดงเต็ม · ป้ายเป็น<b style="color:#ffc533">สีทอง</b> = PERFECT')}${n>1?` ${i+1}/${n}`:''}`);
+   const hs=document.createElement('div');hs.className='qxholo';const hw2=150*s+8,hh2=65*s+8;hs.style.left=clamp(ax,bx+hw2,bx+bw-hw2)+'px';hs.style.top=clamp(ay,by+hh2,by+bh-hh2)+'px';hs.style.setProperty('--hs',s);hs.innerHTML=`<div class="qxholo-c" style="transform:rotate(${{r:0,d:90,l:180,u:-90}[safe]}deg)"><i></i><i></i><i></i></div>${DGN<2||o.tut?`<b>${TX({r:'ปัดขวา = หลบ',l:'ปัดซ้าย = หลบ',u:'ปัดขึ้น = หลบ',d:'ปัดลง = หลบ'}[safe])}</b>`:''}`;root.appendChild(hs);
+   const cue=el('text',{x:R.x+R.w/2,y:R.y+R.h/2+12*s,'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:'#fff',stroke:'#04121f','stroke-width':6*s,'paint-order':'stroke',class:'qxcue'},G);cue.textContent='⚠';var mcS=W0<H0&&W0<600?40:64,mcG=mkMC(G,R.x+R.w/2,Math.min(R.y+R.h-mcS*.4,R.y+R.h/2+mcS*1.6),mcS);
+   if(n>1)for(let k=0;k<n;k++)el('circle',{cx:bx+bw/2+(k-(n-1)/2)*30*s,cy:by+30*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
+   hint(`${TX('<b>ปัดหนีตามป้าย</b>ก่อนแถบแดงเต็ม · <b style="color:#ffc533">ทอง</b>=PERFECT')}${n>1?` ${i+1}/${n}`:''}`);
    if(o.tut&&!i){tutHand(ax-v[0]*90*s,ay-v[1]*90*s,ax+v[0]*70*s,ay+v[1]*70*s,TX('พื้นที่<b style="color:#ff2a55">แดง</b> = ป้องไม่ได้ · <b>ปัดหนีไปอีกฝั่ง</b>ก่อนแถบเต็ม'));const tb=root.querySelector('.qxtut');if(tb)tb.style.top=Math.max(8,by+bh-(H0>W0?150:120)*s)+'px';if(o.tut>1)root.classList.add('qx-tutc')}
-   cur={dz,safe,R,fill,brd,hz,gold:false,ax,ay,hs};ts=now();wait=0};
+   cur={dz,safe,R,fill,brd,hz,gold:false,ax,ay,hs,mcG,mcS};ts=now();wait=0};
   /* v78 (TUM): a clean dodge drops into a short BULLET TIME, like the films: the battle view slows to 25% for ~0.45 s, washes out green, letterbox bars, time ripples from where we slipped past; then snaps back with a whoosh. Off with ?bt=0 */
-  const bulletTime=(x,y,perf)=>{if(o.bt===0)return;try{const BT=450;window.FX&&FX.slowMo&&FX.slowMo(BT,.25);document.body.classList.add('bt-on');if(perf)document.body.classList.add('bt-pf');const v=document.createElement('div');v.className='qxbt';v.innerHTML=`<i class="lb t"></i><i class="lb b"></i><span>◉ BULLET TIME</span>`+[0,1,2].map(k=>`<em style="left:${x}px;top:${y}px;animation-delay:${k*110}ms"></em>`).join('');document.body.appendChild(v);o.onBT&&o.onBT(perf);
+  const bulletTime=(x,y,perf)=>{if(o.bt===0)return;try{const BT=450;window.FX&&FX.slowMo&&FX.slowMo(BT,.25);document.body.classList.add('bt-on');if(perf)document.body.classList.add('bt-pf');const v=document.createElement('div');v.className='qxbt';const sb=(window.FX&&FX.stageBox&&FX.stageBox())||{t:0};v.innerHTML=`<i class="lb t"></i><i class="lb b"></i><span style="top:${Math.round(sb.t+8)}px">◉ BULLET TIME</span>`+[0,1,2].map(k=>`<em style="left:${x}px;top:${y}px;animation-delay:${k*110}ms"></em>`).join('');document.body.appendChild(v);o.onBT&&o.onBT(perf);
    setTimeout(()=>{document.body.classList.remove('bt-on','bt-pf');v.classList.add('out');try{o.onBTend&&o.onBTend()}catch(e){}setTimeout(()=>v.remove(),260)},BT)}catch(e){}};
-  const resolve=(ok,perf)=>{wait=1;const c=cur;if(ok){h++;if(perf)pf++;slide(c.safe);c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('fill','#eafff3');c.fill.setAttribute('opacity',.85);c.fill.classList.add('pass');burst(c.ax,c.ay,perf?gd:sc,true);const v=DIRS[c.safe];streak(c.ax-v[0]*150*s,c.ay-v[1]*150*s,c.ax+v[0]*110*s,c.ay+v[1]*110*s,perf?gd:sc);c.hs.classList.add('ok');try{window.FX&&FX.hitStop&&perf&&FX.hitStop(70)}catch(e){}bulletTime(c.ax,c.ay,perf);o.onHit&&o.onHit(i)}
+  const resolve=(ok,perf)=>{wait=1;const c=cur;try{const v=DIRS[c.safe];mcJump(c.mcG,v[0],v[1],ok,c.mcS)}catch(e){}if(ok){h++;if(perf)pf++;slide(c.safe);c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('fill','#eafff3');c.fill.setAttribute('opacity',.85);c.fill.classList.add('pass');burst(c.ax,c.ay,perf?gd:sc,true);const v=DIRS[c.safe];streak(c.ax-v[0]*150*s,c.ay-v[1]*150*s,c.ax+v[0]*110*s,c.ay+v[1]*110*s,perf?gd:sc);c.hs.classList.add('ok');try{window.FX&&FX.hitStop&&perf&&FX.hitStop(70)}catch(e){}bulletTime(c.ax,c.ay,perf);o.onHit&&o.onHit(i)}
    else{c.hs.remove();c.fill.setAttribute('fill','#ff2448');c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('opacity',.6);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);try{window.FX&&FX.shakeK&&FX.shakeK(14,220)}catch(e){}}
    setTimeout(()=>c.hs.remove(),ok?380:0);i++;if(i>=n){o.onCount&&o.onCount(h,pf);setTimeout(()=>end(h>=n?(pf>=n?'perfect':'good'):h>=Math.ceil(n/2)&&n>1?'good':'miss'),ok?160:0)}else setTimeout(()=>{if(!over)show()},420)};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(wait)return;const c=cosTo(cur.safe,vx,vy,kb);if(c<.5){if(!LV){hint(TX('<b>อีกทาง!</b> ปัดหนีออกจากพื้นที่เขียว'));return}resolve(false);return}resolve(true,now()-ts>=D-GLD)};
@@ -468,7 +482,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const GLY={V:[[[-.6,-.55],[0,.6],[.6,-.55]]],'Λ':[[[-.6,.55],[0,-.6],[.6,.55]]],Z:[[[-.58,-.55],[.58,-.55],[-.58,.55],[.58,.55]]],N:[[[-.55,.58],[-.55,-.58],[.55,.58],[.55,-.58]]],X:[[[-.55,-.55],[.55,.55]],[[.55,-.55],[-.55,.55]]]};
   const pool=o.glyphs||Object.keys(GLY),R=Math.round(clamp(Math.min(W0*.2,H0*.22),105,210)),K=R*1.3,rr=Math.round(clamp(R*.42,46,72)),RR=R*1.05+rr*.7,TK=18,CC=2*Math.PI*RR;
   const ZN=[[.27,.36],[.73,.36],[.27,.7],[.73,.7],[.5,.53]];
-  const lb=root.querySelector('.qxlbl');if(lb)lb.style.top='8px';
+  placeLbl();
   const star=(x,y,ro,ri)=>Array.from({length:8},(_,k)=>{const a=-Math.PI/2+k*Math.PI/4,r=k%2?ri:ro;return(x+Math.cos(a)*r).toFixed(1)+','+(y+Math.sin(a)*r).toFixed(1)}).join(' ');
   const qd=()=>{G.querySelectorAll('.qxq').forEach(e=>e.remove());for(let k=0;k<n;k++)el('circle',{cx:W0/2+(k-(n-1)/2)*30,cy:H0-22,r:k===i?11:8,class:'qxq',fill:k<i?(k<h?gd:'#555'):'none',stroke:gd,'stroke-width':3},G)};
   const show=()=>{st.wait=0;lp=null;if(sg)sg.remove();const name=pool[Math.floor(Math.random()*pool.length)],strokes=GLY[name];
@@ -507,7 +521,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const dirs=o.dirs||(()=>{const a=[];for(let k=0;k<n;k++){let d;do d=UD[Math.floor(Math.random()*4)];while(k&&d===a[k-1]&&Math.random()<.6);a.push(d)}return a})();
   const T=k=>LD+k*per,ux=acx,uy=acy;let i=0,h=0,pf=0,stk=0,mult=1,cur=null,ring=null,cue=null,warned=0,ts0=0;const oc=FL?'#ff2448':'#ff9a3d';if(FL)root.classList.add('qxfl');
   /* v60 Flurry: count-in ticks at double time right before the first arrow, so the speed is heard before it is seen */if(FL&&o.onTick){const tp=per/2;for(let k=4;k>=1;k--){const at=LD-k*tp;if(at>0)setTimeout(()=>{if(!over)o.onTick(4-k)},at)}}W=T(n-1)+GW+600;clearTimeout(fb);setTimeout(()=>end('miss'),W+4000);
-  const lb=root.querySelector('.qxlbl');if(lb)lb.style.top=Math.max(8,uy-290*s)+'px';const mt=el('text',{x:ux,y:Math.min(H0-16,uy+225*s),'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:gd,stroke:'#000','stroke-width':4,'paint-order':'stroke',class:'qxcnt'},svg);
+  placeLbl();const mt=el('text',{x:ux,y:Math.min(H0-16,uy+225*s),'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:gd,stroke:'#000','stroke-width':4,'paint-order':'stroke',class:'qxcnt'},svg);
   const q=el('text',{x:ux,y:Math.min(H0-60,uy+172*s),'text-anchor':'middle','font-size':34*s,'font-weight':900,fill:'#fff',stroke:'#000','stroke-width':3,'paint-order':'stroke'},svg);
   const setM=()=>{mt.textContent=FL?(rs.length?`${h}/${rs.length} ${TX('ปัดได้')}`+(stk>1?` · ${stk} PERFECT`:''):`⚔ ${TX('โจมตีรัว')} ×${n}`):`×${mult.toFixed(1)}`+(stk>1?`  ${stk} PERFECT`:'');mt.classList.remove('bump');void mt.getBBox();mt.classList.add('bump')};
   const queue=()=>{q.innerHTML='';dirs.forEach((d,k)=>{const t=el('tspan',{dx:k?14*s:0,fill:k<i?'#5b6385':k===i?gd:'#fff','font-size':(k===i?44:30)*s},q);t.textContent=AR[d]})};

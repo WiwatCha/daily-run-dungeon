@@ -247,3 +247,15 @@
 @media (orientation:portrait) and (max-width:560px){
  body[data-view=fight] .mact .ms{display:none!important}
 }
+/* v83: enemy panel survives affix chips + break pips (TUM video 8 Dec: name and HP numbers overlapped) */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .hx1 .foeinfo{grid-template-columns:minmax(0,1fr) auto auto auto!important;grid-template-areas:"l a m v" "r r r b"!important}
+ body[data-view=fight] .hx1 .afxrow{display:flex!important;gap:2px}
+ body[data-view=fight] .hx1 .afx{font-size:0!important;padding:0 3px!important;height:13px;line-height:13px;clip-path:none!important;border-radius:3px}
+ body[data-view=fight] .hx1 .afx i{font-size:9px!important;font-style:normal}
+ body[data-view=fight] .hx1 .hxbrk{max-width:56px;justify-self:end;min-width:0;display:flex!important;align-items:center;height:10px!important}
+ body[data-view=fight] .hx1 .hxbrk>span{display:none!important}
+ body[data-view=fight] .hx1 .hxbrk>i{flex:1 1 0!important;width:auto!important;min-width:2px;height:7px!important}
+ body[data-view=fight] .hx1 .hxbrk b{font-size:8px!important;white-space:nowrap}
+ body[data-view=fight] .hx1 .hx-v .hpn{font-size:10px!important;white-space:nowrap}
+}
