@@ -1,0 +1,61 @@
+/* v83 fight clarity (TUM 8 Dec 2026) */
+/* one instruction line at the foot of the battle view */
+#cue{position:fixed;z-index:72;pointer-events:none;display:flex;justify-content:center;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#cue.on{opacity:1;transform:none}
+#cue span{max-width:100%;box-sizing:border-box;padding:6px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 15px/1.3 Kanit,sans-serif;color:#fff;background:linear-gradient(90deg,rgba(6,10,24,0),rgba(6,10,24,.82) 12%,rgba(6,10,24,.82) 88%,rgba(6,10,24,0));text-shadow:0 1px 3px #000}
+#cue b{color:#ffd166}
+body:has(#cue.on) #bark,body:has(#qx) #bark{opacity:0!important;visibility:hidden!important;transition:opacity .1s}
+/* result slot above the foe's head: one at a time */
+.bfx.rq{right:auto!important;bottom:auto!important;display:block;transform:translate(-50%,-100%);z-index:71;white-space:nowrap}
+.bfx.rq b{display:block;font:italic 900 clamp(26px,5vw,48px)/1 Kanit;animation:rqin .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes rqin{0%{opacity:0;transform:scale(1.6) rotate(-6deg)}18%{opacity:1;transform:scale(1) rotate(-6deg)}75%{opacity:1;transform:translateY(-8px) rotate(-6deg)}100%{opacity:0;transform:translateY(-18px) rotate(-6deg)}}
+.bfx.rq.red b{color:#ff4d6a;-webkit-text-stroke:2px #3a0010;text-shadow:0 0 20px #ff1a40}
+/* DANGER kept (TUM) but smaller, with the red frame + hazard stripes */
+.danger .dgc b{font-size:clamp(20px,4vw,36px)!important;padding:3px 22px!important}
+/* the move badge carries the lethal warning (no separate badge) */
+.bubble.lethal .bl-int{color:#ff4d6d!important;font-weight:800!important;letter-spacing:.04em}
+/* QTE: one line, no sword label, no crosshair; BULLET TIME is a pill */
+#qx .qxlbl.q1l{flex-direction:row!important;justify-content:center;gap:8px;white-space:nowrap;overflow:hidden}
+#qx .qxlbl.q1l>b{font-size:17px!important;flex:none}
+#qx .qxlbl.q1l .qxhint{font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding:4px 10px!important;margin:0!important}
+#qx .qxlbl.q1l .qxtime{display:none}
+body:has(#qx) #mcsword .mcsw-lb{display:none!important}
+.qxbt .lb{display:none}
+.qxbt span{padding:3px 12px;border:1px solid #9fffd0;border-radius:999px;background:rgba(4,20,14,.72);font-size:12px!important;letter-spacing:.14em!important}
+/* QTE focus (TUM fb1+9): everything but the battle view dims ~40% with a light blur; back in .15 s */
+body[data-view=fight] #app>*:not(.stagewrap){transition:filter .15s}
+body[data-view=fight]:has(#qx) #app>*:not(.stagewrap){filter:brightness(.6) blur(1.5px)}
+body[data-view=fight]:has(#qx) #zdx{filter:brightness(.6) blur(1.5px)}
+html.low body[data-view=fight]:has(#qx) #app>*:not(.stagewrap),html.low body[data-view=fight]:has(#qx) #zdx{filter:brightness(.6)}
+@media (orientation:portrait) and (max-width:560px){
+ #cue span{font-size:13px;padding:5px 10px}
+ .bfx.rq b{font-size:clamp(20px,6.5vw,30px)!important}
+ #qx .qxlbl.q1l>b{font-size:14px!important}
+ #qx .qxlbl.q1l .qxhint{font-size:12px!important}
+ .danger .dgc b{font-size:20px!important;padding:2px 14px!important}
+ .revbox p{font-size:14px!important;line-height:1.35}
+ .revbox{max-width:calc(100vw - 32px);box-sizing:border-box}
+}
+/* beat ring during stun */
+#bring{position:fixed;width:0;height:0;z-index:58;pointer-events:none}
+#bring i{position:absolute;left:0;top:0;width:96px;height:96px;border:3px solid rgba(255,255,255,.75);border-radius:50%;box-shadow:0 0 10px rgba(127,233,255,.6)}
+#bring b{position:absolute;left:0;top:0;width:96px;height:96px;transform:translate(-50%,-50%);border:2px dashed rgba(255,209,102,.7);border-radius:50%}
+#bring.near i{border-color:#ffd166;box-shadow:0 0 14px #ffd166}
+#bring.hit b{animation:brhit .3s ease-out}
+@keyframes brhit{0%{background:rgba(255,209,102,.55);transform:translate(-50%,-50%) scale(1.15)}100%{background:transparent;transform:translate(-50%,-50%) scale(1)}}
+@media (orientation:portrait) and (max-width:560px){#bring i,#bring b{width:72px;height:72px}}
+/* end-of-fight crack swipe */
+#crk83{position:fixed;inset:0;z-index:75;touch-action:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(0,0,0,.45))}
+#crk83 svg{position:absolute;inset:0;pointer-events:none}
+#crk83 .cg{stroke:#7fe9ff;stroke-width:22;stroke-linecap:round;opacity:.8;animation:crkp .3s ease-in-out infinite alternate}
+#crk83 .cl{stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:8 6}
+#crk83 .cs{fill:#fff;filter:drop-shadow(0 0 8px #7fe9ff)}
+#crk83 b{position:absolute;transform:translate(-50%,0);font:800 16px Kanit,sans-serif;color:#fff;text-shadow:0 0 8px #3db9ff,0 2px 4px #000;white-space:nowrap}
+#crk83 .ct{position:absolute;left:30%;right:30%;bottom:18%;height:5px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+#crk83 .ct u{position:absolute;inset:0;background:#7fe9ff;transform-origin:left;animation:crkt 1.5s linear forwards}
+#crk83.ok .cg{stroke:#ffd166;stroke-width:40}#crk83.no{opacity:0;transition:opacity .12s}
+@keyframes crkp{to{opacity:.4}}@keyframes crkt{to{transform:scaleX(0)}}
+/* pixel MC in the dodge zone */
+#qx .qxmc rect{shape-rendering:crispEdges}
+#qx .qxmc.hurt .qxmc-b{filter:drop-shadow(0 0 6px #ff2448) brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(5)}
+#qx .qxmc-dust{animation:mcdust .42s ease-out forwards}@keyframes mcdust{to{opacity:0;transform:translateY(-10px) scale(1.8)}}

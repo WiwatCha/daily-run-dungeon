@@ -159,4 +159,5 @@ function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train
 const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
 const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
 function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){sqStun(f);f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;conStart(S.f);S.log.push(TX('<b>ศัตรูมึน!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText(TX('ศัตรูมึน!'),'gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('กดค้างยิงจุดอ่อนกลางตัว!'));if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
+window.__brk=v=>addBreak(v);/* test hook (layout checks) */
 // #9 + #5: the played card flies off with a USED stamp: attack cards to the enemy, shield/heal cards down into OUR HP bar, which then glows

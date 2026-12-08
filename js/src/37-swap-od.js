@@ -5,7 +5,7 @@ const SWAP_MAX=2,SWAP_TAX=1;
 const pswp=p=>p.swp||(p.swp={});
 const swapLeft=F=>F?Math.max(0,SWAP_MAX-(F.swU||0)):0;
 const swapCan=F=>!!(F&&S.f===F&&S.screen==='fight'&&!S.isTut&&!S.les&&!S.busy&&!S.paused&&F.p.draw.length&&swapLeft(F)>0&&F.foe.hp>0&&F.p.hp>0);
-function swapToggle(on){const F=S.f;if(on==null)on=!S.swapSel;if(on&&!swapCan(F)){SFX.deny();if(!window.__auto&&F&&!swapLeft(F))FX.bigNum&&FX.bigNum(TX('สลับครบ 2 ครั้งแล้ว'),'red');return render()}
+function swapToggle(on){const F=S.f;if(on==null)on=!S.swapSel;if(on&&!swapCan(F)&&!bwCan(F)){SFX.deny();if(!window.__auto&&F&&!swapLeft(F))FX.bigNum&&FX.bigNum(TX('สลับครบ 2 ครั้งแล้ว'),'red');return render()}
  S.swapSel=on?F:null;SFX.click();render()}
 function swapDo(k){const F=S.f;S.swapSel=null;if(!swapCan(F))return SFX.deny();const p=F.p,out=p.hand[k];if(!out)return SFX.deny();
  const inn=p.draw.pop();p.hand[k]=inn;p.draw.unshift(out);delete pswp(p)[out];delete pmod(p)[out];delete pjam(p)[out];pswp(p)[inn]=SWAP_TAX;F.swU=(F.swU||0)+1;S.swapIn=k;
@@ -19,10 +19,10 @@ function swapUI(){if(typeof document==='undefined'||!document.body||!document.bo
  if(S.swapSel&&(S.swapSel!==F||!swapCan(F)))S.swapSel=null;document.body.classList.toggle('swapmode',!!S.swapSel);if(!fight)return;
  const left=swapLeft(F),can=swapCan(F);
  document.querySelectorAll('#app .sx-nc:not(.n2),#app .nxl .nxc:first-child,#app .nxm .nxmc:first-child,#app .nqc:not(.n2)').forEach(e=>{e.dataset.a='swap';e.classList.add('swnx');e.classList.toggle('swoff',!can);e.classList.toggle('swon',!!S.swapSel);e.setAttribute('role','button');e.setAttribute('aria-label',TX('สลับการ์ด'));
-  let b=e.querySelector('.swb');if(!b){b=document.createElement('b');b.className='swb';e.appendChild(b)}b.textContent=`⇄${left}`});
- if(S.swapSel)document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick');if(!b.querySelector('.swi')){const i=document.createElement('i');i.className='swi';i.textContent='⇄';b.appendChild(i)}});
+  let b=e.querySelector('.swb');if(!b){b=document.createElement('b');b.className='swb';e.appendChild(b)}b.textContent=`⇄${left}`;let g=e.querySelector('.bwb');if(!g){g=document.createElement('b');g.className='bwb';e.appendChild(g)}g.textContent=`🪙 ${TX('ยืม')} ×${bwK(F)}`;g.classList.toggle('off',!bwCan(F))});
+ if(S.swapSel&&swapCan(F))document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick');if(!b.querySelector('.swi')){const i=document.createElement('i');i.className='swi';i.textContent='⇄';b.appendChild(i)}});
  if(S.swapIn!=null){const b=document.querySelector(`#app .hand [data-a="play"][data-i="${S.swapIn}"]`);S.swapIn=null;if(b){b.classList.remove('swin');void b.offsetWidth;b.classList.add('swin')}}
- if(S.swapSel){let h=document.getElementById('swhint');if(!h){h=document.createElement('div');h.id='swhint';document.body.appendChild(h)}h.innerHTML=`⇄ <b>${TX('แตะการ์ดในมือที่จะสลับ')}</b> · ${TX('ใบใหม่')} +${SWAP_TAX}⚡ · ${TX('ใบเก่าไปท้ายกอง')} <u data-x>✕</u>`}else{const h=document.getElementById('swhint');if(h)h.remove()}
+ if(S.swapSel){let h=document.getElementById('swhint');if(!h){h=document.createElement('div');h.id='swhint';document.body.appendChild(h)}h.innerHTML=`${swapCan(F)?`⇄ <b>${TX('แตะการ์ดในมือที่จะสลับ')}</b> · +${SWAP_TAX}⚡`:''}${bwCan(F)?` <button class="bwgo" data-bw="1">🪙 ${TX('ยืมใช้เลย')} ×${bwK(F)} <small>${bwCost(F)}⚡</small></button>`:''} <u data-x>✕</u>`}else{const h=document.getElementById('swhint');if(h)h.remove()}
  if(!window.__auto&&F.ph==='counter'&&!F.foe.stun&&!S.busy&&S.run&&((S.run.room||0)>=2||(S.run.at&&S.run.at[0]>=2))&&!(P.tips&&P.tips.n_swap))tutShow('swap')}
 if(typeof window!=='undefined'){window.__swapBest=swapBest;window.__od={ask:odAsk,burst:capBurst}}
 if(typeof document!=='undefined'&&document.addEventListener){

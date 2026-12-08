@@ -53,10 +53,12 @@ window.FX=(function(){
  function slash(x,y,ang,c,len){const g=new PIXI.Graphics();g.poly([-len/2,0,0,-7,len/2,0,0,7]).fill({color:0xffffff});const g2=new PIXI.Graphics();g2.poly([-len/2,0,0,-16,len/2,0,0,16]).fill({color:col(c),alpha:.55});
   const C=new PIXI.Container();C.addChild(g2,g);C.x=x;C.y=y;C.rotation=ang;C.blendMode='add';fxL.addChild(C);tween(300,p=>{C.scale.set(p<.3?p/.3:1,1-p*.8);C.alpha=p<.4?1:1-(p-.4)/.6},()=>C.destroy({children:true}))}
  let HITCM=null;const hitCM=()=>{if(!HITCM){HITCM=new PIXI.ColorMatrixFilter();HITCM.brightness(2.6,false)}return HITCM};
- function num(s,x,y,c,big,o){o=o||{};const crit=o.crit,sz=crit?74:o.small?27:big?45:34,t=crit?txt(String(s),sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:9}}):txt(String(s),sz,c);t.anchor.set(.5);const f=Math.min(1,Math.max(W,innerWidth*.9)*(crit?.8:.9)/t.width);
+ /* v83 (TUM fb7): on a portrait phone BREAK!/CRITICAL covered the foe: phone sizes are BREAK ~40% (≤36px), crit number ≤28px, CRITICAL! label ≤16px; PC unchanged */
+ const PH=()=>W<H&&W<600;
+ function num(s,x,y,c,big,o){o=o||{};const crit=o.crit,sz=crit?(PH()?28:74):o.small?27:big?45:34,t=crit?txt(String(s),sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:PH()?4:9}}):txt(String(s),sz,c);t.anchor.set(.5);const f=Math.min(1,Math.max(W,innerWidth*.9)*(crit?.8:.9)/t.width);
   const vx=(o.vx!=null?o.vx:(Math.random()-.5)*1.4),x0=f<1?W/2:x+(o.dx!=null?o.dx:Math.random()*40-20);t.x=x0;t.y=y;t.rotation=crit?-.12:(Math.random()-.5)*.12;numL.addChild(t);const life=crit?1250:1000;
   tween(life,p=>{const pop=p<.16?back(p/.16)*(crit?1.35:1.2):(crit?1.35:1.2)-(p-.16)*.25;t.scale.set(f*pop);t.x=x0+vx*p*60;t.y=y-(crit?40:70)*ease(p)-(crit&&p<.1?(1-p/.1)*30:0);t.alpha=p<.72?1:1-(p-.72)/.28},()=>t.destroy());
-  if(crit){const ct=txt('CRITICAL!',30,'#ffe27a',{stroke:{color:'#7a1200',width:6}});ct.anchor.set(.5);ct.x=x0;ct.y=y-sz*.62;ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*.62-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>ct.destroy())}}
+  if(crit){const ct=txt('CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}});ct.anchor.set(.5);ct.x=x0;ct.y=y-sz*(PH()?.9:.62);ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*(PH()?.9:.62)-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>ct.destroy())}}
  let shakeT=0,shakeA=0,kb=0,sq=0,kx=0,ky=0;const shake=(a,t)=>{shakeA=Math.max(shakeA,a);shakeT=Math.max(shakeT,t||250)};
  function layoutStage(){for(const [sp,k] of [[bgS,0],[bgF,1],[bgN,2]]){const old=sp.texture;sp.texture=drawLayer(k);sp.width=W*OVS;sp.height=H;try{if(old&&old!==PIXI.Texture.EMPTY&&old.destroy)old.destroy(true)}catch(e){}}if(foeC){foeC.x=W/2;foeC.baseY=H*.56;fitFoe()}if(shadow){shadow.clear().ellipse(0,0,W*.16,H*.035).fill({color:0x000000,alpha:.45});shadow.x=W/2;shadow.y=H*.9}}
  function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width)*(api.foeK||1);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
@@ -173,6 +175,8 @@ window.FX=(function(){
  /* v70: where the foe's weapon is on screen (CSS px). Rigged foes give the real weapon layer; a still picture falls back to its upper right (where most weapons are drawn) */
  api.wpn=()=>{try{const c=stageApp&&stageApp.canvas,r=c&&c.getBoundingClientRect(),box=r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null;const w=window.RIG&&RIG.weapon&&RIG.weapon(),inB=q=>box&&q.x>=box.l&&q.x<=box.r&&q.y>=box.t&&q.y<=box.b;if(w&&inB(w.tip)&&inB(w.core)){w.box=box;return w}if(!api.ok||!foeS||!foeS.texture||!box)return null;const k=r.width/W,b=foeS.getBounds(),X=x=>r.left+x*k,Y=y=>r.top+y*k;
   return{tip:{x:X(b.x+b.width*.78),y:Y(b.y+b.height*.3)},piv:{x:X(b.x+b.width*.55),y:Y(b.y+b.height*.48)},core:{x:X(b.x+b.width*.5),y:Y(b.y+b.height*.45)},st:1,box}}catch(e){return null}};
+ api.foeTop=()=>{/* v83: page point just above the foe's head (result slot) */if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stageApp.canvas.getBoundingClientRect(),k=r.width/(stageApp.screen.width||r.width);if(!b.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+b.y*k}};
+ api.foeMid=()=>{if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stageApp.canvas.getBoundingClientRect(),k=r.width/(stageApp.screen.width||r.width);if(!b.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+(b.y+b.height*.45)*k,w:b.width*k}};
  api.stageBox=()=>{try{const r=stageApp&&stageApp.canvas&&stageApp.canvas.getBoundingClientRect();return r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null}catch(e){return null}};/* v74 battle view rect (first-person sword) */
  api.hitStop=ms=>{hitStop=Math.max(hitStop,ms||0)};api.slowMo=(ms,k)=>{try{const tk=stageApp&&stageApp.ticker;if(!tk)return;tk.speed=k||.25;clearTimeout(api._sm);api._sm=setTimeout(()=>{tk.speed=1},ms||450)}catch(e){}};/* v78 dodge bullet time */api.shakeK=(a,t)=>{try{shake(a,t)}catch(e){}};/* v72 blade parry clash */
  api.foeImpact=(res,inc)=>{if(!api.ok)return;try{window.RIG&&RIG.impact(res,inc)}catch(e){}};
@@ -257,7 +261,7 @@ window.FX=(function(){
   for(let i=0;i<24;i++){const z=8+Math.random()*18,g=new PIXI.Graphics().poly([0,-z,z*.7,z*.5,-z*.6,z*.4]).fill({color:0xcfefff,alpha:.9}).stroke({width:1.5,color:0xffffff});g.x=x+(Math.random()-.5)*60;g.y=y+(Math.random()-.5)*60;g.blendMode='add';fxL.addChild(g);
    const a=Math.random()*6.28,v=4+Math.random()*9,sp=(Math.random()-.5)*.4;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-3;tween(750,p=>{g.x+=vx;g.y+=vy;vy+=.35;g.rotation+=sp;g.alpha=1-p},()=>g.destroy())}
   ring(x,y,'#ffd166',W*.6,null,10);ring(x,y,'#ffffff',W*.4);glowBurst(x,y,'#ffd166',5);sparks(x,y,30,'#ffd166',12);shake(24,500);kb=40;
-  const t=txt('BREAK!',74,'#ffd166');t.anchor.set(.5);t.x=W/2;t.y=H*.4;t.rotation=-.1;const f=Math.min(1,W*.8/t.width);numL.addChild(t);
+  const t=txt('BREAK!',PH()?30:74,'#ffd166');t.anchor.set(.5);t.x=W/2;t.y=H*.4;t.rotation=-.1;const f=Math.min(1,W*.8/t.width);numL.addChild(t);
   tween(1100,p=>{t.scale.set(f*(p<.15?2.4-1.4*back(p/.15):1+(p-.15)*.08));t.alpha=p<.75?1:1-(p-.75)/.25},()=>t.destroy());setTimeout(()=>api.setStun(true),300)};
  api.finish=()=>{if(!api.ok)return;api.setStun(false);impactFrame();hitStop=320;speedLines('#ffd166');ovSlash('#ffd166');const w=innerWidth,h=innerHeight;
   const bars=new PIXI.Graphics().rect(0,0,w,h*.12).fill(0x000000).rect(0,h*.88,w,h*.12).fill(0x000000);cutC.addChild(bars);
@@ -321,17 +325,19 @@ window.FX=(function(){
    ovApp.ticker.add(()=>{if(conC.visible)conSync()});stageApp.ticker.add(tk=>{if(!conP||!conC.visible)return;conT+=tk.deltaMS;conDraw()})}
   if(!pts){if(conP&&conC.visible){const a0=conC.alpha;conP=null;tween(300,p=>{conC.alpha=a0*(1-p)},()=>{if(!conP)conC.visible=false})}return}
   const fresh=!conP;conP={pts,i};conC.visible=true;if(fresh){conC.alpha=0;tween(260,p=>{conC.alpha=p})}if(conC.parent!==ovW||ovW.getChildIndex(conC)!==0)ovW.addChildAt(conC,0);conSync();
-  if(i>0){const q=pts[i-1],w=foeS.width||W*.3,h=foeS.height||H*.6,g=foeC.toGlobal({x:q[0]*w,y:q[1]*h});sparks(g.x,g.y,10,'#ffd166',7);glowBurst(g.x,g.y,'#ffd166',1.4)}};
+  if(i>0){const q=pts[i-1],w=foeS.width||W*.3,h=foeS.height||H*.6,g=foeC.toGlobal({x:q[0]*w*conK()[0],y:q[1]*h*conK()[1]});sparks(g.x,g.y,10,'#ffd166',7);glowBurst(g.x,g.y,'#ffd166',1.4)}};
+ /* v83 (TUM): on a portrait phone the weak-point stars sat on the dazed foe and hid it: spread them out into the free space around it */
+ function conK(){return W<H?[1.9,1.4]:[1,1]}
  function conSync(){conC.position.copyFrom(foeC.position);conC.scale.copyFrom(foeC.scale);conC.pivot.copyFrom(foeC.pivot);conC.rotation=foeC.rotation}
- function conDraw(){conSync();const g=conG,{pts,i}=conP,w=foeS.width||W*.3,h=foeS.height||H*.6,P=pts.map(q=>[q[0]*w,q[1]*h]),pu=.5+.5*Math.sin(conT/140),k=1/Math.max(.4,foeC.scale.x);g.clear();
+ function conDraw(){conSync();const g=conG,{pts,i}=conP,w=foeS.width||W*.3,h=foeS.height||H*.6,K=conK(),P=pts.map(q=>[q[0]*w*K[0],q[1]*h*K[1]]),pu=.5+.5*Math.sin(conT/140),k=1/Math.max(.4,foeC.scale.x);g.clear();
   for(let j=0;j+1<P.length;j++){const on=j<i;g.moveTo(P[j][0],P[j][1]).lineTo(P[j+1][0],P[j+1][1]);g.stroke({width:(on?5:1.5)*k,color:on?0xffd166:0x7fe9ff,alpha:on?.95:.25})
    if(on){g.moveTo(P[j][0],P[j][1]).lineTo(P[j+1][0],P[j+1][1]);g.stroke({width:12*k,color:0xff9a3c,alpha:.25})}}
   P.forEach((q,j)=>{const done=j<i,cur=j===i,r=(done?9:cur?14+5*pu:7)*k;
    if(cur){g.circle(q[0],q[1],(30+8*pu)*k).stroke({width:3*k,color:0xffffff,alpha:.5+.4*pu});g.circle(q[0],q[1],46*k).stroke({width:1.5*k,color:0x7fe9ff,alpha:.35})}
    g.star(q[0],q[1],4,r*1.6,r*.5).fill({color:done?0xffd166:cur?0xffffff:0x7fe9ff,alpha:done?1:cur?.95:.55})})}
- api.conHit=(px,py)=>{if(!api.ok||!conP||!foeC)return false;const q=conP.pts[conP.i];if(!q)return false;const l=foeC.toLocal({x:px,y:py}),w=foeS.width||W*.3,h=foeS.height||H*.6;return Math.hypot(l.x-q[0]*w,l.y-q[1]*h)<=56*Math.max(1,1/foeC.scale.x)};
+ api.conHit=(px,py)=>{if(!api.ok||!conP||!foeC)return false;const q=conP.pts[conP.i];if(!q)return false;const l=foeC.toLocal({x:px,y:py}),w=foeS.width||W*.3,h=foeS.height||H*.6;return Math.hypot(l.x-q[0]*w*conK()[0],l.y-q[1]*h*conK()[1])<=56*Math.max(1,1/foeC.scale.x)};
  api.conShatter=()=>{if(!api.ok||!conP)return;const w=foeS.width||W*.3,h=foeS.height||H*.6;hitStop=160;api.flash('#ffd166',.45);
-  conP.pts.forEach(q=>{const g=foeC.toGlobal({x:q[0]*w,y:q[1]*h});sparks(g.x,g.y,16,'#ffd166',10);glowBurst(g.x,g.y,'#ffffff',1.8);ring(g.x,g.y,'#ffd166',W*.12)});shake(8,220);setTimeout(()=>api.con(null),650)};
+  conP.pts.forEach(q=>{const g=foeC.toGlobal({x:q[0]*w*conK()[0],y:q[1]*h*conK()[1]});sparks(g.x,g.y,16,'#ffd166',10);glowBurst(g.x,g.y,'#ffffff',1.8);ring(g.x,g.y,'#ffd166',W*.12)});shake(8,220);setTimeout(()=>api.con(null),650)};
  api.blink=on=>{if(!api.ok||!foeC)return;if(on===false){tween(160,p=>{blO.x*=1-p;blO.y*=1-p},()=>{blO.x=0;blO.y=0});return}
   foeHF.texture=foeS.texture;foeHF.scale.copyFrom(foeS.scale);foeHF.alpha=.8;tween(220,p=>{foeHF.alpha=.8*(1-p)});const nx=(Math.random()<.5?-1:1)*(W*.12+Math.random()*W*.14),ny=(Math.random()-.5)*H*.12;
   glowBurst(foeC.x,foeC.y,'#ff2448',2);foeC.alpha=.2;blO.x=nx;blO.y=ny;tween(140,p=>{foeC.alpha=.2+.8*p});ring(W/2+nx,foeC.baseY+ny,'#ff2448',W*.2)};
@@ -348,7 +354,7 @@ window.FX=(function(){
   if(kind==='weak'||kind==='core')bnum(kind==='core'?'CORE':'WEAK',px,py-46,kind==='core'?'#ff2448':'#ffe27a',16,{force:1,rise:30,life:600,spread:10})};
  api.bigNum=(s,kind)=>{if(!api.ok)return;const L=String(s).length,sz0=kind==='gold'?44:52,sz=L>8?Math.min(sz0,Math.round(W*.9/(.55*L)/.77)):sz0;/* v82: a sentence fits the stage width (it ran off a phone screen) */bnum(s,W/2+(L>8?0:(Math.random()-.5)*W*.3),H*.4,kind==='gold'?'#ffd166':'#ff5a2a',sz,{force:1,rise:70,life:1300,pop:1.4,spread:20})};
  api.aim=(px,py,on)=>{if(!api.ok)return;if(!aimG){aimG=new PIXI.Graphics();aimG.circle(0,0,16).stroke({width:2.5,color:0xffffff,alpha:.9});aimG.circle(0,0,3).fill({color:0xff4d6d});for(let i=0;i<4;i++){const a=i*Math.PI/2;aimG.moveTo(Math.cos(a)*10,Math.sin(a)*10).lineTo(Math.cos(a)*24,Math.sin(a)*24)}aimG.stroke({width:2.5,color:0xffffff,alpha:.9});numL.parent.addChild(aimG)}
-  aimG.visible=!!on;if(on){aimG.x=px;aimG.y=py}};
+  aimG.visible=!!on&&!document.getElementById('qx');/* v83: no crosshair during a QTE */if(on){aimG.x=px;aimG.y=py}};
  api.ammo=(n,mag,rl,oc)=>{if(!api.ok)return;const key=n+'/'+mag+'/'+(rl>0?Math.ceil(rl*10):0)+(oc?'o':'');if(key===ammoK)return;ammoK=key;if(!ammoG){ammoG=new PIXI.Graphics();numL.parent.addChild(ammoG)}const g=ammoG;g.clear();
   const bw=Math.max(3,Math.min(7,(W*.32)/mag-2)),x0=W-12-(bw+2)*mag,y0=H-22;for(let i=0;i<mag;i++)g.roundRect(x0+i*(bw+2),y0,bw,12,1.5).fill({color:oc?0xffd166:i<n?0x59e3ff:0x2a3350,alpha:i<n||oc?1:.8});
   if(rl>0){g.roundRect(x0,y0+15,(bw+2)*mag-2,3,1.5).fill({color:0x2a3350});g.roundRect(x0,y0+15,((bw+2)*mag-2)*(1-rl),3,1.5).fill({color:0xffd166})}};
