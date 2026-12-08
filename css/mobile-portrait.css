@@ -74,3 +74,8 @@
  body[data-view=fight] .hand .card .bd b,body[data-view=fight] .hand .card .bd em,body[data-view=fight] .hand .card .bd i{max-width:100%}
  body[data-view=fight] .hand .card .tx.oc~*,body[data-view=fight] .hand .card .lks>*{font-size:8px!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
+/* TUM 8 Dec: the constellation caption (sign + ★ n/6) sat on the enemy: in portrait it moves to the top of the stage, right under the enemy HP panel, and the orb sits below it */
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] #zdx{flex-direction:column-reverse!important;justify-content:flex-end!important}
+ body[data-view=fight] #zdx .zplate{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0 0 2px!important}
+}
