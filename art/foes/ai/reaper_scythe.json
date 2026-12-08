@@ -1,0 +1,52 @@
+{
+ "name": "reaper_scythe",
+ "sourceClip": "reaper/scythe/loop/s5",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 344,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   6
+  ],
+  "hold": [
+   7,
+   7
+  ],
+  "release": [
+   8,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "reaper.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  574
+ ],
+ "stillRectInFrame": [
+  53.4,
+  83.4,
+  276.6,
+  248.4
+ ],
+ "feetInFrame": [
+  101.2,
+  330.8
+ ],
+ "centreInFrame": [
+  191.3,
+  205.0
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

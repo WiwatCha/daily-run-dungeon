@@ -1,0 +1,52 @@
+{
+ "name": "raven_hurt",
+ "sourceClip": "raven/hurt/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 310,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   0
+  ],
+  "hold": [
+   1,
+   1
+  ],
+  "release": [
+   2,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "raven.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  4,
+  150,
+  606,
+  490
+ ],
+ "stillRectInFrame": [
+  53.9,
+  1.9,
+  292.1,
+  244.6
+ ],
+ "feetInFrame": [
+  121.9,
+  245.2
+ ],
+ "centreInFrame": [
+  198.5,
+  125.5
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

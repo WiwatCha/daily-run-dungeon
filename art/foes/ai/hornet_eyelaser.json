@@ -1,0 +1,52 @@
+{
+ "name": "hornet_eyelaser",
+ "sourceClip": "hornet/eyelaser/loop/s3",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 382,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   8
+  ],
+  "hold": [
+   9,
+   9
+  ],
+  "release": [
+   10,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "hornet.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  82,
+  150,
+  493,
+  490
+ ],
+ "stillRectInFrame": [
+  5.5,
+  3.1,
+  359.1,
+  298.3
+ ],
+ "feetInFrame": [
+  196.7,
+  380.9
+ ],
+ "centreInFrame": [
+  185.1,
+  170.2
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

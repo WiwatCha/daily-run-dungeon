@@ -1,0 +1,24 @@
+{
+ "name": "tempest_ult",
+ "sourceClip": "captain_tempest/ult/s1",
+ "fps": 24,
+ "frames": 81,
+ "duration": 3.375,
+ "width": 540,
+ "height": 720,
+ "hitTime": 1.125,
+ "hitFrame": 27,
+ "hitMethod": "frame with the largest opaque FX coverage",
+ "srcStill": "tempest_full.webp",
+ "stillRectInVideo": [
+  75.9,
+  100.3,
+  388.1,
+  561.6
+ ],
+ "mp4Background": "#1a1f29",
+ "firingStart": 0.375,
+ "firingEnd": 2.958,
+ "fireFX": "2D composite: alternating twin-pistol muzzle flashes every frame (each gun every 2 frames), tracers, sparks, bloom",
+ "muzzleFile": "tempest_ult_muzzle.json"
+}

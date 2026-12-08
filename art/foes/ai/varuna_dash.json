@@ -1,0 +1,52 @@
+{
+ "name": "varuna_dash",
+ "sourceClip": "varuna/dash/loop/s3",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 376,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   8
+  ],
+  "hold": [
+   9,
+   9
+  ],
+  "release": [
+   10,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "varuna.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  31,
+  104,
+  519,
+  508
+ ],
+ "stillRectInFrame": [
+  49.6,
+  8.1,
+  328.5,
+  341.1
+ ],
+ "feetInFrame": [
+  307.5,
+  348.8
+ ],
+ "centreInFrame": [
+  236.3,
+  158.1
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

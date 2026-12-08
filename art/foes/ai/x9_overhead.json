@@ -1,0 +1,52 @@
+{
+ "name": "x9_overhead",
+ "sourceClip": "x9/overhead/loop/s3",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   7
+  ],
+  "hold": [
+   8,
+   8
+  ],
+  "release": [
+   9,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "x9.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  64.8,
+  69.0,
+  253.8,
+  276.6
+ ],
+ "feetInFrame": [
+  119.2,
+  345.0
+ ],
+ "centreInFrame": [
+  185.1,
+  205.4
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

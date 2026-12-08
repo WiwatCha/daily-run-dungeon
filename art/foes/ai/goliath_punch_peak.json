@@ -1,0 +1,52 @@
+{
+ "name": "goliath_punch_peak",
+ "sourceClip": "goliath/punch/peak/s1",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 302,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   1
+  ],
+  "hold": [
+   2,
+   2
+  ],
+  "release": [
+   3,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "goliath.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  11,
+  109,
+  602,
+  473
+ ],
+ "stillRectInFrame": [
+  49.8,
+  4.5,
+  294.1,
+  293.4
+ ],
+ "feetInFrame": [
+  149.2,
+  296.2
+ ],
+ "centreInFrame": [
+  196.2,
+  147.8
+ ],
+ "keyMethod": "isnet-anime",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

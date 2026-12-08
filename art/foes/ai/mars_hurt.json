@@ -1,0 +1,52 @@
+{
+ "name": "mars_hurt",
+ "sourceClip": "mars/hurt/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 384,
+ "cols": 7,
+ "rows": 2,
+ "count": 8,
+ "parts": {
+  "windup": [
+   0,
+   1
+  ],
+  "hold": [
+   2,
+   2
+  ],
+  "release": [
+   3,
+   7
+  ]
+ },
+ "loop": false,
+ "srcStill": "mars.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  640
+ ],
+ "stillRectInFrame": [
+  83.4,
+  69.0,
+  216.6,
+  276.6
+ ],
+ "feetInFrame": [
+  96.0,
+  345.0
+ ],
+ "centreInFrame": [
+  173.8,
+  199.6
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

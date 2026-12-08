@@ -7,6 +7,8 @@
  HEADS.concat(['base','body','tail']).forEach(n=>{const i=new Image();i.src=A+n+'.webp'});
  const T=s=>typeof TX==='function'?TX(s):s,pick=a=>a[Math.floor(Math.random()*a.length)];
  const L={
+  hi:['สวัสดี คุณเข้าใจที่ฉันพูดเพราะชุดอวกาศที่ฉันสวมใส่มีเครื่องแปลภาษา'],
+  free:['ไปเถอะ! เธอเป็นอิสระแล้วงับ!','ไถ่ตัวสำเร็จ! ...ฮิวอี้จะคิดถึงนะ ฮือ','จริงๆ คนนี้ไม่ได้ถูกจับหรอก แค่ไม่ยอมไปจากฮิวอี้ อิอิ','ขอบคุณงับ! เงินนี้ฮิวอี้จะเอาไปไถ่ตัวคนต่อไป!'],
   greet:['โฮ่ง! ยินดีต้อนรับสู่ Paw-Shop งับ!','มาแล้วเหรอ! ฮิวอี้คิดถึงจะแย่!','ผู้บัญชาการ~ วันนี้จะช้อปอะไรดีงับ'],
   idle:['โฮ่ง! สินค้าดีราคาพิเศษ!','ซื้อเลยงับ ไม่ซื้อเดี๋ยวฮิวอี้งับขาเลยนะ!','ของดีขนาดนี้ หางฮิวอี้กระดิกเองเลยอะ','Galaxy Coinเยอะขนาดนั้น เก็บไว้ทำไมงับ~ มาช้อปกัน!','ฮิวอี้ไม่ได้ตื๊อนะ... แค่มองตาปริบๆ เฉยๆ','ลดราคาให้เพราะหน้าตาดีหรอกนะ อย่าบอกใครล่ะ!','อยากได้อะไรบอกฮิวอี้ได้เลยงับ'],
   tap:['อย่าจิ้มหัวสิ! ...จิ้มอีกทีก็ได้ อิอิ','หมวกนี้กันรังสี ไม่ได้กันความน่ารักนะ','ลูบหัวฟรี แต่ของในร้านไม่ฟรีน้า~','โฮ่ง! ตกใจหมด นึกว่ามาซื้อของ','จิ้มครบร้อยครั้ง... ก็ไม่ได้ส่วนลดหรอกงับ แบร่~'],
@@ -16,8 +18,8 @@
   deal:['ได้ราคาครึ่งเดียว! วันนี้ฮิวอี้ขาดทุนแต่ไม่เป็นไรงับ~'],
   sleep:['ฮ้าว... ไม่มีใครซื้อ ฮิวอี้งีบแป๊บนะ... Zzz'],
   wake:['หา! ไม่ได้หลับนะ! แค่พักสายตางับ!']};
- const MOOD={greet:'happy',idle:['happy','smug','excited'],tap:['smug','excited','wow','shock'],buy:'excited',up:'wow',deny:['sad','confused'],deal:'excited',sleep:'blink',wake:'shock'};
- let seen,el,head,say,txt,fx,mood='happy',busy=0,sleep=0,last=Date.now(),sayT,moodT,lineT;
+ const MOOD={greet:'happy',idle:['happy','smug','excited'],tap:['smug','excited','wow','shock'],buy:'excited',free:['excited','wow'],hi:'happy',up:'wow',deny:['sad','confused'],deal:'excited',sleep:'blink',wake:'shock'};
+ let barkT=0,seen,el,head,say,txt,fx,mood='happy',busy=0,sleep=0,last=Date.now(),sayT,moodT,lineT;
  const setHead=n=>{if(head&&head.dataset.n!==n){head.dataset.n=n;head.src=A+n+'.webp'}};
  function build(){el=document.createElement('div');el.className='hw';el.setAttribute('role','button');el.setAttribute('aria-label','Hewie');
   el.innerHTML=`<img class="hwbase" src="${A}base.webp" alt="" draggable="false"><div class="hwd"><img class="hwt" src="${A}tail.webp" alt="" draggable="false"><img class="hwbody" src="${A}body.webp" alt="" draggable="false"><img class="hwh" src="${A}happy.webp" data-n="happy" alt="" draggable="false"></div><div class="hwfx"></div>`;
@@ -33,7 +35,7 @@
   el.classList.remove('hop','shake');void el.offsetWidth;el.classList.add(kind==='deny'?'shake':'hop');
   feel(kind,kind==='deny'?2600:2200);speak(kind);if(kind!=='deny')burst()}
  function poke(){last=Date.now();if(sleep){sleep=0;el.classList.remove('zz');busy=1;feel('wake',2000);speak('wake');el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');return}
-  busy=1;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');feel('tap',1800);speak('tap');if(Math.random()<.5)burst()}
+  busy=1;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');feel('tap',1800);speak('tap');if(Math.random()<.5){burst();if(window.hwBark)hwBark()}}
  // idle life: blink, chatter, nap after a while
  function blink(){if(el&&el.isConnected&&!busy&&!sleep&&mood==='happy'){setHead('blink');setTimeout(()=>{if(!sleep&&head.dataset.n==='blink')setHead(mood)},150)}setTimeout(blink,2200+Math.random()*3200)}
  function tick(){if(el&&el.isConnected&&!busy){const idle=Date.now()-last;
@@ -43,7 +45,8 @@
  const app=document.getElementById('app');
  function mount(){const slot=document.querySelector&&document.querySelector('#app .hwslot');if(!slot){seen=null;return}if(!el)build();
   if(el.parentNode!==slot){slot.appendChild(el);const bub=document.querySelector('#app .hwbub');if(bub)bub.appendChild(say);
-   const v=app.dataset.view;if(v!==seen){seen=v;last=Date.now();if(sleep){sleep=0;el.classList.remove('zz');setHead('happy')}if(!busy){feel('greet',2000);speak('greet',3600)}}}
+   const v=app.dataset.view;if(v!==seen){seen=v;last=Date.now();if(sleep){sleep=0;el.classList.remove('zz');setHead('happy')}if(!busy){let hi=0;try{hi=!localStorage.getItem('hw-hi');if(hi)localStorage.setItem('hw-hi','1')}catch(e){}feel('greet',2000);if(hi){txt.textContent=T(L.hi[0]);say.classList.remove('on');void say.offsetWidth;say.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('on'),7000)}else speak('greet',3600)}
+    if(Date.now()-barkT>15000){barkT=Date.now();setTimeout(()=>{if(window.hwBark)hwBark();burst()},250)}}}
   else{const bub=document.querySelector('#app .hwbub');if(bub&&say.parentNode!==bub)bub.appendChild(say)}}
  if(app&&typeof MutationObserver==='function'){new MutationObserver(mount).observe(app,{childList:true});mount()}
  setTimeout(blink,2500);setTimeout(tick,8000);

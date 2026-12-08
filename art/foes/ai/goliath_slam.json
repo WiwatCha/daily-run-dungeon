@@ -1,0 +1,52 @@
+{
+ "name": "goliath_slam",
+ "sourceClip": "goliath/slam/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 382,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   7
+  ],
+  "hold": [
+   8,
+   8
+  ],
+  "release": [
+   9,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "goliath.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  636
+ ],
+ "stillRectInFrame": [
+  53.4,
+  69.6,
+  276.6,
+  276.0
+ ],
+ "feetInFrame": [
+  147.4,
+  345.0
+ ],
+ "centreInFrame": [
+  191.4,
+  205.1
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}

@@ -1,0 +1,52 @@
+{
+ "name": "reaper_pounce",
+ "sourceClip": "reaper/pounce/loop/s2",
+ "fps": 12,
+ "frameW": 384,
+ "frameH": 336,
+ "cols": 7,
+ "rows": 2,
+ "count": 14,
+ "parts": {
+  "windup": [
+   0,
+   10
+  ],
+  "hold": [
+   11,
+   11
+  ],
+  "release": [
+   12,
+   13
+  ]
+ },
+ "loop": false,
+ "srcStill": "reaper.webp",
+ "clipSize": [
+  640,
+  640
+ ],
+ "cropInClip": [
+  0,
+  0,
+  640,
+  560
+ ],
+ "stillRectInFrame": [
+  53.4,
+  83.4,
+  276.6,
+  248.4
+ ],
+ "feetInFrame": [
+  101.2,
+  330.8
+ ],
+ "centreInFrame": [
+  191.3,
+  204.6
+ ],
+ "keyMethod": "chroma",
+ "note": "Align: draw the still at its usual spot, then draw frame so that stillRectInFrame overlaps it (scale = stillW_onscreen / stillRectInFrame[2])."
+}
