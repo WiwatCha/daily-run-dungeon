@@ -1297,10 +1297,10 @@ const sqNm=f=>String(f.name).split(/[,\s]+/)[0];
 /* how many foes: planet 2 = 35% of normal fights are 2 foes; planet 3 = 15% three foes, 35% two; planet 3 elites bring 1 minion */
 function sqCount(type,opt,run,r){if(S.isTut||!S.camp||run.train||opt.mob||opt.pre||window.__noSquad)return 1;const pi=run.pi||0,v=r();
  if(window.__forceSq)return window.__forceSq;if(pi<1)return 1;if(type==='fight')return pi>=2&&v<.15?3:v<(pi>=2?.5:.35)?2:1;if(type==='elite'&&pi>=2)return 2;return 1}
-/* total HP stays the single foe's, split 55/45 or 40/30/30 (elite 70 / minion 30), so fights do not get longer */
+const SQ_HP=1.15;/* v81 bot tuning (TUM 8 Dec): squads +15% total HP. Split 55/45 or 40/30/30 (elite 70 / minion 30), so fights do not get longer */
 function sqBuild(type,foe,opt,run,i,sc){rollAfx(type,foe,R(S.seed,900+i));const r=R(S.seed,950+i),n=sqCount(type,opt,run,r);if(n<2)return[foe];
  const L=[foe],used=[foe.m&&foe.m.id];for(let k=1;k<n;k++){const pool=MOBS.filter(m=>!used.includes(m.id)),m=pick(r,pool.length?pool:MOBS);used.push(m.id);const f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);rollAfx('fight',f,R(S.seed,960+i*4+k));L.push(f)}
- const tot=foe.max,sh=type==='elite'?[.7,.3]:n===3?[.4,.3,.3]:[.55,.45];L.forEach((f,k)=>{f.hp=f.max=Math.max(1,Math.round(tot*sh[k]));f.sqi=k});return L}
+ const tot=foe.max*SQ_HP,sh=type==='elite'?[.7,.3]:n===3?[.4,.3,.3]:[.55,.45];L.forEach((f,k)=>{f.hp=f.max=Math.max(1,Math.round(tot*sh[k]));f.sqi=k});return L}
 /* assault order: alive foes from a start index that moves by one each assault; hit k of the assault = order[k % alive] */
 function sqOrder(F){const al=F.foes.filter(f=>f.hp>0&&!f.stun);if(!al.length)return[];const s=(F.sqS||0)%al.length;return al.slice(s).concat(al.slice(0,s))}
 function sqQueue(F){const o=sqOrder(F),n=Math.max(1,F.ph==='assault'?(F.aT||1):(F.nextN||1)),q=[];for(let k=0;k<n&&o.length;k++)q.push(o[k%o.length]);return q}
