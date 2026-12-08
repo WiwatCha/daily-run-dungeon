@@ -346,7 +346,7 @@ window.FX=(function(){
   else glowBurst(px,py,'#8899aa',.3);return res};
  api.gunNum=(px,py,s,kind)=>{if(!api.ok)return;const big=kind!=='body';bnum(s,px+(Math.random()-.5)*(big?110:100),py-14-Math.random()*(big?60:50),kind==='core'?'#ff5a6e':kind==='weak'||kind==='oc'?'#ffd166':'#ffffff',kind==='body'?22:kind==='oc'?34:30,{force:big,rise:big?60:38,life:big?900:650,pop:big?1.3:1.1,spread:big?40:70});
   if(kind==='weak'||kind==='core')bnum(kind==='core'?'CORE':'WEAK',px,py-46,kind==='core'?'#ff2448':'#ffe27a',16,{force:1,rise:30,life:600,spread:10})};
- api.bigNum=(s,kind)=>{if(!api.ok)return;bnum(s,W/2+(Math.random()-.5)*W*.3,H*.4,kind==='gold'?'#ffd166':'#ff5a2a',kind==='gold'?44:52,{force:1,rise:70,life:1300,pop:1.4,spread:20})};
+ api.bigNum=(s,kind)=>{if(!api.ok)return;const L=String(s).length,sz0=kind==='gold'?44:52,sz=L>8?Math.min(sz0,Math.round(W*.9/(.55*L)/.77)):sz0;/* v82: a sentence fits the stage width (it ran off a phone screen) */bnum(s,W/2+(L>8?0:(Math.random()-.5)*W*.3),H*.4,kind==='gold'?'#ffd166':'#ff5a2a',sz,{force:1,rise:70,life:1300,pop:1.4,spread:20})};
  api.aim=(px,py,on)=>{if(!api.ok)return;if(!aimG){aimG=new PIXI.Graphics();aimG.circle(0,0,16).stroke({width:2.5,color:0xffffff,alpha:.9});aimG.circle(0,0,3).fill({color:0xff4d6d});for(let i=0;i<4;i++){const a=i*Math.PI/2;aimG.moveTo(Math.cos(a)*10,Math.sin(a)*10).lineTo(Math.cos(a)*24,Math.sin(a)*24)}aimG.stroke({width:2.5,color:0xffffff,alpha:.9});numL.parent.addChild(aimG)}
   aimG.visible=!!on;if(on){aimG.x=px;aimG.y=py}};
  api.ammo=(n,mag,rl,oc)=>{if(!api.ok)return;const key=n+'/'+mag+'/'+(rl>0?Math.ceil(rl*10):0)+(oc?'o':'');if(key===ammoK)return;ammoK=key;if(!ammoG){ammoG=new PIXI.Graphics();numL.parent.addChild(ammoG)}const g=ammoG;g.clear();
