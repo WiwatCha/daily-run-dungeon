@@ -1,0 +1,76 @@
+/* v81 phone portrait fight HUD (TUM mockup, 8 Dec 2026: plans/p0d-multifoe/mock-iphone.png)
+   - enemy panel in 2 lines · PC key hints gone, one row of thumb buttons (.mact) · team panel 30% shorter
+   - hand cards: smaller text that stays inside the frame, no DOUBLE slot (the DOUBLE button replaces it)
+   - the stage takes all the height that is left */
+.mact{display:none}
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] #app{--mp-gap:4px}
+ /* --- enemy panel: line 1 name + HP numbers, line 2 HP bar + armour + stun --- */
+ body[data-view=fight] .hx.hx1{min-height:0;height:auto}
+ body[data-view=fight] .hx1 .foeinfo{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"l a v" "r m b";column-gap:6px;row-gap:3px;padding:4px 8px!important;height:auto!important;min-height:0!important}
+ body[data-view=fight] .hx1 .hx-l{grid-area:l;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-view=fight] .hx1 .afxrow{grid-area:a;margin:0;flex-wrap:nowrap}
+ body[data-view=fight] .hx1 .afx{font-size:9px;padding:2px 6px 2px 5px}
+ body[data-view=fight] .hx1 .hx-v{grid-area:v;margin:0!important;justify-content:flex-end}
+ body[data-view=fight] .hx1 .hx-v>span{display:none}
+ body[data-view=fight] .hx1 .hx-v .hpn{font-size:11px!important}
+ body[data-view=fight] .hx1 .hx-r{grid-area:r;margin:0!important;min-width:0}
+ body[data-view=fight] .hx1 .hx-orb{display:none}
+ body[data-view=fight] .hx1 .hx-bw,body[data-view=fight] .hx1 .ehp{height:12px!important}
+ body[data-view=fight] .hx1 .ehp>i{height:10px!important}
+ body[data-view=fight] .hx1 .hxarm{grid-area:m;margin:0!important;align-self:center}
+ body[data-view=fight] .hx1 .hxarm span{display:none}
+ body[data-view=fight] .hx1 .hxbrk{grid-area:b;margin:0!important;padding:0 2px!important;height:12px!important;width:auto!important;align-self:center;gap:1px}
+ body[data-view=fight] .hx1 .hxbrk>span{font-size:7px!important;width:auto!important;margin-right:2px}
+ body[data-view=fight] .hx1 .hxbrk>i{width:7px!important;height:8px!important;flex:none!important}
+ body[data-view=fight] .hx1 .hx-pz{height:auto!important;align-self:stretch;width:36px!important;min-height:0!important}
+ body[data-view=fight] .hx1 .hx-pz small{display:none}
+ /* --- the stage gets every pixel the HUD gave back --- */
+ body[data-view=fight] .stagewrap .slot{height:clamp(230px,calc(100dvh - 378px),620px)!important}
+ /* --- team panel 30% shorter: energy / HP bars full width, Next on the right --- */
+ body[data-view=fight] .ustat.sx3{display:grid!important;grid-template-columns:minmax(0,1fr) 96px!important;grid-template-areas:"e n" "h n" "p n"!important;grid-template-rows:auto!important;column-gap:6px;row-gap:2px;padding:4px 6px!important;height:auto!important;min-height:0!important;align-items:center}
+ body[data-view=fight] .sx3 .sx-l{grid-area:e;display:flex;flex-direction:row-reverse;align-items:center;gap:6px;width:auto!important;min-width:0}
+ body[data-view=fight] .sx3 .sx-u{flex:none;width:auto!important;height:16px!important}
+ body[data-view=fight] .sx3 .sx-u .sx-ub{display:none}
+ body[data-view=fight] .sx3 .sx-u .sx-ul,body[data-view=fight] .sx3 .sx-u .sx-un{font-size:9px!important}
+ body[data-view=fight] .sx3 .sx-e{flex:1;min-width:0;height:18px!important;width:auto!important}
+ body[data-view=fight] .sx3 .sx-e .enbar{flex:1;height:16px!important;width:auto!important}
+ body[data-view=fight] .sx3 .sx-m{grid-area:h;width:auto!important;height:18px!important;display:flex!important;align-items:center;gap:6px;padding:0!important;min-width:0}
+ body[data-view=fight] .sx3 .sx-m>*{margin:0!important}
+ body[data-view=fight] .sx3 .sx-m>:last-child{flex:1;min-width:0;height:12px!important}
+ body[data-view=fight] .sx3 .sx-r{grid-area:n;width:96px!important;max-width:96px;height:auto!important;transform:none;justify-self:end;overflow:hidden}
+ body[data-view=fight] .sx3 .sx-r .sx-nl{width:auto!important;justify-content:center}
+ body[data-view=fight] .sx3 .sx-r .sx-nh{font-size:9px!important}
+ body[data-view=fight] .sx3 .sx-r .sx-nc{height:52px!important}
+ body[data-view=fight] .sx3 .phstrip{grid-area:p;position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:26px!important;margin:0!important}
+ /* --- PC key hints out, thumb buttons in --- */
+ body[data-view=fight] .me .enrow{display:none!important}
+ body[data-view=fight] .hand [data-a=play]::after,body[data-view=fight] .hand kbd,body[data-view=fight] .hand .pck,body[data-view=fight] .ctrend .pck{display:none!important}
+ body[data-view=fight] .mact{display:flex;gap:5px;height:24px;margin:3px 2px 4px}
+ .mact .ma{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:0 4px;font:700 11px Kanit,'Chakra Petch',sans-serif;color:#fff;white-space:nowrap;background:linear-gradient(160deg,#1b2340,#0e1428);border:1.5px solid #3de0ff88;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);cursor:pointer}
+ .mact .ma b{font-size:12px}.mact .ma small{font:700 9px 'Chakra Petch',sans-serif;opacity:.8}
+ .mact .ma:disabled{opacity:.5;cursor:default}
+ .mact .ms{flex:.7;border-color:#ffffff44;color:#ffffffcc;cursor:default}
+ .mact .mult{border:1.5px solid transparent;background:linear-gradient(#141a30,#141a30) padding-box,linear-gradient(90deg,#ff5a78,#ffd23d,#3dff9a,#3de0ff,#c08cff) border-box}
+ .mact .mult.rdy{opacity:1;box-shadow:0 0 12px #ffd23d;animation:mactp .8s ease-in-out infinite alternate}
+ .mact .mdbl{border-color:#ffd23d88;color:#ffe9a8}.mact .mdbl.rdy{opacity:1;box-shadow:0 0 10px #ffd23d}
+ .mact .mend{flex:1.3;border-color:#ffb22e;background:linear-gradient(160deg,#3a2608,#1a1206)}
+ @keyframes mactp{to{filter:brightness(1.35)}}
+ html.low .mact .mult.rdy{animation:none}
+ /* --- hand: 4 cards, text stays inside the frame --- */
+ body[data-view=fight] .hand .encw{display:none!important}
+ body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body[data-view=fight] .hand .card .bd{overflow:hidden}
+ body[data-view=fight] .hand .card .nm{font-size:10px!important;line-height:1.15!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-view=fight] .hand .card .tx,body[data-view=fight] .hand .card .tx *{font-size:12px!important;line-height:1.1!important;white-space:nowrap}
+ body[data-view=fight] .hand .card .tx{overflow:hidden;padding:0 2px!important}
+ body[data-view=fight] .hand .card .lks *{font-size:8px!important}
+ body[data-view=fight] .hand .card .lks{font-size:8px!important;line-height:1.15!important;overflow:hidden;max-height:2.4em}
+ body[data-view=fight] .hand .card .advl{font-size:9px!important;max-width:100%;overflow:hidden;white-space:nowrap}
+}
+@media (orientation:portrait) and (max-width:560px){
+ body[data-view=fight] .hand{padding-top:2px!important;margin-top:0!important}
+ body[data-view=fight] .hand .card .bd>*{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ body[data-view=fight] .hand .card .bd b,body[data-view=fight] .hand .card .bd em,body[data-view=fight] .hand .card .bd i{max-width:100%}
+ body[data-view=fight] .hand .card .tx.oc~*,body[data-view=fight] .hand .card .lks>*{font-size:8px!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
