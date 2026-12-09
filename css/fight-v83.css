@@ -65,3 +65,6 @@ html.low body[data-view=fight]:has(#qx) #app>*:not(.stagewrap),html.low body[dat
 @keyframes mcgh{to{opacity:0}}
 /* the jumping MC moves to its own top layer so the QTE closing does not cut the jump short */
 .qxmcfx{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;overflow:visible}
+.qxmc image{image-rendering:pixelated}
+/* v84c element hazard particles */
+.qxhzp{animation:qxhzp .62s ease-out forwards}@keyframes qxhzp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
