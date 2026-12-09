@@ -22,6 +22,7 @@ const RUNS=+(opt('runs')||5),PLANET=+(opt('planet')||0),DIF=+(opt('dif')||0),SKI
 const BATCH=Math.max(1,+(opt('batch')||1));// fight steps per browser round-trip (faster, same sim)
 const JOBS=Math.max(1,+(opt('jobs')||1));
 const BOSS=opt('boss')?(opt('boss')===true?.7:+opt('boss')):0;// --boss [hpFrac]: skip the map, fight only the planet boss starting at that HP share (default 70%)
+let BALJ='';if(opt('bal')){try{BALJ=JSON.stringify(Function('return('+opt('bal')+')')())}catch(e){console.error('--bal is not a valid object: '+e.message);process.exit(2)}}// accepts JS numbers like .7 (plain JSON.parse does not)
 const MAXSTEPS=+(opt('steps')||60000),FIGHT_LIMIT=+(opt('fightlimit')||900);// sim seconds before a fight counts as stuck
 
 // ===== v85 personas: how a kind of human plays. All numbers are ASSUMPTIONS until calibrated against real play sessions. =====
@@ -86,7 +87,7 @@ async function oneRun(n,pk){
  const ctx=await browser.newContext({viewport:opt('headed')?{width:1280,height:720}:{width:480,height:270}})/* v85: a small headless window halves the paint cost; rules do not depend on size */,page=await ctx.newPage(),errs=[];
  page.on('pageerror',e=>errs.push('pageerror: '+(e.stack||e.message).split('\n').slice(0,3).join(' | ')));
  page.on('console',m=>{if(m.type()==='error'){const t=m.text();if(!/Failed to load resource|net::ERR|play\(\)|NotAllowedError|AudioContext/i.test(t))errs.push('console.error: '+t)}else if(m.type()==='warning'&&/^(tick|gun)\b/.test(m.text()))errs.push('caught: '+m.text())});
- await page.addInitScript(([sk,bal,bot])=>{if(bal)window.__BAL=JSON.parse(bal);window.__auto=sk;if(bot)window.__bot=bot;try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}},[skill,opt('bal')||'',pz]);
+ await page.addInitScript(([sk,bal,bot])=>{if(bal)window.__BAL=JSON.parse(bal);window.__auto=sk;if(bot)window.__bot=bot;try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}},[skill,BALJ,pz]);
  await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
  const start=await page.evaluate(({pl,dif,boss})=>{const P=window.__P,ids=(typeof PLANETS!=='undefined'?PLANETS:[]).map(p=>p.id);for(let i=0;i<pl;i++)if(ids[i]&&!P.camp.clear.includes(ids[i]))P.camp.clear.push(ids[i]);P.camp.open=1;window.__act('camp',{p:String(pl),d:String(dif)});const R=window.__S().run;if(boss&&R&&R.G){R.G=[R.G[R.G.length-1]];R.hp=Math.round(R.max*boss)}return{planet:ids[pl]||pl,ok:window.__S().screen!=='title'}},{pl:PLANET,dif:DIF,boss:BOSS});
  if(!start.ok){console.error('planet '+PLANET+' could not start (locked: coming soon, or out of range)');process.exit(2)}
