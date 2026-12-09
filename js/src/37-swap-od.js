@@ -34,7 +34,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
 // CAPTAIN BURST: all PERFECT in the first round = full-screen captain + line, damage ×1.15.
 const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15,r3:.85,r3min:540};/* v83b (TUM): OD round 3 (the 2nd extra round) is a further 15% faster, floor 540 ms */
 function odPer(base,k){let t=k>=2?Math.max(OD.r3min,base*Math.pow(OD.speed,k)*OD.r3):Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil((k>=2?OD.r3min:OD.minPer)/h),Math.round(t/h))*h}return Math.round(t)}
-function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='perfect');
+function odAsk(F,k,bonus){if(window.__auto){const od=BOT('od');return Promise.resolve(od==='always'?true:od==='never'?false:F._odLast==='perfect')}
  return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
   const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
   d.innerHTML=`<div class="odp"><b class="odt">${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
@@ -48,7 +48,7 @@ function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='p
 async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
  if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
   let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');ULT.riser(.76,k);
-  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  const r=await doQTE('ultimate',{n:o.n,per,df:1+.25*k,/* v85: bots hit faster OD rounds less often */lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
   document.body.classList.remove('odon');F._odLast=r;
   if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
   bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);

@@ -135,7 +135,11 @@ const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S
 const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
 const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
 let qteOn=false;
-function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto;const h=P.assist||!a?n-1:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto){if(window.__auto!=='mix')return Promise.resolve(window.__auto);/* v80: o.df = how hard this QTE is (tempo, Swift): >1 = more misses, fewer PERFECT */const df=o.df||1,u=Math.random(),pP=.3/df,pM=Math.min(.6,.21*df);return Promise.resolve(u<pP?'perfect':u>1-pM?'miss':'good')}if(P.assist)return Promise.resolve('good');
+/* v85 bot personalities: window.__bot (set by tools/playtest/bot.mjs --persona) replaces the fixed 'mix' odds while window.__auto is on.
+   q:[P(perfect),P(miss)] one-shot QTEs (parry, dodge, shoot, flurry beats) · hit: chance per beat (heavy slashes, sigil, ultimate) · gun: share of gun damage · wk: weak-point share
+   tap: FEVER taps/sec · core: core-interrupt success · od: OVERDRIVE 'perfect' (go on only after PERFECT) | 'always' | 'never'. No __bot = the old numbers. */
+const BOT=k=>{const b=typeof window!=='undefined'&&window.__auto&&window.__bot;return b&&b[k]!=null?b[k]:null};
+function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto,bh=BOT('hit');const h=P.assist||!a?n-1:bh!=null?Array.from({length:n}).filter(()=>Math.random()<Math.pow(bh,o.df||1)).length:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto){if(window.__auto!=='mix'&&!BOT('q'))return Promise.resolve(window.__auto);/* v80: o.df = how hard this QTE is (tempo, Swift): >1 = more misses, fewer PERFECT */const df=o.df||1,u=Math.random(),bq=BOT('q')||[.3,.21],pP=bq[0]/df,pM=Math.min(.8,Math.max(bq[1],.01)*df);return Promise.resolve(u<pP?'perfect':u>1-pM?'miss':'good')}if(P.assist)return Promise.resolve('good');
  if(!window.QX)return Promise.resolve('good');qteOn=true;
  return tutIdle().then(()=>window.QX.run(kind,{...o,pos:stagePos(),sfx:r=>{SFX[r]();if(r==='perfect'&&kind==='parry')SFX.parry()},onHit:(...a)=>{if(o.onHit)o.onHit(...a);else SFX.card()}}).then(r=>{qteOn=false;if(r==='perfect')FX.flash('#ffffff',.35);return r},()=>{qteOn=false;return 'good'}))}
 const DD=['dr','dl','r','l','ur','ul'],rdir=()=>DD[Math.floor(Math.random()*DD.length)];
@@ -188,7 +192,7 @@ function threatOf(F){if(sqOn(F)&&!S.isTut)return sqThreat(F);const e=F&&F.foe,p=
  if(!e.pat)return Math.max(0,Math.round(((e.intent&&e.intent.dmg)||0)*incM()*(1+.25*(n-1)))-(p.blk||0));
  const x=curMv(e);if(!x||!x.a)return 0;const h=x.h||1,fa=Math.round(x.a*(x.hv?.5:1));let d=(n-1)*h*missDmg(e,fa)+h*missDmg(e,x.a);if(e.charged)d+=n>1?missDmg(e,fa):h*missDmg(e,x.a);return Math.max(0,d-(p.blk||0))}
 const lethalNext=F=>!!(F&&!S.isTut&&F.p.hp>0&&threatOf(F)>=F.p.hp);
-function lastStand(F){const p=F.p;if(S.isTut||F.lsUsed===F.asId||(F.asHp||0)<p.max*LS_TH)return;p.hp=1;F.lsUsed=F.asId;F.lsN=(F.lsN||0)+1;S.log.push(`<b>${TX('รอดหวุดหวิด!')}</b> HP 1`);
+function lastStand(F){const p=F.p;if(S.isTut||F.lsUsed===F.asId||(F.asHp||0)<p.max*(((typeof window!=='undefined'&&window.__BAL)||{}).ls??LS_TH))return;/* v85: the bot can try another threshold with --bal '{"ls":.9}' (2 = off); the game itself still uses LS_TH */p.hp=1;F.lsUsed=F.asId;F.lsN=(F.lsN||0)+1;S.log.push(`<b>${TX('รอดหวุดหวิด!')}</b> HP 1`);
  if(window.__auto||typeof document==='undefined'||!document.body)return;document.body.classList.add('lstand');setTimeout(()=>document.body.classList.remove('lstand'),2200);
  if(typeof bigText==='function')bigText(TX('รอดหวุดหวิด!'),'lstand',TX('HP เกือบเต็มจึงรอดที่ 1 HP · ตีอีกครั้งตายจริง'));try{SFX.guard&&SFX.guard()}catch(e){}if(navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}
  setTimeout(()=>S.f===F&&tutShow('lstand'),1300)}
@@ -515,8 +519,8 @@ function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||tutBu
   if(!F.od&&F.time>=F.lim){F.od=1;foe.base*=.55;foe.T=Math.min(foe.T,nextT(foe));S.log.push(`<b>${TX('ศัตรูคลั่ง!')}</b> ${TX("หมดเวลา")} ${E(foe.name)} ${TX("คลั่ง ตีแรง ×1.5 และถี่ขึ้น")}`);bigText(TX('ศัตรูคลั่ง!'),'red',TX('หมดเวลา! ตีแรง ×1.5 และถี่ขึ้น'));F.dirty=1}
   if(window.__auto&&F.echo&&F.echo.id&&inCounter(F)&&!S.busy)echoPlay();
   if(window.__auto&&F.zd&&F.zd.dark>0&&inCounter(F)&&!S.busy&&(F.dkT=(F.dkT||0)+dt)>.6){F.dkT=0;zdShoot()}
-  if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9;while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<.25;{const gd=gunBase(F)*(foe.stun?2*({perfect:1.4,mix:1.15}[window.__auto]||1):w?3:1)*m*(foe.inc||1);/* v83: the bot's share of beat hits (×1.5 on-beat) by skill */foe.hp-=gd;dsAdd('gun',gd)}if(w)enAdd(.2);if(w&&GUN.gold>0&&!F.gArm&&foe.arm>0&&m===1){GUN.gold--;F.gArm=1;armHit(F,1)}}if(foe.hp<=0){foe.hp=0;check()||render();return}}
-  if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*6;while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
+  if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9*(BOT('gun')??1);while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<(BOT('wk')??.25);{const gd=gunBase(F)*(foe.stun?2*({perfect:1.4,mix:1.15}[window.__auto]||1):w?3:1)*m*(foe.inc||1);/* v83: the bot's share of beat hits (×1.5 on-beat) by skill */foe.hp-=gd;dsAdd('gun',gd)}if(w)enAdd(.2);if(w&&GUN.gold>0&&!F.gArm&&foe.arm>0&&m===1){GUN.gold--;F.gArm=1;armHit(F,1)}}if(foe.hp<=0){foe.hp=0;check()||render();return}}
+  if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*(BOT('tap')??6);while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
  if(F.dirty){F.dirty=0;render()}else tickUI()}
 // ===== v16 commander gun: hold to fire, weak points, core interrupt, overcharge =====
 const GUN={hold:false,pid:null,x:0,y:0,acc:0,ammo:10,rl:0,idle:0,n:0,touch:false,t:0};
@@ -574,7 +578,7 @@ function tgRing(ms){if(window.__auto)return;const sg=document.querySelector('#ap
 // v47: place a subtitle-style strip at the bottom-left of the battle stage (above the log line), never over the foe's middle
 function subPos(el){const sg=document.querySelector('#app .stagewrap');if(!sg||!el)return;const r=sg.getBoundingClientRect();if(r.width<10)return;el.style.setProperty('left',Math.round(r.left+6)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('margin','0','important');el.style.setProperty('max-width',Math.round(Math.max(200,r.width-118))+'px','important');el.style.setProperty('top',Math.round(r.bottom-el.offsetHeight-30)+'px','important')}
 async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;
- if(window.__auto){const ok=Math.random()<(window.__auto==='miss'?.1:.35);if(ok)coreWin(F);return ok}
+ if(window.__auto){const ok=Math.random()<(BOT('core')??(window.__auto==='miss'?.1:.35));if(ok)coreWin(F);return ok}
  F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อสกัดกั้น!')}`);novaHint();
  const T0=Date.now(),dur=(F.type==='boss'?2700:3000)+ICPT();tgRing(dur);while(Date.now()-T0<dur&&F.core.h<need&&foe.hp>0&&S.screen==='fight'&&S.f===F)await sleep(50);
  const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';if(ok){const sp=F.spot||{nx:0,ny:-.1};FX.wp(true,sp.nx,sp.ny,'coreok');F.okT=.6}else FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
@@ -605,7 +609,7 @@ function flTut(n,slow){P.tips=P.tips||{};if(nvSelf()){novaTip('flurry');return P
   const close=()=>{removeEventListener('keydown',kd,true);d.remove();tutClose();SFX.click&&SFX.click();ok()},kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close()}};
   d.querySelector('.fltok').onclick=close;addEventListener('keydown',kd,true);document.body.appendChild(d)};go()})}
 async function flurryRun(F,at,log){const {p,foe}=F,n=F.flN0||F.aN,R=S.run||S,first=!R.flSeen;R.flSeen=1;F.flX=1;F.flC=(F.flC||0)+1;let rs=[];
- if(window.__auto||P.assist||!window.QX){const a=window.__auto;for(let k=0;k<n;k++)rs.push(!a?'good':a==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):a)}
+ if(window.__auto||P.assist||!window.QX){const a=window.__auto;const bq=BOT('q');for(let k=0;k<n;k++)rs.push(!a?'good':bq?(u=>u<bq[0]?'perfect':u>1-bq[1]?'miss':'good')(Math.random()):a==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):a)}
  else{await flTut(n,first||P.slowAll);FX.mood('angry');FX.flash('#ff1a40',.3);try{tone(988,.12,'sawtooth',.07,1318);tone(1318,.16,'sawtooth',.07,1760,.14)}catch(e){}
   const sl=first||P.slowAll?1.6:1,per=MUS.beatPer?MUS.beatPer(700):700,ld=1100+(MUS.beatIn?MUS.beatIn(1100):0);if(sl>1)setSlow(true);
   await doQTE('ultimate',{flurry:1,n,per,lead:ld,slow:sl,color:'#ff4d6d',label:`⚔ ${TX('โจมตีรัว')} ×${n}`+(sl>1?' · 🐢':' · ⏩'),onHit:()=>{},onTick:k=>SFX.tick&&SFX.tick(k+(k>=2?0:0)),
@@ -1007,7 +1011,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
 // CAPTAIN BURST: all PERFECT in the first round = full-screen captain + line, damage ×1.15.
 const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15,r3:.85,r3min:540};/* v83b (TUM): OD round 3 (the 2nd extra round) is a further 15% faster, floor 540 ms */
 function odPer(base,k){let t=k>=2?Math.max(OD.r3min,base*Math.pow(OD.speed,k)*OD.r3):Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil((k>=2?OD.r3min:OD.minPer)/h),Math.round(t/h))*h}return Math.round(t)}
-function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='perfect');
+function odAsk(F,k,bonus){if(window.__auto){const od=BOT('od');return Promise.resolve(od==='always'?true:od==='never'?false:F._odLast==='perfect')}
  return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
   const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
   d.innerHTML=`<div class="odp"><b class="odt">${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
@@ -1021,7 +1025,7 @@ function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='p
 async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
  if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
   let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');ULT.riser(.76,k);
-  const r=await doQTE('ultimate',{n:o.n,per,lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
+  const r=await doQTE('ultimate',{n:o.n,per,df:1+.25*k,/* v85: bots hit faster OD rounds less often */lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
   document.body.classList.remove('odon');F._odLast=r;
   if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
   bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);

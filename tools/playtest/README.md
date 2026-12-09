@@ -11,8 +11,33 @@ node tools/playtest/bot.mjs --runs 10 --planet 0 --skill mix
 ```
 
 Options: `--runs N`, `--planet 0|1|2` (earlier planets are marked cleared; locked "coming soon" planets refuse),
-`--dif 0|1|2`, `--skill mix|perfect|good|miss`, `--json out.json`, `--headed`, `--verbose`,
+`--dif 0|1|2`, `--skill mix|perfect|good|miss`, `--persona …`, `--device pc|mobile`, `--jobs N` (parallel runs), `--batch N`, `--boss [hp]`, `--bal JSON`, `--json out.json`, `--headed`, `--verbose`,
 `--fightlimit SEC` (sim seconds before a fight counts as stuck, default 900).
+
+## Human-like players (v85)
+
+`--skill mix` plays every card instantly and never picks a wrong one, so its win rates are higher than a real player's.
+`--persona` plays like a kind of person instead. Use these numbers for balance targets (fights 85-90%, bosses 60-70%).
+
+```
+node tools/playtest/bot.mjs --persona all --runs 60 --jobs 4 --batch 20 --planet 1
+node tools/playtest/bot.mjs --persona casual --device mobile --boss --runs 100 --jobs 4 --batch 20 --planet 3
+```
+
+| persona | PERFECT / MISS | beat hit | time per card | wrong card | OVERDRIVE | route |
+|---|---|---|---|---|---|---|
+| `newbie` มือใหม่ | 10% / 38% | 50% | 1.6-3.2 s | 40% | never | rest first, avoids elites |
+| `casual` ทั่วไป | 25% / 24% | 66% | 0.9-1.8 s | 15% | after PERFECT | random |
+| `risky` สายเสี่ยง | 35% / 26% | 70% | 0.4-0.9 s | 10% | always | elites first, attack cards before shields, boon instead of heal |
+| `pro` สายเก่ง | 60% / 6% | 90% | 0.35-0.7 s | 2% | after PERFECT | random |
+
+`--device mobile` adds touch handicaps: PERFECT ×0.8, MISS +5%, beat hit -5%, +0.25-0.35 s per card, gun ×0.85.
+The table lives in `PERSONAS` / `DEVICE` at the top of `bot.mjs`. The numbers are assumptions: replace them with
+measured ones (PERFECT/MISS share, seconds per card) from real play sessions when there are some.
+The game reads the QTE side from `window.__bot` (see `BOT()` in `js/src/10-combat-rules.js`); without it nothing changes.
+
+The report adds, per room type: win% with a 95% interval, share of fights where the near-death save (HP 1) fired, and cards played per fight.
+`--bal '{"ls":.9}'` tries another near-death threshold (the game's is `LS_TH` = 0.8; 2 = off) without changing the game.
 
 Exit code 1 if any run hit a JS error or a softlock, so it can gate every gameplay change.
 
