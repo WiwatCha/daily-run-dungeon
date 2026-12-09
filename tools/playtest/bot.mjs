@@ -51,7 +51,7 @@ let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await 
 
 // One bot step, run inside the page. Returns a small state snapshot.
 const STEP=async({skill,cards,pz})=>{
- const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;return{scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,pmax:F&&F.p.max,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{swU:F.swU||0,odMax:F.odMax||0,burst:F.burst||0,rN:F.rN||0,nova:F.zd?F.zd.n:0,dkN:F.dkN||0,dkS:F.dkS||0,zm:F.zd?F.zd.mult:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ls:F.lsN||0,cn:(window.__bt||{}).n||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
+ const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;if(F&&!F.__id)F.__id=window.__fid=(window.__fid||0)+1;/* v85: one record per fight object; a squad swaps F.foe every assault, so the foe name is not a fight id */return{fid:F?F.__id:0,scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,pmax:F&&F.p.max,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{swU:F.swU||0,odMax:F.odMax||0,burst:F.burst||0,rN:F.rN||0,nova:F.zd?F.zd.n:0,dkN:F.dkN||0,dkS:F.dkS||0,zm:F.zd?F.zd.mult:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ls:F.lsN||0,cn:(window.__bt||{}).n||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
  window.__auto=skill;const rnd=(a,b)=>a+Math.random()*(b-a);
  if(S.screen==='fight'&&S.f){
   if(S.les){await window.__act('lesnext',{});return out()}
@@ -93,10 +93,10 @@ async function oneRun(n,pk){
  const R={run:n,persona:pk,planet:start.planet,fights:[],result:null,errors:errs,softlock:null,steps:0};
  let last='',same=0,cur=null;
  for(let i=0;i<MAXSTEPS;i++){
-  let st;try{st=await page.evaluate(async([src,a,n])=>{const f=eval('('+src+')');let r=await f(a);for(let k=1;k<n&&r.scr==='fight'&&!r.busy&&r.php>0&&r.fhp>0;k++){const q=await f(a);if(q.scr!=='fight'||q.foe!==r.foe||q.room!==r.room){r=q;break}r=q}return r},[STEP.toString(),{skill,cards:CARDS,pz},BATCH])}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
+  let st;try{st=await page.evaluate(async([src,a,n])=>{const f=eval('('+src+')');let r=await f(a);for(let k=1;k<n&&r.scr==='fight'&&!r.busy&&r.php>0&&r.fhp>0;k++){const q=await f(a);if(q.scr!=='fight'||q.fid!==r.fid){r=q;break}r=q}return r},[STEP.toString(),{skill,cards:CARDS,pz},BATCH])}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
   R.steps=i;
   if(i===0){R.clone0=st.clone;R.clr0=st.clr}
-  if(st.scr==='fight'){if(!cur||cur.foe!==st.foe||cur.room!==st.room){if(cur)cur.win=true;cur={foe:st.foe,type:st.ftype,room:st.room,t:0,win:null,php0:st.php,pmax:st.pmax};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;if(st.x)cur.x=st.x;cur.fmax=st.fmax;
+  if(st.scr==='fight'){if(!cur||cur.fid!==st.fid){if(cur)cur.win=true;cur={fid:st.fid,foe:st.foe,type:st.ftype,room:st.room,t:0,win:null,php0:st.php,pmax:st.pmax};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;if(st.x)cur.x=st.x;cur.fmax=st.fmax;
    if(st.ft>FIGHT_LIMIT){R.softlock=`fight vs ${st.foe} past ${FIGHT_LIMIT}s (foe ${Math.round(st.fhp)}/${st.fmax}, you ${st.php})`;break}}
   if(st.clr>R.clr0){R.result='win';break}if(st.clone>R.clone0){R.result='lose';break}
   const sig=JSON.stringify([st.scr,st.busy,st.room,st.ft,st.php,st.fhp,st.hand,st.click]);
