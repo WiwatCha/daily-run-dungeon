@@ -107,17 +107,64 @@ const FREE=(()=>{if(typeof document==='undefined')return null;let host=null,A=nu
   if(d>=(ms?6:12)&&(ms||dt<200)){dg.on=true;L.start(dg.x,dg.y);for(const q of dg.pts)L.move(q[0],q[1])}else if(!ms&&dt>=200)dg=null},{passive:true,capture:true});
  const up=e=>{if(!dg||e.pointerId!==dg.id)return;if(dg.on&&L)L.end();dg=null};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
  setInterval(sync,200);addEventListener('resize',()=>setTimeout(sync,80));return{sync}})();
-/* v83 (TUM fb6): a tiny pixel-art MC stands in the red zone during a dodge and jumps the way you swipe. Drawn in code as SEPARATE LAYERS (cloak, legs, torso, upper/lower arm, hand, sword, head, hair, eyes) so it can be rigged later.
-   16x16 grid; s = px per cell. On success: hop + dust; on a hit: red flash + fall. */
-const MC_L=[['cloak','#2b6cff',[[4,7,8,7]]],['legs','#1b2440',[[5,12,2,3],[9,12,2,3]],[['#e8f6ff',5,14,2,1],['#e8f6ff',9,14,2,1]]],['torso','#e8f6ff',[[5,7,6,5]],[['#3de0ff',7,8,2,2]]],
- ['armU','#e8f6ff',[[11,7,2,3]]],['armL','#cfe6ff',[[12,9,2,2]]],['hand','#ffd9b8',[[12,11,2,1]]],['sword','#7fe9ff',[[13,3,1,8]],[['#ffffff',13,3,1,2],['#ffd166',12,10,3,1]]],
- ['head','#ffd9b8',[[5,2,6,5]]],['hair','#3a2a6b',[[4,1,8,2],[4,3,1,3],[11,3,1,2]]],['eyes','#04121f',[[6,4,1,1],[9,4,1,1]]]];
-function mkMC(parent,x,y,size){const g=el('g',{class:'qxmc',transform:`translate(${x},${y})`},parent),b=el('g',{class:'qxmc-b'},g),c=size/16;
- for(const L of MC_L){const lg=el('g',{class:'mcl-'+L[0]},b);for(const r of L[2])el('rect',{x:(r[0]-8)*c,y:(r[1]-15)*c,width:r[2]*c,height:r[3]*c,fill:L[1]},lg);if(L[3])for(const r of L[3])el('rect',{x:(r[1]-8)*c,y:(r[2]-15)*c,width:r[3]*c,height:r[4]*c,fill:r[0]},lg)}
- el('ellipse',{cx:0,cy:c,rx:size*.32,ry:c*1.2,fill:'#000',opacity:.35,class:'qxmc-sh'},g);g.insertBefore(g.lastChild,b);return g}
-function mcJump(g,vx,vy,ok,size){if(!g)return;const b=g.querySelector('.qxmc-b');if(!b)return;if(ok){const d=size*1.6;b.style.transition='transform .22s cubic-bezier(.2,.9,.3,1)';b.style.transform=`translate(${vx*d}px,${vy*d-size*.6}px)`;setTimeout(()=>{b.style.transform=`translate(${vx*d}px,${vy*d}px)`;
-  for(let k=0;k<5;k++){const p=el('circle',{cx:vx*d+(Math.random()-.5)*size*.8,cy:vy*d+size*.05,r:size*(.05+Math.random()*.06),fill:'#d8c8a8',class:'qxmc-dust'},g);setTimeout(()=>p.remove(),420)}},200)}
- else{g.classList.add('hurt');b.style.transition='transform .35s ease-in';b.style.transformOrigin='0 0';b.style.transform=`rotate(${vx>0?-80:80}deg) translate(0,${size*.2}px)`}}
+/* v84 (TUM): the pixel No.37 looks like the real MC. v84b (TUM: 3x finer): 44x80 px chibi built from the MC art (head from the stoic portrait, body from the design sheet,
+   face details painted back by hand), layers legs / torso / watch / head as pixel-art images in art/ui/mc_pixel/. Source: tools/mc-pixel/mc_pixel_hd.py
+   Feet at y=0. A clean dodge = anticipation crouch, launch, a slow-motion hang with afterimages (matches the bullet time), snap landing. A hit = red flash + fall. */
+const MC_W=44,MC_H=80,MC_L=[["legs",6,50,32,30],["torso",6,30,32,21],["watch",3,40,7,8],["head",3,1,36,36]];
+try{for(const L of MC_L)new Image().src='art/ui/mc_pixel/'+L[0]+'.webp'}catch(e){}
+function mkMC(parent,x,y,size){const g=el('g',{class:'qxmc',transform:`translate(${x},${y})`},parent),b=el('g',{class:'qxmc-b'},g),c=size*1.9/MC_H;
+ for(const L of MC_L){const lg=el('g',{class:'mcl-'+L[0]},b);el('image',{href:'art/ui/mc_pixel/'+L[0]+'.webp',x:((L[1]-MC_W/2)*c).toFixed(2),y:((L[2]-MC_H)*c).toFixed(2),width:(L[3]*c).toFixed(2),height:(L[4]*c).toFixed(2),preserveAspectRatio:'none'},lg)}
+ el('ellipse',{cx:0,cy:c,rx:size*.34,ry:size*.07,fill:'#000',opacity:.35,class:'qxmc-sh'},g);g.insertBefore(g.lastChild,b);g._c=c*MC_H/26/* animation unit: 1/26 of the body height */;return g}
+/* jump timeline (ms): 0-55 crouch, 55-135 launch, 135-335 slow-motion hang (afterimages), 335-400 drop, 400-470 land squash. All visual: the dodge was already counted before this starts */
+function mcJump(g,vx,vy,ok,size){if(!g)return;const b=g.querySelector('.qxmc-b');if(!b)return;
+ if(!ok){g.classList.add('hurt');b.style.transition='transform .35s ease-in';b.style.transformOrigin='0 0';b.style.transform=`rotate(${vx>0?-80:80}deg) translate(0,${size*.2}px)`;return}
+ /* lift the MC out of the QTE overlay into its own top layer (same screen coords), so the last dodge's jump is not cut when the QTE closes */try{const sv0=g.ownerSVGElement;if(sv0){const fx=el('svg',{class:'qxmcfx',width:sv0.getAttribute('width'),height:sv0.getAttribute('height'),viewBox:sv0.getAttribute('viewBox')});document.body.appendChild(fx);fx.appendChild(g);setTimeout(()=>fx.remove(),560)}}catch(e){}
+ const c=g._c||size/18,mid=-13*c,d=size*(vy>0?1.5:1.9),hg=vy<0?size*1.3:vy>0?size*.25:size*.9,mode=vy>0?'lean':'flip',spin=vy<0?-360:(vx>=0?360:-360),legs=b.querySelector('.mcl-legs'),T0=performance.now(),sh=g.querySelector('.qxmc-sh');
+ const E=(a,b2,t)=>a+(b2-a)*t,io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let lastG=0;
+ const pose=t=>{/* p = how far along the arc, r = 0..1 of the spin (or lean), sx/sy = squash */let p=0,r=0,sx=1,sy=1,tk=0;
+  if(t<55){const k=t/55;sx=E(1,1.16,k);sy=E(1,.8,k)}
+  else if(t<135){const k=(t-55)/80;p=E(0,.42,1-Math.pow(1-k,2));r=E(0,.32,k);sx=E(1.16,.9,k);sy=E(.8,1.14,k);tk=k}
+  else if(t<335){const k=(t-135)/200;p=E(.42,.6,k);r=E(.32,.68,io(k));tk=1}
+  else if(t<400){const k=(t-335)/65;p=E(.6,1,k*k);r=E(.68,1,k);tk=1-k}
+  else if(t<470){const k=(t-400)/70;p=1;r=1;const q=Math.sin(k*Math.PI);sx=1+.18*q;sy=1-.24*q}
+  else{p=1;r=1}
+  const X=vx*d*p,Y=vy*d*p-Math.sin(Math.PI*p)*hg,ang=mode==='flip'?spin*r:-62*Math.sin(Math.PI*r);
+  b.setAttribute('transform',`translate(${X.toFixed(1)},${Y.toFixed(1)}) rotate(${ang.toFixed(1)},0,${mode==='flip'?mid.toFixed(1):0}) scale(${sx.toFixed(3)},${sy.toFixed(3)})`);
+  if(legs)legs.setAttribute('transform',`translate(0,${(-3*c*tk).toFixed(1)})`);if(sh){sh.setAttribute('cx',X.toFixed(1));sh.setAttribute('cy',(vy*d*p+c).toFixed(1));sh.setAttribute('opacity',(.35*(1-.6*Math.sin(Math.PI*p))).toFixed(2))}
+  /* afterimages during launch + hang (skipped on the low tier) */if(!window.LOW&&t>70&&t<345&&t-lastG>38){lastG=t;const gh=b.cloneNode(true);gh.setAttribute('class','qxmc-gh');gh.removeAttribute('style');g.insertBefore(gh,b);setTimeout(()=>gh.remove(),300)}
+  if(t>=400&&!pose.dust){pose.dust=1;for(let k=0;k<6;k++){const q=el('circle',{cx:X+(Math.random()-.5)*size*.9,cy:vy*d+c,r:size*(.04+Math.random()*.06),fill:'#d8c8a8',class:'qxmc-dust'},g);setTimeout(()=>q.remove(),420)}}};
+ const an=()=>{if(!g.isConnected)return;const t=performance.now()-T0;pose(t);if(t<480)requestAnimationFrame(an)};an()}
+/* v84c (TUM): the lane-dodge danger zone floods in as the stage's element (planet element): fire = flames rolling down, water = a crashing wave, thunder = a crackling storm wall,
+   wind = a gale, earth = a rockslide, light = a wall of searing light, dark = creeping void. Same timing as the old red fill (its front edge is the timer); the red border, ⚠ and gold PERFECT edge stay.
+   Drawn in a local frame where the flood always moves along +y: Wd = width across, Ln = length it floods. */
+const HZ={fire:{a:'#6e0d00',b:'#ff5a00',e:'#ffd166',p:'#ffcf4a',pd:-1,op:.72},water:{a:'#062a66',b:'#1f8fff',e:'#effcff',p:'#d8f6ff',pd:1,op:.7},thunder:{a:'#1b0a3d',b:'#7b4dff',e:'#fff35c',p:'#fff7a8',pd:0,op:.7},
+ wind:{a:'#0b3d3a',b:'#5fe8c8',e:'#effffb',p:'#c9fff0',pd:0,op:.55},earth:{a:'#2a1808',b:'#94612f',e:'#f0c890',p:'#7a5230',pd:1,op:.8},light:{a:'#6a4c00',b:'#fff0a0',e:'#ffffff',p:'#ffffff',pd:-1,op:.62},
+ dark:{a:'#040009',b:'#5a1d8c',e:'#d08bff',p:'#9b5cff',pd:-1,op:.78},_:{a:'#4a0010',b:'#ff2448',e:'#ffd0d8',p:'#ff8aa0',pd:-1,op:.6}};
+let hzN=0;
+function mkHaz(parent,elk,R,down,s,defs){const P=HZ[elk]||HZ._,k=HZ[elk]?elk:'_',Wd=down?R.w:R.h,Ln=down?R.h:R.w,A=(k==='water'?38:k==='fire'||k==='light'?34:24)*s,N=Math.max(8,Math.round(Wd/(9*s)));
+ const g=el('g',{class:'qxhz qxhz-'+k,transform:down?`translate(${R.x},${R.y})`:`translate(${R.x},${R.y+R.h}) rotate(-90)`},parent),id='qxhzg'+(++hzN);
+ const lg=el('linearGradient',{id,x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':P.a,'stop-opacity':P.op*.75},lg);el('stop',{offset:1,'stop-color':P.b,'stop-opacity':P.op},lg);
+ const body=el('path',{fill:`url(#${id})`},g),inner=el('path',{fill:'none',stroke:P.b,'stroke-width':10*s,opacity:.55,filter:'url(#qxg)'},g),edge=el('path',{fill:'none',stroke:P.e,'stroke-width':3.2*s,'stroke-linejoin':'round',opacity:.95},g),fx=el('g',{},g);
+ const seed=[...Array(N+1)].map(()=>Math.random()),T0=performance.now();let u=0,gold=false,jag=seed.slice(),lastJ=0,lastP=0,done=null;
+ const off=(i,t)=>{const x=i/N*Wd;switch(k){
+  case 'fire':return A*Math.pow(Math.abs(Math.sin(x*.05/s+t*.004+seed[i]*.6)),2.2)*(.65+.35*Math.sin(t*.02+i*1.7));
+  case 'water':return A*(.55*Math.sin(x*.028/s-t*.009)+.3*Math.sin(x*.07/s+t*.013)+.15);
+  case 'thunder':return A*(jag[i]-.3)*1.4;
+  case 'wind':return A*(.5*Math.sin(x*.02/s+t*.012)+.25*Math.sin(x*.06/s-t*.02));
+  case 'earth':return A*(seed[i]*.9-.2)+A*.15*Math.sin(t*.05+i);
+  case 'light':return A*Math.pow(Math.abs(Math.sin(x*.09/s+t*.003)),10)*1.3+A*.1;
+  case 'dark':return A*(.45*Math.sin(x*.035/s+t*.005)+.35*Math.sin(x*.1/s-t*.008)+.1);
+  default:return A*.4*Math.abs(Math.sin(x*.06/s+t*.01))}};
+ const spark=(x,y)=>{const r=(k==='dark'?4:k==='earth'?3:2)*s*(.6+Math.random()*.8),d=el(k==='earth'?'rect':'circle',k==='earth'?{x:x-r,y:y-r,width:r*2,height:r*2,fill:P.p,class:'qxhzp'}:{cx:x,cy:y,r,fill:P.p,class:'qxhzp'},fx);
+  const dy=(P.pd||(Math.random()-.5))*(30+Math.random()*50)*s,dx=(k==='wind'?60:k==='water'?24:14)*(Math.random()-.4)*s;d.style.setProperty('--dx',dx.toFixed(0)+'px');d.style.setProperty('--dy',dy.toFixed(0)+'px');setTimeout(()=>d.remove(),650)};
+ const draw=t=>{const F=Ln*u;if(k==='thunder'&&t-lastJ>70){lastJ=t;jag=jag.map(()=>Math.random())}
+  const pts=[];for(let i=0;i<=N;i++)pts.push((i/N*Wd).toFixed(1)+','+Math.max(0,Math.min(Ln,F+(u>0?off(i,t):0)*Math.min(1,u*4))).toFixed(1));const e='M'+pts.join(' L');
+  body.setAttribute('d',`M0,0 L${Wd.toFixed(1)},0 L`+pts.slice().reverse().join(' L')+' Z');
+  inner.setAttribute('d',e);edge.setAttribute('d',e);edge.setAttribute('stroke',gold?'#ffc533':P.e);edge.setAttribute('stroke-width',(gold?5:3.2)*s);
+  if(!window.LOW&&u>.02&&t-lastP>(window.LITE?70:35)){lastP=t;const i=Math.floor(Math.random()*(N+1));spark(i/N*Wd,Math.min(Ln,F+off(i,t)*.6))}
+  if(k==='thunder'&&!window.LOW&&Math.random()<.06&&F>40*s){/* a bolt inside the storm wall */const x0=Math.random()*Wd;let d='M'+x0.toFixed(0)+',0',x=x0;for(let y=0;y<F;y+=F/5){x+=(Math.random()-.5)*40*s;d+=` L${x.toFixed(0)},${Math.min(F,y+F/5).toFixed(0)}`}const b=el('path',{d,fill:'none',stroke:'#fffbd0','stroke-width':2.5*s,filter:'url(#qxg)'},fx);setTimeout(()=>b.remove(),90)}};
+ let raf=0;const loop=()=>{if(!g.isConnected)return;const t=performance.now()-T0;if(done){const q=Math.min(1,(performance.now()-done.t)/140);u=done.u+(1-done.u)*q;g.setAttribute('opacity',Math.max(0,1-Math.max(0,performance.now()-done.t-140)/320).toFixed(2));if(performance.now()-done.t>480){g.remove();return}}draw(t);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+ return{set(v,gd){u=v;gold=gd},finish(){if(!done)done={t:performance.now(),u}}}}
 api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
  if(typeof document==='undefined'||!document.body){resolve('good');return}
  if(active)active.end('miss',true);
@@ -447,23 +494,23 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
   const show=()=>{G.innerHTML='';let dz=SET[Math.floor(Math.random()*SET.length)];if(n>1&&dz===last)dz=SET[(SET.indexOf(dz)+1)%SET.length];last=dz;const safe=OPP[dz],hz=dz==='l'||dz==='r';
    const R=dz==='l'?{x:bx,y:by,w:bw/2,h:bh}:dz==='r'?{x:bx+bw/2,y:by,w:bw/2,h:bh}:dz==='u'?{x:bx,y:by,w:bw,h:bh/2}:{x:bx,y:by+bh/2,w:bw,h:bh/2};root.dataset.dir=safe;
    el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:gc,opacity:.13},G);el('rect',{x:R.x,y:R.y,width:R.w,height:R.h,fill:'url(#qxhz)',opacity:.1},G);
-   const fill=el('rect',{x:R.x,y:R.y,width:hz?R.w:0,height:hz?0:R.h,fill:gc,opacity:.34,class:'qxlz-f'},G),brd=el('rect',{x:R.x+3,y:R.y+3,width:R.w-6,height:R.h-6,fill:'none',stroke:gc,'stroke-width':6*s,class:'qxlz-b',filter:'url(#qxg)'},G);
+   const fill=el('rect',{x:R.x,y:R.y,width:hz?R.w:0,height:hz?0:R.h,fill:gc,opacity:.34,class:'qxlz-f'},G),brd=el('rect',{x:R.x+3,y:R.y+3,width:R.w-6,height:R.h-6,fill:'none',stroke:gc,'stroke-width':6*s,class:'qxlz-b',filter:'url(#qxg)'},G);let hzv=null;if(o.el!==0)try{hzv=mkHaz(G,o.el,R,hz,s,defs);fill.setAttribute('opacity',0);G.appendChild(brd)}catch(e){hzv=null}
    const v=DIRS[safe],ax=bx+bw/2+v[0]*bw*.25,ay=by+bh/2+v[1]*bh*.25;/* v78 (TUM): a transparent hologram sign with thick arrows on the safe side; cyan, flashing gold at the PERFECT moment */
    const hs=document.createElement('div');hs.className='qxholo';const hw2=150*s+8,hh2=65*s+8;hs.style.left=clamp(ax,bx+hw2,bx+bw-hw2)+'px';hs.style.top=clamp(ay,by+hh2,by+bh-hh2)+'px';hs.style.setProperty('--hs',s);hs.innerHTML=`<div class="qxholo-c" style="transform:rotate(${{r:0,d:90,l:180,u:-90}[safe]}deg)"><i></i><i></i><i></i></div>${DGN<2||o.tut?`<b>${TX({r:'ปัดขวา = หลบ',l:'ปัดซ้าย = หลบ',u:'ปัดขึ้น = หลบ',d:'ปัดลง = หลบ'}[safe])}</b>`:''}`;root.appendChild(hs);
    const cue=el('text',{x:R.x+R.w/2,y:R.y+R.h/2+12*s,'text-anchor':'middle','font-size':40*s,'font-weight':900,fill:'#fff',stroke:'#04121f','stroke-width':6*s,'paint-order':'stroke',class:'qxcue'},G);cue.textContent='⚠';var mcS=W0<H0&&W0<600?40:64,mcG=mkMC(G,R.x+R.w/2,Math.min(R.y+R.h-mcS*.4,R.y+R.h/2+mcS*1.6),mcS);
    if(n>1)for(let k=0;k<n;k++)el('circle',{cx:bx+bw/2+(k-(n-1)/2)*30*s,cy:by+30*s,r:(k===i?12:8)*s,class:'qxq',fill:k<h?gc:'none',stroke:gc,'stroke-width':3},G);
    hint(`${TX('<b>ปัดหนีตามป้าย</b>ก่อนแถบแดงเต็ม · <b style="color:#ffc533">ทอง</b>=PERFECT')}${n>1?` ${i+1}/${n}`:''}`);
    if(o.tut&&!i){tutHand(ax-v[0]*90*s,ay-v[1]*90*s,ax+v[0]*70*s,ay+v[1]*70*s,TX('พื้นที่<b style="color:#ff2a55">แดง</b> = ป้องไม่ได้ · <b>ปัดหนีไปอีกฝั่ง</b>ก่อนแถบเต็ม'));const tb=root.querySelector('.qxtut');if(tb)tb.style.top=Math.max(8,by+bh-(H0>W0?150:120)*s)+'px';if(o.tut>1)root.classList.add('qx-tutc')}
-   cur={dz,safe,R,fill,brd,hz,gold:false,ax,ay,hs,mcG,mcS};ts=now();wait=0};
+   cur={dz,safe,R,fill,brd,hz,gold:false,ax,ay,hs,mcG,mcS,hzv};ts=now();wait=0};
   /* v78 (TUM): a clean dodge drops into a short BULLET TIME, like the films: the battle view slows to 25% for ~0.45 s, washes out green, letterbox bars, time ripples from where we slipped past; then snaps back with a whoosh. Off with ?bt=0 */
   const bulletTime=(x,y,perf)=>{if(o.bt===0)return;try{const BT=450;window.FX&&FX.slowMo&&FX.slowMo(BT,.25);document.body.classList.add('bt-on');if(perf)document.body.classList.add('bt-pf');const v=document.createElement('div');v.className='qxbt';const sb=(window.FX&&FX.stageBox&&FX.stageBox())||{t:0};v.innerHTML=`<i class="lb t"></i><i class="lb b"></i><span style="top:${Math.round(sb.t+8)}px">◉ BULLET TIME</span>`+[0,1,2].map(k=>`<em style="left:${x}px;top:${y}px;animation-delay:${k*110}ms"></em>`).join('');document.body.appendChild(v);o.onBT&&o.onBT(perf);
    setTimeout(()=>{document.body.classList.remove('bt-on','bt-pf');v.classList.add('out');try{o.onBTend&&o.onBTend()}catch(e){}setTimeout(()=>v.remove(),260)},BT)}catch(e){}};
-  const resolve=(ok,perf)=>{wait=1;const c=cur;try{const v=DIRS[c.safe];mcJump(c.mcG,v[0],v[1],ok,c.mcS)}catch(e){}if(ok){h++;if(perf)pf++;slide(c.safe);c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('fill','#eafff3');c.fill.setAttribute('opacity',.85);c.fill.classList.add('pass');burst(c.ax,c.ay,perf?gd:sc,true);const v=DIRS[c.safe];streak(c.ax-v[0]*150*s,c.ay-v[1]*150*s,c.ax+v[0]*110*s,c.ay+v[1]*110*s,perf?gd:sc);c.hs.classList.add('ok');try{window.FX&&FX.hitStop&&perf&&FX.hitStop(70)}catch(e){}bulletTime(c.ax,c.ay,perf);o.onHit&&o.onHit(i)}
+  const resolve=(ok,perf)=>{wait=1;const c=cur;try{c.hzv&&c.hzv.finish()}catch(e){}try{const v=DIRS[c.safe];mcJump(c.mcG,v[0],v[1],ok,c.mcS)}catch(e){}if(ok)try{o.onJump&&o.onJump(perf)}catch(e){}/* v84 (TUM): 8-bit jump SFX the moment the swipe/flick dodges */if(ok){h++;if(perf)pf++;slide(c.safe);c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('fill','#eafff3');c.fill.setAttribute('opacity',.85);c.fill.classList.add('pass');burst(c.ax,c.ay,perf?gd:sc,true);const v=DIRS[c.safe];streak(c.ax-v[0]*150*s,c.ay-v[1]*150*s,c.ax+v[0]*110*s,c.ay+v[1]*110*s,perf?gd:sc);c.hs.classList.add('ok');try{window.FX&&FX.hitStop&&perf&&FX.hitStop(70)}catch(e){}bulletTime(c.ax,c.ay,perf);o.onHit&&o.onHit(i)}
    else{c.hs.remove();c.fill.setAttribute('fill','#ff2448');c.fill.setAttribute(c.hz?'height':'width',c.hz?c.R.h:c.R.w);c.fill.setAttribute('opacity',.6);root.classList.add('qxhurt');setTimeout(()=>root.classList.remove('qxhurt'),220);try{window.FX&&FX.shakeK&&FX.shakeK(14,220)}catch(e){}}
    setTimeout(()=>c.hs.remove(),ok?380:0);i++;if(i>=n){o.onCount&&o.onCount(h,pf);setTimeout(()=>end(h>=n?(pf>=n?'perfect':'good'):h>=Math.ceil(n/2)&&n>1?'good':'miss'),ok?160:0)}else setTimeout(()=>{if(!over)show()},420)};
   st.swipe=(vx,vy,x0,y0,x1,y1,kb)=>{if(wait)return;const c=cosTo(cur.safe,vx,vy,kb);if(c<.5){if(!LV){hint(TX('<b>อีกทาง!</b> ปัดหนีออกจากพื้นที่เขียว'));return}resolve(false);return}resolve(true,now()-ts>=D-GLD)};
   st.key=()=>{if(!LV&&!wait)resolve(true,now()-ts>=D-GLD)};/* Normal: Space also dodges (timing only) */
-  st.tick=()=>{if(wait||!cur)return;const t=now()-ts,u=clamp(t/D,0,1),c=cur;c.fill.setAttribute(c.hz?'height':'width',(c.hz?c.R.h:c.R.w)*u);const g=t>=D-GLD;if(g!==c.gold){c.gold=g;c.brd.setAttribute('stroke',g?gd:gc);c.fill.setAttribute('fill',g?gd:gc);root.classList.toggle('qx-pf',g);c.hs.classList.toggle('gold',g);if(g)burst(c.ax,c.ay,gd)}if(t>=D)resolve(false)};show();
+  st.tick=()=>{if(wait||!cur)return;const t=now()-ts,u=clamp(t/D,0,1),c=cur;c.fill.setAttribute(c.hz?'height':'width',(c.hz?c.R.h:c.R.w)*u);const g=t>=D-GLD;c.hzv&&c.hzv.set(u,g);if(g!==c.gold){c.gold=g;c.brd.setAttribute('stroke',g?gd:gc);c.fill.setAttribute('fill',g?gd:gc);root.classList.toggle('qx-pf',g);c.hs.classList.toggle('gold',g);if(g)burst(c.ax,c.ay,gd)}if(t>=D)resolve(false)};show();
  }
  else if(kind==='dodge'){const n=o.n||1,T=(o.T||760)*slow,GW=(o.GW||210)*slow,PW=(o.PW||95)*slow,gc='#7dffb0',rc='#ff2448',DG=['l','r','u'];let i=0,h=0,pf=0,ts=0,ring=null;const RD=WP?110:230;W=(T+GW+260)*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);
   const show=()=>{G.innerHTML='';st.wait=0;const dir=DG[Math.floor(Math.random()*3)];st.dir=dir;root.dataset.dir=dir;const v=DIRS[dir];

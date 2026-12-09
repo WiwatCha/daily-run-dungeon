@@ -458,6 +458,7 @@ vicJingle.stop=()=>{const h=vicJingle.au;if(!h)return;vicJingle.au=null;clearTim
 function quitGame(){try{saveP()}catch(e){}const w=window;try{if(w.electronAPI&&w.electronAPI.quit)return w.electronAPI.quit();if(w.nw&&w.nw.App)return w.nw.App.quit();if(w.__TAURI__){const t=w.__TAURI__;return(t.process&&t.process.exit?t.process.exit(0):t.window&&t.window.getCurrent().close())}}catch(e){}
  try{w.close()}catch(e){}try{w.open('','_self');w.close()}catch(e){}try{if(w.top!==w)w.top.close()}catch(e){}setTimeout(()=>{if(w.closed)return;S={screen:'bye'};render()},300)}
 // Battle backdrop per environment: planet.bg overrides, else art/bg/<planet element>.webp; daily run uses the field element
+/* v84c: the stage's element (planet element, else the daily field element): the dodge danger zone floods in as it */const stageEl=()=>{try{const r=S.run;if(S.isTut||!r)return'';const pl=S.camp&&r.pi!=null&&PLANETS[r.pi];return pl?pl.el||'':EL.cur&&ELEM[EL.cur]?EL.cur:''}catch(e){return''}};
 const stageBg=()=>{const r=S.run;if(S.isTut||!r)return'';const pl=S.camp&&r.pi!=null&&PLANETS[r.pi];if(pl)return pl.bg||`art/bg/${pl.el}.webp`;return EL.cur&&ELEM[EL.cur]?`art/bg/${EL.cur}.webp`:''};
 // v58f UI polish: result screens rise in one piece at a time (50ms apart), only when the screen is first entered (CSS .sgi in css/ui-motion.css)
 const SGSEL={cend:'.mc-top,.mc-title,.mcpan,.mcrows li,.mcprog,.mctot,.mcnext,.mcalt',reward:':scope>*:not(.hand),.hand.reveal'};SGSEL.end=SGSEL.cend;
