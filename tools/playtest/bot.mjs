@@ -6,6 +6,7 @@
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
 //            --skill mix|perfect|good|miss  --cards best|first|random (first/random = ignores LINK/card choice)  --json out.json  --headed  --verbose
+//            --build blitz|bastion  pick a build and auto-deck for it (needs --q 'build=1')
 //            --q 'star=1'  URL query, to measure a feature that sits behind a URL switch
 //            --batch N  run N fight steps per browser round-trip (faster)
 //            --boss [0.7]  boss-only runs (planet map skipped, team starts at 70% HP) to measure boss win rate quickly
@@ -51,7 +52,7 @@ async function oneRun(n){
  page.on('console',m=>{if(m.type()==='error'){const t=m.text();if(!/Failed to load resource|net::ERR|play\(\)|NotAllowedError|AudioContext/i.test(t))errs.push('console.error: '+t)}else if(m.type()==='warning'&&/^(tick|gun)\b/.test(m.text()))errs.push('caught: '+m.text())});
  await page.addInitScript(([sk,bal])=>{if(bal)window.__BAL=JSON.parse(bal);window.__auto=sk;try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify({tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}}))}catch(e){}},[SKILL,opt('bal')||'']);
  await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
- const start=await page.evaluate(({pl,dif,boss})=>{const P=window.__P,ids=(typeof PLANETS!=='undefined'?PLANETS:[]).map(p=>p.id);for(let i=0;i<pl;i++)if(ids[i]&&!P.camp.clear.includes(ids[i]))P.camp.clear.push(ids[i]);P.camp.open=1;window.__act('camp',{p:String(pl),d:String(dif)});const R=window.__S().run;if(boss&&R&&R.G){R.G=[R.G[R.G.length-1]];R.hp=Math.round(R.max*boss)}return{planet:ids[pl]||pl,ok:window.__S().screen!=='title'}},{pl:PLANET,dif:DIF,boss:BOSS});
+ const start=await page.evaluate(({pl,dif,boss,bld})=>{const P=window.__P,ids=(typeof PLANETS!=='undefined'?PLANETS:[]).map(p=>p.id);for(let i=0;i<pl;i++)if(ids[i]&&!P.camp.clear.includes(ids[i]))P.camp.clear.push(ids[i]);P.camp.open=1;if(bld&&window.__autoDeck){P.build=bld;P.deck=window.__autoDeck(bld==='blitz'?'atk':bld==='bastion'?'def':'bal')}window.__act('camp',{p:String(pl),d:String(dif)});const R=window.__S().run;if(boss&&R&&R.G){R.G=[R.G[R.G.length-1]];R.hp=Math.round(R.max*boss)}return{planet:ids[pl]||pl,ok:window.__S().screen!=='title'}},{bld:opt('build')&&opt('build')!==true?opt('build'):'',pl:PLANET,dif:DIF,boss:BOSS});
  if(!start.ok){console.error('planet '+PLANET+' could not start (locked: coming soon, or out of range)');process.exit(2)}
  const R={run:n,planet:start.planet,fights:[],result:null,errors:errs,softlock:null,steps:0};
  let last='',same=0,cur=null;
