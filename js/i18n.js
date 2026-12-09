@@ -9,7 +9,7 @@ const setLang=c=>{try{localStorage.setItem('drf-lang',JSON.stringify(c))}catch(e
 (function(){if(LANG==='th')return;const TH=/[฀-๿]/;
  const tr=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){if(TH.test(v))o[k]=TX(v)}else if(v&&typeof v==='object')tr(v)}};
  // story episodes stay Thai for now: they are rewritten for the new plot in phase 4
- [ROLE,CARDS,MOBS,ELITES,TUTFOE,GP,TY,TUT,BARK,CHOICE,DM,typeof ELEM!=='undefined'?ELEM:null,typeof MOVES!=='undefined'?MOVES:null].forEach(o=>o&&tr(o));
+ [ROLE,CARDS,MOBS,ELITES,typeof PLFOES!=='undefined'?PLFOES:null,TUTFOE,GP,TY,TUT,BARK,CHOICE,DM,typeof ELEM!=='undefined'?ELEM:null,typeof MOVES!=='undefined'?MOVES:null].forEach(o=>o&&tr(o));
  if(typeof document!=='undefined'&&document.body&&document.createTreeWalker){document.documentElement.lang=LANG;const w=document.createTreeWalker(document.body,4);let n;while((n=w.nextNode())){const t=n.nodeValue,c=t.trim();if(c&&TH.test(c))n.nodeValue=t.replace(c,TX(c))}}})();
 // language picker in the top bar
 (function(){if(typeof document==='undefined'||!document.querySelector)return;const hud=document.querySelector('.hud');if(!hud)return;const s=document.createElement('select');s.id='lng';s.className='btn sm lng';s.setAttribute('aria-label','Language');

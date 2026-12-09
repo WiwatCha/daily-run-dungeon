@@ -54,11 +54,13 @@ ADAPT = r"""
   gonggong:{'Gatling กระหน่ำ':'gatling','กระสุนน้ำแข็ง':'ice','ปืนใหญ่ทะเลลึก':'cannonBeam'},
   orcus:{'เคียวคู่':'double','Cross Slash':'reap','ประหาร':'exec'}};
  // where each windup holds (ms into the move) until the parry result arrives: just before the strike
+ if(window.RIG_FOES)Object.assign(FOES,window.RIG_FOES);if(window.RIG_MAP)Object.assign(MAP,window.RIG_MAP);/* v84: foes added outside the demo (js/foes.js) */
  const CUT={'x9.pierce':550,'x9.beam':1480,'hornet.strafe':720,'hornet.dive':600,'hornet.laser':1300,
   'reaper.spit':430,'reaper.combo':450,'reaper.leap':600,'varuna.dash':600,'varuna.twin':310,'varuna.dance':1080,
   'goliath.hook':580,'goliath.quake':780,'goliath.dash':540,'raven.summon':280,'raven.missile':460,'raven.beam':1700,
   'mars.flamer':630,'mars.strike':1350,'mars.minigun':780,'gonggong.gatling':880,'gonggong.ice':930,'gonggong.cannonBeam':1500,
   'orcus.double':290,'orcus.reap':540,'orcus.exec':1140};
+ if(window.RIG_CUT)Object.assign(CUT,window.RIG_CUT);
  // demo-only overlays the game already shows its own way (telegraph, BREAK text, stars, weak point, Ultimate drain: not in the game yet)
  const SKIP={tele:1,big:1,dizzy:1,weak:1,ultDrain:1};
  // a GOOD parry blocks the blow: no screen damage marks
