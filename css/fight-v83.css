@@ -56,6 +56,12 @@ html.low body[data-view=fight]:has(#qx) #app>*:not(.stagewrap),html.low body[dat
 #crk83.ok .cg{stroke:#ffd166;stroke-width:40}#crk83.no{opacity:0;transition:opacity .12s}
 @keyframes crkp{to{opacity:.4}}@keyframes crkt{to{transform:scaleX(0)}}
 /* pixel MC in the dodge zone */
-#qx .qxmc rect{shape-rendering:crispEdges}
-#qx .qxmc.hurt .qxmc-b{filter:drop-shadow(0 0 6px #ff2448) brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(5)}
-#qx .qxmc-dust{animation:mcdust .42s ease-out forwards}@keyframes mcdust{to{opacity:0;transform:translateY(-10px) scale(1.8)}}
+.qxmc rect{shape-rendering:crispEdges}
+.qxmc.hurt .qxmc-b{filter:drop-shadow(0 0 6px #ff2448) brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(5)}
+.qxmc-dust{animation:mcdust .42s ease-out forwards}@keyframes mcdust{to{opacity:0;transform:translateY(-10px) scale(1.8)}}
+/* v84 pixel MC dodge: afterimages tinted to the bullet-time green, fading out */
+.qxmc-gh{opacity:.6;filter:sepia(1) hue-rotate(95deg) saturate(4) brightness(1.3);animation:mcgh .3s linear forwards;pointer-events:none}
+.qxmc-gh rect{shape-rendering:crispEdges}
+@keyframes mcgh{to{opacity:0}}
+/* the jumping MC moves to its own top layer so the QTE closing does not cut the jump short */
+.qxmcfx{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;overflow:visible}
