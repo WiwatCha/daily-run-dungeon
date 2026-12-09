@@ -6,6 +6,7 @@
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
 //            --skill mix|perfect|good|miss  --cards best|first|random (first/random = ignores LINK/card choice)  --json out.json  --headed  --verbose
+//            --batch N  run N fight steps per browser round-trip (faster)
 //            --boss [0.7]  boss-only runs (planet map skipped, team starts at 70% HP) to measure boss win rate quickly
 //            --bal '{"h":{"boss":2},"d":{"boss":.7}}'   override BAL (foe HP/damage multipliers per room type) for tuning
 // Exit code 1 if any run had a JS error or a softlock.
@@ -15,6 +16,7 @@ let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_P
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const A=process.argv.slice(2),opt=k=>{const i=A.indexOf('--'+k);return i<0?null:(A[i+1]&&!A[i+1].startsWith('--')?A[i+1]:true)};
 const RUNS=+(opt('runs')||5),PLANET=+(opt('planet')||0),DIF=+(opt('dif')||0),SKILL=opt('skill')||'mix',CARDS=opt('cards')||'best',VERB=!!opt('verbose');
+const BATCH=Math.max(1,+(opt('batch')||1));// fight steps per browser round-trip (faster, same sim)
 const BOSS=opt('boss')?(opt('boss')===true?.7:+opt('boss')):0;// --boss [hpFrac]: skip the map, fight only the planet boss starting at that HP share (default 70%)
 const MAXSTEPS=+(opt('steps')||60000),FIGHT_LIMIT=+(opt('fightlimit')||900);// sim seconds before a fight counts as stuck
 
@@ -53,7 +55,7 @@ async function oneRun(n){
  const R={run:n,planet:start.planet,fights:[],result:null,errors:errs,softlock:null,steps:0};
  let last='',same=0,cur=null;
  for(let i=0;i<MAXSTEPS;i++){
-  let st;try{st=await page.evaluate(STEP,{skill:SKILL,cards:CARDS})}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
+  let st;try{st=await page.evaluate(async([src,a,n])=>{const f=eval('('+src+')');let r=await f(a);for(let k=1;k<n&&r.scr==='fight'&&!r.busy&&r.php>0&&r.fhp>0;k++){const q=await f(a);if(q.scr!=='fight'||q.foe!==r.foe||q.room!==r.room){r=q;break}r=q}return r},[STEP.toString(),{skill:SKILL,cards:CARDS},BATCH])}catch(e){errs.push('bot: '+e.message.split('\n')[0]);break}
   R.steps=i;
   if(i===0){R.clone0=st.clone;R.clr0=st.clr}
   if(st.scr==='fight'){if(!cur||cur.foe!==st.foe||cur.room!==st.room){if(cur)cur.win=true;cur={foe:st.foe,type:st.ftype,room:st.room,t:0,win:null};R.fights.push(cur)}cur.t=st.ft;cur.php=st.php;cur.fhp=st.fhp;if(st.x)cur.x=st.x;cur.fmax=st.fmax;
