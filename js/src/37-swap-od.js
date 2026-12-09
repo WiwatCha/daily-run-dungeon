@@ -32,15 +32,15 @@ if(typeof document!=='undefined'&&document.addEventListener){
 // OVERDRIVE CHAIN: after a clean Ultimate (every arrow hit) choose FINISH (bank it) or GO (another, faster round).
 // Each cleared round: +25% (+10% more if all PERFECT). Up to 2 extra rounds. A miss in an extra round loses ONLY the chain bonus.
 // CAPTAIN BURST: all PERFECT in the first round = full-screen captain + line, damage ×1.15.
-const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15};
-function odPer(base,k){let t=Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil(OD.minPer/h),Math.round(t/h))*h}return Math.round(t)}
+const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15,r3:.85,r3min:540};/* v83b (TUM): OD round 3 (the 2nd extra round) is a further 15% faster, floor 540 ms */
+function odPer(base,k){let t=k>=2?Math.max(OD.r3min,base*Math.pow(OD.speed,k)*OD.r3):Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil((k>=2?OD.r3min:OD.minPer)/h),Math.round(t/h))*h}return Math.round(t)}
 function odAsk(F,k,bonus){if(window.__auto)return Promise.resolve(F._odLast==='perfect');
  return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
   const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
   d.innerHTML=`<div class="odp"><b class="odt">${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
   <div class="odb"><button class="odx" data-o="0"><b>${TX('จบ')}</b><small>${TX('รับดาเมจ')}${bonus?` +${Math.round(bonus*100)}%`:''}</small></button>
   <button class="odg" data-o="1"><b>${TX('ต่อ!')} ▶▶</b><small>${TX('บีตเร็วขึ้น')} · ${TX('ถึง')} +${Math.round(nb*100)}%${OD.pf?`/${Math.round((nb+OD.pf)*100)}%`:''}</small></button></div>
-  <i class="odbar"><u style="animation-duration:${OD.ask}s"></u></i><small class="odw">${TX('พลาดในรอบต่อ = เสียแค่โบนัส ดาเมจพื้นฐานยังได้')}</small></div>`;
+  <i class="odbar"><u style="animation-duration:${OD.ask}s"></u></i><small class="odw">⚠ ${TX('ทุกรอบเร็วขึ้น = เสี่ยงขึ้น แต่ได้มากขึ้น · จะไปต่อไหม?')}<br>${TX('พลาดในรอบต่อ = เสียแค่โบนัส ดาเมจพื้นฐานยังได้')}</small></div>`;
   let done=0;const fin=v=>{if(done)return;done=1;clearTimeout(t);document.removeEventListener('keydown',kd,true);d.remove();(v?SFX.link:SFX.click)&&(v?SFX.link:SFX.click)();res(v)};
   const kd=e=>{const c=e.code;if(c==='ArrowRight'||c==='Space'||c==='Enter'||c==='KeyU'||c==='Digit2'){e.preventDefault();e.stopPropagation();fin(1)}else if(c==='ArrowLeft'||c==='Escape'||c==='Digit1'){e.preventDefault();e.stopPropagation();fin(0)}};
   d.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-o]');if(b){e.preventDefault();fin(b.dataset.o==='1')}});document.addEventListener('keydown',kd,true);
