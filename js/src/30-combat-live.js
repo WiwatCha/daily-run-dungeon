@@ -101,6 +101,7 @@ function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||tutBu
   else{if(!isFinite(F.phT)&&S.tut==null)F.phT=CTR_T;F.phT-=dt*(S.cHold?2:1);if(F.phT<=0)startAssault(F)}
   if(!F.od&&F.time>=F.lim){F.od=1;foe.base*=.55;foe.T=Math.min(foe.T,nextT(foe));S.log.push(`<b>${TX('ศัตรูคลั่ง!')}</b> ${TX("หมดเวลา")} ${E(foe.name)} ${TX("คลั่ง ตีแรง ×1.5 และถี่ขึ้น")}`);bigText(TX('ศัตรูคลั่ง!'),'red',TX('หมดเวลา! ตีแรง ×1.5 และถี่ขึ้น'));F.dirty=1}
   if(window.__auto&&F.echo&&F.echo.id&&inCounter(F)&&!S.busy)echoPlay();
+  if(window.__auto&&WILD2&&!S.busy&&wildNeed(F)&&(F.wdT=(F.wdT||0)+dt)>.5){F.wdT=0;wildUse()}
   if(window.__auto&&F.zd&&F.zd.dark>0&&inCounter(F)&&!S.busy&&(F.dkT=(F.dkT||0)+dt)>.6){F.dkT=0;zdShoot()}
   if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9;while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<.25;{const gd=gunBase(F)*(foe.stun?2*({perfect:1.4,mix:1.15}[window.__auto]||1):w?3:1)*m*(foe.inc||1);/* v83: the bot's share of beat hits (×1.5 on-beat) by skill */foe.hp-=gd;dsAdd('gun',gd)}if(w)enAdd(.2);if(w&&GUN.gold>0&&!F.gArm&&foe.arm>0&&m===1){GUN.gold--;F.gArm=1;armHit(F,1)}}if(foe.hp<=0){foe.hp=0;check()||render();return}}
   if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*6;while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}

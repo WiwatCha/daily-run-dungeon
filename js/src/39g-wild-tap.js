@@ -1,0 +1,21 @@
+/* ✦ Wildcard v2 (TUM 9 Dec): the player TAPS ✦ to light the blinking star, no card needed. Off by default: ?star=1 turns it on for this tab, ?star=0 turns it off.
+   Rule in one line: PERFECT parry/dodge (or a core intercept) = ✦ +1 (holds 2). Tap ✦ (PC: D) in your turn = the next star lights up. Costs no ⚡, adds no multiplier.
+   The old rule (✦ spends itself only on a wrong card at the last star of a segment) is skipped while this is on. */
+const WILD2=(()=>{try{const q=new URLSearchParams(location.search).get('star');if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.removeItem('drf-wild2');return sessionStorage.getItem('drf-wild2')==='1'}catch(e){return false}})();
+if(WILD2&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('wild2')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
+/* why ✦ cannot be used right now ('' = it can) */
+function wildWhy(F){const z=F&&F.zd;if(!WILD2||!z||S.isTut||echoLocked())return'off';if(!(F.ew>0))return'none';if(!inCounter(F))return'foe';if(F.foe.stun)return'stun';if(z.dark>0)return'dark';if(z.i>=z.roles.length||!zdWants(F).length)return'end';return''}
+const wildNeed=F=>!wildWhy(F)&&!F.p.hand.some(id=>id&&zdMatch(F,id));/* nothing in hand fits the star: the button asks to be used */
+function wildUse(){const F=S.f;if(!WILD2||!F||S.screen!=='fight'||S.paused||S.busy||(typeof qteOn!=='undefined'&&qteOn))return;const why=wildWhy(F);
+ if(why){if(why!=='off'&&!window.__auto){SFX.deny();FX.bigNum(why==='none'?TX('ยังไม่มี ✦ · ปัด PERFECT เพื่อรับ'):why==='dark'?TX('ดาวโดนล็อก ยิงโซ่ก่อน'):why==='foe'?TX('ใช้ ✦ ได้ตอนตาเรา'):TX('ตอนนี้ใช้ ✦ ไม่ได้'),'red')}return}
+ const z=F.zd,cp=z.i%3===2,pk={on:1,cp,lk:z.i%3>0,ew:1,w2:1,role:zdWants(F)[0],r:0};F.ew--;F.ewU=(F.ewU||0)+1;F.ewT=Date.now();S.log.push(`<b>✦ ${TX('ดาวแทน')}</b> ${TX('จุดดาวแทนการ์ด')}`);
+ const k=cp?zdKey(F):null;zdApply(F,pk);
+ if(!window.__auto){SFX.link&&SFX.link();FX.bigNum(`✦ ${TX('จุดดาวแล้ว!')}`,'gold')}
+ if(k&&F.foe.hp>0)setTimeout(()=>S.f===F&&rcpFire(F,k),500);F.idle=0;F.dirty=1;check()||render()}
+/* the button on the stage. Always visible once ✦ is unlocked, so the player learns where ✦ lives */
+function wildBtn(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gain=F.ewT&&Date.now()-F.ewT<900;
+ return`<button class="wildb ${n?'has':'nil'} ${ok?'ok':''} ${need?'need':''} ${gain?'gain':''}" data-a="wild" aria-label="${TX('ดาวแทน')} ${n}/${ECHO_MAX}"><i class="wb-i">✦</i><span class="wb-t"><b>${TX('ดาวแทน')} <u>×${n}</u></b><small>${!n?TX('ปัด PERFECT เพื่อรับ'):need?TX('ในมือไม่มีสีที่ดาวต้องการ · แตะเลย'):ok?TX('แตะ = จุดดาวถัดไป'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา')}</small></span><span class="wb-p">${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>${pc?'<kbd class="wb-k">D</kbd>':''}</button>`}
+if(WILD2){try{SOFT.ewc.t=()=>'✦ ดาวแทน: <b>แตะปุ่ม ✦</b> เพื่อจุดดาวที่กะพริบ ไม่ต้องลงการ์ด';SOFT.ewc.k='ได้จากปัด PERFECT · เก็บได้ 2';SOFT.ewc.at=()=>sEl('#app .wildb')||sStar();
+  TCARD.ewc=[['✦ ดาวแทน',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ ดาวแทน</b> (เก็บได้ 2)<br><b>แตะปุ่ม ✦</b> ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด ไม่เสีย ⚡<br>ดาวที่จุดด้วย ✦ ไม่เพิ่มตัวคูณ']];
+  TUTX.ewc=['✦ ดาวแทน','ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ ดาวแทน</b> (เก็บได้ 2)<br><b>แตะปุ่ม ✦</b> ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด']}catch(e){}
+ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyD'||e.repeat||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;wildUse()})}

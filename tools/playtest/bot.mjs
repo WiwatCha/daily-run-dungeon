@@ -6,6 +6,7 @@
 //   node tools/playtest/bot.mjs --runs 20 --planet 2 --skill perfect
 //   options: --runs N  --planet N (0-based; earlier planets are marked cleared)  --dif 0|1|2
 //            --skill mix|perfect|good|miss  --cards best|first|random (first/random = ignores LINK/card choice)  --json out.json  --headed  --verbose
+//            --q 'star=1'  URL query, to measure a feature that sits behind a URL switch
 //            --batch N  run N fight steps per browser round-trip (faster)
 //            --boss [0.7]  boss-only runs (planet map skipped, team starts at 70% HP) to measure boss win rate quickly
 //            --bal '{"h":{"boss":2},"d":{"boss":.7}}'   override BAL (foe HP/damage multipliers per room type) for tuning
@@ -23,7 +24,7 @@ const MAXSTEPS=+(opt('steps')||60000),FIGHT_LIMIT=+(opt('fightlimit')||900);// s
 // --- tiny static server ---
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.mp4':'video/mp4','.wav':'audio/wav'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
-await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/index.html`;
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/index.html${opt('q')&&opt('q')!==true?'?'+opt('q'):''}`;// --q 'hud=3&star=1': URL switches to test
 
 const launch={headless:!opt('headed'),args:['--autoplay-policy=no-user-gesture-required','--mute-audio']};
 let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await pw.chromium.launch({...launch,channel:'chrome'})}

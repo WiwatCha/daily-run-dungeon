@@ -326,5 +326,8 @@
  body.hud3[data-view=fight] .hand .card.zm .h3mt::before{content:'★';font:700 14px/22px Kanit;color:#04101c;display:block;text-align:center}
  body.hud3[data-view=fight] .sqord.h3 .sqo .sqhp{width:26px}
  body.hud3[data-view=fight] .sqord.h3 .sqtg{display:none}
+ body.wild2.hud3[data-view=fight] .ustat.sx3{clip-path:none!important;overflow:visible!important}
+ body.wild2[data-view=fight] .ustat.sx3{overflow:visible!important}
+ body.wild2[data-view=fight] .wildb{right:86px;bottom:calc(100% + 50px)}
  body.hud3[data-view=fight] .stagewrap .bubble.sqord.h3{flex-wrap:wrap!important;justify-content:flex-end;max-width:62%}
 }
