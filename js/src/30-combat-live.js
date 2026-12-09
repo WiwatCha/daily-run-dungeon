@@ -42,18 +42,12 @@ async function playCard(idx){const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep()
  if(o.link){setTimeout(SFX.link,90);S.linkPop=F.chain}if(o.em>1){S.elPop=EL.adv(c.el,foe.el);S.log.push(`${ELEM[c.el].i} ${TX("ธาตุชนะทาง! ดาเมจ")} ${S.elPop}`)}if(res==='perfect'&&Math.random()<.35)bark(id,c.q);
  F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
 async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();ULT.open();
- /* v83 (TUM fb1): QTE FIRST, then the captain's video. 3 rounds, each must be passed (1 miss allowed) to go on; a failed round stops the ult but keeps what earlier rounds earned.
-    Round 1 = 70% of the ult, round 2 = +50% (bot-tuned: mix skill ≈ the old average), round 3 = faster, no extra damage; PERFECT in all 3 = CAPTAIN BURST ×1.15. Failing round 1 = fizzle, 30% of the gauge back. */
- if(!window.__auto)await tutShow('ult');const un={boss:4,elite:4,ghost:4}[F.type]||3,bp=MUS.beatPer?MUS.beatPer(1150):1150,UR=[.7,.5,0];let share=0,umul=0,allPf=1,rd=0;
- for(rd=0;rd<3;rd++){let h=0,pf=null;const per=rd?odPer(bp,rd):bp;if(rd)document.body.classList.add('odon');
-  const r=await doQTE('ultimate',{n:un,per,lead:(rd?760:1200)+(MUS.beatIn?MUS.beatIn(rd?760:1200):0),label:`ULTIMATE ${rd+1}/3${rd===2?' · '+TX('เร็วขึ้น!'):''}`,color:rd?'#ff5ad8':'#ffd166',onJudge:(i,x)=>{if(x!=='miss')ULT.hit(x==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p2)=>{h=x;if(p2!=null)pf=p2}});
-  document.body.classList.remove('odon');if(h===0&&r==='perfect')h=un;if(h===0&&r==='good')h=un-1;
-  if(h<un-1){if(!window.__auto){SFX.deny&&SFX.deny();rq(rd?TX('รอบขาด!'):TX('ท่าไม้ตายแป้ก!'),'red');cue(rd?TX('ได้ดาเมจของรอบก่อนหน้า'):TX('คืนเกจ 30%'),1400)}break}
-  if(!(r==='perfect'&&h>=un&&(pf==null||pf>=un)))allPf=0;if(!rd)umul=r==='perfect'?1.6:1.1;share+=UR[rd];if(!window.__auto&&rd<2)rq(`${rd+1}/3 ✓`,'gold')}
- ULT.end&&ULT.end();
- if(rd===0){/* fizzle */S.run.sync=30;F.idle=0;S.busy=false;S.log.push(`<b>ULTIMATE</b> ${TX('แป้ก · คืนเกจ 30%')}`);F.ultFz=(F.ultFz||0)+1;barkCheck();check()||render();return}
- let uq=umul*share;if(rd===3&&allPf){uq*=OD.burst;F.burst=(F.burst||0)+1}
- if(window.AIA&&AIA.hasUlt(id))await AIA.ult(id,c.n);else await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);if(rd===3&&allPf)await capBurst(F);
+ /* v83b (TUM 9 Dec): the Rhythm Ultimate + OVERDRIVE CHAIN (effects, sound, FINISH/GO ask) stay as in v58c; only: QTE first, the captain video after; OD round 3 is faster; the ask says each round = more risk, more reward */
+ if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0,upf=null;
+ const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดตามจังหวะ'),color:'#ffd166',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
+ if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;let uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
+ {const od=await odChain(F,{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,res,uh,pf:upf});uq*=od.m;if(od.m>1)S.log.push(`<b>${TX('ท่าไม้ตายต่อเนื่อง')}</b> ×${od.m.toFixed(2)}${od.burst?' · CAPTAIN BURST':''}`)}
+ if(window.AIA&&AIA.hasUlt(id))await AIA.ult(id,c.n);else await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
  FX.ultimate&&FX.ultimate();ULT.finish()||SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
  window.__dk='ult';for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
  window.__dk=null;if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
