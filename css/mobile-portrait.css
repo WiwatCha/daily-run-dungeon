@@ -330,4 +330,7 @@
  body.wild2[data-view=fight] .ustat.sx3{overflow:visible!important}
  body.wild2[data-view=fight] .wildb{right:86px;bottom:calc(100% + 50px)}
  body.hud3[data-view=fight] .stagewrap .bubble.sqord.h3{flex-wrap:wrap!important;justify-content:flex-end;max-width:62%}
+ /* build / captain chips: lift them above the NOVA hint pill (bottom edge) and, with ✦ on, above the ✦ button too */
+ body[data-view=fight] .stagewrap .sui.mechips{bottom:64px!important}
+ body.wild2[data-view=fight] .stagewrap .sui.mechips{bottom:98px!important}
 }
