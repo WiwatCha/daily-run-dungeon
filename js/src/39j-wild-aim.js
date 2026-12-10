@@ -9,7 +9,7 @@ function wildAimDo(){const F=S.f,z=F&&F.zd,zx=document.getElementById('zdx');let
  const on=!!(z&&zx&&S.screen==='fight'&&(F.ew||0)>0&&!wildWhy(F)&&!document.getElementById('qx'));
  zx&&zx.querySelectorAll('.zst.wt').forEach(g=>{if(!on||+g.dataset.i!==z.i)g.classList.remove('wt')});
  const g=on&&zx.querySelector(`.zst[data-i="${z.i}"]`);if(!g){if(ov)ov.remove();waK='';return}g.classList.add('wt');
- const b=document.querySelector('#app .wildb'),pc=!!(typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&innerWidth>innerHeight),
+ const b=document.querySelector('#app .wildb,#app .wild-orb-btn'),pc=!!(typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&innerWidth>innerHeight),
   sp=g.querySelector('.zsp')||g,gr=sp.getBoundingClientRect(),br=b&&b.offsetWidth?b.getBoundingClientRect():null;
  const cx=gr.left+gr.width/2,cy=gr.top+gr.height/2,R=Math.round(Math.max(24,Math.min(44,gr.width*1.25)));
  const key=[z.i,cx|0,cy|0,R,br?br.left|0:'',br?br.top|0:'',pc,innerWidth,innerHeight].join();if(ov&&waK===key)return;waK=key;

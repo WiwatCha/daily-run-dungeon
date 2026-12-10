@@ -4,18 +4,19 @@
 // Use it before handing any UI work to TUM: every difference you can see is either fixed or asked about.
 //
 //   node tools/layout/mock-compare.mjs                      # victory + defeat, every size
+//   node tools/layout/mock-compare.mjs --screens fight      # fight HUD (game side shows the live first fight)
 //   node tools/layout/mock-compare.mjs --screens reward --only pc
 //
 // The mockups live on branch ui_ux_redesign_echoes; if ui-mockups/antigravity-v2 is not checked out,
 // the script reads them from that branch with git (nothing is written into the repo).
-import {toFight,toReward,toDefeat} from './scenes.mjs';
+import {toFight,mockFight,toReward,toDefeat} from './scenes.mjs';
 import http from 'node:http';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {execSync} from 'node:child_process';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out/compare');
 const A=process.argv.slice(2),arg=k=>{const i=A.indexOf(k);return i<0?null:A[i+1]},only=arg('--only'),SCREENS=(arg('--screens')||'reward,cend').split(',');
 const SIZES=[{k:'pc-hd',w:1920,h:1080},{k:'pc',w:1366,h:768},{k:'iphone',w:390,h:844,mobile:true},{k:'android',w:360,h:640,mobile:true},{k:'phone-land',w:844,h:390,mobile:true}].filter(s=>!only||s.k===only);
-const MOCK={reward:'02-victory-reward.html',cend:'04-defeat.html'};
+const MOCK={fight:'01-fight-hud.html',reward:'02-victory-reward.html',cend:'04-defeat.html',bridge:'03-control-room.html'};
 // mockup files: working tree first, else the mockup branch
 let MDIR=path.join(ROOT,'ui-mockups/antigravity-v2');
 if(!fs.existsSync(path.join(MDIR,MOCK.reward))){const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mock-'));
@@ -31,9 +32,10 @@ const ctxFor=S=>browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleF
 for(const S of SIZES){
  const shots={};
  for(const scr of SCREENS){const c=await ctxFor(S),p=await c.newPage();await p.goto(`${BASE}/ui-mockups/antigravity-v2/${MOCK[scr]}`,{waitUntil:'load'});
-  await p.addStyleTag({content:'.v2-bar{display:none!important}'});await p.waitForTimeout(1600);shots['m'+scr]=await p.screenshot();await c.close()}
+  await p.evaluate(()=>document.body.classList.add('clean'));/* body.clean = mockup without its review nav bar (and the 48px it reserves) */await p.waitForTimeout(1600);shots['m'+scr]=await p.screenshot();await c.close()}
  const c=await ctxFor(S),p=await c.newPage();
- await toFight(p,`${BASE}/index.html?hud=3&star=1&build=1`);await toReward(p,true);if(SCREENS.includes('reward'))shots.greward=await p.screenshot();
+ await toFight(p,`${BASE}/index.html?hud=3&star=1&build=1`);if(SCREENS.includes('fight')){await p.waitForTimeout(1500);await mockFight(p);shots.gfight=await p.screenshot()}
+ if(SCREENS.some(x=>x==='reward'||x==='cend'))await toReward(p,true);if(SCREENS.includes('reward'))shots.greward=await p.screenshot();
  if(SCREENS.includes('cend')){await toDefeat(p,true);shots.gcend=await p.screenshot()}await c.close();
  for(const scr of SCREENS){// compose: mockup | game, labelled
   const c2=await browser.newContext({viewport:{width:S.w*2+30,height:S.h+44},deviceScaleFactor:1}),q=await c2.newPage(),b64=x=>'data:image/png;base64,'+x.toString('base64');

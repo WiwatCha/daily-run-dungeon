@@ -35,7 +35,7 @@ function sqStun(f){const F=S.f;if(sqOn(F)&&F.foes.includes(f))F.tg=F.foes.indexO
 /* lethal check for the whole order (each queued hit = that foe's own next move) */
 function sqThreat(F){const p=F.p;let d=0;for(const e of sqQueue(F)){const x=e.pat&&curMv(e);if(x&&x.a)d+=(x.h||1)*missDmg(e,x.a*(e.charged?2:1))}return Math.max(0,d-(p.blk||0))}
 /* ---- HUD ---- */
-const sqMini=f=>`<i class="sqhp"><i style="width:${Math.max(0,f.hp/f.max*100).toFixed(0)}%"></i></i>`;
+const sqMini=f=>v2On()?`<i class="sqhp v2sq">${(n=>Array.from({length:8},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join(''))(f.hp>0?Math.max(1,Math.ceil(f.hp/f.max*8-1e-6)):0)}</i>`/* UI v2 (TUM): every foe gets the mockup's segmented HP bar */:`<i class="sqhp"><i style="width:${Math.max(0,f.hp/f.max*100).toFixed(0)}%"></i></i>`;
 function sqTabs(F){if(!sqOn(F)||HUD3)return'';const t=sqTgt(F),pc=matchMedia&&matchMedia('(pointer:fine)').matches;
  return`<div class="sqtabs"><b class="sqh">SQUAD · ${sqLive(F).length}</b>${F.foes.map((f,i)=>`<button class="sqt ${f===t?'on':''} ${f===F.foe&&f!==t?'atk':''} ${f.hp<=0?'dead':''}" data-a="tgt" data-i="${i}" ${f.hp<=0?'disabled':''}><b>${i+1}</b><span class="sqnm">${E(sqNm(f))}</span>${sqMini(f)}</button>`).join('')}${pc?'<kbd class="sqk">TAB</kbd>':''}</div>`}
 function sqMvTag(e){if(e.stun)return`<span class="sqmv st">${TX('มึน')}</span>`;const x=e.pat&&curMv(e);if(!x)return'';if(x.a){const v=missDmg(e,x.a*(e.charged?2:1));return`<span class="sqmv ${x.hv?'hv':''} ${x.ub?'ub':''}">${x.hv?'⚠':'⚔'}${v}${x.h>1?'×'+x.h:''}</span>`}if(x.d)return`<span class="sqmv df">🛡${x.d}</span>`;if(x.ch)return`<span class="sqmv hv">⚡×2</span>`;return''}
