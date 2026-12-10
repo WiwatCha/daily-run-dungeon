@@ -49,7 +49,7 @@ The game reads the QTE side from `window.__bot` (see `BOT()` in `js/src/10-comba
 The report adds, per room type: win% with a 95% interval, share of fights where the near-death save (HP 1) fired, and cards played per fight.
 `--bal '{"ls":.9}'` tries another near-death threshold (the game's is `LS_TH` = 0.8; 2 = off) without changing the game.
 Careful: `--bal` replaces the whole `BAL` object, so every multiplier left out becomes 1. Always pass the full set from `js/src/20-run.js` plus the change:
-`--bal '{"h":{"fight":2.3,"elite":2.5,"ghost":2.5,"boss":6},"d":{"fight":2.3,"elite":1,"ghost":1,"boss":.7},"r":.12,"l":.57,"ls":2}'`
+`--bal '{h:{fight:1.8,elite:2.5,ghost:2.5,boss:6},d:{fight:1.1,elite:1,ghost:1,boss:.7},r:.12,l:1,ls:2}'`
 
 Fights are counted once per fight object. Before v85 the bot keyed them on the foe's name, and a squad (planet 2+) swaps the foe every assault,
 so one room was reported as many won fights and the win rates of planets 2+ read far too high.
