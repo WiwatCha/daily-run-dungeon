@@ -16,6 +16,16 @@ Options: `--runs N`, `--planet 0|1|2` (earlier planets are marked cleared; locke
 
 ## Human-like players (v85)
 
+**After every balance change run `node tools/playtest/bot.mjs --quick`** (about 3 minutes on 4 cores).
+It plays `casual` (the persona the targets are judged on) and `pro` (the ceiling) on every open planet, up to 60 runs each,
+and stops a persona early once its fight win% is clearly outside the target. The last table marks each cell:
+`ok` inside the target, `LOW` / `HIGH` the whole 95% interval is outside, `low?` / `high?` outside but not certain yet.
+Run the full set (`--persona all --planet all --runs 60 --jobs 4 --batch 40`, about 20 minutes) once before closing a balance pass.
+
+The bot is fast because, unless `--paint` or `--headed` is given, fights are not repainted, animation frames are off,
+and the ult cut-in is skipped (it used to wait 2.6 s of real time per SYNC). Game rules are untouched: the quick run and the
+old slow run agree within 4 points (casual fights 85/68/59/63% vs 87/72/63/61% on planets 1-4).
+
 `--skill mix` plays every card instantly and never picks a wrong one, so its win rates are higher than a real player's.
 `--persona` plays like a kind of person instead. Use these numbers for balance targets (fights 85-90%, bosses 60-70%).
 
