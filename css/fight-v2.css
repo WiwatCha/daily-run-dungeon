@@ -197,3 +197,7 @@ body.hud2.hud3[data-view=fight] .v2top .lethal-pill{white-space:nowrap;flex:none
  body.hud2.hud3[data-view=fight] .fx-l{gap:5px;padding:6px 8px!important}
  body.hud2.hud3[data-view=fight] .fx-l .wild-orb-btn{min-height:36px;font-size:13px}
 }
+
+/* phone portrait (TUM 10 Dec): the "★ ตรงดาว" badge and the glow of a hand card were cut off by the card's own overflow:hidden.
+   Same as the landscape HUD: the card shows what sticks out (its art and text keep their own clipping). */
+body.hud3:not(.hud2)[data-view=fight] .hand .card{overflow:visible!important}
