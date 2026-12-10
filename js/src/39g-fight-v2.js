@@ -111,6 +111,11 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
  const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${TX('จบเทิร์นไว')} (+1⚡)</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
   <div class="next-turn"><button class="k-glass next-plate" data-a="nxpeek" aria-label="next"><span class="tech next-plate__h">NEXT 2</span><span class="next-thumbs">${nx.map(id=>`<span class="next-thumb" style="--c:${V2RO[CARDS[id].role]}">${heroArt(id)}</span>`).join('')||'—'}</span></button>
   <div class="k-glass turn-plate st-${st}"><div id="phs" class="phstrip ${st}"><span class="turn-plate__lbl" id="phl">${phLabel(F)}</span><div class="turn-plate__time tech" id="pht"></div><div class="turn-bar"><i id="phb"></i></div></div></div></div></div><div class="sword-box" aria-hidden="true"></div></section>`;
- return`<footer class="v2bot hp-${hm}">${V2M()?`<div class="v2wm">${v2Wild(F)}</div>`:''}${left}${hand}${right}</footer>`}
+ return`<footer class="v2bot hp-${hm}">${hm==='low'?'<div class="v2vig" aria-hidden="true"></div>':''}${V2M()?`<div class="v2wm">${v2Wild(F)}</div>`:''}${left}${hand}${right}</footer>`}
 /* ammo plate (mockup .gun-plate): written by ammoUI() into #ammoui */
 const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
+/* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
+   PC only (the mockup hides it on phones). Sits on the left, 20px above the bottom dock; red frame while TEAM HP is critical. */
+function v2Callout(el){const on=V2()&&!!document.querySelector('#app .v2bot');el.classList.toggle('v2co',on);if(!on){['top','bottom'].forEach(k=>el.style.removeProperty(k));return}
+ const d=document.querySelector('#app .v2bot').getBoundingClientRect();
+ el.style.setProperty('bottom','auto','important');el.style.setProperty('top',Math.round(d.top-el.offsetHeight-20)+'px','important')}
