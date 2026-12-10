@@ -1,0 +1,77 @@
+/* UI v2 Phase 4: Parry Cinema (mockup parry-blend, TUM OK 10 Dec): Gemini's letterbox + bullet-time pills + gradient rail,
+   on top of the game's own Energy Sword. Only when js/qte.js adds #qx.qx-cine (Nova Predict parry + body.hud3). */
+
+/* the fight HUD steps out of the shot while the cinema runs */
+body:has(#qx.qx-cine) :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2wm,.stip,.v2vig,#app .stagewrap .bubble){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
+#qx.qx-cine{background:radial-gradient(ellipse at 50% 45%,rgba(2,4,10,0) 45%,rgba(2,4,10,.55))}
+
+/* letterbox bars + speed lines */
+#qx .qxcine{position:absolute;inset:0;pointer-events:none}
+#qx .qxcb{position:absolute;left:0;right:0;background:#02040a;animation:qxcbIn .22s var(--k-snap,cubic-bezier(.2,.9,.3,1)) both}
+#qx .qxcb.t{top:0;border-bottom:2px solid var(--k-gold);transform-origin:top}
+#qx .qxcb.b{bottom:0;border-top:2px solid var(--k-gold);transform-origin:bottom}
+@keyframes qxcbIn{from{transform:scaleY(0)}}
+#qx .qxspd{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(56,242,255,.08) 0 1.4deg,transparent 1.4deg 7deg);animation:qxspd 1.6s linear infinite}
+@keyframes qxspd{to{transform:rotate(7deg)}}
+
+/* bullet-time pills under the top bar */
+#qx .qxcpl{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 10px}
+#qx .qxcpl span{position:static;transform:none;padding:5px 18px;border-radius:4px;font:700 15px var(--k-tech);letter-spacing:.12em;white-space:nowrap}
+#qx .qxcpl .qbs{background:rgba(4,24,18,.92);border:2px solid var(--k-emerald);color:var(--k-emerald);letter-spacing:.16em;box-shadow:0 0 24px rgba(44,245,172,.55)}
+#qx .qxcpl .qbc{background:rgba(30,22,2,.9);border:1.5px solid var(--k-gold);color:var(--k-gold);font-size:16px}
+#qx .qxcpl .qbl{background:rgba(64,8,22,.9);border:1.5px solid #ff3858;color:#ffa6b6}
+#qx .qxcpl .qbl b{color:#fff;font-size:18px}
+
+/* the prompt sits in the bottom bar */
+#qx.qx-cine .qxlbl{top:auto!important;bottom:calc(var(--cbb,19vh) / 2);transform:translateY(50%);z-index:3}
+#qx.qx-cine .qxlbl.q1l{flex-direction:column!important;white-space:normal;overflow:visible;gap:4px;padding:0 12px;box-sizing:border-box}
+#qx.qx-cine .qxlbl.q1l .qxhint{white-space:normal!important;overflow:visible;text-overflow:clip;opacity:1;max-width:100%}
+#qx.qx-cine .qxlbl>b{font-size:24px!important;font:italic 700 24px var(--k-tech);letter-spacing:.08em;color:#ff6e87;text-shadow:0 0 16px rgba(255,56,88,.6)}
+#qx.qx-cine .qxlbl .qxhint{background:none!important;border:0!important;padding:0!important;font:800 20px/1.35 var(--k-ui)!important;color:#fff}
+#qx.qx-cine .qxlbl .qxhint b{font:inherit!important;color:var(--k-gold);text-shadow:none}
+#qx.qx-cine .qxhint i{font-style:normal;color:#ff6e87}
+
+/* rail: red chevrons = enemy blade direction, gold = your swing */
+#qx.qx-cine .qxsl-cv.rd{stroke:#ff3858;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 6px #ff2448)}
+#qx.qx-cine .qxsl-cv.gd{stroke:var(--k-gold);fill:none;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,212,102,.8))}
+#qx.qx-cine .qxsl-pb{filter:drop-shadow(0 0 12px rgba(56,242,255,.55))}
+#qx .qxgh{fill:none;stroke:rgba(255,255,255,.28);stroke-width:3;stroke-dasharray:6 10;stroke-linecap:round}
+
+/* comet = the enemy blade tip */
+#qx .qxcm-h{fill:rgba(255,56,88,.45)}
+#qx .qxcm-r{fill:none;stroke:#ff3858;stroke-width:3}
+#qx .qxcm-c{fill:#fff}
+
+/* nodes: ⚔ enemy start, ① where you press, ✦ corners of a letter */
+#qx .qxn0 circle{fill:rgba(64,8,22,.92);stroke:#ff3858;stroke-width:2.5}
+#qx .qxn0 text{fill:#ffa6b6}
+#qx .qxn1c{fill:rgba(30,22,2,.94);stroke:var(--k-gold);stroke-width:3;filter:drop-shadow(0 0 10px rgba(255,212,102,.8))}
+#qx .qxn1 text{fill:var(--k-gold);font-family:var(--k-tech);font-weight:700}
+#qx .qxap{fill:none;stroke:var(--k-gold);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:qxap .9s ease-in infinite}
+@keyframes qxap{from{transform:scale(2.3);opacity:0}30%{opacity:.9}to{transform:scale(1);opacity:.2}}
+#qx .qxcn circle{fill:rgba(4,18,30,.9);stroke:#38f2ff;stroke-width:2}
+#qx .qxcn text{fill:#38f2ff}
+
+/* PERFECT payoff */
+#qx.done .qxsvg g.qxburst,#qx.done .qxsvg g:has(>.qxburst){opacity:1}
+#qx .qxburst{animation:qxbu .25s ease-out}@keyframes qxbu{from{opacity:0}}
+#qx .qxflash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,245,200,.85),rgba(56,242,255,.35) 18%,transparent 45%);animation:qxfl .3s ease-out forwards}
+@keyframes qxfl{to{opacity:0}}
+#qx .qxres.stamp{top:38%!important;transform:rotate(-3deg);padding:14px 20px;background:linear-gradient(90deg,transparent,rgba(14,10,2,.92) 18%,rgba(14,10,2,.92) 82%,transparent);border-top:2px solid var(--k-gold);border-bottom:2px solid var(--k-cyan);font:inherit;animation:qxst .35s cubic-bezier(.2,1.6,.4,1)}
+#qx .qxres.stamp{color:#fff;text-shadow:none}
+#qx .qxres.stamp b{display:block;font:italic 700 72px/1 var(--k-tech);background:linear-gradient(90deg,#ff5fd2,#ffd466,#5fffd2,#38f2ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 28px rgba(255,212,102,.85))}
+#qx .qxres.stamp.good b{background:none;color:#5fffd2;-webkit-text-fill-color:#5fffd2;font-size:56px}
+#qx .qxres.stamp span{display:inline-block;margin-top:4px;font:800 20px var(--k-ui);color:#fff;letter-spacing:.06em}
+@keyframes qxst{from{transform:rotate(-3deg) scale(1.6);opacity:0}}
+
+/* blow dots under the prompt (mockup) */
+#qx .qxdots{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#qx .qxdots u{text-decoration:none;width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--k-gold);box-sizing:border-box}
+#qx .qxdots u.on{background:var(--k-gold);box-shadow:0 0 10px var(--k-gold)}
+#qx .qxdots u.x{border-color:#ff3858;background:rgba(255,56,88,.35)}
+
+/* phone portrait (same sizes as the mockup) + phone landscape */
+@media (orientation:portrait),(max-width:560px),(max-height:500px){
+ #qx .qxcpl{gap:6px}#qx .qxcpl span{font-size:11px;padding:3px 7px;letter-spacing:.04em}#qx .qxcpl .qbc{font-size:13px}#qx .qxcpl .qbl b{font-size:15px}
+ #qx.qx-cine .qxlbl>b{font-size:17px!important}#qx.qx-cine .qxlbl .qxhint{font-size:14px!important}
+ #qx .qxres.stamp{top:34%!important}#qx .qxres.stamp b{font-size:32px!important;white-space:nowrap}#qx .qxres.stamp.good b{font-size:28px!important}#qx .qxres.stamp span{font-size:11px}}

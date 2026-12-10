@@ -28,6 +28,14 @@ function qPat(F){if(!F.qb||!F.qb.length)F.qb=qBag(F).split('');let k=F.qb.shift(
 const QDF={n:.9,f:1.15,s:.8,b:1,h:1.1};/* averages ~1 over the old fixed patterns, so only real extra difficulty (combos, Swift) moves the bot */
 const qDf=(F,k)=>(QDF[k]||1)*(afx(F.foe,'swift')?1.2:1);
 const qSpd=F=>afx(F.foe,'swift')?.82:1;
+/* UI v2 Phase 4 (TUM: "เอาแบบ A แต่อยากได้เอกลักษณ์ของ B"): each foe has a SIGNATURE letter slash (V N Z S W M X) for the parry cinema,
+   unlocked by planet: planet 1 V N Z (elite/ghost/boss only), planet 2 adds S W M (normal fights now and then), planet 3+ adds X.
+   Elites/bosses take their letter from the newest letters of their planet, so each planet's big foes feel new. Bot (__auto) never gets one. */
+const LTR_U=['VNZ','VNZSWM','VNZSWMX'],LTR_P={fight:[0,.25,.35],elite:[.45,.5,.55],ghost:[.45,.5,.55],boss:[.5,.55,.6]};
+function foeLtr(F){if(S.isTut||window.__auto||!F||!F.foe||typeof document==='undefined'||!document.body||!document.body.classList.contains('hud3'))return '';
+ const pi=Math.min(vPi(),2),L=LTR_U[pi];if(Math.random()>=(LTR_P[F.type]||LTR_P.fight)[pi])return '';
+ if(!F.foe.sig){let h=7;for(const c of String(F.foe.name||''))h=(h*31+c.charCodeAt(0))>>>0;const pool=F.type==='fight'||!pi?L:L.slice(LTR_U[pi-1].length);F.foe.sig=pool[h%pool.length]}
+ return F.foe.sig}
 /* move chains: never the same chain twice in a row; from planet 2 two chains can join into a combo */
 function pickChain(e){const L=e.ph2&&e.mvs.p2?e.mvs.p2:e.mvs.ch,pi=vPi();let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===e.lci)i=(i+1)%L.length;e.lci=i;
  let q=L[i].map(x=>({...x}));const cp=pi<1?.15:(pi<2?.3:.45)+(e.m&&ELITES.includes(e.m)?.12:0);
