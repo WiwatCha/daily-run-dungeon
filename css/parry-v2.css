@@ -53,13 +53,22 @@ body:has(#qx.qx-cine) :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2w
 #qx .qxcn text{fill:#38f2ff}
 
 /* PERFECT payoff */
+#qx.done .qxsvg g.qxburst,#qx.done .qxsvg g:has(>.qxburst){opacity:1}
+#qx .qxburst{animation:qxbu .25s ease-out}@keyframes qxbu{from{opacity:0}}
 #qx .qxflash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,245,200,.85),rgba(56,242,255,.35) 18%,transparent 45%);animation:qxfl .3s ease-out forwards}
 @keyframes qxfl{to{opacity:0}}
 #qx .qxres.stamp{top:38%!important;transform:rotate(-3deg);padding:14px 20px;background:linear-gradient(90deg,transparent,rgba(14,10,2,.92) 18%,rgba(14,10,2,.92) 82%,transparent);border-top:2px solid var(--k-gold);border-bottom:2px solid var(--k-cyan);font:inherit;animation:qxst .35s cubic-bezier(.2,1.6,.4,1)}
-#qx .qxres.stamp b{display:block;font:italic 700 72px/1 var(--k-tech);background:linear-gradient(90deg,#ff5fd2,#ffd466,#5fffd2,#38f2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(255,212,102,.85))}
+#qx .qxres.stamp{color:#fff;text-shadow:none}
+#qx .qxres.stamp b{display:block;font:italic 700 72px/1 var(--k-tech);background:linear-gradient(90deg,#ff5fd2,#ffd466,#5fffd2,#38f2ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 28px rgba(255,212,102,.85))}
 #qx .qxres.stamp.good b{background:none;color:#5fffd2;-webkit-text-fill-color:#5fffd2;font-size:56px}
 #qx .qxres.stamp span{display:inline-block;margin-top:4px;font:800 20px var(--k-ui);color:#fff;letter-spacing:.06em}
 @keyframes qxst{from{transform:rotate(-3deg) scale(1.6);opacity:0}}
+
+/* blow dots under the prompt (mockup) */
+#qx .qxdots{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#qx .qxdots u{text-decoration:none;width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--k-gold);box-sizing:border-box}
+#qx .qxdots u.on{background:var(--k-gold);box-shadow:0 0 10px var(--k-gold)}
+#qx .qxdots u.x{border-color:#ff3858;background:rgba(255,56,88,.35)}
 
 /* phone portrait (same sizes as the mockup) + phone landscape */
 @media (orientation:portrait),(max-width:560px),(max-height:500px){
