@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes of Lumen — Celestial Kinetic UI (antigravity-v2)</title>
+<link rel="stylesheet" href="tokens-v2.css">
+<style>
+  body {
+    min-height: 100vh;
+    padding: 46px 28px;
+    background:
+      radial-gradient(60% 50% at 18% 10%, rgba(255, 212, 102, 0.14), transparent 65%),
+      radial-gradient(60% 50% at 85% 90%, rgba(56, 242, 255, 0.14), transparent 65%),
+      var(--void-0);
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  h1 { margin: 0; font-family: var(--font-tech); font-size: 42px; color: #fff; }
+  .lead { margin: 6px 0 0; font-size: 18px; color: var(--ink-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .card { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .card h2 { margin: 0; font-size: 24px; color: var(--gold); }
+  .card p { margin: 0; font-size: 16px; color: var(--ink-2); flex: 1; line-height: 1.5; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="tech" style="color:var(--cyan);letter-spacing:.2em;font-size:14px;font-weight:700">ECHOES OF LUMEN · CELESTIAL KINETIC UI V2</div>
+      <h1>UI/UX Redesign Mockups — antigravity-v2</h1>
+      <p class="lead">แก้ขอบตัดมุมแหว่ง 100% · ขยายฟอนต์ไทย +35–50% · ลดกล่องแดชบอร์ด · เติมเอฟเฟกต์โต้ตอบสด (3D Foil Tilt, Starlight Tether, Cinema Parry, Orbital Hover, Starburst Ripple)</p>
+    </header>
+    <section class="grid">
+      <article class="k-glass card">
+        <h2>03 · ห้องควบคุม (Bridge v2)</h2>
+        <p>เมนู Kinetic Rail ไร้กล่องอักษรใหญ่ 24px, เข็มทิศดวงดาวหมุนหลัง No.37, และปุ่ม Launch Dual-Layer Bevel ขอบคมครบทุกมุม</p>
+        <div class="btns">
+          <a class="k-cta" href="03-control-room.html">เปิดห้องควบคุม v2</a>
+        </div>
+      </article>
+      <article class="k-glass card">
+        <h2>01 · ไฟต์ HUD v2</h2>
+        <p>กลุ่มดาว Aries ไร้กรอบลอยอิสระ + เส้นแสง Starlight Tether เชื่อมตอนชี้การ์ด + Cinema Letterbox Parry + การ์ด 3D Foil Tilt</p>
+        <div class="btns">
+          <a class="k-cta" href="01-fight-hud.html?state=normal">ปกติ</a>
+          <a class="k-cta k-cta--cyan" href="01-fight-hud.html?state=parry">Parry Cinema</a>
+          <a class="k-ghost" href="01-fight-hud.html?state=lowhp">HP ต่ำ</a>
+        </div>
+      </article>
+      <article class="k-glass card">
+        <h2>02 · หน้าชนะ / เลือกกำลังเสริม v2</h2>
+        <p>ปกนิตยสารอนิเมะ VICTORY หลัง Phobos, แถบสรุปเส้นเดียว, การ์ด 3D Foil พร้อมป้ายแนะนำการเข้าคู่เด็ค</p>
+        <div class="btns">
+          <a class="k-cta" href="02-victory-reward.html">เปิดหน้าชนะ v2</a>
+        </div>
+      </article>
+      <article class="k-glass card">
+        <h2>04 · ทีมล้ม (Clone Reboot v2)</h2>
+        <p>แทนที่พื้นม่วงพาสเทลด้วยฉากปลุกร่างโคลน NO.37 V2 → V3 โทน Sci-Fi เดียวกันทั้งเกม พร้อมปุ่มลงสนามใหม่ 1 คลิก</p>
+        <div class="btns">
+          <a class="k-cta k-cta--crimson" href="04-defeat.html">เปิดหน้าทีมล้ม v2</a>
+        </div>
+      </article>
+    </section>
+  </main>
+<script src="fx-v2.js"></script>
+</body>
+</html>

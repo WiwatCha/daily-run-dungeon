@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echoes of Lumen v2 — 03 ห้องควบคุม (Celestial Kinetic UI)</title>
+<link rel="stylesheet" href="tokens-v2.css">
+<style>
+  body {
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    background: #040710;
+  }
+
+  .bridge {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: clamp(14px, 1.8vw, 24px) clamp(16px, 2.4vw, 38px) clamp(16px, 2vw, 28px);
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .bridge__bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(50% 62% at 44% 52%, rgba(185, 117, 255, 0.16), transparent 65%),
+      radial-gradient(45% 55% at 86% 65%, rgba(255, 110, 44, 0.14), transparent 65%),
+      linear-gradient(90deg, rgba(4, 7, 16, 0.62) 0%, rgba(4, 7, 16, 0.1) 46%, rgba(4, 7, 16, 0.86) 100%),
+      linear-gradient(180deg, rgba(4, 7, 16, 0.72) 0%, transparent 22%, transparent 72%, rgba(4, 7, 16, 0.92) 100%),
+      url('../../art/bridge/dmg.webp') center / cover no-repeat;
+    z-index: 0;
+  }
+
+  /* Rotating Celestial Star-Compass behind Commander No.37 */
+  .compass-ring {
+    position: absolute;
+    left: 42%;
+    top: 50%;
+    width: min(56vw, 720px);
+    height: min(56vw, 720px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.34;
+    animation: spinSlow 48s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* ===== TOP BAR ===== */
+  .br-top {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .brand__logo {
+    font-family: var(--font-tech);
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(22px, 2vw, 32px);
+    line-height: 0.95;
+    letter-spacing: 0.05em;
+    background: linear-gradient(180deg, #fff 0%, #c9fbff 55%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 16px rgba(56, 242, 255, 0.45));
+  }
+  .brand__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(13px, 1vw, 16px);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .brand__status .dot {
+    width: 9px;
+    height: 9px;
+    background: var(--crimson);
+    transform: rotate(45deg);
+    box-shadow: 0 0 12px var(--crimson);
+    flex: none;
+  }
+  .brand__status .warn { color: #ff8ea2; font-weight: 700; }
+  .brand__status b { color: var(--cyan); }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .res-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
+    font-family: var(--font-tech);
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+  }
+  .res-pill img { width: 22px; height: 22px; flex: none; object-fit: contain; }
+  .util-btn {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 17px;
+  }
+
+  /* ===== MAIN WORKSPACE (Responsive down to 960px split-pane!) ===== */
+  .br-main {
+    position: relative;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 500px);
+    align-items: end;
+    gap: clamp(14px, 2vw, 28px);
+    min-height: 0;
+  }
+
+  /* Left/Center Hero Showcase: Nova & Commander Plate strictly anchored at LOWER-LEFT so No.37's face is NEVER covered! */
+  .hero-stage {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-art {
+    position: absolute;
+    left: clamp(54%, 58%, 62%);
+    bottom: -24px;
+    transform: translateX(-50%);
+    height: 106%;
+    width: auto;
+    object-fit: contain;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 0 28px rgba(185, 117, 255, 0.36)) drop-shadow(0 28px 40px rgba(0, 0, 0, 0.85));
+    animation: heroFloat 5s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-6px); }
+  }
+
+  /* Lower-left dock: Nova comm sits cleanly directly ABOVE Commander plate — NEVER near No.37's face! */
+  .left-dock {
+    position: relative;
+    z-index: 5;
+    width: clamp(320px, 29vw, 440px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nova-comm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    width: 100%;
+  }
+  .nova-comm img {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    border: 2px solid var(--cyan);
+    object-fit: cover;
+    object-position: top;
+    flex: none;
+  }
+  .nova-comm__who {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+  }
+  .nova-comm__txt {
+    font-size: clamp(14px, 0.95vw, 16px);
+    font-weight: 500;
+    line-height: 1.35;
+    color: #fff;
+  }
+
+  .cmd-plate {
+    padding: 16px 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cmd-plate__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cmd-plate__kicker {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+  }
+  .cmd-plate__name {
+    font-family: var(--font-tech);
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(30px, 2.4vw, 40px);
+    line-height: 1;
+    color: #fff;
+  }
+  .cmd-plate__tag {
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(56, 242, 255, 0.55);
+    background: rgba(56, 242, 255, 0.14);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .cmd-plate__loadout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .gun-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 50px;
+    justify-content: flex-start;
+    font-size: clamp(13.5px, 0.95vw, 16.5px);
+    white-space: nowrap;
+  }
+  .gun-chip img {
+    width: 40px;
+    height: 28px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(56, 242, 255, 0.6));
+    flex: none;
+  }
+
+  /* ===== RIGHT SIDE: BORDERLESS KINETIC RAIL + STAR-CORE LAUNCH POD ===== */
+  .right-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .kinetic-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: clamp(52px, 5.4vh, 62px);
+    padding: 0 18px 0 22px;
+    border: 0;
+    border-left: 3px solid rgba(56, 242, 255, 0.32);
+    background: linear-gradient(90deg, rgba(14, 26, 54, 0.76) 0%, rgba(8, 15, 34, 0.3) 100%);
+    color: #fff;
+    font-family: var(--font-ui);
+    cursor: pointer;
+    text-align: left;
+    border-radius: 0 6px 6px 0;
+    transition:
+      transform 140ms var(--ease-snap),
+      background 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+  .rail-item::before {
+    content: '✦';
+    position: absolute;
+    left: -13px;
+    font-size: 18px;
+    color: var(--gold);
+    text-shadow: 0 0 14px var(--gold);
+    opacity: 0;
+    transform: scale(0.3) rotate(-90deg);
+    transition: transform 160ms var(--ease-spring), opacity 140ms ease;
+  }
+  .rail-item:hover {
+    transform: translateX(10px);
+    border-left-color: var(--gold);
+    background: linear-gradient(90deg, rgba(255, 212, 102, 0.22) 0%, rgba(16, 32, 68, 0.68) 75%, rgba(8, 15, 34, 0.24) 100%);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+  .rail-item:hover::before {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  .rail-item:active {
+    transform: translateX(6px) scale(0.98);
+    transition-duration: 65ms;
+  }
+  .rail-item__ico {
+    width: 30px;
+    text-align: center;
+    font-size: 22px;
+    color: var(--cyan);
+    flex: none;
+    transition: color 140ms ease, transform 160ms var(--ease-spring);
+  }
+  .rail-item:hover .rail-item__ico {
+    color: var(--gold);
+    transform: scale(1.18);
+  }
+  .rail-item__label {
+    font-size: clamp(18px, 1.35vw, 24px);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .rail-item__badge {
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(56, 242, 255, 0.14);
+    border: 1px solid rgba(56, 242, 255, 0.36);
+    font-family: var(--font-tech);
+    font-weight: 700;
+    font-size: clamp(13px, 0.9vw, 16px);
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+  .rail-item--violet .rail-item__ico,
+  .rail-item--violet .rail-item__badge {
+    color: #dfc2ff;
+    border-color: rgba(185, 117, 255, 0.48);
+    background: rgba(185, 117, 255, 0.16);
+  }
+
+  .locked-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: clamp(12.5px, 0.85vw, 15px);
+    color: var(--ink-3);
+    background: rgba(6, 11, 24, 0.62);
+    border-radius: 4px;
+    border: 1px dashed rgba(166, 185, 224, 0.25);
+  }
+
+  /* Hero Star-Core Launch Pod */
+  .launch-pod {
+    padding: clamp(16px, 1.4vw, 22px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background:
+      radial-gradient(65% 90% at 14% 34%, rgba(255, 108, 42, 0.28), transparent 72%),
+      linear-gradient(155deg, rgba(24, 30, 62, 0.92), rgba(8, 12, 26, 0.95));
+  }
+  .launch-pod__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .planet-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  .planet-orb {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, #fff6cc, #ff6a28 48%, #590a04 88%);
+    box-shadow: 0 0 28px rgba(255, 106, 40, 0.72), inset 0 0 12px rgba(255, 240, 180, 0.4);
+  }
+  .planet-orbit {
+    position: absolute;
+    width: 76px;
+    height: 26px;
+    border: 1.5px solid rgba(255, 212, 102, 0.75);
+    border-radius: 50%;
+    transform: rotate(-22deg);
+    box-shadow: 0 0 10px rgba(255, 212, 102, 0.5);
+  }
+  .launch-pod__kicker {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+  }
+  .launch-pod__title {
+    font-size: clamp(24px, 1.8vw, 32px);
+    font-weight: 800;
+    line-height: 1.05;
+    color: #fff;
+  }
+  .launch-pod__desc {
+    font-size: clamp(13.5px, 0.9vw, 16px);
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+  .launch-cta {
+    width: 100%;
+    min-height: 60px;
+    font-size: clamp(20px, 1.5vw, 26px);
+  }
+
+  .mob-nav { display: none; }
+
+  /* ===== MOBILE PORTRAIT (<= 820px) ===== */
+  @media (max-width: 820px) {
+    .bridge {
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(76px + env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+    .brand__logo { font-size: 21px; }
+    .brand__status { font-size: 12.5px; gap: 6px; }
+    .res-pill { height: 34px; padding: 0 10px; font-size: 14px; gap: 5px; }
+    .res-pill img { width: 18px; height: 18px; }
+    .util-btn { display: none; }
+
+    .br-main {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+      gap: 10px;
+    }
+    .nova-comm, .kinetic-rail, .locked-strip { display: none; }
+    .compass-ring { width: 380px; height: 380px; left: 50%; top: 36%; }
+    .hero-art { left: 52%; height: 104%; bottom: -8px; }
+
+    .left-dock { width: 100%; }
+    .cmd-plate { padding: 12px 14px; gap: 8px; }
+    .cmd-plate__kicker { font-size: 11px; }
+    .cmd-plate__name { font-size: 26px; }
+    .cmd-plate__tag { font-size: 12px; padding: 2px 8px; }
+    .gun-chip { min-height: 44px; padding: 6px 10px; font-size: 14px; }
+    .gun-chip img { width: 32px; height: 22px; }
+
+    .right-col { height: auto; }
+    .launch-pod { padding: 12px 14px; gap: 10px; }
+    .planet-wrap { width: 52px; height: 52px; }
+    .planet-orb { width: 44px; height: 44px; }
+    .planet-orbit { width: 58px; height: 20px; }
+    .launch-pod__kicker { font-size: 11px; }
+    .launch-pod__title { font-size: 22px; }
+    .launch-pod__desc { font-size: 13px; }
+    .launch-cta { min-height: 52px; font-size: 19px; }
+
+    .mob-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(5, 9, 22, 0.96);
+      border-top: 1px solid rgba(255, 212, 102, 0.42);
+    }
+    .mob-nav button {
+      all: unset;
+      cursor: pointer;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-3);
+      position: relative;
+    }
+    .mob-nav button.on { color: var(--gold); }
+    .mob-nav button.on::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 18%;
+      right: 18%;
+      height: 3px;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+  }
+</style>
+</head>
+<body>
+  <nav class="v2-bar" aria-label="v2 Mockup Switcher">
+    <span style="color:var(--cyan);font-weight:800;padding-inline:4px">V2</span>
+    <a href="01-fight-hud.html">01 ไฟต์ HUD</a>
+    <a href="02-victory-reward.html">02 ชนะ</a>
+    <a href="03-control-room.html" class="on">03 ห้องควบคุม</a>
+    <a href="04-defeat.html">04 ทีมล้ม</a>
+  </nav>
+
+  <div class="bridge">
+    <div class="bridge__bg"></div>
+
+    <!-- Rotating Celestial Star-Compass behind Commander No.37 -->
+    <svg class="compass-ring" viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="186" stroke="#38f2ff" stroke-width="1" stroke-dasharray="6 8"/>
+      <circle cx="200" cy="200" r="150" stroke="#ffd466" stroke-width="1.2" opacity="0.7"/>
+      <circle cx="200" cy="200" r="110" stroke="#b975ff" stroke-width="1" stroke-dasharray="3 6"/>
+      <path d="M200 10 L206 42 L200 50 L194 42 Z" fill="#ffd466"/>
+      <path d="M200 390 L206 358 L200 350 L194 358 Z" fill="#38f2ff"/>
+      <path d="M10 200 L42 194 L50 200 L42 206 Z" fill="#38f2ff"/>
+      <path d="M390 200 L358 194 L350 200 L358 206 Z" fill="#38f2ff"/>
+    </svg>
+
+    <!-- TOP BAR -->
+    <header class="br-top k-enter" style="--i:0">
+      <div class="brand">
+        <div class="brand__logo">ECHOES OF LUMEN</div>
+        <div class="brand__status">
+          <span class="dot"></span>
+          <span><span class="warn">ตัวถังยานเสียหาย 68%</span> · โคลน <b>No.37 V2</b> · ลูกเรือ <b>8/37</b></span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <div class="k-glass res-pill"><img src="../../art/ui_coin.webp" alt="Coin"> 120</div>
+        <div class="k-glass res-pill"><span style="color:var(--cyan)">💎</span> 2</div>
+        <button class="k-ghost util-btn" title="เพลงประกอบ">♫</button>
+        <button class="k-ghost util-btn" title="ตั้งค่า">⚙</button>
+        <button class="k-ghost util-btn">เมนูหลัก</button>
+      </div>
+    </header>
+
+    <!-- MAIN BRIDGE WORKSPACE -->
+    <main class="br-main">
+      <!-- Left/Center: No.37 face 100% clear; Nova & Commander docked safely at bottom-left -->
+      <section class="hero-stage">
+        <img class="hero-art" src="../../art/heroes/c37_full.webp" alt="Commander No.37">
+
+        <div class="left-dock">
+          <div class="k-glass nova-comm k-enter" style="--i:1">
+            <img src="../../art/nova/happy.webp" alt="Nova">
+            <div>
+              <div class="nova-comm__who tech">NOVA · AI NAVIGATOR</div>
+              <div class="nova-comm__txt">ดาว Ignis พร้อมลงจอดแล้วค่ะผู้บัญชาการ เช็กเด็คแล้วออกลุยกันเลย!</div>
+            </div>
+          </div>
+
+          <div class="k-glass cmd-plate k-enter" style="--i:2">
+            <div class="cmd-plate__row">
+              <div>
+                <div class="cmd-plate__kicker tech">COMMANDER UNIT</div>
+                <div class="cmd-plate__name">NO.37</div>
+              </div>
+              <span class="cmd-plate__tag tech">CLONE V2</span>
+            </div>
+            <div class="cmd-plate__loadout">
+              <button class="k-cta k-cta--cyan gun-chip">
+                <img src="../../art/ark/gun_holo.webp" alt="ARK-37">
+                <span>ARK-37 LV.1</span>
+              </button>
+              <button class="k-cta k-cta--cyan gun-chip">
+                <span style="color:var(--gold);font-size:18px">✦</span>
+                <span>สายสมดุล 8/8</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Borderless Kinetic Rail + Star-Core Launch Pod -->
+      <aside class="right-col">
+        <div style="display:flex;flex-direction:column;gap:12px" class="k-enter" style="--i:3">
+          <nav class="kinetic-rail" aria-label="เมนูหลักยาน">
+            <button class="rail-item">
+              <span class="rail-item__ico">✦</span>
+              <span class="rail-item__label">แผนที่ดาว</span>
+              <span class="rail-item__badge">IGNIS</span>
+            </button>
+            <button class="rail-item">
+              <span class="rail-item__ico">▤</span>
+              <span class="rail-item__label">จัดทีม &amp; เลือกสาย</span>
+              <span class="rail-item__badge">8 / 8</span>
+            </button>
+            <button class="rail-item">
+              <span class="rail-item__ico">◎</span>
+              <span class="rail-item__label">อัปเกรดปืน ARK-37</span>
+              <span class="rail-item__badge">LV.1</span>
+            </button>
+            <button class="rail-item rail-item--violet">
+              <span class="rail-item__ico">◈</span>
+              <span class="rail-item__label">บันทึกลูกเรือ</span>
+              <span class="rail-item__badge">8 / 37</span>
+            </button>
+            <button class="rail-item">
+              <span class="rail-item__ico">★</span>
+              <span class="rail-item__label">ความสำเร็จกัปตัน</span>
+              <span class="rail-item__badge">รับ 💎</span>
+            </button>
+          </nav>
+
+          <div class="locked-strip">
+            <span>🔒</span>
+            <span>ยาน ARK · ร้านค้า · บททดสอบดาว — ปลดล็อกหลังผ่าน Ignis</span>
+          </div>
+        </div>
+
+        <section class="k-glass k-glass--gold launch-pod k-enter" style="--i:4">
+          <div class="launch-pod__top">
+            <div class="planet-wrap" aria-hidden="true">
+              <div class="planet-orb"></div>
+              <div class="planet-orbit"></div>
+            </div>
+            <div>
+              <div class="launch-pod__kicker tech">NEXT MISSION · LAYER 1/10</div>
+              <div class="launch-pod__title">IGNIS · ดาวเพลิง</div>
+              <div class="launch-pod__desc">ดาวเพลิงใต้ฟ้าสีเลือด — กู้คืนกัปตัน Scarlet</div>
+            </div>
+          </div>
+          <button class="k-cta launch-cta">
+            <span>ออกปฏิบัติการ · LAUNCH ▸▸</span>
+            <kbd class="k-kbd">ENTER</kbd>
+          </button>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Mobile Nav -->
+    <nav class="mob-nav" aria-label="เมนูมือถือ">
+      <button class="on"><span>⌂</span><span>สะพาน</span></button>
+      <button><span>✦</span><span>แผนที่</span></button>
+      <button><span>▤</span><span>จัดทีม</span></button>
+      <button><span>◎</span><span>ปืน</span></button>
+      <button><span>◈</span><span>บันทึก</span></button>
+    </nav>
+  </div>
+<script src="fx-v2.js"></script>
+</body>
+</html>

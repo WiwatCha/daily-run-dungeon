@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Echoes of Lumen v2 — 01 ไฟต์ HUD (Celestial Kinetic UI)</title>
+<link rel="stylesheet" href="tokens-v2.css">
+<style>
+  body {
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    background: #040710;
+  }
+
+  .battle {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: clamp(12px, 1.3vw, 18px) clamp(14px, 1.8vw, 26px) clamp(12px, 1.2vw, 16px);
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .battle__bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(56% 50% at 50% 42%, rgba(255, 72, 36, 0.18), transparent 68%),
+      linear-gradient(180deg, rgba(4, 7, 16, 0.48) 0%, rgba(4, 7, 16, 0.08) 44%, rgba(4, 7, 16, 0.9) 100%),
+      url('../../art/bg/fire.webp') center / cover no-repeat;
+    z-index: 0;
+  }
+
+  /* Cinema Letterbox Bars for Parry QTE */
+  .cinema-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: #02040a;
+    z-index: 50;
+    transition: transform 200ms var(--ease-snap);
+  }
+  .cinema-bar--top {
+    top: 0;
+    height: 12vh;
+    transform: translateY(-102%);
+    border-bottom: 2px solid var(--gold);
+    pointer-events: none;
+  }
+  .cinema-bar--bot {
+    bottom: 0;
+    height: 19vh;
+    transform: translateY(102%);
+    border-top: 2px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 18px;
+  }
+  body[data-state="parry"] .cinema-bar--top,
+  body[data-state="parry"] .cinema-bar--bot { transform: translateY(0); }
+
+  /* Hide outer combat widgets cleanly during Parry Cinema */
+  body[data-state="parry"] .top-row,
+  body[data-state="parry"] .bot-dock,
+  body[data-state="parry"] .callout,
+  body[data-state="parry"] .aries-float {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  /* Anime Speed Lines during Parry QTE */
+  .speedlines {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(56, 242, 255, 0.08) 0 1.4deg, transparent 1.4deg 7deg);
+    transition: opacity 180ms ease;
+  }
+  body[data-state="parry"] .speedlines { opacity: 1; }
+
+  /* Low HP Full-Screen Heartbeat Vignette */
+  .lowhp-vig {
+    position: fixed;
+    inset: 0;
+    z-index: 42;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 44%, rgba(255, 23, 64, 0.56) 100%);
+    transition: opacity 220ms ease;
+  }
+  body[data-state="lowhp"] .lowhp-vig {
+    opacity: 1;
+    animation: lowBeat 0.85s ease-in-out infinite;
+  }
+  @keyframes lowBeat { 0%,100% { opacity: 0.68; } 50% { opacity: 1; } }
+
+  /* Live Starlight Tether SVG overlay */
+  .tether-svg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 25;
+    pointer-events: none;
+  }
+  #tetherPath {
+    fill: none;
+    stroke: url(#tetherGrad);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-dasharray: 10 6;
+    opacity: 0;
+    filter: drop-shadow(0 0 10px #ff4468);
+    transition: opacity 160ms ease;
+    animation: tetherFlow 600ms linear infinite;
+  }
+  #tetherPath.on { opacity: 1; }
+  @keyframes tetherFlow { to { stroke-dashoffset: -32; } }
+
+  /* Enemy Sprite Stage — Sized with strict center safe zone so Aries NEVER overlaps Hornet! */
+  .foe-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding-bottom: 145px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .foe-stage img {
+    width: min(31vw, 450px);
+    max-height: 46vh;
+    object-fit: contain;
+    filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 30px rgba(255, 56, 88, 0.34));
+    animation: foeBob 3.6s ease-in-out infinite;
+    transition: transform 180ms var(--ease-snap), filter 120ms ease;
+  }
+  body[data-state="parry"] .foe-stage { padding-bottom: 70px; }
+  body[data-state="parry"] .foe-stage img {
+    width: min(36vw, 490px);
+    max-height: 54vh;
+    filter: drop-shadow(0 0 42px rgba(255, 23, 64, 0.72));
+  }
+  .foe-stage img.parried {
+    animation: none !important;
+    transform: scale(0.92) translateY(-18px) rotate(-6deg) !important;
+    filter: brightness(2.8) drop-shadow(0 0 56px #ffd466) !important;
+  }
+  @keyframes foeBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+  /* ===== TOP TELEMETRY ===== */
+  .top-row {
+    position: relative;
+    z-index: 12;
+    display: grid;
+    grid-template-columns: clamp(230px, 20vw, 320px) minmax(320px, 640px) clamp(290px, 24vw, 430px);
+    justify-content: space-between;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .tl-box { display: flex; flex-direction: column; gap: 8px; }
+  .stage-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    font-size: clamp(14px, 1.1vw, 18px);
+    font-weight: 800;
+  }
+  .stage-chip .layer { margin-left: auto; font-size: clamp(12px, 0.9vw, 15px); color: var(--cyan); }
+  .o2-row { display: flex; gap: 8px; }
+  .pause-btn { width: 46px; min-height: 52px; padding: 0; font-size: 16px; }
+  .o2-card { flex: 1; display: flex; align-items: center; gap: 10px; padding: 7px 12px; }
+  .o2-card__val { font-size: clamp(20px, 1.5vw, 26px); font-weight: 700; color: #9effdc; line-height: 1; }
+  .o2-card__bar { height: 9px; margin-top: 4px; grid-template-columns: repeat(10, 1fr); }
+
+  /* Enemy Boss/Foe Bar */
+  .foe-bar { padding: 10px 18px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .foe-bar__head { display: flex; align-items: baseline; gap: 10px; }
+  .foe-bar__name { font-size: clamp(17px, 1.4vw, 24px); font-weight: 800; color: #fff; white-space: nowrap; }
+  .foe-bar__t {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(255, 56, 88, 0.22);
+    border: 1px solid rgba(255, 56, 88, 0.55);
+    color: #ffa6b6;
+    font-size: clamp(13px, 0.9vw, 16px);
+    font-weight: 700;
+  }
+  .foe-bar__hp { font-size: clamp(17px, 1.35vw, 24px); font-weight: 700; font-style: italic; color: #ffb0be; white-space: nowrap; }
+  .foe-segs { height: 22px; grid-template-columns: repeat(24, 1fr); }
+  .break-row { display: flex; align-items: center; gap: 8px; }
+  .break-cells { flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .break-cells i {
+    display: block;
+    height: 11px;
+    transform: skewX(-28deg);
+    background: rgba(56, 242, 255, 0.14);
+    border: 1px solid rgba(56, 242, 255, 0.36);
+    transition: background 200ms ease, box-shadow 200ms ease;
+  }
+  .break-cells i.on {
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(185, 117, 255, 0.8);
+  }
+  .break-tag { font-size: 12px; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+
+  /* Enemy Next Move */
+  .intent-card { padding: 10px 16px; display: flex; flex-direction: column; gap: 5px; }
+  .intent-card__top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: #ff9eb0; }
+  .lethal-pill { display: none; padding: 2px 10px; border-radius: 3px; background: var(--danger); color: #fff; font-size: 12px; }
+  body[data-state="lowhp"] .lethal-pill { display: inline-block; }
+  .intent-card__main { display: flex; align-items: baseline; gap: 8px; }
+  .intent-card__dmg { font-size: clamp(22px, 1.8vw, 32px); font-weight: 700; font-style: italic; color: #fff; line-height: 1; }
+  .intent-card__name { font-size: clamp(16px, 1.2vw, 22px); font-weight: 800; color: #ffe0e6; }
+  .intent-card__cd { margin-left: auto; font-size: clamp(20px, 1.5vw, 28px); font-weight: 700; font-style: italic; color: var(--crimson); }
+  .intent-card__sub { font-size: clamp(12.5px, 0.85vw, 15px); color: var(--ink-1); }
+  .intent-bar { height: 5px; background: rgba(255, 255, 255, 0.15); border-radius: 3px; overflow: hidden; }
+  .intent-bar i { display: block; width: 68%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--crimson)); }
+
+  /* ===== MIDDLE STAGE: SAFE 3-ZONE GRID (Aries pinned far-right, NEVER overlaps Enemy!) ===== */
+  .mid-stage {
+    position: relative;
+    z-index: 14;
+    display: grid;
+    grid-template-columns: minmax(210px, 22%) minmax(0, 1fr) minmax(200px, 22%);
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .callout {
+    pointer-events: auto;
+    align-self: end;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 340px;
+  }
+  .callout img { width: 52px; height: 52px; border-radius: 6px; border: 2px solid var(--cyan); object-fit: cover; object-position: top; flex: none; }
+  body[data-state="lowhp"] .callout img { border-color: var(--crimson); }
+  .callout__who { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--cyan); }
+  body[data-state="lowhp"] .callout__who { color: #ff8096; }
+  .callout__txt { font-size: clamp(13px, 0.9vw, 15.5px); font-weight: 600; line-height: 1.3; color: #fff; }
+  .callout__txt b { color: var(--gold); }
+
+  /* Right Safe-Zone Aries Constellation (Always hugs far right, scales cleanly on narrow panes!) */
+  .aries-float {
+    pointer-events: auto;
+    justify-self: end;
+    width: clamp(190px, 17vw, 248px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 8px;
+    position: relative;
+    background: radial-gradient(ellipse at center, rgba(18, 12, 42, 0.56) 0%, rgba(8, 12, 28, 0.18) 65%, transparent 100%);
+    border-radius: 14px;
+  }
+  .aries-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(13px, 0.95vw, 16px);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(56, 242, 255, 0.7);
+  }
+  .aries-head b { color: var(--gold); }
+  .aries-svg { width: 100%; height: auto; aspect-ratio: 240 / 130; overflow: visible; }
+  .star-active { transform-box: fill-box; transform-origin: center; animation: starBeat 1s ease-in-out infinite; }
+  @keyframes starBeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+  .wild-orb-btn { width: 100%; min-height: 44px; padding: 0 12px; font-size: clamp(13.5px, 0.95vw, 16px); }
+
+  /* ============================================================================
+     INTERACTIVE STARLIGHT CONDUCTOR RAIL — PARRY CINEMA (FEEDBACK #7)
+     ============================================================================ */
+  .parry-arena {
+    position: fixed;
+    inset: 12vh 0 19vh 0;
+    z-index: 60;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    touch-action: none;
+  }
+  body[data-state="parry"] .parry-arena { display: flex; }
+
+  .parry-hud-top {
+    position: absolute;
+    top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 65;
+  }
+  .bt-badge {
+    padding: 5px 18px;
+    border-radius: 4px;
+    background: rgba(4, 24, 18, 0.92);
+    border: 2px solid var(--emerald);
+    color: var(--emerald);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    box-shadow: 0 0 24px rgba(44, 245, 172, 0.55);
+  }
+  .combo-pill {
+    padding: 5px 16px;
+    border-radius: 4px;
+    background: rgba(255, 212, 102, 0.16);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-family: var(--font-tech);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .conductor-svg {
+    width: min(88vw, 760px);
+    height: min(56vh, 410px);
+    overflow: visible;
+    cursor: crosshair;
+  }
+
+  /* Enemy hazard rail */
+  .rail-bg {
+    fill: none;
+    stroke: rgba(255, 34, 72, 0.28);
+    stroke-width: 26;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rail-core {
+    fill: none;
+    stroke: #ff3858;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 14 10;
+    animation: railFlow 480ms linear infinite;
+    filter: drop-shadow(0 0 8px #ff2448);
+  }
+  @keyframes railFlow { to { stroke-dashoffset: -48; } }
+
+  /* Next ghost rail preview for Multi-Flurry (25% faint, zero clutter!) */
+  .rail-ghost {
+    fill: none;
+    stroke: rgba(56, 242, 255, 0.34);
+    stroke-width: 3;
+    stroke-dasharray: 7 9;
+    stroke-linecap: round;
+  }
+
+  /* Ignited player blade path (Transforms red rail into blazing Gold-Cyan Starlight!) */
+  .rail-ignited {
+    fill: none;
+    stroke: url(#bladeGrad);
+    stroke-width: 11;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 14px #ffd466) drop-shadow(0 0 26px #38f2ff);
+  }
+
+  /* Live player pointer ribbon */
+  .blade-trail {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 12px #38f2ff) drop-shadow(0 0 24px #ffd466);
+  }
+
+  /* Approach ring shrinking cleanly onto Start Node ① */
+  .approach-ring {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 3.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: approachShrink 1.35s cubic-bezier(0.2, 0.7, 0.4, 1) infinite;
+  }
+  @keyframes approachShrink {
+    0% { transform: scale(2.4); opacity: 0.15; stroke: #ff4468; }
+    72% { transform: scale(1.0); opacity: 1; stroke: #ffd466; }
+    100% { transform: scale(0.82); opacity: 0; stroke: #ffffff; }
+  }
+
+  /* Perfect Parry Payoff Stamp */
+  .perfect-burst {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .perfect-burst.show {
+    animation: burstShow 1.15s var(--ease-snap) forwards;
+  }
+  @keyframes burstShow {
+    0% { opacity: 0; transform: scale(1.8) rotate(-5deg); }
+    12% { opacity: 1; transform: scale(1) rotate(-3deg); }
+    75% { opacity: 1; transform: scale(1.04) rotate(-3deg); }
+    100% { opacity: 0; transform: scale(1.18) translateY(-18px) rotate(-3deg); }
+  }
+  .perfect-stamp {
+    text-align: center;
+    padding: 14px 44px;
+    background: linear-gradient(90deg, transparent, rgba(14, 10, 2, 0.92) 18%, rgba(14, 10, 2, 0.92) 82%, transparent);
+    border-top: 2px solid var(--gold);
+    border-bottom: 2px solid var(--cyan);
+  }
+  .perfect-stamp b {
+    display: block;
+    font-family: var(--font-tech);
+    font-style: italic;
+    font-size: clamp(42px, 5vw, 76px);
+    line-height: 1;
+    background: linear-gradient(90deg, #ff5fd2, #ffd466, #5fffd2, #38f2ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgba(255, 212, 102, 0.85));
+  }
+  .perfect-stamp span {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.06em;
+  }
+
+  /* Screen Flash on Perfect Hit-Stop */
+  .hit-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 75;
+    background: radial-gradient(circle, rgba(255, 245, 200, 0.85), rgba(56, 242, 255, 0.35) 55%, transparent 80%);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .hit-flash.pop { animation: flashPop 260ms ease-out forwards; }
+  @keyframes flashPop { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+  /* Bottom Cinema Bar Controls (Pattern selector + Auto Demo!) */
+  .parry-cue-line {
+    font-size: clamp(16px, 1.3vw, 22px);
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+  }
+  .parry-cue-line b { color: var(--gold); }
+  .pattern-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pat-btn {
+    all: unset;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: rgba(16, 28, 56, 0.88);
+    border: 1.5px solid rgba(56, 242, 255, 0.38);
+    transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  }
+  .pat-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-2px); }
+  .pat-btn.on { background: var(--gold); border-color: #fff3c4; color: var(--gold-ink); }
+  .pat-btn--demo { background: rgba(44, 245, 172, 0.16); border-color: var(--emerald); color: var(--emerald); }
+
+  /* ===== BOTTOM COMMAND DOCK ===== */
+  .bot-dock {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: clamp(320px, 26vw, 450px) minmax(0, 1fr) clamp(280px, 22vw, 390px);
+    align-items: end;
+    gap: clamp(10px, 1.3vw, 20px);
+  }
+
+  .left-dock { display: flex; flex-direction: column; gap: 8px; }
+  .gun-ult { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 8px; }
+  .gun-plate { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; }
+  .gun-plate img { width: clamp(42px, 3.2vw, 56px); height: 38px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(56, 242, 255, 0.65)); }
+  .gun-plate__ammo { font-size: clamp(20px, 1.4vw, 26px); font-weight: 700; line-height: 1; color: #fff; }
+  .gun-plate__ammo small { font-size: 13px; color: var(--ink-3); }
+
+  /* FEEDBACK #3: PRISMATIC RAINBOW TEAM ULTIMATE! */
+  .ult-plate {
+    position: relative;
+    padding: 9px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(145deg, rgba(28, 16, 56, 0.88), rgba(8, 14, 34, 0.92));
+  }
+  .ult-plate::before {
+    --bc: #ff5fd2;
+    background:
+      linear-gradient(90deg, #ff5fd2, #ffd25f) 0 0 / 18px 2px no-repeat,
+      linear-gradient(180deg, #ff5fd2, #ffd25f) 0 0 / 2px 18px no-repeat,
+      linear-gradient(90deg, #5fffd2, #5fa8ff) 100% 0 / 18px 2px no-repeat,
+      linear-gradient(180deg, #5fffd2, #5fa8ff) 100% 0 / 2px 18px no-repeat,
+      linear-gradient(90deg, #5fa8ff, #b975ff) 0 100% / 18px 2px no-repeat,
+      linear-gradient(180deg, #5fa8ff, #b975ff) 0 100% / 2px 18px no-repeat,
+      linear-gradient(90deg, #ffd25f, #ff5fd2) 100% 100% / 18px 2px no-repeat,
+      linear-gradient(180deg, #ffd25f, #ff5fd2) 100% 100% / 2px 18px no-repeat;
+    opacity: 0.95;
+  }
+  .ult-plate__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: clamp(12px, 0.85vw, 14.5px);
+    font-weight: 700;
+  }
+  .ult-rainbow-txt {
+    background: linear-gradient(90deg, #ff6ee0 0%, #ffe066 35%, #5fffd2 70%, #66b8ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255, 95, 210, 0.45));
+  }
+  .ult-segs {
+    height: 13px;
+    grid-template-columns: repeat(4, 1fr);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .ult-segs > i.on {
+    background: linear-gradient(90deg, #ff5fd2, #ffd25f, #5fffd2, #5fa8ff, #ff5fd2);
+    background-size: 240% 100%;
+    animation: rainbowFlow 2.2s linear infinite;
+    box-shadow: 0 0 12px rgba(255, 110, 210, 0.65), 0 0 8px rgba(95, 255, 210, 0.5);
+  }
+  @keyframes rainbowFlow { to { background-position: 240% 0; } }
+
+  /* FEEDBACK #4: LIVE ANIMATED ECG WAVEFORM IN TEAM HP! */
+  .vitals { display: grid; grid-template-columns: 1.32fr 0.9fr; gap: 8px; }
+  .hp-plate, .en-plate {
+    padding: 9px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .vital-top { display: flex; align-items: baseline; justify-content: space-between; }
+  .vital-lbl { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--hp-color, var(--emerald)); }
+  .vital-val { font-size: clamp(28px, 2.2vw, 38px); font-weight: 700; font-style: italic; line-height: 0.92; color: var(--hp-bright, #a6ffe0); }
+  .vital-val small { font-size: 16px; color: var(--ink-3); font-style: normal; }
+
+  .ecg-wrap {
+    position: relative;
+    height: 26px;
+    background: rgba(3, 8, 18, 0.72);
+    border: 1px solid color-mix(in srgb, var(--hp-color, var(--emerald)) 32%, transparent);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .ecg-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg, color-mix(in srgb, var(--hp-color, var(--emerald)) 12%, transparent) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(0deg, color-mix(in srgb, var(--hp-color, var(--emerald)) 12%, transparent) 0 1px, transparent 1px 13px);
+    pointer-events: none;
+  }
+  .ecg-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ecg-base {
+    fill: none;
+    stroke: color-mix(in srgb, var(--hp-color, var(--emerald)) 26%, transparent);
+    stroke-width: 1.5;
+  }
+  .ecg-live {
+    fill: none;
+    stroke: var(--hp-color, var(--emerald));
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 95 225;
+    filter: drop-shadow(0 0 6px var(--hp-color, var(--emerald)));
+    animation: ecgSweep var(--ecg-dur, 1.9s) linear infinite;
+  }
+  @keyframes ecgSweep {
+    0% { stroke-dashoffset: 320; }
+    100% { stroke-dashoffset: 0; }
+  }
+  .ecg-bpm {
+    position: absolute;
+    right: 6px;
+    top: 2px;
+    font-family: var(--font-tech);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--hp-color, var(--emerald));
+    opacity: 0.9;
+  }
+
+  .hp-segs { height: 10px; grid-template-columns: repeat(12, 1fr); }
+
+  /* 3 HP States (Normal Emerald / Mid Amber / Low Crimson) */
+  body[data-hp="normal"] .hp-plate { --hp-color: #2cf5ac; --hp-bright: #a6ffe0; --ecg-dur: 1.9s; }
+  body[data-hp="mid"] .hp-plate { --hp-color: #ffd466; --hp-bright: #fff0b3; --ecg-dur: 1.15s; }
+  body[data-hp="mid"] .hp-plate::before { --bc: #ffd466; }
+  body[data-hp="low"] .hp-plate {
+    --hp-color: #ff3858;
+    --hp-bright: #ff6e87;
+    --ecg-dur: 0.62s;
+    background:
+      repeating-linear-gradient(-45deg, rgba(255, 23, 64, 0.22) 0 10px, transparent 10px 20px),
+      linear-gradient(155deg, rgba(64, 8, 22, 0.92), rgba(20, 4, 10, 0.95));
+  }
+  body[data-hp="low"] .hp-plate::before { --bc: var(--danger); }
+
+  .en-cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; height: 14px; margin-top: auto; }
+  .en-cells i { display: block; transform: skewX(-18deg); background: rgba(255, 212, 102, 0.16); border: 1px solid rgba(255, 212, 102, 0.45); }
+  .en-cells i.on { background: linear-gradient(180deg, #fff5be, var(--gold)); border-color: #fff; box-shadow: 0 0 12px rgba(255, 212, 102, 0.8); }
+
+  /* Center Hand (Container-query fluid so cards NEVER overflow at split-screen!) */
+  .hand {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 168px));
+    justify-content: center;
+    align-items: end;
+    gap: clamp(8px, 1vw, 14px);
+  }
+  .slot {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .slot .k-card__name { font-size: clamp(13px, 11cqw, 18px); }
+  .slot .k-card__val { font-size: clamp(12px, 10.5cqw, 18px); padding: 2px 7px; }
+  .slot .k-card__star { font-size: clamp(10px, 7cqw, 12.5px); }
+  .slot.on-star .k-card {
+    border-color: #ff4f7e;
+    box-shadow: 0 0 0 2px rgba(255, 79, 126, 0.6), 0 14px 36px rgba(255, 56, 88, 0.45);
+  }
+  .star-crown {
+    margin-bottom: 5px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ff2b64, #ff6c8f);
+    color: #fff;
+    font-family: var(--font-tech);
+    font-weight: 700;
+    font-size: clamp(10px, 7.5cqw, 12.5px);
+    box-shadow: 0 0 18px rgba(255, 43, 100, 0.8);
+  }
+  .slot__key { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); z-index: 6; }
+  .slot.on-star .slot__key { top: 22px; }
+
+  /* Right Dock */
+  .right-dock { display: grid; grid-template-columns: 1fr 72px; align-items: end; gap: 10px; }
+  .turn-stack { display: flex; flex-direction: column; gap: 8px; }
+  .end-cta { width: 100%; justify-content: space-between; font-size: clamp(13.5px, 0.95vw, 17px); padding: 0 14px; }
+  .next-turn { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+  .next-plate { padding: 7px 8px; display: flex; flex-direction: column; gap: 5px; }
+  .next-thumbs { display: flex; gap: 5px; }
+  .next-thumbs img { width: 38px; height: 52px; border-radius: 4px; object-fit: cover; object-position: top; border: 1px solid rgba(56, 242, 255, 0.45); }
+  .turn-plate { padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .turn-plate__time { font-size: clamp(26px, 2vw, 36px); font-weight: 700; font-style: italic; line-height: 1; color: #fff; }
+  .turn-bar { height: 6px; background: rgba(255, 255, 255, 0.16); border-radius: 3px; overflow: hidden; }
+  .turn-bar i { display: block; width: 78%; height: 100%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+  .sword-box { height: 148px; display: flex; align-items: flex-end; justify-content: center; }
+  .sword-box img { height: 148px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(56, 242, 255, 0.65)); }
+
+  /* ===== MOBILE PORTRAIT (<= 820px) ===== */
+  @media (max-width: 820px) {
+    .battle { padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); gap: 6px; }
+    .top-row { grid-template-columns: 1fr; gap: 6px; }
+    .tl-box { flex-direction: row; gap: 6px; }
+    .stage-chip { flex: 1; padding: 6px 10px; font-size: 14px; }
+    .pause-btn { width: 38px; min-height: 36px; font-size: 13px; }
+    .o2-card { padding: 4px 10px; gap: 6px; }
+    .o2-card__val { font-size: 17px; }
+    .o2-card__bar, .o2-card small { display: none; }
+    .foe-bar { padding: 7px 10px; gap: 4px; }
+    .foe-segs { height: 14px; }
+    .intent-card { padding: 6px 10px; gap: 2px; }
+    .foe-stage { padding-bottom: 310px; }
+    .foe-stage img { width: 46vw; max-height: 19vh; }
+    .mid-stage { grid-template-columns: 1fr; align-items: end; }
+    .callout { display: none; }
+    .aries-float { width: 100%; flex-direction: row; justify-content: space-between; padding: 4px 6px; gap: 8px; }
+    .aries-svg { display: none; }
+    .wild-orb-btn { width: auto; min-height: 36px; padding: 0 12px; font-size: 13px; }
+    .bot-dock { grid-template-columns: 1fr; gap: 6px; }
+    .gun-ult { grid-template-columns: 0.9fr 1.1fr; gap: 6px; }
+    .gun-plate { padding: 5px 8px; }
+    .gun-plate img { width: 34px; height: 24px; }
+    .ult-plate { padding: 5px 8px; gap: 4px; }
+    .vitals { gap: 6px; }
+    .hp-plate, .en-plate { padding: 6px 9px; gap: 3px; }
+    .ecg-wrap { height: 20px; }
+    .vital-val { font-size: 22px; }
+    .hand { gap: 6px; }
+    .slot .k-card__cost { width: 22px; height: 22px; font-size: 13px; top: 4px; left: 4px; }
+    .slot .k-card__role { font-size: 9.5px; padding: 1px 5px; top: 4px; right: 4px; }
+    .slot .k-card__rar, .slot .k-card__star { display: none; }
+    .slot .k-card__body { padding: 5px; }
+    .right-dock { grid-template-columns: 1fr; }
+    .next-plate, .sword-box { display: none; }
+    .turn-stack { flex-direction: row-reverse; }
+    .end-cta { flex: 1; min-height: 44px; justify-content: center; }
+    .next-turn { display: block; width: 116px; }
+    .turn-plate { padding: 5px 10px; height: 100%; }
+    .turn-plate__time { font-size: 20px; }
+  }
+</style>
+</head>
+<body data-state="normal" data-hp="normal">
+  <nav class="v2-bar" aria-label="v2 Mockup Switcher">
+    <span style="color:var(--cyan);font-weight:800;padding-inline:4px">V2</span>
+    <a href="01-fight-hud.html" class="on">01 ไฟต์ HUD</a>
+    <a href="02-victory-reward.html">02 ชนะ</a>
+    <a href="03-control-room.html">03 ห้องควบคุม</a>
+    <a href="04-defeat.html">04 ทีมล้ม</a>
+    <span style="opacity:.35">|</span>
+    <button id="bNorm" class="on" onclick="setFightState('normal')">HP ปกติ</button>
+    <button id="bMid" onclick="setFightState('midhp')">HP กลาง</button>
+    <button id="bLow" onclick="setFightState('lowhp')">HP วิกฤต</button>
+    <button id="bParry" onclick="setFightState('parry')">⚔ Parry Cinema</button>
+  </nav>
+
+  <!-- Cinema Letterbox Bars for Playable Starlight Conductor Parry -->
+  <div class="cinema-bar cinema-bar--top" aria-hidden="true"></div>
+  <div class="cinema-bar cinema-bar--bot">
+    <div class="parry-cue-line" id="parryCue">
+      ลากเมาส์จากจุด <b>①</b> ตามรางแสงและหัวลูกศรศัตรูให้ครบทุกจุดดาว <b>✦</b>!
+    </div>
+    <div class="pattern-bar">
+      <button class="pat-btn on" data-pat="slash" onclick="loadPattern('slash')">⚡ ฟันเดี่ยว</button>
+      <button class="pat-btn" data-pat="W" onclick="loadPattern('W')">★ ซิกแซก W</button>
+      <button class="pat-btn" data-pat="S" onclick="loadPattern('S')">★ โค้งตัว S</button>
+      <button class="pat-btn" data-pat="N" onclick="loadPattern('N')">★ สายฟ้า N</button>
+      <button class="pat-btn" data-pat="flurry" onclick="loadPattern('flurry')">🔥 ฟันรัว 3 ทิศ</button>
+      <button class="pat-btn pat-btn--demo" onclick="playAutoDemo()">▶ เล่นเดโมอัตโนมัติ</button>
+    </div>
+  </div>
+
+  <div class="speedlines" aria-hidden="true"></div>
+  <div class="lowhp-vig" aria-hidden="true"></div>
+  <div class="hit-flash" id="hitFlash" aria-hidden="true"></div>
+
+  <!-- Perfect Parry Payoff Stamp -->
+  <div class="perfect-burst" id="perfectBurst" aria-hidden="true">
+    <div class="perfect-stamp">
+      <b id="perfectTitle">★ PERFECT PARRY!</b>
+      <span id="perfectSub">สะท้อนดาเมจเต็มกำลัง · CORE BREAK +2 · พลังงาน +1⚡</span>
+    </div>
+  </div>
+
+  <!-- PLAYABLE STARLIGHT CONDUCTOR RAIL ARENA -->
+  <section class="parry-arena" id="parryArena" aria-label="Interactive Parry Arena">
+    <div class="parry-hud-top">
+      <div class="bt-badge tech">✦ BULLET TIME · SLOW-MO</div>
+      <div class="combo-pill" id="parryProg">จุดดาว: 0 / 2</div>
+    </div>
+
+    <svg class="conductor-svg" id="conductorSvg" viewBox="0 0 700 360">
+      <defs>
+        <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#38f2ff"/>
+          <stop offset="50%" stop-color="#ffd466"/>
+          <stop offset="100%" stop-color="#ff5fd2"/>
+        </linearGradient>
+        <filter id="starGlow">
+          <feGaussianBlur stdDeviation="4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Ghost next rail (Multi-Flurry preview only) -->
+      <path id="ghostRail" class="rail-ghost" d=""/>
+      <!-- Active enemy hazard rail -->
+      <path id="railBg" class="rail-bg" d=""/>
+      <path id="railCore" class="rail-core" d=""/>
+      <!-- Ignited gold-cyan starlight progress -->
+      <path id="railIgnited" class="rail-ignited" d=""/>
+      <!-- Flowing direction chevrons + Checkpoint nodes -->
+      <g id="railChevrons"></g>
+      <g id="railNodes"></g>
+      <!-- Approaching Enemy Attack Comet gliding along rail -->
+      <g id="enemyComet" filter="url(#starGlow)">
+        <circle r="15" fill="rgba(255,56,88,0.45)" stroke="#ffd466" stroke-width="2.5"/>
+        <circle r="6" fill="#fff"/>
+      </g>
+      <!-- Live user blade slash ribbon -->
+      <polyline id="bladeTrail" class="blade-trail" points=""/>
+    </svg>
+  </section>
+
+  <!-- Live Starlight Tether SVG -->
+  <svg class="tether-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="tetherGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ffd466"/>
+        <stop offset="50%" stop-color="#ff4468"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+    </defs>
+    <path id="tetherPath" d=""/>
+  </svg>
+
+  <div class="battle">
+    <div class="battle__bg"></div>
+
+    <div class="foe-stage">
+      <img id="foeImg" src="../../art/foes/hornet.webp" alt="Hornet Hunter Drone">
+    </div>
+
+    <!-- TOP TELEMETRY -->
+    <header class="top-row k-enter" style="--i:0">
+      <div class="tl-box">
+        <div class="k-glass stage-chip">
+          <span style="color:#ff6a2a">◆</span>
+          <span>IGNIS · ดาวเพลิง</span>
+          <span class="layer tech">ชั้น 1/10</span>
+        </div>
+        <div class="o2-row">
+          <button class="k-ghost pause-btn" title="พักเกม">❚❚</button>
+          <div class="k-glass k-glass--em o2-card">
+            <span style="font-size:22px;color:var(--emerald)">🫁</span>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:baseline">
+                <small class="tech" style="font-size:11px;color:var(--emerald);font-weight:700">O₂ OXYGEN</small>
+                <span class="o2-card__val tech">87%</span>
+              </div>
+              <div class="k-segs k-segs--em o2-card__bar">
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="k-glass k-glass--danger foe-bar">
+        <div class="foe-bar__head">
+          <span style="color:var(--emerald);font-size:18px">⚡</span>
+          <span class="foe-bar__name">Hornet · โดรนนักล่า</span>
+          <span class="foe-bar__t tech">⏱ 75s</span>
+          <span class="foe-bar__hp tech">482K / 602K</span>
+        </div>
+        <div class="k-segs k-segs--foe foe-segs">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+          <i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="break-row">
+          <div class="break-cells" id="breakCells">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+          </div>
+          <span class="break-tag tech" id="breakTag">CORE BREAK 5/8</span>
+        </div>
+      </section>
+
+      <aside class="k-glass k-glass--danger intent-card">
+        <div class="intent-card__top tech">
+          <span>ENEMY NEXT MOVE</span>
+          <span class="lethal-pill">⚠ ท่าปลิดชีพ!</span>
+        </div>
+        <div class="intent-card__main">
+          <span class="intent-card__dmg tech" id="inDmg">7×2</span>
+          <span class="intent-card__name" id="inName">ยิงกราด Strafing Fire</span>
+          <span class="intent-card__cd tech" id="inCd">7.0s</span>
+        </div>
+        <div class="intent-card__sub" id="inSub">เตรียมกางโล่ หรือปัดป้องเมื่อวงแหวนสีทองหดเข้าจุด</div>
+        <div class="intent-bar"><i></i></div>
+      </aside>
+    </header>
+
+    <!-- MIDDLE STAGE: SAFE FAR-RIGHT ARIES (NEVER overlaps Hornet!) -->
+    <main class="mid-stage">
+      <div class="k-glass callout k-enter" id="calloutBox" style="--i:1">
+        <img id="cImg" src="../../art/captains/c37/stoic.webp" alt="Commander">
+        <div>
+          <div class="callout__who tech" id="cWho">COMMANDER NO.37</div>
+          <div class="callout__txt" id="cTxt">ดาวแดง #1 กำลังกะพริบ — ชี้หรือกดการ์ด <b>โจมตี</b> เพื่อเชื่อมดาว!</div>
+        </div>
+      </div>
+
+      <div></div>
+
+      <aside class="aries-float k-enter" style="--i:2">
+        <div class="aries-head tech">♈ ARIES · <b>★ 1/3</b></div>
+        <svg class="aries-svg" viewBox="0 0 240 130">
+          <line x1="36" y1="92" x2="114" y2="64" stroke="rgba(56,242,255,0.55)" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <line x1="114" y1="64" x2="196" y2="34" stroke="#ff4468" stroke-width="3"/>
+          <circle cx="36" cy="92" r="14" fill="rgba(44,245,172,0.18)" stroke="#2cf5ac" stroke-width="2"/>
+          <circle cx="36" cy="92" r="5.5" fill="#2cf5ac"/>
+          <text x="36" y="120" text-anchor="middle" fill="#a8ffe0" font-family="Kanit" font-size="13.5" font-weight="700">3 ฟื้นฟู</text>
+          <circle cx="114" cy="64" r="14" fill="rgba(56,192,255,0.18)" stroke="#38c0ff" stroke-width="2"/>
+          <circle cx="114" cy="64" r="5.5" fill="#38c0ff"/>
+          <text x="114" y="92" text-anchor="middle" fill="#a8e8ff" font-family="Kanit" font-size="13.5" font-weight="700">2 โล่</text>
+          <g id="activeStar" class="star-active">
+            <circle cx="196" cy="34" r="22" fill="rgba(255,68,104,0.28)" stroke="#ff4468" stroke-width="2.5"/>
+            <path d="M196 16 L200.5 29.5 L214 34 L200.5 38.5 L196 52 L191.5 38.5 L178 34 L191.5 29.5 Z" fill="#fff"/>
+          </g>
+          <text x="196" y="72" text-anchor="middle" fill="#ffb0c0" font-family="Kanit" font-size="14" font-weight="800">★1 โจมตี</text>
+        </svg>
+        <button class="k-cta k-cta--cyan wild-orb-btn">
+          <span style="color:var(--gold)">✦</span>
+          <span>จุดดาวอิสระ</span>
+          <kbd class="k-kbd">C</kbd>
+        </button>
+      </aside>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <footer class="bot-dock k-enter" style="--i:3">
+      <section class="left-dock">
+        <div class="gun-ult">
+          <div class="k-glass gun-plate" title="คลิกขวาเพื่อยิงศัตรู">
+            <img src="../../art/ark/gun_holo.webp" alt="ARK-37">
+            <div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--cyan);font-weight:700" class="tech">
+                ARK-37 <kbd class="k-kbd">RMB</kbd>
+              </div>
+              <div class="gun-plate__ammo tech">6<small>/8</small></div>
+            </div>
+          </div>
+
+          <!-- FEEDBACK #3: PRISMATIC RAINBOW TEAM ULTIMATE -->
+          <div class="k-glass ult-plate">
+            <div class="ult-plate__top tech">
+              <span class="ult-rainbow-txt">✦ TEAM ULT · 3/4</span>
+              <kbd class="k-kbd k-kbd--solid">SPACE</kbd>
+            </div>
+            <div class="k-segs ult-segs">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="vitals">
+          <!-- FEEDBACK #4: LIVE ECG HEARTBEAT MONITOR IN TEAM HP -->
+          <div class="k-glass k-glass--em hp-plate" id="hpPlate">
+            <div class="vital-top">
+              <span class="vital-lbl tech" id="hpLbl">TEAM HP</span>
+              <span class="vital-val tech" id="hpNum">52<small>/52</small></span>
+            </div>
+
+            <div class="ecg-wrap" aria-label="Live Heartbeat ECG">
+              <span class="ecg-bpm" id="ecgBpm">72 BPM</span>
+              <svg class="ecg-svg" viewBox="0 0 260 32" preserveAspectRatio="none">
+                <path class="ecg-base" id="ecgBase" d="M0 18 L48 18 L56 14 L63 18 L74 18 L80 4 L87 28 L94 12 L101 18 L156 18 L164 14 L171 18 L182 18 L188 4 L195 28 L202 12 L209 18 L260 18"/>
+                <path class="ecg-live" id="ecgLive" d="M0 18 L48 18 L56 14 L63 18 L74 18 L80 4 L87 28 L94 12 L101 18 L156 18 L164 14 L171 18 L182 18 L188 4 L195 28 L202 12 L209 18 L260 18"/>
+              </svg>
+            </div>
+
+            <div class="k-segs k-segs--em hp-segs" id="hpBar">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+            </div>
+          </div>
+
+          <div class="k-glass k-glass--gold en-plate">
+            <div class="vital-top">
+              <span class="vital-lbl tech" style="color:var(--gold)">⚡ ENERGY</span>
+              <span class="vital-val tech" style="color:var(--gold)">4<small>/5</small></span>
+            </div>
+            <div class="en-cells">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 BIG 3D FOIL HERO CARDS -->
+      <section class="hand">
+        <div class="slot on-star" data-onstar="1">
+          <span class="star-crown">★ ON STAR</span>
+          <kbd class="k-kbd k-kbd--solid slot__key">Q</kbd>
+          <article class="k-card" style="--rar-color: var(--rar-sr); --role-color: var(--role-atk);">
+            <img class="k-card__art" src="../../art/heroes/haumea_card.webp" alt="Haumea">
+            <div class="k-card__scrim"></div>
+            <span class="k-card__cost">1</span>
+            <span class="k-card__role">โจมตี</span>
+            <span class="k-card__rar">SR</span>
+            <div class="k-card__body">
+              <div class="k-card__name">Haumea</div>
+              <div class="k-card__val">⚔ 63.4K</div>
+              <div class="k-card__star">★ ตรงดาว +23.8K</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="slot">
+          <kbd class="k-kbd k-kbd--solid slot__key">W</kbd>
+          <article class="k-card" style="--rar-color: var(--rar-n); --role-color: var(--role-def);">
+            <img class="k-card__art" src="../../art/heroes/sedna_card.webp" alt="Sedna">
+            <div class="k-card__scrim"></div>
+            <span class="k-card__cost">1</span>
+            <span class="k-card__role">ป้องกัน</span>
+            <span class="k-card__rar">N</span>
+            <div class="k-card__body">
+              <div class="k-card__name">Sedna</div>
+              <div class="k-card__val">🛡 +7 โล่</div>
+              <div class="k-card__star">★ ตรงดาว +4 โล่</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="slot on-star" data-onstar="1">
+          <span class="star-crown">★ ON STAR</span>
+          <kbd class="k-kbd k-kbd--solid slot__key">E</kbd>
+          <article class="k-card" style="--rar-color: var(--rar-sr); --role-color: var(--role-atk);">
+            <img class="k-card__art" src="../../art/heroes/eris_card.webp" alt="Eris">
+            <div class="k-card__scrim"></div>
+            <span class="k-card__cost">1</span>
+            <span class="k-card__role">โจมตี</span>
+            <span class="k-card__rar">SR</span>
+            <div class="k-card__body">
+              <div class="k-card__name">Eris</div>
+              <div class="k-card__val">⚔ 31.7K×2</div>
+              <div class="k-card__star">★ ยิงซ้ำ +1 นัด</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="slot">
+          <kbd class="k-kbd k-kbd--solid slot__key">R</kbd>
+          <article class="k-card" style="--rar-color: var(--rar-sr); --role-color: var(--role-def);">
+            <img class="k-card__art" src="../../art/heroes/makemake_card.webp" alt="Makemake">
+            <div class="k-card__scrim"></div>
+            <span class="k-card__cost">1</span>
+            <span class="k-card__role">ป้องกัน</span>
+            <span class="k-card__rar">SR</span>
+            <div class="k-card__body">
+              <div class="k-card__name">Makemake</div>
+              <div class="k-card__val">🛡 +8 โล่</div>
+              <div class="k-card__star">★ โจมตีเท่าโล่</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Right Turn & Sword -->
+      <section class="right-dock">
+        <div class="turn-stack">
+          <button class="k-cta k-cta--cyan end-cta">
+            <span>จบเทิร์นไว (+1⚡)</span>
+            <kbd class="k-kbd">F</kbd>
+          </button>
+          <div class="next-turn">
+            <div class="k-glass next-plate">
+              <span class="tech" style="font-size:11px;color:var(--ink-3);font-weight:700">NEXT 2</span>
+              <div class="next-thumbs">
+                <img src="../../art/heroes/triton_card.webp" alt="Triton">
+                <img src="../../art/heroes/phobos_card.webp" alt="Phobos">
+              </div>
+            </div>
+            <div class="k-glass k-glass--em turn-plate">
+              <span style="font-size:14px;font-weight:700;color:var(--emerald)">● ตาฝ่ายเรา</span>
+              <div class="turn-plate__time tech">7.0s</div>
+              <div class="turn-bar"><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="sword-box">
+          <img src="../../art/ui/mc_sword_arm.webp" alt="Energy Sword">
+        </div>
+      </section>
+    </footer>
+  </div>
+
+<script src="fx-v2.js"></script>
+<script>
+  /* ================= 1. HP + LIVE ECG STATE CONTROLLER ================= */
+  const ECG_PATHS = {
+    normal: 'M0 18 L48 18 L56 14 L63 18 L74 18 L80 5 L87 27 L94 13 L101 18 L156 18 L164 14 L171 18 L182 18 L188 5 L195 27 L202 13 L209 18 L260 18',
+    mid:    'M0 18 L28 18 L34 13 L40 18 L48 18 L53 3 L59 29 L65 11 L71 18 L112 18 L118 13 L124 18 L132 18 L137 3 L143 29 L149 11 L155 18 L196 18 L202 13 L208 18 L216 18 L221 3 L227 29 L233 11 L239 18 L260 18',
+    low:    'M0 18 L16 18 L21 2 L27 30 L33 10 L38 18 L64 18 L69 2 L75 30 L81 10 L86 18 L112 18 L117 2 L123 30 L129 10 L134 18 L160 18 L165 2 L171 30 L177 10 L182 18 L208 18 L213 2 L219 30 L225 10 L230 18 L260 18'
+  };
+
+  function setFightState(st) {
+    document.body.dataset.state = st === 'midhp' ? 'normal' : st;
+    const hpMode = st === 'lowhp' ? 'low' : st === 'midhp' ? 'mid' : 'normal';
+    document.body.dataset.hp = hpMode;
+
+    ['bNorm', 'bMid', 'bLow', 'bParry'].forEach((id, i) =>
+      document.getElementById(id).classList.toggle('on', ['normal', 'midhp', 'lowhp', 'parry'][i] === st)
+    );
+
+    const bar = document.getElementById('hpBar');
+    const cells = bar.querySelectorAll('i');
+    document.getElementById('ecgBase').setAttribute('d', ECG_PATHS[hpMode]);
+    document.getElementById('ecgLive').setAttribute('d', ECG_PATHS[hpMode]);
+
+    if (hpMode === 'low') {
+      document.getElementById('hpLbl').textContent = '⚠ HP วิกฤต!';
+      document.getElementById('hpNum').innerHTML = '12<small>/52</small>';
+      document.getElementById('ecgBpm').textContent = '158 BPM';
+      bar.className = 'k-segs k-segs--cr hp-segs';
+      cells.forEach((c, idx) => c.classList.toggle('on', idx < 3));
+      document.getElementById('inDmg').textContent = '28×1';
+      document.getElementById('inName').textContent = 'ลำแสงทะลวง Piercing Laser';
+      document.getElementById('inCd').textContent = '3.2s';
+      document.getElementById('inSub').textContent = 'ท่าหนักปลิดชีพ! รีบลงโล่หรือเตรียมปัดป้องสโลว์โมชัน';
+      document.getElementById('cImg').src = '../../art/nova/panic.webp';
+      document.getElementById('cWho').textContent = 'NOVA · แจ้งเตือนวิกฤต';
+      document.getElementById('cTxt').innerHTML = 'HP เหลือวิกฤต! รีบลงการ์ด <b>ป้องกัน</b> หรือ <b>ฟื้นฟู</b> ทันที!';
+    } else if (hpMode === 'mid') {
+      document.getElementById('hpLbl').textContent = 'TEAM HP · ระวัง';
+      document.getElementById('hpNum').innerHTML = '26<small>/52</small>';
+      document.getElementById('ecgBpm').textContent = '112 BPM';
+      bar.className = 'k-segs k-segs--gold hp-segs';
+      cells.forEach((c, idx) => c.classList.toggle('on', idx < 6));
+      document.getElementById('inDmg').textContent = '16×1';
+      document.getElementById('inName').textContent = 'พุ่งชน Dive Strike';
+      document.getElementById('inCd').textContent = '4.5s';
+      document.getElementById('inSub').textContent = 'ศัตรูกำลังชาร์จ — เตรียมเปิดโล่หรือปัดป้อง';
+      document.getElementById('cImg').src = '../../art/captains/c37/stoic.webp';
+      document.getElementById('cWho').textContent = 'COMMANDER NO.37';
+      document.getElementById('cTxt').innerHTML = 'HP เหลือครึ่งเดียวแล้ว — กาง <b>โล่</b> รองรับไว้ก่อนปลอดภัยกว่า!';
+    } else {
+      document.getElementById('hpLbl').textContent = 'TEAM HP';
+      document.getElementById('hpNum').innerHTML = '52<small>/52</small>';
+      document.getElementById('ecgBpm').textContent = '72 BPM';
+      bar.className = 'k-segs k-segs--em hp-segs';
+      cells.forEach((c) => c.classList.add('on'));
+      document.getElementById('inDmg').textContent = '7×2';
+      document.getElementById('inName').textContent = 'ยิงกราด Strafing Fire';
+      document.getElementById('inCd').textContent = '7.0s';
+      document.getElementById('inSub').textContent = 'เตรียมกางโล่ หรือปัดป้องเมื่อวงแหวนสีทองหดเข้าจุด';
+      document.getElementById('cImg').src = '../../art/captains/c37/stoic.webp';
+      document.getElementById('cWho').textContent = 'COMMANDER NO.37';
+      document.getElementById('cTxt').innerHTML = 'ดาวแดง #1 กำลังกะพริบ — ชี้หรือกดการ์ด <b>โจมตี</b> เพื่อเชื่อมดาว!';
+    }
+
+    if (st === 'parry') loadPattern(curPat);
+  }
+
+  /* ================= 2. LIVE STARLIGHT TETHER ON CARD HOVER ================= */
+  const tether = document.getElementById('tetherPath');
+  document.querySelectorAll('.slot[data-onstar="1"]').forEach((slot) => {
+    slot.addEventListener('pointerenter', () => {
+      const star = document.getElementById('activeStar');
+      if (!star || window.innerWidth <= 820) return;
+      const a = slot.getBoundingClientRect();
+      const b = star.getBoundingClientRect();
+      const x1 = a.left + a.width / 2, y1 = a.top + 18;
+      const x2 = b.left + b.width / 2, y2 = b.top + b.height / 2;
+      const cx = (x1 + x2) / 2 + 40, cy = Math.min(y1, y2) - 40;
+      tether.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+      tether.classList.add('on');
+    });
+    slot.addEventListener('pointerleave', () => tether.classList.remove('on'));
+  });
+
+  /* ================= 3. PLAYABLE STARLIGHT CONDUCTOR RAIL PARRY ================= */
+  const PATTERNS = {
+    slash: {
+      name: 'ฟันเดี่ยว (Slash)',
+      stages: [
+        { pts: [[140, 275], [560, 85]], d: 'M 140 275 L 560 85' }
+      ]
+    },
+    W: {
+      name: 'ซิกแซก W (ต่อเนื่อง 5 จุด)',
+      stages: [
+        { pts: [[100, 95], [225, 285], [350, 125], [475, 285], [600, 95]], d: 'M 100 95 L 225 285 L 350 125 L 475 285 L 600 95' }
+      ]
+    },
+    S: {
+      name: 'โค้งตัว S (ต่อเนื่อง 5 จุด)',
+      stages: [
+        { pts: [[515, 78], [210, 118], [350, 185], [490, 250], [185, 290]], d: 'M 515 78 C 120 65, 160 175, 350 185 C 540 195, 580 305, 185 290' }
+      ]
+    },
+    N: {
+      name: 'สายฟ้า N (ต่อเนื่อง 4 จุด)',
+      stages: [
+        { pts: [[155, 290], [195, 80], [505, 290], [545, 80]], d: 'M 155 290 L 195 80 L 505 290 L 545 80' }
+      ]
+    },
+    flurry: {
+      name: 'ฟันรัว 3 ทิศ (①→②→③)',
+      stages: [
+        { pts: [[135, 260], [545, 95]], d: 'M 135 260 L 545 95' },
+        { pts: [[555, 255], [145, 100]], d: 'M 555 255 L 145 100' },
+        { pts: [[110, 180], [590, 180]], d: 'M 110 180 L 590 180' }
+      ]
+    }
+  };
+
+  let curPat = 'W';
+  let stageIdx = 0;
+  let hitCount = 0;
+  let dragging = false;
+  let trailPts = [];
+  let cometRAF = null;
+  let cometT = 0;
+  let audioCtx = null;
+
+  function playChime(step, isFinal) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
+      osc.type = isFinal ? 'triangle' : 'sine';
+      osc.frequency.value = notes[Math.min(step, notes.length - 1)];
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isFinal ? 0.45 : 0.22));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (isFinal ? 0.46 : 0.23));
+    } catch (_) {}
+  }
+
+  function loadPattern(key, keepStage = false) {
+    curPat = key;
+    if (!keepStage) stageIdx = 0;
+    hitCount = 0;
+    dragging = false;
+    trailPts = [];
+    document.getElementById('bladeTrail').setAttribute('points', '');
+    document.querySelectorAll('.pat-btn[data-pat]').forEach((b) => b.classList.toggle('on', b.dataset.pat === key));
+
+    const pat = PATTERNS[key];
+    const st = pat.stages[stageIdx];
+    const nextSt = pat.stages[stageIdx + 1];
+
+    document.getElementById('railBg').setAttribute('d', st.d);
+    document.getElementById('railCore').setAttribute('d', st.d);
+    document.getElementById('ghostRail').setAttribute('d', nextSt ? nextSt.d : '');
+    const ign = document.getElementById('railIgnited');
+    ign.setAttribute('d', st.d);
+    const totalLen = ign.getTotalLength();
+    ign.style.strokeDasharray = `${totalLen}`;
+    ign.style.strokeDashoffset = `${totalLen}`;
+
+    // Render directional chevrons along the rail
+    const chevG = document.getElementById('railChevrons');
+    chevG.innerHTML = '';
+    const steps = 7;
+    for (let i = 1; i < steps; i++) {
+      const p1 = ign.getPointAtLength((totalLen * i) / steps);
+      const p2 = ign.getPointAtLength(Math.min(totalLen, (totalLen * i) / steps + 6));
+      const ang = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${p1.x.toFixed(1)},${p1.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      g.innerHTML = '<path d="M-7 -7 L3 0 L-7 7" fill="none" stroke="rgba(255,232,160,0.85)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      chevG.appendChild(g);
+    }
+
+    // Render Start ① + Checkpoint Star Nodes
+    const nodesG = document.getElementById('railNodes');
+    nodesG.innerHTML = '';
+    st.pts.forEach(([x, y], idx) => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('data-node', idx);
+      g.setAttribute('transform', `translate(${x},${y})`);
+      if (idx === 0) {
+        g.innerHTML = `
+          <circle r="24" class="approach-ring"/>
+          <circle r="20" fill="#180814" stroke="#ffd466" stroke-width="3"/>
+          <text y="6" text-anchor="middle" fill="#ffd466" font-family="Chakra Petch" font-size="18" font-weight="700">${stageIdx + 1}</text>
+        `;
+      } else {
+        g.innerHTML = `
+          <circle r="15" fill="rgba(16,8,24,0.86)" stroke="#ff6b86" stroke-width="2.5"/>
+          <text y="5" text-anchor="middle" fill="#ffe6a0" font-size="15" font-weight="800">✦</text>
+        `;
+      }
+      nodesG.appendChild(g);
+    });
+
+    updateParryProg();
+    document.getElementById('parryCue').innerHTML =
+      pat.stages.length > 1
+        ? `ฟันรัวเส้นที่ <b>${stageIdx + 1}/${pat.stages.length}</b> — ลากตามเส้นสว่าง (เส้นประคือทิศถัดไป!)`
+        : `ท่า <b>${pat.name}</b> — กดค้างจากจุด <b>①</b> แล้วลากผ่านจุดดาว <b>✦</b> ให้ครบ!`;
+
+    startComet(ign, totalLen);
+  }
+
+  function updateParryProg() {
+    const st = PATTERNS[curPat].stages[stageIdx];
+    document.getElementById('parryProg').textContent = `จุดดาว: ${hitCount} / ${st.pts.length}`;
+  }
+
+  function startComet(pathEl, len) {
+    if (cometRAF) cancelAnimationFrame(cometRAF);
+    cometT = 0;
+    const comet = document.getElementById('enemyComet');
+    function tick() {
+      if (document.body.dataset.state !== 'parry') return;
+      cometT = (cometT + 0.0075) % 1;
+      const pt = pathEl.getPointAtLength(cometT * len);
+      comet.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+      cometRAF = requestAnimationFrame(tick);
+    }
+    cometRAF = requestAnimationFrame(tick);
+  }
+
+  function svgPoint(e) {
+    const svg = document.getElementById('conductorSvg');
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function igniteNode(idx) {
+    const st = PATTERNS[curPat].stages[stageIdx];
+    const node = document.querySelector(`#railNodes [data-node="${idx}"]`);
+    if (node) {
+      node.querySelector('circle:last-of-type')?.setAttribute('stroke', '#38f2ff');
+      node.querySelector('circle:last-of-type')?.setAttribute('fill', '#ffd466');
+      const tx = node.querySelector('text');
+      if (tx) tx.setAttribute('fill', '#140c00');
+    }
+    const ign = document.getElementById('railIgnited');
+    const len = ign.getTotalLength();
+    const frac = st.pts.length > 1 ? idx / (st.pts.length - 1) : 1;
+    ign.style.strokeDashoffset = `${Math.max(0, len * (1 - frac))}`;
+    playChime(idx + stageIdx, idx === st.pts.length - 1);
+  }
+
+  function triggerPerfectPayoff() {
+    dragging = false;
+    const pat = PATTERNS[curPat];
+    if (stageIdx < pat.stages.length - 1) {
+      stageIdx++;
+      setTimeout(() => loadPattern(curPat, true), 160);
+      return;
+    }
+
+    // 65ms Hit-Stop + Flash + Enemy Recoil + Giant Perfect Stamp!
+    const flash = document.getElementById('hitFlash');
+    const burst = document.getElementById('perfectBurst');
+    const foe = document.getElementById('foeImg');
+    flash.classList.remove('pop');
+    burst.classList.remove('show');
+    void flash.offsetWidth;
+    flash.classList.add('pop');
+    foe.classList.add('parried');
+    document.getElementById('perfectTitle').textContent =
+      curPat === 'flurry' ? '★ PERFECT ×3 COUNTER!' : '★ PERFECT PARRY!';
+    setTimeout(() => burst.classList.add('show'), 65);
+    setTimeout(() => {
+      foe.classList.remove('parried');
+      loadPattern(curPat);
+    }, 1250);
+  }
+
+  const svgEl = document.getElementById('conductorSvg');
+  svgEl.addEventListener('pointerdown', (e) => {
+    if (document.body.dataset.state !== 'parry') return;
+    const p = svgPoint(e);
+    const st = PATTERNS[curPat].stages[stageIdx];
+    const [sx, sy] = st.pts[0];
+    if (Math.hypot(p.x - sx, p.y - sy) < 62) {
+      dragging = true;
+      hitCount = 1;
+      trailPts = [`${p.x.toFixed(1)},${p.y.toFixed(1)}`];
+      igniteNode(0);
+      updateParryProg();
+    }
+  });
+
+  svgEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const p = svgPoint(e);
+    trailPts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    if (trailPts.length > 26) trailPts.shift();
+    document.getElementById('bladeTrail').setAttribute('points', trailPts.join(' '));
+
+    const st = PATTERNS[curPat].stages[stageIdx];
+    if (hitCount < st.pts.length) {
+      const [nx, ny] = st.pts[hitCount];
+      if (Math.hypot(p.x - nx, p.y - ny) < 54) {
+        igniteNode(hitCount);
+        hitCount++;
+        updateParryProg();
+        if (hitCount >= st.pts.length) triggerPerfectPayoff();
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    const st = PATTERNS[curPat].stages[stageIdx];
+    if (hitCount < st.pts.length) {
+      // Reset cleanly so user can retry right away
+      loadPattern(curPat, true);
+    }
+  });
+
+  // One-click Auto Demo so user can also watch a flawless W/S/N/Flurry Parry!
+  function playAutoDemo() {
+    loadPattern(curPat, true);
+    const ign = document.getElementById('railIgnited');
+    const len = ign.getTotalLength();
+    const st = PATTERNS[curPat].stages[stageIdx];
+    let step = 0;
+    const totalFrames = 46;
+    const demoTrail = [];
+    igniteNode(0);
+    hitCount = 1;
+    updateParryProg();
+
+    function frame() {
+      if (document.body.dataset.state !== 'parry') return;
+      step++;
+      const frac = Math.min(1, step / totalFrames);
+      const pt = ign.getPointAtLength(frac * len);
+      demoTrail.push(`${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+      if (demoTrail.length > 18) demoTrail.shift();
+      document.getElementById('bladeTrail').setAttribute('points', demoTrail.join(' '));
+      ign.style.strokeDashoffset = `${Math.max(0, len * (1 - frac))}`;
+
+      const targetIdx = Math.floor(frac * (st.pts.length - 1));
+      while (hitCount <= targetIdx) {
+        igniteNode(hitCount);
+        hitCount++;
+        updateParryProg();
+      }
+      if (step < totalFrames) {
+        requestAnimationFrame(frame);
+      } else {
+        igniteNode(st.pts.length - 1);
+        triggerPerfectPayoff();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const q = new URLSearchParams(location.search);
+  if (['normal', 'midhp', 'lowhp', 'parry'].includes(q.get('state'))) setFightState(q.get('state'));
+  if (q.get('pat') && PATTERNS[q.get('pat')]) { curPat = q.get('pat'); if (q.get('state') === 'parry') loadPattern(curPat); }
+</script>
+</body>
+</html>
