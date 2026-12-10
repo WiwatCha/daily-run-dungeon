@@ -1130,6 +1130,11 @@ const ULT=(()=>{let out=null,shp=null,nb=null,step=0;
    const N=lite()?6:14;for(let i=0;i<N;i++){const tt=t+.05+Math.random()*.32,f=2200+Math.random()*5200;osc(a,d,'sine',f,tt,.08+Math.random()*.22,.035+Math.random()*.03)}
    nz(a,d,t+.04,.5,.12,'highpass',5500,9000,.8);chime(a,d,t+.12,.035);return true}};
  return R})();
+/* v85: a card that gives gun ammo (today: attack cards, +3 and +1 with Tempest) plays TUM's PISTOL RELOAD.
+   Kept in its own file so it does not touch playCard's line in 30-combat-live.js. */
+SMPL.push('reload');
+SFX.reload=()=>{if(!smp('reload',.9)){noise(.04,.18);tone(1800,.04,'square',.05,900);noise(.05,.2,.14);tone(420,.08,'square',.06,null,.14)}};/* synth click-clack until the sample loads */
+{const _play=playCard;playCard=function(idx){const a0=GUN.ammo,pr=_play(idx);/* ammo is added in playCard's sync part, before its first await */if(GUN.ammo>a0&&!window.__auto)SFX.reload();return pr}}
 // v63 (TUM mockup OK): soft tips. The first time a system appears, a one-line chip sits next to it (plus a ghost hand for the
 // first star) and the game keeps running. Missing the same thing twice in a fight turns the chip amber with an ⓘ button (key I)
 // that opens the full picture cards; a third miss opens them once by itself. Every lesson stays in 📖 สอนเล่น.
