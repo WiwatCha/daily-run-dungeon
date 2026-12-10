@@ -1155,7 +1155,7 @@ function softTip(k,amber){if(nvSelf()){novaTip(k,!!amber);return}if(!softOn()||!
  if(T.ghost&&!amber)setTimeout(()=>softGhost(),500)}
 function softPlace(d){const T=SOFT[d.dataset.k],a=T&&T.at();if(!a){d.style.visibility='hidden';return}d.style.visibility='';
  const sw=sEl('#app .stagewrap'),W=sw&&S.screen==='fight'?Math.min(innerWidth,sw.right):innerWidth,H=innerHeight,w=d.offsetWidth,h=d.offsetHeight;let x,y;
- if(a.mid){x=a.left-w/2;y=a.top-h/2}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6){if(HUD3&&window.HUD2&&HUD2()){x=a.right-w;y=a.bottom+8}else x=a.left-w-10}if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
+ if(a.mid){x=a.left-w/2;y=a.top-h/2}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6){/* HUD3 (TUM 10 Dec): the tip sits LEFT of the enemy-move box, between it and the enrage tag, never over the constellation */if(HUD3&&window.HUD2&&HUD2()){const tl=sEl('#app .tlim'),hx=sEl('#app .hx.hx1'),lo=Math.max(tl?tl.right:0,hx?hx.right:0)+8,room=a.left-10-lo;if(room>150){d.style.maxWidth=Math.round(room)+'px';const w2=d.offsetWidth,h2=d.offsetHeight;x=a.left-w2-10;y=a.top+Math.max(0,(a.height-h2)/2);if(y<a.top)y=a.top}else{x=a.right-w;y=a.bottom+8}}else x=a.left-w-10}if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
  d.style.left=Math.round(Math.max(6,Math.min(W-w-6,x)))+'px';d.style.top=Math.round(Math.max(6,Math.min(H-h-6,y)))+'px'}
 // ghost hand: from the card the hint points at to the blinking star, once
 function softGhost(){if(!softOn()||!S.f)return;const c=document.querySelector('#app .hand .hintme')||document.querySelector('#app .hand .zon'),s=sStar();if(!c||!s)return;
