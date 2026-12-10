@@ -14,6 +14,13 @@ export async function toFight(page,url){
  await page.evaluate(()=>{document.querySelectorAll('.stip,.softtip,.ftip').forEach(e=>e.remove())});
 }
 
+// the fight HUD mockup's sample data (01-fight-hud.html): Hornet 482K/602K, CORE BREAK 5/8, O₂ 87%, enrage 75s, IGNIS floor 1/10
+export async function mockFight(page){
+ await page.evaluate(()=>{const S=window.__S(),F=S.f,f=F.foe,r=S.run;f.name='Hornet · โดรนนักล่า';f.max=Math.round(602000/7919);f.hp=Math.round(482000/7919);f.lag=f.hp;
+  f.bmax=8;f.brk=5;r.pi=0;r.at=[0,0];r.o2max=100;r.o2=87;if(isFinite(F.lim))F.time=Math.max(0,F.lim-75);window.__render()});
+ await page.waitForTimeout(400);
+}
+
 // win the fight and wait until the FINISH! cut-in has played and the reward screen is up
 export async function toReward(page,mock){
  await page.evaluate(()=>{const S=window.__S();(S.f.foes||[S.f.foe]).forEach(f=>f.hp=0);S.f.foe.hp=0;window.__check()});

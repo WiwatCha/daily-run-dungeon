@@ -9,7 +9,7 @@
 //
 // The mockups live on branch ui_ux_redesign_echoes; if ui-mockups/antigravity-v2 is not checked out,
 // the script reads them from that branch with git (nothing is written into the repo).
-import {toFight,toReward,toDefeat} from './scenes.mjs';
+import {toFight,mockFight,toReward,toDefeat} from './scenes.mjs';
 import http from 'node:http';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {execSync} from 'node:child_process';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}
@@ -32,9 +32,9 @@ const ctxFor=S=>browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleF
 for(const S of SIZES){
  const shots={};
  for(const scr of SCREENS){const c=await ctxFor(S),p=await c.newPage();await p.goto(`${BASE}/ui-mockups/antigravity-v2/${MOCK[scr]}`,{waitUntil:'load'});
-  await p.addStyleTag({content:'.v2-bar{display:none!important}'});await p.waitForTimeout(1600);shots['m'+scr]=await p.screenshot();await c.close()}
+  await p.evaluate(()=>document.body.classList.add('clean'));/* body.clean = mockup without its review nav bar (and the 48px it reserves) */await p.waitForTimeout(1600);shots['m'+scr]=await p.screenshot();await c.close()}
  const c=await ctxFor(S),p=await c.newPage();
- await toFight(p,`${BASE}/index.html?hud=3&star=1&build=1`);if(SCREENS.includes('fight')){await p.waitForTimeout(1500);shots.gfight=await p.screenshot()}
+ await toFight(p,`${BASE}/index.html?hud=3&star=1&build=1`);if(SCREENS.includes('fight')){await p.waitForTimeout(1500);await mockFight(p);shots.gfight=await p.screenshot()}
  if(SCREENS.some(x=>x==='reward'||x==='cend'))await toReward(p,true);if(SCREENS.includes('reward'))shots.greward=await p.screenshot();
  if(SCREENS.includes('cend')){await toDefeat(p,true);shots.gcend=await p.screenshot()}await c.close();
  for(const scr of SCREENS){// compose: mockup | game, labelled

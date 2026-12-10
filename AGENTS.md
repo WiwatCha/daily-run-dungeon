@@ -20,7 +20,7 @@ Owner: TUM. **Always reply to TUM in Thai**, short and direct, no preamble.
 | `css/battle-hud.src.css` | Battle HUD source (`$N` -> `calc(N*var(--u))`). |
 | `css/battle-hud.css` | GENERATED from the `.src.css`. |
 | `css/control-room.css` | Only stylesheet for the Control Room (hub) screen. |
-| `css/mobile-portrait.css`, `fight-v83.css`, `victory-v2.css`, `kinetic-v2.css`, `ui-motion.css` | Other screen styles. |
+| `css/mobile-portrait.css`, `fight-v83.css`, `victory-v2.css`, `fight-v2.css` (UI v2 fight HUD, `?hud=3`), `kinetic-v2.css`, `ui-motion.css` | Other screen styles. |
 | `js/*.js` (data, elem, foes, story, fx, qte, rig...) | Separate scripts loaded by `index.html`. |
 | `lang/*.js` | Translations (en/ja/zh). Thai is the source text. |
 | `art/` | WebP game art (see `art/README.md`). |

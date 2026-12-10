@@ -17,6 +17,8 @@ Rules for the Control Room (css/control-room.css is the only stylesheet for it):
 
 `check.mjs` also measures the victory (reward) and defeat screens after a real fight (`--screens reward,cend`),
 and fails if anything from the fight (FINISH! letterbox, NOVA hint, damage cue) is still drawn over them.
+`--screens fight` measures the UI v2 fight HUD parts that are done so far (top row, phone enemy panel) with the
+fight mockup's sample data (`mockFight` in scenes.mjs: Hornet 482K/602K, CORE BREAK 5/8, O₂ 87%, 75s).
 
 `node tools/layout/mock-compare.mjs` puts the approved mockup (left) next to the game (right) with the
 mockup's own sample data swapped in (`scenes.mjs`), at 5 sizes, into `tools/layout/out/compare/`.

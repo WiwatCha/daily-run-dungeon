@@ -7,18 +7,19 @@
 //
 //   node tools/layout/check.mjs                    # all sizes and screens, exit 1 on any problem
 //   node tools/layout/check.mjs --only pc          # one size
-//   node tools/layout/check.mjs --screens reward   # some screens (bridge,reward,cend)
+//   node tools/layout/check.mjs --screens reward   # some screens (bridge,reward,cend,fight)
+//   fight = the UI v2 fight HUD top row (?hud=3) with the mockup's sample data; only the parts already on v2 are measured
 //
 // What counts as a "UI box": every visible <button> inside .br-ui and every element marked data-box.
 // The character stage (.br-stage) is decoration and may sit behind boxes.
 // RULE for new Control Room UI: put it in a grid area (see /* Control Room v53 */ in index.html),
 // mark panels with data-box, and run this before every deploy.
-import {toFight,toReward,toDefeat} from './scenes.mjs';
+import {toFight,mockFight,toReward,toDefeat} from './scenes.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out');
-const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend':A[i+1]).split(',')})();
+const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,fight':A[i+1]).split(',')})();
 export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
@@ -36,17 +37,18 @@ fs.mkdirSync(OUT,{recursive:true});
 
 // Runs in the page: list problems on the current Control Room.
 const MEASURE=({minTap,mobile,scr})=>{
- const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],cend:['#app .dx']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
+ const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],cend:['#app .dx'],fight:['#app']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
  const scroll=ui.closest('#app')||ui,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
  const vw=innerWidth,vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05};
  const name=e=>(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())+(e.dataset.k?`[${e.dataset.k}]`:e.dataset.a?`[${e.dataset.a}]`:'');
- const boxes=[...ui.querySelectorAll(scr==='bridge'?'button,[data-box]':'button,[data-box],.k-glass,.vx-syn')].filter(e=>!e.closest('.br-stage')&&vis(e));
+ const BOX=scr==='bridge'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
+ const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
  const err=[],R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
   if(r.left<-T||r.top<-T||r.right>vw+T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
   if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
   // children (text, icons) must stay inside their box
-  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(scr==='bridge'?'button,[data-box]':'button,[data-box],.k-glass,.vx-syn')!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});
+  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});
   if(!e.matches('.vx-mvp,.dx-clone')/* art panels clip their figure and watermark on purpose */&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='visible')err.push(`clipped text in ${name(e)} (${e.scrollWidth}>${e.clientWidth})`);
   for(let j=i+1;j<boxes.length;j++){const f=boxes[j];if(e.contains(f)||f.contains(e))continue;const q=R[j],ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>T&&oy>T)err.push(`overlap ${name(e)} x ${name(f)} (${ox|0}x${oy|0}px)`)}});
  // result screens: nothing left over from the fight may be drawn on top
@@ -67,6 +69,11 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){
   await page.waitForSelector('#app .bridge',{timeout:10000}).catch(()=>{});
   await page.waitForTimeout(900);
   report(S,'bridge',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'bridge'}),errs);await shot(page,'bridge');await ctx.close()}
+ if(SCREENS.includes('fight')){const{ctx,page,errs}=await mk();
+  try{await toFight(page,URL_+'?hud=3&star=1&build=1');await mockFight(page);
+   report(S,'fight',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'fight'}),errs);await shot(page,'fight')}
+  catch(e){report(S,'fight',{err:['could not reach the fight: '+e.message]},errs)}
+  await ctx.close()}
  if(SCREENS.includes('reward')||SCREENS.includes('cend')){const{ctx,page,errs}=await mk();
   try{await toFight(page,URL_+'?hud=3&star=1&build=1');await toReward(page,false);
    if(SCREENS.includes('reward')){report(S,'reward',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}),errs);await shot(page,'reward')}
