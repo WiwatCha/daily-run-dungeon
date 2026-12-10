@@ -64,14 +64,14 @@ function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;con
  if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r,bfp};
  if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r,bfp,bs:bs?1:0};
  /* v73d (TUM bug: wrong colour still connected): Echo ✦ fills ONLY the last star of a segment that is already 2/3 lit, as its tutorial says. Before, it filled any star, so a wrong card looked like it passed. */
- if(F.ew>0&&!echoLocked()&&w.length&&cp&&z.i>z.base)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
+ if(!WILD2&&F.ew>0&&!echoLocked()&&w.length&&cp&&z.i>z.base)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
  return{off:1,lost:z.i>z.base}}
 const zdMul=pk=>!pk?null:pk.fev?.6:ZD_CARD;
 const zdKey=F=>{const z=F.zd;return z&&z.segs[zdSegI(z)].k};
 function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
  if(pk.on){const at=z.i,j=zdSegI(z),sg=z.segs[j];
   if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
-  z.mult=Math.round((z.mult+(ZMUL[pk.r]||.15)*(pk.cp?2:1))*100)/100;z.i++;F.dirty=1;
+  z.mult=Math.round((z.mult+(pk.w2?0:(ZMUL[pk.r]||.15)*(pk.cp?2:1)))*100)/100;z.i++;F.dirty=1;
   if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
   zdFx(F,at,pk.cp);softDone('zd1');
   if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
@@ -86,7 +86,7 @@ function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!
  if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
  if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
  if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
-function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
+function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewT=Date.now();F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
  const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);

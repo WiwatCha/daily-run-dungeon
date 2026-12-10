@@ -259,3 +259,75 @@
  body[data-view=fight] .hx1 .hxbrk b{font-size:8px!important;white-space:nowrap}
  body[data-view=fight] .hx1 .hx-v .hpn{font-size:10px!important;white-space:nowrap}
 }
+
+/* ================= HUD3 (?hud=3, TUM 9 Dec) on phone portrait =================
+   team strip in 2 rows: [HP number + pulse line (+ shield)] / [Energy | turn timer | team Ultimate], Next 2 on the right.
+   O2 box 60% of its old width, the enemy HP panel takes the space. Thumb buttons get a full chamfered frame. */
+@media (orientation:portrait) and (max-width:560px){
+ body.hud3[data-view=fight] .hx.hx1{width:calc(80% - 2px)!important}
+ body.hud3[data-view=fight] .o2x{width:20%!important;padding:0 5px!important;gap:3px!important}
+ body.hud3[data-view=fight] .o2x.o2-ok .o2t{display:none!important}
+ body.hud3[data-view=fight] .chead .tlc{color:#ffb3bf}
+ body.hud3[data-view=fight] .chead .tlc .tli{font-size:0!important}
+ body.hud3[data-view=fight] .chead .tlc .tli::before{content:'☠';font:700 12px/1 Kanit;color:#ff8b9b}
+ body.hud3[data-view=fight] .ustat.sx3{grid-template-columns:minmax(0,1fr) auto auto 94px!important;grid-template-areas:"h h u n" "l p p n"!important;grid-template-rows:38px 30px!important;column-gap:0!important;row-gap:0!important;padding:3px 6px!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,10px 100%,0 calc(100% - 10px))}
+ /* row 1: Team HP */
+ body.hud3[data-view=fight] .sx3 .sx-m{height:38px!important;gap:6px!important;padding:0 8px 0 2px!important;border-bottom:1px solid rgba(255,255,255,.1)}
+ body.hud3[data-view=fight] .sx3 .sx-m::after{content:'✚';order:-2;flex:none;width:22px;height:22px;display:grid;place-items:center;font:700 13px/1 Kanit;color:#04201c;background:linear-gradient(180deg,#2de2c0,#0b7a70);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+ body.hud3[data-view=fight] .sx3 .sx-m>.hx-l{order:3;flex:none!important;height:auto!important}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-l>span{display:none!important}
+ body.hud3[data-view=fight] .sx3 .sx-m .h3sh{font:700 12px/1.2 'Chakra Petch',Kanit;font-style:normal;color:#bfe6ff;background:rgba(77,184,255,.18);border:1px solid #4db8ff;padding:1px 5px;white-space:nowrap}
+ body.hud3[data-view=fight] .sx3 .sx-m .h3sh svg{width:11px!important;height:11px!important;vertical-align:-1px}
+ body.hud3[data-view=fight] .sx3 .sx-m>.hx-r{order:1;height:36px!important}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-n{font:700 28px/1 'Chakra Petch',Kanit!important;color:#5dffd9!important;text-shadow:0 0 10px rgba(45,226,192,.7)}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-n small{font-size:14px!important;opacity:.7}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-bw{height:28px!important}
+ body.hud3[data-view=fight] .sx3 .sx-m .ehp.me{display:none!important}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-wave{inset:0!important;-webkit-mask:linear-gradient(90deg,#000 var(--hp,100%),rgba(0,0,0,.22) var(--hp,100%));mask:linear-gradient(90deg,#000 var(--hp,100%),rgba(0,0,0,.22) var(--hp,100%))}
+ body.hud3[data-view=fight] .sx3 .sx-m .hx-wave path{filter:drop-shadow(0 0 3px #29f2a8)}
+ body.hud3[data-view=fight] .sx3 .sx-m.hpm:not(.low) .hx-n{color:#ffc23d!important;text-shadow:0 0 10px rgba(255,179,0,.7)}
+ body.hud3[data-view=fight] .sx3 .sx-m.hpm:not(.low) .hx-wave path{stroke:#ffc23d!important;filter:drop-shadow(0 0 3px #ffb300)}
+ body.hud3[data-view=fight] .sx3 .sx-m.low .hx-n{color:#ff8b9b!important;text-shadow:0 0 10px #ff3a55}
+ /* row 2 left: Energy */
+ body.hud3[data-view=fight] .sx3 .sx-l{display:contents!important}
+ body.hud3[data-view=fight] .sx3 .sx-l .sx-u{grid-area:u;align-self:center;border-bottom:0;display:flex!important;align-items:center;gap:4px;height:18px!important;margin:0 6px 0 0!important;padding:0 5px!important;border:1px solid rgba(192,140,255,.45);background:rgba(192,140,255,.1)}
+ body.hud3[data-view=fight] .sx3 .sx-u .sx-ul2{display:none!important}
+ body.hud3[data-view=fight] .sx3 .sx-u .sx-ul,body.hud3[data-view=fight] .sx3 .sx-u .sx-un{font:700 11px/1 'Chakra Petch',Kanit!important;color:#d9c2ff!important;white-space:nowrap}
+ body.hud3[data-view=fight] .sx3 .sx-u.full{border-color:#ffd23d;background:rgba(255,210,61,.18)}
+ body.hud3[data-view=fight] .sx3 .sx-u.full .sx-un{color:#ffe38a!important}
+ body.hud3[data-view=fight] .sx3 .sx-e{grid-area:l;height:30px!important;display:flex!important;align-items:center;gap:6px;padding:0 8px 0 2px;min-width:0}
+ body.hud3[data-view=fight] .sx3 .sx-e .sx-el{display:flex;align-items:center;gap:3px;flex:none}
+ body.hud3[data-view=fight] .sx3 .sx-e .sx-el i{width:22px;height:22px;display:grid;place-items:center;font-size:13px!important;font-style:normal;color:#3a2100;background:linear-gradient(180deg,#ffd166,#c77a00);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+ body.hud3[data-view=fight] .sx3 .sx-e .sx-el b{font:700 26px/1 'Chakra Petch',Kanit!important;color:#ffd166;text-shadow:0 0 10px rgba(255,179,0,.7)}
+ body.hud3[data-view=fight] .sx3 .sx-e .sx-el small{font:700 13px/1 'Chakra Petch',Kanit!important;color:#ffd166;opacity:.7;align-self:flex-end;margin-bottom:5px}
+ body.hud3[data-view=fight] .sx3 .sx-e .enbar{height:12px!important}
+ /* row 2 right: turn timer */
+ body.hud3[data-view=fight] .sx3 .phstrip{height:30px!important;display:flex!important;align-items:center;gap:5px;padding:0 6px!important;min-width:0;border:0!important;border-left:1px solid rgba(255,255,255,.1)!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important}
+ body.hud3[data-view=fight] .sx3 .phstrip #phl{display:none!important}
+ body.hud3[data-view=fight] .sx3 .phstrip #pht{position:static!important;flex:none;order:-1;font:700 22px/1 'Chakra Petch',Kanit!important;color:#7dffb0!important;text-shadow:0 0 10px rgba(60,255,150,.6)}
+ body.hud3[data-view=fight] .sx3 .phstrip.asl #pht{color:#ffb3bd!important;text-shadow:0 0 10px #ff3a55}
+ body.hud3[data-view=fight] .sx3 .phstrip .phw{display:none!important;position:static!important;flex:1;min-width:10px;height:6px!important;background:rgba(255,255,255,.1)!important;transform:skewX(-30deg);overflow:hidden;border-radius:0!important}
+ body.hud3[data-view=fight] .sx3 .phstrip #phb{display:block;height:100%!important;background:#7dffb0!important;border-radius:0!important}
+ body.hud3[data-view=fight] .sx3 .phstrip.asl #phb{background:#ff3a55!important}
+ /* Next 2 */
+ body.hud3[data-view=fight] .sx3 .sx-r{width:94px!important;max-width:94px;border-left:1px solid rgba(255,255,255,.1);padding:0!important;overflow:hidden}
+ body.hud3[data-view=fight] .sx3 .sx-r .sx-nl{transform:scale(.9);transform-origin:50% 0}
+ /* thumb buttons: full chamfered frame (the old 1.5px border was cut off at two corners) */
+ body.hud3[data-view=fight] .mact{height:30px!important;gap:6px!important}
+ body.hud3[data-view=fight] .mact .ma{position:relative;isolation:isolate;border:0!important;background:var(--fb,linear-gradient(135deg,#3de0ff,#1b6f86))!important;box-shadow:none!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)!important;font-size:12.5px!important}
+ body.hud3[data-view=fight] .mact .ma::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:var(--fi,linear-gradient(160deg,#1b2340,#0e1428));clip-path:polygon(7.4px 0,100% 0,100% calc(100% - 7.4px),calc(100% - 7.4px) 100%,0 100%,0 7.4px)}
+ body.hud3[data-view=fight] .mact .mult{--fb:linear-gradient(90deg,#ff5a78,#ffd23d,#3dff9a,#3de0ff,#c08cff);--fi:linear-gradient(180deg,#1c2444,#0f152b)}
+ body.hud3[data-view=fight] .mact .mdbl{--fb:linear-gradient(135deg,#e6c04a,#7a6420)}
+ body.hud3[data-view=fight] .mact .mend{--fb:linear-gradient(135deg,#ffd166,#b87400);--fi:linear-gradient(160deg,#3a2608,#1a1206)}
+ body.hud3[data-view=fight] .mact .ms{--fb:linear-gradient(135deg,#8a93b0,#4a5170)}
+ /* star-matched card tag: a small ★ on the top edge (the row above is the thumb buttons) */
+ body.hud3[data-view=fight] .hand .card.zm{filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 13px var(--c))}
+ body.hud3[data-view=fight] .hand .card.zm .h3mt{top:-9px;width:22px;height:22px;padding:0;font-size:0;border-radius:50%;clip-path:none;box-shadow:0 0 8px var(--c),0 0 0 2px #04101c}
+ body.hud3[data-view=fight] .hand .card.zm .h3mt::before{content:'★';font:700 14px/22px Kanit;color:#04101c;display:block;text-align:center}
+ body.hud3[data-view=fight] .sqord.h3 .sqo .sqhp{width:26px}
+ body.hud3[data-view=fight] .sqord.h3 .sqtg{display:none}
+ body.wild2.hud3[data-view=fight] .ustat.sx3{clip-path:none!important;overflow:visible!important}
+ body.wild2[data-view=fight] .ustat.sx3{overflow:visible!important}
+ body.wild2[data-view=fight] .wildb{right:86px;bottom:calc(100% + 50px)}
+ body.hud3[data-view=fight] .stagewrap .bubble.sqord.h3{flex-wrap:wrap!important;justify-content:flex-end;max-width:62%}
+}
