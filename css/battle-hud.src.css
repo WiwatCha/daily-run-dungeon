@@ -499,3 +499,23 @@ body.wild2 .wildb .wb-bp{display:inline-flex;gap:2px;vertical-align:-1px;margin:
 body.wild2 .wildb .wb-bp i{width:6px;height:10px;background:rgba(255,255,255,.18);transform:skewX(-14deg)}
 body.wild2 .wildb .wb-bp i.on{background:var(--bc);box-shadow:0 0 5px var(--bc)}
 body.blds.wild2 .wildb:has(.wb-b) .wb-t small{display:none}
+
+/* ================= v87 ✦ aim: rainbow ring on the star ✦ will light + PC dashed line / touch tag (TUM 10 Dec) ================= */
+#wildaim{position:fixed;inset:0;z-index:31;pointer-events:none}
+#wildaim .wa-r{position:fixed;border-radius:50%;background:conic-gradient(#ff5c8a,#ffd25c,#5cffb0,#5cc8ff,#c45cff,#ff5c8a);
+ -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5.5px)),repeating-conic-gradient(#000 0 18deg,#0000 18deg 26deg);-webkit-mask-composite:source-in;
+ mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5.5px)) intersect,repeating-conic-gradient(#000 0 18deg,#0000 18deg 26deg);
+ filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(196,92,255,.7));animation:waspin 3s linear infinite,wablink .6s ease-in-out infinite alternate}
+@keyframes waspin{to{rotate:360deg}}@keyframes wablink{from{opacity:.6;scale:.94}to{opacity:1;scale:1.08}}
+#wildaim .wa-s{position:fixed;left:0;top:0;overflow:visible}
+#wildaim .wa-l{stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.8));animation:wadash .8s linear infinite}
+#wildaim .wa-d{fill:#ffe38a;filter:drop-shadow(0 0 4px #ffd23d)}
+@keyframes wadash{to{stroke-dashoffset:-14}}
+#wildaim .wa-t{position:fixed;white-space:nowrap;padding:2px 8px;font:800 12px/18px Kanit,sans-serif;color:#1b1030;background:linear-gradient(90deg,#ffd25c,#5cffb0,#5cc8ff,#c45cff);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);box-shadow:0 0 10px #fff8;animation:wablink .6s ease-in-out infinite alternate}
+html.low #wildaim .wa-r{animation:wablink .6s ease-in-out infinite alternate}html.low #wildaim .wa-l{animation:none}
+/* สายบุก chip: 3 card icons + "อีก N ใบ ✦" */
+.chip.bldp{display:inline-flex!important;align-items:center;gap:6px}
+.chip.bldp .bcs{display:inline-flex;gap:3px}
+.chip.bldp .bcs i{width:9px;height:13px;border-radius:2px;border:1.5px solid var(--sc);background:rgba(255,255,255,.08)}
+.chip.bldp .bcs i.on{background:var(--sc);box-shadow:0 0 6px var(--sc)}
+.chip.bldp b{color:#ffe38a;font-weight:800;white-space:nowrap}

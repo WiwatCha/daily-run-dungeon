@@ -37,7 +37,7 @@ function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.data
  const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(gd&&ga&&gb&&!(z.dark>0)&&!F.foe.stun);
  if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
- if(!ok){if(el)el.remove();zdPing(null);return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
+ if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
  if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);el.classList.add('zv');
  if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
  else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
@@ -48,7 +48,7 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
- zdPing(z)}
+ zdPing(z);if(typeof wildAim==='function')wildAim()}
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
 function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
  if(!on){if(pg)pg.remove();return}
@@ -58,8 +58,8 @@ function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
 function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
  const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
-function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){e.classList.remove('zhit');void e.offsetWidth;e.classList.add('zhit');setTimeout(()=>e.classList.remove('zhit'),700)}},200+k*120))}
-function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g){g.classList.remove('pop');void g.getBBox();g.classList.add('pop')}
+function zdRows(){['.hxarm','#app .foeinfo .ehp','.hxbrk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){reAnim(e,'zhit');setTimeout(()=>e.classList.remove('zhit'),760)}},200+k*120))}
+function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g)reAnim(g,'pop');
  tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
 function zdChainBreak(i){const p=zdStarAt(i);
  // v58 (TUM): Gun SHOT Chain Break sample, synth chime only as fallback
@@ -67,7 +67,7 @@ function zdChainBreak(i){const p=zdStarAt(i);
  if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
  const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
-function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;el.classList.remove('brk');void el.offsetWidth;el.classList.add('brk');setTimeout(()=>el.classList.remove('brk'),600)}
+function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
 function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------

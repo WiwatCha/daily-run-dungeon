@@ -552,7 +552,7 @@ api.run=function(kind,o){o=o||{};return new Promise(resolve=>{
    if(gi.hit>=gi.nodes.length){next(true,now()-ts<per*.55);return}gi.dots[gi.hit].classList.add('next')};
   const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L,0,1):0;return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)};
   const sweep=(x,y)=>{const a=lp||[x,y],b=[x,y];let g=0;while(g++<6&&gi&&!st.wait&&gi.hit<gi.nodes.length&&dseg(gi.nodes[gi.hit].p,a,b)<=rr)take();lp=b};
-  st.down=(x,y)=>{lp=null;sweep(x,y)};st.move=(x,y)=>{if(down)sweep(x,y)};st.key=()=>take();
+  /* v87 (TUM fb): the Z/V/X seal cut draws the same energy-sword trail as a parry */st.down=(x,y)=>{lp=null;if(!(down&&down.rb))LB.start(x,y);sweep(x,y)};st.move=(x,y)=>{if(down){LB.move(x,y);sweep(x,y)}};st.up=()=>{lp=null;LB.end()};st.key=()=>take();
   st.tick=()=>{if(st.wait||!gi)return;const f=(now()-ts)/per;gi.arc.setAttribute('stroke-dashoffset',CC*clamp(f,0,1));gi.arc.setAttribute('stroke',f>.7?rc:gd);gi.tk.forEach((l,k)=>l.classList.toggle('off',k/TK<f));if(f>=1)next(false)};show();
  }
  else if(kind==='slashes'){const n=o.n||4,per=(o.per||1150)*slow;let i=0,h=0,tStep=0,cur=null;W=per*n;clearTimeout(fb);setTimeout(()=>end('miss'),W+3000);const DG=['dr','dl','ur','ul'],dirs=o.dirs||Array.from({length:n},()=>DG[Math.floor(Math.random()*4)]);
