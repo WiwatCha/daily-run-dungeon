@@ -139,6 +139,15 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  .br-side{margin-top:6px}
  .bridge .br-rift{min-height:44px;padding:6px 10px}
  .br-rift span{-webkit-line-clamp:1}
+ .br-side>:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* narrow phones (360px Android): keep logo + tools on ONE line like iPhone */
+@media (max-width:379px){
+ .br-top{flex-wrap:nowrap;gap:4px}
+ .br-logo{font-size:19px}.br-logo small{font-size:8px;letter-spacing:2px}
+ .br-tools{flex-wrap:nowrap;gap:4px}
+ .bridge{--tap:36px}
+ .br-res{height:36px;padding:0 7px 0 5px;gap:4px;font-size:13px}.br-res svg,.br-res img{width:17px;height:17px}
 }
 @media (max-width:420px){.br-menu em{display:none}.bridge .br-menu{padding:0;width:var(--tap)}}
 @media (min-width:360px) and (max-width:899px){.br-sortie .go em{display:inline}}
