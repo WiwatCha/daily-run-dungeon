@@ -9,7 +9,8 @@ kbd.k-kbd{margin-right:0;clip-path:none}
 
 body[data-view=reward]{overflow:hidden}
 body[data-view=reward] .hud,body[data-view=reward] #hdr,body[data-view=reward] .note,
-body[data-view=reward] #bark,body[data-view=cend] #bark,body[data-view=end] #bark{display:none!important}
+body[data-view=reward] #bark,body[data-view=cend] #bark,body[data-view=end] #bark,
+body[data-view=reward] #cue,body[data-view=cend] #cue,body[data-view=end] #cue{display:none!important}
 body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;padding:0;z-index:5;overflow:hidden}
 
 .vx{position:relative;height:100dvh;color:#fff;font-family:var(--k-ui);
@@ -68,7 +69,7 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 /* column width also follows the viewport height so a 768px-tall PC screen (or a 2-line English header) never pushes the cards into the footer */
 .vx-row{display:grid;grid-template-columns:repeat(3,minmax(0,min(276px,max(170px,calc((100dvh - 440px)/1.5)))));justify-content:center;gap:clamp(10px,1.6vw,28px);align-items:center;flex:1;min-height:0}
 .vx-col{container-type:inline-size;display:flex;flex-direction:column;gap:clamp(7px,.8vw,12px);min-width:0}
-.vx-syn{text-align:center;padding:5px 6px;border-radius:4px;font-size:clamp(11px,6.2cqw,14px);font-weight:700;line-height:1.25;background:rgba(56,242,255,.12);border:1px solid rgba(56,242,255,.35);color:var(--k-cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vx-syn{text-align:center;padding:7px 6px;border-radius:4px;font-size:clamp(13px,7.4cqw,18px);/* TUM 10 Dec: bigger than the mockup's 14px so the hint reads at a glance */font-weight:700;line-height:1.25;background:rgba(56,242,255,.12);border:1px solid rgba(56,242,255,.35);color:var(--k-cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vx-syn.ssr{background:rgba(255,212,102,.16);border-color:rgba(255,212,102,.65);color:var(--k-gold)}
 .vx-col .k-card__cost{width:clamp(24px,15cqw,34px);height:clamp(24px,15cqw,34px);font-size:clamp(14px,9cqw,20px)}
 .vx-col .k-card__role{font-size:clamp(10px,6.2cqw,13px);padding:2px clamp(6px,4cqw,10px)}
@@ -91,7 +92,7 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 /* ===== MOBILE PORTRAIT (<= 820px), same block as the mockup ===== */
 @media (max-width:820px){
  body[data-view=reward] #app{overflow-y:auto}
- .vx{height:auto;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 12px calc(80px + env(safe-area-inset-bottom));gap:8px;grid-template-rows:auto auto;align-content:start}
+ .vx{height:auto;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));gap:8px;grid-template-rows:auto auto;align-content:start}
  .vx-top{padding:8px 12px;flex-direction:column;align-items:stretch;gap:5px}
  .vx-tl small{display:none}
  .vx-tr{justify-content:space-between;gap:8px;font-size:13.5px}
@@ -112,7 +113,7 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  .vx-syn{display:none}
  .vx-col .k-card__rar,.vx-col .k-card__star{display:none}
  .vx-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(5,9,22,.96);border-top:1px solid rgba(56,242,255,.4);gap:8px}
- .vx-foot .k-ghost{flex:1;min-height:46px;padding:0 10px;font-size:14.5px}
+ .vx-foot .k-ghost{flex:1;min-height:58px;padding:0 10px;font-size:17px;font-weight:700}/* TUM 10 Dec: bigger than the mockup's 46px / 14.5px */
 }
 
 /* short landscape (phones held sideways): the mockup keeps the PC layout; let the page scroll instead of clipping */
@@ -179,6 +180,38 @@ body[data-view=cend]:has(.dx) #app{position:fixed;inset:0;max-width:none!importa
 .dx-act .k-cta--cyan{min-height:62px;padding:0 24px;font-size:clamp(17px,1.15vw,20px)}
 .dx-act .k-ghost{min-height:62px;padding:0 22px;font-size:18px}
 
+/* TUM 10 Dec: on PC the debrief fills the capsule's full height with bigger type (the mockup left empty bands above and below) */
+@media (min-width:821px) and (min-height:601px){
+ .dx .dx-main{align-items:stretch}
+ .dx-clone{height:auto}
+ .dx-deb{justify-content:space-between;gap:clamp(14px,1.6vh,24px)}
+ .dx-kick{font-size:clamp(15px,1.1vw,20px)}
+ .dx-title{font-size:clamp(52px,4.8vw,92px);line-height:1.2;margin-top:6px}
+ .dx-taunt{grid-template-columns:clamp(90px,6.5vw,124px) 1fr;padding:clamp(18px,1.4vw,26px) clamp(20px,1.6vw,30px);gap:clamp(16px,1.3vw,24px)}
+ .dx-av{width:clamp(90px,6.5vw,124px);height:clamp(90px,6.5vw,124px)}
+ .dx-who{font-size:clamp(15px,1vw,19px)}
+ .dx-q{font-size:clamp(19px,1.55vw,30px)}
+ .dx-tp{font-size:clamp(13px,.85vw,16px);padding:4px 12px}
+ .dx-tile{padding:clamp(14px,1.2vw,22px) clamp(18px,1.4vw,26px)}
+ .dx-tile small{font-size:clamp(15px,1vw,19px)}
+ .dx-tile b{font-size:clamp(34px,2.9vw,56px)}
+ .dx-prog{padding:clamp(16px,1.2vw,24px) clamp(20px,1.5vw,28px);gap:12px}
+ .dx-ph{font-size:clamp(16px,1.1vw,21px)}
+ .dx-bar{height:clamp(14px,1.1vw,20px)}
+ .dx-tip{font-size:clamp(15px,1.05vw,20px)}
+ .dx-act{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,.9vw,16px)}
+ .dx-act .dx-go{grid-column:1/-1}
+ .dx-act .k-cta,.dx-act .k-cta--cyan,.dx-act .k-ghost{min-height:clamp(62px,5vw,86px)}
+ .dx-act .k-cta{font-size:clamp(18px,1.4vw,27px);white-space:nowrap;padding:0 clamp(18px,1.6vw,32px)}
+ .dx-act .k-cta--cyan,.dx-act .k-ghost{white-space:nowrap}
+ .dx-pill{padding:clamp(12px,1vw,18px) clamp(18px,1.3vw,24px)}
+ .dx-pill small{font-size:clamp(12px,.8vw,15px)}
+ .dx-pill b{font-size:clamp(22px,1.8vw,34px)}
+ .dx-pill span{font-size:clamp(14px,1.05vw,20px)}
+ .dx-ck{font-size:clamp(14px,.95vw,18px)}
+ .dx-act .k-cta--cyan{font-size:clamp(17px,1.2vw,22px)}
+ .dx-act .k-ghost{font-size:clamp(17px,1.1vw,21px)}
+}
 @media (max-width:820px){
  body[data-view=cend]:has(.dx) #app{overflow-y:auto}
  .dx .dx-main{height:auto;grid-template-columns:1fr;padding:16px 14px 28px;gap:14px}

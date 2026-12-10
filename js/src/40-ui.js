@@ -519,20 +519,20 @@ function rwHint(id){const c=CARDS[id],e=cardVal(id,lvl(id))||{},v=[],w=[];
  const pill=c.role==='atk'?(e.hits||e.weak?'⚡ '+TX('เร่ง Core Break'):'⚔ '+TX('ดาเมจหนัก')):c.role==='def'?(e.bash?'🛡 '+TX('โล่ + สะท้อนดาเมจ'):e.heal?'🛡 '+TX('โล่ + ฟื้นฟู'):'🛡 '+TX('โล่กันดาเมจ')):e.heal?'✚ '+TX('ฮีลทั้งทีม'):e.buff?'💪 '+TX('บัฟพลังทีม'):e.en?'⚡ '+TX('เร่งชาร์จพลังงาน'):e.draw?'🃏 '+TX('จั่วการ์ดเพิ่ม'):'✦ '+ROLE[c.role].n;
  return{pill,val:v.slice(0,2).join(' · '),star:w.slice(0,2).join(' + ')}}
 // UI v2 defeat screen (TUM-approved Gemini mockup 04-defeat.html): clone capsule on the left, debrief on the right.
-// The NOVA box picks a taunt by cause of death (floor 1 / boss or elite / other); pills and 🎲 cycle the 4 lines.
+// The taunt box shows one of 4 lines at random; the pills under it switch lines.
 function cendFail(run,pl,fl,tot){const C=P.camp,v=VER(),hpN=50+Math.min(20,C.frag*2),up=C.frag*2<=20,F=S.f,foe=F&&F.foe,fn=foe&&foe.name?E(foe.name):TX('ศัตรู'),ft=F&&F.type,
  fa=foe?(()=>{try{return foeArt(foe)[1]}catch(e){return null}})():null,pn=E(TX(pl.n)),pct=Math.round(fl/tot*100),seg=Math.max(fl?1:0,Math.round(fl/tot*10));
  const T=[{img:'art/nova/scheming.webp',who:TX('NOVA · แซวผู้บัญชาการ'),pill:`${TX('แพ้ชั้น')} ${fl||1}`,q:fl<=1?`${TX('แพ้ตั้งแต่ชั้น 1 เลยเหรอผู้บัญชาการ? ไม่เป็นไร… เดี๋ยวปลุกร่าง')} <b>V${v}</b> ${TX('ให้ก็ได้ แต่รอบนี้อย่าเผลอหลับตอนศัตรูง้างมือล่ะ')} 😏`:`${TX('ไปได้ถึงชั้น')} ${fl} ${TX('เองเหรอผู้บัญชาการ? ไม่เป็นไร… เดี๋ยวปลุกร่าง')} <b>V${v}</b> ${TX('ให้ก็ได้ แต่รอบนี้อย่าเผลอหลับตอนศัตรูง้างมือล่ะ')} 😏`},
   {img:fa||'art/nova/shocked.webp',who:`${fn.toUpperCase()} · ${TX('สัญญาณเยาะเย้ยจากศัตรู')}`,pill:`${fn} ${TX('เยาะเย้ย')}`,q:`${TX('[BZZT] ตรวจพบความเร็วปัดป้องระดับเต่าคลาน… ส่งโคลน')} <b>No.37</b> ${TX('ตัวถัดไปลงมาให้ยิงเล่นอีกสิ!')}`},
   {img:'art/nova/annoyed.webp',who:TX('NOVA · โหมดบ่นจริงจัง'),pill:TX('ลืมกางโล่'),q:`${TX('ศัตรูง้างมือทีไรต้องกางโล่หรือปัดป้องนะ! โคลน')} <b>V${Math.max(1,v-1)}</b> ${TX('ปลิวเพราะความห้าวแท้ๆ เลยนะเนี่ย!')}`},
   {img:'art/captains/c37/gah.webp',who:`${TX('COMMANDER NO.37 · ร่างโคลน')} V${v} ${TX('ตื่นแล้ว')}`,pill:TX('No.37 ฮึดเอาคืน'),q:`${TX('ชิ… เมื่อกี๊แค่อุ่นเครื่อง ร่าง')} <b>V${v}</b> ${TX('พร้อมเต็มร้อยแล้ว ส่งฉันลงไปเอาคืนเดี๋ยวนี้!')}`}];
- if(S.tnt==null)S.tnt=fl<=1?0:(ft==='boss'||ft==='elite')&&foe?1:0;const t=T[S.tnt%4];
+ if(S.tnt==null)S.tnt=Math.floor(Math.random()*(foe?4:3));if(!foe&&S.tnt===1)S.tnt=3;/* TUM 10 Dec: the taunt is picked at random, no visible dice button */const t=T[S.tnt%4];
  const tip=ft==='boss'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าบอส'):ft==='elite'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อรับมือหัวหน้า'):TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าศัตรู');
  return`<div class="dx"><div class="dx-alert" aria-hidden="true"></div><main class="dx-main">
  <section class="k-glass k-glass--danger dx-clone"><div class="dx-ck">⚠ SIGNAL TERMINATED · ${E(String(pl.id).toUpperCase())} LAYER ${fl}/${tot}</div><img class="dx-art" src="art/heroes/c37_full.webp" alt="" draggable="false">
   <div class="dx-pill"><div><small>NEXT CLONE BODY</small><b>NO.37 · V${Math.max(1,v-1)} → V${v}</b></div><span>${up?'+2 ':''}MAX HP (${hpN})</span></div></section>
  <section class="dx-deb"><div><div class="dx-kick"><i></i> MISSION FAILED · CLONE DATA UPLOADED</div><h1 class="dx-title">${TX('ภารกิจล้มเหลว')}</h1></div>
-  <div class="k-glass k-glass--danger dx-taunt"><img class="dx-av" src="${t.img}" alt="" draggable="false" onerror="this.src='art/nova/scheming.webp'"><div><div class="dx-tt"><span class="dx-who">${t.who}</span><button class="dx-next" data-a="tnt" data-i="${(S.tnt+1)%4}">🎲 ${TX('สุ่มคำแซว')}</button></div>
+  <div class="k-glass k-glass--danger dx-taunt"><img class="dx-av" src="${t.img}" alt="" draggable="false" onerror="this.src='art/nova/scheming.webp'"><div><div class="dx-tt"><span class="dx-who">${t.who}</span></div>
   <p class="dx-q">“${t.q}”</p><div class="dx-pills">${T.map((x,i)=>`<button class="dx-tp ${i===S.tnt%4?'on':''}" data-a="tnt" data-i="${i}">${x.pill}</button>`).join('')}</div></div></div>
   <div class="dx-sum"><div class="k-glass k-glass--danger dx-tile"><small>${TX('ไปถึงชั้น')}</small><b class="gd">${fl} / ${tot}</b></div><div class="k-glass dx-tile"><small>${TX('Clone Data สะสม')}</small><b class="cy">+1</b></div><div class="k-glass dx-tile"><small>${TX('HP สูงสุดร่าง')} V${v}</small><b class="em">${hpN} HP</b></div></div>
   <div class="k-glass k-glass--danger dx-prog"><div class="dx-ph"><span>${TX('ความคืบหน้าดาว')} <b>${E(String(pl.id).toUpperCase())} · ${E(TX(pl.sub))}</b></span><span class="dx-pct">${pct}% · ${TX('ชั้น')} ${fl}/${tot}</span></div>
