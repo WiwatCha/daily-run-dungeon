@@ -75,3 +75,42 @@ function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.datase
 function v2Wild(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
  return`<button class="k-cta k-cta--cyan wild-orb-btn ${n?'has':'nil'} ${ok?'ok':''} ${need?'need':''}" data-a="wild" aria-label="${TX('จุดดาวอิสระ')} ${n}/${ECHO_MAX}" title="${E(!n?TX('ปัด PERFECT เพื่อรับ'):ok?TX('แตะ = จุดดาวถัดไป'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา'))}"><span style="color:var(--k-gold)">✦</span><span>${TX('จุดดาวอิสระ')}</span><span class="wo-p">${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>${pc?'<kbd class="k-kbd">C</kbd>':''}</button>`}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyC'||e.repeat||!WILD2||typeof S==='undefined'||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;wildUse()});
+/* ===== Part 2: bottom command dock (mockup 01 .bot-dock) =====
+   [left: ARK-37 gun + TEAM ULT / TEAM HP (ECG) + ENERGY] [centre: 4 hero cards Q W E R (+ the DOUBLE slot, kept)] [right: end turn early F, NEXT 2, turn clock | room for the sword]
+   Live hooks kept: #ammoui (ammoUI), [data-a=sync], #ent + #enb (energy), #phs #phl #phb #pht (turn clock), .hand [data-a=play] + .chg (tickUI). */
+const V2RC=['#a4b7d9','#c280ff','#ffd466','#38f2ff','#ff8a3d'],V2RO={atk:'#ff4468',def:'#38c0ff',sup:'#2cf5ac',buf:'#b975ff'};
+const V2ECG={normal:'M0 18 L48 18 L56 14 L63 18 L74 18 L80 5 L87 27 L94 13 L101 18 L156 18 L164 14 L171 18 L182 18 L188 5 L195 27 L202 13 L209 18 L260 18',
+ mid:'M0 18 L28 18 L34 13 L40 18 L48 18 L53 3 L59 29 L65 11 L71 18 L112 18 L118 13 L124 18 L132 18 L137 3 L143 29 L149 11 L155 18 L196 18 L202 13 L208 18 L216 18 L221 3 L227 29 L233 11 L239 18 L260 18',
+ low:'M0 18 L16 18 L21 2 L27 30 L33 10 L38 18 L64 18 L69 2 L75 30 L81 10 L86 18 L112 18 L117 2 L123 30 L129 10 L134 18 L160 18 L165 2 L171 30 L177 10 L182 18 L208 18 L213 2 L219 30 L225 10 L230 18 L260 18'};
+const v2HpMode=p=>{const fr=Math.max(0,p.hp)/p.max;return fr<=.25?'low':fr<=.5?'mid':'normal'};
+const v2Pc=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
+/* card face value, from the same numbers as outChips(): the main effect big, the ตรงดาว (LINK) bonus on the star line */
+function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(c.bf)return TX(c.bt[0]);
+ if(e.dmg)return`⚔ ${fmtC(e.dmg*DK)}${e.hits?'×'+e.hits:''}`;if(e.blk)return`🛡 +${e.blk} ${TX('โล่')}`;if(e.heal)return`❤ +${e.heal}`;if(e.buff)return`💪 +${e.buff}`;if(e.weak)return TX('ศัตรูอ่อนแรง');if(e.en)return`⚡ ${TX('เร่งชาร์จ')}`;if(e.draw)return`🃏 ${TX('จั่ว')} ${e.draw}`;return''}
+function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='atk'?EL.adv(c.el,foe.el):'',mod=pmod(p)[id],jam=pjam(p)[id],ch=p.ch[k]||0,full=ch>=1,
+  zm=h3Match(F,id),star=foe.stun&&F.con&&!F.con.done&&F.con.ro&&F.con.ro[F.con.i]===c.role,dis=cardDis(p,k,tut);
+ const lk=c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
+ return`<div class="slot ${zm?'on-star':''}"><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
+ <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
+  <span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ecost(p,id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||'')}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
+  ${adv?`<span class="v2c-tag adv">${TX('ชนะทาง')} ${adv}</span>`:''}${mod?`<span class="v2c-tag gild" title="${E(GILD[mod].n)}">✦ ${GILD[mod].i}</span>`:''}${jam?'<span class="v2c-tag jam">JAM +1</span>':''}
+  <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span>${v2Val(id)?`<span class="k-card__val">${v2Val(id)}</span>`:''}<span class="k-card__star">${lk}</span></span>
+  <span class="chg" style="--ch:${ch.toFixed(3)}"></span></button></div>`}
+function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Math.floor(sy/25),hm=v2HpMode(p),pc=v2Pc(),tut=tutStep(),foe=F.foe;
+ const seg=Math.max(0,Math.ceil(Math.max(0,p.hp)/p.max*12-1e-6)),ce=F.ph==='counter'&&!foe.stun&&isFinite(F.phT),st=foe.stun?'fev':F.ph==='assault'?'asl':'ctr';
+ const left=`<section class="left-dock"><div class="gun-ult"><div class="k-glass gun-plate" id="ammoui" title="${pc?TX('คลิกขวาเพื่อยิงศัตรู'):TX('แตะศัตรู = ยิง')}"></div>
+  <button class="k-glass ult-plate ${full?'full':''}" data-a="sync" ${full&&!S.busy?'':'disabled'}><span class="ult-plate__top tech"><span class="ult-rainbow-txt">✦ TEAM ULT · ${full?'MAX':lv+'/4'}</span>${pc?'<kbd class="k-kbd k-kbd--solid">SPACE</kbd>':''}</span><span class="k-segs ult-segs">${[0,1,2,3].map(j=>`<i class="${sy>=(j+1)*25?'on':''}"></i>`).join('')}</span></button></div>
+  <div class="vitals"><div class="k-glass ${hm==='low'?'k-glass--danger':'k-glass--em'} hp-plate hp-${hm} ${p.blk?'hasblk':''}"><div class="vital-top"><span class="vital-lbl tech">${hm==='low'?`⚠ ${TX('HP วิกฤต!')}`:hm==='mid'?`TEAM HP · ${TX('ระวัง')}`:'TEAM HP'}</span>${p.blk?`<em class="v2blk tech">🛡 ${p.blk}</em>`:''}<span class="vital-val tech">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>
+   <div class="ecg-wrap"><span class="ecg-bpm">${hm==='low'?158:hm==='mid'?112:72} BPM</span><svg class="ecg-svg" viewBox="0 0 260 32" preserveAspectRatio="none"><path class="ecg-base" d="${V2ECG[hm]}"/><path class="ecg-live" d="${V2ECG[hm]}"/></svg></div>
+   <div class="k-segs ${hm==='low'?'k-segs--cr':hm==='mid'?'k-segs--gold':'k-segs--em'} hp-segs">${Array.from({length:12},(_,j)=>`<i class="${j<seg?'on':''}"></i>`).join('')}</div></div>
+  <div class="k-glass k-glass--gold en-plate"><div class="vital-top"><span class="vital-lbl tech">⚡ ENERGY</span><span class="vital-val tech"><b id="ent">${Math.floor(p.en||0)}</b><small>/${EN_MAX}</small></span></div>
+   <div class="en-cells" id="enb">${[0,1,2,3,4].map(j=>{const f=Math.max(0,Math.min(1,(p.en||0)-j));return`<b class="pc${f>=1?' on':f>0?' chg':''}" style="--f:${f.toFixed(3)}"><i></i></b>`}).join('')}</div></div></div></section>`;
+ const cards=p.hand.map((id,k)=>v2Card(F,p,id,k,tut)).join(''),dbl=echoSlot(F,p);
+ const hand=`<section class="hand v2hand ${inCounter(F)?'':'asl'}" style="--n:${p.hand.length+(dbl?1:0)}">${cards}${dbl?`<div class="slot v2dbl">${dbl}</div>`:''}</section>`;
+ const nx=p.draw.slice(-2).reverse();
+ const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${TX('จบเทิร์นไว')} (+1⚡)</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
+  <div class="next-turn"><button class="k-glass next-plate" data-a="nxpeek" aria-label="next"><span class="tech next-plate__h">NEXT 2</span><span class="next-thumbs">${nx.map(id=>`<span class="next-thumb" style="--c:${V2RO[CARDS[id].role]}">${heroArt(id)}</span>`).join('')||'—'}</span></button>
+  <div class="k-glass turn-plate st-${st}"><div id="phs" class="phstrip ${st}"><span class="turn-plate__lbl" id="phl">${phLabel(F)}</span><div class="turn-plate__time tech" id="pht"></div><div class="turn-bar"><i id="phb"></i></div></div></div></div></div><div class="sword-box" aria-hidden="true"></div></section>`;
+ return`<footer class="v2bot hp-${hm}">${left}${hand}${right}</footer>`}
+/* ammo plate (mockup .gun-plate): written by ammoUI() into #ammoui */
+const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;

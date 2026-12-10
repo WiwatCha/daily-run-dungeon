@@ -41,7 +41,7 @@ const MEASURE=({minTap,mobile,scr})=>{
  const scroll=ui.closest('#app')||ui,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
  const vw=innerWidth,vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05};
  const name=e=>(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())+(e.dataset.k?`[${e.dataset.k}]`:e.dataset.a?`[${e.dataset.a}]`:'');
- const BOX=scr==='bridge'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
+ const BOX=scr==='bridge'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo,.v2bot .gun-ult>*,.v2bot .vitals>*,.v2bot .k-card,.v2bot .v2dbl,.v2bot .end-cta,.v2bot .next-turn>*,.fx-l .wild-orb-btn':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
  const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
  const err=[],R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
