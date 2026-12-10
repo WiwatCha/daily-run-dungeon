@@ -1,0 +1,109 @@
+# AGENTS.md: Echoes of Lumen (daily-run-dungeon)
+
+Rules for any AI agent (Antigravity/Gemini, Claude, others) working in this repo.
+Owner: TUM. **Always reply to TUM in Thai**, short and direct, no preamble.
+
+## 1. Project
+
+- **Echoes of Lumen: Starlight Counter**: card game + beat-timed action (QTE on music beats) + roguelite runs.
+- Plain HTML/CSS/JS + **PixiJS** (`lib/pixi.min.js`). No framework, no npm app build. Live on GitHub Pages from `main`:
+  https://wiwatcha.github.io/daily-run-dungeon/
+- Run locally with `play-local.command` (Mac) or `play-local.bat` (Windows) -> http://localhost:8765/.
+  Never open `index.html` via `file://` (WebGL blocks images).
+
+### Where code lives
+
+| Path | What |
+|---|---|
+| `js/src/*.js` | **Game logic source.** Joined in file-name order into ONE shared scope. Edit these. |
+| `js/game.js` | GENERATED. Never edit by hand. |
+| `css/battle-hud.src.css` | Battle HUD source (`$N` -> `calc(N*var(--u))`). |
+| `css/battle-hud.css` | GENERATED from the `.src.css`. |
+| `css/control-room.css` | Only stylesheet for the Control Room (hub) screen. |
+| `css/mobile-portrait.css`, `fight-v83.css`, `reward-v86.css`, `ui-motion.css` | Other screen styles. |
+| `js/*.js` (data, elem, foes, story, fx, qte, rig...) | Separate scripts loaded by `index.html`. |
+| `lang/*.js` | Translations (en/ja/zh). Thai is the source text. |
+| `art/` | WebP game art (see `art/README.md`). |
+| `tools/` | build, layout check, playtest bot, rig tools. |
+
+### Build step (required after editing `js/src` or `battle-hud.src.css`)
+
+```
+node tools/build.mjs           # rebuild game.js + battle-hud.css, AND bump the ?v= stamp in index.html
+node tools/build.mjs --no-bump # rebuild without a new stamp
+node tools/build.mjs --check   # fail if generated files are stale
+```
+
+- The `?v=YYYYMMDD<letters>` cache-bust on every `<script>`/`<link>` in `index.html` is the **version label**
+  shown on the title screen (`js/src/39i-version.js`). Every build bumps it (Bangkok date). If you change a
+  file that is not rebuilt (e.g. other CSS), still run `node tools/build.mjs` so players get the new version.
+- Commit the generated files together with their sources.
+
+### Checks before push
+
+```
+git config core.hooksPath tools/hooks   # once per clone: pre-push runs both checks below
+node tools/build.mjs --check
+node tools/layout/check.mjs             # 6 screen sizes, fails on overlap / off-screen / text spill / tap target <36px
+```
+Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
+(grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
+
+### URL switches (kept per tab via sessionStorage)
+
+| Switch | Effect |
+|---|---|
+| `?hud=3` / `?hud=2` | HUD v3 (decision cluster under battle view, full-width battlefield) on / off (`js/src/39f-hud3.js`) |
+| `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button to light the blinking star (`js/src/39g-wild-tap.js`) |
+| `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
+
+Example: `http://localhost:8765/?hud=3&star=1&build=1`
+
+## 2. Where truth lives
+
+- Game design truth = **`01-gdd.md`** (systems + real numbers) and art truth = **`02-art.md`**. These live in TUM's
+  Claude project (`knowledge/`), not in this repo. If you need a number, ask TUM to paste the section.
+- **If code and doc disagree, the code wins**; tell TUM the doc needs an update.
+- Never guess numbers. Never bring back a system that was removed unless TUM asks.
+
+## 3. HUD / UI rules (mandatory for any UI work)
+
+1. **0.5-second glanceability**: big bold numbers, clear icons, distinct silhouettes over text. HP, Energy, Shield, Timer readable in peripheral vision.
+2. **Strict hierarchy**:
+   - Primary (largest/brightest): Player HP, Enemy Intent/Break, Energy, Hand cards, Turn timer.
+   - Secondary: Ultimate/LINK gauge, Next cards, Ammo/Reload.
+   - Tertiary (compact, edge-anchored): Stage/Floor, Gold, Star map, Pause.
+3. **Spatial grouping**: keep related info together. Energy + Ult gauge + Turn timer + Next cards = one focal zone.
+4. **70% clear combat viewport**: center battlefield unobstructed; anchor HUD to edges or small diegetic UI near characters.
+5. **Contextual states**: Normal = clean high-contrast sci-fi. Critical (HP <25%, O2 <20%) = crimson/amber, hazard stripes, pulsing borders, warning badges. Dim non-active elements during enemy QTE; highlight cards/energy in player counter phase.
+6. **Sci-fi cohesion**: no flat rectangles or dated rounded boxes. Use chamfered metallic frames, 45° slanted segmented bars, holographic glow, subtle grid/radar texture.
+   Color code: **Crimson/Red** = enemy & danger · **Cyan/Emerald** = player & defense · **Gold/Amber** = energy & currency · **Rainbow/Prismatic** = Ultimate/LINK overcharge.
+7. **Instant affordance**: hotkey badges (Q, W, E, R, SPACE), hover/ready glow, clear cost (large top-left energy cost on cards).
+
+### UI workflow
+
+- **Mockup first**: big UI changes need mockups for **PC landscape and mobile portrait**, approved by TUM before coding.
+- Before handing over, screenshot **4 sizes**: iPhone portrait, Android portrait, PC landscape, phone landscape.
+  Nothing overlaps, nothing leaves the frame. Check FPS on a low-end device.
+- **Platform priority: PC landscape (Steam) first**, then mobile.
+- A new system is done only with all 3: mechanic + visual that explains it + tutorial/warning.
+- Feedback is collected first and fixed in batches when TUM says so, grouped by screen.
+
+## 4. Art
+
+- Style: **ASTRA** (anime key-visual, cel-shaded, hard shadows). Full guide in `02-art.md` (Claude project) and `art/README.md`.
+- Game art is WebP. Never name real games, artists or characters in image prompts.
+- Every new character (hero, enemy, NPC) is drawn as **separate layers** from the start (head, hair, face/eyes/mouth, torso,
+  upper/lower arms, hands, legs, cloth/skirt, weapon), each part fully drawn where hidden, ready for rigging.
+
+## 5. Collaboration rules (Claude + other agents share this repo)
+
+- **Never commit or push to `main`.** Work on a branch named `antigravity/<topic>` (e.g. `antigravity/hud-energy-bar`).
+- Start each task from fresh main: `git checkout main && git pull`, then branch.
+- One topic per branch. Open a **Pull Request** to `main` when done, with what changed + screenshots (4 sizes for UI).
+- **Never merge PRs.** Claude reviews, runs `node tools/playtest/bot.mjs --quick`, and merges.
+- **Don't touch balance numbers** (HP, damage, costs, rewards, drop rates, foe stats) unless TUM asks; any balance change
+  must be checked with `node tools/playtest/bot.mjs --quick` (targets: normal fights 85-90% win, bosses 60-70%).
+- **Don't edit files that another open PR is changing.** Check open PRs first; if you must, tell TUM.
+- Always run `node tools/build.mjs` and commit generated files; never hand-edit `js/game.js` or `css/battle-hud.css`.
+- Keep commits small with clear messages. Don't commit secrets, `node_modules`, or `tools/layout/out/`.
