@@ -365,10 +365,11 @@ body.hud2.hud3[data-view=fight] .ctrend .pck{min-width:calc(30*var(--u))!importa
 body.hud2.hud3[data-view=fight] section.me{right:calc(530*var(--u))!important;bottom:calc(30*var(--u))!important}
 body.hud2.hud3[data-view=fight] section.me .hand .card,body.hud2.hud3[data-view=fight] section.me .hand .encw{width:calc(175*var(--u))!important;height:calc(245*var(--u))!important}
 body.hud2.hud3[data-view=fight] section.me .hand:has(>:nth-child(5)) .card,body.hud2.hud3[data-view=fight] section.me .hand:has(>:nth-child(5)) .encw{width:calc(138*var(--u))!important;height:calc(193*var(--u))!important}
-/* gun + ammo: compact (no hologram), parked above the left group; the hint box rises above it */
+/* gun + ammo: with its hologram, parked above the left group; the hint box rises above it */
 body.hud2.hud3[data-view=fight] .stagewrap .ammoui{left:calc(18*var(--u))!important;right:auto!important;bottom:calc(226*var(--u))!important;width:calc(236*var(--u))!important}
-body.hud2.hud3[data-view=fight] .stagewrap .ammoui .ahol{display:none!important}
-body.hud2.hud3[data-view=fight] #bark{bottom:calc(400*var(--u))!important}
+/* TUM 10 Dec: the hologram gun (same art as the gun upgrade screen) stays */
+body.hud2.hud3[data-view=fight] .stagewrap .ammoui .ahol{height:calc(104*var(--u))}
+body.hud2.hud3[data-view=fight] #bark{bottom:calc(476*var(--u))!important}
 @media (max-height:560px){body.hud2.hud3[data-view=fight] .o2x{left:max(calc(76*var(--u)),70px)!important}
  body.hud2.hud3[data-view=fight] .ctrend{height:max(calc(50*var(--u)),28px)!important;font-size:11px!important}
  body.hud2.hud3[data-view=fight] .ctrend .pck{display:none!important}
