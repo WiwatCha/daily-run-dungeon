@@ -1,0 +1,55 @@
+/* ============================================================================
+   Celestial Kinetic UI v2: shared design tokens + 3 primitives (TUM approved, Dec 2026).
+   Source mockup: ui-mockups/antigravity-v2/tokens-v2.css (branch ui_ux_redesign_echoes).
+   Used by the Control Room now; victory / defeat / fight HUD will reuse it in later phases.
+   1. .k-glass        info panel: borderless glass + 4 L-bracket corner reticles (never clipped)
+   2. .k-cta          chamfered button: ::before = outer stroke, ::after = inner fill inset by
+                      --stroke, so the 45° corners keep their glowing edge.
+                      RULE: never put `border` and `clip-path` on the same element.
+   3. accent ✦        star snap on hover (see .br-nav in control-room.css)
+   Colour code: cyan/emerald = player/defence, gold/amber = energy/currency/CTA,
+   crimson = enemy/danger, rainbow = ultimate/LINK.
+   No global resets here: everything is scoped to these classes.
+   ========================================================================== */
+:root{
+ --k-void:#040710;--k-ink:#fff;--k-ink2:#dce7ff;--k-ink3:#a6b9e0;
+ --k-cyan:#38f2ff;--k-emerald:#2cf5ac;--k-gold:#ffd466;--k-amber:#ffae2b;--k-gold-ink:#160d00;
+ --k-crimson:#ff3858;--k-violet:#b975ff;
+ --k-tech:'Chakra Petch',Kanit,system-ui,sans-serif;--k-ui:Kanit,'Chakra Petch',system-ui,sans-serif;
+ --k-press:65ms;--k-snap:130ms;--k-ease:cubic-bezier(.2,.9,.25,1);--k-spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* ---------- 1. L-bracket glass ---------- */
+.k-glass{position:relative;background:linear-gradient(155deg,rgba(16,28,56,.78),rgba(6,11,24,.86));border-radius:4px;
+ border-top:1px solid rgba(255,255,255,.16);border-left:1px solid rgba(56,242,255,.14);
+ -webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.k-glass::before{content:'';position:absolute;inset:0;border-radius:4px;pointer-events:none;--bc:var(--k-cyan);--bl:14px;opacity:.75;
+ background:
+  linear-gradient(var(--bc),var(--bc)) 0 0/var(--bl) 2px no-repeat,linear-gradient(var(--bc),var(--bc)) 0 0/2px var(--bl) no-repeat,
+  linear-gradient(var(--bc),var(--bc)) 100% 0/var(--bl) 2px no-repeat,linear-gradient(var(--bc),var(--bc)) 100% 0/2px var(--bl) no-repeat,
+  linear-gradient(var(--bc),var(--bc)) 0 100%/var(--bl) 2px no-repeat,linear-gradient(var(--bc),var(--bc)) 0 100%/2px var(--bl) no-repeat,
+  linear-gradient(var(--bc),var(--bc)) 100% 100%/var(--bl) 2px no-repeat,linear-gradient(var(--bc),var(--bc)) 100% 100%/2px var(--bl) no-repeat}
+.k-glass--gold::before{--bc:var(--k-gold);opacity:.9}
+.k-glass--danger{background:linear-gradient(155deg,rgba(64,8,22,.88),rgba(18,4,10,.92))}.k-glass--danger::before{--bc:var(--k-crimson);opacity:.95}
+.k-glass--em{background:linear-gradient(155deg,rgba(8,36,30,.84),rgba(4,14,18,.9))}.k-glass--em::before{--bc:var(--k-emerald);opacity:.9}
+
+/* ---------- 2. dual-layer chamfered CTA ---------- */
+.k-cta{--cut:14px;--stroke:2px;--cta-border:linear-gradient(115deg,#fff7d1 0%,var(--k-gold) 45%,#ff9d2e 100%);--cta-fill:linear-gradient(180deg,#ffe796 0%,#ffb732 100%);--cta-glow:rgba(255,196,64,.45);
+ position:relative;isolation:isolate;border:0!important;background:transparent!important;color:var(--k-gold-ink);
+ transition:transform var(--k-snap) var(--k-ease),filter var(--k-snap) var(--k-ease)}
+.k-cta::before,.k-cta::after{content:'';position:absolute;pointer-events:none}
+.k-cta::before{inset:0;z-index:-2;background:var(--cta-border);filter:drop-shadow(0 0 14px var(--cta-glow));
+ clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.k-cta::after{inset:var(--stroke);z-index:-1;background:var(--cta-fill);
+ clip-path:polygon(calc(var(--cut) - 1px) 0,100% 0,100% calc(100% - var(--cut) + 1px),calc(100% - var(--cut) + 1px) 100%,0 100%,0 calc(var(--cut) - 1px))}
+.k-cta:hover:not(:disabled){filter:brightness(1.08)}
+.k-cta:hover:not(:disabled)::before{filter:drop-shadow(0 0 24px var(--cta-glow))}
+.k-cta:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+.k-cta--cyan{--cut:10px;--cta-border:linear-gradient(135deg,var(--k-cyan) 0%,rgba(56,242,255,.45) 55%,var(--k-violet) 100%);
+ --cta-fill:linear-gradient(160deg,rgba(16,36,68,.94),rgba(7,15,34,.96));--cta-glow:rgba(56,242,255,.3);color:#fff}
+.k-cta--cyan:hover:not(:disabled){--cta-border:linear-gradient(135deg,#fff 0%,var(--k-cyan) 50%,var(--k-gold) 100%);--cta-glow:rgba(56,242,255,.6)}
+.k-cta--crimson{--cta-border:linear-gradient(135deg,#ff99ab 0%,var(--k-crimson) 60%,#ff7a3d 100%);--cta-fill:linear-gradient(160deg,rgba(84,10,26,.94),rgba(28,4,12,.96));--cta-glow:rgba(255,56,88,.4);color:#fff}
+
+/* ---------- performance guard ---------- */
+html.low .k-glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,14,30,.92)}
+html.low .k-cta::before{filter:none}
+@media (prefers-reduced-motion:reduce){.k-cta{transition:none}}

@@ -1,5 +1,6 @@
 /* ============================================================================
-   Control Room (bridge home) v53 — the ONLY stylesheet for this screen.
+   Control Room (bridge home) v53 + UI v2 Celestial Kinetic — the ONLY stylesheet for this screen
+   (shared v2 primitives .k-glass / .k-cta live in css/kinetic-v2.css).
    Layout rules that keep it from overlapping again:
    1. Every panel lives in a CSS grid area of .br-ui. Nothing is placed with
       position:absolute + magic top/bottom numbers.
@@ -14,7 +15,7 @@ body[data-view=bridge] .hud,body[data-view=bridge] #hdr,body[data-view=bridge] .
 body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;padding:0;z-index:5}
 
 .bridge{
- --gold:#ffd166;--cy:#59e3ff;--ink:#e9ecff;--glass:rgba(6,9,20,.78);--line:rgba(255,255,255,.14);
+ --gold:#ffd466;--cy:#38f2ff;--ink:#e9ecff;--glass:rgba(6,9,20,.78);--line:rgba(255,255,255,.14);
  /* spacing + safe areas */
  --pad:clamp(10px,2.6vw,28px);--gap:clamp(8px,1.4vw,14px);
  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
@@ -38,45 +39,57 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 
 /* ---------- top bar ---------- */
 .br-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding-top:calc(var(--sat) + 8px);min-width:0}
-.br-logo{flex:none;font:italic 700 clamp(18px,5vw,28px)/.95 'Chakra Petch',Kanit,sans-serif;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff,#ffd8a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7a1d10)}
+.br-logo{flex:none;font:italic 700 clamp(18px,5vw,28px)/.95 'Chakra Petch',Kanit,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:linear-gradient(180deg,#fff 0%,#c9fbff 55%,var(--cy) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(56,242,255,.4))}
 .br-logo small{display:block;font:700 clamp(8px,2.3vw,11px) 'Chakra Petch',sans-serif;letter-spacing:3px;-webkit-text-fill-color:var(--gold)}
 .br-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0;margin-left:auto}
-.br-res{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 6px;background:var(--glass);border:1px solid var(--line);border-radius:999px;font:700 var(--fs-m) 'Chakra Petch',sans-serif;white-space:nowrap}
-.br-res i{display:grid;place-items:center}.br-res svg{width:20px;height:20px}
-.bridge .br-gear{width:var(--tap);height:var(--tap);flex:none;display:grid;place-items:center;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.br-res{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;font:700 var(--fs-m) 'Chakra Petch',sans-serif;white-space:nowrap}
+.br-res i{display:grid;place-items:center;flex:none}.br-res svg,.br-res img{width:20px;height:20px;flex:none;object-fit:contain}
+.bridge .br-gear{width:var(--tap);height:var(--tap);flex:none;display:grid;place-items:center;border-radius:4px;background:rgba(9,16,34,.72);border:1px solid rgba(166,185,224,.28)}
+.bridge .br-gear:hover{border-color:var(--cy)}
 .br-gear svg{width:20px;height:20px;fill:#cdd3f0}
 .br-mus svg path{fill:none;stroke:#cdd3f0;stroke-width:2;stroke-linejoin:round}.br-mus.on{border-color:#7fe3ff!important;box-shadow:0 0 12px rgba(127,227,255,.55)}.br-mus.on svg path{stroke:#7fe3ff}.br-mus.on svg circle{fill:#7fe3ff}
-.bridge .br-menu{height:var(--tap);min-width:var(--tap);flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:999px;border:1.5px solid #59f0ff;background:rgba(6,18,30,.78);color:#bff8ff;font:700 14px Kanit,sans-serif;white-space:nowrap}
-.bridge .br-menu:hover{background:rgba(89,240,255,.2)}
+.bridge .br-menu{height:var(--tap);min-width:var(--tap);flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:4px;border:1px solid rgba(166,185,224,.34);background:rgba(10,18,38,.72);color:var(--ink);font:600 15px Kanit,sans-serif;white-space:nowrap}
+.bridge .br-menu:hover{border-color:var(--cy);color:#fff}
 .br-menu svg{width:18px;height:18px;fill:currentColor}
 
 /* ---------- status line ---------- */
-.br-tick{display:flex;align-items:center;gap:8px;margin-top:6px;font:500 clamp(11px,3vw,14px)/1.3 'Chakra Petch',Kanit,sans-serif;color:var(--cy);letter-spacing:.4px;min-width:0}
+.br-tick{display:flex;align-items:center;gap:8px;margin-top:6px;font:500 clamp(11px,3vw,14px)/1.3 Kanit,'Chakra Petch',sans-serif;color:#dce7ff;letter-spacing:.2px;min-width:0}
 .br-tick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.br-tick i{width:6px;height:6px;flex:none;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:brtk 1.2s infinite alternate}
-/* v58e: same scale pulse as 'pulse' without animating text-shadow (no repaint each frame) */@keyframes brtk{to{transform:scale(1.05)}}
+
+.br-tick i{width:8px;height:8px;flex:none;margin:0 2px 0 4px;background:#ff3858;transform:rotate(45deg);box-shadow:0 0 10px #ff3858;animation:brtk 1.2s infinite alternate}
+.st-ok .br-tick i{background:#2cf5ac;box-shadow:0 0 10px #2cf5ac}.st-mid .br-tick i{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+/* v58e: same scale pulse as 'pulse' without animating text-shadow (no repaint each frame) */@keyframes brtk{to{transform:rotate(45deg) scale(1.15)}}
+
+/* ---------- NOVA comm (system messages; sits above the Commander panel, never on No.37's face) ---------- */
+.br-nova{display:flex;align-items:center;gap:10px;padding:8px 12px;max-width:520px}
+.br-nova img{width:40px;height:40px;flex:none;border-radius:4px;border:2px solid var(--cy);object-fit:cover;object-position:top;background:#0a1630}
+.br-nova span{min-width:0;display:flex;flex-direction:column}
+.br-nova small{font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.14em;color:var(--cy)}
+.br-nova b{font:500 var(--fs-s)/1.35 Kanit,sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---------- commander panel ---------- */
-.br-cap{position:relative;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k k" "n gun" "s s" "capt capt";align-items:center;gap:2px 10px;padding:10px 14px 12px;max-width:520px;
- background:linear-gradient(160deg,rgba(12,20,42,.86),rgba(6,9,20,.66));border:1px solid rgba(89,227,255,.22);border-radius:var(--r);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.br-cap .k{grid-area:k;font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:3px;color:var(--gold)}
+.br-cap{margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k tag" "n n" "s s" "load load";align-items:center;gap:2px 10px;padding:12px 14px;max-width:520px}
+.br-cap .k{grid-area:k;font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:.18em;color:var(--gold)}
+.br-cap .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-cap .tag{grid-area:tag;justify-self:end;padding:2px 10px;border-radius:4px;border:1px solid rgba(56,242,255,.55);background:rgba(56,242,255,.14);font:700 12px 'Chakra Petch',sans-serif;color:var(--cy);white-space:nowrap}
 .br-cap .n{grid-area:n;min-width:0;font:italic 700 clamp(22px,6.4vw,32px)/1.05 'Chakra Petch',Kanit,sans-serif;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.6),0 0 18px color-mix(in srgb,var(--ec) 60%,transparent);overflow-wrap:anywhere}
-.br-cap .s{grid-area:s;font-size:var(--fs-s);line-height:1.4;opacity:.72;margin:2px 0 4px}
-.bridge .br-gun{grid-area:gun;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:var(--tap);padding:0 12px;font:600 14px 'Chakra Petch',system-ui,sans-serif;white-space:nowrap;background:rgba(6,9,20,.75);border:1px solid rgba(89,227,255,.55);border-radius:10px}
-.bridge .br-gun b{color:var(--cy)}.bridge .br-gun:hover{background:rgba(20,40,70,.85)}
-.bridge .br-capt{grid-area:capt;display:flex;align-items:center;gap:10px;min-height:var(--tap);margin-top:4px;padding:4px 10px 4px 4px;background:rgba(6,9,20,.75);border:1px solid rgba(255,209,102,.5);border-radius:10px;min-width:0}
-.br-capt i{width:38px;height:38px;border-radius:8px;overflow:hidden;display:block;flex:none}.br-capt i img{width:100%;height:100%;object-fit:cover;object-position:top}
-.br-capt span{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
-.br-capt small{flex-basis:100%;font:700 10px 'Chakra Petch',sans-serif;letter-spacing:2px;color:var(--gold)}
-.br-capt b{font-size:16px;line-height:1.15}.br-capt em{font:normal 600 12px 'Chakra Petch',sans-serif;opacity:.75}
+.br-cap .s{grid-area:s;font-size:var(--fs-s);line-height:1.4;color:#a6b9e0;margin:2px 0 4px}
+.br-load{grid-area:load;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px;min-width:0}
+.bridge .br-gun,.bridge .br-capt{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);padding:4px 12px 4px 8px;font:600 14px Kanit,'Chakra Petch',sans-serif;white-space:nowrap}
+.br-gun img{width:38px;height:26px;flex:none;object-fit:contain;filter:drop-shadow(0 0 6px rgba(56,242,255,.6))}
+.br-gun span{min-width:0;overflow:hidden;text-overflow:ellipsis}.bridge .br-gun b{color:var(--cy);font-family:'Chakra Petch',sans-serif}
+.br-capt i{width:34px;height:34px;border-radius:3px;overflow:hidden;display:block;flex:none}.br-capt i img{width:100%;height:100%;object-fit:cover;object-position:top}
+.br-capt span{min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.br-capt small{font:700 9.5px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:var(--gold);overflow:hidden;text-overflow:ellipsis}
+.br-capt b{font-size:14px;overflow:hidden;text-overflow:ellipsis}.br-capt em{display:none}
 
-/* ---------- side cards: Trial / achievements / resume ---------- */
+/* ---------- side cards: Trial / crew log / achievements / resume (phone); PC keeps only resume, the rest live in the rail ---------- */
 .br-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
 .br-side:empty{display:none}
-.bridge .br-rift{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:8px 12px;background:linear-gradient(135deg,rgba(255,61,154,.28),rgba(6,9,20,.85));border:1px solid rgba(255,61,154,.6);border-radius:12px}
-.br-rift b{font:italic 700 14px/1.2 'Chakra Petch',Kanit,sans-serif;letter-spacing:.5px;color:#ff7ac0}
-.br-rift span{font-size:12px;line-height:1.3;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bridge .br-resume{border-color:rgba(89,227,255,.6);background:linear-gradient(135deg,rgba(89,227,255,.22),rgba(6,9,20,.85))}.br-resume b{color:var(--cy)}
+.bridge .br-rift{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:8px 12px;background:linear-gradient(90deg,rgba(185,117,255,.22),rgba(8,15,34,.82));border-left:3px solid rgba(185,117,255,.7);border-radius:0 4px 4px 0}
+.br-rift b{font:italic 700 14px/1.2 'Chakra Petch',Kanit,sans-serif;letter-spacing:.5px;color:#dfc2ff}
+.br-rift span{font-size:12px;line-height:1.3;color:#dce7ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bridge .br-resume{border-left-color:var(--cy);background:linear-gradient(90deg,rgba(56,242,255,.22),rgba(8,15,34,.82))}.br-resume b{color:var(--cy)}
 
 /* ---------- character stage (decoration; sized by layoutMates) ---------- */
 .br-stage{position:relative;min-height:0;z-index:0;pointer-events:none}
@@ -86,33 +99,33 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 .bridge .br-mate{right:0;height:92%;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,120,200,.25)) drop-shadow(0 16px 24px #000);animation:brbreathe 5.2s ease-in-out infinite;transform-origin:50% 100%;transition:filter .4s}
 .bridge .br-mate.m1{display:none}
 .bridge .br-mate.blush{filter:brightness(1.05) drop-shadow(0 0 18px #ff7ab8) drop-shadow(0 16px 24px #000);animation:mateshy .5s ease-in-out 2}
-.br-toast{align-self:start;z-index:4;margin-top:8px}
+.br-toast{align-self:end;z-index:4;margin-bottom:8px}/* phone: NOVA sits low on the stage (over No.37's legs, never his face) */
 
-/* ---------- Next Mission ---------- */
-.bridge .br-sortie{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:var(--go-h);margin-top:8px;padding:8px 10px 8px 12px;color:#eef3ff;border-radius:18px;
- background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,color-mix(in srgb,var(--ec,#59e3ff) 22%,transparent)),rgba(10,16,34,.62);
- -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.22);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--ec,#59e3ff) 30%,transparent);transition:transform .12s,filter .12s}
-.bridge .br-sortie:hover{filter:brightness(1.08)}.bridge .br-sortie:active{transform:scale(.98)}
-.bridge .br-sortie::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);transform:translateX(-120%);animation:brshine 3.6s ease-in-out infinite;pointer-events:none}
+/* ---------- Next Mission (gold L-bracket pod + chamfered launch button) ---------- */
+.bridge .br-sortie{display:flex;align-items:center;gap:12px;min-height:var(--go-h);margin-top:8px;padding:8px 10px 8px 12px;color:#fff;
+ background:radial-gradient(65% 90% at 10% 40%,color-mix(in srgb,var(--ec,#ff6a28) 30%,transparent),transparent 72%),linear-gradient(155deg,rgba(24,30,62,.92),rgba(8,12,26,.95))}
+.bridge .br-sortie:hover{filter:brightness(1.08)}
 .bridge .br-sortie.first{animation:brfirst2 1.2s ease-in-out infinite alternate}
-.br-sortie .pl{width:var(--orb);height:var(--orb);border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,#fff,var(--ec) 45%,color-mix(in srgb,var(--ec) 35%,#000) 85%);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 18px color-mix(in srgb,var(--ec,#59e3ff) 70%,transparent)}
+.br-sortie .pl{position:relative;width:var(--orb);height:var(--orb);flex:none;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff6cc,var(--ec) 48%,color-mix(in srgb,var(--ec) 30%,#000) 88%);box-shadow:0 0 22px color-mix(in srgb,var(--ec,#59e3ff) 70%,transparent)}
+.br-sortie .pl i{position:absolute;left:-18%;right:-18%;top:34%;bottom:34%;border:1.5px solid rgba(255,212,102,.8);border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 8px rgba(255,212,102,.5)}
 .br-sortie .tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.br-sortie .k{font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:2.5px;color:var(--cy)}
-.br-sortie .h{font:700 clamp(17px,4.6vw,22px)/1.15 Kanit,'Chakra Petch',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-.br-sortie .d{display:none;font-size:var(--fs-s);opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.br-sortie .go{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 12px;border-radius:999px;color:#2a1a00;font:700 15px Kanit,sans-serif;background:linear-gradient(180deg,#ffe08a,#ffb648);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(255,182,72,.45);white-space:nowrap}
-.br-sortie .go svg{width:20px;height:20px}
+.br-sortie .k{font:700 var(--fs-xs) 'Chakra Petch',sans-serif;letter-spacing:.16em;color:var(--cy)}
+.br-sortie .h{font:800 clamp(17px,4.6vw,22px)/1.15 Kanit,'Chakra Petch',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.br-sortie .d{display:none;font-size:var(--fs-s);color:#dce7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-sortie .go{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:44px;padding:0 12px;font:800 16px Kanit,sans-serif;white-space:nowrap}
+.br-sortie .go svg{width:20px;height:20px;flex:none}
 .br-sortie .go em{font-style:normal;display:none}
+.br-sortie .go kbd{display:none;padding:2px 6px;border-radius:3px;background:rgba(22,13,0,.82);color:var(--gold);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.06em}
 
-/* ---------- bottom menu (phone / tablet) ---------- */
-.br-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px;padding:4px max(4px,var(--sal)) calc(4px + var(--sab));background:linear-gradient(180deg,rgba(6,9,20,.55),rgba(6,9,20,.97) 40%);border-top:1px solid rgba(255,209,102,.25)}
-.bridge .br-nav button{position:relative;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;color:#8f97bd;text-align:center}
+/* ---------- menu: bottom bar on phone / tablet ---------- */
+.br-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:8px;padding:4px max(4px,var(--sal)) calc(4px + var(--sab));background:linear-gradient(180deg,rgba(6,9,20,.55),rgba(4,7,16,.97) 40%);border-top:1px solid rgba(56,242,255,.22)}
+.bridge .br-nav .only-p,.br-nav .bdg,.br-lock{display:none}
+.bridge .br-nav button{position:relative;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px;color:#8f9bc2;text-align:center}
 .br-nav button svg{width:var(--nav-icon);height:var(--nav-icon);flex:none;fill:currentColor}
 .br-nav button>span{max-width:100%;font:600 var(--nav-fs)/1.15 Kanit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .br-nav button:hover{color:#dfe4ff}
 .br-nav button.on{color:var(--gold)}
-.br-nav button.on::before{content:'';position:absolute;top:-5px;left:22%;right:22%;height:3px;border-radius:2px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.br-nav button.on::before{content:'';position:absolute;top:-5px;left:22%;right:22%;height:3px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
 .br-nav button.lk{opacity:.5}
 /* plain labels everywhere: the old jagged letters broke Thai vowels/tone marks */
 .br-nav .jg{display:inline}
@@ -128,54 +141,87 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  .br-rift span{-webkit-line-clamp:1}
 }
 @media (max-width:420px){.br-menu em{display:none}.bridge .br-menu{padding:0;width:var(--tap)}}
+@media (min-width:360px) and (max-width:899px){.br-sortie .go em{display:inline}}
 @media (min-width:600px) and (max-width:899px){.br-nav{padding-inline:max(24px,var(--sal))}.bridge{--nav-icon:30px;--nav-fs:14px}.br-sortie .d{display:block}}
 
-/* ---------- PC / landscape: three columns ---------- */
+/* ---------- PC / landscape: three columns, right side = Kinetic Rail ---------- */
 @media (min-width:900px),(orientation:landscape) and (min-width:640px) and (max-height:600px){
- .bridge{--tap:44px;--nav-icon:clamp(36px,3.6vw,52px);--go-h:clamp(64px,9vh,84px);--orb:clamp(40px,5vh,52px)}
- .br-ui{overflow:hidden;grid-template-columns:minmax(240px,min(26vw,360px)) minmax(0,1fr) minmax(300px,min(33vw,460px));
+ .bridge{--tap:44px;--nav-icon:22px;--go-h:clamp(64px,9vh,84px);--orb:clamp(46px,5.6vh,58px)}
+ .br-ui{overflow:hidden;grid-template-columns:minmax(260px,min(28vw,440px)) minmax(0,1fr) minmax(320px,min(31vw,480px));
   grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "L stage R";padding-bottom:var(--sab)}
  .br-top{grid-column:1/-1;margin-inline:var(--pad)}
- .br-logo{font-size:clamp(20px,2.2vw,30px)}.br-logo small{font-size:11px}
+ .br-logo{font-size:clamp(20px,2vw,32px)}.br-logo small{font-size:11px}
+ .br-res{height:var(--tap);font-size:clamp(15px,1.1vw,18px)}
  .br-colL{display:flex;grid-area:L;flex-direction:column;gap:var(--gap);min-height:0;padding:0 0 var(--pad) var(--pad);z-index:2;pointer-events:none}
  .br-colL>*{pointer-events:auto;margin-inline:0}
- .br-cap{margin-top:auto;max-width:none;grid-template-areas:"k k" "n n" "s s" "gun gun" "capt capt";padding:16px 18px 14px}
- .bridge .br-gun{justify-self:stretch;margin-top:4px}
- .br-rail{display:flex;grid-area:R;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto;scrollbar-width:none;padding:var(--gap) var(--pad) var(--pad) 0;z-index:2}
+ .br-tick{font-size:clamp(13px,1vw,16px)}
+ .br-nova{margin-top:auto;max-width:none}.br-nova+.br-cap{margin-top:0}
+ .br-nova b{font-size:clamp(14px,.95vw,16px)}
+ .br-cap{margin-top:auto;max-width:none;padding:16px 18px 14px}
+ .br-cap .n{font-size:clamp(28px,2.4vw,40px)}
+ .br-cap .k{font-size:12.5px}
+ .bridge .br-gun,.bridge .br-capt{min-height:48px;font-size:clamp(14px,.95vw,16.5px)}
+ .br-rail{display:flex;grid-area:R;flex-direction:column;gap:var(--gap);min-height:0;overflow-y:auto;scrollbar-width:none;padding:var(--gap) var(--pad) var(--pad) 14px;z-index:2}
  .br-rail::-webkit-scrollbar{display:none}
  .br-rail>*{margin:0!important;flex:none}
  .br-stage{grid-row:2;grid-column:1/3}
- .br-toast{grid-area:stage;margin-inline:var(--gap)}
- .br-sortie{margin-top:auto!important;gap:14px;padding:10px 12px 10px 14px}
- .br-sortie .h{font-size:clamp(18px,1.9vw,26px)}
- .br-sortie .d{display:block}
- .br-sortie .go{height:48px;padding:0 16px}.br-sortie .go em{display:inline}
- .br-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+ .br-toast{grid-area:auto;align-self:stretch;margin-bottom:0}
+ .br-side .dup{display:none}
+ .br-side{grid-template-columns:1fr}
  .br-rift b{font-size:clamp(14px,1.1vw,17px)}.br-rift span{font-size:clamp(12px,.95vw,14px)}
- /* menu: big icon tiles, 2 columns */
- .br-nav{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:none;border:0}
- .bridge .br-nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:calc(var(--nav-icon) + 20px);padding:8px 12px;color:#fff;background:rgba(6,9,20,.7);border:1px solid rgba(255,255,255,.1);border-radius:14px;transition:transform .12s,background .12s}
- .bridge .br-nav button:hover{transform:translateY(-2px);background:rgba(20,30,60,.85);border-color:rgba(255,209,102,.5)}
- .br-nav button svg{filter:drop-shadow(2px 2px 0 #000)}
- .br-nav button>span{font:italic 900 clamp(15px,1.45vw,22px)/1.1 Kanit,sans-serif;text-align:left}
- .br-nav button>span{text-shadow:2px 2px 0 #05060f,3px 3px 0 rgba(255,61,154,.6)}
- .br-nav button.on{color:#0b0f22;background:var(--gold);border-color:var(--gold);box-shadow:4px 4px 0 #ff3d9a}
- .br-nav button.on::before{display:none}
- .br-nav button.on>span{text-shadow:none}
+ /* Next Mission pod: planet + name on top, full-width launch button under it */
+ .bridge .br-sortie{margin-top:auto!important;flex-wrap:wrap;gap:10px 14px;padding:clamp(12px,1.2vw,20px)}
+ .br-sortie .h{font-size:clamp(20px,1.8vw,32px)}
+ .br-sortie .k{font-size:12.5px}
+ .br-sortie .d{display:block;font-size:clamp(13px,.9vw,16px)}
+ .br-sortie .go{flex:1 0 100%;height:clamp(48px,6vh,60px);font-size:clamp(18px,1.5vw,26px)}.br-sortie .go em{display:inline}
+ .br-sortie .go svg{width:24px;height:24px}
+ /* Kinetic Rail: borderless rows, big labels, ✦ snaps in on hover */
+ .br-nav{order:-1;display:flex;flex-direction:column;gap:6px;margin:0;padding:0;background:none;border:0}
+ .bridge .br-nav .only-m,.bridge .br-nav .lk{display:none}
+ .bridge .br-nav .only-p{display:flex}.br-nav .bdg{display:inline-flex}
+ .br-lock{display:block;padding:7px 12px;font:400 clamp(12px,.85vw,15px)/1.35 Kanit,sans-serif;color:#a6b9e0;background:rgba(6,11,24,.62);border:1px dashed rgba(166,185,224,.25);border-radius:4px}
+ .bridge .br-nav button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:clamp(42px,5.4vh,60px);padding:0 14px 0 18px;color:#fff;
+  border-left:3px solid rgba(56,242,255,.32);border-radius:0 4px 4px 0;background:linear-gradient(90deg,rgba(14,26,54,.8),rgba(8,15,34,.34));
+  transition:transform 140ms var(--k-ease,ease),background 140ms,border-color 140ms,box-shadow 140ms}
+ .bridge .br-nav button::after{content:'✦';position:absolute;left:-12px;font-size:17px;color:var(--gold);text-shadow:0 0 12px var(--gold);opacity:0;transform:scale(.3) rotate(-90deg);transition:transform 160ms var(--k-spring,ease),opacity 140ms}
+ .bridge .br-nav button:not(:disabled):not(:active):hover{scale:1;transform:translateX(8px);border-left-color:var(--gold);background:linear-gradient(90deg,rgba(255,212,102,.22),rgba(16,32,68,.7) 75%,rgba(8,15,34,.28));box-shadow:0 10px 26px rgba(0,0,0,.45)}
+ .bridge .br-nav button:hover::after{opacity:1;transform:none}
+ .br-nav button svg{color:var(--cy);transition:color 140ms}
+ .br-nav button:hover svg{color:var(--gold)}
+ .br-nav button>span{font:700 clamp(17px,1.3vw,24px)/1.15 Kanit,sans-serif;text-align:left;color:#fff}
+ .br-nav .bdg{margin-left:auto;flex:none;max-width:45%;padding:2px 9px;border-radius:4px;background:rgba(56,242,255,.14);border:1px solid rgba(56,242,255,.36);font:700 clamp(12px,.85vw,15px)/1.3 'Chakra Petch',Kanit,sans-serif;font-style:normal;color:var(--cy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .br-nav [data-k=crewv] .bdg,.br-nav [data-k=riftv] .bdg{color:#dfc2ff;background:rgba(185,117,255,.16);border-color:rgba(185,117,255,.48)}
+ .br-nav [data-k=clogv] .bdg{color:var(--gold);background:rgba(255,212,102,.14);border-color:rgba(255,212,102,.45)}
 }
+/* PC with a mouse: show the ENTER key badge on the launch button */
+@media (min-width:900px) and (hover:hover){.br-sortie .go kbd{display:inline-block}}
 /* phone held sideways: everything smaller so the 3 columns fit in ~390px of height */
 @media (orientation:landscape) and (max-height:600px){
- .bridge{--nav-icon:26px;--tap:38px;--go-h:52px;--orb:32px;--pad:10px;--gap:6px}
- .br-ui{grid-template-columns:minmax(200px,28vw) minmax(0,1fr) minmax(280px,38vw)}
+ .bridge{--nav-icon:18px;--tap:38px;--go-h:50px;--orb:32px;--pad:10px;--gap:6px}
+ .br-ui{grid-template-columns:minmax(210px,28vw) minmax(0,1fr) minmax(300px,40vw)}
  .br-top{padding-top:calc(var(--sat) + 4px)}
- .br-cap{padding:8px 12px;gap:0 8px}.br-cap .s{display:none}.br-cap .n{font-size:20px}
- .bridge .br-nav button{min-height:40px;padding:4px 8px;gap:8px}
- .br-nav button>span{font-size:13px}
- .br-sortie .d{display:none}.br-sortie .go{height:38px}.br-sortie .go em{display:none}
- .bridge .br-rift{min-height:40px;padding:4px 10px}.br-rift span{-webkit-line-clamp:1}
+ .br-logo{font-size:18px}
+ .br-res{height:var(--tap);font-size:14px;padding:0 8px 0 6px}
+ .br-tick{font-size:12px}
+ .br-cap{padding:8px 12px;gap:0 8px}.br-cap .s{display:none}.br-cap .n{font-size:20px}.br-cap .k{font-size:10px;letter-spacing:.1em}
+ .br-load{grid-template-columns:1fr;gap:6px;margin-top:4px}
+ .bridge .br-gun,.bridge .br-capt{min-height:38px;font-size:13px}
+ .br-nova{padding:6px 10px}.br-nova img{width:32px;height:32px}
+ /* rail as a 2-column grid so menu + launch fit without scrolling */
+ .br-nav{display:grid;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .br-nav [data-k=clogv]{grid-column:1/-1}
+ .bridge .br-nav button{min-height:38px;padding:0 8px 0 10px;gap:8px}
+ .br-nav button>span{font-size:14px}
+ .br-nav .bdg{display:none}
+ .bridge .br-nav button::after{display:none}
+ .br-lock{padding:4px 10px;font-size:12px}
+ .bridge .br-sortie{flex-wrap:nowrap;padding:6px 8px 6px 12px}
+ .br-sortie .h{font-size:17px}.br-sortie .d{display:none}
+ .br-sortie .go{flex:none;height:38px;font-size:15px}.br-sortie .go em{display:none}
+ .bridge .br-rift{min-height:38px;padding:4px 10px}.br-rift span{-webkit-line-clamp:1}
 }
 @keyframes brbreathe37{50%{transform:translateX(-50%) translateY(-5px)}}
 @keyframes brbreathe{50%{transform:translateY(-6px) scale(1.008)}}
-@keyframes brshine{60%,100%{transform:translateX(120%)}}
-@keyframes brfirst2{to{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px rgba(0,0,0,.45),0 0 44px 6px rgba(255,209,102,.55);border-color:rgba(255,209,102,.7)}}
-@media (prefers-reduced-motion:reduce){.bridge .br-c37,.bridge .br-mate,.bridge .br-sortie::before,.bridge .br-sortie.first{animation:none}}
+@keyframes brfirst2{to{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 44px 6px rgba(255,212,102,.5)}}
+@media (prefers-reduced-motion:reduce){.bridge .br-c37,.bridge .br-mate,.bridge .br-sortie.first{animation:none}.bridge .br-nav button,.bridge .br-nav button::after{transition:none}}
