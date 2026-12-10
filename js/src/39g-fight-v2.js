@@ -44,3 +44,34 @@ function v2Top(F){const {foe}=F,type=F.type,ec=foe.el&&ELEM[foe.el]?ELEM[foe.el]
 const v2Itm=(n,t)=>V2()?Math.max(0,t).toFixed(1)+'s':` ×${n} · ${Math.max(0,t).toFixed(1)} ${TX('วิ')}`;
 /* rotating the phone/turning the window flips body.hud2: repaint the fight so the right HUD markup is used */
 if(typeof addEventListener!=='undefined')addEventListener('resize',()=>{if(!HUD3||typeof S==='undefined'||S.screen!=='fight'||!S.f)return;const h=V2()?2:V2M()?1:0;if(h!==v2Top.h){v2Top.h=h;try{render()}catch(e){}}});
+/* ===== Zodiac board, UI v2 (TUM 10 Dec: the mockup's ARIES panel, on the game's own see-through nebula gradient) =====
+   Mockup 01 .aries-float: head "♈ ARIES · ★ i/n", stars as role-coloured rings with a dot, the star to play now is big and beats,
+   the next stars carry "★1 โจมตี", "2 โล่", "3 ฟื้นฟู" (order from now + role). Same hooks as the old board, so zdState(),
+   zdStarAt(), the chain-shot tap and every effect keep working: .zst[data-i|x|y] (.on .nx .dk .uk .fk .bf), .zcore, .zl, .zgd. */
+const V2ZN={atk:'โจมตี',def:'โล่',sup:'ฟื้นฟู',buf:'เสริม'};
+const v2On=()=>V2()||V2M();
+function zdV2SVG(z){const W=240,H=130,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
+  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+  k=Math.min((W-60)/Math.max(1,x1-x0),(H-58)/Math.max(1,y1-y0),3),cx=(x0+x1)/2,cy=(y0+y1)/2,
+  Q=p=>[+(W/2+(p[0]-cx)*k).toFixed(1),+(H/2-6+(p[1]-cy)*k).toFixed(1)],A=ALL.map(Q),u='zw'+(++zdSeq);
+ const dust=Array.from({length:34},(_,j)=>{const h=zHash(z.key+'d'+j),x=h%W,y=(h>>8)%H;return`<circle cx="${x}" cy="${y}" r="${(.35+(h%3)*.3).toFixed(2)}" opacity="${(.25+(h%5)*.1).toFixed(2)}"/>`}).join('');
+ /* the game's nebula: dark violet core fading to fully transparent, a violet and a cyan glow (same colours as the old round board) */
+ const neb=`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#1d1348" stop-opacity=".82"/><stop offset=".55" stop-color="#140c36" stop-opacity=".6"/><stop offset=".82" stop-color="#0e0928" stop-opacity=".22"/><stop offset="1" stop-color="#0a081e" stop-opacity="0"/></radialGradient><radialGradient id="${u}v"><stop offset="0" stop-color="#8a3cff" stop-opacity=".45"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#2de0ff" stop-opacity=".28"/><stop offset="1" stop-color="#2de0ff" stop-opacity="0"/></radialGradient></defs>
+  <g class="zneb3"><ellipse cx="${W/2}" cy="${H/2}" rx="${W*.6}" ry="${H*.68}" fill="url(#${u}b)"/><ellipse cx="${W*.36}" cy="${H*.42}" rx="${W*.3}" ry="${H*.32}" fill="url(#${u}v)"/><ellipse cx="${W*.66}" cy="${H*.62}" rx="${W*.26}" ry="${H*.28}" fill="url(#${u}a)"/><g class="zdust3">${dust}</g></g>`;
+ const lines=Zs?Zs[3].map(([a,b])=>{const P=A[a],B=A[b];return a<n&&b<n?`<line class="zl" data-a="${a}" data-b="${b}" x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}"/>`:!inV(P)||!inV(B)?'':`<line class="zl zdec" x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}"/>`}).join('')
+  :A.slice(1,n).map((p,j)=>`<line class="zl" data-j="${j}" x1="${A[j][0]}" y1="${A[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('');
+ const deco=Zs?A.slice(n).filter(inV).map(p=>`<circle class="zdo3" cx="${p[0]}" cy="${p[1]}" r="1.6"/>`).join(''):'';
+ /* caption spot: below, above, right or left of the star, whichever is farthest from the other stars (static per board) */
+ const S0=A.slice(0,n),SP=[[0,28,'middle'],[0,-21,'middle'],[19,5,'start'],[-19,5,'end']],lab=q=>{let best=SP[0],bd=-1;SP.forEach(o=>{const c=[q[0]+o[0]+(o[2]==='start'?18:o[2]==='end'?-18:0),q[1]+o[1]-4];if(c[1]<4||c[1]>H-2||c[0]<14||c[0]>W-14)return;const d=Math.min(...S0.filter(p=>p!==q).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])),99);if(d>bd+6){bd=d;best=o}});return best};
+ const stars=S0.map((q,i)=>`<g class="zst" data-i="${i}" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})" style="${zcol(z,i)}"><circle class="zhit" r="19"/><g class="zb3"><circle class="zr3" r="12"/><circle class="zcore" r="4.6"/><path class="za3" d="M0 -15 L3.6 -3.6 L15 0 L3.6 3.6 L0 15 L-3.6 3.6 L-15 0 L-3.6 -3.6 Z"/><circle class="zk3" r="16"/></g>${(o=>`<text class="zt3" x="${o[0]}" y="${o[1]}" text-anchor="${o[2]}"></text>`)(lab(q))}</g>`).join('');
+ return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${stars}</svg>`}
+const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
+/* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
+function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
+ if(d>=0&&d<3){const f=zFork(z,i),r=zdBs(z,i)?'buf':z.roles[i];const nm=f&&f.length>1?f.map(k=>V2ZN[RCP[k][0]]).join('/'):r?V2ZN[r]:'?';s=(d===0?'★1 ':(d+1)+' ')+TX(nm)}
+ if(t.textContent!==s)t.textContent=s})}
+/* the ✦ button under the board (mockup .wild-orb-btn "✦ จุดดาวอิสระ C"). Same action as wildBtn(); the pips show how many ✦ are held
+   (the mockup button has no count, but ✦ is a resource: 0-2). PC key C (D still works). */
+function v2Wild(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
+ return`<button class="k-cta k-cta--cyan wild-orb-btn ${n?'has':'nil'} ${ok?'ok':''} ${need?'need':''}" data-a="wild" aria-label="${TX('จุดดาวอิสระ')} ${n}/${ECHO_MAX}" title="${E(!n?TX('ปัด PERFECT เพื่อรับ'):ok?TX('แตะ = จุดดาวถัดไป'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา'))}"><span style="color:var(--k-gold)">✦</span><span>${TX('จุดดาวอิสระ')}</span><span class="wo-p">${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>${pc?'<kbd class="k-kbd">C</kbd>':''}</button>`}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyC'||e.repeat||!WILD2||typeof S==='undefined'||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;wildUse()});
