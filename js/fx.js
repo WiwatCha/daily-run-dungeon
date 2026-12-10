@@ -48,10 +48,18 @@ window.FX=(function(){
   ovWake();parts.push({s,vx:o.vx||0,vy:o.vy||0,g:o.g||0,life:0,max:o.life||600,s0:o.s||.3,s1:o.s1??0,a0:o.a??1,drag:o.drag??.96,spin:o.spin||0,streak:!!o.tex})}
  function sparks(x,y,n,c,sp,layer){if(window.LOW)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=(sp||6)*(.4+Math.random());spawn({tex:STREAK,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:a,s:.35+Math.random()*.3,s1:.05,color:c,life:350+Math.random()*300,layer,g:.12})}}
  function glowBurst(x,y,c,s,layer){spawn({x,y,s:s*.2,s1:s,color:c,a:.9,life:380,layer,drag:1})}
- function ring(x,y,c,r,layer,w){const g=new PIXI.Graphics();g.circle(0,0,40).stroke({width:w||6,color:col(c)});g.x=x;g.y=y;g.blendMode='add';(layer||fxL).addChild(g);
-  tween(420,p=>{g.scale.set(.2+ease(p)*(r/40));g.alpha=1-p},()=>g.destroy())}
- function slash(x,y,ang,c,len){const g=new PIXI.Graphics();g.poly([-len/2,0,0,-7,len/2,0,0,7]).fill({color:0xffffff});const g2=new PIXI.Graphics();g2.poly([-len/2,0,0,-16,len/2,0,0,16]).fill({color:col(c),alpha:.55});
-  const C=new PIXI.Container();C.addChild(g2,g);C.x=x;C.y=y;C.rotation=ang;C.blendMode='add';fxL.addChild(C);tween(300,p=>{C.scale.set(p<.3?p/.3:1,1-p*.8);C.alpha=p<.4?1:1-(p-.4)/.6},()=>C.destroy({children:true}))}
+ /* v87 perf: rings and slash blades are pooled sprites on canvas-drawn textures (drawn once, tinted), not a new PIXI.Graphics per burst.
+   Canvas textures (not render textures) so the same texture works on both the stage and the overlay renderer. */
+ const RINGT={},RK=8;function ringTex(w){const k=Math.round(w);if(RINGT[k])return RINGT[k];const R=40*RK,lw=k*RK,S2=Math.ceil(2*R+lw+8),cv=document.createElement('canvas');cv.width=cv.height=S2;const x=cv.getContext('2d');x.strokeStyle='#fff';x.lineWidth=lw;x.beginPath();x.arc(S2/2,S2/2,R,0,Math.PI*2);x.stroke();return RINGT[k]=PIXI.Texture.from(cv)}
+ let SHT=null;function shardTex(){if(SHT)return SHT;const z=26,cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');x.translate(32,32);x.beginPath();x.moveTo(0,-z);x.lineTo(z*.7,z*.5);x.lineTo(-z*.6,z*.4);x.closePath();x.fillStyle='rgba(207,239,255,.9)';x.fill();x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke();return SHT=PIXI.Texture.from(cv)}
+ let DIAT=null;function diaTex(){if(DIAT)return DIAT;const cv=document.createElement('canvas');cv.width=512;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#fff';x.beginPath();x.moveTo(0,32);x.lineTo(256,0);x.lineTo(512,32);x.lineTo(256,64);x.closePath();x.fill();return DIAT=PIXI.Texture.from(cv)}
+ const sprP=[];const sprGet=t=>{const s=sprP.pop()||new PIXI.Sprite();s.texture=t;s.anchor.set(.5);s.alpha=1;s.rotation=0;s.scale.set(1);s.tint=0xffffff;s.blendMode='add';s.visible=true;return s};const sprPut=s=>{if(s.parent)s.parent.removeChild(s);if(sprP.length<120)sprP.push(s);else s.destroy()};
+ function ring(x,y,c,r,layer,w){const g=sprGet(ringTex(w||6));g.tint=col(c);g.x=x;g.y=y;(layer||fxL).addChild(g);
+  tween(420,p=>{g.scale.set((.2+ease(p)*(r/40))/RK);g.alpha=1-p},()=>sprPut(g))}
+ /* a blade = two stretched diamonds: coloured glow (half-height hh2) under a white core (half-height hh1) */
+ function blade(len,hh1,hh2,c,a2){const C=new PIXI.Container(),g2=sprGet(diaTex()),g=sprGet(diaTex());g2.width=len;g2.height=hh2*2;g2.tint=col(c);g2.alpha=a2;g2.blendMode='inherit';g.width=len;g.height=hh1*2;g.blendMode='inherit';C.addChild(g2,g);C.blendMode='add';return C}
+ const bladeDone=C=>{for(const s of [...C.children])sprPut(s);C.destroy()};
+ function slash(x,y,ang,c,len){const C=blade(len,7,16,c,.55);C.x=x;C.y=y;C.rotation=ang;fxL.addChild(C);tween(300,p=>{C.scale.set(p<.3?p/.3:1,1-p*.8);C.alpha=p<.4?1:1-(p-.4)/.6},()=>bladeDone(C))}
  let HITCM=null;const hitCM=()=>{if(!HITCM){HITCM=new PIXI.ColorMatrixFilter();HITCM.brightness(2.6,false)}return HITCM};
  /* v83 (TUM fb7): on a portrait phone BREAK!/CRITICAL covered the foe: phone sizes are BREAK ~40% (≤36px), crit number ≤28px, CRITICAL! label ≤16px; PC unchanged */
  const PH=()=>W<H&&W<600;
@@ -79,7 +87,8 @@ window.FX=(function(){
   shadow=new PIXI.Graphics();world.addChild(shadow);foeC=new PIXI.Container();world.addChild(foeC);foeG=new PIXI.Sprite();foeG.anchor.set(.5);foeG.blendMode='add';
   foeS=new PIXI.Sprite();foeS.anchor.set(.5);foeHF=new PIXI.Sprite();foeHF.anchor.set(.5);foeHF.blendMode='add';foeHF.alpha=0;foeC.addChild(foeG,foeS,foeHF);fxL=new PIXI.Container();numL=new PIXI.Container();ovW=new PIXI.Container();ovW.addChild(fxL,numL);/* hit FX + numbers live on the full-screen overlay so they can burst past the stage frame */
   vign=new PIXI.Graphics();stageApp.stage.addChild(vign);
-  ovApp.stage.addChild(ovW);ovApp.ticker.add(()=>{const c=stageApp.canvas,on=c.isConnected&&c.offsetWidth>0;ovW.visible=on;if(!on)return;const r=c.getBoundingClientRect();ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
+  ovApp.stage.addChild(ovW);/* v87 perf (TUM: stutter on Nova/Ultimate): the stage rect was read every frame, forcing a layout right after each DOM write; now it is cached and refreshed on resize/scroll, when the canvas resizes, and at most every 300 ms */let ovR=null,ovRT=0;const ovRz=()=>{ovR=null};addEventListener('resize',ovRz);addEventListener('scroll',ovRz,true);try{new ResizeObserver(ovRz).observe(stageApp.canvas)}catch(e){}api.stageMoved=ovRz;
+  ovApp.ticker.add(()=>{const c=stageApp.canvas,n=performance.now();if(!ovR||n-ovRT>300){ovRT=n;ovR=c.isConnected?c.getBoundingClientRect():null}const on=!!(ovR&&ovR.width>0);ovW.visible=on;if(!on)return;const r=ovR;ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
   ovDim=new PIXI.Graphics();ovApp.stage.addChild(ovDim);qC=new PIXI.Container();qC.visible=false;ovApp.stage.addChild(qC);
   qTgtG=new PIXI.Graphics();if(!window.LOW)qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
   qLbl=txt('',30,'#ffffff');qLbl.anchor.set(.5);qHint=new PIXI.Text({text:TX('แตะที่ไหนก็ได้ หรือกด Space ตอนวงทับกัน'),style:{fontFamily:'Kanit, sans-serif',fontSize:15,fill:'#c8d2f0'}});qHint.anchor.set(.5);qC.addChild(qTgtG,qTgt,qRing,qLbl,qHint);
@@ -156,8 +165,8 @@ window.FX=(function(){
   const st=[];for(let i=0;i<6;i++){const a=i/6*Math.PI*2-Math.PI/2;st.push(Math.cos(a)*84,Math.sin(a)*84)}g.poly([st[0],st[1],st[4],st[5],st[8],st[9]]).stroke({width:2.5,color:cc}).poly([st[2],st[3],st[6],st[7],st[10],st[11]]).stroke({width:2.5,color:cc});
   const glow=new PIXI.Sprite(SOFT);glow.anchor.set(.5);glow.tint=cc;glow.width=glow.height=300;glow.alpha=.5;C.addChild(glow,g);fxL.addChild(C);
   tween(1000,p=>{g.rotation=p*1.6;C.alpha=p<.15?p/.15:p>.7?1-(p-.7)/.3:1;C.scale.x=.6+.4*ease(Math.min(1,p*3));C.scale.y=C.scale.x*.38},()=>C.destroy({children:true}))}
- function ovSlash(c){const w=innerWidth,h=innerHeight;for(let i=0;i<3;i++){const len=w*1.4,g=new PIXI.Graphics().poly([-len/2,0,0,-5,len/2,0,0,5]).fill(0xffffff),g2=new PIXI.Graphics().poly([-len/2,0,0,-16,len/2,0,0,16]).fill({color:col(c),alpha:.65});
-  const C=new PIXI.Container();C.addChild(g2,g);C.x=w/2;C.y=h*(.32+i*.13);C.rotation=-.4+i*.06;C.blendMode='add';C.scale.set(0,1);cutC.addChild(C);setTimeout(()=>tween(560,p=>{C.scale.set(p<.18?p/.18:1,1-p*.7);C.alpha=p<.3?1:1-(p-.3)/.7},()=>C.destroy({children:true})),i*55)}}
+ function ovSlash(c){const w=innerWidth,h=innerHeight;for(let i=0;i<3;i++){const len=w*1.4,C=blade(len,5,16,c,.65);
+  C.x=w/2;C.y=h*(.32+i*.13);C.rotation=-.4+i*.06;C.scale.set(0,1);cutC.addChild(C);setTimeout(()=>tween(560,p=>{C.scale.set(p<.18?p/.18:1,1-p*.7);C.alpha=p<.3?1:1-(p-.3)/.7},()=>bladeDone(C)),i*55)}}
  api.roleFx=(role,o)=>{if(!api.ok)return;const big=o.perfect;
   if(role==='atk'){if(big)impactFrame();speedLines(big?'#ffd166':'#ff4d6d');const s=new PIXI.Sprite(STREAK);s.anchor.set(1,.5);s.tint=col(big?'#ffd166':'#ff4d6d');s.blendMode='add';s.height=30;s.width=W*.7;s.y=H*.55;fxL.addChild(s);tween(200,p=>{s.x=W*.15+W*.55*ease(p);s.alpha=1-p*p},()=>s.destroy());
    const L=o.list&&o.list.length?o.list:null,n=L?L.length:Math.max(1,o.hits||1);for(let i=0;i<n;i++)setTimeout(()=>{const h=L&&L[i];api.hitFoe(L?(h[0]||'BLOCK'):(i===n-1?(o.dealt||'BLOCK'):null),big?'p':'d','atk',{crit:h&&h[1],adv:o.adv,dx:n>1?(i%3-1)*W*.26:null,dy:n>1?((i%2)?H*.1:-H*.04):0,vx:n>1?(i%3-1)*.6:null,weak:o.weak})},110+i*110);
@@ -196,10 +205,10 @@ window.FX=(function(){
   else if(mv==='charge'){for(let i=0;i<20;i++)setTimeout(()=>spawn({x:cx+(Math.random()-.5)*W*.4,y:H*.9,vx:0,vy:-3-Math.random()*3,color:'#ffd166',s:.15,life:600}),i*25);ring(cx,cy,'#ffd166',W*.4);tween(600,p=>{mvO.s=1+.06*Math.sin(p*Math.PI*6);mvO.x=(Math.random()-.5)*5*p},end)}
   else if(mv==='leap'){tween(260,p=>{mvO.y=H*.04*ease(p);mvO.s=1-.12*p},()=>tween(300,p=>{mvO.y=H*.04-H*.7*ease(p);mvO.s=.88-.4*p},()=>{const sh=new PIXI.Graphics().ellipse(0,0,W*.2,H*.035).fill({color:col(C),alpha:.35});sh.x=cx;sh.y=H*.86;sh.scale.set(.2);fxL.addChild(sh);
     tween(260,p=>{sh.scale.set(.2+.9*p);sh.alpha=.4+.6*p},()=>{tween(140,p=>{mvO.y=-H*.66+H*.8*p;mvO.s=.48+.9*p},()=>{sh.destroy();ring(cx,H*.86,C,W*.7,null,10);ring(cx,H*.86,'#ffffff',W*.4);sparks(cx,H*.86,34,C,12);speedLines(C,cx,H*.8);shake(26,420);api.flash(C,.25);tween(320,p=>{mvO.y=H*.14*(1-ease(p));mvO.s=1.38-.38*ease(p)},end)})})}))}
-  else if(mv==='spinslash'){let k=0;tween(720,p=>{mvO.sx=Math.cos(p*Math.PI*4);mvO.s=1+.18*Math.sin(p*Math.PI);mvO.y=-H*.03*Math.sin(p*Math.PI);const n=Math.floor(p*5);while(k<n){k++;slash(cx+(Math.random()-.5)*W*.2,cy+(Math.random()-.2)*H*.25,(k%2?.7:-.7)+(Math.random()-.5)*.4,C,W*.6);sparks(cx,cy,6,C,7);shake(6)}},()=>{ring(cx,cy,C,W*.6,null,9);for(let i=0;i<3;i++)slash(cx,cy+H*.15,i*1.05,C,W*.75);shake(14);end()})}
+  else if(mv==='spinslash'){let k=0;tween(720,p=>{mvO.sx=Math.cos(p*Math.PI*4)<0?-1:1;/* v87: snap-mirror, never squash to a sliver */mvO.s=1+.18*Math.sin(p*Math.PI);mvO.y=-H*.03*Math.sin(p*Math.PI);const n=Math.floor(p*5);while(k<n){k++;slash(cx+(Math.random()-.5)*W*.2,cy+(Math.random()-.2)*H*.25,(k%2?.7:-.7)+(Math.random()-.5)*.4,C,W*.6);sparks(cx,cy,6,C,7);shake(6)}},()=>{ring(cx,cy,C,W*.6,null,9);for(let i=0;i<3;i++)slash(cx,cy+H*.15,i*1.05,C,W*.75);shake(14);end()})}
   else if(mv==='slide'){const dir=Math.random()<.5?-1:1,X=dir*W*.3;let last=0;const gh=()=>{const b=foeS.getBounds(),g=new PIXI.Sprite(foeS.texture);g.anchor.set(.5);g.x=b.x+b.width/2;g.y=b.y+b.height/2;g.width=b.width;g.height=b.height;g.tint=col(C);g.alpha=.45;g.blendMode='add';fxL.addChild(g);tween(320,p=>{g.alpha=.45*(1-p)},()=>g.destroy())};
-   tween(240,p=>{mvO.x=X*ease(p);mvO.r=dir*.18*Math.sin(p*Math.PI);mvO.sx=1-.25*Math.sin(p*Math.PI);if(p-last>.2){last=p;gh()}},()=>{for(let i=0;i<3;i++)setTimeout(()=>{const o=orb(.4),sx=cx+X,sy=cy,tx=cx+(Math.random()-.5)*W*.3;mvO.x=X-dir*10;shake(5);tween(230,p=>{o.x=sx+(tx-sx)*p;o.y=sy+(H*.92-sy)*p;o.scale.set(.4+p*.5)},()=>{o.destroy();sparks(tx,H*.9,10,C,7)})},i*120);
-    setTimeout(()=>{last=0;tween(260,p=>{mvO.x=X*(1-ease(p));mvO.sx=1-.25*Math.sin(p*Math.PI);if(p-last>.25){last=p;gh()}},()=>{mvO.sx=1;end()})},420)})}
+   tween(240,p=>{mvO.x=X*ease(p);mvO.r=dir*.18*Math.sin(p*Math.PI);mvO.sx=1-.06*Math.sin(p*Math.PI);if(p-last>.2){last=p;gh()}},()=>{for(let i=0;i<3;i++)setTimeout(()=>{const o=orb(.4),sx=cx+X,sy=cy,tx=cx+(Math.random()-.5)*W*.3;mvO.x=X-dir*10;shake(5);tween(230,p=>{o.x=sx+(tx-sx)*p;o.y=sy+(H*.92-sy)*p;o.scale.set(.4+p*.5)},()=>{o.destroy();sparks(tx,H*.9,10,C,7)})},i*120);
+    setTimeout(()=>{last=0;tween(260,p=>{mvO.x=X*(1-ease(p));mvO.sx=1-.06*Math.sin(p*Math.PI);if(p-last>.25){last=p;gh()}},()=>{mvO.sx=1;end()})},420)})}
   else if(mv==='missile'){tween(160,p=>{mvO.y=H*.03*p;mvO.s=1-.05*p},()=>tween(400,p=>{mvO.y=H*.03*(1-p);mvO.s=.95+.05*p},end));for(let i=0;i<4;i++)setTimeout(()=>{const o=orb(.35),sx=cx+(i-1.5)*W*.12;shake(4);sparks(sx,cy,6,'#ffd166',5);tween(300,p=>{o.x=sx+(i-1.5)*W*.1*p;o.y=cy-(cy+60)*ease(p);o.scale.set(.35+.1*p);if(Math.random()<.5)spawn({x:o.x,y:o.y,vx:0,vy:1,color:'#ffd166',s:.12,life:240})},()=>o.destroy())},i*90)}
   else end()};
  // aura wind-up before a heavy hit (awaited)
@@ -258,8 +267,8 @@ window.FX=(function(){
  api.ultimate=()=>{if(!api.ok)return;impactFrame();hitStop=240;camHit=1;speedLines('#ffd166');ovSlash('#ffd166');setTimeout(()=>ovSlash('#ff6bd5'),170);setTimeout(()=>ovSlash('#3de0ff'),340);shake(30,800);api.flash('#ffffff',.85);
   const x=W/2,y=H*.5;for(let i=0;i<5;i++)setTimeout(()=>{ring(x,y,['#ffd166','#ff6bd5','#3de0ff'][i%3],W*(.35+i*.12),null,8);sparks(x+(Math.random()-.5)*W*.3,y+(Math.random()-.5)*H*.3,18,i%2?'#ff6bd5':'#ffd166',13);glowBurst(x,y,'#ffffff',4+i);slash(x,y,-1+Math.random()*2,'#ffd166',W*.9)},120+i*120)};
  api.breakFx=()=>{if(!api.ok)return;try{window.RIG&&RIG.brk()}catch(e){}hitStop=220;api.flash('#ffffff',.6);const x=W/2,y=H*.5;
-  for(let i=0;i<24;i++){const z=8+Math.random()*18,g=new PIXI.Graphics().poly([0,-z,z*.7,z*.5,-z*.6,z*.4]).fill({color:0xcfefff,alpha:.9}).stroke({width:1.5,color:0xffffff});g.x=x+(Math.random()-.5)*60;g.y=y+(Math.random()-.5)*60;g.blendMode='add';fxL.addChild(g);
-   const a=Math.random()*6.28,v=4+Math.random()*9,sp=(Math.random()-.5)*.4;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-3;tween(750,p=>{g.x+=vx;g.y+=vy;vy+=.35;g.rotation+=sp;g.alpha=1-p},()=>g.destroy())}
+  for(let i=0;i<24;i++){const z=8+Math.random()*18,g=sprGet(shardTex());g.scale.set(z/26);g.x=x+(Math.random()-.5)*60;g.y=y+(Math.random()-.5)*60;fxL.addChild(g);
+   const a=Math.random()*6.28,v=4+Math.random()*9,sp=(Math.random()-.5)*.4;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-3;tween(750,p=>{g.x+=vx;g.y+=vy;vy+=.35;g.rotation+=sp;g.alpha=1-p},()=>sprPut(g))}
   ring(x,y,'#ffd166',W*.6,null,10);ring(x,y,'#ffffff',W*.4);glowBurst(x,y,'#ffd166',5);sparks(x,y,30,'#ffd166',12);shake(24,500);kb=40;
   const t=txt('BREAK!',PH()?30:74,'#ffd166');t.anchor.set(.5);t.x=W/2;t.y=H*.4;t.rotation=-.1;const f=Math.min(1,W*.8/t.width);numL.addChild(t);
   tween(1100,p=>{t.scale.set(f*(p<.15?2.4-1.4*back(p/.15):1+(p-.15)*.08));t.alpha=p<.75?1:1-(p-.75)/.25},()=>t.destroy());setTimeout(()=>api.setStun(true),300)};
@@ -305,7 +314,15 @@ window.FX=(function(){
   for(const t of ts){const sp=new PIXI.Sprite(t);sp.width=sp.height=8;C.addChild(sp)}const t1=txt('ULTIMATE!',40,'#ffffff'),t2=txt('0123456789',40,'#ffd166');C.addChild(t1,t2);const warmBits=(C,app)=>{const fs=new PIXI.Sprite(SOFT);fs.filters=[hitCM()];fs.blendMode='add';const g=new PIXI.Graphics().rect(0,0,20,20).fill(0xffffff).circle(10,10,8).stroke({width:3,color:0xffd166});g.blendMode='add';
    const m=new PIXI.Graphics().rect(0,0,10,10).fill(0xffffff),ms=new PIXI.Container(),st=new PIXI.Sprite(STREAK);ms.addChild(st);ms.mask=m;const tt=txt('ULTIMATE! COUNTER 0123456789',30,'#ffffff');tt.skew.y=.14;const bs=new PIXI.Sprite(bandTex());C.addChild(fs,g,m,ms,tt,bs);app.stage.addChild(C)};
   warmBits(C,ovApp);const C2=new PIXI.Container();C2.alpha=.01;warmBits(C2,stageApp);
-  for(let i=0;i<40;i++)pool.push(new PIXI.Sprite(SOFT));await new Promise(r=>setTimeout(r,120));C.destroy({children:true});C2.destroy({children:true})}catch(e){console.warn('prewarm',e)}};
+  for(let i=0;i<40;i++)pool.push(new PIXI.Sprite(SOFT));
+  /* v87 perf: one hidden copy of each big word stays on the overlay, so its text texture stays cached and the real one (same text + style) costs nothing on first use */
+  if(!keepC){keepC=new PIXI.Container();keepC.alpha=.001;keepC.x=-4000;ovApp.stage.addChildAt(keepC,0)}if(keepC.ph!==PH()){keepC.ph=PH();for(const t of keepC.removeChildren())t.destroy();const w=innerWidth;
+   keepC.addChild(txt('CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}}),txt('BREAK!',PH()?30:74,'#ffd166'),txt('FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}}),txt('★',24,'#ffd166'),txt('!',70,'#ff4d6d'))}
+  for(const w of [6,8,9,10])ringTex(w);diaTex();for(let i=0;i<24;i++)sprP.push(new PIXI.Sprite());
+  await new Promise(r=>setTimeout(r,120));C.destroy({children:true});C2.destroy({children:true})}catch(e){console.warn('prewarm',e)}};
+ let keepC=null;
+ /* v87 perf: a full-screen captain Ultimate video covers the battle view: park the stage renderer while it plays */
+ api.pauseStage=on=>{if(!api.ok)return;try{if(on){if(stageApp.ticker.started){stageApp.ticker.stop();api.pauseStage.p=1}}else if(api.pauseStage.p){api.pauseStage.p=0;stageApp.ticker.start()}}catch(e){}};
  // failsafe: clear every overlay and stuck effect so the game can always continue
  // ===== v16 gun: weak points, tracers, ammo, crosshair, pooled bitmap damage numbers =====
  let wpC=null,aimG=null,ammoG=null,ammoK='',DF=0;const blO={x:0,y:0};

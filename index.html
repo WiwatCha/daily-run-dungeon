@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .slot.nofx{background:radial-gradient(60% 70% at 50% 60%,#2b3b7a,#121a35 70%);display:grid;place-items:center}.fallback{width:min(200px,50%)}.fallback svg{width:100%}
 .sui{position:absolute;left:12px;right:12px;pointer-events:none}
 .sui.top{top:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.foeinfo{background:rgba(5,9,22,.6);backdrop-filter:blur(8px);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-width:min(52%,260px)}
+.foeinfo{background:rgba(5,9,22,.8)/* v87 perf: was .6 + backdrop blur(8px), re-blurred every frame over the moving WebGL stage */;border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-width:min(52%,260px)}
 .foename{font:italic 800 17px Kanit;display:block;line-height:1.2;margin-bottom:4px}
 .bubble{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:44%}
 .intent{display:inline-flex;align-items:center;gap:6px;font:italic 800 24px Kanit;padding:4px 14px;border-radius:14px;background:rgba(5,9,22,.75);border:2px solid var(--c);color:var(--c);box-shadow:0 0 18px -4px var(--c);animation:pulse 1s infinite alternate}
@@ -1102,6 +1102,7 @@ body[data-view=gun] #hdr{display:none}
 .ttl-bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 @keyframes ttlin{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 .ttl-hot{position:absolute;left:41.4%;width:17.6%;height:6.4%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px;transition:background .2s,box-shadow .2s}
+.ttl-ver{position:absolute;z-index:3;top:1.2cqw;right:1.6cqw;display:flex;flex-direction:column;align-items:flex-end;gap:.2cqw;font:600 max(12px,1.15cqw)/1.15 'Chakra Petch',Kanit,sans-serif;color:#bfe9ff;text-shadow:0 1px 3px #000c;pointer-events:none;letter-spacing:.04em}.ttl-ver b{font-weight:700;color:#e9fbff}.ttl-ver small{font-size:.85em;opacity:.75}.ttl-vnew{pointer-events:auto;margin-top:.3cqw;padding:4px 10px;border:1px solid #ffd166;background:rgba(40,28,4,.85);color:#ffd166;font:700 max(11px,.9cqw) Kanit,sans-serif;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);animation:vnewp 1.2s ease-in-out infinite}@keyframes vnewp{50%{box-shadow:0 0 12px #ffd166}}
 .ttl-new{top:74.8%}.ttl-opt{top:82.6%;width:13.5%}.ttl-cont{top:67%}
 .ttl-hot:hover,.ttl-hot:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));box-shadow:inset 3px 0 0 #59f0ff;outline:none}
 .ttl-hot:active{transform:translateX(2px)}

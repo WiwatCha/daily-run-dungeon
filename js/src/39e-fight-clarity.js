@@ -1,7 +1,7 @@
 /* v83 fight clarity (TUM 8 Dec): every instruction goes to ONE line at the foot of the battle view (#cue), and every result to ONE slot above the foe's head, one at a time (~0.6 s each), so nothing stacks on the fight */
 function stRect(){const b=window.FX&&FX.stageBox&&FX.stageBox();return b||{l:0,t:0,r:innerWidth,b:innerHeight}}
 function cue(txt,ms){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild||!txt)return;let el=document.getElementById('cue');if(!el){el=document.createElement('div');el.id='cue';document.body.appendChild(el)}
- const r=stRect();let hr=null;/* HUD3: the cue stays over the hand, between the side groups */if(HUD3&&window.HUD2&&HUD2()){const hd=document.querySelector('section.me .hand');hr=hd&&hd.offsetWidth?hd.getBoundingClientRect():null}el.style.left=(hr?hr.left:r.l+8)+'px';el.style.width=(hr?hr.width:Math.max(120,r.r-r.l-16))+'px';el.style.top=(hr?hr.top-62:r.b-44)+'px';el.innerHTML=`<span>${txt}</span>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(cue.t);cue.t=setTimeout(()=>el.classList.remove('on'),ms||1800)}
+ const r=stRect();let hr=null;/* HUD3: the cue stays over the hand, between the side groups */if(HUD3&&window.HUD2&&HUD2()){const hd=document.querySelector('section.me .hand');hr=hd&&hd.offsetWidth?hd.getBoundingClientRect():null}el.style.left=(hr?hr.left:r.l+8)+'px';el.style.width=(hr?hr.width:Math.max(120,r.r-r.l-16))+'px';el.style.top=(hr?hr.top-62:r.b-44)+'px';el.innerHTML=`<span>${txt}</span>`;reAnim(el,'on');clearTimeout(cue.t);cue.t=setTimeout(()=>el.classList.remove('on'),ms||1800)}
 const RQ=[];let rqBusy=0;
 function rq(t,cls){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;if(RQ.length>3)RQ.shift();RQ.push([t,cls||'gold']);if(!rqBusy)rqNext()}
 function rqNext(){const it=RQ.shift();if(!it){rqBusy=0;return}rqBusy=1;let ft=null;try{ft=window.FX&&FX.foeTop&&FX.foeTop()}catch(e){}const r=stRect(),d=document.createElement('div');d.className='bfx rq '+it[1];d.innerHTML=`<b>${it[0]}</b>`;
@@ -38,7 +38,7 @@ let BR=null;function beatRing(F){if(window.__auto||typeof document==='undefined'
  if(!on){if(BR){BR.remove();BR=null}return}
  if(!BR){BR=document.createElement('div');BR.id='bring';BR.innerHTML='<i></i><b></b>';document.body.appendChild(BR);if(!(P.tips&&P.tips.beat)){P.tips=P.tips||{};P.tips.beat=1;saveP();cue(TX('ยิงตอนวงหดถึงเป้า = ตรงจังหวะเพลง ×1.5'),3000)}}
  let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return;const b=beatNow(),k=1+Math.min(1,b.toN/b.per)*1.4;BR.style.left=c.x+'px';BR.style.top=c.y+'px';BR.firstChild.style.transform=`translate(-50%,-50%) scale(${k.toFixed(3)})`;BR.classList.toggle('near',b.off<=BEAT_W)}
-function beatRingHit(){if(!BR)return;BR.classList.remove('hit');void BR.offsetWidth;BR.classList.add('hit')}
+function beatRingHit(){if(!BR)return;reAnim(BR,'hit')}
 /* v83 MANUAL WEAKPOINT SHATTER (TUM idea 3): the killing blow goes slow-mo and a glowing crack opens on the foe. Swipe along it within 1.5 s = 💠 Stellar Crystal +1.
    A miss (or no swipe) just ends the fight as usual. Not in the tutorial. The bot skips it (no effect on win rate). */
 const CRACK_T=1500;

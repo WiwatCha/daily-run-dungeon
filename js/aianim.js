@@ -70,12 +70,16 @@ window.AIA=(function(){
  const ua=navigator.userAgent||'',SAF=/^((?!chrome|android|crios|fxios).)*safari/i.test(ua),ALPHA=!SAF&&!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
  for(const id in ULT)fetch(CB+id+'_ult.json'+V).then(r=>r.ok?r.json():null).then(j=>{UJ[id]=j}).catch(()=>{});
  api.hasUlt=id=>!!ULT[id]&&!off()&&!!UJ[id];
+ /* v87 perf (TUM: stutter on Ultimate): the cut-in video is created and buffered when the fight starts, not on the button press */
+ const PRE={},mkV=(src,cls)=>{const v=document.createElement('video');v.className=cls;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=src;try{v.load()}catch(e){}return v};
+ api.prep=ids=>{if(off())return;for(const id of ids||[]){if(!ULT[id])continue;const P0=PRE[id]||(PRE[id]={});if(!P0.v)P0.v=mkV(CB+id+'_ult.'+(ALPHA?'webm':'mp4')+V,'aiu-v');const j=UJ[id];if(!P0.fl&&ULT[id].flood&&ALPHA&&j&&j.floodOverlay)P0.fl=mkV(CB+j.floodOverlay+V,'aiu-flood')}};
  api.ult=(id,name)=>new Promise(done=>{let fin=false,v,fl;const j=UJ[id]||{};
   try{const d=document.createElement('div');d.className='aiult'+(ALPHA?'':' noalpha');
    d.innerHTML=`<div class="aiu-bg"></div><div class="aiu-name"><b>${name||''}</b><i>ULTIMATE!</i></div>`;
-   v=document.createElement('video');v.className='aiu-v';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=CB+id+'_ult.'+(ALPHA?'webm':'mp4')+V;d.appendChild(v);
-   if(ULT[id].flood&&ALPHA&&j.floodOverlay){fl=document.createElement('video');fl.className='aiu-flood';fl.muted=true;fl.playsInline=true;fl.setAttribute('playsinline','');fl.preload='auto';fl.src=CB+j.floodOverlay+V;d.appendChild(fl)}
-   const end=()=>{if(fin)return;fin=true;d.classList.add('out');setTimeout(()=>{d.remove();done()},220)};
+   const P0=PRE[id]||{};v=P0.v||mkV(CB+id+'_ult.'+(ALPHA?'webm':'mp4')+V,'aiu-v');P0.v=null;v.onended=v.onerror=null;try{v.currentTime=0}catch(e){}d.appendChild(v);
+   if(ULT[id].flood&&ALPHA&&j.floodOverlay){fl=P0.fl||mkV(CB+j.floodOverlay+V,'aiu-flood');P0.fl=null;fl.classList.remove('on');try{fl.currentTime=0}catch(e){}d.appendChild(fl)}
+   try{window.FX&&FX.pauseStage&&FX.pauseStage(true)}catch(e){}
+   const end=()=>{if(fin)return;fin=true;try{window.FX&&FX.pauseStage&&FX.pauseStage(false)}catch(e){}d.classList.add('out');setTimeout(()=>{d.remove();/* keep the buffered videos for the next Ultimate */const Q=PRE[id]||(PRE[id]={});try{v.pause()}catch(e){}if(!Q.v)Q.v=v;if(fl){try{fl.pause()}catch(e){}if(!Q.fl)Q.fl=fl}done()},220)};
    d.addEventListener('pointerdown',end);document.body.appendChild(d);
    const safety=setTimeout(end,((j.duration||3.4)+2.5)*1000);v.onended=()=>{clearTimeout(safety);end()};v.onerror=()=>{clearTimeout(safety);end()};
    const p=v.play();if(p&&p.catch)p.catch(()=>{clearTimeout(safety);end()});
