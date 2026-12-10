@@ -322,16 +322,16 @@ reward(){/* UI v2 (TUM-approved Gemini mockup 02-victory-reward.html): left = MV
  const cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',mc=CARDS[mvp]||{},msrc=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
  const L=S.free?'':`<section class="k-glass k-glass--gold vx-mvp"><div class="vx-wm" aria-hidden="true">VICTORY</div><div class="vx-mh"><div><div class="vx-k">COMBAT CLEARED</div><div class="vx-title">VICTORY</div></div><span class="vx-pill">★ MVP</span></div>
   ${msrc?`<img class="vx-hero" src="${msrc}" alt="" draggable="false">`:`<span class="vx-hero vx-art">${heroArt(mvp)}</span>`}
-  <div class="vx-bottom">${side?`<div class="vx-side">${side}</div>`:''}${mc.q?`<div class="vx-quote">“${E(TX(mc.q))}”<small>— ${E(mc.n||'')}</small></div>`:''}
+  <div class="vx-bottom">${side?`<div class="vx-side">${side}</div>`:''}${mc.q?`<div class="vx-quote">“${E(TX(mc.q))}”<small>— ${E(rwName(mvp).toUpperCase())}</small></div>`:''}
   <div class="k-glass vx-rib">${S.isTut?'':`<div class="vx-cell"><small>RANK</small><b class="gd">${formRank(F)}</b></div>`}<div class="vx-cell"><small>CHAIN</small><b class="cy">${st.link||0}</b></div><div class="vx-cell"><small>TIME</small><b>${F&&F.time?Math.round(F.time)+'s':'-'}</b></div>${S.camp&&S.loot?`<div class="vx-cell"><small>LOOT</small><b class="gd">${GCI}+${S.loot.sc}</b></div>`:''}</div></div></section>`;
  // right: pick
  const rec=rwRec(S.rew),tag=perm?`★ <b>${TX('ได้ถาวร')}</b> · ${TX('ใช้ได้ทุกภารกิจ')}`:`⏳ <b>${TX('เฉพาะภารกิจนี้')}</b> · ${TX('ยืมช่วยรบจนจบดาว')}`;
  const cards=S.rew.map((id,i)=>{const c=CARDS[id],h=rwHint(id),rc=['#a4b7d9','#c280ff','#ffd466','#38f2ff','#ff8a3d'][c.r]||'#c280ff',ro={atk:'#ff4468',def:'#38c0ff',sup:'#2cf5ac',buf:'#b975ff'}[c.role]||'#ff4468';
   return`<div class="vx-col"><div class="vx-syn ${i===rec?'ssr':''}">${i===rec?`★ ${TX('แนะนำ')} · ${h.pill.replace(/^\S+\s/,'')}`:h.pill}</div>
-  <button class="k-card vx-card" data-a="take" data-id="${id}" style="--rar-color:${rc};--role-color:${ro}"><span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ccost(id)}</span><span class="k-card__role">${ROLE[c.role].n}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
-  <span class="k-card__body"><span class="k-card__name">${E(c.n)}</span><span class="k-card__val">${h.val}</span><span class="k-card__star">★ ${h.star}</span></span></button>
-  <button class="k-cta k-cta--cyan vx-cta" data-a="take" data-id="${id}" data-k="${i+1}"><kbd class="k-kbd k-kbd--solid">${i+1}</kbd><span>${TX('เลือก')} ${E(c.n)}</span></button></div>`}).join('');
- const foot=`<footer class="vx-foot"><button class="k-ghost" data-a="skip"><kbd class="k-kbd k-kbd--solid">S</kbd><span>${TX('ข้ามการรับการ์ด')}</span><span class="vx-note">(${TX('เด็คเล็กจั่วตัวหลักไวขึ้น')})</span></button>${rr?`<button class="k-ghost" data-a="reroll" ${(P.mat.cry||0)>=1?'':'disabled'}><kbd class="k-kbd">R</kbd><span>${TX('สุ่มใหม่')} · 1 💠 (${TX('มี')} ${P.mat.cry||0})</span></button>`:''}</footer>`;
+  <button class="k-card vx-card" data-a="take" data-id="${id}" style="--rar-color:${rc};--role-color:${ro}"><span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ccost(id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||ROLE[c.role].n)}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
+  <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span><span class="k-card__val">${h.val}</span><span class="k-card__star">★ ${h.star}</span></span></button>
+  <button class="k-cta k-cta--cyan vx-cta" data-a="take" data-id="${id}" data-k="${i+1}"><kbd class="k-kbd k-kbd--solid">${i+1}</kbd><span>${TX('เลือก')} ${E(rwName(id))}</span></button></div>`}).join('');
+ const foot=`<footer class="vx-foot"><button class="k-ghost" data-a="skip"><kbd class="k-kbd k-kbd--solid">S</kbd><span>${TX('ข้ามการรับการ์ด')}</span><span class="vx-note">(${TX('เด็คเล็กจั่วตัวหลักไวขึ้น')})</span></button>${rr?`<button class="k-ghost" data-a="reroll" ${(P.mat.cry||0)>=1?'':'disabled'}><kbd class="k-kbd">R</kbd><span>${TX('สุ่มใหม่')} · 1 💎 (${TX('มี')} ${P.mat.cry||0})</span></button>`:''}</footer>`;
  const R=`<section class="k-glass vx-pick"><div class="vx-ph"><div><div class="vx-k">${S.free?'FREE SUPPLY':'STARLIGHT REINFORCEMENT'}</div><h1>${S.free?TX('ซองฟรี!')+' ':''}${perm?TX('หัวหน้าปล่อยตัวลูกเรือ เลือก 1 คนเข้าทีมถาวร'):TX('เลือกกำลังเสริม 1 นายเข้าสู่เด็ค')}</h1></div><div class="vx-tag ${perm?'perm':''}">${tag}</div></div>${S.free&&side?`<div class="vx-side">${side}</div>`:''}<div class="vx-row">${cards}</div>${foot}</section>`;
  return`<div class="vx ${S.free?'free':''}" style="--vbg:url(${new URL('art/bg/'+(pl&&pl.el||'fire')+'.webp',location.href).href})">${top}<main class="vx-grid ${L?'':'noL'}">${L}${R}</main></div>`},
 
@@ -512,6 +512,8 @@ function render(){if(window.__nr&&window.__auto&&S.screen==='fight'&&S.f&&!S.les
 // v86 reward screen: zoom the 3 cards to fill the right panel (PC/landscape), size the 1/2/3 bars to match, hotkeys 1/2/3, S, R
 function rwFit(){}/* UI v2: reward cards size with CSS container queries (css/victory-v2.css) */
 // UI v2 reward card texts (TUM 10 Dec): pill above the card + ★ line under the value, built from the card's own effects
+// TUM 10 Dec (mockup 02): result cards show the English hero name and the mockup's role words
+const rwName=id=>{const n=CARDS[id].n;return(window.I18N&&I18N.en&&I18N.en[n])||n},RWROLE={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:'เสริม'};
 function rwHint(id){const c=CARDS[id],e=cardVal(id,lvl(id))||{},v=[],w=[];
  if(c.bf)return{pill:'✦ '+TX('การ์ดเสริมดาว'),val:E(TX(c.bt[0])),star:E(TX(c.bt[1])).replace(/^★\s*/,'')};
  if(e.dmg)v.push(`⚔ ${fmtC(e.dmg*DK)}${e.hits?'×'+e.hits:''}`);if(e.blk)v.push(`🛡 +${e.blk} ${TX('โล่')}`);if(e.heal)v.push(`${v.length?'':'✚ '}+${e.heal} HP`);if(e.buff)v.push(`${v.length?'':'💪 '}${TX('ทีม')} +${e.buff}`);if(e.en&&v.length<2)v.push(`${v.length?'':'⚡ '}${TX('เร่งชาร์จ')}`);if(e.draw&&v.length<2)v.push(`${v.length?'':'🃏 '}${TX('จั่ว')} ${e.draw}`);if(e.weak&&!v.length)v.push(TX('ศัตรูอ่อนแรง'));
