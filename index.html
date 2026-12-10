@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .slot.nofx{background:radial-gradient(60% 70% at 50% 60%,#2b3b7a,#121a35 70%);display:grid;place-items:center}.fallback{width:min(200px,50%)}.fallback svg{width:100%}
 .sui{position:absolute;left:12px;right:12px;pointer-events:none}
 .sui.top{top:10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.foeinfo{background:rgba(5,9,22,.6);backdrop-filter:blur(8px);border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-width:min(52%,260px)}
+.foeinfo{background:rgba(5,9,22,.8)/* v87 perf: was .6 + backdrop blur(8px), re-blurred every frame over the moving WebGL stage */;border:1px solid var(--ln);border-radius:14px;padding:8px 12px;min-width:min(52%,260px)}
 .foename{font:italic 800 17px Kanit;display:block;line-height:1.2;margin-bottom:4px}
 .bubble{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:44%}
 .intent{display:inline-flex;align-items:center;gap:6px;font:italic 800 24px Kanit;padding:4px 14px;border-radius:14px;background:rgba(5,9,22,.75);border:2px solid var(--c);color:var(--c);box-shadow:0 0 18px -4px var(--c);animation:pulse 1s infinite alternate}
@@ -1102,6 +1102,7 @@ body[data-view=gun] #hdr{display:none}
 .ttl-bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
 @keyframes ttlin{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 .ttl-hot{position:absolute;left:41.4%;width:17.6%;height:6.4%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px;transition:background .2s,box-shadow .2s}
+.ttl-ver{position:absolute;z-index:3;top:1.2cqw;right:1.6cqw;display:flex;flex-direction:column;align-items:flex-end;gap:.2cqw;font:600 max(12px,1.15cqw)/1.15 'Chakra Petch',Kanit,sans-serif;color:#bfe9ff;text-shadow:0 1px 3px #000c;pointer-events:none;letter-spacing:.04em}.ttl-ver b{font-weight:700;color:#e9fbff}.ttl-ver small{font-size:.85em;opacity:.75}.ttl-vnew{pointer-events:auto;margin-top:.3cqw;padding:4px 10px;border:1px solid #ffd166;background:rgba(40,28,4,.85);color:#ffd166;font:700 max(11px,.9cqw) Kanit,sans-serif;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);animation:vnewp 1.2s ease-in-out infinite}@keyframes vnewp{50%{box-shadow:0 0 12px #ffd166}}@media (orientation:portrait){.ttl-ver{top:auto;bottom:calc(100% + 8px);right:3%;flex-direction:row;align-items:baseline;gap:8px;font-size:12px}}
 .ttl-new{top:74.8%}.ttl-opt{top:82.6%;width:13.5%}.ttl-cont{top:67%}
 .ttl-hot:hover,.ttl-hot:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));box-shadow:inset 3px 0 0 #59f0ff;outline:none}
 .ttl-hot:active{transform:translateX(2px)}
@@ -2340,8 +2341,8 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 .qx-wave .qxtrail{display:none}.qxlz-b{animation:qxlzb .5s ease-in-out infinite alternate}@keyframes qxlzb{from{opacity:.55}to{opacity:1}}.qxlz-f.pass{transition:opacity .3s;opacity:0!important}.qx-lane .qxcue{opacity:.75}.qxwave{filter:drop-shadow(0 0 14px #ff3b5c)}.qxwave.gold{filter:drop-shadow(0 0 18px #ffc533)}.qxwave .qxwv-g,.qxwave .qxwv-c{fill:#ff1f3a}.qxwv-o{fill:#ff7a1a}.qxwv-y{fill:#ffd23a}.qxwave.gold .qxwv-o{fill:#ffe27a}.qxwave.gold .qxwv-y{fill:#fff}.qxwave.cut .qxwv-o,.qxwave.cut .qxwv-y{fill:#eaf9ff}.qxwv-gh .qxwv-c{fill:#ff5a1f}.qxwave.shot .qxwv-g,.qxwave.shot .qxwv-c{fill:#ff7a3c}.qxwave.shot.gold .qxwv-g,.qxwave.shot.gold .qxwv-c{fill:#ffc533}.qxwv-r{fill:none;stroke:#ffe08a;stroke-width:7;stroke-dasharray:22 14}.qxwv-gh{filter:none}
 #qxscars{position:fixed;left:0;top:0;z-index:61;pointer-events:none}.qxsc-a{fill:#1f6bff;stroke:#1f6bff;stroke-width:10;stroke-linejoin:round;opacity:.9}.qxsc-b{fill:#5cd6ff}.qxsc-c{fill:#fff}.qxsc-h{fill:#eaf9ff}.qxsc-s{fill:none;stroke:#d8f4ff;stroke-linecap:round;stroke-linejoin:round;opacity:.9;filter:drop-shadow(0 0 4px #3de0ff)}.qxsc-p{fill:#bfeeff;filter:drop-shadow(0 0 5px #3d9bff);animation:qxspk .5s ease-out forwards}@keyframes qxspk{to{transform:translate(var(--dx),var(--dy));opacity:0}}.qxsc.fade{animation:qxscf .9s ease-in forwards}@keyframes qxscf{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
 </style>
-<link rel="stylesheet" href="css/control-room.css?v=20261210n"><link rel="stylesheet" href="css/ui-motion.css?v=20261210n"><link rel="stylesheet" href="css/battle-hud.css?v=20261210n">
-<link rel="stylesheet" href="css/mobile-portrait.css?v=20261210n"><link rel="stylesheet" href="css/fight-v83.css?v=20261210n">
+<link rel="stylesheet" href="css/control-room.css?v=20261210q"><link rel="stylesheet" href="css/ui-motion.css?v=20261210q"><link rel="stylesheet" href="css/battle-hud.css?v=20261210q">
+<link rel="stylesheet" href="css/mobile-portrait.css?v=20261210q"><link rel="stylesheet" href="css/fight-v83.css?v=20261210q">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2357,19 +2358,19 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261210n"></script>
-<script src="js/data.js?v=20261210n"></script>
-<script src="js/elem.js?v=20261210n"></script><script src="js/foes.js?v=20261210n"></script><script src="js/story.js?v=20261210n"></script><script src="lang/en.js?v=20261210n"></script><script src="lang/ja.js?v=20261210n"></script><script src="lang/zh.js?v=20261210n"></script><script src="js/i18n.js?v=20261210n"></script>
-<script src="js/art.js?v=20261210n"></script>
-<script src="js/rig.js?v=20261210n"></script>
-<script src="js/aianim.js?v=20261210n"></script>
-<script src="js/fx.js?v=20261210n"></script>
-<script src="js/qte.js?v=20261210n"></script>
-<script src="js/beats.js?v=20261210n"></script><script src="js/game.js?v=20261210n"></script><script src="js/lumen.js?v=20261210n"></script>
-<script src="js/hewie.js?v=20261210n"></script>
-<script src="js/c37.js?v=20261210n"></script>
-<script src="js/orient.js?v=20261210n"></script>
-<script src="js/opening.js?v=20261210n"></script>
+<script src="lib/pixi.min.js?v=20261210q"></script>
+<script src="js/data.js?v=20261210q"></script>
+<script src="js/elem.js?v=20261210q"></script><script src="js/foes.js?v=20261210q"></script><script src="js/story.js?v=20261210q"></script><script src="lang/en.js?v=20261210q"></script><script src="lang/ja.js?v=20261210q"></script><script src="lang/zh.js?v=20261210q"></script><script src="js/i18n.js?v=20261210q"></script>
+<script src="js/art.js?v=20261210q"></script>
+<script src="js/rig.js?v=20261210q"></script>
+<script src="js/aianim.js?v=20261210q"></script>
+<script src="js/fx.js?v=20261210q"></script>
+<script src="js/qte.js?v=20261210q"></script>
+<script src="js/beats.js?v=20261210q"></script><script src="js/game.js?v=20261210q"></script><script src="js/lumen.js?v=20261210q"></script>
+<script src="js/hewie.js?v=20261210q"></script>
+<script src="js/c37.js?v=20261210q"></script>
+<script src="js/orient.js?v=20261210q"></script>
+<script src="js/opening.js?v=20261210q"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>
