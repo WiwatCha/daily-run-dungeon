@@ -263,9 +263,10 @@ body.hud3[data-view=fight] .v2bot .ult-plate::before{--bc:#ff5fd2;opacity:.95;ba
  linear-gradient(90deg,#ffd25f,#ff5fd2) 100% 100%/18px 2px no-repeat,linear-gradient(180deg,#ffd25f,#ff5fd2) 100% 100%/2px 18px no-repeat}
 body.hud3[data-view=fight] .v2bot .ult-plate__top{display:flex;align-items:center;justify-content:space-between;font-size:clamp(12px,.85vw,14.5px);font-weight:700}
 body.hud3[data-view=fight] .v2bot .ult-rainbow-txt{background:linear-gradient(90deg,#ff6ee0 0%,#ffe066 35%,#5fffd2 70%,#66b8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,95,210,.45))}
-body.hud3[data-view=fight] .v2bot .ult-segs{height:13px;grid-template-columns:repeat(4,1fr);border-color:rgba(255,255,255,.28)}
-body.hud3[data-view=fight] .v2bot .ult-segs>i.on{background:linear-gradient(90deg,#ff5fd2,#ffd25f,#5fffd2,#5fa8ff,#ff5fd2);background-size:240% 100%;animation:v2Rainbow 2.2s linear infinite;box-shadow:0 0 12px rgba(255,110,210,.65),0 0 8px rgba(95,255,210,.5)}
-@keyframes v2Rainbow{to{background-position:240% 0}}
+body.hud3[data-view=fight] .v2bot .ult-segs{height:13px;grid-template-columns:repeat(4,1fr);border-color:rgba(255,255,255,.28);contain:layout style}
+body.hud3[data-view=fight] .v2bot .ult-segs>i.on{position:relative;overflow:hidden;background:none;box-shadow:0 0 12px rgba(255,110,210,.65),0 0 8px rgba(95,255,210,.5)}
+body.hud3[data-view=fight] .v2bot .ult-segs>i.on::after{content:'';position:absolute;inset:0;width:240%;background:linear-gradient(90deg,#ff5fd2,#ffd25f,#5fffd2,#5fa8ff,#ff5fd2,#ffd25f,#5fffd2);will-change:transform;animation:v2Rainbow 2.2s linear infinite}
+@keyframes v2Rainbow{from{transform:translate3d(0,0,0)}to{transform:translate3d(-41.67%,0,0)}}
 /* TEAM HP with live ECG + ENERGY */
 body.hud3[data-view=fight] .v2bot .vitals{display:grid;grid-template-columns:1.32fr .9fr;gap:8px}
 body.hud3[data-view=fight] .v2bot :is(.hp-plate,.en-plate){padding:9px 14px;display:flex;flex-direction:column;gap:5px}
@@ -276,7 +277,7 @@ body.hud3[data-view=fight] .v2bot .vital-val small{font-size:16px;color:var(--k-
 body.hud3[data-view=fight] .v2bot .en-plate :is(.vital-lbl,.vital-val){color:var(--k-gold)}
 body.hud3[data-view=fight] .v2bot .vital-val b{font-weight:inherit}
 body.hud3[data-view=fight] .v2bot .v2blk{font-style:normal;font-size:13px;font-weight:700;color:#9fe0ff;margin-left:auto;white-space:nowrap}
-body.hud3[data-view=fight] .v2bot .ecg-wrap{position:relative;height:26px;background:rgba(3,8,18,.72);border:1px solid color-mix(in srgb,var(--hp-color,var(--k-emerald)) 32%,transparent);border-radius:3px;overflow:hidden}
+body.hud3[data-view=fight] .v2bot .ecg-wrap{position:relative;height:26px;background:rgba(3,8,18,.72);border:1px solid color-mix(in srgb,var(--hp-color,var(--k-emerald)) 32%,transparent);border-radius:3px;overflow:hidden;contain:strict}
 body.hud3[data-view=fight] .v2bot .ecg-wrap::before{content:'';position:absolute;inset:0;pointer-events:none;background:
  repeating-linear-gradient(90deg,color-mix(in srgb,var(--hp-color,var(--k-emerald)) 12%,transparent) 0 1px,transparent 1px 16px),
  repeating-linear-gradient(0deg,color-mix(in srgb,var(--hp-color,var(--k-emerald)) 12%,transparent) 0 1px,transparent 1px 13px)}
@@ -296,7 +297,7 @@ body.hud3[data-view=fight] .v2bot .hp-plate.hp-low::before{--bc:var(--k-crimson)
 body.hud3[data-view=fight] .v2bot .en-cells{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;height:14px;margin-top:auto;
  position:static!important;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 body.hud3[data-view=fight] .v2bot .en-cells>b{position:relative;display:block;overflow:hidden;transform:skewX(-18deg);background:rgba(255,212,102,.16);border:1px solid rgba(255,212,102,.45)}
-body.hud3[data-view=fight] .v2bot .en-cells>b>i{position:absolute;inset:0;right:auto;width:calc(var(--f)*100%);background:linear-gradient(180deg,#fff5be,var(--k-gold));opacity:.55}
+body.hud3[data-view=fight] .v2bot .en-cells>b>i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(var(--f,0));background:linear-gradient(180deg,#fff5be,var(--k-gold));opacity:.55;will-change:transform}
 body.hud3[data-view=fight] .v2bot .en-cells>b.on{background:linear-gradient(180deg,#fff5be,var(--k-gold));border-color:#fff;box-shadow:0 0 12px rgba(255,212,102,.8)}
 body.hud3[data-view=fight] .v2bot .en-cells>b.on>i{display:none}
 
@@ -543,18 +544,24 @@ body.hud3[data-view=fight] .v2bot .v2blk2 b{font:italic 900 24px/1 Kanit,sans-se
 body.hud3[data-view=fight] .v2bot .v2blk2 small{font:700 12px Kanit,sans-serif;color:#bff6ff}
 body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:v2blkUp .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes v2blkUp{from{transform:translateX(-50%) scale(1.6);filter:brightness(2)}}
-body.hud3[data-view=fight] .v2bot .v2dome{position:absolute;left:0;right:0;bottom:calc(100% - 6px);height:58px;pointer-events:none;overflow:hidden}
+body.hud3[data-view=fight] .v2bot .v2dome{position:absolute;left:0;right:0;bottom:calc(100% - 6px);height:58px;pointer-events:none;overflow:hidden;contain:layout style paint}
 body.hud3[data-view=fight] .v2bot .v2dome svg{width:100%;height:100%;display:block}
-body.hud3[data-view=fight] .v2bot .v2dome .hx{fill:rgba(61,185,255,.04);stroke:rgba(127,233,255,.18);stroke-width:1.4}
-body.hud3[data-view=fight] .v2bot .v2dome .hx.on{fill:rgba(61,185,255,.22);stroke:#9ff1ff;stroke-width:2;filter:drop-shadow(0 0 3px #3db9ff)}
-body.hud3[data-view=fight] .v2bot .v2dome .hx.on.t1{fill:rgba(127,233,255,.34);animation:hxSh 2.4s ease-in-out infinite}
-body.hud3[data-view=fight] .v2bot .v2dome .hx.on.t3{animation:hxSh 2.4s ease-in-out 1.2s infinite}
-@keyframes hxSh{50%{fill:rgba(191,246,255,.5)}}
+body.hud3[data-view=fight] .v2bot .v2dome .hx-off{fill:rgba(61,185,255,.04);stroke:rgba(127,233,255,.18);stroke-width:1.4}
+body.hud3[data-view=fight] .v2bot .v2dome .hx-gl{fill:none;stroke:rgba(61,185,255,.34);stroke-width:6;stroke-linejoin:round}
+body.hud3[data-view=fight] .v2bot .v2dome .hx.on{fill:rgba(61,185,255,.22);stroke:#9ff1ff;stroke-width:2}
+body.hud3[data-view=fight] .v2bot .v2dome .hx-sh{fill:rgba(191,246,255,.34);stroke:none;will-change:opacity;animation:hxShO 2.4s ease-in-out infinite}
+body.hud3[data-view=fight] .v2bot .v2dome .hx-sh.s3{animation-delay:1.2s}
+@keyframes hxShO{0%,100%{opacity:.18}50%{opacity:1}}
 body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation:hxIn .45s ease-out both;animation-delay:var(--d)}
-@keyframes hxIn{0%{opacity:0;fill:#fff}40%{opacity:1;fill:rgba(220,252,255,.85)}100%{opacity:1}}
+@keyframes hxIn{0%{opacity:0}100%{opacity:1}}
+/* PC (graphics high): the original soft glow + white flash-in (TUM 11 Dec: PC keeps full effects, phones keep the cheap stroke glow) */
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx-gl{display:none}
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx.on{filter:drop-shadow(0 0 3px #3db9ff)}
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation-name:hxInPC}
+@keyframes hxInPC{0%{opacity:0;fill:#fff}40%{opacity:1;fill:rgba(220,252,255,.85)}100%{opacity:1}}
 /* the old round gauge and thin wall line on the stage are replaced by the dome + chip in HUD v3 */
 body.hud3[data-view=fight] .stagewrap .shgauge,body.hud3[data-view=fight] .stagewrap .shwall,body.hud3[data-view=fight] .stagewrap .mechips .chblk{display:none!important}
-html.low body.hud3[data-view=fight] .v2bot .v2dome .hx,html.low body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}
+html.low body.hud3[data-view=fight] .v2bot .v2dome .hx-sh,html.low body.hud3[data-view=fight] .v2bot .v2dome .hx,html.low body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}
 @media (max-height:500px){body.hud3[data-view=fight] .v2bot .v2dome{height:38px}body.hud3[data-view=fight] .v2bot .v2blk2 b{font-size:18px}}
 /* the honeycomb shield sits behind the board + free-star button (it lives in the dock, which is z 20) */
 body.hud2.hud3[data-view=fight] .fx-l{z-index:21}

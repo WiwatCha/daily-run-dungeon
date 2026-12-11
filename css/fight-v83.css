@@ -4,7 +4,7 @@
 #cue.on{opacity:1;transform:none}
 #cue span{max-width:100%;box-sizing:border-box;padding:6px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 15px/1.3 Kanit,sans-serif;color:#fff;background:linear-gradient(90deg,rgba(6,10,24,0),rgba(6,10,24,.82) 12%,rgba(6,10,24,.82) 88%,rgba(6,10,24,0));text-shadow:0 1px 3px #000}
 #cue b{color:#ffd166}
-body:has(#cue.on) #bark,body:has(#qx) #bark{opacity:0!important;visibility:hidden!important;transition:opacity .1s}
+body.cue-on #bark,body.qx-on #bark{opacity:0!important;visibility:hidden!important;transition:opacity .1s}
 /* result slot above the foe's head: one at a time */
 .bfx.rq{right:auto!important;bottom:auto!important;display:block;transform:translate(-50%,-100%);z-index:71;white-space:nowrap}
 .bfx.rq b{display:block;font:italic 900 clamp(26px,5vw,48px)/1 Kanit;animation:rqin .6s cubic-bezier(.2,1.6,.4,1) forwards}
@@ -19,14 +19,16 @@ body:has(#cue.on) #bark,body:has(#qx) #bark{opacity:0!important;visibility:hidde
 #qx .qxlbl.q1l>b{font-size:17px!important;flex:none}
 #qx .qxlbl.q1l .qxhint{font-size:14px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding:4px 10px!important;margin:0!important}
 #qx .qxlbl.q1l .qxtime{display:none}
-body:has(#qx) #mcsword .mcsw-lb{display:none!important}
+body.qx-on #mcsword .mcsw-lb{display:none!important}
 .qxbt .lb{display:none}
 .qxbt span{padding:3px 12px;border:1px solid #9fffd0;border-radius:999px;background:rgba(4,20,14,.72);font-size:12px!important;letter-spacing:.14em!important}
 /* QTE focus (TUM fb1+9): everything but the battle view dims ~40% with a light blur; back in .15 s */
 body[data-view=fight] #app>*:not(.stagewrap){transition:filter .15s}
-body[data-view=fight]:has(#qx) #app>*:not(.stagewrap){filter:brightness(.6) blur(1.5px)}
-body[data-view=fight]:has(#qx) #zdx{filter:brightness(.6) blur(1.5px)}
-html.low body[data-view=fight]:has(#qx) #app>*:not(.stagewrap),html.low body[data-view=fight]:has(#qx) #zdx{filter:brightness(.6)}
+body.qx-on:not(.qx-cine-on)[data-view=fight] #app>*:not(.stagewrap){filter:brightness(.6) blur(1.5px)}
+body.qx-on:not(.qx-cine-on)[data-view=fight] #zdx{filter:brightness(.6) blur(1.5px)}
+html.low body.qx-on:not(.qx-cine-on)[data-view=fight] #app>*:not(.stagewrap),html.low body.qx-on:not(.qx-cine-on)[data-view=fight] #zdx{filter:brightness(.6)}
+/* pseudo-elements are not allowed inside :is(), so they get their own selectors */
+body.qx-on :is(.ecg-live,.fever>b,.v2dome .hx-sh),body.qx-on .ult-segs>i.on::after,body.qx-on .stagewrap.fev .slot::after{animation-play-state:paused!important}
 @media (orientation:portrait) and (max-width:560px){
  #cue span{font-size:13px;padding:5px 10px}
  .bfx.rq b{font-size:clamp(20px,6.5vw,30px)!important}
@@ -37,8 +39,8 @@ html.low body[data-view=fight]:has(#qx) #app>*:not(.stagewrap),html.low body[dat
  .revbox{max-width:calc(100vw - 32px);box-sizing:border-box}
 }
 /* beat ring during stun */
-#bring{position:fixed;width:0;height:0;z-index:58;pointer-events:none}
-#bring i{position:absolute;left:0;top:0;width:96px;height:96px;border:3px solid rgba(255,255,255,.75);border-radius:50%;box-shadow:0 0 10px rgba(127,233,255,.6)}
+#bring{position:fixed;left:0;top:0;width:0;height:0;z-index:58;pointer-events:none;will-change:transform;contain:layout style}
+#bring i{position:absolute;left:0;top:0;width:96px;height:96px;border:3px solid rgba(255,255,255,.75);border-radius:50%;box-shadow:0 0 10px rgba(127,233,255,.6);will-change:transform}
 #bring b{position:absolute;left:0;top:0;width:96px;height:96px;transform:translate(-50%,-50%);border:2px dashed rgba(255,209,102,.7);border-radius:50%}
 #bring.near i{border-color:#ffd166;box-shadow:0 0 14px #ffd166}
 #bring.hit b{animation:brhit .3s ease-out}

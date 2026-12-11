@@ -2,7 +2,8 @@
    on top of the game's own Energy Sword. Only when js/qte.js adds #qx.qx-cine (Nova Predict parry + body.hud3). */
 
 /* the fight HUD steps out of the shot while the cinema runs */
-body:has(#qx.qx-cine) :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2wm,.stip,.v2vig,#app .stagewrap .bubble){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
+body.qx-cine-on :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2wm,.stip,.v2vig,#app .stagewrap .bubble){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
+#qx{contain:layout style}
 #qx.qx-cine{background:radial-gradient(ellipse at 50% 45%,rgba(2,4,10,0) 45%,rgba(2,4,10,.55))}
 
 /* letterbox bars + speed lines */
@@ -11,7 +12,7 @@ body:has(#qx.qx-cine) :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2w
 #qx .qxcb.t{top:0;border-bottom:2px solid var(--k-gold);transform-origin:top}
 #qx .qxcb.b{bottom:0;border-top:2px solid var(--k-gold);transform-origin:bottom}
 @keyframes qxcbIn{from{transform:scaleY(0)}}
-#qx .qxspd{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(56,242,255,.08) 0 1.4deg,transparent 1.4deg 7deg);animation:qxspd 1.6s linear infinite}
+#qx .qxspd{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(56,242,255,.08) 0 1.4deg,transparent 1.4deg 7deg);will-change:transform;animation:qxspd 1.6s linear infinite}
 @keyframes qxspd{to{transform:rotate(7deg)}}
 
 /* bullet-time pills under the top bar */

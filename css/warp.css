@@ -4,7 +4,7 @@
    Mockup tokens map to kinetic-v2.css: --cyan -> --k-cyan, --ink-2 -> --k-ink2, --font-tech -> --k-tech ...
    Every class is prefixed .wp / wp- so nothing leaks into the game screens. Logic: js/warp.js
    ========================================================================== */
-.wp{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#03060f;touch-action:none;user-select:none;-webkit-user-select:none;
+.wp{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#03060f;touch-action:none;user-select:none;-webkit-user-select:none;contain:strict;
  font-family:var(--k-ui);color:#fff;--wp-top:max(14px,env(safe-area-inset-top))}
 .wp .tech{font-family:var(--k-tech)}
 .wp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:none}
@@ -35,7 +35,7 @@
 .wp-route b{font-weight:700}
 .wp-from{color:#ff8c5a}.wp-mid{color:var(--k-gold);font-family:var(--k-tech)}.wp-to{color:var(--k-emerald)}
 .wp-track{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
-.wp-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ff6a28,var(--k-gold),var(--k-cyan),var(--k-emerald));box-shadow:0 0 12px rgba(56,242,255,.75)}
+.wp-fill{height:100%;width:100%;transform-origin:left center;transform:scaleX(0);will-change:transform;border-radius:99px;background:linear-gradient(90deg,#ff6a28,var(--k-gold),var(--k-cyan),var(--k-emerald));box-shadow:0 0 12px rgba(56,242,255,.75)}
 .wp-dot{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:18px;height:18px;display:grid;place-items:center;font-size:13px;filter:drop-shadow(0 0 8px var(--k-cyan))}
 .wp-center.gate{box-shadow:0 0 26px rgba(255,212,102,.55)}
 .wp-center.gate .wp-mid{animation:wpBlink .5s steps(2) infinite}
@@ -70,7 +70,7 @@
 /* ===== START & ARRIVAL OVERLAYS ===== */
 .wp-ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;
  background:radial-gradient(circle at center,rgba(6,12,28,.72),rgba(3,6,14,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity 220ms ease}
-.wp-ov.hide{opacity:0;pointer-events:none}
+.wp-ov.hide{opacity:0;pointer-events:none;visibility:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
 .wp-modal{width:min(640px,94vw);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:16px;text-align:center}
 .wp-kick{font-size:14px;font-weight:700;letter-spacing:.2em;color:var(--k-cyan)}
 .wp-title{margin:0;font-family:var(--k-tech);font-style:italic;font-size:clamp(32px,3.4vw,52px);line-height:.96;

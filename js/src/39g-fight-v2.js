@@ -85,7 +85,12 @@ const V2HC=(()=>{const R=15,w=Math.sqrt(3)*R,c=[];for(let r=0;r<2;r++)for(let x=
  c.sort((a,b)=>a.d-b.d);return c.map((q,k)=>({p:Array.from({length:6},(_,j)=>{const a=Math.PI/3*j-Math.PI/2;return(q.cx+R*.92*Math.cos(a)).toFixed(1)+','+(q.cy+R*.92*Math.sin(a)).toFixed(1)}).join(' '),d:(q.d/800*.35).toFixed(2),t:(k*7)%5}))})();
 let v2HiveK='',v2HiveS='';
 function v2Hive(f,up){const n=Math.round(V2HC.length*Math.max(.12,f)),k=n+'|'+(up?1:0);if(k!==v2HiveK){v2HiveK=k;
- v2HiveS=`<div class="v2dome ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="xMidYMax slice">${V2HC.map((c,i)=>`<polygon class="hx ${i<n?'on t'+c.t:''}" points="${c.p}" style="--d:${c.d}s"/>`).join('')}</svg></div>`}return v2HiveS}
+ let off='',on='',gl='',s1='',s3='';
+ for(let i=0;i<V2HC.length;i++){const c=V2HC[i];
+  if(i>=n){off+=`<polygon points="${c.p}"/>`}
+  else{const st=up?` style="--d:${c.d}s"`:'';on+=`<polygon class="hx on"${st} points="${c.p}"/>`;gl+=`<polygon points="${c.p}"/>`;
+   if(c.t===1)s1+=`<polygon points="${c.p}"/>`;else if(c.t===3)s3+=`<polygon points="${c.p}"/>`}}
+ v2HiveS=`<div class="v2dome ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="xMidYMax slice"><g class="hx-off">${off}</g><g class="hx-gl">${gl}</g><g class="hx-on">${on}</g><g class="hx-sh s1">${s1}</g><g class="hx-sh s3">${s3}</g></svg></div>`}return v2HiveS}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
 function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
@@ -142,6 +147,9 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
 const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
 /* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
    PC only (the mockup hides it on phones). Sits on the left, 20px above the bottom dock; red frame while TEAM HP is critical. */
-function v2Callout(el){const on=V2()&&!!document.querySelector('#app .v2bot');el.classList.toggle('v2co',on);if(!on){['top','bottom'].forEach(k=>el.style.removeProperty(k));return}
- const d=document.querySelector('#app .v2bot').getBoundingClientRect();
- el.style.setProperty('bottom','auto','important');el.style.setProperty('top',Math.round(d.top-el.offsetHeight-20)+'px','important')}
+let v2BotTop=null;if(typeof addEventListener==='function')addEventListener('resize',()=>{v2BotTop=null});
+function v2Callout(el){const bot=V2()&&document.querySelector('#app .v2bot'),on=!!bot;el.classList.toggle('v2co',on);if(!on){['top','bottom'].forEach(k=>el.style.removeProperty(k));return}
+ const apply=t=>{el.style.setProperty('top','auto','important');el.style.setProperty('bottom',Math.round(innerHeight-t+20)+'px','important')};
+ if(v2BotTop!=null&&bot===v2Callout._b){apply(v2BotTop);return}
+ const go=()=>{if(!bot.isConnected)return;const d=bot.getBoundingClientRect();if(d.height>0){v2BotTop=d.top;v2Callout._b=bot;apply(d.top)}};
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}

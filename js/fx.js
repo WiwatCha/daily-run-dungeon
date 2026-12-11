@@ -68,10 +68,30 @@ window.FX=(function(){
  let HITCM=null;const hitCM=()=>{if(!HITCM){HITCM=new PIXI.ColorMatrixFilter();HITCM.brightness(2.6,false)}return HITCM};
  /* v83 (TUM fb7): on a portrait phone BREAK!/CRITICAL covered the foe: phone sizes are BREAK ~40% (≤36px), crit number ≤28px, CRITICAL! label ≤16px; PC unchanged */
  const PH=()=>W<H&&W<600;
- function num(s,x,y,c,big,o){o=o||{};const crit=o.crit,sz=crit?(PH()?28:74):o.small?27:big?45:34,t=crit?txt(String(s),sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:PH()?4:9}}):txt(String(s),sz,c);t.anchor.set(.5);const f=Math.min(1,Math.max(W,innerWidth*.9)*(crit?.8:.9)/t.width);
+ let DFC=0;const DFC_RE=/^[0-9,.\-+×!%A-Z ]+$/;
+ function numFonts(){if(DFC)return DFC>0;try{if(document.fonts&&document.fonts.check&&!document.fonts.check('italic 800 48px Kanit'))return false;
+  const ds=window.LOW?false:{color:'#000',blur:6,distance:3,alpha:.55};
+  PIXI.BitmapFont.install({name:'DmgNorm',style:{fontFamily:'Kanit, sans-serif',fontSize:48,fontWeight:'800',fontStyle:'italic',fill:'#ffffff',stroke:{color:'#12001c',width:7},dropShadow:ds},chars:[['0','9'],['A','Z'],',.+-×!% ']});
+  PIXI.BitmapFont.install({name:'DmgCrit',style:{fontFamily:'Kanit, sans-serif',fontSize:74,fontWeight:'800',fontStyle:'italic',fill:'#ff5a2a',stroke:{color:'#ffe27a',width:9},dropShadow:ds},chars:[['0','9'],',.+-×! ']});
+  DFC=1}catch(e){DFC=-1}return DFC>0}
+ const nPool=[],ncPool=[];
+ const staticTexC={};
+ function staticTxtSprite(key,label,size,fill,extra){const k=key+'|'+(PH()?1:0)+'|'+Math.round(size);let tex=staticTexC[k];
+  if(!tex&&ovApp&&ovApp.renderer&&ovApp.renderer.generateTexture){try{const o=txt(label,size,fill,extra);tex=ovApp.renderer.generateTexture({target:o,resolution:RES(1)});o.destroy();staticTexC[k]=tex}catch(e){}}
+  if(tex){const s=sprGet(tex);s.blendMode='normal';return s}
+  const o=txt(label,size,fill,extra);o.anchor.set(.5);return o}
+ const staticTxtPut=s=>{if(s instanceof PIXI.Sprite)sprPut(s);else if(!s.destroyed)s.destroy()};
+ function num(s,x,y,c,big,o){o=o||{};const str=String(s),crit=o.crit,sz=crit?(PH()?28:74):o.small?27:big?45:34;
+  let t,pooled=0;
+  if(numFonts()&&DFC_RE.test(str)){
+   if(crit){t=ncPool.pop()||new PIXI.BitmapText({text:'',style:{fontFamily:'DmgCrit',fontSize:74}});t.text=str;t.style.fontSize=sz;t.tint=0xffffff;pooled=2}
+   else{t=nPool.pop()||new PIXI.BitmapText({text:'',style:{fontFamily:'DmgNorm',fontSize:48}});t.text=str;t.style.fontSize=sz;t.tint=col(c);pooled=1}
+   t.anchor.set(.5);t.alpha=1;t.scale.set(1)
+  }else{t=crit?txt(str,sz,'#ff5a2a',{stroke:{color:'#ffe27a',width:PH()?4:9}}):txt(str,sz,c);t.anchor.set(.5)}
+  const f=Math.min(1,Math.max(W,innerWidth*.9)*(crit?.8:.9)/Math.max(1,t.width));
   const vx=(o.vx!=null?o.vx:(Math.random()-.5)*1.4),x0=f<1?W/2:x+(o.dx!=null?o.dx:Math.random()*40-20);t.x=x0;t.y=y;t.rotation=crit?-.12:(Math.random()-.5)*.12;numL.addChild(t);const life=crit?1250:1000;
-  tween(life,p=>{const pop=p<.16?back(p/.16)*(crit?1.35:1.2):(crit?1.35:1.2)-(p-.16)*.25;t.scale.set(f*pop);t.x=x0+vx*p*60;t.y=y-(crit?40:70)*ease(p)-(crit&&p<.1?(1-p/.1)*30:0);t.alpha=p<.72?1:1-(p-.72)/.28},()=>t.destroy());
-  if(crit){const ct=txt('CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}});ct.anchor.set(.5);ct.x=x0;ct.y=y-sz*(PH()?.9:.62);ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*(PH()?.9:.62)-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>ct.destroy())}}
+  tween(life,p=>{const pop=p<.16?back(p/.16)*(crit?1.35:1.2):(crit?1.35:1.2)-(p-.16)*.25;t.scale.set(f*pop);t.x=x0+vx*p*60;t.y=y-(crit?40:70)*ease(p)-(crit&&p<.1?(1-p/.1)*30:0);t.alpha=p<.72?1:1-(p-.72)/.28},()=>{numL.removeChild(t);if(pooled===2&&ncPool.length<24)ncPool.push(t);else if(pooled===1&&nPool.length<36)nPool.push(t);else if(!t.destroyed)t.destroy()});
+  if(crit){const ct=staticTxtSprite('CRIT','CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}});ct.x=x0;ct.y=y-sz*(PH()?.9:.62);ct.rotation=-.12;numL.addChild(ct);tween(life,p=>{ct.scale.set(p<.12?back(p/.12):1);ct.y=y-sz*(PH()?.9:.62)-40*ease(p);ct.alpha=p<.7?1:1-(p-.7)/.3},()=>staticTxtPut(ct))}}
  let shakeT=0,shakeA=0,kb=0,sq=0,kx=0,ky=0;const shake=(a,t)=>{shakeA=Math.max(shakeA,a);shakeT=Math.max(shakeT,t||250)};
  function layoutStage(){for(const [sp,k] of [[bgS,0],[bgF,1],[bgN,2]]){const old=sp.texture;sp.texture=drawLayer(k);sp.width=W*OVS;sp.height=H;try{if(old&&old!==PIXI.Texture.EMPTY&&old.destroy)old.destroy(true)}catch(e){}}if(foeC){foeC.x=W/2;foeC.baseY=H*.56;fitFoe()}if(shadow){shadow.clear().ellipse(0,0,W*.16,H*.035).fill({color:0x000000,alpha:.45});shadow.x=W/2;shadow.y=H*.9}}
  function fitFoe(){if(!foeS||!foeS.texture)return;const s=Math.min(H*.82/foeS.texture.height,W*.6/foeS.texture.width)*(api.foeK||1);foeS.scale.set(s);foeS.__bs=s;const gt=foeG.texture,gk=gt&&gt.__pad!=null?(foeS.texture.width*s*1.08*(1+gt.__pad*2))/gt.width:s*1.08;foeG.scale.set(gk)}
@@ -81,7 +101,7 @@ window.FX=(function(){
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
   for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
   /* v58e: an empty (cleared) Graphics draws nothing, so it no longer forces a full-screen overlay render every frame on every screen */const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container)&&!(o.context&&o.context.instructions&&!o.context.instructions.length));
-  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{if(performance.now()-ovRT>300)ovR=null;const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&stR().width>0/* v88 perf: cached rect, was offsetWidth = a forced layout every frame */;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
+  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&stR().width>0;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
    /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
   ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){try{ovApp.render()}catch(e){if(!api.__ro){api.__ro=1;console.warn('overlay render failed',e&&e.message)}}ovW0=on?1:0}
    /* v58e battery: off-fight with nothing to draw or animate -> stop the overlay's 60fps loop; anything added wakes it */if(!on&&!stageApp.ticker.started&&!tweens.length&&!parts.length&&ovApp.ticker.count<=ovBase){if(++ovIdle>45){ovIdle=0;ovApp.ticker.stop()}}else ovIdle=0},null,-25);
@@ -93,7 +113,7 @@ window.FX=(function(){
   foeS=new PIXI.Sprite();foeS.anchor.set(.5);foeHF=new PIXI.Sprite();foeHF.anchor.set(.5);foeHF.blendMode='add';foeHF.alpha=0;foeC.addChild(foeG,foeS,foeHF);fxL=new PIXI.Container();numL=new PIXI.Container();ovW=new PIXI.Container();ovW.addChild(fxL,numL);/* hit FX + numbers live on the full-screen overlay so they can burst past the stage frame */
   vign=new PIXI.Graphics();stageApp.stage.addChild(vign);
   ovApp.stage.addChild(ovW);/* v87 perf (TUM: stutter on Nova/Ultimate): the stage rect was read every frame, forcing a layout right after each DOM write; now it is cached and refreshed on resize/scroll, when the canvas resizes, and at most every 300 ms */const ovRz=()=>{ovR=null};addEventListener('resize',ovRz);addEventListener('scroll',ovRz,true);try{new ResizeObserver(ovRz).observe(stageApp.canvas)}catch(e){}api.stageMoved=ovRz;
-  ovApp.ticker.add(()=>{const n=performance.now();if(n-ovRT>300)ovR=null;stR();const on=!!(ovR&&ovR.width>0);ovW.visible=on;if(!on)return;const r=ovR;ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
+  ovApp.ticker.add(()=>{const r=stR(),on=!!(r&&r.width>0);ovW.visible=on;if(!on)return;ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
   ovDim=new PIXI.Graphics();ovApp.stage.addChild(ovDim);qC=new PIXI.Container();qC.visible=false;ovApp.stage.addChild(qC);
   qTgtG=new PIXI.Graphics();if(!window.LOW)qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
   qLbl=txt('',30,'#ffffff');qLbl.anchor.set(.5);qHint=new PIXI.Text({text:TX('แตะที่ไหนก็ได้ หรือกด Space ตอนวงทับกัน'),style:{fontFamily:'Kanit, sans-serif',fontSize:15,fill:'#c8d2f0'}});qHint.anchor.set(.5);qC.addChild(qTgtG,qTgt,qRing,qLbl,qHint);
@@ -122,7 +142,7 @@ window.FX=(function(){
   /* v69 RIG: layered foe animations (js/rig.js) drawn on the overlay while a foe acts, anchored on the static sprite */
   try{if(window.RIG&&!window.NORIG)RIG.init({app:ovApp,anchor:()=>{if(!foeS||!foeS.texture||!foeS.__bs)return null;const c=stageApp.canvas,r=stR(),on=!document.hidden&&c.isConnected&&r.width>0,k=r.width/W||1;return{x:r.left+(world.x+foeC.x)*k,y:r.top+(world.y+foeC.y)*k,h:foeS.texture.height*foeS.__bs*k,vis:on}},
    hideStatic:h=>{foeS.renderable=foeG.renderable=foeHF.renderable=!h},shake:(a,t)=>shake(a,t),stop:ms=>{hitStop=Math.max(hitStop,Math.min(ms||0,160))}})}catch(e){console.warn('rig init',e)}
-  api.ok=true}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
+  api.ok=true;setTimeout(()=>warmShadersSync(null),100);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>warmShadersSync(null))}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
  function step(ms){for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];if(!t)continue;t.t+=ms;const p=Math.min(1,t.t/t.d);
    try{t.fn(p)}catch(e){tweens.splice(i,1);console.warn('tween dropped',e&&e.message);continue}
    if(p>=1){tweens.splice(i,1);try{t.done&&t.done()}catch(e){console.warn('tween done failed',e&&e.message)}}}
@@ -131,13 +151,13 @@ window.FX=(function(){
  api.setBg=url=>{if(!api.ok||(url||'')===bgUrl)return;bgUrl=url||'';const done=()=>{if(bgF)bgF.visible=bgN.visible=!bgImg;try{layoutStage()}catch(e){}};if(!url){bgImg=null;done();return}const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(bgUrl!==url)return;bgImg=im;done()};im.onerror=()=>{if(bgUrl===url){bgImg=null;done()}};im.src=url};
  // v57: park the battle stage off-fight (story, results, menus) so iPhone Safari is not killed for memory/GPU load mid-transition
  api.cutBusy=()=>api.ok&&cutC?cutC.children.length:0;/* layout check: anything left on the cut-in layer */
- api.sleep=()=>{if(!api.ok)return;/* leaving the fight: drop any FINISH!/cut-in letterbox still on the overlay so it can't sit over the victory/defeat screens */try{clearCut()}catch(e){}if(stageApp.ticker.started)stageApp.ticker.stop()};
+ api.sleep=()=>{if(!api.ok)return;/* leaving the fight: drop any FINISH!/cut-in letterbox still on the overlay so it can't sit over the victory/defeat screens */try{clearCut()}catch(e){}if(stageApp.ticker.started)stageApp.ticker.stop();ovR=null;if(ovW)ovW.visible=false;try{ovApp.render()}catch(e){}if(!tweens.length&&!parts.length&&ovApp.ticker.started)ovApp.ticker.stop()};
  /* v88 perf: render() rebuilds the fight HUD and then mounted the stage by reading slot.clientWidth = a forced layout of the whole new HUD
     inside the same task (52 ms per 3 s of star burst in the profile). The slot is now watched by a ResizeObserver (its callback runs after
     the browser's own layout, so reading there is free); only the very first mount measures at once. The cached canvas rect is refreshed at
     the top of the next frame. */
- let mRO=null;const fit=(w,h)=>{w=Math.max(200,w);h=Math.max(160,h);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
- api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);ovRT=0;
+ let mRO=null;const fit=(w,h)=>{w=Math.max(200,w);h=Math.max(160,h);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;ovR=null;stageApp.renderer.resize(W,H);layoutStage()}};
+ api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();ovWake();if(stageApp.canvas.parentNode!==slot){slot.prepend(stageApp.canvas);ovR=null}
   if(typeof ResizeObserver==='undefined'||!api.__sized){api.__sized=1;fit(slot.clientWidth,slot.clientHeight)}
   if(typeof ResizeObserver!=='undefined'){if(!mRO)mRO=new ResizeObserver(es=>{const e=es[es.length-1].target;if(e.isConnected)fit(e.clientWidth,e.clientHeight)});if(mRO.__s!==slot){mRO.disconnect();mRO.observe(slot);mRO.__s=slot}}};
  api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);api.foeK=(window.FOE_SIZE||{})[key]||1;foeS.texture=t;baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();try{window.RIG&&RIG.setFoe((/^foe([a-z0-9]+)$/.exec(key)||[])[1]||null)}catch(e){}foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
@@ -276,19 +296,19 @@ window.FX=(function(){
   else if(res==='good'){setTimeout(()=>num('PARRY',W/2,H*.6,'#7fd4ff'),200)}
   else{ovSlash('#ff2050');shake(26,450);vign.clear().rect(0,0,W,H).fill({color:0xff0030,alpha:.6});vign.alpha=1;tween(520,p=>{vign.alpha=1-p});sparks(ix,iy,26,'#ff4d6d',10);api.flash('#ff2040',.35)}};
 
- api.setStun=on=>{if(!api.ok)return;if(stunC){stunC.destroy({children:true});stunC=null}foeS.tint=0xffffff;if(!on)return;stunC=new PIXI.Container();for(let i=0;i<5;i++){const q=txt('★',24,'#ffd166');q.anchor.set(.5);stunC.addChild(q)}numL.addChild(stunC);foeS.tint=0xa8aec4};
+ api.setStun=on=>{if(!api.ok)return;if(stunC){for(const q of [...stunC.children])staticTxtPut(q);stunC.destroy();stunC=null}foeS.tint=0xffffff;if(!on)return;stunC=new PIXI.Container();for(let i=0;i<5;i++){const q=staticTxtSprite('STAR','★',24,'#ffd166');stunC.addChild(q)}numL.addChild(stunC);foeS.tint=0xa8aec4};
  api.ultimate=()=>{if(!api.ok)return;impactFrame();hitStop=240;camHit=1;speedLines('#ffd166');ovSlash('#ffd166');setTimeout(()=>ovSlash('#ff6bd5'),170);setTimeout(()=>ovSlash('#3de0ff'),340);shake(30,800);api.flash('#ffffff',.85);
   const x=W/2,y=H*.5;for(let i=0;i<5;i++)setTimeout(()=>{ring(x,y,['#ffd166','#ff6bd5','#3de0ff'][i%3],W*(.35+i*.12),null,8);sparks(x+(Math.random()-.5)*W*.3,y+(Math.random()-.5)*H*.3,18,i%2?'#ff6bd5':'#ffd166',13);glowBurst(x,y,'#ffffff',4+i);slash(x,y,-1+Math.random()*2,'#ffd166',W*.9)},120+i*120)};
  api.breakFx=()=>{if(!api.ok)return;try{window.RIG&&RIG.brk()}catch(e){}hitStop=220;api.flash('#ffffff',.6);const x=W/2,y=H*.5;
   for(let i=0;i<24;i++){const z=8+Math.random()*18,g=sprGet(shardTex());g.scale.set(z/26);g.x=x+(Math.random()-.5)*60;g.y=y+(Math.random()-.5)*60;fxL.addChild(g);
    const a=Math.random()*6.28,v=4+Math.random()*9,sp=(Math.random()-.5)*.4;let vx=Math.cos(a)*v,vy=Math.sin(a)*v-3;tween(750,p=>{g.x+=vx;g.y+=vy;vy+=.35;g.rotation+=sp;g.alpha=1-p},()=>sprPut(g))}
   ring(x,y,'#ffd166',W*.6,null,10);ring(x,y,'#ffffff',W*.4);glowBurst(x,y,'#ffd166',5);sparks(x,y,30,'#ffd166',12);shake(24,500);kb=40;
-  const t=txt('BREAK!',PH()?30:74,'#ffd166');t.anchor.set(.5);t.x=W/2;t.y=H*.4;t.rotation=-.1;const f=Math.min(1,W*.8/t.width);numL.addChild(t);
-  tween(1100,p=>{t.scale.set(f*(p<.15?2.4-1.4*back(p/.15):1+(p-.15)*.08));t.alpha=p<.75?1:1-(p-.75)/.25},()=>t.destroy());setTimeout(()=>api.setStun(true),300)};
+  const t=staticTxtSprite('BREAK','BREAK!',PH()?30:74,'#ffd166');t.x=W/2;t.y=H*.4;t.rotation=-.1;const f=Math.min(1,W*.8/Math.max(1,t.width));numL.addChild(t);
+  tween(1100,p=>{t.scale.set(f*(p<.15?2.4-1.4*back(p/.15):1+(p-.15)*.08));t.alpha=p<.75?1:1-(p-.75)/.25},()=>staticTxtPut(t));setTimeout(()=>api.setStun(true),300)};
  api.finish=()=>{if(!api.ok)return;api.setStun(false);impactFrame();hitStop=320;speedLines('#ffd166');ovSlash('#ffd166');const w=innerWidth,h=innerHeight;
   const bars=new PIXI.Graphics().rect(0,0,w,h*.12).fill(0x000000).rect(0,h*.88,w,h*.12).fill(0x000000);cutC.addChild(bars);
-  const t=txt('FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}});t.anchor.set(.5);t.x=w/2;t.y=h*.42;t.rotation=-.08;cutC.addChild(t);
-  tween(1150,p=>{t.scale.set(p<.12?3-2*back(p/.12):1+(p-.12)*.06);t.alpha=p<.8?1:1-(p-.8)/.2;bars.alpha=p<.8?1:1-(p-.8)/.2},()=>{t.destroy();bars.destroy()});setTimeout(()=>api.flash('#ffffff',.8),380)};
+  const t=staticTxtSprite('FINISH','FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}});t.x=w/2;t.y=h*.42;t.rotation=-.08;cutC.addChild(t);
+  tween(1150,p=>{t.scale.set(p<.12?3-2*back(p/.12):1+(p-.12)*.06);t.alpha=p<.8?1:1-(p-.8)/.2;bars.alpha=p<.8?1:1-(p-.8)/.2},()=>{staticTxtPut(t);bars.destroy()});setTimeout(()=>api.flash('#ffffff',.8),380)};
  api.skillBanner=async(key,svg,name,skill,color)=>{if(!api.ok)return;const tex=await svgTex(key,svg),w=innerWidth,bh=Math.min(96,innerHeight*.13),y=innerHeight*.2;
   const C=new PIXI.Container();C.y=y;C.skew.y=-.08;const bg=new PIXI.Graphics().rect(0,-bh/2,w,bh).fill({color:0x080c1c,alpha:.88}).rect(0,-bh/2,w,4).fill(col(color)).rect(0,bh/2-4,w,4).fill(col(color));
   const por=new PIXI.Sprite(tex);const ff=faceOf(svg),tall=por.texture.height>por.texture.width*1.2;if(ff){por.anchor.set(ff[0],ff[1]+.06);por.scale.set(bh*3.3/por.texture.height)}else{por.anchor.set(.5,tall?.2:.38);por.scale.set(bh*(tall?3.4:1.9)/por.texture.height)}por.x=bh*.9;const m=new PIXI.Graphics().rect(0,-bh/2,w,bh).fill(0xffffff);por.mask=m;
@@ -322,17 +342,40 @@ window.FX=(function(){
    dim.alpha=p<.85?1:1-(p-.85)/.15},()=>{ovApp.ticker.remove(tk);clearCut();done()})),2600,()=>{ovApp.ticker.remove(tk);clearCut()})};
  function clearCut(){for(const c of cutC.removeChildren())try{c.destroy({children:true})}catch(e){}}
  let BANDT=null;function bandTex(){if(BANDT)return BANDT;const bc=document.createElement('canvas');bc.width=512;bc.height=4;const bx=bc.getContext('2d'),gr=bx.createLinearGradient(0,0,512,0);gr.addColorStop(0,'#ff3d9a');gr.addColorStop(.5,'#7a3dff');gr.addColorStop(1,'#3de0ff');bx.fillStyle=gr;bx.fillRect(0,0,512,4);return BANDT=PIXI.Texture.from(bc)}
- // warm-up: load, upload and draw portraits, text and filters once before the fight, so the first skill or ultimate doesn't freeze
- api.prewarm=async list=>{if(!api.ok)return;try{const ts=await Promise.all(list.map(([k,s])=>svgTex(k,s)));const C=new PIXI.Container();C.alpha=.01;
-  for(const t of ts){const sp=new PIXI.Sprite(t);sp.width=sp.height=8;C.addChild(sp)}const t1=txt('ULTIMATE!',40,'#ffffff'),t2=txt('0123456789',40,'#ffd166');C.addChild(t1,t2);const warmBits=(C,app)=>{const fs=new PIXI.Sprite(SOFT);fs.filters=[hitCM()];fs.blendMode='add';const g=new PIXI.Graphics().rect(0,0,20,20).fill(0xffffff).circle(10,10,8).stroke({width:3,color:0xffd166});g.blendMode='add';
-   const m=new PIXI.Graphics().rect(0,0,10,10).fill(0xffffff),ms=new PIXI.Container(),st=new PIXI.Sprite(STREAK);ms.addChild(st);ms.mask=m;const tt=txt('ULTIMATE! COUNTER 0123456789',30,'#ffffff');tt.skew.y=.14;const bs=new PIXI.Sprite(bandTex());C.addChild(fs,g,m,ms,tt,bs);app.stage.addChild(C)};
-  warmBits(C,ovApp);const C2=new PIXI.Container();C2.alpha=.01;warmBits(C2,stageApp);
-  for(let i=0;i<40;i++)pool.push(new PIXI.Sprite(SOFT));
-  /* v87 perf: one hidden copy of each big word stays on the overlay, so its text texture stays cached and the real one (same text + style) costs nothing on first use */
-  if(!keepC){keepC=new PIXI.Container();keepC.alpha=.001;keepC.x=-4000;ovApp.stage.addChildAt(keepC,0)}if(keepC.ph!==PH()){keepC.ph=PH();for(const t of keepC.removeChildren())t.destroy();const w=innerWidth;
-   keepC.addChild(txt('CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}}),txt('BREAK!',PH()?30:74,'#ffd166'),txt('FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}}),txt('★',24,'#ffd166'),txt('!',70,'#ff4d6d'))}
-  try{if(dmgFont()&&(!keepC.__bw||keepC.__bw.destroyed)){const bw=new PIXI.BitmapText({text:'0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ กระสุนทองดาวแทนเหลือต้องการโล่สวนกลับจุดแล้ว ⚡★✦',style:{fontFamily:'DmgF',fontSize:24}});keepC.addChild(bw);keepC.__bw=bw}}catch(e){}for(const w of [6,8,9,10])ringTex(w);diaTex();for(let i=0;i<24;i++)sprP.push(new PIXI.Sprite());
-  await new Promise(r=>setTimeout(r,120));C.destroy({children:true});C2.destroy({children:true})}catch(e){console.warn('prewarm',e)}};
+ // warm-up: compile WebGL shader programs (normal/add sprites, Graphics fill+stroke+star, masks, filters, BitmapText) & bake static label textures BEFORE combat so the first star-burst/BREAK never stalls on gl.getProgramParameter
+ function warmShadersSync(extraTex){if(!api.ok)return;try{
+  const mk=(app,ts)=>{const C=new PIXI.Container();C.alpha=.02;
+   for(const t of ts||[]){const sp=new PIXI.Sprite(t);sp.width=sp.height=8;C.addChild(sp)}
+   const sn=new PIXI.Sprite(SOFT),sa=new PIXI.Sprite(SOFT);sa.blendMode='add';sa.tint=0xffd166;
+   const fs=new PIXI.Sprite(SOFT);fs.filters=[hitCM()];fs.blendMode='add';
+   const gn=new PIXI.Graphics().rect(0,0,16,16).fill(0xffffff).circle(8,8,6).stroke({width:2,color:0xffd166});
+   const ga=new PIXI.Graphics().rect(0,0,16,16).fill({color:0xffffff,alpha:.5}).circle(8,8,6).stroke({width:3,color:0xffd166}).star(8,8,4,8,3).fill(0x7fe9ff).moveTo(0,0).lineTo(12,12).stroke({width:2,color:0xffffff});ga.blendMode='add';
+   const gb=new PIXI.Graphics().moveTo(0,0).lineTo(12,12).stroke({width:2,color:0xffffff,alpha:.8});gb.context.batchMode='no-batch';gb.blendMode='add';
+   const gb2=new PIXI.Graphics().rect(0,0,12,12).fill(0xffffff);gb2.context.batchMode='no-batch';
+   const bl=blade(32,4,8,'#ffd166',.5);
+   const m=new PIXI.Graphics().rect(0,0,10,10).fill(0xffffff),ms=new PIXI.Container(),st=new PIXI.Sprite(STREAK);ms.addChild(st);ms.mask=m;
+   const tt=txt('ULTIMATE!',24,'#ffffff');tt.skew.y=.14;const bs=new PIXI.Sprite(bandTex());
+   const mp=PIXI.MeshPlane?new PIXI.MeshPlane({texture:SOFT,verticesX:2,verticesY:2}):null;
+   C.addChild(sn,sa,fs,gn,ga,gb,gb2,bl,m,ms,tt,bs);if(mp)C.addChild(mp);
+   if(dmgFont()){const bw=new PIXI.BitmapText({text:'0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ กระสุนทองดาวแทนเหลือต้องการโล่สวนกลับจุดแล้ว ⚡★✦',style:{fontFamily:'DmgF',fontSize:24}});C.addChild(bw)}
+   if(numFonts()){C.addChild(new PIXI.BitmapText({text:'123,456',style:{fontFamily:'DmgNorm',fontSize:34}}),new PIXI.BitmapText({text:'999,999',style:{fontFamily:'DmgCrit',fontSize:74}}))}
+   app.stage.addChild(C);try{app.render()}catch(e){}app.stage.removeChild(C);C.destroy({children:true})};
+  for(const w of [3,4,5,6,8,9,10])ringTex(w);diaTex();shardTex();bandTex();
+  mk(ovApp,extraTex);mk(stageApp,null);
+  // Pre-bake static big-word textures on ovApp once
+  const w=innerWidth;
+  staticTxtPut(staticTxtSprite('CRIT','CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}}));
+  staticTxtPut(staticTxtSprite('BREAK','BREAK!',PH()?30:74,'#ffd166'));
+  staticTxtPut(staticTxtSprite('FINISH','FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}}));
+  staticTxtPut(staticTxtSprite('STAR','★',24,'#ffd166'));
+ }catch(e){console.warn('warmShaders',e)}}
+ api.prewarm=async list=>{if(!api.ok)return;try{
+  if(document.fonts&&document.fonts.ready)await safeP(document.fonts.ready,800);
+  const ts=await Promise.all(list.map(([k,s])=>svgTex(k,s)));
+  for(let i=pool.length;i<40;i++)pool.push(new PIXI.Sprite(SOFT));
+  for(let i=sprP.length;i<32;i++)sprP.push(new PIXI.Sprite());
+  warmShadersSync(ts);
+ }catch(e){console.warn('prewarm',e)}};
  let keepC=null;
  /* v87 perf: a full-screen captain Ultimate video covers the battle view: park the stage renderer while it plays */
  api.pauseStage=on=>{if(!api.ok)return;try{if(on){if(stageApp.ticker.started){stageApp.ticker.stop();api.pauseStage.p=1}}else if(api.pauseStage.p){api.pauseStage.p=0;stageApp.ticker.start()}}catch(e){}};

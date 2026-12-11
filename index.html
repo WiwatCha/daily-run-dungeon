@@ -4,7 +4,7 @@
 <script>/* graphics tier (ddr3-gfx: auto|high|lite|low). auto: PC=high, phones=lite, weak Android (<=4GB RAM or <=4 cores) or measured low fps (ddr3-gfx-auto=low) = low. legacy ddr3-lite kept */(function(){var g=null,v=null,a=null;try{g=localStorage.getItem('ddr3-gfx');v=localStorage.getItem('ddr3-lite');a=localStorage.getItem('ddr3-gfx-auto')}catch(e){}var n=navigator,ua=n.userAgent,mob=/iPhone|iPad|iPod|Android/i.test(ua)||(n.maxTouchPoints>1&&/Mac/.test(n.platform||'')),and=/Android/i.test(ua);
 if(!g||g==='auto'){g=v==='0'?'high':v==='1'?'lite':!mob?'high':(a==='low'||(and&&((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))?'low':'lite';window.GFX_AUTO=true}
 window.GFX=g;window.LITE=g!=='high';window.LOW=g==='low';var c=document.documentElement.classList;if(window.LITE)c.add('lite');if(window.LOW)c.add('low')})();</script>
-<style>/* low tier: stop decorative looping animations that repaint every frame */html.low .br-tick i,html.low .bridge .br-sortie.first,html.low .bridge.st-dmg .br-bg,html.low .card .ecost .ebolt,html.low .card.r1::before,html.low .card.r2::before,html.low .card.r3,html.low .card.r3 .frm,html.low .card.r3::before,html.low .card.r4 .rar,html.low .coll.cappk .tile.pk,html.low .coll.swpk .tile.pk,html.low .deal,html.low .dpan.r4 .dpr,html.low .echocard,html.low .fever>b,html.low .hand.reveal .card.r3,html.low .hero::after,html.low .mcc.up .mcp,html.low .mcsh,html.low .msn-ped::after,html.low .novaav:is(.m-glitch,.m-error),html.low .novaorb,html.low .pcc .pc.on i::after,html.low .ped.on .pbase,html.low .phstrip.ctr,html.low .qxflow,html.low .shwall .shh,html.low .stagewrap.fev .slot,html.low .sx .pcc .pc.on,html.low .sx .sx-sh,html.low .sx .sx-u.full .sx-ub,html.low .syr .ubar .bub,html.low .tile.r4 .rar,html.low .wcore{animation:none!important}
+<style>/* low tier: stop decorative looping animations that repaint every frame */html.low .br-tick i,html.low .bridge .br-sortie.first,html.low .bridge.st-dmg .br-bg,html.low .card .ecost .ebolt,html.low .card.r1::before,html.low .card.r2::before,html.low .card.r3,html.low .card.r3 .frm,html.low .card.r3::before,html.low .card.r4 .rar,html.low .coll.cappk .tile.pk,html.low .coll.swpk .tile.pk,html.low .deal,html.low .dpan.r4 .dpr,html.low .echocard,html.low .fever>b,html.low .hand.reveal .card.r3,html.low .hero::after,html.low .mcc.up .mcp,html.low .mcsh,html.low .msn-ped::after,html.low .novaav:is(.m-glitch,.m-error),html.low .novaorb,html.low .pcc .pc.on i::after,html.low .ped.on .pbase,html.low .phstrip.ctr,html.low .qxflow,html.low .shwall .shh,html.low .stagewrap.fev .slot,html.low .stagewrap.fev .slot::after,html.low .sx .pcc .pc.on,html.low .sx .sx-sh,html.low .sx .sx-u.full .sx-ub,html.low .syr .ubar .bub,html.low .tile.r4 .rar,html.low .wcore{animation:none!important}
 /* v68 title: logo + menu in HTML over the text-free cover (Echoes of Lumen: Starlight Counter) */
 .ttl-logo{position:absolute;left:45%;top:4%;width:36%;margin:0;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:end;column-gap:1.2cqw;pointer-events:none;font-family:'Chakra Petch',system-ui,sans-serif;text-align:center;animation:tlin 1.4s .2s ease both}
 .ttl-logo .tl-a,.ttl-logo .tl-b{font-weight:700;font-size:7.4cqw;line-height:.9;letter-spacing:.04em;background:linear-gradient(180deg,#fff 0%,#c9fbff 45%,#4fe3ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1.1cqw rgba(79,227,255,.55)) drop-shadow(0 .35cqw 0 #031423);transform:skewX(-8deg)}
@@ -508,12 +508,13 @@ body.slowmo #app{filter:saturate(.8) contrast(1.05);transition:filter .25s}/* v7
 body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 62%,rgba(120,0,20,.32) 100%);animation:smv 1.2s infinite alternate}
 @keyframes smv{to{opacity:.6}}
 .qx.k-slashes .qxlbl b{color:#ff4d6d}
-.stagewrap.fev .slot{cursor:pointer;box-shadow:0 0 0 3px #ffd166,0 0 28px #ffb347;animation:fevp .35s infinite alternate}
-@keyframes fevp{to{box-shadow:0 0 0 3px #ff6bd5,0 0 40px #ffd166}}
-.fever{position:absolute;left:50%;transform:translateX(-50%);bottom:24%;white-space:nowrap;z-index:7;text-align:center;pointer-events:none}
+.stagewrap.fev .slot{cursor:pointer;box-shadow:0 0 0 3px #ffd166,0 0 28px #ffb347;position:relative}
+.stagewrap.fev .slot::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:0 0 0 3px #ff6bd5,0 0 40px #ffd166;will-change:opacity;animation:fevp .35s infinite alternate}
+@keyframes fevp{from{opacity:0}to{opacity:1}}
+.fever{position:absolute;left:50%;transform:translateX(-50%);bottom:24%;white-space:nowrap;z-index:7;text-align:center;pointer-events:none;contain:layout style}
 .fever>b{display:block;font-size:clamp(30px,7vw,52px);font-weight:900;font-style:italic;letter-spacing:2px;background:linear-gradient(90deg,#ffd166,#ff6bd5,#3de0ff,#ffd166);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fevt .8s linear infinite;filter:drop-shadow(0 3px 0 #000)}
 .fever span{font-weight:800;color:#fff;text-shadow:0 2px 4px #000}.fever #fvc{font-size:22px;color:#ffd166}
-@keyframes fevt{to{background-position:300% 0}}
+@keyframes fevt{to{background-position:300% 0}}/* kept: the rainbow flowing through FEVER is the look; it is one short word, shown only during fever */
 .chip.sty{background:color-mix(in srgb,var(--sc) 22%,transparent);border:1px solid var(--sc);color:#fff;font-weight:800}
 .stybox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}.stybox .stytxt{flex-basis:100%}
 
@@ -1797,7 +1798,7 @@ body:not(.hud2) #bark.subt .bb span{display:-webkit-box!important;-webkit-box-or
 .novah.subt img,.novah.subt.mini img{width:42px;height:42px;border-width:2px;animation:none}
 .novah.subt .nvb,.novah.subt.mini .nvb{padding:0;background:none;box-shadow:none;color:#fff;font:800 13.5px/1.2 Kanit;display:flex;gap:6px;align-items:baseline}
 .novah.subt .nvb small{display:inline;color:#7ff3ff}.novah.subt .nvb::before{display:none}
-body:has(#qx) #bark,body:has(#qx) .novah,body:has(.ultra) #bark{opacity:0!important;visibility:hidden!important}
+body.qx-on #bark,body.qx-on .novah,body:has(.ultra) #bark{opacity:0!important;visibility:hidden!important}
 /* -- interception window: glowing target ring + short timer on the foe -- */
 .tgring{position:absolute;z-index:6;left:50%;top:48%;width:min(46%,210px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .tgring .tg1,.tgring .tg2{position:absolute;inset:0;border-radius:50%;border:3px solid #ff3b5c;box-shadow:0 0 18px #ff3b5c,inset 0 0 18px rgba(255,59,92,.5)}
@@ -2360,8 +2361,8 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 .qx-wave .qxtrail{display:none}.qxlz-b{animation:qxlzb .5s ease-in-out infinite alternate}@keyframes qxlzb{from{opacity:.55}to{opacity:1}}.qxlz-f.pass{transition:opacity .3s;opacity:0!important}.qx-lane .qxcue{opacity:.75}.qxwave{filter:drop-shadow(0 0 14px #ff3b5c)}.qxwave.gold{filter:drop-shadow(0 0 18px #ffc533)}.qxwave .qxwv-g,.qxwave .qxwv-c{fill:#ff1f3a}.qxwv-o{fill:#ff7a1a}.qxwv-y{fill:#ffd23a}.qxwave.gold .qxwv-o{fill:#ffe27a}.qxwave.gold .qxwv-y{fill:#fff}.qxwave.cut .qxwv-o,.qxwave.cut .qxwv-y{fill:#eaf9ff}.qxwv-gh .qxwv-c{fill:#ff5a1f}.qxwave.shot .qxwv-g,.qxwave.shot .qxwv-c{fill:#ff2d55}.qxwave.shot .qxwv-g{opacity:.38}.qxwave.sh-missile .qxwv-c{fill:#e0203f}.qxwave.sh-heavy .qxwv-c{fill:#9e0c36}.qxwave.sh-heavy .qxwv-g{fill:#ff2d55;opacity:.45}.qxwave.sh-needle .qxwv-g{opacity:.5}.qxsh-fl{fill:#ff8a2a;opacity:.9;animation:qxshf .09s steps(2) infinite alternate}@keyframes qxshf{to{opacity:.55}}.qxsh-fin{fill:#6e0c20}.qxsh-sm{fill:#c9c9d4;opacity:.7}.qxsh-core{animation:qxshc .28s ease-in-out infinite alternate}@keyframes qxshc{to{opacity:.55}}.qxwave.shot.rf .qxwv-g,.qxwave.shot.rf .qxwv-c{fill:#7fe9ff}.qxwave.shot.rf.pf .qxwv-g,.qxwave.shot.rf.pf .qxwv-c{fill:#ffd166}.qxwave.shot.rf .qxwv-r{stroke:#bff6ff}.qxwave.shot.rf{filter:drop-shadow(0 0 12px #7fe9ff)}.qxwave.shot.rf.pf{filter:drop-shadow(0 0 14px #ffd166)}html.low .qxwave.shot{filter:none}html.low .qxsh-fl,html.low .qxsh-core{animation:none}#qx .qxrfpop{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font:900 22px Kanit;color:#7fe9ff;text-shadow:0 0 10px #0af,0 2px 0 #000;white-space:nowrap;animation:qxrfp .7s ease-out forwards}#qx .qxrfpop.pf{color:#ffd166;text-shadow:0 0 12px #ffb000,0 2px 0 #000}@keyframes qxrfp{0%{opacity:0;margin-top:10px;scale:.7}20%{opacity:1;margin-top:0;scale:1.1}100%{opacity:0;margin-top:-30px;scale:1}}#qx .qxwarnb.shot{border-color:#ff2d55}#qx .qxwarn.shot .qxwn-c{fill:rgba(255,45,85,.25);stroke:#ff2d55}#qx .qxwarn.shot .qxwn-d{fill:#ffc0cc}#qx .qxwarnb.shot b{text-shadow:0 0 10px #ff2d55}.qxwave.shot.gold .qxwv-g,.qxwave.shot.gold .qxwv-c{fill:#ffc533}.qxwv-r{fill:none;stroke:#ffe08a;stroke-width:7;stroke-dasharray:22 14}.qxwv-gh{filter:none}
 #qxscars{position:fixed;left:0;top:0;z-index:61;pointer-events:none}.qxsc-a{fill:#1f6bff;stroke:#1f6bff;stroke-width:10;stroke-linejoin:round;opacity:.9}.qxsc-b{fill:#5cd6ff}.qxsc-c{fill:#fff}.qxsc-h{fill:#eaf9ff}.qxsc-s{fill:none;stroke:#d8f4ff;stroke-linecap:round;stroke-linejoin:round;opacity:.9;filter:drop-shadow(0 0 4px #3de0ff)}.qxsc-p{fill:#bfeeff;filter:drop-shadow(0 0 5px #3d9bff);animation:qxspk .5s ease-out forwards}@keyframes qxspk{to{transform:translate(var(--dx),var(--dy));opacity:0}}.qxsc.fade{animation:qxscf .9s ease-in forwards}@keyframes qxscf{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
 </style>
-<link rel="stylesheet" href="css/kinetic-v2.css?v=20261211i"><link rel="stylesheet" href="css/warp.css?v=20261211i"><link rel="stylesheet" href="css/control-room.css?v=20261211i"><link rel="stylesheet" href="css/ui-motion.css?v=20261211i"><link rel="stylesheet" href="css/battle-hud.css?v=20261211i">
-<link rel="stylesheet" href="css/mobile-portrait.css?v=20261211i"><link rel="stylesheet" href="css/fight-v83.css?v=20261211i"><link rel="stylesheet" href="css/victory-v2.css?v=20261211i"><link rel="stylesheet" href="css/fight-v2.css?v=20261211i"><link rel="stylesheet" href="css/parry-v2.css?v=20261211i">
+<link rel="stylesheet" href="css/kinetic-v2.css?v=20261211m"><link rel="stylesheet" href="css/warp.css?v=20261211m"><link rel="stylesheet" href="css/control-room.css?v=20261211m"><link rel="stylesheet" href="css/ui-motion.css?v=20261211m"><link rel="stylesheet" href="css/battle-hud.css?v=20261211m">
+<link rel="stylesheet" href="css/mobile-portrait.css?v=20261211m"><link rel="stylesheet" href="css/fight-v83.css?v=20261211m"><link rel="stylesheet" href="css/victory-v2.css?v=20261211m"><link rel="stylesheet" href="css/fight-v2.css?v=20261211m"><link rel="stylesheet" href="css/parry-v2.css?v=20261211m">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2377,19 +2378,19 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261211i"></script>
-<script src="js/data.js?v=20261211i"></script>
-<script src="js/elem.js?v=20261211i"></script><script src="js/foes.js?v=20261211i"></script><script src="js/story.js?v=20261211i"></script><script src="lang/en.js?v=20261211i"></script><script src="lang/ja.js?v=20261211i"></script><script src="lang/zh.js?v=20261211i"></script><script src="js/i18n.js?v=20261211i"></script>
-<script src="js/art.js?v=20261211i"></script>
-<script src="js/rig.js?v=20261211i"></script>
-<script src="js/aianim.js?v=20261211i"></script>
-<script src="js/fx.js?v=20261211i"></script>
-<script src="js/qte.js?v=20261211i"></script>
-<script src="js/beats.js?v=20261211i"></script><script src="js/warp.js?v=20261211i"></script><script src="js/game.js?v=20261211i"></script><script src="js/lumen.js?v=20261211i"></script>
-<script src="js/hewie.js?v=20261211i"></script>
-<script src="js/c37.js?v=20261211i"></script>
-<script src="js/orient.js?v=20261211i"></script>
-<script src="js/opening.js?v=20261211i"></script>
+<script src="lib/pixi.min.js?v=20261211m"></script>
+<script src="js/data.js?v=20261211m"></script>
+<script src="js/elem.js?v=20261211m"></script><script src="js/foes.js?v=20261211m"></script><script src="js/story.js?v=20261211m"></script><script src="lang/en.js?v=20261211m"></script><script src="lang/ja.js?v=20261211m"></script><script src="lang/zh.js?v=20261211m"></script><script src="js/i18n.js?v=20261211m"></script>
+<script src="js/art.js?v=20261211m"></script>
+<script src="js/rig.js?v=20261211m"></script>
+<script src="js/aianim.js?v=20261211m"></script>
+<script src="js/fx.js?v=20261211m"></script>
+<script src="js/qte.js?v=20261211m"></script>
+<script src="js/beats.js?v=20261211m"></script><script src="js/warp.js?v=20261211m"></script><script src="js/game.js?v=20261211m"></script><script src="js/lumen.js?v=20261211m"></script>
+<script src="js/hewie.js?v=20261211m"></script>
+<script src="js/c37.js?v=20261211m"></script>
+<script src="js/orient.js?v=20261211m"></script>
+<script src="js/opening.js?v=20261211m"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>
