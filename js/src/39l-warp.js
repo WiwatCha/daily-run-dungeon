@@ -1,0 +1,34 @@
+/* STARLIGHT WARP trial (11 Dec 2026, TUM): ship minigame when the crew flies from star 1 (Ignis) to star 2 (Zephyra).
+   The minigame itself is js/warp.js + css/warp.css (separate module). This file only hooks it into the game:
+   - "🚀 ไปลุยดาวถัดไป" on PLANET CLEAR (Ignis -> Zephyra) opens it; the first time a story briefing explains why.
+   - Rewards: Galaxy Coin at once; O₂ bonus (max +20) at the start of the next run on that star;
+     ACE PILOT (no hit) = +6 shield in that run's first fight. Hull 0 = emergency warp, loot kept, never game over.
+   - window.__auto (playtest bot): skipped, base reward only. Options > dev row has a test button (DEV_STAR).
+   TO TURN OFF: WARP_ON=false. More routes: add 'from>to' to WARP_ROUTES (Ember Belt hazard is Ignis-only for now). */
+const WARP_ON=true,WARP_ROUTES={'0>1':1};
+const warpOk=(a,b)=>WARP_ON&&!!WARP_ROUTES[a+'>'+b]&&!!window.WARP;
+const WARP_STORY=[[NOVA,'แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น','thinking'],
+ [NOVA,'ระหว่างทางเป็นวงแหวนเพลิง มีเศษอุกกาบาตกับโดรนโบราณเต็มไปหมด ระบบนำร่องอัตโนมัติก็ยังพังอยู่...','worried'],
+ ['c37','งั้นเธอขับสิ NOVA','confused'],
+ [NOVA,'ซีพียูฉันยังเห็นดาวหมุนติ้วจากความร้อนอยู่เลยค่ะ ผู้บัญชาการต้องขับเองนะคะ','dizzy'],
+ ['scarlet','ฉันจะบินโดรนคุ้มกันข้างยานให้ นายแค่หลบให้ดีก็พอ หมายเลข 37','focus'],
+ [NOVA,'ในวงแหวนมี "ระฆังแสงดาว" พลังงานที่สั่นพ้องกับแกนพลัง ยิงซ้ำให้เปลี่ยนสีก่อนเก็บ จะได้พลังพิเศษค่ะ','happy'],
+ [NOVA,'ถ้าเกราะยานหมดก็ไม่เป็นไร ฉันจะเปิดวาร์ปฉุกเฉินให้ ของที่เก็บได้ไม่หายค่ะ','thumbsup'],
+ ['c37','...ฟังดูเหมือนเกมตู้เลย','dumb'],
+ [SYS,'ภารกิจ: ขับ ARK LUMEN ฝ่าวงแหวนเพลิง ไปยังประตูวาร์ปสู่ดาวเซไฟรา']];
+function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;
+ const fin=r=>{r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;saveP();
+  S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
+ if(window.__auto)return fin(null);
+ const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
+ const go=()=>{try{MUS.stop(true)}catch(e){}S={screen:'planet',pi:to};render();
+  WARP.play({from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+ if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go()}
+{const a0=act;act=function(a,b){
+ if(a==='planet'&&S.screen==='cend'&&S.run&&S.alive&&!S.run.train&&warpOk(S.run.pi,+b.p))return warpGo(S.run.pi,+b.p);
+ if(a==='devwarp'){ac();return warpGo(0,1,1)}
+ return a0.apply(this,arguments)}}
+{const c0=campStart;campStart=function(pi){const out=c0.apply(this,arguments),b=P.warpBuf,run=S.run;
+ if(b&&run&&run.pi===b.pi&&!run.train&&pi===b.pi){if(b.o2)run.o2=(run.o2max||100)+b.o2;if(b.ace)run.warpAce=1;P.warpBuf=null;saveP()}return out}}
+{const f0=startFight;startFight=function(){const out=f0.apply(this,arguments),run=S.run;
+ if(run&&run.warpAce&&S.f&&S.f.p){run.warpAce=0;S.f.p.blk=(S.f.p.blk||0)+6;setTimeout(()=>S.screen==='fight'&&bigText('★ ACE PILOT','gold',TX('โล่เริ่มด่าน +6 จาก STARLIGHT WARP')),900)}return out}}
