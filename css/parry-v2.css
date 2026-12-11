@@ -72,6 +72,31 @@ body:has(#qx.qx-cine) :is(.v2top,.v2bot,#zdx,.fx-l,#bark,#cue,.mcsw-lb,#sqx,.v2w
 
 /* phone portrait (same sizes as the mockup) + phone landscape */
 @media (orientation:portrait),(max-width:560px),(max-height:500px){
- #qx .qxcpl{gap:6px}#qx .qxcpl span{font-size:11px;padding:3px 7px;letter-spacing:.04em}#qx .qxcpl .qbc{font-size:13px}#qx .qxcpl .qbl b{font-size:15px}
+ #qx .qxcpl{gap:8px}#qx .qxcpl span{font-size:12px;padding:5px 14px}#qx .qxcpl .qbc{font-size:13px}
+ #qx .qxcpl:has(.qbl){gap:6px}#qx .qxcpl:has(.qbl) span{font-size:11px;padding:3px 7px;letter-spacing:.04em}#qx .qxcpl .qbl b{font-size:15px}
  #qx.qx-cine .qxlbl>b{font-size:17px!important}#qx.qx-cine .qxlbl .qxhint{font-size:14px!important}
- #qx .qxres.stamp{top:34%!important}#qx .qxres.stamp b{font-size:32px!important;white-space:nowrap}#qx .qxres.stamp.good b{font-size:28px!important}#qx .qxres.stamp span{font-size:11px}}
+ #qx .qxres.stamp{top:34%!important}#qx .qxres.stamp b{font-size:40px!important}#qx .qxres.stamp.good b{font-size:32px!important}#qx .qxres.stamp span{font-size:11px}}
+
+/* ---- side-by-side pass vs mockup parry-blend (11 Dec) ---- */
+/* navy band under the top bar, pills sit in it */
+#qx .qxcb.t::after{content:'';position:absolute;left:0;right:0;top:100%;height:56px;background:linear-gradient(90deg,rgba(10,28,62,.88),rgba(18,46,92,.72));border-bottom:0}
+/* the enemy blade: red band + red dashed line (no cyan aura, no white core) */
+#qx.qx-cine .qxsl-au{stroke:#ff2248!important;stroke-width:26px;opacity:.42}
+#qx.qx-cine .qxsl.done .qxsl-au,#qx.qx-cine.done .qxsl-au{opacity:.1}
+#qx.qx-cine .qxsl-pg,#qx.qx-cine .qxsl-g,#qx.qx-cine .qxsl-ms,#qx.qx-cine .qxap{display:none}
+#qx.qx-cine .qxsl-c{stroke:#ff3858!important;stroke-width:5px;stroke-dasharray:14 10;filter:drop-shadow(0 0 8px #ff2448)}
+/* gold ✦ node where the blades meet */
+#qx .qxmid circle{fill:rgba(30,22,2,.9);stroke:#ffd466;stroke-width:2.5}
+#qx .qxmid text{fill:#ffd466}
+/* name tags */
+#qx .qxtag text{font-family:var(--k-tech);font-weight:700}
+#qx .qxtag.r rect{fill:rgba(64,8,22,.9);stroke:#ff3858;stroke-width:1}#qx .qxtag.r text{fill:#ffa6b6}
+#qx .qxtag.gd rect{fill:rgba(30,22,2,.9);stroke:#ffd466;stroke-width:1}#qx .qxtag.gd text{fill:#ffd466}
+/* one prompt line: "ปัดดาบ!" in white inside it, no separate red label; no pulsing red edge */
+#qx.qx-cine .qxlbl>b{display:none!important}
+#qx.qx-cine .qxlbl .qxhint u{text-decoration:none;color:#fff}
+#qx.qx-cine.qx-edge::after{display:none}
+/* bigger, longer bloom like the mockup */
+#qx.qx-cine .qxflash{background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,245,200,.85),rgba(56,242,255,.35) 30%,transparent 60%);animation-duration:.6s}
+@media (orientation:portrait),(max-width:560px),(max-height:500px){#qx.qx-cine .qxsl-au{stroke-width:21px}#qx .qxcb.t::after{height:44px}}
+#qx.qx-cine .qxsl-cv{animation:none;opacity:.9}
