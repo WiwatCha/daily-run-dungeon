@@ -132,8 +132,8 @@ const CTR_T=7.5,CTR_EN=3,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},o
 const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
 const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)+(p.swp&&p.swp[id]||0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
 const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
-const stagePos=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
-const scrollStage=()=>{const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
+const stagePos=()=>{const b=window.FX&&FX.stageBox&&FX.stageBox();if(b&&b.r-b.l>0){if(b.b<140||b.t>innerHeight-140)return null;return{x:(b.l+b.r)/2,y:Math.min(Math.max((b.t+b.b)*.5,150),innerHeight-150)}}const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
+const scrollStage=()=>{const b=window.FX&&FX.stageBox&&FX.stageBox();if(b&&b.r-b.l>0){if(b.t>=0&&b.b<=innerHeight)return}const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
 let qteOn=false;
 /* v85 bot personalities: window.__bot (set by tools/playtest/bot.mjs --persona) replaces the fixed 'mix' odds while window.__auto is on.
    q:[P(perfect),P(miss)] one-shot QTEs (parry, dodge, shoot, flurry beats) · hit: chance per beat (heavy slashes, sigil, ultimate) · gun: share of gun damage · wk: weak-point share
@@ -478,7 +478,7 @@ const phLabel=F=>V2()?(F.foe.stun?'● '+TX('ศัตรูมึน!'):F.ph===
 const enGhost=p=>{const g=p.enG;if(!g)return p.en||0;const k=(Date.now()-g.t)/1000;if(k>1.1){p.enG=null;return p.en||0}return k<.45?g.v:Math.max(p.en||0,g.v-(g.v-(p.en||0))*((k-.45)/.65))};
 // v46 Plasma Core Cells: 5 slanted cells; full = plasma, partial = liquid fill from the bottom, spent cells shatter
 const enCells=p=>{const e=p.en||0;return `<div class="enbar pcc" id="enb">${[0,1,2,3,4].map(k=>{const f=Math.max(0,Math.min(1,e-k));return `<b class="pc${f>=1?' on':f>0?' chg':''}" style="--f:${f.toFixed(3)}"><i></i></b>`}).join('')}</div>`};
-function enCellsUpd(eb,e){const c=eb.children;for(let k=0;k<c.length;k++){const f=Math.max(0,Math.min(1,e-k)),on=f>=1,cg=!on&&f>0;c[k].style.setProperty('--f',f.toFixed(3));if(c[k].classList.contains('on')!==on){c[k].classList.toggle('on',on);if(on&&c[k].animate)c[k].animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:380})}c[k].classList.toggle('chg',cg)}}
+function enCellsUpd(eb,e){const c=eb.children;for(let k=0;k<c.length;k++){const f=Math.max(0,Math.min(1,e-k)),on=f>=1,cg=!on&&f>0,fv=f.toFixed(3);if(c[k]._f!==fv){c[k]._f=fv;c[k].style.setProperty('--f',fv)}if(c[k].classList.contains('on')!==on){c[k].classList.toggle('on',on);if(on&&c[k].animate)c[k].animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:380})}if(c[k]._cg!==cg){c[k]._cg=cg;c[k].classList.toggle('chg',cg)}}}
 function enShatter(eb,from,to){const c=eb.children,rs=[];for(let k=0;k<c.length;k++)rs[k]=from-k>=.999&&to-k<.999?c[k].getBoundingClientRect():null;/* v88 perf: read every pip first, then write (was read-write-read: one layout per pip) */for(let k=0;k<c.length;k++){const r=rs[k];if(!r)continue;if(c[k].animate)c[k].animate([{transform:'skewX(-28deg) scale(1.15,1.2)',filter:'brightness(2.5)'},{transform:'skewX(-28deg) scale(.9,.55)',filter:'brightness(.6)'},{transform:'skewX(-28deg) scale(1)',filter:'none'}],{duration:420,easing:'ease-out'});
  for(let j=0;j<12;j++){const d=document.createElement('i');d.className='pcshard';d.style.left=(r.left+Math.random()*r.width)+'px';d.style.top=(r.top+Math.random()*r.height)+'px';document.body.appendChild(d);const a=Math.random()*6.28,v=30+Math.random()*60;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-25}px) rotate(${Math.random()*360}deg) scale(.2)`,opacity:0}],{duration:520+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}}}
 function enDrain(p,from,cost){if(!cost)return;p.enG={v:from,t:Date.now()};if(window.__auto||typeof document==='undefined')return;/* v88 perf: the shatter + '-N⚡' pop run at the top of the next frame, where reading the bar's position costs one layout that the frame needs anyway (it forced 2-3 extra layouts of the whole HUD inside every card play) */const go=()=>{const eb=document.getElementById('enb');if(!eb||!eb.getBoundingClientRect)return;const r=eb.getBoundingClientRect();try{enShatter(eb,from,from-cost)}catch(e){}const d=document.createElement('div');d.className='enpop';d.textContent=`-${cost}⚡`;d.style.left=Math.round(r.left+r.width*Math.min(1,from/EN_MAX))+'px';d.style.top=Math.round(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)};if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}
@@ -727,15 +727,15 @@ function feverTap(q){const F=S.f;if(!F||S.screen!=='fight'||S.paused||tutBusy()|
 function tutAdvance(){S.tut++;if(S.tut>=TUT.length){S.tut=null;return}const ts=TUT[S.tut],F=S.f,foe=F&&F.foe;if(ts.need==='sync')S.run.sync=100;if(ts.need==='shoot'&&GUN.ammo<3)GUN.ammo=3;if(ts.need==='fever'&&foe){foe.stun=0;foe.brk=0;addBreak(foe.bmax||3)}if(ts.need==='parry'&&foe){startAssault(F,1);foe.T=2.6}if(F&&CARDS[ts.need]){let k=F.p.hand.indexOf(ts.need);if(k<0){F.p.hand.push(ts.need);F.p.ch.push(1)}else F.p.ch[k]=1}}
 const cardDis=(p,k,ts)=>S.busy||(S.isTut&&(p.ch[k]||0)<1)||!!(ts&&ts.need!=='free'&&ts.need!==p.hand[k]);
 const bestCard=p=>{let b=-1,bs=-9;const foe=S.f.foe,soon=willAttack(foe)&&!foe.stun&&foe.T-foe.t<2.5;p.hand.forEach((id,k)=>{const c=CARDS[id];if((p.ch[k]||0)<1)return;let sc=(c.role==='atk'?1:c.role==='def'?(!p.blk&&(S.f.phT<2.5||soon)?2:.3):p.hp<p.max*.5?1.5:.6)+(linkReady(p,id)?2:0)+(pmod(p)[id]?.5:0)+(S.f.con&&!S.f.con.done&&S.f.con.ro&&S.f.con.ro[S.f.con.i]===c.role?2:0)+(foe.stun?0:zdVal(S.f,p,id)*1.5);if(sc>bs){bs=sc;b=k}});return b};
-function tickUI(){const F=S.f;if(!F||S.screen!=='fight'||(window.__nr&&window.__auto))return;encUI();const {p,foe}=F,q=id=>document.getElementById(id);
+function tickUI(){const F=S.f;if(!F||S.screen!=='fight'||(window.__nr&&window.__auto))return;encUI();const {p,foe}=F,q=id=>document.getElementById(id),setT=(el,t)=>{if(el&&el._t!==t){el._t=t;el.textContent=t}},setW=(el,w)=>{if(el&&el._w!==w){el._w=w;el.style.width=w}};
 
- const fb=q('ftb');if(fb){const as=F.ph==='assault',f=foe.stun?foe.stunT/STUN:as?foe.t/foe.T:isFinite(F.phT)?1-F.phT/CTR_T:0;fb.style.width=(Math.min(1,Math.max(0,f))*100)+'%';fb.parentNode.classList.toggle('hot',!foe.stun&&(as?foe.T-foe.t<.8:F.phT<1.5));{const im=q('itm');if(im)im.textContent=foe.stun?(V2()?Math.max(0,foe.stunT).toFixed(1)+'s':` · ${Math.max(0,foe.stunT).toFixed(1)} ${TX('วิ')}`):as?v2Itm(F.aN,foe.T-foe.t):isFinite(F.phT)?v2Itm(F.nextN,F.phT):''}q('ftt').textContent=foe.stun?`${TX("มึนงงอีก")} ${Math.max(0,foe.stunT).toFixed(1)} ${TX("วิ")}`:as?`${TX('ศัตรูบุก')} ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX("วิ")}`:isFinite(F.phT)?`${TX('สวนกลับ!')} ${Math.max(0,F.phT).toFixed(1)} ${TX("วิ")} · ${TX('ต่อไป: ศัตรูบุก')} ×${F.nextN}`:TX('สวนกลับ!')}
- const tb=q('tlb');if(tb&&isFinite(F.lim)){const rem=Math.max(0,F.lim-F.time);tb.style.width=(rem/F.lim*100)+'%';q('tlt').textContent=F.od?TX('คลั่ง!'):Math.ceil(rem)+(V2()||V2M()?'s':TX(' วิ'));tb.parentNode.classList.toggle('warn',!F.od&&rem<10);tb.parentNode.classList.toggle('od',!!F.od)}
+ const fb=q('ftb');if(fb){const as=F.ph==='assault',f=foe.stun?foe.stunT/STUN:as?foe.t/foe.T:isFinite(F.phT)?1-F.phT/CTR_T:0;setW(fb,(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');const hot=!foe.stun&&(as?foe.T-foe.t<.8:F.phT<1.5);if(fb._h!==hot){fb._h=hot;fb.parentNode.classList.toggle('hot',hot)}{const im=q('itm');if(im)setT(im,foe.stun?(V2()?Math.max(0,foe.stunT).toFixed(1)+'s':` · ${Math.max(0,foe.stunT).toFixed(1)} ${TX('วิ')}`):as?v2Itm(F.aN,foe.T-foe.t):isFinite(F.phT)?v2Itm(F.nextN,F.phT):'')}setT(q('ftt'),foe.stun?`${TX("มึนงงอีก")} ${Math.max(0,foe.stunT).toFixed(1)} ${TX("วิ")}`:as?`${TX('ศัตรูบุก')} ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX("วิ")}`:isFinite(F.phT)?`${TX('สวนกลับ!')} ${Math.max(0,F.phT).toFixed(1)} ${TX("วิ")} · ${TX('ต่อไป: ศัตรูบุก')} ×${F.nextN}`:TX('สวนกลับ!'))}
+ const tb=q('tlb');if(tb&&isFinite(F.lim)){const rem=Math.max(0,F.lim-F.time);setW(tb,(rem/F.lim*100).toFixed(1)+'%');setT(q('tlt'),F.od?TX('คลั่ง!'):Math.ceil(rem)+(V2()||V2M()?'s':TX(' วิ')));const wn=!F.od&&rem<10,od=!!F.od;if(tb._wn!==wn){tb._wn=wn;tb.parentNode.classList.toggle('warn',wn)}if(tb._od!==od){tb._od=od;tb.parentNode.classList.toggle('od',od)}}
  const ts=tutStep(),hi=!ts&&F.idle>(lrnPl()&&runFloor()<2&&inCounter(F)?0:5)&&!S.busy&&hintLv()>=2?bestCard(p):-1;
- document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{const k=+b.dataset.i,id=p.hand[k];if(!id)return;const dis=cardDis(p,k,ts),full=(p.ch[k]||0)>=1;if(b.disabled!==dis)b.disabled=dis;b.classList.toggle('full',full);b.classList.toggle('nen',!full);zdCard(b,F,id);b.classList.toggle('hintme',k===hi);const cg=b.querySelector('.chg');if(cg)cg.style.setProperty('--ch',(p.ch[k]||0).toFixed(3))});
- {const ps=q('phs');if(ps){const st=foe.stun,as=!st&&F.ph==='assault',k=st?'fev':as?'asl':'ctr';if(!ps.classList.contains(k)){ps.classList.remove('fev','asl','ctr');ps.classList.add(k);const tp=ps.closest('.turn-plate');if(tp){tp.classList.remove('st-fev','st-asl','st-ctr');tp.classList.add('st-'+k)}}const l=q('phl'),tx=phLabel(F);if(l&&l.textContent!==tx)l.textContent=tx;const f=st?foe.stunT/STUN:as?1-foe.t/foe.T:isFinite(F.phT)?F.phT/CTR_T:1;q('phb').style.width=(Math.min(1,Math.max(0,f))*100)+'%';{const u=v2On()?'s':TX(' วิ');q('pht').textContent=st?Math.max(0,foe.stunT).toFixed(1)+u:as?'':isFinite(F.phT)?Math.max(0,F.phT).toFixed(1)+u:''}}}
- {const eb=q('enb');if(eb){enCellsUpd(eb,p.en||0);const et=q('ent');if(et)et.textContent=Math.floor(p.en||0)}}
- const sb=document.querySelector('#app [data-a="sync"]');if(sb)sb.disabled=!(S.run.sync>=100&&!S.busy)}
+ document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{const k=+b.dataset.i,id=p.hand[k];if(!id)return;const dis=cardDis(p,k,ts),full=(p.ch[k]||0)>=1,hm=k===hi;if(b.disabled!==dis)b.disabled=dis;if(b._fl!==full){b._fl=full;b.classList.toggle('full',full);b.classList.toggle('nen',!full)}zdCard(b,F,id);if(b._hm!==hm){b._hm=hm;b.classList.toggle('hintme',hm)}const cg=b.querySelector('.chg');if(cg){const ch=(p.ch[k]||0).toFixed(3);if(cg._ch!==ch){cg._ch=ch;cg.style.setProperty('--ch',ch)}}});
+ {const ps=q('phs');if(ps){const st=foe.stun,as=!st&&F.ph==='assault',k=st?'fev':as?'asl':'ctr';if(!ps.classList.contains(k)){ps.classList.remove('fev','asl','ctr');ps.classList.add(k);const tp=ps.closest('.turn-plate');if(tp){tp.classList.remove('st-fev','st-asl','st-ctr');tp.classList.add('st-'+k)}}setT(q('phl'),phLabel(F));const f=st?foe.stunT/STUN:as?1-foe.t/foe.T:isFinite(F.phT)?F.phT/CTR_T:1;setW(q('phb'),(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');{const u=v2On()?'s':TX(' วิ');setT(q('pht'),st?Math.max(0,foe.stunT).toFixed(1)+u:as?'':isFinite(F.phT)?Math.max(0,F.phT).toFixed(1)+u:'')}}}
+ {const eb=q('enb');if(eb){enCellsUpd(eb,p.en||0);setT(q('ent'),String(Math.floor(p.en||0)))}}
+ const sb=document.querySelector('#app [data-a="sync"]');if(sb){const sd=!(S.run.sync>=100&&!S.busy);if(sb.disabled!==sd)sb.disabled=sd}}
 let clockLast=0;const clockT=setInterval(()=>{const t=Date.now(),dt=Math.min(.25,(t-(clockLast||t))/1000);clockLast=t;if(window.__auto||!pageOn)return;try{tick(dt)}catch(e){console.warn('tick',e)}},100);if(clockT&&clockT.unref)clockT.unref();
 function check(){const {p,foe,type}=S.f,run=S.run;
  if(p.hp<=0){if(S.isTut){p.hp=p.max;S.log.push(TX('บทเรียน: ฟื้นเลือดให้ ลองใหม่!'));return false}if(CK().rev&&!S.f.rv){S.f.rv=1;p.hp=Math.max(1,Math.round(p.max*CK().rev));S.log.push(`<b>${TX('รุ่งอรุณคืนชีพ!')}</b>`);if(!window.__auto){bigText(TX('รุ่งอรุณคืนชีพ!'),'gold',`${TX('ฟื้นเลือด')} ${p.hp}`);FX.flash('#fff3c0',.5);SFX.heal&&SFX.heal()}return false}if(S.revAsk)return false;if(S.camp&&!S.run.train&&!S.run.revUsed&&!window.__auto&&(P.mat.cry||0)>=REVC){S.revAsk=true;render();return false}run.hp=0;merge(p);SFX.lose();if(window.__auto)finish(false);else{S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},600)}return true}
@@ -915,7 +915,9 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
  if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
  if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
  /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- zdPlaceQ(); if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ const needPlace=!el._p||el.dataset.v!==String(z.v);
+ if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ if(needPlace)zdPlaceQ();
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
@@ -924,14 +926,15 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
    rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
 function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
 function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
- const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);
-
- if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
+ const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;const pc=!!sr;if(el._pc!==pc){el._pc=pc;el.classList.toggle('pc',pc)}
+ let l,t,w,h;
+ if(sr){l=Math.round(sr.left);t=Math.round(sr.top);w=Math.round(sr.width);h=Math.round(sr.height)}
  else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0),h=v2On()?Math.round(w*zar+30):Math.round(w*.86+40);// leave room for No.37's line under it
- Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
+  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86);
+  w=Math.round(v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0));h=Math.round(v2On()?w*zar+30:w*.86+40);l=Math.round(r.left-4);t=Math.round(r.top+2)}
+ const pk=`${l}|${t}|${w}|${h}`;if(el._p!==pk){el._p=pk;el.style.left=l+'px';el.style.top=t+'px';el.style.width=w+'px';el.style.height=h+'px'}
  zdPing(z)}
+if(typeof addEventListener==='function')addEventListener('resize',()=>{const el=document.getElementById('zdx');if(el){el._p='';zdPlaceQ()}});
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
 function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
  if(!on){if(pg)pg.remove();return}
@@ -956,7 +959,7 @@ function zdChainBreak(i){const p=zdStarAt(i);
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
+function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv(),on=!!m&&lv>=2,dt=!!m&&lv===1;if(b._zon!==on){b._zon=on;b.classList.toggle('zon',on)}if(b._zdt!==dt){b._zdt=dt;b.classList.toggle('zdot',dt)}if(m){const zc=zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)];if(b._zc!==zc){b._zc=zc;b.style.setProperty('--zc',zc)}}}
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
 const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};
@@ -1438,8 +1441,17 @@ if(typeof I18N!=='undefined'){const A={en:{'ล้มแล้ว!':'Down!','ล
  ja:{'ล้มแล้ว!':'撃破!','ฝูงศัตรู':'敵部隊','มึน':'スタン'},zh:{'ล้มแล้ว!':'击倒!','ฝูงศัตรู':'敌方小队','มึน':'眩晕'}};for(const l in A)I18N[l]=Object.assign(I18N[l]||{},A[l])}
 /* v83 fight clarity (TUM 8 Dec): every instruction goes to ONE line at the foot of the battle view (#cue), and every result to ONE slot above the foe's head, one at a time (~0.6 s each), so nothing stacks on the fight */
 function stRect(){const b=window.FX&&FX.stageBox&&FX.stageBox();return b||{l:0,t:0,r:innerWidth,b:innerHeight}}
+let cueHR=null,cueHRW=0;if(typeof addEventListener==='function')addEventListener('resize',()=>{cueHR=null});
 function cue(txt,ms){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild||!txt)return;let el=document.getElementById('cue');if(!el){el=document.createElement('div');el.id='cue';document.body.appendChild(el)}
- const r=stRect();let hr=null;/* HUD3: the cue stays over the hand, between the side groups */if(HUD3&&window.HUD2&&HUD2()){const hd=document.querySelector('#app .v2hand')||document.querySelector('section.me .hand');hr=hd&&hd.offsetWidth?hd.getBoundingClientRect():null}let hw=hr?hr.width:0;if(hr){const wb=document.querySelector('.fx-l .wild-orb-btn'),wr=wb&&wb.offsetWidth?wb.getBoundingClientRect():null;if(wr&&wr.bottom>hr.top-70&&wr.left<hr.right)hw=Math.max(120,wr.left-8-hr.left)/* UI v2 phone sideways: keep clear of the ✦ button */}el.style.left=(hr?hr.left:r.l+8)+'px';el.style.width=(hr?hw:Math.max(120,r.r-r.l-16))+'px';el.style.top=(hr?hr.top-62:r.b-44-(document.querySelector('#app .v2wm .wild-orb-btn')?44:0))+'px';el.innerHTML=`<span>${txt}</span>`;reAnim(el,'on');clearTimeout(cue.t);cue.t=setTimeout(()=>el.classList.remove('on'),ms||1800)}
+ el.innerHTML=`<span>${txt}</span>`;
+ const apply=(r,hr,hw)=>{el.style.left=(hr?hr.left:r.l+8)+'px';el.style.width=(hr?hw:Math.max(120,r.r-r.l-16))+'px';el.style.top=(hr?hr.top-62:r.b-44-(document.querySelector('#app .v2wm .wild-orb-btn')?44:0))+'px'};
+ const place=()=>{const r=stRect();if(HUD3&&window.HUD2&&HUD2()){if(cueHR&&cueHR._el&&cueHR._el.isConnected){apply(r,cueHR,cueHRW);return}
+   const hd=document.querySelector('#app .v2hand')||document.querySelector('section.me .hand'),hr=hd&&hd.offsetWidth?hd.getBoundingClientRect():null;let hw=hr?hr.width:0;
+   if(hr){const wb=document.querySelector('.fx-l .wild-orb-btn'),wr=wb&&wb.offsetWidth?wb.getBoundingClientRect():null;if(wr&&wr.bottom>hr.top-70&&wr.left<hr.right)hw=Math.max(120,wr.left-8-hr.left);cueHR={left:hr.left,top:hr.top,width:hr.width,_el:hd};cueHRW=hw}
+   apply(r,hr,hw);return}
+  apply(r,null,0)};
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(place);else place();
+ document.body.classList.add('cue-on');reAnim(el,'on');clearTimeout(cue.t);cue.t=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('cue-on')},ms||1800)}
 const RQ=[];let rqBusy=0;
 function rq(t,cls){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;if(RQ.length>3)RQ.shift();RQ.push([t,cls||'gold']);if(!rqBusy)rqNext()}
 function rqNext(){const it=RQ.shift();if(!it){rqBusy=0;return}rqBusy=1;let ft=null;try{ft=window.FX&&FX.foeTop&&FX.foeTop()}catch(e){}const r=stRect(),d=document.createElement('div');d.className='bfx rq '+it[1];d.innerHTML=`<b>${it[0]}</b>`;
@@ -1475,7 +1487,14 @@ function beatHit(F){const b=beatNow(),on=b.off<=BEAT_W;F.stH=(F.stH||0)+1;let m=
 let BR=null;function beatRing(F){if(window.__auto||typeof document==='undefined'||!document.body)return;const on=!!(F&&F.foe.stun&&F.foe.hp>0&&S.screen==='fight');
  if(!on){if(BR){BR.remove();BR=null}return}
  if(!BR){BR=document.createElement('div');BR.id='bring';BR.innerHTML='<i></i><b></b>';document.body.appendChild(BR);if(!(P.tips&&P.tips.beat)){P.tips=P.tips||{};P.tips.beat=1;saveP();cue(TX('ยิงตอนวงหดถึงเป้า = ตรงจังหวะเพลง ×1.5'),3000)}}
- let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return;const b=beatNow(),k=1+Math.min(1,b.toN/b.per)*1.4;BR.style.left=c.x+'px';BR.style.top=c.y+'px';BR.firstChild.style.transform=`translate(-50%,-50%) scale(${k.toFixed(3)})`;BR.classList.toggle('near',b.off<=BEAT_W)}
+ const hid=!!(S.busy||document.getElementById('qx')||document.querySelector('.aiult,.cpburst,.odask'));
+ if(BR._h!==hid){BR._h=hid;BR.style.display=hid?'none':''}
+ if(hid)return;
+ let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return;
+ const b=beatNow(),k=(1+Math.min(1,b.toN/b.per)*1.4).toFixed(3),x=Math.round(c.x),y=Math.round(c.y);
+ if(BR._x!==x||BR._y!==y){BR._x=x;BR._y=y;BR.style.transform=`translate3d(${x}px,${y}px,0)`}
+ if(BR._k!==k){BR._k=k;BR.firstChild.style.transform=`translate(-50%,-50%) scale(${k})`}
+ const nr=b.off<=BEAT_W;if(BR._n!==nr){BR._n=nr;BR.classList.toggle('near',nr)}}
 function beatRingHit(){if(!BR)return;reAnim(BR,'hit')}
 /* v83 MANUAL WEAKPOINT SHATTER (TUM idea 3): the killing blow goes slow-mo and a glowing crack opens on the foe. Swipe along it within 1.5 s = 💠 Stellar Crystal +1.
    A miss (or no swipe) just ends the fight as usual. Not in the tutorial. The bot skips it (no effect on win rate). */
@@ -1484,7 +1503,7 @@ function endCrack(F){if(window.__auto||S.isTut||!F||typeof document==='undefined
  let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return Promise.resolve(false);
  return new Promise(res=>{const a=(Math.random()<.5?-1:1)*(Math.PI/6+Math.random()*Math.PI/5),L=Math.max(150,Math.min(c.w*.8,320)),dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2,x0=c.x-dx,y0=c.y-dy,x1=c.x+dx,y1=c.y+dy;
   try{FX.slowMo&&FX.slowMo(CRACK_T,.2);FX.hitStop&&FX.hitStop(120)}catch(e){}
-  const d=document.createElement('div');d.id='crk83';d.innerHTML=`<svg width="${innerWidth}" height="${innerHeight}"><defs><filter id="crg"><feGaussianBlur stdDeviation="6"/></filter></defs><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cg" filter="url(#crg)"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cl"/><circle cx="${x0}" cy="${y0}" r="10" class="cs"/></svg><b style="left:${c.x}px;top:${Math.min(innerHeight-60,c.y+L*.35+40)}px">${TX('ปัดตามรอยร้าว!')} 💠+1</b><i class="ct"><u></u></i>`;document.body.appendChild(d);
+  const d=document.createElement('div');d.id='crk83';d.innerHTML=`<svg width="${innerWidth}" height="${innerHeight}"><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#7fe9ff" stroke-width="34" stroke-linecap="round" opacity=".28"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cg"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cl"/><circle cx="${x0}" cy="${y0}" r="10" class="cs"/></svg><b style="left:${c.x}px;top:${Math.min(innerHeight-60,c.y+L*.35+40)}px">${TX('ปัดตามรอยร้าว!')} 💠+1</b><i class="ct"><u></u></i>`;document.body.appendChild(d);
   let st=null,done=0;const fin=ok=>{if(done)return;done=1;clearTimeout(t);d.removeEventListener('pointerdown',pd);d.removeEventListener('pointerup',pu);d.classList.add(ok?'ok':'no');
    if(ok){F.crk=1;P.mat.cry=(P.mat.cry||0)+1;saveP();try{FX.flash('#9ff3ff',.5);SFX.crit&&SFX.crit()}catch(e){}rq('💠 +1','blue')}setTimeout(()=>{d.remove();res(ok)},ok?380:120)};
   const pd=e=>{st=[e.clientX,e.clientY]},pu=e=>{if(!st)return;const vx=e.clientX-st[0],vy=e.clientY-st[1],l=Math.hypot(vx,vy);if(l<L*.4){st=null;return}const cs=Math.abs((vx*dx+vy*dy)/(l*Math.hypot(dx,dy)));
@@ -1586,7 +1605,12 @@ const V2HC=(()=>{const R=15,w=Math.sqrt(3)*R,c=[];for(let r=0;r<2;r++)for(let x=
  c.sort((a,b)=>a.d-b.d);return c.map((q,k)=>({p:Array.from({length:6},(_,j)=>{const a=Math.PI/3*j-Math.PI/2;return(q.cx+R*.92*Math.cos(a)).toFixed(1)+','+(q.cy+R*.92*Math.sin(a)).toFixed(1)}).join(' '),d:(q.d/800*.35).toFixed(2),t:(k*7)%5}))})();
 let v2HiveK='',v2HiveS='';
 function v2Hive(f,up){const n=Math.round(V2HC.length*Math.max(.12,f)),k=n+'|'+(up?1:0);if(k!==v2HiveK){v2HiveK=k;
- v2HiveS=`<div class="v2dome ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="xMidYMax slice">${V2HC.map((c,i)=>`<polygon class="hx ${i<n?'on t'+c.t:''}" points="${c.p}" style="--d:${c.d}s"/>`).join('')}</svg></div>`}return v2HiveS}
+ let off='',on='',gl='',s1='',s3='';
+ for(let i=0;i<V2HC.length;i++){const c=V2HC[i];
+  if(i>=n){off+=`<polygon points="${c.p}"/>`}
+  else{const st=up?` style="--d:${c.d}s"`:'';on+=`<polygon class="hx on"${st} points="${c.p}"/>`;gl+=`<polygon points="${c.p}"/>`;
+   if(c.t===1)s1+=`<polygon points="${c.p}"/>`;else if(c.t===3)s3+=`<polygon points="${c.p}"/>`}}
+ v2HiveS=`<div class="v2dome ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="xMidYMax slice"><g class="hx-off">${off}</g><g class="hx-gl">${gl}</g><g class="hx-on">${on}</g><g class="hx-sh s1">${s1}</g><g class="hx-sh s3">${s3}</g></svg></div>`}return v2HiveS}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
 function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
@@ -1643,9 +1667,12 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
 const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
 /* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
    PC only (the mockup hides it on phones). Sits on the left, 20px above the bottom dock; red frame while TEAM HP is critical. */
-function v2Callout(el){const on=V2()&&!!document.querySelector('#app .v2bot');el.classList.toggle('v2co',on);if(!on){['top','bottom'].forEach(k=>el.style.removeProperty(k));return}
- const d=document.querySelector('#app .v2bot').getBoundingClientRect();
- el.style.setProperty('bottom','auto','important');el.style.setProperty('top',Math.round(d.top-el.offsetHeight-20)+'px','important')}
+let v2BotTop=null;if(typeof addEventListener==='function')addEventListener('resize',()=>{v2BotTop=null});
+function v2Callout(el){const bot=V2()&&document.querySelector('#app .v2bot'),on=!!bot;el.classList.toggle('v2co',on);if(!on){['top','bottom'].forEach(k=>el.style.removeProperty(k));return}
+ const apply=t=>{el.style.setProperty('top','auto','important');el.style.setProperty('bottom',Math.round(innerHeight-t+20)+'px','important')};
+ if(v2BotTop!=null&&bot===v2Callout._b){apply(v2BotTop);return}
+ const go=()=>{if(!bot.isConnected)return;const d=bot.getBoundingClientRect();if(d.height>0){v2BotTop=d.top;v2Callout._b=bot;apply(d.top)}};
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}
 /* ✦ Wildcard v2 (TUM 9 Dec): the player TAPS ✦ to light the blinking star, no card needed. Off by default: ?star=1 turns it on for this tab, ?star=0 turns it off.
    Rule in one line: PERFECT parry/dodge (or a core intercept) = ✦ +1 (holds 2). Tap ✦ (PC: D) in your turn = the next star lights up. Costs no ⚡, adds no multiplier.
    The old rule (✦ spends itself only on a wrong card at the last star of a segment) is skipped while this is on. */
@@ -1850,7 +1877,7 @@ function layoutMates(){const st=document.querySelector('#app .br-stage'),c=st&&s
  h=Math.max(60,Math.min((x1-x0)/sumA,B.height)),gap=Math.max(0,(x1-x0-sumA*h)/(row.length+1));
  let x=x0+gap;row.forEach(e=>{const w=ar(e)*h,cx=x+w*K/2;x+=w*K+gap;
   e.style.cssText=`display:block;left:${(e===c?cx-B.left:cx-w/2-B.left).toFixed(0)}px;right:auto;bottom:0;height:${h.toFixed(0)}px;width:auto;max-width:none`;if(!e.complete)e.onload=layoutMates})}
-(()=>{let t;const go=()=>{clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
+(()=>{let t;const go=()=>{if(S.screen!=='home')return;clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
 // v53 Echo card = 5th slot at the right of the hand (cyan Lumen glow, key T); faint dashed slot while not earned
 // v58 (TUM #3): ENCORE frame shows its state at a glance: empty / charging (PERFECT x/y while the enemy attacks) / ready.
 const ENC_ZD=false;// true = the star gauge also charges ENCORE (waiting on TUM)
@@ -2495,12 +2522,12 @@ const plKey=(pl,b)=>elK(pl.el,b)||(PLMUS[pl.id]?pl.id+(b?'_boss':'_battle'):null
 const MUSB={},MUSQ=[];let musL=null;
 /* v88 perf (TUM: stutters): decode only the tracks this fight can play (the planet's battle + boss track), not all 16 (~800 MB of PCM).
  Called on the first sound gesture and on every fight render; tracks no longer wanted are dropped (a playing source keeps its own buffer). */
-function musWant(){const pl=S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl)return[plKey(pl,0),plKey(pl,1)].filter(Boolean);if(S.f&&S.screen==='fight'){musKind();return S.f.trk?[S.f.trk]:[]}return[]}
+function musWant(){const pl=S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl){const wantBoss=!!(S.f&&S.f.type==='boss')||(typeof runFloor==='function'&&runFloor()>=(pl.floors||8)-2);return[plKey(pl,0),wantBoss?plKey(pl,1):null].filter(Boolean)}if(S.f&&S.screen==='fight'){musKind();return S.f.trk?[S.f.trk]:[]}return[]}
 function loadMus(){const a=AC;if(!a||typeof fetch!=='function')return;loadMus.done=1;const w=musWant(),cur=MUS.cur&&MUS.cur();
  for(const k of Object.keys(MUSB))if(!w.includes(k)&&k!==cur)delete MUSB[k];
  for(let i=MUSQ.length-1;i>=0;i--)if(!w.includes(MUSQ[i]))MUSQ.splice(i,1);
  for(const k of w)if(!MUSB[k]&&musL!==k&&!MUSQ.includes(k))MUSQ.push(k);musPump()}
-function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;const n=musL=MUSQ.shift();
+function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;if(S.busy||(typeof document!=='undefined'&&document.getElementById('qx'))){setTimeout(musPump,400);return}const n=musL=MUSQ.shift();
  fetch('audio/music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[n]=buf;autoLoop(n,buf);if(MUS.synthOn&&S.screen==='fight'&&!S.help&&(MUS.synthOn()||(MUS.cur&&MUS.cur()!==musKind()))){MUS.stop(true);setTimeout(()=>MUS.start(musKind()),200)}}).catch(()=>{}).then(()=>{musL=null;musPump()})}
 // mp3 files have encoder padding (silence) at both ends: a plain loop then gaps/stutters every lap. For tracks without MLOOP, loop only the audible part.
 function autoLoop(n,buf){if(MLOOP[n])return;const c=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.floor(sr*.2);let i=0,j=c.length-1;while(i<lim&&Math.abs(c[i])<1e-4)i++;while(c.length-1-j<lim&&Math.abs(c[j])<1e-4)j--;if(j>i)MLOOP[n]=[i/sr,(j+1)/sr]}

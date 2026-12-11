@@ -44,7 +44,9 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
  if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
  if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
  /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- zdPlaceQ(); if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ const needPlace=!el._p||el.dataset.v!==String(z.v);
+ if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ if(needPlace)zdPlaceQ();
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
@@ -53,14 +55,15 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
    rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
 function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
 function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
- const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);
-
- if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
+ const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;const pc=!!sr;if(el._pc!==pc){el._pc=pc;el.classList.toggle('pc',pc)}
+ let l,t,w,h;
+ if(sr){l=Math.round(sr.left);t=Math.round(sr.top);w=Math.round(sr.width);h=Math.round(sr.height)}
  else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0),h=v2On()?Math.round(w*zar+30):Math.round(w*.86+40);// leave room for No.37's line under it
- Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
+  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86);
+  w=Math.round(v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0));h=Math.round(v2On()?w*zar+30:w*.86+40);l=Math.round(r.left-4);t=Math.round(r.top+2)}
+ const pk=`${l}|${t}|${w}|${h}`;if(el._p!==pk){el._p=pk;el.style.left=l+'px';el.style.top=t+'px';el.style.width=w+'px';el.style.height=h+'px'}
  zdPing(z)}
+if(typeof addEventListener==='function')addEventListener('resize',()=>{const el=document.getElementById('zdx');if(el){el._p='';zdPlaceQ()}});
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
 function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
  if(!on){if(pg)pg.remove();return}
@@ -85,7 +88,7 @@ function zdChainBreak(i){const p=zdStarAt(i);
 function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
+function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv(),on=!!m&&lv>=2,dt=!!m&&lv===1;if(b._zon!==on){b._zon=on;b.classList.toggle('zon',on)}if(b._zdt!==dt){b._zdt=dt;b.classList.toggle('zdot',dt)}if(m){const zc=zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)];if(b._zc!==zc){b._zc=zc;b.style.setProperty('--zc',zc)}}}
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
 const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};

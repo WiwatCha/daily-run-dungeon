@@ -32,8 +32,11 @@ window.AIA=(function(){
    const im=new Image();im.decoding='async';const mk=()=>{try{const base=PIXI.Texture.from(im),fr=[];for(let i=0;i<j.count;i++){const c=i%j.cols,r=(i/j.cols)|0;fr.push(new PIXI.Texture({source:base.source,frame:new PIXI.Rectangle(c*j.frameW,r*j.frameH,j.frameW,j.frameH)}))}CL[k]={j,fr};upQ(base)}catch(e){CL[k]=null}};im.onload=()=>{im.decode?im.decode().then(mk,mk):mk()};/* v88 perf: decode off the main thread first, then send the sheet to the GPU ahead of time (below) */im.onerror=()=>{CL[k]=null};im.src=FB+k+'.webp'+V}).catch(()=>{CL[k]=null})}
  /* v88 perf (TUM: a freeze the first time a foe winds up or gets hurt): a clip sheet is 2688x~760 px (8 MB on the GPU).
   Pixi uploaded it on the frame the clip first showed; now each loaded sheet is uploaded on its own, one per 150 ms, before it is needed. */
- const UPQ=[];let upT=0;function upQ(tex){UPQ.push(tex);if(!upT)upT=setTimeout(upNext,150)}
- function upNext(){upT=0;const src=UPQ.shift();if(!src)return;try{const r=H&&H.app&&H.app.renderer;if(r&&r.texture&&r.texture.initSource)r.texture.initSource(src)}catch(e){}if(UPQ.length)upT=setTimeout(upNext,150)}
+ const UPQ=[];let upT=0;function upQ(tex){UPQ.push(tex);if(!upT)upT=setTimeout(upNext,350)}
+ function upNext(){upT=0;if(!UPQ.length)return;
+  if(document.getElementById('qx')||(window.__S&&window.__S().busy)){upT=setTimeout(upNext,400);return}
+  const src=UPQ.shift();if(src){try{const r=H&&H.app&&H.app.renderer;if(r&&r.texture&&r.texture.initSource)r.texture.initSource(src)}catch(e){}}
+  if(UPQ.length)upT=setTimeout(upNext,350)}
  const ready=k=>CL[k]&&CL[k]!=='load'?CL[k]:null;
  let H=null,box=null,sp=null,foe=null,cur=null,lastHurt=0;
  // cur: {k, c, ph:'wind'|'hold'|'rel'|'out', rig:bool, t0, tp, res}

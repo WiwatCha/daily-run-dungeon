@@ -19,7 +19,7 @@ function layoutMates(){const st=document.querySelector('#app .br-stage'),c=st&&s
  h=Math.max(60,Math.min((x1-x0)/sumA,B.height)),gap=Math.max(0,(x1-x0-sumA*h)/(row.length+1));
  let x=x0+gap;row.forEach(e=>{const w=ar(e)*h,cx=x+w*K/2;x+=w*K+gap;
   e.style.cssText=`display:block;left:${(e===c?cx-B.left:cx-w/2-B.left).toFixed(0)}px;right:auto;bottom:0;height:${h.toFixed(0)}px;width:auto;max-width:none`;if(!e.complete)e.onload=layoutMates})}
-(()=>{let t;const go=()=>{clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
+(()=>{let t;const go=()=>{if(S.screen!=='home')return;clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
 // v53 Echo card = 5th slot at the right of the hand (cyan Lumen glow, key T); faint dashed slot while not earned
 // v58 (TUM #3): ENCORE frame shows its state at a glance: empty / charging (PERFECT x/y while the enemy attacks) / ready.
 const ENC_ZD=false;// true = the star gauge also charges ENCORE (waiting on TUM)
@@ -664,12 +664,12 @@ const plKey=(pl,b)=>elK(pl.el,b)||(PLMUS[pl.id]?pl.id+(b?'_boss':'_battle'):null
 const MUSB={},MUSQ=[];let musL=null;
 /* v88 perf (TUM: stutters): decode only the tracks this fight can play (the planet's battle + boss track), not all 16 (~800 MB of PCM).
  Called on the first sound gesture and on every fight render; tracks no longer wanted are dropped (a playing source keeps its own buffer). */
-function musWant(){const pl=S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl)return[plKey(pl,0),plKey(pl,1)].filter(Boolean);if(S.f&&S.screen==='fight'){musKind();return S.f.trk?[S.f.trk]:[]}return[]}
+function musWant(){const pl=S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl){const wantBoss=!!(S.f&&S.f.type==='boss')||(typeof runFloor==='function'&&runFloor()>=(pl.floors||8)-2);return[plKey(pl,0),wantBoss?plKey(pl,1):null].filter(Boolean)}if(S.f&&S.screen==='fight'){musKind();return S.f.trk?[S.f.trk]:[]}return[]}
 function loadMus(){const a=AC;if(!a||typeof fetch!=='function')return;loadMus.done=1;const w=musWant(),cur=MUS.cur&&MUS.cur();
  for(const k of Object.keys(MUSB))if(!w.includes(k)&&k!==cur)delete MUSB[k];
  for(let i=MUSQ.length-1;i>=0;i--)if(!w.includes(MUSQ[i]))MUSQ.splice(i,1);
  for(const k of w)if(!MUSB[k]&&musL!==k&&!MUSQ.includes(k))MUSQ.push(k);musPump()}
-function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;const n=musL=MUSQ.shift();
+function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;if(S.busy||(typeof document!=='undefined'&&document.getElementById('qx'))){setTimeout(musPump,400);return}const n=musL=MUSQ.shift();
  fetch('audio/music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[n]=buf;autoLoop(n,buf);if(MUS.synthOn&&S.screen==='fight'&&!S.help&&(MUS.synthOn()||(MUS.cur&&MUS.cur()!==musKind()))){MUS.stop(true);setTimeout(()=>MUS.start(musKind()),200)}}).catch(()=>{}).then(()=>{musL=null;musPump()})}
 // mp3 files have encoder padding (silence) at both ends: a plain loop then gaps/stutters every lap. For tracks without MLOOP, loop only the audible part.
 function autoLoop(n,buf){if(MLOOP[n])return;const c=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.floor(sr*.2);let i=0,j=c.length-1;while(i<lim&&Math.abs(c[i])<1e-4)i++;while(c.length-1-j<lim&&Math.abs(c[j])<1e-4)j--;if(j>i)MLOOP[n]=[i/sr,(j+1)/sr]}
