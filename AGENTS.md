@@ -46,6 +46,8 @@ git config core.hooksPath tools/hooks   # once per clone: pre-push runs both che
 node tools/build.mjs --check
 node tools/layout/check.mjs             # 6 screen sizes, fails on overlap / off-screen / text spill / tap target <36px
 ```
+After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
+takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
 (grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
 
@@ -54,7 +56,7 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | Switch | Effect |
 |---|---|
 | `?hud=3` / `?hud=2` | HUD v3 (decision cluster under battle view, full-width battlefield) on / off (`js/src/39f-hud3.js`) |
-| `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button to light the blinking star (`js/src/39g-wild-tap.js`) |
+| `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button (PC: C or D) to light the blinking star (`js/src/39g-wild-tap.js`). **On by default with `?hud=3`** (the mockup's "✦ จุดดาวอิสระ" button); `?star=0` turns it off |
 | `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
 
 Example: `http://localhost:8765/?hud=3&star=1&build=1`

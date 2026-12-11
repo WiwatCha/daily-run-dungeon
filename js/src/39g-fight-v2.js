@@ -50,10 +50,20 @@ if(typeof addEventListener!=='undefined')addEventListener('resize',()=>{if(!HUD3
    zdStarAt(), the chain-shot tap and every effect keep working: .zst[data-i|x|y] (.on .nx .dk .uk .fk .bf), .zcore, .zl, .zgd. */
 const V2ZN={atk:'โจมตี',def:'โล่',sup:'ฟื้นฟู',buf:'เสริม'};
 const v2On=()=>V2()||V2M();
-function zdV2SVG(z){const W=240,H=130,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
-  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
-  k=Math.min((W-60)/Math.max(1,x1-x0),(H-58)/Math.max(1,y1-y0),3),cx=(x0+x1)/2,cy=(y0+y1)/2,
-  Q=p=>[+(W/2+(p[0]-cx)*k).toFixed(1),+(H/2-6+(p[1]-cy)*k).toFixed(1)],A=ALL.map(Q),u='zw'+(++zdSeq);
+/* board layout (TUM 11 Dec: 6-9 star boards were squeezed into a 240x130 box, so the rings touched and the shape was lost).
+   The board keeps the mockup width (240) and the mockup scale (×3 max) but grows taller for tall signs (up to ZV_HMAX),
+   then any two stars still closer than ZV_SEP are pushed apart a little, so every star sits on its own and the sign still reads.
+   Cached per constellation (z.v) so zdUI can size the panel before the SVG is built. */
+const ZV_W=240,ZV_H0=130,ZV_SEP=48,ZV_HMAX=()=>V2M()?178:typeof innerHeight!=='undefined'&&innerHeight<500?130:206;
+function zdV2Lay(z){const hm=ZV_HMAX();if(z.__lay&&z.__lay.v===z.v&&z.__lay.hm===hm)return z.__lay;const W=ZV_W,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
+  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),xr=Math.max(1,x1-x0),yr=Math.max(1,y1-y0),
+  k=Math.min((W-(n>3?44:60))/xr,n>3?4:3),H=Math.round(Math.max(ZV_H0,Math.min(hm,yr*k+58))),ky=Math.min(k,(H-58)/yr),cx=(x0+x1)/2,cy=(y0+y1)/2,
+  Q=p=>[W/2+(p[0]-cx)*k,H/2-6+(p[1]-cy)*ky],A=ALL.map(Q);
+ /* spread: a few passes that push apart any pair closer than ZV_SEP, inside the board (decor stars move with nothing) */
+ for(let it=0;it<40;it++){let mv=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const dx=A[b][0]-A[a][0],dy=A[b][1]-A[a][1],d=Math.hypot(dx,dy)||.01;if(d>=ZV_SEP)continue;const f=(ZV_SEP-d)/2/d;A[a][0]-=dx*f;A[a][1]-=dy*f;A[b][0]+=dx*f;A[b][1]+=dy*f;mv=1}
+  for(let a=0;a<n;a++){A[a][0]=Math.max(20,Math.min(W-20,A[a][0]));A[a][1]=Math.max(22,Math.min(H-24,A[a][1]))}if(!mv)break}
+ z.__lay={v:z.v,hm,H,A:A.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])};return z.__lay}
+function zdV2SVG(z){const W=ZV_W,L=zdV2Lay(z),H=L.H,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,A=L.A,u='zw'+(++zdSeq);
  const dust=Array.from({length:34},(_,j)=>{const h=zHash(z.key+'d'+j),x=h%W,y=(h>>8)%H;return`<circle cx="${x}" cy="${y}" r="${(.35+(h%3)*.3).toFixed(2)}" opacity="${(.25+(h%5)*.1).toFixed(2)}"/>`}).join('');
  /* the game's nebula: dark violet core fading to fully transparent, a violet and a cyan glow (same colours as the old round board) */
  const neb=`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#1d1348" stop-opacity=".82"/><stop offset=".55" stop-color="#140c36" stop-opacity=".6"/><stop offset=".82" stop-color="#0e0928" stop-opacity=".22"/><stop offset="1" stop-color="#0a081e" stop-opacity="0"/></radialGradient><radialGradient id="${u}v"><stop offset="0" stop-color="#8a3cff" stop-opacity=".45"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#2de0ff" stop-opacity=".28"/><stop offset="1" stop-color="#2de0ff" stop-opacity="0"/></radialGradient></defs>
@@ -64,7 +74,7 @@ function zdV2SVG(z){const W=240,H=130,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1
  /* caption spot: below, above, right or left of the star, whichever is farthest from the other stars (static per board) */
  const S0=A.slice(0,n),SP=[[0,28,'middle'],[0,-21,'middle'],[19,5,'start'],[-19,5,'end']],lab=q=>{let best=SP[0],bd=-1;SP.forEach(o=>{const c=[q[0]+o[0]+(o[2]==='start'?18:o[2]==='end'?-18:0),q[1]+o[1]-4];if(c[1]<4||c[1]>H-2||c[0]<14||c[0]>W-14)return;const d=Math.min(...S0.filter(p=>p!==q).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])),99);if(d>bd+6){bd=d;best=o}});return best};
  const stars=S0.map((q,i)=>`<g class="zst" data-i="${i}" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})" style="${zcol(z,i)}"><circle class="zhit" r="19"/><g class="zb3"><circle class="zr3" r="12"/><circle class="zcore" r="4.6"/><path class="za3" d="M0 -15 L3.6 -3.6 L15 0 L3.6 3.6 L0 15 L-3.6 3.6 L-15 0 L-3.6 -3.6 Z"/><circle class="zk3" r="16"/></g>${(o=>`<text class="zt3" x="${o[0]}" y="${o[1]}" text-anchor="${o[2]}"></text>`)(lab(q))}</g>`).join('');
- return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${stars}</svg>`}
+ return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" style="--zar:${(H/W).toFixed(4)}" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${stars}</svg>`}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
 function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';

@@ -3,6 +3,11 @@ window.FX=(function(){
  const stub={ok:false,ready:Promise.resolve(),mount(){},setBg(){},setFoe(){},hitFoe(){},me(){},parry(){},foeAttack(){},foeDie(){},qteShow(){},qteRing(){},qteResult(){},qteHide(){},cutIn:()=>Promise.resolve(),prewarm:()=>Promise.resolve(),skillBanner:()=>Promise.resolve(),roleFx(){},foeWindup(){},foeMove(){},foeImpact(){},parryResult(){},beat(){},lumenCard(){},lstar(){},flash(){},resize(){},breakFx(){},setStun(){},finish(){},reset(){},ultimate(){},foeLunge:()=>Promise.resolve(),foeCharge:()=>Promise.resolve(),lungeEnd(){},setMoods(){},mood(){},wp(){},con(){},conHit:()=>false,conShatter(){},blink(){},shoot:()=>'body',gunNum(){},bigNum(){},aim(){},ammo(){}};
  if(typeof PIXI==='undefined'||!window.document||!document.createElement)return stub;
  const api={ok:false};let stageApp,ovApp,W=600,H=300,OW=innerWidth,OH=innerHeight;
+ /* v88 perf (TUM 11 Dec: stutter on the star burst): ONE cached rect of the battle canvas for every caller (overlay, rig anchor, sword, beat ring,
+    damage cue, foe head slot). Reading getBoundingClientRect after the HUD was written forces a full layout mid-frame; the rect only changes
+    on resize/scroll/canvas resize/mount, so it is re-read then (and at most every 300 ms as a safety net, at the top of a frame). */
+ let ovR=null,ovRT=0;const ZR={left:0,top:0,right:0,bottom:0,width:0,height:0};
+ const stR=()=>{if(ovR)return ovR;const c=stageApp&&stageApp.canvas;if(!c||!c.isConnected)return ZR;ovRT=performance.now();ovR=c.getBoundingClientRect();return ovR};
  // battery saver: lower canvas resolution (stage 1.5x, overlay 1x) instead of up to 2x
  // low tier (weak phones): 1x canvases, no MSAA, 30fps, fewer particles, no live blur/text shadows
  const RES=k=>Math.min(window.LOW?1:window.LITE?(k?1:1.5):2,devicePixelRatio||1);
@@ -76,7 +81,7 @@ window.FX=(function(){
   // battery: cap 60fps, skip rendering when nothing is on screen (stage off-screen / empty overlay)
   for(const a of [stageApp,ovApp]){a.ticker.maxFPS=window.LOW?30:60;a.ticker.remove(a.render,a)}
   /* v58e: an empty (cleared) Graphics draws nothing, so it no longer forces a full-screen overlay render every frame on every screen */const live=o=>o.visible&&o.alpha>.002&&(o.children&&o.children.length?o.children.some(live):!(o.constructor===PIXI.Container)&&!(o.context&&o.context.instructions&&!o.context.instructions.length));
-  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
+  let stW=0,ovW0=0,pf=0,pt=0,pBad=0;stageApp.ticker.add(tk=>{if(performance.now()-ovRT>300)ovR=null;const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&stR().width>0/* v88 perf: cached rect, was offsetWidth = a forced layout every frame */;if(on||stW){/* v69: a render error must not kill the stage ticker for good (Pixi stops a ticker whose listener throws) */try{stageApp.render()}catch(e){if(!api.__re){api.__re=1;console.warn('stage render failed',e&&e.message)}}stW=on?1:0}
    /* auto tier: phone on 'lite' that averages <42fps over 2 x 4s windows of battle -> switch to low now and remember it */if(on&&window.GFX_AUTO&&window.LITE&&!window.LOW){pf++;pt+=Math.min(tk.deltaMS,250);if(pt>=4000){pBad=pf*1000/pt<42?pBad+1:0;pf=pt=0;if(pBad>=2)api.goLow()}}else{pf=pt=0}},null,-25);
   ovApp.ticker.add(()=>{const on=!document.hidden&&ovApp.stage.children.some(live);if(on||ovW0){try{ovApp.render()}catch(e){if(!api.__ro){api.__ro=1;console.warn('overlay render failed',e&&e.message)}}ovW0=on?1:0}
    /* v58e battery: off-fight with nothing to draw or animate -> stop the overlay's 60fps loop; anything added wakes it */if(!on&&!stageApp.ticker.started&&!tweens.length&&!parts.length&&ovApp.ticker.count<=ovBase){if(++ovIdle>45){ovIdle=0;ovApp.ticker.stop()}}else ovIdle=0},null,-25);
@@ -87,8 +92,8 @@ window.FX=(function(){
   shadow=new PIXI.Graphics();world.addChild(shadow);foeC=new PIXI.Container();world.addChild(foeC);foeG=new PIXI.Sprite();foeG.anchor.set(.5);foeG.blendMode='add';
   foeS=new PIXI.Sprite();foeS.anchor.set(.5);foeHF=new PIXI.Sprite();foeHF.anchor.set(.5);foeHF.blendMode='add';foeHF.alpha=0;foeC.addChild(foeG,foeS,foeHF);fxL=new PIXI.Container();numL=new PIXI.Container();ovW=new PIXI.Container();ovW.addChild(fxL,numL);/* hit FX + numbers live on the full-screen overlay so they can burst past the stage frame */
   vign=new PIXI.Graphics();stageApp.stage.addChild(vign);
-  ovApp.stage.addChild(ovW);/* v87 perf (TUM: stutter on Nova/Ultimate): the stage rect was read every frame, forcing a layout right after each DOM write; now it is cached and refreshed on resize/scroll, when the canvas resizes, and at most every 300 ms */let ovR=null,ovRT=0;const ovRz=()=>{ovR=null};addEventListener('resize',ovRz);addEventListener('scroll',ovRz,true);try{new ResizeObserver(ovRz).observe(stageApp.canvas)}catch(e){}api.stageMoved=ovRz;
-  ovApp.ticker.add(()=>{const c=stageApp.canvas,n=performance.now();if(!ovR||n-ovRT>300){ovRT=n;ovR=c.isConnected?c.getBoundingClientRect():null}const on=!!(ovR&&ovR.width>0);ovW.visible=on;if(!on)return;const r=ovR;ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
+  ovApp.stage.addChild(ovW);/* v87 perf (TUM: stutter on Nova/Ultimate): the stage rect was read every frame, forcing a layout right after each DOM write; now it is cached and refreshed on resize/scroll, when the canvas resizes, and at most every 300 ms */const ovRz=()=>{ovR=null};addEventListener('resize',ovRz);addEventListener('scroll',ovRz,true);try{new ResizeObserver(ovRz).observe(stageApp.canvas)}catch(e){}api.stageMoved=ovRz;
+  ovApp.ticker.add(()=>{const n=performance.now();if(n-ovRT>300)ovR=null;stR();const on=!!(ovR&&ovR.width>0);ovW.visible=on;if(!on)return;const r=ovR;ovW.pivot.copyFrom(world.pivot);ovW.scale.copyFrom(world.scale);ovW.rotation=world.rotation;ovW.position.set(r.left+world.x,r.top+world.y)});
   ovDim=new PIXI.Graphics();ovApp.stage.addChild(ovDim);qC=new PIXI.Container();qC.visible=false;ovApp.stage.addChild(qC);
   qTgtG=new PIXI.Graphics();if(!window.LOW)qTgtG.filters=[new PIXI.BlurFilter({strength:10})];qTgtG.blendMode='add';qTgt=new PIXI.Graphics();qRing=new PIXI.Graphics();qRing.blendMode='add';
   qLbl=txt('',30,'#ffffff');qLbl.anchor.set(.5);qHint=new PIXI.Text({text:TX('แตะที่ไหนก็ได้ หรือกด Space ตอนวงทับกัน'),style:{fontFamily:'Kanit, sans-serif',fontSize:15,fill:'#c8d2f0'}});qHint.anchor.set(.5);qC.addChild(qTgtG,qTgt,qRing,qLbl,qHint);
@@ -115,7 +120,7 @@ window.FX=(function(){
   addEventListener('resize',()=>{OW=innerWidth;OH=innerHeight});
   api.goLow=()=>{if(window.LOW)return;window.LOW=true;try{window.RIG&&RIG.off()}catch(e){}window.GFX='low';document.documentElement.classList.add('low');try{localStorage.setItem('ddr3-gfx-auto','low')}catch(e){}for(const a of [stageApp,ovApp]){a.ticker.maxFPS=30;try{a.renderer.resolution=1;a.renderer.resize(a.screen.width,a.screen.height,1)}catch(e){}}qTgtG.filters=null;while(dust.children.length>12)dust.children[dust.children.length-1].destroy();try{layoutStage()}catch(e){}console.info('gfx: switched to low tier')};
   /* v69 RIG: layered foe animations (js/rig.js) drawn on the overlay while a foe acts, anchored on the static sprite */
-  try{if(window.RIG&&!window.NORIG)RIG.init({app:ovApp,anchor:()=>{if(!foeS||!foeS.texture||!foeS.__bs)return null;const c=stageApp.canvas,on=!document.hidden&&c.isConnected&&c.offsetWidth>0,r=c.getBoundingClientRect(),k=r.width/W||1;return{x:r.left+(world.x+foeC.x)*k,y:r.top+(world.y+foeC.y)*k,h:foeS.texture.height*foeS.__bs*k,vis:on}},
+  try{if(window.RIG&&!window.NORIG)RIG.init({app:ovApp,anchor:()=>{if(!foeS||!foeS.texture||!foeS.__bs)return null;const c=stageApp.canvas,r=stR(),on=!document.hidden&&c.isConnected&&r.width>0,k=r.width/W||1;return{x:r.left+(world.x+foeC.x)*k,y:r.top+(world.y+foeC.y)*k,h:foeS.texture.height*foeS.__bs*k,vis:on}},
    hideStatic:h=>{foeS.renderable=foeG.renderable=foeHF.renderable=!h},shake:(a,t)=>shake(a,t),stop:ms=>{hitStop=Math.max(hitStop,Math.min(ms||0,160))}})}catch(e){console.warn('rig init',e)}
   api.ok=true}catch(e){console.warn('FX disabled',e);Object.assign(api,stub)}})();
  function step(ms){for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];if(!t)continue;t.t+=ms;const p=Math.min(1,t.t/t.d);
@@ -127,7 +132,14 @@ window.FX=(function(){
  // v57: park the battle stage off-fight (story, results, menus) so iPhone Safari is not killed for memory/GPU load mid-transition
  api.cutBusy=()=>api.ok&&cutC?cutC.children.length:0;/* layout check: anything left on the cut-in layer */
  api.sleep=()=>{if(!api.ok)return;/* leaving the fight: drop any FINISH!/cut-in letterbox still on the overlay so it can't sit over the victory/defeat screens */try{clearCut()}catch(e){}if(stageApp.ticker.started)stageApp.ticker.stop()};
- api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);const w=Math.max(200,slot.clientWidth),h=Math.max(160,slot.clientHeight);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
+ /* v88 perf: render() rebuilds the fight HUD and then mounted the stage by reading slot.clientWidth = a forced layout of the whole new HUD
+    inside the same task (52 ms per 3 s of star burst in the profile). The slot is now watched by a ResizeObserver (its callback runs after
+    the browser's own layout, so reading there is free); only the very first mount measures at once. The cached canvas rect is refreshed at
+    the top of the next frame. */
+ let mRO=null;const fit=(w,h)=>{w=Math.max(200,w);h=Math.max(160,h);if(Math.abs(w-W)>2||Math.abs(h-H)>2){W=w;H=h;stageApp.renderer.resize(W,H);layoutStage()}};
+ api.mount=slot=>{if(!api.ok||!slot)return;if(!stageApp.ticker.started)stageApp.ticker.start();if(stageApp.canvas.parentNode!==slot)slot.prepend(stageApp.canvas);ovRT=0;
+  if(typeof ResizeObserver==='undefined'||!api.__sized){api.__sized=1;fit(slot.clientWidth,slot.clientHeight)}
+  if(typeof ResizeObserver!=='undefined'){if(!mRO)mRO=new ResizeObserver(es=>{const e=es[es.length-1].target;if(e.isConnected)fit(e.clientWidth,e.clientHeight)});if(mRO.__s!==slot){mRO.disconnect();mRO.observe(slot);mRO.__s=slot}}};
  api.setFoe=async(key,svg)=>{if(!api.ok)return;const t=await svgTex(key,svg);api.setStun(false);api.foeK=(window.FOE_SIZE||{})[key]||1;foeS.texture=t;baseTex=t;moodTex={};foeG.visible=true;foeG.texture=glowTex(key,t);foeG.tint=0xff2448;foeC.alpha=0;fitFoe();try{window.RIG&&RIG.setFoe((/^foe([a-z0-9]+)$/.exec(key)||[])[1]||null)}catch(e){}foeC.scale.set(.6);tween(500,p=>{foeC.alpha=p;foeC.scale.set(.6+.4*back(p))})};
  api.hitFoe=(n,kind,role,o)=>{if(!api.ok)return;o=o||{};const x=W/2,y=H*.5,c=ROLE[role]?ROLE[role].h:'#ffd166',big=kind==='p'||o.crit;if(o.crit)critFx(x,y);
   slash(x,y,-.6+Math.random()*.3,c,W*.55);if(big){setTimeout(()=>slash(x,y,.6,'#ffd166',W*.6),60);ring(x,y,'#ffd166',W*.35);hitStop=70}
@@ -183,11 +195,11 @@ window.FX=(function(){
  // v13: per-move enemy attack animations (offsets applied by the stage ticker)
  /* v69: nm = the game's move name; mapped moves play the layered rig windup instead (impact: api.foeImpact) */
  /* v70: where the foe's weapon is on screen (CSS px). Rigged foes give the real weapon layer; a still picture falls back to its upper right (where most weapons are drawn) */
- api.wpn=()=>{try{const c=stageApp&&stageApp.canvas,r=c&&c.getBoundingClientRect(),box=r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null;const w=window.RIG&&RIG.weapon&&RIG.weapon(),inB=q=>box&&q.x>=box.l&&q.x<=box.r&&q.y>=box.t&&q.y<=box.b;if(w&&inB(w.tip)&&inB(w.core)){w.box=box;return w}if(!api.ok||!foeS||!foeS.texture||!box)return null;const k=r.width/W,b=foeS.getBounds(),X=x=>r.left+x*k,Y=y=>r.top+y*k;
+ api.wpn=()=>{try{const c=stageApp&&stageApp.canvas,r=c&&stR(),box=r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null;const w=window.RIG&&RIG.weapon&&RIG.weapon(),inB=q=>box&&q.x>=box.l&&q.x<=box.r&&q.y>=box.t&&q.y<=box.b;if(w&&inB(w.tip)&&inB(w.core)){w.box=box;return w}if(!api.ok||!foeS||!foeS.texture||!box)return null;const k=r.width/W,b=foeS.getBounds(),X=x=>r.left+x*k,Y=y=>r.top+y*k;
   return{tip:{x:X(b.x+b.width*.78),y:Y(b.y+b.height*.3)},piv:{x:X(b.x+b.width*.55),y:Y(b.y+b.height*.48)},core:{x:X(b.x+b.width*.5),y:Y(b.y+b.height*.45)},st:1,box}}catch(e){return null}};
- api.foeTop=()=>{/* v83: page point just above the foe's head (result slot) */if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stageApp.canvas.getBoundingClientRect(),k=r.width/(stageApp.screen.width||r.width);if(!b.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+b.y*k}};
- api.foeMid=()=>{if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stageApp.canvas.getBoundingClientRect(),k=r.width/(stageApp.screen.width||r.width);if(!b.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+(b.y+b.height*.45)*k,w:b.width*k}};
- api.stageBox=()=>{try{const r=stageApp&&stageApp.canvas&&stageApp.canvas.getBoundingClientRect();return r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null}catch(e){return null}};/* v74 battle view rect (first-person sword) */
+ api.foeTop=()=>{/* v83: page point just above the foe's head (result slot) */if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stR(),k=r.width/(stageApp.screen.width||r.width);if(!b.width||!r.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+b.y*k}};
+ api.foeMid=()=>{if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stR(),k=r.width/(stageApp.screen.width||r.width);if(!b.width||!r.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+(b.y+b.height*.45)*k,w:b.width*k}};
+ api.stageBox=()=>{try{const r=stageApp&&stageApp.canvas&&stR();return r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null}catch(e){return null}};/* v74 battle view rect (first-person sword) */
  api.hitStop=ms=>{hitStop=Math.max(hitStop,ms||0)};api.slowMo=(ms,k)=>{try{const tk=stageApp&&stageApp.ticker;if(!tk)return;tk.speed=k||.25;clearTimeout(api._sm);api._sm=setTimeout(()=>{tk.speed=1},ms||450)}catch(e){}};/* v78 dodge bullet time */api.shakeK=(a,t)=>{try{shake(a,t)}catch(e){}};/* v72 blade parry clash */
  api.foeImpact=(res,inc)=>{if(!api.ok)return;try{window.RIG&&RIG.impact(res,inc)}catch(e){}};
  api.foeMove=(mv,c,nm)=>{if(!api.ok||!foeS.texture)return;try{if(nm&&window.RIG&&RIG.wind(nm))return}catch(e){}const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
@@ -235,7 +247,7 @@ window.FX=(function(){
  let lungeC=null,lungeS=null,moodT=null,moodK='',moodTex={},baseTex=null;
  api.foeLunge=c=>new Promise(res=>{try{if(!api.ok||!foeS.texture||!ovApp)return res();if(window.RIG&&RIG.busy())return res();/* v69: the rig windup is already on screen */const C=col(c||'#ff2448');if(!lungeC){lungeC=new PIXI.Container();ovApp.stage.addChildAt(lungeC,0)}
   mvA++;tween(420,p=>{mvO.s=1-.16*ease(p);mvO.y=-H*.03*ease(p);mvO.x=(Math.random()-.5)*10*p},()=>{try{
-   const r=stageApp.canvas.getBoundingClientRect(),k=r.width/W,b=foeS.getBounds(),cx=r.left+(b.x+b.width/2)*k,cy=r.top+(b.y+b.height/2)*k;
+   const r=stR(),k=r.width/W,b=foeS.getBounds(),cx=r.left+(b.x+b.width/2)*k,cy=r.top+(b.y+b.height/2)*k;
    const s=new PIXI.Sprite(moodTex.lunge||foeS.texture);s.anchor.set(.5);const w0=b.width*k;s.scale.set(w0/s.texture.width);const s0=s.scale.x;s.x=cx;s.y=cy;s.tint=0xffd0d0;
    lungeC.addChild(s);lungeS=s;foeC.alpha=0;
    const edge=new PIXI.Graphics();for(let i=0;i<6;i++)edge.rect(i*6,i*6,OW-i*12,OH-i*12).stroke({width:8,color:C,alpha:.22});lungeC.addChildAt(edge,0);s.edge=edge;
