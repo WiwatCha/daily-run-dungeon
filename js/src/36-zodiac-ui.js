@@ -38,25 +38,37 @@ function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.data
  if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
- else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*.62,270):Math.max(96,w0),h=v2On()?Math.round(w*130/240+30):Math.round(w*.86+40);// leave room for No.37's line under it
- Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
- if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
+ /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
+ zdPlaceQ(); if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
- zdPing(z);if(typeof wildAim==='function')wildAim()}
+ if(typeof wildAim==='function')wildAim()}
+/* v88 perf: the board is placed over its slot at the top of the next frame, not right after render() rebuilt the HUD (reading the slot's
+   rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
+function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
+function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
+ const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);
+
+ if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
+ else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
+  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
+  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0),h=v2On()?Math.round(w*zar+30):Math.round(w*.86+40);// leave room for No.37's line under it
+ Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
+ zdPing(z)}
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
 function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
  if(!on){if(pg)pg.remove();return}
- if(pg)return;pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>⛓ ${TX('แตะยิงโซ่!')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
+ if(pg){zdPingAt(pg,z);return}pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>⛓ ${TX('แตะยิงโซ่!')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
+ /* v88 perf: the board only moves on a repaint/resize, so the ping is placed by zdUI and re-checked 4×/s (was a layout read every frame) */
  const loop=()=>{if(!pg.isConnected)return;const F=S.f,zz=F&&F.zd;if(!zz||!(zz.dark>0)||F.foe.stun||S.screen!=='fight'||!document.getElementById('zdx')){pg.remove();return}
-  const g=document.querySelector(`#zdx .zst[data-i="${zz.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(at){pg.style.left=Math.round(at[0])+'px';pg.style.top=Math.round(at[1])+'px';pg.style.display=''}else pg.style.display='none';requestAnimationFrame(loop)};loop()}
+  zdPingAt(pg,zz);setTimeout(loop,250)};loop()}
+function zdPingAt(pg,z){const g=document.querySelector(`#zdx .zst[data-i="${z.i}"] .zhit`)||document.querySelector(`#zdx .zst[data-i="${z.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(!at){pg.style.display='none';return}
+ const x=Math.round(at[0])+'px',y=Math.round(at[1])+'px';if(pg.style.left!==x)pg.style.left=x;if(pg.style.top!==y)pg.style.top=y;pg.style.display='';
+ /* TUM 11 Dec: the "แตะยิงโซ่!" tag sat on the board title when the chained star is on the top row: it goes under the star then */const zr=document.getElementById('zdx'),R=zr&&zr.getBoundingClientRect();pg.classList.toggle('lo',!!(R&&at[1]-R.top<70))}
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
+function zdBeam(from,col,big,r0){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=r0||sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
  const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
 function zdRows(){['.hxarm','#app .foeinfo .ehp,#app .foe-segs','.hxbrk,.v2brk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){reAnim(e,'zhit');setTimeout(()=>e.classList.remove('zhit'),760)}},200+k*120))}
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g)reAnim(g,'pop');
@@ -66,7 +78,7 @@ function zdChainBreak(i){const p=zdStarAt(i);
  try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
  if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
  const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
-function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
+function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
 function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}

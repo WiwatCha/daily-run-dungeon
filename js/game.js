@@ -639,7 +639,9 @@ function mvTut(nm,k){if(window.__auto||S.isTut||!nm)return 0;P.tips=P.tips||{};c
 async function foeAction(){if(sqAtk(S.f)&&!window.__auto){S.busy=true;render();await sleep(560)}const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p.hp;S.busy=true;F.nsh=0;F.psh=0;F.swd=0;
  if(!S.isTut&&!foe.ph2&&(foe.mvs&&foe.mvs.p2||F.type==='boss')&&foe.hp<foe.max*.5){foe.ph2=1;if(foe.mvs)foe.q=[];S.log.push(`<b>PHASE 2</b> ${E(foe.name)} ${TX("เปลี่ยนรูปแบบการโจมตี!")}`);bigText('PHASE 2','red',`${foe.name} ${TX("เอาจริงแล้ว!")}`);FX.flash('#ff1a40',.4);await sleep(900)}
  render();let res=null;
- if(willAttack(foe)&&qteOff(F)){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();await sleep(window.__auto?0:520);res='good';FX.parryResult('good','melee');SFX.guard();p.inc=.5*incM();if(!window.__auto&&!F.qoT){F.qoT=1;FX.bigNum(TX('ทีมกันให้อัตโนมัติ · ชั้นนี้โฟกัสที่ต่อดาว'),'blue')}}
+ if(willAttack(foe)&&qteOff(F)){/* TUM 11 Dec (planet 1 floor 1: "some attacks show no counter-slash, I just take damage"): on the cards-only floor the team guards by itself.
+   That used to be said once per fight, so every later hit looked like a missing parry cue. Now EVERY such attack shows the guard cue before it lands. */
+  FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();let q1=0;if(!window.__auto){cue('🛡 '+TX('ชั้นแรก: ทีมกันให้อัตโนมัติ (ดาเมจครึ่งเดียว) · ปัด/ฟันสวนเองได้ตั้งแต่ชั้น 2'),1800);if(!F.qoT){F.qoT=1;q1=1;FX.bigNum(TX('ทีมกันให้อัตโนมัติ · ชั้นนี้โฟกัสที่ต่อดาว'),'blue')}}await sleep(window.__auto?0:520);res='good';FX.parryResult('good','melee');SFX.guard();p.inc=.5*incM();if(!window.__auto&&!q1)FX.bigNum('🛡 GUARD','blue')}
  else if(willAttack(foe)){const at=foe.pat?(foe.m.at||ATKTYPE[foe.m.k]||'melee'):'melee';scrollStage();FX.foeWindup(at,!!bladeOpt().wave);FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();await sleep(320);
   if(F.flGo){F.flGo=0;F.atkN=(F.atkN||0)+1;F.hv=0;F.ub=0;res=await flurryRun(F,at,log);if(S.f!==F)return}else{
   const hv=window.__forceHV?(window.__forceHV=0,1):heavyNext(F);F.atkN=(F.atkN||0)+1;F.hv=hv?1:0;const ub=!hv&&dodgeNext(F);F.ub=ub?1:0;
@@ -660,7 +662,7 @@ async function foeAction(){if(sqAtk(S.f)&&!window.__auto){S.busy=true;render();a
    if(fe){hold=300+bi(LD+pT*sl+300,.5)}else{const w=bi(LD+pT*sl);if(w>40)await sleep(w)}
    const mvN=(curMv(foe)||{}).nm||'',tu=mvTut(mvN,'p');
    if(sl>1||tu){setSlow(true)}
-   const BO=bladeOpt(),LT=BO.pred&&!fe&&!tu&&at!=='ranged'?foeLtr(F):'';if(LT)await tutShow('ltr');res=await doQTE('parry',{ltr:LT,pfSub:TX('ดาบชนกันพอดี · ไม่โดนดาเมจ')+' · SYNC +'+PARRY_SYNC[0]+'%',gdSub:TX('ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · SYNC +'+PARRY_SYNC[1]+'%',pfCue:TX('ปัดสำเร็จ! <b>ดาบชนกันที่ ✦</b> · ไม่โดนดาเมจ')+' · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[0]+'%',gdCue:TX('ปัดได้! ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[1]+'%',df:S.isTut?1:qDf(F,qk),wp:FX.wpn,tut:tu,...BO,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,onWarn:qteWarn,onFire:()=>{try{if(!smp('pulse',.5,1))SFX.laser&&SFX.laser()}catch(e){}},br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'&&!BO.blade?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:tu?sl*1.5:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;if(tu&&res==='miss')res='good';/* v70: the slow-mo teaching run never punishes */
+   const BO=bladeOpt(),LT=BO.pred&&!fe&&!tu&&at!=='ranged'?foeLtr(F):'';if(LT)await tutShow('ltr');res=await doQTE('parry',{ltr:LT,pfSub:TX('ดาบชนกันพอดี · ไม่โดนดาเมจ')+' · SYNC +'+PARRY_SYNC[0]+'%',gdSub:TX('ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · SYNC +'+PARRY_SYNC[1]+'%',pfCue:TX('ปัดสำเร็จ! <b>ดาบชนกันที่ ✦</b> · ไม่โดนดาเมจ')+' · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[0]+'%',gdCue:TX('ปัดได้! ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[1]+'%',df:S.isTut?1:qDf(F,qk)*(LT?LTR_DF:1),wp:FX.wpn,tut:tu,...BO,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,onWarn:qteWarn,onFire:()=>{try{if(!smp('pulse',.5,1))SFX.laser&&SFX.laser()}catch(e){}},br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'&&!BO.blade?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดกระสุน!'):TX('ปัดดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',T:pT,hold,slow:tu?sl*1.5:sl,lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;if(tu&&res==='miss')res='good';/* v70: the slow-mo teaching run never punishes */
    if(sl>1||tu){setSlow(false)}
   FX.parryResult(res,at);if(res==='miss')softMiss('parry');if(res==='perfect')FX.clash&&FX.clash(F.pdir,res,0,true);if(!bladeOpt().wave){if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)()}if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?PARRY_GOOD:1)*incM();/* v78 (TUM): a parry is worth it: GOOD takes only 18%, and every parry charges the Ultimate */if(res==='perfect')addSync(PARRY_SYNC[0]);else if(res==='good')addSync(PARRY_SYNC[1])}}}
  else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);await sleep(420)}
@@ -903,25 +905,37 @@ function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.data
  if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}}
 function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
  if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
- else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*.62,270):Math.max(96,w0),h=v2On()?Math.round(w*130/240+30):Math.round(w*.86+40);// leave room for No.37's line under it
- Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
- if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
+ if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
+ /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
+ zdPlaceQ(); if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
   el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
- zdPing(z);if(typeof wildAim==='function')wildAim()}
+ if(typeof wildAim==='function')wildAim()}
+/* v88 perf: the board is placed over its slot at the top of the next frame, not right after render() rebuilt the HUD (reading the slot's
+   rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
+function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
+function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
+ const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;el.classList.toggle('pc',!!sr);
+
+ if(sr)Object.assign(el.style,{left:Math.round(sr.left)+'px',top:Math.round(sr.top)+'px',width:Math.round(sr.width)+'px',height:Math.round(sr.height)+'px'});
+ else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
+  // v61 (TUM): orb 1.5× the v58 panel; height = orb + caption plate
+  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86),w=v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0),h=v2On()?Math.round(w*zar+30):Math.round(w*.86+40);// leave room for No.37's line under it
+ Object.assign(el.style,{left:Math.round(r.left-4)+'px',top:Math.round(r.top+2)+'px',width:Math.round(w)+'px',height:Math.round(h)+'px'})}
+ zdPing(z)}
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
 function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
  if(!on){if(pg)pg.remove();return}
- if(pg)return;pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>⛓ ${TX('แตะยิงโซ่!')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
+ if(pg){zdPingAt(pg,z);return}pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>⛓ ${TX('แตะยิงโซ่!')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
+ /* v88 perf: the board only moves on a repaint/resize, so the ping is placed by zdUI and re-checked 4×/s (was a layout read every frame) */
  const loop=()=>{if(!pg.isConnected)return;const F=S.f,zz=F&&F.zd;if(!zz||!(zz.dark>0)||F.foe.stun||S.screen!=='fight'||!document.getElementById('zdx')){pg.remove();return}
-  const g=document.querySelector(`#zdx .zst[data-i="${zz.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(at){pg.style.left=Math.round(at[0])+'px';pg.style.top=Math.round(at[1])+'px';pg.style.display=''}else pg.style.display='none';requestAnimationFrame(loop)};loop()}
+  zdPingAt(pg,zz);setTimeout(loop,250)};loop()}
+function zdPingAt(pg,z){const g=document.querySelector(`#zdx .zst[data-i="${z.i}"] .zhit`)||document.querySelector(`#zdx .zst[data-i="${z.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(!at){pg.style.display='none';return}
+ const x=Math.round(at[0])+'px',y=Math.round(at[1])+'px';if(pg.style.left!==x)pg.style.left=x;if(pg.style.top!==y)pg.style.top=y;pg.style.display='';
+ /* TUM 11 Dec: the "แตะยิงโซ่!" tag sat on the board title when the chained star is on the top row: it goes under the star then */const zr=document.getElementById('zdx'),R=zr&&zr.getBoundingClientRect();pg.classList.toggle('lo',!!(R&&at[1]-R.top<70))}
 const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-function zdBeam(from,col,big){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
+function zdBeam(from,col,big,r0){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=r0||sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
  const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
 function zdRows(){['.hxarm','#app .foeinfo .ehp,#app .foe-segs','.hxbrk,.v2brk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){reAnim(e,'zhit');setTimeout(()=>e.classList.remove('zhit'),760)}},200+k*120))}
 function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g)reAnim(g,'pop');
@@ -931,7 +945,7 @@ function zdChainBreak(i){const p=zdStarAt(i);
  try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
  if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
  const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
-function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');F.zd.pts.forEach((_,i)=>setTimeout(()=>zdBeam(zdStarAt(i),'#ffffff',1),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
+function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
 function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
 function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv();b.classList.toggle('zon',!!m&&lv>=2);b.classList.toggle('zdot',!!m&&lv===1);if(m)b.style.setProperty('--zc',zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)])}
@@ -1276,9 +1290,13 @@ const qDf=(F,k)=>(QDF[k]||1)*(afx(F.foe,'swift')?1.2:1);
 const qSpd=F=>afx(F.foe,'swift')?.82:1;
 /* UI v2 Phase 4 (TUM: "เอาแบบ A แต่อยากได้เอกลักษณ์ของ B"): each foe has a SIGNATURE letter slash (V N Z S W M X) for the parry cinema,
    unlocked by planet: planet 1 V N Z (elite/ghost/boss only), planet 2 adds S W M (normal fights now and then), planet 3+ adds X.
-   Elites/bosses take their letter from the newest letters of their planet, so each planet's big foes feel new. Bot (__auto) never gets one. */
+   Elites/bosses take their letter from the newest letters of their planet, so each planet's big foes feel new. The balance bot (a persona) gets them too since 11 Dec. */
 const LTR_U=['VNZ','VNZSWM','VNZSWMX'],LTR_P={fight:[0,.25,.35],elite:[.45,.5,.55],ghost:[.45,.5,.55],boss:[.5,.55,.6]};
-function foeLtr(F){if(S.isTut||window.__auto||!F||!F.foe||typeof document==='undefined'||!document.body||!document.body.classList.contains('hud3'))return '';
+/* TUM 11 Dec (bosses too easy for the bot): the balance bot now meets the letter slashes too, at the same odds as a HUD v3 player
+   (window.__auto with a persona = the bot; ?hud=3 is not needed there). A letter is a longer path through corners: LTR_DF makes the bot's
+   PERFECT rarer and MISS likelier on it, like any harder QTE (doQTE o.df). */
+const LTR_DF=1.35;
+function foeLtr(F){if(S.isTut||!F||!F.foe)return '';const bot=!!(window.__auto&&window.__bot);if(window.__auto&&!bot)return '';if(!bot&&(typeof document==='undefined'||!document.body||!document.body.classList.contains('hud3')))return '';
  const pi=Math.min(vPi(),2),L=LTR_U[pi];if(Math.random()>=(LTR_P[F.type]||LTR_P.fight)[pi])return '';
  if(!F.foe.sig){let h=7;for(const c of String(F.foe.name||''))h=(h*31+c.charCodeAt(0))>>>0;const pool=F.type==='fight'||!pi?L:L.slice(LTR_U[pi-1].length);F.foe.sig=pool[h%pool.length]}
  return F.foe.sig}
@@ -1525,10 +1543,20 @@ if(typeof addEventListener!=='undefined')addEventListener('resize',()=>{if(!HUD3
    zdStarAt(), the chain-shot tap and every effect keep working: .zst[data-i|x|y] (.on .nx .dk .uk .fk .bf), .zcore, .zl, .zgd. */
 const V2ZN={atk:'โจมตี',def:'โล่',sup:'ฟื้นฟู',buf:'เสริม'};
 const v2On=()=>V2()||V2M();
-function zdV2SVG(z){const W=240,H=130,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
-  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
-  k=Math.min((W-60)/Math.max(1,x1-x0),(H-58)/Math.max(1,y1-y0),3),cx=(x0+x1)/2,cy=(y0+y1)/2,
-  Q=p=>[+(W/2+(p[0]-cx)*k).toFixed(1),+(H/2-6+(p[1]-cy)*k).toFixed(1)],A=ALL.map(Q),u='zw'+(++zdSeq);
+/* board layout (TUM 11 Dec: 6-9 star boards were squeezed into a 240x130 box, so the rings touched and the shape was lost).
+   The board keeps the mockup width (240) and the mockup scale (×3 max) but grows taller for tall signs (up to ZV_HMAX),
+   then any two stars still closer than ZV_SEP are pushed apart a little, so every star sits on its own and the sign still reads.
+   Cached per constellation (z.v) so zdUI can size the panel before the SVG is built. */
+const ZV_W=240,ZV_H0=130,ZV_SEP=48,ZV_HMAX=()=>V2M()?178:typeof innerHeight!=='undefined'&&innerHeight<500?130:206;
+function zdV2Lay(z){const hm=ZV_HMAX();if(z.__lay&&z.__lay.v===z.v&&z.__lay.hm===hm)return z.__lay;const W=ZV_W,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
+  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),xr=Math.max(1,x1-x0),yr=Math.max(1,y1-y0),
+  k=Math.min((W-(n>3?44:60))/xr,n>3?4:3),H=Math.round(Math.max(ZV_H0,Math.min(hm,yr*k+58))),ky=Math.min(k,(H-58)/yr),cx=(x0+x1)/2,cy=(y0+y1)/2,
+  Q=p=>[W/2+(p[0]-cx)*k,H/2-6+(p[1]-cy)*ky],A=ALL.map(Q);
+ /* spread: a few passes that push apart any pair closer than ZV_SEP, inside the board (decor stars move with nothing) */
+ for(let it=0;it<40;it++){let mv=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const dx=A[b][0]-A[a][0],dy=A[b][1]-A[a][1],d=Math.hypot(dx,dy)||.01;if(d>=ZV_SEP)continue;const f=(ZV_SEP-d)/2/d;A[a][0]-=dx*f;A[a][1]-=dy*f;A[b][0]+=dx*f;A[b][1]+=dy*f;mv=1}
+  for(let a=0;a<n;a++){A[a][0]=Math.max(20,Math.min(W-20,A[a][0]));A[a][1]=Math.max(22,Math.min(H-24,A[a][1]))}if(!mv)break}
+ z.__lay={v:z.v,hm,H,A:A.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])};return z.__lay}
+function zdV2SVG(z){const W=ZV_W,L=zdV2Lay(z),H=L.H,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,A=L.A,u='zw'+(++zdSeq);
  const dust=Array.from({length:34},(_,j)=>{const h=zHash(z.key+'d'+j),x=h%W,y=(h>>8)%H;return`<circle cx="${x}" cy="${y}" r="${(.35+(h%3)*.3).toFixed(2)}" opacity="${(.25+(h%5)*.1).toFixed(2)}"/>`}).join('');
  /* the game's nebula: dark violet core fading to fully transparent, a violet and a cyan glow (same colours as the old round board) */
  const neb=`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#1d1348" stop-opacity=".82"/><stop offset=".55" stop-color="#140c36" stop-opacity=".6"/><stop offset=".82" stop-color="#0e0928" stop-opacity=".22"/><stop offset="1" stop-color="#0a081e" stop-opacity="0"/></radialGradient><radialGradient id="${u}v"><stop offset="0" stop-color="#8a3cff" stop-opacity=".45"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#2de0ff" stop-opacity=".28"/><stop offset="1" stop-color="#2de0ff" stop-opacity="0"/></radialGradient></defs>
@@ -1539,7 +1567,7 @@ function zdV2SVG(z){const W=240,H=130,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1
  /* caption spot: below, above, right or left of the star, whichever is farthest from the other stars (static per board) */
  const S0=A.slice(0,n),SP=[[0,28,'middle'],[0,-21,'middle'],[19,5,'start'],[-19,5,'end']],lab=q=>{let best=SP[0],bd=-1;SP.forEach(o=>{const c=[q[0]+o[0]+(o[2]==='start'?18:o[2]==='end'?-18:0),q[1]+o[1]-4];if(c[1]<4||c[1]>H-2||c[0]<14||c[0]>W-14)return;const d=Math.min(...S0.filter(p=>p!==q).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])),99);if(d>bd+6){bd=d;best=o}});return best};
  const stars=S0.map((q,i)=>`<g class="zst" data-i="${i}" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})" style="${zcol(z,i)}"><circle class="zhit" r="19"/><g class="zb3"><circle class="zr3" r="12"/><circle class="zcore" r="4.6"/><path class="za3" d="M0 -15 L3.6 -3.6 L15 0 L3.6 3.6 L0 15 L-3.6 3.6 L-15 0 L-3.6 -3.6 Z"/><circle class="zk3" r="16"/></g>${(o=>`<text class="zt3" x="${o[0]}" y="${o[1]}" text-anchor="${o[2]}"></text>`)(lab(q))}</g>`).join('');
- return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${stars}</svg>`}
+ return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" style="--zar:${(H/W).toFixed(4)}" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${stars}</svg>`}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
 function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
@@ -1597,7 +1625,10 @@ function v2Callout(el){const on=V2()&&!!document.querySelector('#app .v2bot');el
 /* ✦ Wildcard v2 (TUM 9 Dec): the player TAPS ✦ to light the blinking star, no card needed. Off by default: ?star=1 turns it on for this tab, ?star=0 turns it off.
    Rule in one line: PERFECT parry/dodge (or a core intercept) = ✦ +1 (holds 2). Tap ✦ (PC: D) in your turn = the next star lights up. Costs no ⚡, adds no multiplier.
    The old rule (✦ spends itself only on a wrong card at the last star of a segment) is skipped while this is on. */
-const WILD2=(()=>{try{const sp=new URLSearchParams(location.search),q=sp.get('star'),qb=sp.get('build');/* builds need the ✦ button */if(qb==='1'||(qb!=='0'&&sessionStorage.getItem('drf-builds')==='1'))return true;if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.removeItem('drf-wild2');return sessionStorage.getItem('drf-wild2')==='1'}catch(e){return false}})();
+const WILD2=(()=>{try{const sp=new URLSearchParams(location.search),q=sp.get('star'),qb=sp.get('build');/* builds need the ✦ button */if(qb==='1'||(qb!=='0'&&sessionStorage.getItem('drf-builds')==='1'))return true;if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.setItem('drf-wild2','0');const v=sessionStorage.getItem('drf-wild2');
+ /* TUM 11 Dec: HUD v3 (the approved mockup) has the "✦ จุดดาวอิสระ" button under the board, so ✦ is the tap/key version there by default
+    (TUM pressed D and nothing happened: the old passive ✦ had no key). ?star=0 still turns it off. */
+ return v==='1'||(v!=='0'&&typeof HUD3!=='undefined'&&HUD3)}catch(e){return false}})();
 if(WILD2&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('wild2')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
 /* why ✦ cannot be used right now ('' = it can) */
 function wildWhy(F){const z=F&&F.zd;if(!WILD2||!z||S.isTut||echoLocked())return'off';if(!(F.ew>0))return'none';if(!inCounter(F))return'foe';if(F.foe.stun)return'stun';if(z.dark>0)return'dark';if(z.i>=z.roles.length||!zdWants(F).length)return'end';return''}
@@ -1611,8 +1642,8 @@ function wildUse(){const F=S.f;if(!WILD2||!F||S.screen!=='fight'||S.paused||S.bu
 /* the button on the stage. Always visible once ✦ is unlocked, so the player learns where ✦ lives */
 function wildBtn(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gain=F.ewT&&Date.now()-F.ewT<900;
  return`<button class="wildb ${n?'has':'nil'} ${ok?'ok':''} ${need?'need':''} ${gain?'gain':''}" data-a="wild" aria-label="${TX('ดาวแทน')} ${n}/${ECHO_MAX}"><i class="wb-i">✦</i><span class="wb-t"><b>${TX('ดาวแทน')} <u>×${n}</u></b><small>${!n?TX('ปัด PERFECT เพื่อรับ'):need?TX('ในมือไม่มีสีที่ดาวต้องการ · แตะเลย'):ok?TX('แตะ = จุดดาวถัดไป'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา')}</small>${typeof bldProg==='function'?bldProg(F):''}</span><span class="wb-p">${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>${pc?'<kbd class="wb-k">D</kbd>':''}</button>`}
-if(WILD2){try{SOFT.ewc.t=()=>'✦ ดาวแทน: <b>แตะปุ่ม ✦</b> เพื่อจุดดาวที่กะพริบ ไม่ต้องลงการ์ด';SOFT.ewc.k='ได้จากปัด PERFECT · เก็บได้ 2';SOFT.ewc.at=()=>sEl('#app .wildb')||sEl('#app .wild-orb-btn')||sStar();
-  TCARD.ewc=[['✦ ดาวแทน',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ ดาวแทน</b> (เก็บได้ 2)<br><b>แตะปุ่ม ✦</b> ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด ไม่เสีย ⚡<br>ดาวที่จุดด้วย ✦ ไม่เพิ่มตัวคูณ']];
+if(WILD2){try{SOFT.ewc.t=()=>'✦ ดาวแทน: <b>แตะปุ่ม ✦ จุดดาวอิสระ</b>'+(typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' (กด <b>C</b> หรือ <b>D</b>)':'')+' เพื่อจุดดาวที่กะพริบ ไม่ต้องลงการ์ด';SOFT.ewc.k='ได้จากปัด PERFECT · เก็บได้ 2';SOFT.ewc.at=()=>sEl('#app .wildb')||sEl('#app .wild-orb-btn')||sStar();
+  TCARD.ewc=[['✦ ดาวแทน',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ ดาวแทน</b> (เก็บได้ 2)<br><b>แตะปุ่ม ✦ จุดดาวอิสระ</b> (PC: C หรือ D) ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด ไม่เสีย ⚡<br>ดาวที่จุดด้วย ✦ ไม่เพิ่มตัวคูณ']];
   TUTX.ewc=['✦ ดาวแทน','ปัด/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>✦ ดาวแทน</b> (เก็บได้ 2)<br><b>แตะปุ่ม ✦</b> ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด']}catch(e){}
  if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyD'||e.repeat||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;wildUse()})}
 /* Builds phase 1 (TUM 9 Dec): สายบุก (blitz) + สายโล่ (bastion), picked on the deck screen. Off by default: ?build=1 turns it on for this tab (it also turns the ✦ tap button on), ?build=0 turns it off.

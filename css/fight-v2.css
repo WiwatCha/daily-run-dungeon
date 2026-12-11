@@ -129,7 +129,7 @@ body.hud2.hud3[data-view=fight] .v2top .intent-card.sq .ftt{display:none!importa
 /* ===== Zodiac board v2 (mockup .aries-float, on the game's see-through nebula; js: zdV2SVG in 39g-fight-v2.js) =====
    PC: pinned right, centred between the top row and the bottom dock like the mockup (41% of the height at 1366x768 and 1920x1080).
    .fx-l holds the board slot (#zdx is placed on .zdslot by zdUI) and the ✦ button under it. */
-body.hud2.hud3[data-view=fight]{--zr:clamp(14px,1.8vw,26px);--zw:clamp(190px,17vw,248px);--zhd:clamp(17px,1.1vw,21px);--zsh:calc((var(--zw) - 16px)*130/240);--zh:calc(var(--zhd) + 8px + var(--zsh))}
+body.hud2.hud3[data-view=fight]{--zr:clamp(14px,1.8vw,26px);--zw:calc(clamp(190px,17vw,248px)*var(--zwk,1));--zhd:clamp(17px,1.1vw,21px);--zsh:calc((var(--zw) - 16px)*var(--zar,.5417));--zh:calc(var(--zhd) + 8px + var(--zsh))}
 body.hud2.hud3[data-view=fight] .fx-l{position:absolute!important;left:auto!important;right:var(--zr)!important;top:max(calc(41% - (var(--zh) + 72px)/2),146px)!important;width:var(--zw)!important;height:auto!important;
  display:flex!important;flex-direction:column;align-items:stretch;gap:8px;padding:10px 8px!important;z-index:14!important;pointer-events:none}
 body.hud2.hud3[data-view=fight] .fx-l .zdslot{flex:none;width:100%!important;height:var(--zh)!important;max-height:none!important;aspect-ratio:auto!important}
@@ -150,7 +150,7 @@ body.hud2.hud3[data-view=fight] .fx-l .wo-p i.on{background:var(--k-gold);box-sh
 #zdx.v2z .aries-head :is(.zmul,.zew):empty{display:none}
 #zdx.v2z .zew i{display:inline-block;width:7px;height:7px;margin-left:3px;border:1px solid var(--k-cyan);border-radius:50%}
 #zdx.v2z .zew i.on{background:var(--k-cyan)}
-#zdx.v2z>svg.zv3{flex:none;width:100%!important;height:auto!important;aspect-ratio:240/130!important;margin:0!important;overflow:visible;animation:none!important;transform:none!important}
+#zdx.v2z>svg.zv3{flex:none;width:100%!important;height:auto!important;aspect-ratio:1/var(--zar,.5417)!important;margin:0!important;overflow:visible;animation:none!important;transform:none!important}
 #zdx.v2z .zdkh{font:700 13px/1.1 var(--k-tech);color:#ff99ab}
 #zdx.v2z .zdkh:empty{display:none}
 /* lines: future = dashed cyan, done = solid in the role colour feel (white glow), guide to the next star = gold dashes */
@@ -179,13 +179,19 @@ body.hud2.hud3[data-view=fight] .fx-l .wo-p i.on{background:var(--k-gold);box-sh
 /* chained star (shoot it): red dashed ring that spins */
 .zv3 .zst.dk .zk3{display:inline;fill:none;stroke:#ff3858;stroke-width:2;stroke-dasharray:4 3;animation:zk3 1.2s linear infinite;transform-box:fill-box;transform-origin:center}
 .zv3 .zst.dk .zhit{pointer-events:all}
+/* TUM 11 Dec: a chained star must be seen at once, like the old board: the star itself blinks red/white with a chain mark (+ the #zdkp rings and tag) */
+.zv3 .zst.dk .zb3{animation:zdkBl .5s steps(2) infinite}
+.zv3 .zst.dk .zr3{stroke:#ff2b40;stroke-width:3;fill:rgba(255,43,64,.35)}
+.zv3 .zst.dk .zcore{fill:#fff}
+@keyframes zdkBl{0%{opacity:1}50%{opacity:.35}}
+#zdkp.lo b{bottom:auto;top:30px}
 @keyframes starBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 @keyframes zk3{to{transform:rotate(360deg)}}
 .zv3 .zt3{font:700 12.5px Kanit,sans-serif;fill:color-mix(in srgb,var(--zc) 45%,#fff);paint-order:stroke;stroke:rgba(4,7,16,.85);stroke-width:3px}
 .zv3 .zst.nx .zt3{font-size:13.5px;font-weight:800}
 #zdx.v2z.nova .zcore{fill:#fff6d8}
 html.low .zv3 .zst.nx .zb3,html.low .zv3 .zgd{animation:none!important}
-@media (prefers-reduced-motion:reduce){.zv3 .zst.nx .zb3,.zv3 .zgd,.zv3 .zst.dk .zk3{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.zv3 .zst.nx .zb3,.zv3 .zgd,.zv3 .zst.dk .zk3,.zv3 .zst.dk .zb3{animation:none!important}}
 /* the sword's "LMB ลาก = ฟัน" badge moves just under the board so the two never cover each other (the sword itself is piece (ข)) */
 body.hud2.hud3[data-view=fight] #mcsword .mcsw-lb{top:calc(max(calc(41% - (var(--zh) + 72px)/2),146px) + var(--zh) + 78px)!important}
 body.hud2.hud3[data-view=fight] .v2top .intent-card__top>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -200,6 +206,8 @@ body.hud2.hud3[data-view=fight] .v2top .lethal-pill{white-space:nowrap;flex:none
  body.hud2.hud3[data-view=fight] .fx-l:has(~.v2bot,.wild-orb-btn){flex-direction:row-reverse;align-items:flex-end;width:calc(var(--zw) + 128px)!important}
  body.hud2.hud3[data-view=fight] .fx-l .zdslot{width:var(--zw)!important;flex:none}
  body.hud2.hud3[data-view=fight] .fx-l .wild-orb-btn{width:auto;flex:none;padding:0 10px}
+ /* the chain line under the board ran into the end-turn button; the blinking star + its "แตะยิงโซ่!" tag already say it */
+ #zdx.v2z .zdkh{display:none}
 }
 
 /* phone portrait (TUM 10 Dec): the "★ ตรงดาว" badge and the glow of a hand card were cut off by the card's own overflow:hidden.

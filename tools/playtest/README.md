@@ -68,3 +68,16 @@ Exit code 1 if any run hit a JS error or a softlock, so it can gate every gamepl
 | 20-run.js | run state, rooms, campaign map, ARK grinding, rewards helpers |
 | 30-combat-live.js | card play, SYNC, real-time clock, gun, enemy turn/parry/dodge, FEVER, win/lose |
 | 40-ui.js | render, menus, ARK, save slots, input, battle music, music player |
+
+## Hit-cue audit (11 Dec)
+
+`node tools/playtest/hit-cue-audit.mjs` plays planet 1 floors 1-3 (fight, elite, boss) on PC and iPhone without touching the controls
+and checks every hit the team takes: it must follow a QTE whose cue was really on screen, or (planet 1 floor 1, cards-only) the
+"🛡 team guards by itself" line. Exit 1 on any blind hit. Options: `--sizes pc,iphone,land`, `--floors 0,1,2`, `--types fight,elite,boss`, `--secs 70`.
+
+## Letter slashes in the bot (11 Dec)
+
+The persona bot now meets the HUD v3 letter slashes (V N Z S W M X) at the same odds as a player (`foeLtr` in `js/src/39c-foe-variety.js`);
+a letter counts as a harder QTE (`LTR_DF` = 1.35 on the bot's PERFECT/MISS odds). Boss trims per planet live in `PLANETS[].trim.boss`
+(`js/story.js`, [HP ×, damage ×]): ignis 2.3/1.9, zephyra .75/.8, voltis .55/.6, terra .42/.45. Measured with
+`--persona casual --boss --runs 100-120`: 65 / 68 / 61 / 70% (before: 85 / 34 / 34 / 29%).

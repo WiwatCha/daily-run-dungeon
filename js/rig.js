@@ -585,7 +585,7 @@ function buildMoves(F){const M={},A=F.atk;
   /* v70 parry cues: screen point (CSS px) of the current foe's weapon: tip + pivot, so the QTE can glow the weapon, draw the strike trail and put the PERFECT glint on it */
   /* [layer, weapon tip, weapon butt] in the layer picture (0-1), measured from the art: farthest opaque pixel from the pivot, then farthest from that tip */
   const WPN={x9:['swordArm',[.953,.234],[.13,.818]],hornet:['armUR',[.995,.344],[.693,.526]],varuna:['spear',[.839,.281],[.156,.839]],goliath:['armR',[.88,.755],[.844,.042]],raven:['armUR',[.911,.38],[.703,.547]],mars:['barrel',[.76,.656],[.536,.625]],gonggong:['cannon',[.708,.594],[.214,.49]],orcus:['knifeArm',[.719,.714],[.552,.385]]};
-  api.weapon=()=>{try{if(off()||!F||!H||!H.app)return null;const wd=WPN[F.row],sp=wd&&parts[wd[0]];const c=H.app.canvas,r=c&&c.getBoundingClientRect(),k=r&&H.app.screen.width?r.width/H.app.screen.width:1;if(!r)return null;
+  api.weapon=()=>{try{if(off()||!F||!H||!H.app)return null;const wd=WPN[F.row],sp=wd&&parts[wd[0]];/* v88 perf: the overlay canvas is fixed at 0,0 and sized to the window in CSS px (autoDensity), so no layout read is needed */const r={left:0,top:0,width:H.app.screen.width},k=1;
    const cv=q=>({x:r.left+q.x*k,y:r.top+q.y*k});
    if(sp&&sp.visible!==false&&sp.alpha>.2){return{tip:cv(sp.toGlobal(new PIXI.Point(wd[1][0]*T,wd[1][1]*T))),piv:cv(sp.toGlobal(new PIXI.Point(wd[2][0]*T,wd[2][1]*T))),core:cv(toScreen(F.core[0],F.core[1]))}}
    const q=cv(toScreen(F.core[0],F.core[1]));return{tip:q,piv:q,core:q,st:1}}/* no measured weapon (reaper: its scythes swap sides between moves): cue on the body, no weapon glow */catch(e){return null}};
