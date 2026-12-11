@@ -27,7 +27,8 @@ body[data-view=fight] #app>*:not(.stagewrap){transition:filter .15s}
 body.qx-on:not(.qx-cine-on)[data-view=fight] #app>*:not(.stagewrap){filter:brightness(.6) blur(1.5px)}
 body.qx-on:not(.qx-cine-on)[data-view=fight] #zdx{filter:brightness(.6) blur(1.5px)}
 html.low body.qx-on:not(.qx-cine-on)[data-view=fight] #app>*:not(.stagewrap),html.low body.qx-on:not(.qx-cine-on)[data-view=fight] #zdx{filter:brightness(.6)}
-body.qx-on :is(.ecg-live,.ult-segs>i.on::after,.fever>b,.stagewrap.fev .slot::after,.v2dome .hx-sh){animation-play-state:paused!important}
+/* pseudo-elements are not allowed inside :is(), so they get their own selectors */
+body.qx-on :is(.ecg-live,.fever>b,.v2dome .hx-sh),body.qx-on .ult-segs>i.on::after,body.qx-on .stagewrap.fev .slot::after{animation-play-state:paused!important}
 @media (orientation:portrait) and (max-width:560px){
  #cue span{font-size:13px;padding:5px 10px}
  .bfx.rq b{font-size:clamp(20px,6.5vw,30px)!important}
