@@ -554,6 +554,11 @@ body.hud3[data-view=fight] .v2bot .v2dome .hx-sh.s3{animation-delay:1.2s}
 @keyframes hxShO{0%,100%{opacity:.18}50%{opacity:1}}
 body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation:hxIn .45s ease-out both;animation-delay:var(--d)}
 @keyframes hxIn{0%{opacity:0}100%{opacity:1}}
+/* PC (graphics high): the original soft glow + white flash-in (TUM 11 Dec: PC keeps full effects, phones keep the cheap stroke glow) */
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx-gl{display:none}
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx.on{filter:drop-shadow(0 0 3px #3db9ff)}
+html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation-name:hxInPC}
+@keyframes hxInPC{0%{opacity:0;fill:#fff}40%{opacity:1;fill:rgba(220,252,255,.85)}100%{opacity:1}}
 /* the old round gauge and thin wall line on the stage are replaced by the dome + chip in HUD v3 */
 body.hud3[data-view=fight] .stagewrap .shgauge,body.hud3[data-view=fight] .stagewrap .shwall,body.hud3[data-view=fight] .stagewrap .mechips .chblk{display:none!important}
 html.low body.hud3[data-view=fight] .v2bot .v2dome .hx-sh,html.low body.hud3[data-view=fight] .v2bot .v2dome .hx,html.low body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}
