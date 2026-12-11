@@ -165,6 +165,7 @@ const CLOG=[['fw1','ชนะการต่อสู้ครั้งแรก
  ['tr1','ผ่าน Trial ครั้งแรก',()=>Object.keys(P.trw||{}).length,1,1],['tr5','ผ่าน Trial 5 กฎ',()=>Object.keys(P.trw||{}).length,5,2],
  ['cr12','มีลูกเรือ 12 คน',()=>IDS.filter(id=>P.own[id]).length,12,2],['cr20','มีลูกเรือ 20 คน',()=>IDS.filter(id=>P.own[id]).length,20,3]];
 const clogReady=()=>CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g).length;
+function clogAll(){const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g);if(!rd.length)return SFX.deny&&SFX.deny();P.clog=P.clog||{};let n=0;rd.forEach(x=>{P.clog[x[0]]=1;n+=x[4]});P.mat.cry=(P.mat.cry||0)+n;saveP();SFX.rare();try{FX.bigNum(`+💎${n}`,'gold')}catch(e){}render()}
 function clogClaim(k){const x=CLOG.find(c=>c[0]===k);if(!x)return;P.clog=P.clog||{};if(P.clog[k]||x[2]()<x[3])return SFX.deny&&SFX.deny();P.clog[k]=1;P.mat.cry=(P.mat.cry||0)+x[4];saveP();SFX.rare();render()}
 // v69 crew log: squads + truth shards (data in js/story.js: SQUAD, GREET, SHARDS, SHARD_TIER)
 function syncLog(){const C=P.camp;if(!C)return[];C.log=C.log||[];for(const id in SQUAD)if(P.own[id]&&!C.log.includes(id))C.log.push(id);return C.log}
@@ -189,7 +190,14 @@ function crewView(){const C=P.camp,log=syncLog(),open=shOpen(),tab=S.ctab||'shar
  return`${backBar('CREW LOG')}<section class="crewlog t-${tab}"><div class="cv-kpi"><div><small>${TX('ลูกเรือ')}</small>${crew}<span>/37</span></div><div class="pu"><small>${TX('เศษความจริง')}</small><b>${shCount()}</b><span>/22</span></div></div>
  <div class="cv-tabs"><button class="${tab==='team'?'on':''}" data-a="crewtab" data-t="team">${TX('ทีมกัปตัน')}</button><button class="${tab==='shards'?'on':''}" data-a="crewtab" data-t="shards">${TX('เศษความจริง')}</button></div>
  <div class="cv-wrap"><section class="cv-pan cv-team"><h2>${TX('ทีมกัปตัน')} · 7</h2><div class="cv-sqs">${team}</div></section><section class="cv-pan cv-shards"><h2>${TX('เศษความจริง')}</h2>${sh}</section></div></section>`}
-const clogView=()=>`${backBar("Captain Achievements")}<section class="glass clog"><h2>🏆 Captain Achievements</h2><div class="clhelp"><p>${TX('ทำเป้าหมายให้สำเร็จ แล้วกดรับ 💠 Stellar Crystal')}</p><p>${TX('แต่ละรายการรับได้ <b>ครั้งเดียว</b> ไม่มีรีเซ็ต ไม่ต้องเข้าเกมทุกวัน')}</p><p>${TX('<b>💠 ใช้ทำอะไรได้:</b> ชุบชีวิตทีมตอนแพ้ (💠3, HP 50%, 1 ครั้งต่อรัน) · สุ่มกำลังเสริมหลังชนะใหม่ (💠1) · สุ่มรางวัลที่จุดพักใหม่ (💠1)')}</p><p class="clhave">💠 ${TX('มีอยู่')} <b>${P.mat.cry||0}</b></p></div><div class="clg">${CLOG.map(([k,n,v,g,r])=>{const c=Math.min(g,v()),got=(P.clog||{})[k],ok=c>=g;return`<div class="clr ${got?'got':ok?'ok':''}"><div><b>${TX(n)}</b>${bar(c,g,'gold')}<small class="sub">${c}/${g}</small></div>${got?`<span class="chip">✓</span>`:`<button class="btn sm ${ok?'gold':''}" data-a="clog" data-k="${k}" ${ok?'':'disabled'}>💠${r}</button>`}</div>`}).join('')}</div></section>`;
+/* TUM 11 Dec: achievements made dead simple: one-line rule, big 💎 (same gem as the victory screen's reroll), what 💎 buys as 3 icon chips, a "รับทั้งหมด" button */
+const CLGEM='<i class="clgem" aria-hidden="true">💎</i>';
+const clogView=()=>{const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g),sum=rd.reduce((a,x)=>a+x[4],0);
+ return`${backBar("Captain Achievements")}<section class="glass clog clog2"><div class="clhead"><h2>🏆 ${TX('ภารกิจกัปตัน')}</h2><div class="clhave2">${CLGEM}<b>${P.mat.cry||0}</b><small>${TX('มีอยู่')}</small></div></div>
+ <div class="clhelp2"><p class="clrule">${TX('ทำภารกิจครบ')} <span class="clarr">→</span> ${TX('กดรับ')} ${CLGEM}<small>${TX('(รับได้ครั้งเดียว)')}</small></p>
+ <div class="cluse"><span class="cluse-t">${CLGEM} ${TX('ใช้ทำอะไร?')}</span><span class="clu"><i>❤</i>${TX('ชุบชีวิตทีมตอนแพ้')}<b>${CLGEM}3</b></span><span class="clu"><i>🎴</i>${TX('สุ่มการ์ดรางวัลใหม่')}<b>${CLGEM}1</b></span><span class="clu"><i>🏕</i>${TX('สุ่มของที่จุดพักใหม่')}<b>${CLGEM}1</b></span></div>
+ <button class="btn gold clall" data-a="clogall" ${rd.length?'':'disabled'}>${rd.length?`${TX('รับทั้งหมด')} <b>+${CLGEM}${sum}</b>`:TX('ยังไม่มีรางวัลให้รับ')}</button></div>
+ <div class="clg">${CLOG.map(([k,n,v,g,r])=>{const c=Math.min(g,v()),got=(P.clog||{})[k],ok=c>=g;return`<div class="clr ${got?'got':ok?'ok':''}"><div><b>${TX(n)}</b>${bar(c,g,'gold')}<small class="sub">${c} / ${g}</small></div>${got?`<span class="clgot">✓ ${TX('รับแล้ว')}</span>`:`<button class="btn ${ok?'gold':''} clbtn" data-a="clog" data-k="${k}" ${ok?'':'disabled'}>${ok?`<small>${TX('รับ')}</small>`:''}${CLGEM}<b>${r}</b></button>`}</div>`}).join('')}</div></section>`};
 const statLine=(id,a,b)=>{const x=cardVal(id,a),y=cardVal(id,b),t=[];for(const [k,n] of [['dmg',TX('ดาเมจ')],['blk',TX('โล่')],['heal',TX('ฟื้น')]])if(x[k]!==y[k])t.push(`${n} ${x[k]} → <b>${y[k]}</b>`);return t.join(' · ')};
 const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}${own?starsHTML(id)+armChip(id):''}${own&&!o.noi?`<span class="tinfo" data-a="card" data-id="${id}">i</span>`:''}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span><span class="ts">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:TX('ยังไม่มี')}</span></button>`};
 // ----- ARK screen (Paw-Shop layout): ship hotspots, Upgrade Lineup + Upgrade Hub, Hewie's kiosk -----
@@ -611,7 +619,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='bld'){return bldPick(b.k||'')}else if(a==='dauto'){S.dkPrev=S.dk.slice();S.dk=autoDeck(b.m);S.dkWhy=1;S.dkNote=`${TX(b.m==='atk'?'เน้นบุก':b.m==='def'?'เน้นอึด':'สมดุล')}: ${TX('สมดุลบทบาทให้ต่อ LINK ได้ · ธาตุชนะทางดาวถัดไป · การ์ด Energy ต่ำ')} · ${TX('กดบันทึกเพื่อใช้')}`;SFX.rare();render();return}
  else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
  
- else if(a==='clog'){return clogClaim(b.k)}
+ else if(a==='clog'){return clogClaim(b.k)}else if(a==='clogall'){return clogAll()}
  else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}
  else if(a==='tutgo'){S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()}
  else if(a==='tutnext'){tutAdvance();render()}

@@ -1948,6 +1948,25 @@ body[data-view=fight] .hand.fan.asl .card:disabled{opacity:.8}
 .vhpbar{display:flex;align-items:center;gap:8px;margin:4px auto 8px;max-width:620px;padding:6px 12px;border-radius:12px;background:rgba(5,9,22,.75);border:1px solid rgba(46,230,200,.4)}
 .vhpbar .tp-lbl{font:800 13px Kanit;white-space:nowrap}.vhpbar .ehp{flex:1;height:20px;margin:0}.vhpbar .tp-num{font:italic 900 18px Kanit;white-space:nowrap}.vhpbar .tp-num small{font-size:12px;opacity:.7}
 .clhelp{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:8px 12px;margin:6px 0 10px;font-size:13.5px;line-height:1.5}.clhelp p{margin:2px 0}.clhelp .clhave{font-size:15px}.clhelp .clhave b{color:#ffd166}
+/* TUM 11 Dec: Captain Achievements v2 (big, simple, 💎, claim all) */
+.clgem{font-style:normal;display:inline-block;font-size:1.15em;line-height:1;filter:drop-shadow(0 0 6px rgba(89,227,255,.7));vertical-align:-.1em}
+.clog2 .clhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.clog2 .clhead h2{font-size:26px;margin:0}
+.clhave2{display:flex;align-items:center;gap:8px;padding:6px 16px;background:linear-gradient(100deg,rgba(89,227,255,.16),rgba(255,209,102,.12));border:1px solid rgba(89,227,255,.45);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.clhave2 .clgem{font-size:28px}.clhave2 b{font:italic 800 30px/1 Kanit,sans-serif;color:#ffd166}.clhave2 small{font-size:14px;opacity:.8}
+.clhelp2{display:grid;gap:10px;margin:12px 0 14px;padding:14px 16px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);border-radius:12px}
+.clrule{margin:0;font-size:22px;font-weight:700;line-height:1.35}.clrule .clarr{color:#ffd166;margin:0 4px}.clrule .clgem{font-size:26px}.clrule small{font-size:15px;font-weight:500;opacity:.75;margin-left:8px}
+.cluse{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cluse-t{font-size:16px;font-weight:700;margin-right:4px}
+.clu{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:16px;background:rgba(10,16,36,.75);border:1px solid rgba(89,227,255,.3);border-radius:8px}.clu>i{font-style:normal}.clu b{color:#ffd166;margin-left:4px;white-space:nowrap}
+.clall{justify-self:start;font-size:19px!important;padding:12px 26px!important;min-height:52px}.clall b{margin-left:6px}.clall:not(:disabled){animation:clallP 1.6s ease-in-out infinite}
+@keyframes clallP{50%{box-shadow:0 0 0 4px rgba(255,209,102,.25),0 0 22px rgba(255,209,102,.55)}}
+.clog2 .clg{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.clog2 .clr{padding:14px 16px;min-height:84px}.clog2 .clr b{font-size:18px}.clog2 .clr .sub{font-size:16px;font-weight:600}
+.clog2 .clbtn{min-width:84px;min-height:52px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1}.clog2 .clbtn .clgem{font-size:22px}.clog2 .clbtn small{font-size:12px;font-weight:700}
+.clog2 .clbtn:disabled .clgem{filter:grayscale(.7);opacity:.6}
+.clgot{font-size:15px;font-weight:700;color:#5fffd2;white-space:nowrap}
+@media (max-width:520px){.clog2 .clhead h2{font-size:22px}.clrule{font-size:19px}.clu{font-size:15px}.clog2 .clg{grid-template-columns:1fr}.clall{justify-self:stretch}}
+@media (prefers-reduced-motion:reduce){.clall{animation:none!important}}
 /* v51 #12 Lumen pulse: one attribute flip per music beat (js/lumen.js); opacity/transform only for phones */
 .lbeat{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(61,224,255,.22) 85%,rgba(255,107,213,.3));}
 body[data-beat=a] .lbeat{animation:lbA .42s ease-out}body[data-beat=b] .lbeat{animation:lbB .42s ease-out}

@@ -64,7 +64,9 @@ function zdV2Lay(z){const hm=ZV_HMAX();if(z.__lay&&z.__lay.v===z.v&&z.__lay.hm==
   for(let a=0;a<n;a++){A[a][0]=Math.max(20,Math.min(W-20,A[a][0]));A[a][1]=Math.max(22,Math.min(H-24,A[a][1]))}if(!mv)break}
  z.__lay={v:z.v,hm,H,A:A.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])};return z.__lay}
 function zdV2SVG(z){const W=ZV_W,L=zdV2Lay(z),H=L.H,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,A=L.A,u='zw'+(++zdSeq);
- const dust=Array.from({length:34},(_,j)=>{const h=zHash(z.key+'d'+j),x=h%W,y=(h>>8)%H;return`<circle cx="${x}" cy="${y}" r="${(.35+(h%3)*.3).toFixed(2)}" opacity="${(.25+(h%5)*.1).toFixed(2)}"/>`}).join('');
+ /* TUM 11 Dec: the star dust is gone. zHash of 'key'+'d'+j only differs in the last digit, so the dots lined up in rows of ten
+    and read as stray dashes above the board title */
+ const dust='';
  /* the game's nebula: dark violet core fading to fully transparent, a violet and a cyan glow (same colours as the old round board) */
  const neb=`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#1d1348" stop-opacity=".82"/><stop offset=".55" stop-color="#140c36" stop-opacity=".6"/><stop offset=".82" stop-color="#0e0928" stop-opacity=".22"/><stop offset="1" stop-color="#0a081e" stop-opacity="0"/></radialGradient><radialGradient id="${u}v"><stop offset="0" stop-color="#8a3cff" stop-opacity=".45"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#2de0ff" stop-opacity=".28"/><stop offset="1" stop-color="#2de0ff" stop-opacity="0"/></radialGradient></defs>
   <g class="zneb3"><ellipse cx="${W/2}" cy="${H/2}" rx="${W*.6}" ry="${H*.68}" fill="url(#${u}b)"/><ellipse cx="${W*.36}" cy="${H*.42}" rx="${W*.3}" ry="${H*.32}" fill="url(#${u}v)"/><ellipse cx="${W*.66}" cy="${H*.62}" rx="${W*.26}" ry="${H*.28}" fill="url(#${u}a)"/><g class="zdust3">${dust}</g></g>`;
