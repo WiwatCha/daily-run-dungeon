@@ -14,10 +14,11 @@ function wildAimDo(){const F=S.f,z=F&&F.zd,zx=document.getElementById('zdx');let
  const cx=gr.left+gr.width/2,cy=gr.top+gr.height/2,R=Math.round(Math.max(24,Math.min(44,gr.width*1.25)));
  const key=[z.i,cx|0,cy|0,R,br?br.left|0:'',br?br.top|0:'',pc,innerWidth,innerHeight].join();if(ov&&waK===key)return;waK=key;
  if(!ov){ov=document.createElement('div');ov.id='wildaim';ov.setAttribute('aria-hidden','true');document.body.appendChild(ov)}
- let h=`<i class="wa-r" style="left:${(cx-R).toFixed(0)}px;top:${(cy-R).toFixed(0)}px;width:${2*R}px;height:${2*R}px"></i>`;
+ let h=`<i class="wa-r wf" style="left:${(cx-R).toFixed(0)}px;top:${(cy-R).toFixed(0)}px;width:${2*R}px;height:${2*R}px"></i>`;
  if(pc&&br){const bx=br.left+br.width*.5,by=br.top,dx=cx-bx,dy=cy-by,d=Math.hypot(dx,dy)||1,ex=cx-dx/d*(R+4),ey=cy-dy/d*(R+4);
-  h+=`<svg class="wa-s" width="${innerWidth}" height="${innerHeight}"><defs><linearGradient id="wag" gradientUnits="userSpaceOnUse" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}"><stop offset="0" stop-color="#ffe38a"/><stop offset=".35" stop-color="#5cffb0"/><stop offset=".7" stop-color="#5cc8ff"/><stop offset="1" stop-color="#c45cff"/></linearGradient></defs><line class="wa-l" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}" stroke="url(#wag)"/><circle class="wa-d" cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="4"/></svg>`}
- else{const left=cx>innerWidth*.6;h+=`<b class="wa-t ${left?'lf':''}" style="${left?`right:${(innerWidth-cx+R+4).toFixed(0)}px`:`left:${(cx+R+4).toFixed(0)}px`};top:${(cy-11).toFixed(0)}px">✦ ${TX('จุดได้')}</b>`}
+  h+=`<svg class="wa-s" width="${innerWidth}" height="${innerHeight}"><defs><linearGradient id="wag" gradientUnits="userSpaceOnUse" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><line class="wa-l" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}" stroke="url(#wag)"/><circle class="wa-d" cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="4"/></svg>`}
+ /* TUM 11 Dec (4A): the tag says the same word as the button, on PC too */
+ {const left=cx>innerWidth*.6;h+=`<b class="wa-t wf ${left?'lf':''}" style="${left?`right:${(innerWidth-cx+R+4).toFixed(0)}px`:`left:${(cx+R+4).toFixed(0)}px`};top:${(cy-11).toFixed(0)}px">★ ${TX('ดาวฟรี!')}</b>`}
  ov.innerHTML=h}
 if(WILD2&&typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{waK='';wildAim()});
 /* สายบุก chip beside the captain chip: 3 card icons fill per attack card, then "อีก N ใบ ✦" */
