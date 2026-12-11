@@ -331,7 +331,7 @@ window.FX=(function(){
   /* v87 perf: one hidden copy of each big word stays on the overlay, so its text texture stays cached and the real one (same text + style) costs nothing on first use */
   if(!keepC){keepC=new PIXI.Container();keepC.alpha=.001;keepC.x=-4000;ovApp.stage.addChildAt(keepC,0)}if(keepC.ph!==PH()){keepC.ph=PH();for(const t of keepC.removeChildren())t.destroy();const w=innerWidth;
    keepC.addChild(txt('CRITICAL!',PH()?16:30,'#ffe27a',{stroke:{color:'#7a1200',width:PH()?3:6}}),txt('BREAK!',PH()?30:74,'#ffd166'),txt('FINISH!',Math.min(110,w*.17),'#ffffff',{stroke:{color:'#ff2448',width:10}}),txt('★',24,'#ffd166'),txt('!',70,'#ff4d6d'))}
-  for(const w of [6,8,9,10])ringTex(w);diaTex();for(let i=0;i<24;i++)sprP.push(new PIXI.Sprite());
+  try{if(dmgFont()&&(!keepC.__bw||keepC.__bw.destroyed)){const bw=new PIXI.BitmapText({text:'0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ กระสุนทองดาวแทนเหลือต้องการโล่สวนกลับจุดแล้ว ⚡★✦',style:{fontFamily:'DmgF',fontSize:24}});keepC.addChild(bw);keepC.__bw=bw}}catch(e){}for(const w of [6,8,9,10])ringTex(w);diaTex();for(let i=0;i<24;i++)sprP.push(new PIXI.Sprite());
   await new Promise(r=>setTimeout(r,120));C.destroy({children:true});C2.destroy({children:true})}catch(e){console.warn('prewarm',e)}};
  let keepC=null;
  /* v87 perf: a full-screen captain Ultimate video covers the battle view: park the stage renderer while it plays */
@@ -340,7 +340,9 @@ window.FX=(function(){
  // ===== v16 gun: weak points, tracers, ammo, crosshair, pooled bitmap damage numbers =====
  let wpC=null,aimG=null,ammoG=null,ammoK='',DF=0;const blO={x:0,y:0};
  const LOWEND=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=2,MAXN=LOWEND?18:34,bpool=[];let bAlive=0;
- function dmgFont(){if(DF)return DF>0;try{PIXI.BitmapFont.install({name:'DmgF',style:{fontFamily:'Kanit, sans-serif',fontSize:48,fontWeight:'800',fontStyle:'italic',fill:'#ffffff',stroke:{color:'#12001c',width:7}},chars:[['0','9'],['A','Z'],',.!+×/ ']});DF=1}catch(e){console.warn('bitmap font',e);DF=-1}return DF>0}
+ /* v88 perf: the bitmap font holds every glyph the big numbers use (Thai, a-z, the symbols below), built once in prewarm.
+  It held only 0-9 A-Z before, so each new Thai word or symbol re-rendered glyphs in the middle of a hit (10 ms on the first one on an M1). */
+ const DFCH=[['0','9'],['A','Z'],['a','z'],['\u0e01','\u0e3a'],['\u0e3f','\u0e5b'],',.!+-×/:%()·⚡★✦⇄⛨✚⚔☆ '];  function dmgFont(){if(DF)return DF>0;try{if(document.fonts&&document.fonts.check&&!document.fonts.check('italic 800 48px Kanit'))return false;/* wait for the web font, or the atlas keeps the fallback face */PIXI.BitmapFont.install({name:'DmgF',style:{fontFamily:'Kanit, sans-serif',fontSize:48,fontWeight:'800',fontStyle:'italic',fill:'#ffffff',stroke:{color:'#12001c',width:7}},chars:DFCH});DF=1}catch(e){console.warn('bitmap font',e);DF=-1}return DF>0}
  function bnum(s,x,y,c,sz,o){o=o||{};sz=Math.max(12,Math.round(sz*.77));/* v53: damage numbers 77% (were blocking taps) */if(bAlive>=MAXN&&!o.force)return;let t;if(dmgFont()){t=bpool.pop()||new PIXI.BitmapText({text:'',style:{fontFamily:'DmgF',fontSize:48}});t.text=String(s);t.style.fontSize=sz;t.tint=col(c);t.anchor.set(.5)}else{t=txt(String(s),sz,c);t.anchor.set(.5)}
   bAlive++;t.alpha=1;t.x=x;t.y=y;t.rotation=(Math.random()-.5)*.18;numL.addChild(t);const vx=(Math.random()-.5)*(o.spread||50),rise=o.rise||(34+Math.random()*26),life=o.life||720,pk=o.pop||1.25;
   tween(life,p=>{t.scale.set(p<.14?back(p/.14)*pk:pk-(p-.14)*.35);t.x=x+vx*ease(p);t.y=y-rise*ease(p);t.alpha=p<.65?1:1-(p-.65)/.35},()=>{numL.removeChild(t);bAlive--;if(dmgFont()&&bpool.length<40)bpool.push(t);else t.destroy()})}
