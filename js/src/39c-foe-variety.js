@@ -47,7 +47,7 @@ function pickChain(e){const L=e.ph2&&e.mvs.p2?e.mvs.p2:e.mvs.ch,pi=vPi();let i=M
  return q}
 /* affix effects on numbers: called from hit / missDmg / scaleMv / enemyAct */
 const afxDm=e=>afx(e,'berserk')&&e.hp<e.max*.5?1.3:1;
-function afxThorns(src,tgt,dealt){if(!S.f||src!==S.f.p||tgt!==S.f.foe||!afx(tgt,'thorns')||dealt<=0)return;const d=Math.min(6,Math.max(1,Math.round(dealt*.12)));src.hp=Math.max(1,src.hp-d);S.log.push(`✷ ${TX('หนามสะท้อน')} ${d}`);if(!window.__auto){try{FX.hurt()}catch(e){}afxPop(TX('หนาม')+' −'+d,'#ff8a3d')}}
+function afxThorns(src,tgt,dealt){if(!S.f||src!==S.f.p||tgt!==S.f.foe||!afx(tgt,'thorns')||dealt<=0)return;const d=Math.min(6*HX,Math.max(1,Math.round(dealt*.12*(MULT?HX/MC_K:1))));src.hp=Math.max(1,src.hp-d);S.log.push(`✷ ${TX('หนามสะท้อน')} ${d}`);if(!window.__auto){try{FX.hurt()}catch(e){}afxPop(TX('หนาม')+' −'+d,'#ff8a3d')}}
 function afxRegen(e){if(!afx(e,'regen')||e.stun||e.hp<=0||e.hp>=e.max)return;const h=Math.max(1,Math.round(e.max*.03));e.hp=Math.min(e.max,e.hp+h);S.log.push(`✚ ${E(e.name)} ${TX('ฟื้นตัว')} ${h}`);if(!window.__auto)afxPop('+'+h,'#3dff9a')}
 function afxPop(t,c){if(typeof document==='undefined')return;const s=document.querySelector('#app .stagewrap');if(!s)return;const d=document.createElement('div');d.className='afxpop';d.style.color=c;d.textContent=t;s.appendChild(d);setTimeout(()=>d.remove(),1200)}
 /* HUD: tags under the enemy name. Berserk glows once it is active */

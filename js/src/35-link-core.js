@@ -47,10 +47,10 @@ const bfOn=()=>!S.isTut&&!(lrnPl()&&runFloor()<4);
 function zdBfStars(F,N){if(!bfOn()||N<2)return[];const n=2,/* v59 tune (bot): 2 ★ per constellation (fights: both segments, boss: 2 of 3) to make up for the removed fork stars */j=[...Array(N).keys()].sort(()=>Math.random()-.5).slice(0,n);return j.map(x=>x*3+1).sort((a,b)=>a-b)}
 function zdNew(F){if(!F||S.isTut)return;const N=zdSegN(F),segs=Array.from({length:N},()=>{const o=zdOpts(F);return{k:o[Math.floor(Math.random()*o.length)],o}}),ck=Array.from({length:N},(_,j)=>j*3+2);
  for(let j=1;j<N;j++)if(segs[j].k===segs[j-1].k){const alt=['A','B','C'].filter(k=>k!==segs[j-1].k&&(segs[j].o.length>1?true:k===segs[j].k));if(alt.length&&segs[j].o.length>1)segs[j].k=alt[Math.floor(Math.random()*alt.length)]}
- const roles=segs.flatMap(g=>RCP[g.k]),bs=zdBfStars(F,N);
+ const roles=MULT?Array(N*3).fill(''):segs.flatMap(g=>RCP[g.k]),bs=MULT?[]:zdBfStars(F,N);/* mult mode: stars have no colour until an equation lights them */
  const pl=(typeof PLANETS!=='undefined'&&S.run&&PLANETS[S.run.pi||0])||{},L=ZPLAN[pl.id]||ZPLAN.ignis,n=(F.zd&&F.zd.n)||0,key=L[(zHash(F.foe.name)+n+(F.foe.ph2?1:0))%L.length],Z=ZSIGN[key];
  F.zd={key,th:Z[0],en:Z[1],pts:zPts(Z[2],N*3),roles,ck,segs,bs,pre:0,i:0,base:0,mult:1,dark:(F.zd&&F.zd.dark)||0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
- if(!window.__auto&&S.f===F){if(N>1||bs.length)setTimeout(()=>S.f===F&&tutShow('zds'),1400);if(bs.length)setTimeout(()=>S.f===F&&tutShow('zbf'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
+ if(!window.__auto&&S.f===F&&!MULT){if(N>1||bs.length)setTimeout(()=>S.f===F&&tutShow('zds'),1400);if(bs.length)setTimeout(()=>S.f===F&&tutShow('zbf'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
 const zdSegI=z=>Math.min(z.segs.length-1,Math.floor(z.i/3));
 const zdFork=z=>!!z&&z.i<z.roles.length&&z.i%3===0&&!z.segs[zdSegI(z)].k;
 const zdBs=(z,i)=>!!(z&&z.bs&&z.bs.includes(i==null?z.i:i));
@@ -58,7 +58,7 @@ const zdWants=F=>{const z=F&&F.zd;if(!z||z.i>=z.roles.length||z.dark>0)return[];
 const zdWant=F=>zdWants(F)[0];
 const zdMatch=(F,id)=>!!(F&&F.zd&&!F.foe.stun&&CARDS[id]&&zdWants(F).includes(CARDS[id].role));
 // how a card will count BEFORE it is applied: {on, cp, lk, ew, off, lost, fev, dk, role, r}
-function zdPeek(F,id){const z=F&&F.zd;if(!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2,bs=zdBs(z),bfp=bs&&!!c.bf?1:0;
+function zdPeek(F,id){const z=F&&F.zd;if(MULT||!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2,bs=zdBs(z),bfp=bs&&!!c.bf?1:0;
  if(c.bf&&!bs)return{bf:1};// v59: buff card off the purple star = base effect, line untouched
  if(z.dark>0&&!F.foe.stun)return{dk:1};
  if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r,bfp};
@@ -80,13 +80,13 @@ function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;
  if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
-function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล็อก!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
+function zdDark(F){const z=F&&F.zd;if(MULT||!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล็อก!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
  if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวถัดไปโดนล็อก · ยิง 1 นัดปลด'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
 function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
  if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
  if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
  if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){reAnim(g,'pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
-function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewT=Date.now();F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
+function echoAdd(F,n){if(MULT||!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewT=Date.now();F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
  softDone('ffn');const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);
@@ -100,7 +100,7 @@ function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';
  F.bfN=(F.bfN||0)+1;if(pw)F.bfP=(F.bfP||0)+1;S.log.push(`<b>★ ${c.n}</b>${pw?' POWERED!':''} ${t}`);
  if(!window.__auto)setTimeout(()=>S.f===F&&(pw?bigText(`★ ${c.sk}!`,'gold',TX(c.bt[1])):FX.bigNum(`★ ${t}`,'gold')),180)}
 // captain (or No.37) speaks short hints with a mood portrait while hints are on
-function zHint(F,k){if(window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
+function zHint(F,k){if(MULT||window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
  const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: Nova Blast!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว ดาวระเบิด!','focus']}[k];
  const L2=k==='next'&&zdBs(F.zd)?[EN?'Boost Star ★: any card connects. A Boost Card gets full power!':'ดาวเสริมพลัง ★ ลงใบไหนก็ต่อได้ การ์ดเสริมได้พลังเต็ม!','hype']:L;if(L2)setTimeout(()=>S.f===F&&bark(who,L2[0],L2[1]),k==='off'?500:200)}
 // v53 hint tiers (Aura): 2 = full (star-coloured glow + best-card nudge), 1 = small colour dot only, 0 = nothing.

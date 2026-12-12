@@ -34,7 +34,7 @@ const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
 function zcol(z,i){if(zdBs(z,i))return`--zc:${ZROLE_C.buf}`;const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
 function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('bf',zdBs(z,i));g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
  el.querySelectorAll('.zl:not(.zdec)').forEach(l=>l.classList.toggle('on',l.dataset.a!=null?Math.max(+l.dataset.a,+l.dataset.b)<z.i:+l.dataset.j<z.i-1));
- const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(gd&&ga&&gb&&z.i%3!==0/* TUM 12 Dec (fb 3): no guide jumping from a finished recipe to the next one; it only links stars of the same recipe */&&!(z.dark>0)&&!F.foe.stun);
+ const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(!MULT&&gd&&ga&&gb&&z.i%3!==0/* TUM 12 Dec (fb 3): no guide jumping from a finished recipe to the next one; it only links stars of the same recipe */&&!(z.dark>0)&&!F.foe.stun);
  if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}
  /* TUM 11 Dec (3C): a chained star cuts the combo line: the link into it (or out of it, on the first star) turns red with a ✕ */
  const gx=el.querySelector('.zgx'),kb=z.dark>0&&!F.foe.stun&&gb&&(ga||el.querySelector(`.zst[data-i="${z.i+1}"]`));
@@ -49,7 +49,7 @@ function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.
  if(needPlace)zdPlaceQ();
  const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
   el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
-  el.querySelector('.zew').innerHTML=echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
+  el.querySelector('.zew').innerHTML=MULT||echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
  if(typeof wildAim==='function')wildAim()}
 /* v88 perf: the board is placed over its slot at the top of the next frame, not right after render() rebuilt the HUD (reading the slot's
    rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
