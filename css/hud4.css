@@ -62,6 +62,7 @@ html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__cost{width:26
 html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__val{font-size:12px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}
 html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__name{font-size:10px!important;opacity:.8}
 html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .slot.v2dbl{flex:0 0 46px!important;width:46px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2dbl .efl{font-size:8px!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
 html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .star-crown{font-size:10px!important}
 /* ---- right thumb column (floats just above the bottom HUD, never moves with the phase) ---- */
 html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate{position:absolute!important;right:10px;bottom:calc(100% + 52px);width:60px!important;height:60px!important;min-height:0!important;padding:0!important;border-radius:50%!important;clip-path:none!important;
