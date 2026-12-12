@@ -10,16 +10,32 @@
 // ---- domMorph: make `root`'s children match `html` while keeping every node that did not change ----
 // Same output as root.innerHTML=html, but unchanged nodes (images, the stage slot with its canvases, panels) stay in place, so the browser
 // only restyles / lays out what really changed and no picture is re-created. A node whose tag, class or data-id differs is replaced
-// whole, so cards that change still get their enter animation. #slot keeps its children (the Pixi canvases live there).
+// whole (restarts its CSS animations), except a node marked data-keep, which only gets its classes patched. #slot keeps its children (the Pixi canvases live there).
+/* v89 perf (TUM 12 Dec: star combo explosion still stutters a little): a ★ nova fills half the break bar, which often starts FEVER, so the
+   battlefield <section class="stagewrap"> switched class (ctrph -> fev ctrph) and was rebuilt whole: the WebGL canvas was moved into a new
+   parent (new compositor layer) and the gun panel, foe info and HUD inside were re-created in the same frame. The hand cards were rebuilt too
+   (on-star / zon / hintme class changes when the board completes and when the next board appears), re-creating each card picture.
+   Those three are now data-keep: same look, same classes, just patched in place. */
 function domMorph(root,html){const t=document.createElement('template');t.innerHTML=html;mphKids(root,t.content)}
-function mphKids(o,n){const oc=[...o.childNodes],nc=[...n.childNodes],m=Math.min(oc.length,nc.length);
- for(let i=0;i<m;i++)mphNode(oc[i],nc[i]);
- for(let i=m;i<oc.length;i++)oc[i].remove();
- for(let i=m;i<nc.length;i++)o.appendChild(nc[i])}
+/* v89: children are matched in order, but a child with an id (#slot holds the Pixi canvas) is matched by its id, so a panel that appears or
+   goes away before it (the FEVER banner inside the battlefield) is inserted/removed around it instead of shifting it onto another node */
+function mphKids(o,n){const nc=[...n.childNodes],nid=new Set();for(const c of nc)if(c.nodeType===1&&c.id)nid.add(c.id);
+ let cur=o.firstChild;
+ for(const c of nc){
+  if(cur&&cur.nodeType===1&&cur.id&&nid.has(cur.id)&&!(c.nodeType===1&&c.id===cur.id)){o.insertBefore(c,cur);continue}// new node before a kept id
+  if(c.nodeType===1&&c.id&&!(cur&&cur.nodeType===1&&cur.id===c.id)){let ex=null;for(let k=cur;k;k=k.nextSibling)if(k.nodeType===1&&k.id===c.id){ex=k;break}
+   if(ex){while(cur!==ex){const x=cur;cur=cur.nextSibling;x.remove()}}}// old nodes before the kept id are gone
+  if(!cur){o.appendChild(c);continue}
+  const nx=cur.nextSibling;mphNode(cur,c);cur=nx}
+ while(cur){const x=cur;cur=cur.nextSibling;x.remove()}}
 function mphNode(o,n){
  if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
  if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
- if(o.getAttribute('class')!==n.getAttribute('class')||o.getAttribute('data-id')!==n.getAttribute('data-id')||o.getAttribute('id')!==n.getAttribute('id')){o.replaceWith(n);return}
+ if(o.getAttribute('data-id')!==n.getAttribute('data-id')||o.getAttribute('id')!==n.getAttribute('id')){o.replaceWith(n);return}
+ if(o.getAttribute('class')!==n.getAttribute('class')){if(!(o.hasAttribute('data-keep')&&n.hasAttribute('data-keep'))){o.replaceWith(n);return}
+  /* data-keep: only the state classes changed, so patch it in place (no new canvas parent / <img>); drop the _cache flags that
+     tickUI/zdCard keep on it, as a fresh node would have none, so they re-apply their classes in this same render */
+  for(const k of Object.keys(o))if(k[0]==='_')delete o[k]}
  const na=n.attributes;for(let i=0;i<na.length;i++){const a=na[i];if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value)}
  const oa=o.attributes;for(let i=oa.length-1;i>=0;i--){const a=oa[i];if(!n.hasAttribute(a.name))o.removeAttribute(a.name)}
  if(o.id==='slot')return;

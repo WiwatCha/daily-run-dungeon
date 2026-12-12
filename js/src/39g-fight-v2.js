@@ -120,8 +120,8 @@ function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(c.bf)return TX(c.b
 function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='atk'?EL.adv(c.el,foe.el):'',mod=pmod(p)[id],jam=pjam(p)[id],ch=p.ch[k]||0,full=ch>=1,
   zm=h3Match(F,id),star=foe.stun&&F.con&&!F.con.done&&F.con.ro&&F.con.ro[F.con.i]===c.role,dis=cardDis(p,k,tut);
  const lk=c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
- return`<div class="slot ${zm?'on-star':''}"><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
- <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
+ return`<div class="slot ${zm?'on-star':''}" data-keep><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
+ <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-keep data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
   <span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ecost(p,id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||'')}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
   ${adv?`<span class="v2c-tag adv">${TX('ชนะทาง')} ${adv}</span>`:''}${mod?`<span class="v2c-tag gild" title="${E(GILD[mod].n)}">✦ ${GILD[mod].i}</span>`:''}${jam?'<span class="v2c-tag jam">JAM +1</span>':''}
   <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span>${v2Val(id)?`<span class="k-card__val">${v2Val(id)}</span>`:''}<span class="k-card__star">${lk}</span></span>
