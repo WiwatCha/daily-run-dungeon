@@ -78,6 +78,25 @@ function lavaGlowSprite(dpr){const k='lglow|'+dpr;if(SCACHE[k])return SCACHE[k];
  const g=cv.getContext('2d');g.scale(dpr,dpr);const gr=g.createRadialGradient(sz/2,sz/2,6,sz/2,sz/2,sz/2);
  gr.addColorStop(0,'rgba(255,122,43,.65)');gr.addColorStop(.55,'rgba(255,122,43,.22)');gr.addColorStop(1,'rgba(255,122,43,0)');
  g.fillStyle=gr;g.fillRect(0,0,sz,sz);return SCACHE[k]=cv}
+/* real obstacle art (art/warp/*.webp, local AI render, TUM 12 Dec): asteroid / space junk / lava / crystal.
+   Pre-rendered ONCE per (art,size,dpr,low,hit) with a danger rim (red = hits you) + dark halo so it pops on the busy
+   planet backdrop. Per frame it is one drawImage, same cost as before. Falls back to the old polygon until loaded. */
+const OBS_ART={rock:['rock_1','rock_2','rock_3','rock_4'],junk:['junk_1','junk_2','junk_3'],lava:['lava_1','lava_2'],crystal:['crys_1','crys_2']};
+const OBS_RIM={rock:'#ff3858',junk:'#ff3858',lava:'#ff6a2b',crystal:'#ff3858'};
+function obsSrc(e){const l=OBS_ART[e.v||e.k];return l?`art/warp/${l[e.ai%l.length]}.webp`:null}
+function obsSprite(e,d,dpr,low,hit){const src=obsSrc(e);if(!src)return null;const im=img(src);if(!im.complete||!im.naturalWidth)return null;
+ const D=Math.round(d),k=`obs|${src}|${D}|${dpr}|${low?1:0}|${hit?1:0}`;if(SCACHE[k])return SCACHE[k];
+ const pad=low?4:Math.ceil(D*.22),sz=D+pad*2,cv=document.createElement('canvas');cv.width=Math.ceil(sz*dpr);cv.height=Math.ceil(sz*dpr);
+ const g=cv.getContext('2d');g.scale(dpr,dpr);
+ /* silhouette tinted with the danger colour */
+ const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;const tg=t.getContext('2d');tg.scale(dpr,dpr);
+ tg.drawImage(im,pad,pad,D,D);tg.globalCompositeOperation='source-in';tg.fillStyle=OBS_RIM[e.v||e.k];tg.fillRect(0,0,sz,sz);
+ if(!low){const h=g.createRadialGradient(sz/2,sz/2,D*.2,sz/2,sz/2,sz/2);h.addColorStop(0,'rgba(2,4,12,.55)');h.addColorStop(1,'rgba(2,4,12,0)');g.fillStyle=h;g.fillRect(0,0,sz,sz);
+  g.save();g.shadowColor=OBS_RIM[e.v||e.k];g.shadowBlur=D*.16;g.globalAlpha=.75;g.drawImage(t,0,0,sz,sz);g.restore()}
+ const o=Math.max(1.5,D*.025);for(let a=0;a<8;a++)g.drawImage(t,Math.cos(a*.785)*o,Math.sin(a*.785)*o,sz,sz);/* crisp outline */
+ g.drawImage(im,pad,pad,D,D);
+ if(hit){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,sz,sz)}
+ return SCACHE[k]={cv,half:sz/2,sz}}
 function bgCache(im,W,H){if(!im||!im.complete||!im.naturalWidth)return null;
  const key=im.src+'|'+W+'|'+H;if(bgCache.k&&bgCache.k[key])return bgCache.k[key];
  bgCache.k=bgCache.k||{};const cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -152,6 +171,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  A=s;
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
  ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);
+ for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
  /* controls */
@@ -191,7 +211,8 @@ function start(){const s=A;if(s.state!=='idle')return;s.state='playing';$(s.root
 function meteor(kind){const s=A,big=kind==='rock'&&Math.random()<.38,r=(kind==='crystal'?26:kind==='lava'?28:big?36:20)*s.sc;
  const verts=[];for(let i=0;i<9;i++){const a=i/9*6.283,rr=r*(.76+Math.random()*.32);verts.push(Math.cos(a)*rr,Math.sin(a)*rr)}
  const hp=kind==='crystal'?6:kind==='lava'?5:big?7:3;
- s.E.add({k:kind,big,x:52+Math.random()*(s.W-104),y:-r-20,vx:(Math.random()-.5)*48,vy:(kind==='crystal'?145:big?115:kind==='lava'?130:175)+Math.random()*55,r,hp,rot:Math.random()*6,vr:(Math.random()-.5)*2.4,verts,hf:0})}
+ const junk=kind==='rock'&&!big&&Math.random()<.3;/* space junk: same rules as a small rock, looks like ship debris */
+ s.E.add({k:kind,v:junk?'junk':null,ai:Math.floor(Math.random()*6),big,x:52+Math.random()*(s.W-104),y:-r-20,vx:(Math.random()-.5)*48,vy:(kind==='crystal'?145:big?115:kind==='lava'?130:175)+Math.random()*55,r,hp,rot:Math.random()*6,vr:(Math.random()-.5)*(junk?4.2:2.4),verts,hf:0})}
 function pod(){const s=A;s.E.add({k:'pod',x:90+Math.random()*(s.W-180),y:-40,vx:(Math.random()-.5)*30,vy:115,r:26*s.sc,hp:3,rot:0,hf:0})}
 function drones(){const s=A,n=s.W>820?4:3,bx=110+Math.random()*(s.W-220),x9=Math.random()<.35,gap=74*s.sc;
  for(let i=0;i<n;i++){const off=i-(n-1)/2;s.E.add({k:'drone',spr:x9?'x9':'hornet',x:Math.max(50,Math.min(s.W-50,bx+off*gap)),y:-50-Math.abs(off)*46,vx:0,vy:135,r:26*s.sc,hp:x9?5:4,ph:Math.random()*6,scd:.9+i*.35,hf:0})}}
@@ -353,6 +374,7 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
    else{c.fillStyle='#ff3858';c.beginPath();c.arc(0,0,22,0,6.283);c.fill()}}
   else{const lava=e.k==='lava';if(lava&&lglow){const gr=e.r*1.9;c.drawImage(lglow,-gr,-gr,gr*2,gr*2)}
    c.rotate(e.rot);
+   const os=obsSprite(e,e.r*(e.v==='junk'?2.8:2.3),s.DPR,low,e.hf>0);if(os){c.drawImage(os.cv,-os.half,-os.half,os.sz,os.sz);c.restore();continue}
    c.fillStyle=e.hf>0?'#fff':e.k==='crystal'?'#1e6e7a':lava?'#7a2a10':'#4a2926';c.strokeStyle=e.k==='crystal'?'#38f2ff':lava?'#ffb03a':'#ff7b4a';c.lineWidth=lava?3.5:2.5;
    const v=e.verts;c.beginPath();c.moveTo(v[0],v[1]);for(let q=2;q<v.length;q+=2)c.lineTo(v[q],v[q+1]);c.closePath();c.fill();c.stroke();
    if(lava){c.fillStyle='rgba(255,176,58,.8)';c.beginPath();c.arc(0,0,e.r*.35,0,6.283);c.fill()}}
