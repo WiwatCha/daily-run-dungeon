@@ -108,8 +108,8 @@ function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||tutBu
   if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*(BOT('tap')??6);while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
  if(F.dirty){F.dirty=0;render()}else tickUI()}
 // ===== v16 commander gun: hold to fire, weak points, core interrupt, overcharge =====
-/* TUM 12 Dec: PC fires with the RIGHT mouse button on the enemy, phones with touch-and-hold on the enemy (no tap shot). Each platform is taught its own way. */
-const gunPC=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gunHow=()=>TX(gunPC()?'คลิกขวาที่ศัตรูเพื่อยิง':'แตะค้างที่ศัตรูเพื่อยิง');
+/* TUM 12 Dec: PC fires with the RIGHT mouse button on the enemy (hold = keep firing). Phones: one tap on the enemy = one shot (TUM 12 Dec, mobile fb: touch-and-hold missed and wasted ammo). Each platform is taught its own way. */
+const gunPC=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gunHow=()=>TX(gunPC()?'คลิกขวาที่ศัตรูเพื่อยิง':'แตะที่ศัตรูเพื่อยิง');
 const GUN={hold:false,pid:null,x:0,y:0,acc:0,ammo:10,rl:0,idle:0,n:0,touch:false,t:0};
 const GUNUP={pw:[()=>TX('ความแรง'),lv=>TX('ดาเมจกระสุน +18% ต่อเลเวล')+` (+${lv*18}%)`,10],mg:[()=>TX('แม็กกาซีน'),lv=>TX('เก็บกระสุนได้มากขึ้น +2 ต่อเลเวล')+` (${8+2*lv})`,5],
  sp:[()=>TX('กระสุนพิเศษ'),lv=>[TX('ถัดไป: กระสุนเจาะเกราะ ยิงจุดอ่อนเติมเกจมึนมากขึ้น'),TX('มี: เจาะเกราะ · ถัดไป: กระสุนพลาสมา ดาเมจ +30%'),TX('มี: เจาะเกราะ + พลาสมา · ถัดไป: กระสุนระเบิด ทุกนัดที่ 6 แรง ×3'),TX('มีครบ: เจาะเกราะ + พลาสมา + ระเบิด')][lv],3]};
@@ -130,8 +130,12 @@ function gunStep(dt){const F=S.f;beatRing(F);if(!F||S.screen!=='fight'){if(GUN.h
  if(F.okT>0){F.okT-=dt}else{const want=F.core?[!free&&GUN.ammo<=0?'coreoff':'core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}}
  GUN.cd=Math.max(-.01,(GUN.cd||0)-dt);GUN.rl=0;if(!free&&GUN.ammo<Math.min(mag,AUTOCAP)&&!S.isTut){GUN.rel=(GUN.rel||0)+dt;if(GUN.rel>=AUTORL){GUN.rel=0;GUN.ammo++}}else GUN.rel=0;
  if(GUN.hold){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
-  if(GUN.cd<=0&&S.f===F&&foe.hp>0){if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}}
+  if(GUN.cd<=0&&S.f===F&&foe.hp>0)gunFire(F,free)}
  ammoUI(free?mag:GUN.ammo,mag,0,free)}
+/* one trigger pull: the hold loop above (PC right button) and a phone tap both come here */
+function gunFire(F,free){const foe=F.foe;if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}
+/* phone tap = exactly one shot where the finger landed; taps closer than 90 ms are one tap (no double fire) */
+function gunTap(x,y){const F=S.f;if(!F||!gunOK()||F.foe.hp<=0)return;const n=performance.now();if(n-(GUN.tapT||0)<90)return;GUN.tapT=n;GUN.x=x;GUN.y=y;GUN.idle=0;const free=F.oc>0;gunFire(F,free);if(S.f===F)ammoUI(free?gunMag():GUN.ammo,gunMag(),0,free)}
 function gunShot(){const F=S.f,{p,foe}=F,sl=document.getElementById('slot');if(!sl)return;const r=sl.getBoundingClientRect(),px=GUN.x-r.left,py=GUN.y-r.top,g=gunP(),oc=F.oc>0;
  const res=FX.shoot(px,py,gunLv(),oc);if(F.core){if(res==='core'){SFX.impact&&SFX.impact();tone(90,.12,'sawtooth',.06)}else{FX.gunNum(px,py,'MISS','core');tone(180,.08,'square',.05)}}if(foe.stun&&F.con&&!F.con.done&&FX.conHit(px,py))conClose(F,'gun');GUN.lr=res;GUN.n++;if(!smp('pew',res==='weak'||res==='core'?.5:.32,res==='weak'||res==='core'?1.12:1))tone(res==='weak'||res==='core'?1500:res==='body'?880:520,.035,res?'square':'triangle',res==='body'?.025:.04);if(!res)return;
  let a=gunBase(F),kind=res;if(res!=='body'||oc||foe.stun){a*=3;if(res==='body')kind='oc'}if(GUN.gold>0&&!oc){a*=2;if(kind==='body')kind='oc';addBreak(.12)}if(F.exp>0&&kind==='body')kind='oc';

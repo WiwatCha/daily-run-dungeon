@@ -4,7 +4,8 @@
    - phase driven (body[data-ph], js/src/39n-hud4.js): enemy attack = cards slide down to a thin strip, the field is ~75% of the screen;
      our turn = cards slide up (transform only, 180 ms), a thin gold turn bar sits on top of the hand
    - one row above the hand: Team HP + shield | energy pips | end turn. No ECG line, no ENERGY box, no empty timer box
-   - right thumb column: ✦ free star, round TEAM ULT button (rainbow ring = gauge), ammo chip
+   - right thumb column: ✦ free star, round TEAM ULT button (rainbow ring = gauge)
+   - ammo chip on the LEFT above Team HP (TUM 12 Dec mobile fb: on the right the energy sword arm covered the x/8 count)
    - cards read by frame colour (red attack / cyan defense / green support), the role word is hidden, value big
    Perf rules (tools/perf/css-lint.mjs): no backdrop-filter, animations only on transform / opacity. */
 @media (orientation:portrait) and (max-width:560px){
@@ -72,7 +73,7 @@ html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top{dis
 html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top::before{content:'ULT';display:block;font:700 13px/1 'Chakra Petch',Kanit;color:#ffe9b3}
 html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top::after{content:attr(data-n);display:block;font:600 10px/1.2 'Chakra Petch',Kanit;color:#cfc4e6}
 html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate:not([disabled]){transform:scale(1.06);box-shadow:0 0 0 2px #ffd166,0 0 18px rgba(255,209,102,.7)!important}
-html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui{position:absolute!important;right:10px;bottom:calc(100% + 14px);height:30px!important;min-height:0!important;width:auto!important;padding:0 9px!important;display:flex!important;align-items:center;gap:6px;transition:opacity .18s}
+html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui{position:absolute!important;left:10px;right:auto!important;bottom:calc(100% + 14px);height:30px!important;min-height:0!important;width:auto!important;padding:0 9px!important;display:flex!important;align-items:center;gap:6px;transition:opacity .18s}
 html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui img{width:22px!important;height:14px!important}
 html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui .gun-plate__k{display:none!important}
 html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui .gun-plate__ammo{font-size:15px!important}
