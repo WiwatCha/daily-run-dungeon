@@ -1638,8 +1638,8 @@ function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(c.bf)return TX(c.b
 function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='atk'?EL.adv(c.el,foe.el):'',mod=pmod(p)[id],jam=pjam(p)[id],ch=p.ch[k]||0,full=ch>=1,
   zm=h3Match(F,id),star=foe.stun&&F.con&&!F.con.done&&F.con.ro&&F.con.ro[F.con.i]===c.role,dis=cardDis(p,k,tut);
  const lk=c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
- return`<div class="slot ${zm?'on-star':''}"><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
- <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
+ return`<div class="slot ${zm?'on-star':''}" data-keep><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
+ <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-keep data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
   <span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ecost(p,id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||'')}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
   ${adv?`<span class="v2c-tag adv">${TX('ชนะทาง')} ${adv}</span>`:''}${mod?`<span class="v2c-tag gild" title="${E(GILD[mod].n)}">✦ ${GILD[mod].i}</span>`:''}${jam?'<span class="v2c-tag jam">JAM +1</span>':''}
   <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span>${v2Val(id)?`<span class="k-card__val">${v2Val(id)}</span>`:''}<span class="k-card__star">${lk}</span></span>
@@ -1793,16 +1793,32 @@ function devStarRow(){if(!DEV_STAR)return'';
 // ---- domMorph: make `root`'s children match `html` while keeping every node that did not change ----
 // Same output as root.innerHTML=html, but unchanged nodes (images, the stage slot with its canvases, panels) stay in place, so the browser
 // only restyles / lays out what really changed and no picture is re-created. A node whose tag, class or data-id differs is replaced
-// whole, so cards that change still get their enter animation. #slot keeps its children (the Pixi canvases live there).
+// whole (restarts its CSS animations), except a node marked data-keep, which only gets its classes patched. #slot keeps its children (the Pixi canvases live there).
+/* v89 perf (TUM 12 Dec: star combo explosion still stutters a little): a ★ nova fills half the break bar, which often starts FEVER, so the
+   battlefield <section class="stagewrap"> switched class (ctrph -> fev ctrph) and was rebuilt whole: the WebGL canvas was moved into a new
+   parent (new compositor layer) and the gun panel, foe info and HUD inside were re-created in the same frame. The hand cards were rebuilt too
+   (on-star / zon / hintme class changes when the board completes and when the next board appears), re-creating each card picture.
+   Those three are now data-keep: same look, same classes, just patched in place. */
 function domMorph(root,html){const t=document.createElement('template');t.innerHTML=html;mphKids(root,t.content)}
-function mphKids(o,n){const oc=[...o.childNodes],nc=[...n.childNodes],m=Math.min(oc.length,nc.length);
- for(let i=0;i<m;i++)mphNode(oc[i],nc[i]);
- for(let i=m;i<oc.length;i++)oc[i].remove();
- for(let i=m;i<nc.length;i++)o.appendChild(nc[i])}
+/* v89: children are matched in order, but a child with an id (#slot holds the Pixi canvas) is matched by its id, so a panel that appears or
+   goes away before it (the FEVER banner inside the battlefield) is inserted/removed around it instead of shifting it onto another node */
+function mphKids(o,n){const nc=[...n.childNodes],nid=new Set();for(const c of nc)if(c.nodeType===1&&c.id)nid.add(c.id);
+ let cur=o.firstChild;
+ for(const c of nc){
+  if(cur&&cur.nodeType===1&&cur.id&&nid.has(cur.id)&&!(c.nodeType===1&&c.id===cur.id)){o.insertBefore(c,cur);continue}// new node before a kept id
+  if(c.nodeType===1&&c.id&&!(cur&&cur.nodeType===1&&cur.id===c.id)){let ex=null;for(let k=cur;k;k=k.nextSibling)if(k.nodeType===1&&k.id===c.id){ex=k;break}
+   if(ex){while(cur!==ex){const x=cur;cur=cur.nextSibling;x.remove()}}}// old nodes before the kept id are gone
+  if(!cur){o.appendChild(c);continue}
+  const nx=cur.nextSibling;mphNode(cur,c);cur=nx}
+ while(cur){const x=cur;cur=cur.nextSibling;x.remove()}}
 function mphNode(o,n){
  if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
  if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
- if(o.getAttribute('class')!==n.getAttribute('class')||o.getAttribute('data-id')!==n.getAttribute('data-id')||o.getAttribute('id')!==n.getAttribute('id')){o.replaceWith(n);return}
+ if(o.getAttribute('data-id')!==n.getAttribute('data-id')||o.getAttribute('id')!==n.getAttribute('id')){o.replaceWith(n);return}
+ if(o.getAttribute('class')!==n.getAttribute('class')){if(!(o.hasAttribute('data-keep')&&n.hasAttribute('data-keep'))){o.replaceWith(n);return}
+  /* data-keep: only the state classes changed, so patch it in place (no new canvas parent / <img>); drop the _cache flags that
+     tickUI/zdCard keep on it, as a fresh node would have none, so they re-apply their classes in this same render */
+  for(const k of Object.keys(o))if(k[0]==='_')delete o[k]}
  const na=n.attributes;for(let i=0;i<na.length;i++){const a=na[i];if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value)}
  const oa=o.attributes;for(let i=oa.length-1;i>=0;i--){const a=oa[i];if(!n.hasAttribute(a.name))o.removeAttribute(a.name)}
  if(o.id==='slot')return;
@@ -2172,7 +2188,7 @@ fight(){const {p,foe}=S.f,ghost=!foe.pat,it=intentOf(foe),lth=lethalNext(S.f),tu
  const st=f=>[f.blk?`<span class="chip blue chblk">${ICO.def} ${f.blk}</span>`:'',f.weak?`<span class="chip">${TX("อ่อนแรง")} ${f.weak}</span>`:'',f.buff?`<span class="chip red">${TX("ทีม +")}${f.buff}</span>`:'',f.charged?`<span class="chip gold">${TX("ชาร์จอยู่")}</span>`:'',f.str?`<span class="chip red">${TX("คลั่ง +")}${f.str}</span>`:''].join(' ');
  let hd=S.isTut?'':track(1);if(!(HUD3&&window.HUD2&&HUD2())&&isFinite(S.f.lim)&&/<div class="o2bar"><i[^>]*><\/i><\/div>/.test(hd)){const rm=Math.max(0,S.f.lim-S.f.time);hd=hd.replace(/<div class="o2bar"><i[^>]*><\/i><\/div>/,`<span class="tlc ${S.f.od?'od':''}"><b class="tli">⏱</b><b id="tlt">${S.f.od?TX('คลั่ง!'):Math.ceil(rm)+TX(' วิ')}</b><span class="tlw"><i id="tlb" style="width:${rm/S.f.lim*100}%"></i></span></span>`)}
  const v2=V2(),v2m=V2M();if(v2||v2m)hd=v2m?v2TopM(S.f):'';
- return hd+`${!v2&&!v2m&&isFinite(S.f.lim)&&!hd.includes('class="tlc')?`<div class="tlim ${S.f.od?'od':''}"><b class="tli">⏱</b><div class="tlw"><i id="tlb" style="width:${Math.max(0,S.f.lim-S.f.time)/S.f.lim*100}%"></i></div><b id="tlt">${S.f.od?TX('คลั่ง!'):Math.ceil(Math.max(0,S.f.lim-S.f.time))+TX(' วิ')}</b></div>`:''}${v2||v2m?'':o2Box()}<div class="fx-l"><div class="zdslot"></div>${v2?v2Wild(S.f):''}${!window.__auto&&!S.isTut?`<div class="encp"><div class="encw-g">${encGauge(S.f)}</div>${encOn(S.f)?`<div class="encw">${encFrame(S.f)}</div>${encLegend()}`:''}</div>`:''}</div>${v2?v2Top(S.f):hudTop(S.f,v2m)}<section class="stagewrap ${foe.stun?'fev':''} ${S.f.ph==='assault'&&!foe.stun?'asl':'ctrph'}">${foe.stun?`<div class="fever"><b>${TX('ศัตรูมึน!')}</b><span>${TX("แตะศัตรูรัวๆ")} <b id="fvc">${S.f.taps||0}</b> HIT${S.f.fmax?' · MAX!':` · ${FVMAX} = MAX`}</span></div>`:''}${v2||v2m?'':'<div id="ammoui" class="ammoui" aria-label="ammo"></div>'}<div id="slot" class="slot ${FX.ok?'':'nofx'}">${FX.ok?'':`<div class="fallback">${ghost?heroArt(foe.face,{tint:1}):foeArtHTML(foe.m)}</div>`}</div>
+ return hd+`${!v2&&!v2m&&isFinite(S.f.lim)&&!hd.includes('class="tlc')?`<div class="tlim ${S.f.od?'od':''}"><b class="tli">⏱</b><div class="tlw"><i id="tlb" style="width:${Math.max(0,S.f.lim-S.f.time)/S.f.lim*100}%"></i></div><b id="tlt">${S.f.od?TX('คลั่ง!'):Math.ceil(Math.max(0,S.f.lim-S.f.time))+TX(' วิ')}</b></div>`:''}${v2||v2m?'':o2Box()}<div class="fx-l"><div class="zdslot"></div>${v2?v2Wild(S.f):''}${!window.__auto&&!S.isTut?`<div class="encp"><div class="encw-g">${encGauge(S.f)}</div>${encOn(S.f)?`<div class="encw">${encFrame(S.f)}</div>${encLegend()}`:''}</div>`:''}</div>${v2?v2Top(S.f):hudTop(S.f,v2m)}<section class="stagewrap ${foe.stun?'fev':''} ${S.f.ph==='assault'&&!foe.stun?'asl':'ctrph'}" data-keep>${foe.stun?`<div class="fever"><b>${TX('ศัตรูมึน!')}</b><span>${TX("แตะศัตรูรัวๆ")} <b id="fvc">${S.f.taps||0}</b> HIT${S.f.fmax?' · MAX!':` · ${FVMAX} = MAX`}</span></div>`:''}${v2||v2m?'':'<div id="ammoui" class="ammoui" aria-label="ammo"></div>'}<div id="slot" class="slot ${FX.ok?'':'nofx'}">${FX.ok?'':`<div class="fallback">${ghost?heroArt(foe.face,{tint:1}):foeArtHTML(foe.m)}</div>`}</div>
  <div class="sui top"><div class="foest"><div class="row tight">${st(foe)}</div></div>
  ${v2?'':sqOn(S.f)?sqOrd(S.f):`<div class="bubble${lth?' lethal':''}">${lth&&!(P.tips&&P.tips.n_lethal)?(setTimeout(()=>tutShow('lethal'),0),''):''}<span class="blab bl-int">${lth?`☠ ${TX('ท่าอันตราย!')}`:TX('ท่าต่อไปของศัตรู')}</span><span class="intent" style="--c:${it.c}">${it.h}<em class="itm" id="itm"></em></span><span class="isub">${it.t}</span><div class="ftimer ${foe.stun?'stun':''}"><i id="ftb" style="width:${Math.min(1,foe.stun?foe.stunT/STUN:foe.t/(foe.T||6))*100}%"></i></div><span class="ftt" id="ftt"></span></div>`}</div>
  ${S.isTut?`<button class="btn sm tutskipb" data-a="tutskip">${TX('ข้ามบทเรียน ⏭')}</button>`:''}${EL.cur?`<div class="fieldfx" style="--fc:${ELEM[EL.cur].c}"></div><div class="sui fieldbar" style="--ec:${ELEM[EL.cur].c}">${ELEM[EL.cur].i} ${TX("สนาม")}${ELEM[EL.cur].f} ${TX("· ธาตุ")}${ELEM[EL.cur].n} +10%</div>`:''}${p.blk?shWall(p.blk):''}<div class="sui ticker">${S.log.slice(-2).join('<br>')}</div>${S.elPop?`<div class="elpop">${TX("ธาตุชนะทาง")} ${S.elPop}</div>`:''}${S.linkPop?`<div class="linkpop">LINK${S.linkPop>1?' ×'+S.linkPop:''}!</div>`:''}<div class="sui mechips">${S.f.sty&&STY[S.f.sty.k]?(S.f.sty.b?bldChipP(S.f):styChip(S.f.sty)):''}${capId()&&!S.isTut&&UNL().cap&&!v2&&!v2m?`<span class="chip capc" title="${E(capTxt(capId()))}">👑 ${CARDS[capId()].n}</span>`:''}${S.f.sty&&S.f.sty.k==='blitz'&&S.f.mom?`<span class="chip red">MOMENTUM ×${S.f.mom}</span>`:''}${S.f.sty&&S.f.sty.k==='bastion'?`<span class="chip blue">COUNTER ${S.f.cc||0}/3</span>`:''}${st(p)}</div></section>
