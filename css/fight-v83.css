@@ -70,3 +70,17 @@ body.qx-on :is(.ecg-live,.fever>b,.v2dome .hx-sh),body.qx-on .ult-segs>i.on::aft
 .qxmc image{image-rendering:pixelated}
 /* v84c element hazard particles */
 .qxhzp{animation:qxhzp .62s ease-out forwards}@keyframes qxhzp{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+/* TUM 12 Dec (fb 6): beat pulse ring on the strike point of every QTE (WAAPI scale+opacity only) */
+#qx .qxbp{fill:none;stroke:#ffd466;stroke-width:3px;opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+/* TUM 12 Dec (fb 4): missed blow stamp at the moment of the hit */
+.qxbpop.mx b{font-size:26px;color:#ff4d6d;text-shadow:0 0 14px #ff2448,0 2px 0 #000;-webkit-text-stroke:0}
+#qx .qxres.stamp.miss{border-top-color:#ff3858;border-bottom-color:#ff3858}
+#qx .qxres.stamp.miss b{background:none;color:#ff3858;-webkit-text-fill-color:#ff3858;font-size:56px;filter:drop-shadow(0 0 18px rgba(255,56,88,.8))}
+@media (orientation:portrait) and (max-width:560px){#qx .qxres.stamp.miss b{font-size:32px!important}}
+/* TUM 12 Dec (fb 2): PARRY ×N tag that grows with the combo (cyan -> gold -> rainbow) */
+.qxcombo{position:fixed;z-index:10000;pointer-events:none;transform:translate(-50%,-50%);animation:qxcb .6s cubic-bezier(.2,1.6,.4,1) forwards;will-change:transform,opacity}
+.qxcombo b{display:block;font:italic 900 30px/1 Kanit,system-ui,sans-serif;letter-spacing:.04em;color:#5fe4ff;text-shadow:0 0 14px rgba(56,242,255,.8),0 3px 0 #000;white-space:nowrap}
+.qxcombo.l2 b{font-size:38px;color:#ffd466;text-shadow:0 0 18px rgba(255,180,0,.9),0 3px 0 #000}
+.qxcombo.l3 b{font-size:46px;background:linear-gradient(90deg,#ff5fd2,#ffd466,#5fffd2,#38f2ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #000)}
+@keyframes qxcb{0%{transform:translate(-50%,-50%) scale(1.8);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+@media (orientation:portrait) and (max-width:560px){.qxcombo b{font-size:22px}.qxcombo.l2 b{font-size:27px}.qxcombo.l3 b{font-size:32px}}
