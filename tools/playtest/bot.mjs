@@ -11,6 +11,7 @@
 //            --device pc|mobile  mobile = touch: slower hands, fewer PERFECT (only with --persona)
 //            --skill mix|perfect|good|miss  --cards best|first|random (first/random = ignores LINK/card choice)  --json out.json  --headed  --verbose
 //            --build blitz|bastion  pick a build and auto-deck for it (needs --q 'build=1')
+//            --mult  multiplier combo mode (same as --q 'mult=1')
 //            --q 'star=1'  URL query, to measure a feature that sits behind a URL switch
 //            --batch N  run N fight steps per browser round-trip (faster)   --jobs N  runs in parallel (default 1)
 //            --stop  end a persona early once its fight win% is clearly off target   --paint  draw every frame (slow; --headed implies it)
@@ -52,14 +53,14 @@ for(const k of PLIST)if(k&&!PERSONAS[k]){console.error('unknown persona '+k+' ·
 // --- tiny static server ---
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg','.mp4':'video/mp4','.wav':'audio/wav'};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
-await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/index.html${opt('q')&&opt('q')!==true?'?'+opt('q'):''}`;// --q 'hud=3&star=1': URL switches to test
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const QS=[opt('q')&&opt('q')!==true?opt('q'):'',opt('mult')?'mult=1':''].filter(Boolean).join('&'),URL_=`http://127.0.0.1:${srv.address().port}/index.html${QS?'?'+QS:''}`;// --mult: multiplier combo mode (cards pick by js/src/39r-mult.js mcBest)// --q 'hud=3&star=1': URL switches to test
 
 const launch={headless:!opt('headed'),args:['--autoplay-policy=no-user-gesture-required','--mute-audio']};
 let browser;try{browser=await pw.chromium.launch(launch)}catch(e){browser=await pw.chromium.launch({...launch,channel:'chrome'})}
 
 // One bot step, run inside the page. Returns a small state snapshot.
 const STEP=async({skill,cards,pz})=>{
- const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;if(F&&!F.__id)F.__id=window.__fid=(window.__fid||0)+1;/* v85: one record per fight object; a squad swaps F.foe every assault, so the foe name is not a fight id */return{fid:F?F.__id:0,scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,pmax:F&&F.p.max,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{swU:F.swU||0,odMax:F.odMax||0,burst:F.burst||0,rN:F.rN||0,nova:F.zd?F.zd.n:0,dkN:F.dkN||0,dkS:F.dkS||0,zm:F.zd?F.zd.mult:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ls:F.lsN||0,cn:(window.__bt||{}).n||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
+ const S=window.__S(),out=()=>{const s=window.__S(),F=s.f;if(F&&!F.__id)F.__id=window.__fid=(window.__fid||0)+1;/* v85: one record per fight object; a squad swaps F.foe every assault, so the foe name is not a fight id */return{fid:F?F.__id:0,scr:s.screen,busy:!!s.busy,room:s.run&&s.run.room,ft:F&&F.time,php:F&&F.p.hp,pmax:F&&F.p.max,fhp:F&&F.foe.hp,fmax:F&&F.foe.max,ftype:F&&F.type,foe:F&&F.foe.name,en:F&&F.p.en,hand:F&&F.p.hand.join(','),done:!!s.done,camp:!!s.camp,x:F?{swU:F.swU||0,odMax:F.odMax||0,burst:F.burst||0,rN:F.rN||0,nova:F.zd?F.zd.n:0,dkN:F.dkN||0,dkS:F.dkS||0,zm:F.zd?F.zd.mult:0,rcpD:Math.round(F.rcpD||0),novaD:Math.round(F.novaD||0),ewG:F.ewG||0,ewU:F.ewU||0,od:F.od||0,brkN:F.brkN||0,ls:F.lsN||0,cn:(window.__bt||{}).n||0,ds:window.__ds||{},pl:F.p.st.atk+F.p.st.def+F.p.st.sup,lk:F.p.st.link,mcMax:F.mcMax||0,mcRel:F.mcRel||0,mcD:Math.round(F.mcD||0),mcPur:F.mcPurN||0}:null,clone:window.__P.camp.clone,clr:window.__P.camp.clear.length}};
  window.__auto=skill;const rnd=(a,b)=>a+Math.random()*(b-a);
  if(S.screen==='fight'&&S.f){
   if(S.les){await window.__act('lesnext',{});return out()}

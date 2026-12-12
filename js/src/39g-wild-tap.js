@@ -1,7 +1,7 @@
 /* ✦ Wildcard v2 (TUM 9 Dec): the player TAPS ✦ to light the blinking star, no card needed. Off by default: ?star=1 turns it on for this tab, ?star=0 turns it off.
    Rule in one line: PERFECT parry/dodge (or a core intercept) = ✦ +1 (holds 2). Tap ✦ (PC: D) in your turn = the next star lights up. Costs no ⚡, adds no multiplier.
    The old rule (✦ spends itself only on a wrong card at the last star of a segment) is skipped while this is on. */
-const WILD2=(()=>{try{const sp=new URLSearchParams(location.search),q=sp.get('star'),qb=sp.get('build');/* builds need the ✦ button */if(qb==='1'||(qb!=='0'&&sessionStorage.getItem('drf-builds')==='1'))return true;if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.setItem('drf-wild2','0');const v=sessionStorage.getItem('drf-wild2');
+const WILD2=(()=>{if(MULT)return false;try{const sp=new URLSearchParams(location.search),q=sp.get('star'),qb=sp.get('build');/* builds need the ✦ button */if(qb==='1'||(qb!=='0'&&sessionStorage.getItem('drf-builds')==='1'))return true;if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.setItem('drf-wild2','0');const v=sessionStorage.getItem('drf-wild2');
  /* TUM 11 Dec: HUD v3 (the approved mockup) has the "✦ จุดดาวอิสระ" button under the board, so ✦ is the tap/key version there by default
     (TUM pressed D and nothing happened: the old passive ✦ had no key). ?star=0 still turns it off. */
  return v==='1'||(v!=='0'&&typeof HUD3!=='undefined'&&HUD3)}catch(e){return false}})();

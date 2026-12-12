@@ -19,7 +19,7 @@ function v2BrkIn(foe){const m=foe.bmax||0,b=Math.floor((foe.brk||0)+1e-6);
 function v2Intent(F){const e=F.foe,it=intentOf(e);let dmg='',nm='';
  if(e.stun){dmg=TX('มึน!');nm=TX('ศัตรูมึน!')}
  else if(F.fl&&F.ph!=='assault'){dmg='×'+F.fl.n;nm=TX('โจมตีรัว')}
- else if(!e.pat){dmg=String(e.intent.dmg)+(e.intent.blk?` · ${ICO.def}${e.intent.blk}`:'');nm=TX('ท่าชุดถัดไป')}
+ else if(!e.pat){dmg=String(e.intent.dmg*HX)+(e.intent.blk?` · ${ICO.def}${e.intent.blk}`:'');nm=TX('ท่าชุดถัดไป')}
  else{const x=curMv(e)||{},hv=heavyNext(F);nm=x.nm?E(x.nm):hv?TX('ท่าหนัก'):'';
   if(x.a)dmg=missDmg(e,x.a*(e.charged?2:1))+(x.h>1?'×'+x.h:'');else if(x.d){dmg=ICO.def+x.d;nm=nm||TX('ตั้งโล่')}else{dmg='×2';nm=nm||TX('ชาร์จ')}
   if(x.ub)nm=TX('ท่าผสม')+' · '+nm}
@@ -95,7 +95,7 @@ function v2WallHit(a,thru,broke){if(window.__auto||typeof document==='undefined'
  document.body.appendChild(el);setTimeout(()=>el.remove(),1150)}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
-function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
+function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';if(MULT){if(t.textContent)t.textContent='';return}
  if(d>=0&&d<3){const f=zFork(z,i),r=zdBs(z,i)?'buf':z.roles[i];const nm=f&&f.length>1?f.map(k=>V2ZN[RCP[k][0]]).join('/'):r?V2ZN[r]:'?';s=(d===0?'★1 ':(d+1)+' ')+TX(nm)}
  if(t.textContent!==s)t.textContent=s})}
 /* the ✦ button under the board (mockup .wild-orb-btn "✦ จุดดาวอิสระ C"). Same action as wildBtn(); the pips show how many ✦ are held
@@ -115,11 +115,11 @@ const V2ECG={normal:'M0 18 L48 18 L56 14 L63 18 L74 18 L80 5 L87 27 L94 13 L101 
 const v2HpMode=p=>{const fr=Math.max(0,p.hp)/p.max;return fr<=.25?'low':fr<=.5?'mid':'normal'};
 const v2Pc=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
 /* card face value, from the same numbers as outChips(): the main effect big, the ตรงดาว (LINK) bonus on the star line */
-function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(c.bf)return TX(c.bt[0]);
+function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(MULT)return mcSideTxt(id);if(c.bf)return TX(c.bt[0]);
  if(e.dmg)return`⚔ ${fmtC(e.dmg*DK)}${e.hits?'×'+e.hits:''}`;if(e.blk)return`🛡 +${e.blk} ${TX('โล่')}`;if(e.heal)return`❤ +${e.heal}`;if(e.buff)return`💪 +${e.buff}`;if(e.weak)return TX('ศัตรูอ่อนแรง');if(e.en)return`⚡ ${TX('เร่งชาร์จ')}`;if(e.draw)return`🃏 ${TX('จั่ว')} ${e.draw}`;return''}
 function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='atk'?EL.adv(c.el,foe.el):'',mod=pmod(p)[id],jam=pjam(p)[id],ch=p.ch[k]||0,full=ch>=1,
   zm=h3Match(F,id),star=foe.stun&&F.con&&!F.con.done&&F.con.ro&&F.con.ro[F.con.i]===c.role,dis=cardDis(p,k,tut);
- const lk=c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
+ const lk=MULT?mcLine(id):c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
  return`<div class="slot ${zm?'on-star':''}" data-keep><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
  <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-keep data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
   <span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ecost(p,id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||'')}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
@@ -127,7 +127,7 @@ function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='
   <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span>${v2Val(id)?`<span class="k-card__val">${v2Val(id)}</span>`:''}<span class="k-card__star">${lk}</span></span>
   <span class="chg" style="--ch:${ch.toFixed(3)}"></span></button></div>`}
 function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Math.floor(sy/25),hm=v2HpMode(p),pc=v2Pc(),tut=tutStep(),foe=F.foe;
- const seg=Math.max(0,Math.ceil(Math.max(0,p.hp)/p.max*12-1e-6)),ce=F.ph==='counter'&&!foe.stun&&isFinite(F.phT),st=foe.stun?'fev':F.ph==='assault'?'asl':'ctr';
+ const seg=Math.max(0,Math.ceil(Math.max(0,p.hp)/p.max*12-1e-6)),ce=MULT?F.ph==='counter'&&isFinite(F.phT)&&(!foe.stun||mcAny(F)):F.ph==='counter'&&!foe.stun&&isFinite(F.phT),st=foe.stun?'fev':F.ph==='assault'?'asl':'ctr';
  const left=`<section class="left-dock"><div class="gun-ult">${v2AmmoPlate(F,pc)}
   <button class="k-glass ult-plate ${full?'full':''}" data-a="sync" ${full&&!S.busy?'':'disabled'}><span class="ult-plate__top tech"><span class="ult-rainbow-txt">✦ TEAM ULT · ${full?'MAX':lv+'/4'}</span>${pc?'<kbd class="k-kbd k-kbd--solid">SPACE</kbd>':''}</span><span class="k-segs ult-segs">${[0,1,2,3].map(j=>`<i class="${sy>=(j+1)*25?'on':''}"></i>`).join('')}</span></button></div>
   <div class="vitals"><div class="k-glass ${hm==='low'?'k-glass--danger':'k-glass--em'} hp-plate hp-${hm} ${p.blk?'hasblk':''}"><div class="vital-top"><span class="vital-lbl tech">${hm==='low'?`⚠ ${TX('HP วิกฤต!')}`:hm==='mid'?`TEAM HP · ${TX('ระวัง')}`:'TEAM HP'}</span>${p.blk?`<em class="v2blk2 tech ${S.wallT&&Date.now()-S.wallT<900?'up':''}" title="${TX('โล่ของทีม: กันดาเมจได้เท่านี้')}"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1 L24 5 Q24 19 13 27 Q2 19 2 5Z"/></svg><b>${p.blk}</b><small>${TX('โล่')}</small></em>`:''}<span class="vital-val tech">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>
@@ -138,7 +138,7 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
  const cards=p.hand.map((id,k)=>v2Card(F,p,id,k,tut)).join(''),dbl=echoSlot(F,p);
  const hand=`<section class="hand v2hand ${inCounter(F)?'':'asl'}" style="--n:${p.hand.length+(dbl?1:0)}">${cards}${dbl?`<div class="slot v2dbl">${dbl}</div>`:''}</section>`;
  const nx=p.draw.slice(-2).reverse();
- const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${TX('จบเทิร์นไว')} (+1⚡)</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
+ const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${MULT?TX('ปล่อยพลัง!'):TX('จบเทิร์นไว')+' (+1⚡)'}</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
   <div class="next-turn"><button class="k-glass next-plate" data-a="nxpeek" aria-label="next"><span class="tech next-plate__h">NEXT 2</span><span class="next-thumbs">${nx.map(id=>`<span class="next-thumb" style="--c:${V2RO[CARDS[id].role]}">${heroArt(id)}</span>`).join('')||'—'}</span></button>
   <div class="k-glass turn-plate st-${st}"><div id="phs" class="phstrip ${st}"><span class="turn-plate__lbl" id="phl">${phLabel(F)}</span><div class="turn-plate__time tech" id="pht"></div><div class="turn-bar"><i id="phb"></i></div></div></div></div></div><div class="sword-box" aria-hidden="true"></div></section>`;
  /* our energy shield: a chamfered glass pane along the top of the dock (v2Pane); it sweeps open from the centre when a shield card lands */
