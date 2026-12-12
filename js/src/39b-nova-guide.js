@@ -49,6 +49,6 @@ if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const nt=setIn
  if(sig!==F.nvSig){F.nvSig=sig;F.nvA=Date.now()}const idle=ours?Date.now()-(F.nvA||Date.now()):0;
  if(F.p.hp<F.p.max*.25)novaTip('lowhp');else if(ours&&S.run&&S.run.sync>=100&&idle>1500)novaTip('ultfull');else if(ours&&(F.p.en||0)>=EN_MAX&&idle>3000)novaTip('enfull');else if(ours&&idle>6000)novaTip('idle')},1000);if(nt&&nt.unref)nt.unref()}
 // controls tip (TUM 12 Dec): once the gun is unlocked (2nd fight on), Nova names the inputs once, per platform. Waits out QTEs, the ultimate and tutorial popups.
-if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const ct=setInterval(()=>{if(window.__auto||typeof document==='undefined'||!document.body)return;if(P.ctlTip2){clearInterval(ct);return}
+if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const ct=setInterval(()=>{if(window.__auto||typeof document==='undefined'||!document.body)return;const ck=gunPC()?'ctlTip2':'ctlTip3';/* phones: tap-to-shoot (12 Dec) is told again once */if(P[ck]){clearInterval(ct);return}
  const F=S.f;if(!F||S.screen!=='fight'||S.isTut||nvBusy()||S.paused||unlStage()<1)return;if(!F.ctlA){F.ctlA=Date.now();return}if(Date.now()-F.ctlA<9000)return;
- novaSay(TX(gunPC()?'คลิกซ้ายลาก = ฟันดาบ · คลิกขวาที่ศัตรู = ยิงปืน':'ปัด = ฟันดาบ · แตะค้างที่ศัตรู = ยิงปืน'),7000);P.ctlTip2=1;saveP()},500);if(ct&&ct.unref)ct.unref()}
+ novaSay(TX(gunPC()?'คลิกซ้ายลาก = ฟันดาบ · คลิกขวาที่ศัตรู = ยิงปืน':'ปัด = ฟันดาบ · แตะที่ศัตรู = ยิงปืน'),7000);P[ck]=1;saveP()},500);if(ct&&ct.unref)ct.unref()}
