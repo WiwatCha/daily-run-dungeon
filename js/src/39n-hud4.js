@@ -7,7 +7,7 @@ if(HUD4&&typeof document!=='undefined'){const on=()=>{try{document.body.classLis
 function h4Sync(){if(!HUD4||typeof document==='undefined'||!document.body)return;const F=S.f,b=document.body;
  const ph=!F||S.screen!=='fight'?'':F.foe&&F.foe.stun?'fever':F.ph==='assault'?'assault':'counter';
  if(ph!==H4.ph){H4.ph=ph;H4.t=performance.now();if(ph)b.dataset.ph=ph;else delete b.dataset.ph}
- if(!ph)return;const ft=document.querySelector('footer.v2bot');if(ft&&ft.dataset.lock===undefined)ft.dataset.lock='🔒 '+TX('ลงการ์ดได้ตอนเทิร์นเรา');
+ if(!ph)return;{const u=String(unlStage());if(b.dataset.unl!==u)b.dataset.unl=u}const ft=document.querySelector('footer.v2bot');if(ft&&ft.dataset.lock===undefined)ft.dataset.lock='🔒 '+TX('ลงการ์ดได้ตอนเทิร์นเรา');
  const up=document.querySelector('footer.v2bot .ult-plate');if(up){const sg=up.querySelectorAll('.ult-segs i'),n=[...sg].filter(i=>i.classList.contains('on')||i.className.trim()).length,u=sg.length?n/sg.length:0;
   if(u!==H4.ult||up.style.getPropertyValue('--ult')===''){H4.ult=u;up.style.setProperty('--ult',u.toFixed(3))}const tp=up.querySelector('.ult-plate__top'),nn=`${n}/${sg.length||4}`;if(tp&&tp.dataset.n!==nn)tp.dataset.n=nn}}
 if(HUD4){const t0=tickUI;tickUI=function(){const r=t0.apply(this,arguments);try{h4Sync()}catch(e){}return r};

@@ -97,11 +97,9 @@ const EPS=[{t:'ตลาดน้ำนีออน',goal:'ช่วยชาว
  lose:[['neptune','ทุกคนปลอดภัยก็พอ'],['nex','พักให้เต็มที่นะ พรุ่งนี้ฉันจะรออยู่บนยอดหอคอย']]}];
 const TUT=[// v50: short, plain steps (Part 1). Part 2/3 = LES below, shown inside real fights
 {t:'<b>เป้าหมาย:</b> ทำให้<b>เลือดศัตรู</b>หมด ก่อนเลือดทีมเราหมด',next:1,freeze:1,hl:'.foeinfo',m:'friendly'},
-{t:'การต่อสู้มี 2 ช่วงสลับกัน<br>🔴 <b>ศัตรูบุก</b> = ปัดป้องตามลูกศร<br>🟢 <b>สวนกลับ</b> = ลงการ์ด (ได้ ⚡ +3)',next:1,freeze:1,hl:'.hand',m:'happy'},
+{t:'การต่อสู้มี 2 ช่วงสลับกัน<br>🔴 <b>ศัตรูบุก</b> = ปัดป้องตามลูกศร<br>🟢 <b>สวนกลับ</b> = ลงการ์ด (⚡ +2 · ปัด <b>PERFECT</b> ได้ ⚡ เพิ่มทีละ 1)',next:1,freeze:1,hl:'.hand',m:'happy'},
 {t:'ตัวเลข <b>⚡</b> บนการ์ด = ราคา<br>⚡ ไม่พอ การ์ดจะมืด<br>ไม่อยากได้ใบไหน <b>ปัดลง</b> เพื่อทิ้ง (คอม: คลิกขวา)',next:1,freeze:1,hl:'.hand .cost',m:'thinking'},
-{t:'🔫 <b>ปืน:</b> กดค้างที่ศัตรูเพื่อยิง<br>การ์ด<b class="rc-atk">โจมตี</b> = กระสุน +3<br>ยิงโดน<b>จุดที่กระพริบ</b> = แรง ×3',next:1,freeze:1,hl:'#ammoui',m:'scheming'},
 {t:'ลองเลย! แตะการ์ด<b>เมอร์คิวรี</b>ที่กระพริบ',need:'mercury',freeze:1,hl:'.hand .tutpick',m:'thumbsup'},
-{t:'ได้กระสุนแล้ว! <b>กดค้างที่ศัตรู</b>เพื่อยิง<br>เล็ง<b>จุดที่กระพริบ</b>',need:'shoot',freeze:1,hl:'#slot',m:'happy'},
 {t:'<b class="rc-atk">การ์ดโจมตี</b> = ดาเมจสูง + เติมเกจมึน<br>แต่อย่าลืม<b>ตั้งโล่</b>ก่อนศัตรูบุก',next:1,freeze:1,hl:'.foeinfo',m:'thinking'},
 {t:'<b>แถบใต้ชื่อศัตรู</b> = เวลาก่อนศัตรูบุก<br>แตะ<b>เซดนา</b> (การ์ด<b class="rc-def">ป้องกัน</b>) เพื่อตั้งโล่',need:'sedna',freeze:1,hl:'.hand .tutpick',m:'panic'},
 {t:'ศัตรูบุก! รอ<b>วงแดงหดเข้าวงทอง</b> แล้ว<b>ปัดตามลูกศร</b><br><b>PERFECT</b> = ไม่โดนเลย + การ์ด 1 ใบเรืองทอง',need:'parry',freeze:0,m:'shocked'}];

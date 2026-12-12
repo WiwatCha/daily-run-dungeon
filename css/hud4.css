@@ -93,6 +93,11 @@ html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot :is(.v2wm,.ul
 html body.hud4.hud3[data-view=fight][data-ph=counter] footer.v2bot .v2hand{transform:none!important;opacity:1!important}
 /* ---- one message at a time in the field ---- */
 html body.hud4.hud3[data-view=fight] .stagewrap .bubble .ftimer{display:none!important}
+/* unlock ladder (js/src/39p-unlock.js): what a new player has not met yet is not on screen */
+html body.hud4.hud3[data-view=fight][data-unl="0"] footer.v2bot #ammoui{display:none!important}
+html body.hud4.hud3[data-view=fight]:is([data-unl="0"],[data-unl="1"]) footer.v2bot .v2wm{display:none!important}
+html body.hud4.hud3[data-view=fight]:is([data-unl="0"],[data-unl="1"],[data-unl="2"],[data-unl="3"]) footer.v2bot .ult-plate{display:none!important}
+html body.hud4.hud3[data-view=fight]:is([data-unl="0"],[data-unl="1"],[data-unl="2"]) footer.v2bot .v2hand .slot.v2dbl{display:none!important}
 /* critical HP: crimson HP plate */
 html body.hud4.hud3[data-view=fight] footer.v2bot.hp-low .hp-plate .vital-val,html body.hud4.hud3[data-view=fight] footer.v2bot.hp-crit .hp-plate .vital-val{color:#ff8b9b!important}
 }
