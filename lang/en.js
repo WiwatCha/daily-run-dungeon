@@ -768,7 +768,7 @@ Object.assign(window.I18N.en,{
 'ข้าม ⏭':'Skip ⏭'});
 // v16 gun / dodge / core
 Object.assign(window.I18N.en,{
-'หลบได้!':'DODGED!','โดนเต็มๆ!':'DIRECT HIT!','บล็อกไม่ได้! <b>ปัดหลบตามลูกศรสีเขียว</b> ตอนวงแดงชนวงขาว':'Unblockable! <b>Swipe along the green arrow</b> when the red ring hits the white one','<b>เร็วไป!</b> ศัตรูตามทัน':'<b>Too early!</b> It tracked you',
+'ไม่ได้หลบ':'Not dodged','ไม่ได้หลบ!':'NOT DODGED!','ท่าใหม่ ครั้งแรกไม่เสียเลือด':'New move: no damage this first time','ท่าใหม่ ครั้งแรกลดดาเมจให้':'New move: damage reduced this first time','ครั้งหน้าต้องปัดหลบ':'swipe to dodge next time','หลบได้!':'DODGED!','โดนเต็มๆ!':'DIRECT HIT!','บล็อกไม่ได้! <b>ปัดหลบตามลูกศรสีเขียว</b> ตอนวงแดงชนวงขาว':'Unblockable! <b>Swipe along the green arrow</b> when the red ring hits the white one','<b>เร็วไป!</b> ศัตรูตามทัน':'<b>Too early!</b> It tracked you',
 'กดค้างยิงจุดอ่อนกลางตัว!':'Hold to fire at the core!','⚠ ศัตรูชาร์จท่าหนัก!':'⚠ Heavy attack charging!','กดค้างยิงแกนสีแดงให้โดน':'Hold fire on the red core','นัด เพื่อสกัดกั้น!':'hits to intercept it!',
 'สกัดกั้นสำเร็จ!':'INTERCEPTED!','ขัดจังหวะท่าหนัก':'Heavy attack cancelled','⚠ บล็อกไม่ได้!':'⚠ UNBLOCKABLE!','ปัดหลบตามลูกศรสีเขียว ตอนวงแดงชนวงขาว':'Swipe along the green arrow when the red ring hits the white one','หลบ!':'DODGE!',
 'สวนกลับ':'Counter',' · ปืนโอเวอร์ชาร์จ 5 วิ!':' · Gun OVERCHARGE 5s!','ท่านี้บล็อกไม่ได้ ต้องหลบเท่านั้น':'This attack cannot be blocked. Dodge it!',
