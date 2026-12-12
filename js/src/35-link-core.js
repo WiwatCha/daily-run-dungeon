@@ -81,16 +81,16 @@ function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;
 function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
 function zdDark(F){const z=F&&F.zd;if(!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล็อก!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
- if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวโดนล็อก! ยิงปืนปลดล็อก'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
+ if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวถัดไปโดนล็อก · ยิง 1 นัดปลด'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
 function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
  if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
  if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
  if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){reAnim(g,'pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
 function echoAdd(F,n){if(!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewT=Date.now();F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
 function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
- const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
+ softDone('ffn');const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
  F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);
- if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',kill?TX('ต่อดาวครบรูป = ชนะ! นี่คือหัวใจของการต่อสู้'):`${zName(z)} ${TX('สว่างครบ!')} ${dDmg(d)}`);FX.flash('#ffffff',kill?.8:.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
+ if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',kill?TX('ต่อดาวครบรูป = ชนะ! นี่คือหัวใจของการต่อสู้'):`${TX('ต่อดาวครบรูป')} · ${dDmg(d)}`);FX.flash('#ffffff',kill?.8:.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
  if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
 // v59 Buff card effects. pw = played on the purple ★ star (powered).
 function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';

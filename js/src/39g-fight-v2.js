@@ -147,7 +147,7 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
 /* TUM 12 Dec: the plate is drawn filled on every HUD render (it used to start empty and only gunStep() filled it during the
    counter phase, so it vanished whenever the HUD re-rendered in assault/QTE). data-k matches ammoUI()'s key so live updates still work. */
 function v2AmmoPlate(F,pc){const mag=gunMag(),oc=(F.oc||0)>0,n=oc?mag:Math.max(0,GUN.ammo|0),gd=Math.min(n,GUN.gold||0);
- return`<div class="k-glass gun-plate ${oc?'oc':n<=0?'empty':n<=2?'low':''}" id="ammoui" data-k="${n+'/'+mag+'/'+gd+(oc?'o':'')}" title="${pc?TX('คลิกขวาเพื่อยิงศัตรู'):TX('แตะศัตรู = ยิง')}">${v2Ammo(n,mag,oc)}</div>`}
+ return`<div class="k-glass gun-plate ${oc?'oc':n<=0?'empty':n<=2?'low':''}" id="ammoui" data-k="${n+'/'+mag+'/'+gd+(oc?'o':'')}" title="${gunHow()}">${v2Ammo(n,mag,oc)}</div>`}
 /* ammo plate (mockup .gun-plate): written by ammoUI() into #ammoui */
 const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
 /* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
