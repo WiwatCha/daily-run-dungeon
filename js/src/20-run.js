@@ -5,7 +5,9 @@ const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
 const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
 const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
 const foeArt=foe=>{const b=bossArt();return b?['boss'+b,`art/foes/${b}boss.webp`]:foe.pat?['foe'+foe.m.id,foeSrc(foe.m)]:['echo'+foe.face,heroSrc(foe.face,{tint:1,px:512})]};
-const moodMap=()=>{const F=S.f;if(!F)return null;const b=bossArt(),id=b?b+'boss':F.foe.m&&MOODF.includes(F.foe.m.id)?F.foe.m.id:null;if(!id)return null;const o={};['angry','sneer','dazed','lunge'].forEach(k=>o[k]=`art/foes/${id}_${k}.webp`);return o};
+const moodMap=()=>{const F=S.f;if(!F)return null;const b=bossArt(),id=b?b+'boss':F.foe.m&&MOODF.includes(F.foe.m.id)?F.foe.m.id:null;if(!id)return null;const o={};['angry','sneer','dazed','lunge'].forEach(k=>{if(!(MOODX[id]||[]).includes(k))o[k]=`art/foes/${id}_${k}.webp`});return o};
+/* TUM 12 Dec (fb 1): these mood pictures repaint the body (Reaper turns from green to red, Raven from violet to red), so players think a new enemy appeared. They keep their own body; the red glow around it still says "angry" */
+const MOODX={reaper:['angry','lunge'],raven:['angry','lunge']};
 // NOVA avatar portrait for her lines; mood = 3rd item of the line (art/nova/<mood>.webp)
 const NOVA_MOODS=['friendly','flustered','shocked','happy','panic','confused','scheming','thinking','crying','annoyed','error','worried','glitch','dizzy','thumbsup'];
 function capAv(id,m){return`<div class="novaav capav c-${id} m-${m||'ready'}"><img src="${avSrc(id,m||'ready')}" alt="" draggable="false"></div>`}

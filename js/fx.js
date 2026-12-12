@@ -220,7 +220,7 @@ window.FX=(function(){
  api.foeTop=()=>{/* v83: page point just above the foe's head (result slot) */if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stR(),k=r.width/(stageApp.screen.width||r.width);if(!b.width||!r.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+b.y*k}};
  api.foeMid=()=>{if(!api.ok||!foeS||!foeS.parent||!stageApp)return null;const b=foeS.getBounds(),r=stR(),k=r.width/(stageApp.screen.width||r.width);if(!b.width||!r.width)return null;return{x:r.left+(b.x+b.width/2)*k,y:r.top+(b.y+b.height*.45)*k,w:b.width*k}};
  api.stageBox=()=>{try{const r=stageApp&&stageApp.canvas&&stR();return r&&r.width?{l:r.left,t:r.top,r:r.right,b:r.bottom}:null}catch(e){return null}};/* v74 battle view rect (first-person sword) */
- api.hitStop=ms=>{hitStop=Math.max(hitStop,ms||0)};api.slowMo=(ms,k)=>{try{const tk=stageApp&&stageApp.ticker;if(!tk)return;tk.speed=k||.25;clearTimeout(api._sm);api._sm=setTimeout(()=>{tk.speed=1},ms||450)}catch(e){}};/* v78 dodge bullet time */api.shakeK=(a,t)=>{try{shake(a,t)}catch(e){}};/* v72 blade parry clash */
+ api.hitStop=ms=>{hitStop=Math.max(hitStop,ms||0)};/* TUM 12 Dec (fb 2): finisher of a parried combo = 2-frame black/white impact frame + the foe reels back */api.impact=()=>{if(api.ok)impactFrame()};api.knock=v=>{if(api.ok)kb=v||36};api.slowMo=(ms,k)=>{try{const tk=stageApp&&stageApp.ticker;if(!tk)return;tk.speed=k||.25;clearTimeout(api._sm);api._sm=setTimeout(()=>{tk.speed=1},ms||450)}catch(e){}};/* v78 dodge bullet time */api.shakeK=(a,t)=>{try{shake(a,t)}catch(e){}};/* v72 blade parry clash */
  api.foeImpact=(res,inc)=>{if(!api.ok)return;try{window.RIG&&RIG.impact(res,inc)}catch(e){}};
  api.foeMove=(mv,c,nm)=>{if(!api.ok||!foeS.texture)return;try{if(nm&&window.RIG&&RIG.wind(nm))return}catch(e){}const C=c||'#ff4d6d',cx=W/2,cy=H*.5;mvA++;const end=()=>{mvA=Math.max(0,mvA-1);if(!mvA)mvO={x:0,y:0,r:0,s:1}};
   const orb=(s0)=>{const o=new PIXI.Sprite(SOFT);o.anchor.set(.5);o.blendMode='add';o.tint=col(C);o.scale.set(s0||.5);fxL.addChild(o);return o};
@@ -290,10 +290,10 @@ window.FX=(function(){
   const ok=res==='perfect'||res==='good';if(ok)katana(ix,H*.7,res,type==='ranged',type==='ranged'?[fx0,fy0]:null);
   if(ok){}else if(type==='ranged'){const ey=iy,beam=new PIXI.Graphics();beam.moveTo(fx0,fy0).lineTo(ix,ey).stroke({width:22,color:0xff2050,alpha:.45}).moveTo(fx0,fy0).lineTo(ix,ey).stroke({width:6,color:0xffffff});beam.blendMode='add';fxL.addChild(beam);tween(240,p=>{beam.alpha=1-p},()=>beam.destroy())}
   else{tween(220,p=>{foeC.scale.set(1+Math.sin(p*Math.PI)*.32)});for(let i=0;i<3;i++)setTimeout(()=>slash(ix+(i-1)*44,iy-24,-.95+i*.18,'#ff2050',W*.75),i*45)}
-  if(res==='perfect'){setTimeout(()=>{speedLines('#ffd166',ix,H*.7);num('COUNTER!',W/2,H*.6,'#ffd166',true)},200);
+  if(res==='perfect'){setTimeout(()=>speedLines('#ffd166',ix,H*.7),200);
    if(type==='ranged'){const o=new PIXI.Sprite(SOFT);o.anchor.set(.5);o.blendMode='add';o.tint=0xffd166;o.scale.set(1.3);fxL.addChild(o);tween(260,p=>{o.x=ix+(fx0-ix)*p;o.y=iy-30+(fy0-iy+30)*p},()=>{o.destroy();glowBurst(fx0,fy0,'#ffd166',3);sparks(fx0,fy0,22,'#ffd166',9);kb=36;shake(14)})}
    else{kb=36;setTimeout(()=>sparks(fx0,fy0,18,'#ffd166',8),120)}}
-  else if(res==='good'){setTimeout(()=>num('PARRY',W/2,H*.6,'#7fd4ff'),200)}
+  else if(res==='good'){}
   else{ovSlash('#ff2050');shake(26,450);vign.clear().rect(0,0,W,H).fill({color:0xff0030,alpha:.6});vign.alpha=1;tween(520,p=>{vign.alpha=1-p});sparks(ix,iy,26,'#ff4d6d',10);api.flash('#ff2040',.35)}};
 
  api.setStun=on=>{if(!api.ok)return;if(stunC){for(const q of [...stunC.children])staticTxtPut(q);stunC.destroy();stunC=null}foeS.tint=0xffffff;if(!on)return;stunC=new PIXI.Container();for(let i=0;i<5;i++){const q=staticTxtSprite('STAR','★',24,'#ffd166');stunC.addChild(q)}numL.addChild(stunC);foeS.tint=0xa8aec4};
