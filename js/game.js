@@ -1878,6 +1878,23 @@ function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)r
  if(b&&run&&run.pi===b.pi&&!run.train&&pi===b.pi){if(b.o2)run.o2=(run.o2max||100)+b.o2;if(b.ace)run.warpAce=1;P.warpBuf=null;saveP()}return out}}
 {const f0=startFight;startFight=function(){const out=f0.apply(this,arguments),run=S.run;
  if(run&&run.warpAce&&S.f&&S.f.p){run.warpAce=0;S.f.p.blk=(S.f.p.blk||0)+6;setTimeout(()=>S.screen==='fight'&&bigText('★ ACE PILOT','gold',TX('โล่เริ่มด่าน +6 จาก STARLIGHT WARP')),900)}return out}}
+/* v90 perf meter (TUM 12 Dec: phone gets hot and drops frames; plan step 1 = measure before fixing).
+   ?perf=1 shows a small read-out in the top-left corner (kept for the tab, ?perf=0 hides it):
+     fps · p95 frame time · long frames (>50 ms) · running CSS/Web animations · DOM nodes · graphics tier.
+   It uses its own requestAnimationFrame only while switched on, and writes the text twice a second, so it barely costs anything.
+   tools/perf/budget.mjs reads the same numbers from window.__perf. */
+const PERFM=(()=>{let on=false;try{const q=new URLSearchParams(location.search).get('perf');if(q==='1')sessionStorage.setItem('drf-perf','1');else if(q==='0')sessionStorage.removeItem('drf-perf');on=sessionStorage.getItem('drf-perf')==='1'}catch(e){}
+ const st={on,dts:[],long:0,frames:0,t0:0,last:0,fps:0,p95:0,anims:0,nodes:0,hz:0};window.__perf=st;if(!on||typeof document==='undefined')return st;
+ let el=null,lastTxt=0;
+ const anims=()=>{try{return document.getAnimations().filter(a=>a.playState==='running').length}catch(e){return -1}};
+ const tier=()=>window.LOW?'low':window.LITE?'lite':'high';
+ const tick=t=>{if(st.last){const dt=t-st.last;st.dts.push(dt);if(st.dts.length>240)st.dts.shift();if(dt>50)st.long++;st.frames++}else st.t0=t;st.last=t;
+  if(t-lastTxt>=500){const n=st.dts.length;if(n){const s=[...st.dts].sort((a,b)=>a-b);st.p95=s[Math.min(n-1,Math.floor(n*.95))];const avg=st.dts.reduce((a,b)=>a+b,0)/n;st.fps=Math.round(1000/avg);st.hz=Math.round(1000/s[Math.floor(n*.1)])}
+   st.anims=anims();st.nodes=document.getElementsByTagName('*').length;lastTxt=t;
+   if(!el&&document.body){el=document.createElement('div');el.id='perfm';el.style.cssText='position:fixed;left:4px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:99999;pointer-events:none;font:600 10px/1.25 ui-monospace,Menlo,monospace;color:#d7ffe9;background:#000b;padding:3px 6px;border-radius:4px;white-space:pre';document.body.appendChild(el)}
+   if(el){const mins=Math.max(1/60,(t-st.t0)/60000);el.textContent=`${st.fps} fps (${st.hz}Hz)  p95 ${st.p95.toFixed(1)}ms\nlong ${st.long} (${(st.long/mins).toFixed(1)}/min)  anim ${st.anims}\nnodes ${st.nodes}  gfx ${tier()}`;el.style.color=st.p95>20||st.anims>12?'#ffb3be':'#d7ffe9'}}
+  requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);return st})();
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
