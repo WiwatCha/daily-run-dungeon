@@ -80,17 +80,19 @@ function zdV2SVG(z){const W=ZV_W,L=zdV2Lay(z),H=L.H,inV=p=>p[0]>=10&&p[0]<=W-10&
 /* TUM 11 Dec (3C): a chained star wears two steel chains crossed over it + a red padlock (shown only on .dk) */
 const ZCH3=(()=>{const ln=(x1,y1,x2,y2,n)=>{let o='';const a=(Math.atan2(y2-y1,x2-x1)*180/Math.PI).toFixed(0);for(let i=0;i<=n;i++){const x=(x1+(x2-x1)*i/n).toFixed(1),y=(y1+(y2-y1)*i/n).toFixed(1),f=i%2===0;o+=`<ellipse cx="${x}" cy="${y}" rx="${f?4.6:3.8}" ry="${f?2.6:1.2}" transform="rotate(${a} ${x} ${y})"/>`}return o};
  return`<g class="zch3" aria-hidden="true"><g class="zch3l">${ln(-17,-17,17,17,6)}${ln(17,-17,-17,17,6)}</g><g class="zch3k" transform="translate(15 13)"><path d="M-4.5 -1.5 V-5 A4.5 4.5 0 0 1 4.5 -5 V-1.5"/><rect x="-6.5" y="-2" width="13" height="10" rx="2"/><circle cx="0" cy="2.4" r="1.6"/></g></g>`})();
-/* honeycomb barrier cells (built once): pointy-top hexes, 2 staggered rows, sorted centre-out so the lit share grows from the middle */
-const V2HC=(()=>{const R=15,w=Math.sqrt(3)*R,c=[];for(let r=0;r<2;r++)for(let x=-w;x<1600+w;x+=w){const cx=x+(r?w/2:0),cy=r?20:43;c.push({cx,cy,d:Math.abs(cx-800)})}
- c.sort((a,b)=>a.d-b.d);return c.map((q,k)=>({p:Array.from({length:6},(_,j)=>{const a=Math.PI/3*j-Math.PI/2;return(q.cx+R*.92*Math.cos(a)).toFixed(1)+','+(q.cy+R*.92*Math.sin(a)).toFixed(1)}).join(' '),d:(q.d/800*.35).toFixed(2),t:(k*7)%5}))})();
-let v2HiveK='',v2HiveS='';
-function v2Hive(f,up){const n=Math.round(V2HC.length*Math.max(.12,f)),k=n+'|'+(up?1:0);if(k!==v2HiveK){v2HiveK=k;
- let off='',on='',gl='',s1='',s3='';
- for(let i=0;i<V2HC.length;i++){const c=V2HC[i];
-  if(i>=n){off+=`<polygon points="${c.p}"/>`}
-  else{const st=up?` style="--d:${c.d}s"`:'';on+=`<polygon class="hx on"${st} points="${c.p}"/>`;gl+=`<polygon points="${c.p}"/>`;
-   if(c.t===1)s1+=`<polygon points="${c.p}"/>`;else if(c.t===3)s3+=`<polygon points="${c.p}"/>`}}
- v2HiveS=`<div class="v2dome ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="xMidYMax slice"><g class="hx-off">${off}</g><g class="hx-gl">${gl}</g><g class="hx-on">${on}</g><g class="hx-sh s1">${s1}</g><g class="hx-sh s3">${s3}</g></svg></div>`}return v2HiveS}
+/* TUM 12 Dec (mockup B): our shield is one thin chamfered glass pane along the top of the dock. Lit width grows from the
+   centre in proportion to the shield; a dashed guide shows the full wall. One static SVG (no looping animation, no filter). */
+let v2PaneK='',v2PaneS='';
+function v2Pane(f,up){const w=Math.round(1600*Math.max(.12,Math.min(1,f))),k=w+'|'+(up?1:0);if(k!==v2PaneK){v2PaneK=k;
+ const x0=800-w/2,x1=800+w/2,c=Math.min(18,w/6),pts=`${x0+c},10 ${x1-c},10 ${x1},28 ${x1},64 ${x0},64 ${x0},28`,edge=`M${x0} 28 L${x0+c} 10 H${x1-c} L${x1} 28`;
+ v2PaneS=`<div class="v2dome v2pane ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="none"><defs><linearGradient id="v2pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff1ff" stop-opacity=".42"/><stop offset=".35" stop-color="#3db9ff" stop-opacity=".16"/><stop offset="1" stop-color="#3db9ff" stop-opacity="0"/></linearGradient><pattern id="v2pp" width="14" height="64" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect width="1.2" height="64" fill="#bff6ff" opacity=".1"/></pattern></defs>
+ <path class="pn-off" d="M0 10 H1600"/><g class="pn-g"><polygon points="${pts}" fill="url(#v2pg)"/><polygon points="${pts}" fill="url(#v2pp)"/><path class="pn-gl" d="${edge}"/><path class="pn-ln" d="${edge}"/></g></svg></div>`}return v2PaneS}
+/* the shield takes a hit: a flash + cracks where it landed on the pane, and a chip "🛡 โล่กันได้ −N" (+ red "−M ทะลุ" for what got through).
+   Drawn in a short-lived fixed layer over the pane so a HUD re-render can't cut it off; removed after ~1.1s. */
+function v2WallHit(a,thru,broke){if(window.__auto||typeof document==='undefined')return;const d=document.querySelector('#app .v2bot .v2dome');if(!d)return;const r=d.getBoundingClientRect();if(r.width<10)return;
+ const x=r.left+r.width*(.36+Math.random()*.28),y=r.top+Math.min(r.height*.2,12),el=document.createElement('div');el.className='v2wh'+(broke?' broke':'');el.style.left=x+'px';el.style.top=y+'px';
+ el.innerHTML=`<i class="wh-fl"></i><i class="wh-bar"></i><svg class="wh-ck" viewBox="-40 -10 80 40" aria-hidden="true"><path d="M0 0 L-14 14 L-24 18 M0 0 L12 12 L26 15 M0 0 L-3 24"/></svg><span class="wh-chip tech"><span class="wh-ab"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1 L24 5 Q24 19 13 27 Q2 19 2 5Z"/></svg>${broke?TX('โล่แตก!')+' ':''}${TX('โล่กันได้')} <b>−${a}</b></span>${thru>0?`<span class="wh-th">−${thru} <small>${TX('ทะลุ')}</small></span>`:''}</span>`;
+ document.body.appendChild(el);setTimeout(()=>el.remove(),1150)}
 const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
 function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';
@@ -139,9 +141,8 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
  const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${TX('จบเทิร์นไว')} (+1⚡)</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
   <div class="next-turn"><button class="k-glass next-plate" data-a="nxpeek" aria-label="next"><span class="tech next-plate__h">NEXT 2</span><span class="next-thumbs">${nx.map(id=>`<span class="next-thumb" style="--c:${V2RO[CARDS[id].role]}">${heroArt(id)}</span>`).join('')||'—'}</span></button>
   <div class="k-glass turn-plate st-${st}"><div id="phs" class="phstrip ${st}"><span class="turn-plate__lbl" id="phl">${phLabel(F)}</span><div class="turn-plate__time tech" id="pht"></div><div class="turn-bar"><i id="phb"></i></div></div></div></div></div><div class="sword-box" aria-hidden="true"></div></section>`;
- /* TUM 11 Dec (6A, revised): our energy shield is a honeycomb barrier along the bottom edge of the battlefield: real hex cells
-    with bright rims, lit from the centre out in proportion to the shield (dim cells = shield used up); it sweeps up when a shield card lands */
- const dome=p.blk>0?v2Hive(Math.min(1,p.blk/Math.max(10,F.blkMax||p.blk)),S.wallT&&Date.now()-S.wallT<900):'';
+ /* our energy shield: a chamfered glass pane along the top of the dock (v2Pane); it sweeps open from the centre when a shield card lands */
+ const dome=p.blk>0?v2Pane(Math.min(1,p.blk/Math.max(10,F.blkMax||p.blk)),S.wallT&&Date.now()-S.wallT<900):'';
  return`<footer class="v2bot hp-${hm}">${dome}${hm==='low'?'<div class="v2vig" aria-hidden="true"></div>':''}${V2M()?`<div class="v2wm">${v2Wild(F)}</div>`:''}${left}${hand}${right}</footer>`}
 /* TUM 12 Dec: the plate is drawn filled on every HUD render (it used to start empty and only gunStep() filled it during the
    counter phase, so it vanished whenever the HUD re-rendered in assault/QTE). data-k matches ammoUI()'s key so live updates still work. */

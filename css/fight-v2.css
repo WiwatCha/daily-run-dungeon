@@ -545,24 +545,36 @@ body.hud3[data-view=fight] .v2bot .v2blk2 small{font:700 12px Kanit,sans-serif;c
 body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:v2blkUp .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes v2blkUp{from{transform:translateX(-50%) scale(1.6);filter:brightness(2)}}
 body.hud3[data-view=fight] .v2bot .v2dome{position:absolute;left:0;right:0;bottom:calc(100% - 6px);height:58px;pointer-events:none;overflow:hidden;contain:layout style paint}
-body.hud3[data-view=fight] .v2bot .v2dome svg{width:100%;height:100%;display:block}
-body.hud3[data-view=fight] .v2bot .v2dome .hx-off{fill:rgba(61,185,255,.04);stroke:rgba(127,233,255,.18);stroke-width:1.4}
-body.hud3[data-view=fight] .v2bot .v2dome .hx-gl{fill:none;stroke:rgba(61,185,255,.34);stroke-width:6;stroke-linejoin:round}
-body.hud3[data-view=fight] .v2bot .v2dome .hx.on{fill:rgba(61,185,255,.22);stroke:#9ff1ff;stroke-width:2}
-body.hud3[data-view=fight] .v2bot .v2dome .hx-sh{fill:rgba(191,246,255,.34);stroke:none;will-change:opacity;animation:hxShO 2.4s ease-in-out infinite}
-body.hud3[data-view=fight] .v2bot .v2dome .hx-sh.s3{animation-delay:1.2s}
-@keyframes hxShO{0%,100%{opacity:.18}50%{opacity:1}}
-body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation:hxIn .45s ease-out both;animation-delay:var(--d)}
-@keyframes hxIn{0%{opacity:0}100%{opacity:1}}
-/* PC (graphics high): the original soft glow + white flash-in (TUM 11 Dec: PC keeps full effects, phones keep the cheap stroke glow) */
-html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx-gl{display:none}
-html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome .hx.on{filter:drop-shadow(0 0 3px #3db9ff)}
-html:not(.lite) body.hud3[data-view=fight] .v2bot .v2dome.up .hx.on{animation-name:hxInPC}
-@keyframes hxInPC{0%{opacity:0;fill:#fff}40%{opacity:1;fill:rgba(220,252,255,.85)}100%{opacity:1}}
+body.hud3[data-view=fight] .v2bot .v2dome svg{width:100%;height:100%;display:block;overflow:visible}
+/* TUM 12 Dec (mockup B): chamfered glass pane. Strokes keep their width at any screen size (non-scaling) */
+body.hud3[data-view=fight] .v2bot .v2pane .pn-off{stroke:rgba(127,233,255,.16);stroke-width:1;stroke-dasharray:3 7;vector-effect:non-scaling-stroke;fill:none}
+body.hud3[data-view=fight] .v2bot .v2pane .pn-gl{fill:none;stroke:rgba(61,185,255,.4);stroke-width:8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+body.hud3[data-view=fight] .v2bot .v2pane .pn-ln{fill:none;stroke:#e6fcff;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+body.hud3[data-view=fight] .v2bot .v2pane.up .pn-g{transform-origin:50% 50%;transform-box:view-box;animation:pnIn .42s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pnIn{0%{transform:scaleX(.05);opacity:.2}60%{opacity:1}100%{transform:scaleX(1);opacity:1}}
+/* hit on the shield: flash + cracks on the pane, chip "🛡 โล่กันได้ −N" and red "−M ทะลุ". Fixed layer, removed after 1.1s */
+.v2wh{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+.v2wh .wh-fl{position:absolute;left:-190px;top:-36px;width:380px;height:72px;border-radius:50%;background:radial-gradient(closest-side,#fff 0,#fff 12%,rgba(159,241,255,.7) 38%,rgba(61,185,255,0) 100%);animation:whFl .75s ease-out both}
+.v2wh .wh-bar{position:absolute;left:-140px;top:-2px;width:280px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 30%,#fff 70%,rgba(255,255,255,0));box-shadow:0 0 12px #9ff1ff;animation:whFl .6s ease-out both}
+.v2wh .wh-ck{position:absolute;left:-40px;top:-6px;width:80px;height:40px;fill:none;stroke:#fff;stroke-width:1.6;animation:whCk 1s ease-out both}
+.v2wh .wh-chip{position:absolute;left:0;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;animation:whUp 1.1s cubic-bezier(.2,1.4,.4,1) both}
+.v2wh .wh-ab{display:flex;align-items:center;gap:6px;padding:4px 14px 4px 11px;font:700 17px/1.1 Kanit,sans-serif;color:#e6fcff;background:linear-gradient(100deg,rgba(6,58,85,.92),rgba(11,110,147,.92));border:1.5px solid #7fe9ff;box-shadow:0 0 14px rgba(61,185,255,.55);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.v2wh .wh-ab b{font:italic 900 28px/1 Kanit,sans-serif;color:#fff}
+.v2wh .wh-ab svg{width:15px;height:17px;fill:#7fe9ff}
+.v2wh .wh-th{font:italic 900 24px/1 Kanit,sans-serif;color:#ff5a70;text-shadow:0 0 8px #ff2d55,0 2px 0 #000}
+.v2wh .wh-th small{font:700 12px Kanit,sans-serif;color:#ffb3bf}
+.v2wh.broke .wh-ab{border-color:#ffd36b;box-shadow:0 0 14px rgba(255,190,70,.6)}
+.v2wh.broke .wh-ck{stroke:#ffe7a8;stroke-width:2.2}
+@keyframes whFl{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes whCk{0%,10%{opacity:0}20%{opacity:1}70%{opacity:.8}100%{opacity:0}}
+@keyframes whUp{0%{opacity:0;transform:translate(-50%,10px) scale(1.3)}18%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,-10px)}100%{opacity:0;transform:translate(-50%,-16px)}}
+@media (max-width:600px){.v2wh .wh-ab{font-size:12px;padding:2px 9px 2px 8px}.v2wh .wh-ab b{font-size:19px}.v2wh .wh-th{font-size:17px}.v2wh .wh-fl{left:-100px;width:200px;top:-26px;height:52px}.v2wh .wh-bar{left:-80px;width:160px}}
+/* phone landscape: the shield chip sits at the right of the HP plate so it never covers the ammo count above it */
+@media (max-height:500px){body.hud3[data-view=fight] .v2bot .v2blk2{left:auto;right:6px;transform:none;padding:1px 8px 1px 6px}body.hud3[data-view=fight] .v2bot .v2blk2 b{font-size:16px}body.hud3[data-view=fight] .v2bot .v2blk2 small{display:none}body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}}
 /* the old round gauge and thin wall line on the stage are replaced by the dome + chip in HUD v3 */
 body.hud3[data-view=fight] .stagewrap .shgauge,body.hud3[data-view=fight] .stagewrap .shwall,body.hud3[data-view=fight] .stagewrap .mechips .chblk{display:none!important}
-html.low body.hud3[data-view=fight] .v2bot .v2dome .hx-sh,html.low body.hud3[data-view=fight] .v2bot .v2dome .hx,html.low body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}
+html.low body.hud3[data-view=fight] .v2bot .v2pane .pn-g,html.low body.hud3[data-view=fight] .v2bot .v2blk2.up{animation:none}
 @media (max-height:500px){body.hud3[data-view=fight] .v2bot .v2dome{height:38px}body.hud3[data-view=fight] .v2bot .v2blk2 b{font-size:18px}}
-/* the honeycomb shield sits behind the board + free-star button (it lives in the dock, which is z 20) */
+/* the shield pane sits behind the board + free-star button (it lives in the dock, which is z 20) */
 body.hud2.hud3[data-view=fight] .fx-l{z-index:21}
 @media (max-height:500px){body.hud3[data-view=fight] .v2bot .v2dome{height:24px}body.hud3[data-view=fight] .v2bot .v2blk2{top:-24px;padding:1px 9px 1px 6px}body.hud3[data-view=fight] .v2bot .v2blk2 svg{width:15px;height:17px}}

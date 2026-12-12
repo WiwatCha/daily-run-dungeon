@@ -96,6 +96,8 @@
 "ลดดาเมจ":"Damage reduced",
 "ลดดาเมจ 40%":"Damage -40%",
 "โล่กันได้":"Shield blocked",
+"โล่แตก!":"Shield broke!",
+"ทะลุ":"through",
 "+2 วิ · ระเบิด":"+2 sec · Burst",
 "มึนงงอีก":"Stunned for",
 "ใน":" in",
