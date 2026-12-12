@@ -126,7 +126,7 @@ function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='
   <span class="chg" style="--ch:${ch.toFixed(3)}"></span></button></div>`}
 function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Math.floor(sy/25),hm=v2HpMode(p),pc=v2Pc(),tut=tutStep(),foe=F.foe;
  const seg=Math.max(0,Math.ceil(Math.max(0,p.hp)/p.max*12-1e-6)),ce=F.ph==='counter'&&!foe.stun&&isFinite(F.phT),st=foe.stun?'fev':F.ph==='assault'?'asl':'ctr';
- const left=`<section class="left-dock"><div class="gun-ult"><div class="k-glass gun-plate" id="ammoui" title="${pc?TX('คลิกขวาเพื่อยิงศัตรู'):TX('แตะศัตรู = ยิง')}"></div>
+ const left=`<section class="left-dock"><div class="gun-ult">${v2AmmoPlate(F,pc)}
   <button class="k-glass ult-plate ${full?'full':''}" data-a="sync" ${full&&!S.busy?'':'disabled'}><span class="ult-plate__top tech"><span class="ult-rainbow-txt">✦ TEAM ULT · ${full?'MAX':lv+'/4'}</span>${pc?'<kbd class="k-kbd k-kbd--solid">SPACE</kbd>':''}</span><span class="k-segs ult-segs">${[0,1,2,3].map(j=>`<i class="${sy>=(j+1)*25?'on':''}"></i>`).join('')}</span></button></div>
   <div class="vitals"><div class="k-glass ${hm==='low'?'k-glass--danger':'k-glass--em'} hp-plate hp-${hm} ${p.blk?'hasblk':''}"><div class="vital-top"><span class="vital-lbl tech">${hm==='low'?`⚠ ${TX('HP วิกฤต!')}`:hm==='mid'?`TEAM HP · ${TX('ระวัง')}`:'TEAM HP'}</span>${p.blk?`<em class="v2blk2 tech ${S.wallT&&Date.now()-S.wallT<900?'up':''}" title="${TX('โล่ของทีม: กันดาเมจได้เท่านี้')}"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1 L24 5 Q24 19 13 27 Q2 19 2 5Z"/></svg><b>${p.blk}</b><small>${TX('โล่')}</small></em>`:''}<span class="vital-val tech">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>
    <div class="ecg-wrap"><span class="ecg-bpm">${hm==='low'?158:hm==='mid'?112:72} BPM</span><svg class="ecg-svg" viewBox="0 0 260 32" preserveAspectRatio="none"><path class="ecg-base" d="${V2ECG[hm]}"/><path class="ecg-live" d="${V2ECG[hm]}"/></svg></div>
@@ -143,6 +143,10 @@ function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Mat
     with bright rims, lit from the centre out in proportion to the shield (dim cells = shield used up); it sweeps up when a shield card lands */
  const dome=p.blk>0?v2Hive(Math.min(1,p.blk/Math.max(10,F.blkMax||p.blk)),S.wallT&&Date.now()-S.wallT<900):'';
  return`<footer class="v2bot hp-${hm}">${dome}${hm==='low'?'<div class="v2vig" aria-hidden="true"></div>':''}${V2M()?`<div class="v2wm">${v2Wild(F)}</div>`:''}${left}${hand}${right}</footer>`}
+/* TUM 12 Dec: the plate is drawn filled on every HUD render (it used to start empty and only gunStep() filled it during the
+   counter phase, so it vanished whenever the HUD re-rendered in assault/QTE). data-k matches ammoUI()'s key so live updates still work. */
+function v2AmmoPlate(F,pc){const mag=gunMag(),oc=(F.oc||0)>0,n=oc?mag:Math.max(0,GUN.ammo|0),gd=Math.min(n,GUN.gold||0);
+ return`<div class="k-glass gun-plate ${oc?'oc':n<=0?'empty':n<=2?'low':''}" id="ammoui" data-k="${n+'/'+mag+'/'+gd+(oc?'o':'')}" title="${pc?TX('คลิกขวาเพื่อยิงศัตรู'):TX('แตะศัตรู = ยิง')}">${v2Ammo(n,mag,oc)}</div>`}
 /* ammo plate (mockup .gun-plate): written by ammoUI() into #ammoui */
 const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
 /* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
