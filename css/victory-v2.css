@@ -91,14 +91,16 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 
 /* ===== MOBILE PORTRAIT (<= 820px), same block as the mockup ===== */
 @media (max-width:820px){
- body[data-view=reward] #app{overflow-y:auto}
- .vx{height:auto;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));gap:8px}
+ /* TUM 12 Dec: everything on ONE screen, no scrolling. #app is position:fixed inset:0, so 100% = the height Safari/Chrome really
+    shows (toolbars included); 100dvh/100vh can be taller than that. Only the MVP panel and the cards shrink to fit. */
+ body[data-view=reward] #app{overflow-y:auto}/* safety net only: the layout below fits down to ~360x520 */
+ .vx{height:100%;min-height:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom));gap:8px}
  .vx-top{padding:8px 12px;flex-direction:column;align-items:stretch;gap:5px}
  .vx-tl small{display:none}
  .vx-tr{justify-content:space-between;gap:8px;font-size:13.5px}
  .vx-segs{width:82px;height:12px}
- .vx-grid{grid-template-columns:1fr;gap:8px}
- .vx-mvp{padding:10px 14px;min-height:140px;gap:6px}
+ .vx-grid{display:flex;flex-direction:column;gap:8px;min-height:0}
+ .vx-mvp{padding:10px 14px;flex:1 1 0;min-height:96px;max-height:320px;gap:6px}
  .vx-wm{font-size:56px}
  .vx-title{font-size:28px}
  .vx-pill{font-size:13px;padding:3px 10px;margin-right:78px}
@@ -106,14 +108,33 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  .vx-hero{left:auto;right:-2%;transform:none;height:94%;bottom:0}
  .vx-rib{max-width:70%;padding:5px 8px;gap:4px}
  .vx-cell b{font-size:16px}
- .vx-pick{padding:10px;gap:8px;justify-content:flex-start;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(155deg,rgba(16,28,56,.9),rgba(6,11,24,.94))}/* backdrop-filter would trap the fixed footer inside the panel */
+ .vx-pick{flex:0 1 auto;padding:10px;gap:8px;justify-content:flex-start;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(155deg,rgba(16,28,56,.9),rgba(6,11,24,.94))}/* backdrop-filter would trap the fixed footer inside the panel */
  .vx-ph h1{font-size:20px}
  .vx-tag{font-size:12.5px;padding:4px 10px;width:100%;text-align:center}
- .vx-row{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+ /* row height = 3 cards across the width (2:3 art + 42px button + gap); when the screen is too short the row shrinks
+    and each card takes its width from the row's height instead (container units), so the buttons never drop below the screen */
+ .vx-row{display:flex;justify-content:center;align-items:flex-start;gap:8px;flex:0 1 auto;height:calc((100vw - 60px)/2 + 52px);min-height:150px;container-type:size}
+ .vx-col{flex:none;width:min(calc((100cqw - 16px)/3),calc((100cqh - 52px)/1.5))}
  .vx-syn{display:none}
  .vx-col .k-card__rar,.vx-col .k-card__star{display:none}
  .vx-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(5,9,22,.96);border-top:1px solid rgba(56,242,255,.4);gap:8px}
  .vx-foot .k-ghost{flex:1;min-height:58px;padding:0 10px;font-size:17px;font-weight:700}/* TUM 10 Dec: bigger than the mockup's 46px / 14.5px */
+}
+
+/* very short portrait (small Android with the address bar, ~560px): tighter spacing so the cards keep their size */
+@media (max-width:820px) and (max-height:620px) and (orientation:portrait){
+ .vx{padding-bottom:calc(72px + env(safe-area-inset-bottom));gap:6px}
+ .vx-top{padding:6px 10px;gap:3px}
+ .vx-tr{font-size:12.5px}.vx-tr span,.vx-hp>span{white-space:nowrap}.vx-segs{width:64px}
+ .vx-grid{gap:6px}
+ .vx-mvp{min-height:100px;padding:8px 12px}
+ .vx-title{font-size:24px}.vx-k{font-size:11px}
+ .vx-rib{padding:4px 6px}.vx-cell small{font-size:10px}.vx-cell b{font-size:15px}
+ .vx-pick{padding:8px;gap:6px}
+ .vx-ph h1{font-size:18px}
+ .vx-tag{font-size:12px;padding:3px 8px}
+ .vx-foot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+ .vx-foot .k-ghost{min-height:50px;font-size:16px}
 }
 
 /* short landscape (phones held sideways): the mockup keeps the PC layout; let the page scroll instead of clipping */

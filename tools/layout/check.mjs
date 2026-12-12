@@ -19,7 +19,7 @@ import http from 'node:http';import fs from 'node:fs';import path from 'node:pat
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out');
-const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,fight':A[i+1]).split(',')})();
+const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,fight':A[i+1]).split(',')})();
 export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
@@ -27,6 +27,9 @@ export const SIZES=[
  {k:'pc',w:1366,h:768},                    // common laptop
  {k:'pc-hd',w:1920,h:1080},
  {k:'phone-land',w:844,h:390,mobile:true}, // phone sideways
+ // TUM 12 Dec: real phone heights with the browser toolbars showing; the victory screen must fit with no scrolling
+ {k:'iphone-bar',w:390,h:664,mobile:true,only:['reward']},  // iPhone Safari, address bar + bottom toolbar shown
+ {k:'android-bar',w:360,h:560,mobile:true,only:['reward']}, // small Android Chrome, address bar shown
 ];
 const MIN_TAP=36,LOCALE=(()=>{const i=A.indexOf('--lang');return i<0?'th-TH':A[i+1]})();// --lang en-US to check English
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -41,9 +44,10 @@ const MEASURE=({minTap,mobile,scr})=>{
  const scroll=ui.closest('#app')||ui,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
  const vw=innerWidth,vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05};
  const name=e=>(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())+(e.dataset.k?`[${e.dataset.k}]`:e.dataset.a?`[${e.dataset.a}]`:'');
+ const err0=[];if(scr==='reward'&&mobile&&vh>vw&&sy)err0.push(`reward screen scrolls (${scroll.scrollHeight}>${scroll.clientHeight}): must fit one phone screen`);
  const BOX=scr==='bridge'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo,.v2bot .gun-ult>*,.v2bot .vitals>*,.v2bot .k-card,.v2bot .v2dbl,.v2bot .end-cta,.v2bot .next-turn>*,.fx-l .wild-orb-btn':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
  const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
- const err=[],R=boxes.map(e=>e.getBoundingClientRect()),T=1;
+ const err=err0,R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
   if(r.left<-T||r.top<-T||r.right>vw+T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
   if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
@@ -58,7 +62,7 @@ const MEASURE=({minTap,mobile,scr})=>{
 
 let fail=0;
 const report=(S,scr,m,errs)=>{const all=[...(m.err||[]),...errs];console.log(`${all.length?'FAIL':'ok  '} ${S.k.padEnd(10)} ${scr.padEnd(6)} ${S.w}x${S.h}  ${m.n||0} boxes${all.length?'\n   - '+all.join('\n   - '):''}`);if(all.length)fail++};
-for(const S of SIZES.filter(s=>!only||s.k===only)){
+for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0.filter(x=>S.only.includes(x)):SCREENS0;if(!SCREENS.length)continue;
  const mk=async()=>{const ctx=await browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleFactor:1,isMobile:!!S.mobile,hasTouch:!!S.mobile,locale:LOCALE}),page=await ctx.newPage(),errs=[];page.on('pageerror',e=>errs.push('pageerror: '+e.message));return{ctx,page,errs}};
  const shot=(page,scr)=>page.screenshot({path:path.join(OUT,scr==='bridge'?`${S.k}.png`:`${S.k}-${scr}.png`)});
  if(SCREENS.includes('bridge')){const{ctx,page,errs}=await mk();
@@ -82,5 +86,5 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){
   await ctx.close()}
 }
 await browser.close();srv.close();
-console.log(fail?`\n${fail} check(s) failed. Screenshots: tools/layout/out/`:`\nLayout OK at every size (${SCREENS.join(', ')}).`);
+console.log(fail?`\n${fail} check(s) failed. Screenshots: tools/layout/out/`:`\nLayout OK at every size (${SCREENS0.join(', ')}).`);
 process.exit(fail?1:0);
