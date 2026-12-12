@@ -1,0 +1,99 @@
+/* v90 HUD4 (TUM 12 Dec): minimal phone-portrait fight HUD, approved mockup /hud-portrait-minimal (iphone-assault / iphone-turn).
+   On with ?hud=4 (also turns HUD3 on; ?hud=3 or ?hud=2 turn it off). Only phone portrait changes: PC and landscape keep HUD3.
+   - the battlefield (Pixi stage) runs to the bottom of the screen and never resizes; the bottom HUD floats over it
+   - phase driven (body[data-ph], js/src/39n-hud4.js): enemy attack = cards slide down to a thin strip, the field is ~75% of the screen;
+     our turn = cards slide up (transform only, 180 ms), a thin gold turn bar sits on top of the hand
+   - one row above the hand: Team HP + shield | energy pips | end turn. No ECG line, no ENERGY box, no empty timer box
+   - right thumb column: ✦ free star, round TEAM ULT button (rainbow ring = gauge), ammo chip
+   - cards read by frame colour (red attack / cyan defense / green support), the role word is hidden, value big
+   Perf rules (tools/perf/css-lint.mjs): no backdrop-filter, animations only on transform / opacity. */
+@media (orientation:portrait) and (max-width:560px){
+html body.hud4.hud3[data-view=fight]{--h4-ease:cubic-bezier(.2,.8,.3,1);--h4-row:40px}
+/* ---- top: one compact line + enemy bar ---- */
+html body.hud4.hud3[data-view=fight] header.v2top{height:auto}
+html body.hud4.hud3[data-view=fight] .v2m .tl-box{height:30px;gap:5px}
+html body.hud4.hud3[data-view=fight] .v2m .stage-chip{padding:0 8px!important;font-size:12px!important;min-height:0}
+html body.hud4.hud3[data-view=fight] .v2m .pause-btn{width:34px!important;min-height:30px!important;height:30px}
+html body.hud4.hud3[data-view=fight] .v2m .o2-card{padding:0 8px!important;min-height:0}
+html body.hud4.hud3[data-view=fight] .v2m .o2-card__ico{font-size:16px!important}
+html body.hud4.hud3[data-view=fight] .v2m .o2-card__val{font-size:14px!important}
+html body.hud4.hud3[data-view=fight] .v2m .k-glass,html body.hud4.hud3[data-view=fight] .v2bot .k-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* ---- battlefield: fills the rest of the screen, fixed size in every phase ---- */
+html body.hud4.hud3[data-view=fight] #app>section.stagewrap{flex:1 1 auto!important;min-height:0!important;margin-bottom:0!important}
+/* ---- bottom HUD floats over the field ---- */
+html body.hud4.hud3[data-view=fight] footer.v2bot{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:30;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:4px var(--h4-row) auto!important;grid-template-areas:"tm tm tm" "hp en end" "hand hand hand"!important;
+ column-gap:8px!important;row-gap:6px!important;padding:26px 10px calc(6px + env(safe-area-inset-bottom,0px))!important;height:auto!important;
+ background:linear-gradient(180deg,rgba(7,6,13,0) 0,rgba(7,6,13,.86) 26px,rgba(7,6,13,.97) 100%)!important;border:0!important;box-shadow:none!important;pointer-events:none}
+html body.hud4.hud3[data-view=fight] footer.v2bot>*,html body.hud4.hud3[data-view=fight] footer.v2bot :is(button,.slot,.hp-plate,.en-plate,#ammoui){pointer-events:auto}
+html body.hud4.hud3[data-view=fight] footer.v2bot :is(.left-dock,.gun-ult,.vitals,.right-dock,.turn-stack){display:contents!important}
+/* turn timer: the old box becomes a thin gold bar on top (its bar is the plate's own fill) */
+html body.hud4.hud3[data-view=fight] footer.v2bot .next-turn{grid-area:tm;height:4px!important;min-height:0!important;width:auto!important;overflow:hidden;align-self:stretch}
+html body.hud4.hud3[data-view=fight] footer.v2bot .next-turn *{height:4px!important;min-height:0!important;padding:0!important;margin:0!important;font-size:0!important;border:0!important;box-shadow:none!important;background:transparent}
+html body.hud4.hud3[data-view=fight] footer.v2bot .next-turn :is(i,b)[style*=width]{background:linear-gradient(90deg,#ffb300,#ffe08a)!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .next-turn .st-ctr :is(i,b)[style*=width]{background:linear-gradient(90deg,#ffb300,#ffe08a)!important}
+/* HP + shield: one slanted bar, big number */
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate{grid-area:hp;height:var(--h4-row)!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px;padding:0 10px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .ecg-wrap,html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .vital-lbl{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .vital-top{flex:none;margin:0!important;height:auto!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .vital-val{font-size:20px!important;line-height:1!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .hp-segs{flex:1 1 auto!important;width:auto!important;min-width:60px;height:11px!important;margin:0!important;position:static!important;display:flex!important;gap:2px}
+html body.hud4.hud3[data-view=fight] footer.v2bot .hp-plate .hp-segs i{flex:1;height:100%!important}
+/* energy: number + pips, no box */
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate{grid-area:en;height:var(--h4-row)!important;min-height:0!important;display:flex!important;align-items:center;gap:6px;padding:0 4px!important;background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate::before,html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate::after{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate .vital-top{margin:0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate .vital-lbl{font-size:0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate .vital-lbl::before{content:'⚡';font-size:15px;color:#ffd166}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate .vital-val{font-size:22px!important;line-height:1!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .en-plate .en-cells{width:84px!important;height:12px!important;margin:0!important}
+/* end turn: small gold button at the row's end */
+html body.hud4.hud3[data-view=fight] footer.v2bot .end-cta{grid-area:end;height:44px!important;min-height:44px!important;width:72px!important;min-width:0!important;max-width:72px!important;padding:0 6px!important;font-size:12px!important;line-height:1.05!important;white-space:normal!important;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)!important;transform:none!important;align-self:center}
+html body.hud4.hud3[data-view=fight] footer.v2bot .end-cta{background:linear-gradient(180deg,rgba(58,42,10,.95),rgba(30,22,8,.95))!important;border:1px solid rgba(255,209,102,.8)!important;color:#ffe9b3!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .end-cta span{font-size:11.5px!important;white-space:normal!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .end-cta::before,html body.hud4.hud3[data-view=fight] footer.v2bot .end-cta::after{display:none!important}
+/* hand: 4 cards + the DOUBLE echo meter, bigger cards, colour = role */
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand{grid-area:hand;margin:0!important;padding:0!important;gap:6px!important;height:auto!important;
+ transition:transform .18s var(--h4-ease),opacity .18s;will-change:transform}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .slot:not(.v2dbl){flex:1 1 0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card{aspect-ratio:.7;height:auto!important;border:2px solid var(--role-color,#7df9ff)!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__role,html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__rar,html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__star{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__cost{width:26px!important;height:26px!important;font-size:16px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__val{font-size:12px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .k-card__name{font-size:10px!important;opacity:.8}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .slot.v2dbl{flex:0 0 46px!important;width:46px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand .star-crown{font-size:10px!important}
+/* ---- right thumb column (floats just above the bottom HUD, never moves with the phase) ---- */
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate{position:absolute!important;right:10px;bottom:calc(100% + 52px);width:60px!important;height:60px!important;min-height:0!important;padding:0!important;border-radius:50%!important;clip-path:none!important;
+ display:grid!important;place-items:center;border:0!important;background:radial-gradient(circle,#24163e 0 25px,transparent 26px),conic-gradient(#ff7ab6,#ffd166 calc(var(--ult,0)*.35turn),#5dffc4 calc(var(--ult,0)*.7turn),#c79bff calc(var(--ult,0)*1turn),rgba(255,255,255,.12) 0)!important;box-shadow:0 4px 14px rgba(0,0,0,.5)!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate::before,html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate::after,html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-segs{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top{display:block!important;width:46px;text-align:center;font-size:0!important;margin:0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top::before{content:'ULT';display:block;font:700 13px/1 'Chakra Petch',Kanit;color:#ffe9b3}
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate .ult-plate__top::after{content:attr(data-n);display:block;font:600 10px/1.2 'Chakra Petch',Kanit;color:#cfc4e6}
+html body.hud4.hud3[data-view=fight] footer.v2bot .ult-plate:not([disabled]){transform:scale(1.06);box-shadow:0 0 0 2px #ffd166,0 0 18px rgba(255,209,102,.7)!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui{position:absolute!important;right:10px;bottom:calc(100% + 14px);height:30px!important;min-height:0!important;width:auto!important;padding:0 9px!important;display:flex!important;align-items:center;gap:6px;transition:opacity .18s}
+html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui img{width:22px!important;height:14px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui .gun-plate__k{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot #ammoui .gun-plate__ammo{font-size:15px!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm{position:absolute!important;left:auto!important;right:10px!important;top:auto!important;bottom:calc(100% + 122px)!important;width:auto!important;height:auto!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm .wild-orb-btn.wf{width:48px!important;height:48px!important;min-height:0!important;padding:0!important;border-radius:50%!important;clip-path:none!important;justify-content:center!important;gap:0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm .wild-orb-btn.wf .wf-t small{display:none!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm .wild-orb-btn.wf .wf-t{position:absolute;right:-4px;top:-6px}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm .wild-orb-btn.wf .wf-n{font-size:0!important}
+html body.hud4.hud3[data-view=fight] footer.v2bot .v2wm .wild-orb-btn.wf .wf-n b{font-size:13px!important;background:#140a24;border:1px solid #c79bff;padding:1px 4px;border-radius:8px;margin:0}
+/* ---- phase: enemy attack -> cards slide down to a strip, turn bar and end turn fade ---- */
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot .v2hand{transform:translateY(calc(100% - 14px))!important;opacity:.45!important;pointer-events:none}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot :is(.end-cta,.next-turn,.en-plate){opacity:.35;transition:opacity .18s}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot #ammoui{opacity:.5}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot{background:linear-gradient(180deg,rgba(7,6,13,0) 0,rgba(7,6,13,0) 60%,rgba(7,6,13,.9) 85%)!important}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot::after{content:attr(data-lock);position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));text-align:center;font:500 11px/1 Kanit,sans-serif;color:rgba(255,255,255,.55);pointer-events:none}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot .v2hand .star-crown{opacity:0}
+html body.hud4.hud3[data-view=fight][data-ph=assault] footer.v2bot :is(.v2wm,.ult-plate[disabled]){opacity:.55;transition:opacity .18s}
+/* our turn: the hand pops in */
+html body.hud4.hud3[data-view=fight][data-ph=counter] footer.v2bot .v2hand{transform:none!important;opacity:1!important}
+/* ---- one message at a time in the field ---- */
+html body.hud4.hud3[data-view=fight] .stagewrap .bubble .ftimer{display:none!important}
+/* critical HP: crimson HP plate */
+html body.hud4.hud3[data-view=fight] footer.v2bot.hp-low .hp-plate .vital-val,html body.hud4.hud3[data-view=fight] footer.v2bot.hp-crit .hp-plate .vital-val{color:#ff8b9b!important}
+}
+@media (orientation:portrait) and (max-width:560px) and (prefers-reduced-motion:reduce){html body.hud4.hud3[data-view=fight] footer.v2bot .v2hand{transition:none}}

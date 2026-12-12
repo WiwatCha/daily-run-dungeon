@@ -1514,7 +1514,9 @@ window.__beatRing=beatRing;window.__endCrack=endCrack;
 /* v84 HUD3 (TUM 9 Dec): opt-in fight HUD. Team HP (pulse line only), Energy, hand, Next cards, turn timer and End-turn sit in ONE strip at the foot of the
    battle view, so the eyes stay near the cards; the right column is gone and the battlefield is full width. Switch on with ?hud=3 (kept for the tab), off with ?hud=2.
    Layout lives in css/battle-hud.src.css (landscape) and css/mobile-portrait.css (portrait), both under body.hud3. */
-const HUD3=(()=>{try{const q=new URLSearchParams(location.search).get('hud');if(q==='3')sessionStorage.setItem('drf-hud3','1');else if(q==='2')sessionStorage.removeItem('drf-hud3');return sessionStorage.getItem('drf-hud3')==='1'}catch(e){return false}})();
+/* v90 HUD4 (TUM 12 Dec, approved mockup hud-portrait-minimal): ?hud=4 = HUD3 + the minimal phone-portrait layout (css/hud4.css, js/src/39n-hud4.js) */
+const HUD4=(()=>{try{const q=new URLSearchParams(location.search).get('hud');if(q==='4')sessionStorage.setItem('drf-hud4','1');else if(q==='2'||q==='3')sessionStorage.removeItem('drf-hud4');return sessionStorage.getItem('drf-hud4')==='1'}catch(e){return false}})();
+const HUD3=(()=>{try{const q=new URLSearchParams(location.search).get('hud');if(q==='3'||q==='4')sessionStorage.setItem('drf-hud3','1');else if(q==='2')sessionStorage.removeItem('drf-hud3');return sessionStorage.getItem('drf-hud3')==='1'}catch(e){return false}})();
 if(HUD3&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('hud3')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
 /* the hand card that fits the blinking star (same role) gets a role-coloured glow + ★ */
 /* v87 (TUM fb: ★ on the purple star showed only on the star's own colour): ask zdPeek, the same rule the card will be played by, so a purple ✦ star (any card) tags every card that counts */
@@ -1895,6 +1897,27 @@ const PERFM=(()=>{let on=false;try{const q=new URLSearchParams(location.search).
    if(el){const mins=Math.max(1/60,(t-st.t0)/60000);el.textContent=`${st.fps} fps (${st.hz}Hz)  p95 ${st.p95.toFixed(1)}ms\nlong ${st.long} (${(st.long/mins).toFixed(1)}/min)  anim ${st.anims}\nnodes ${st.nodes}  gfx ${tier()}`;el.style.color=st.p95>20||st.anims>12?'#ffb3be':'#d7ffe9'}}
   requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return st})();
+/* v90 HUD4 (TUM 12 Dec): phase sync for the minimal phone-portrait HUD (css/hud4.css). Cheap: it only writes when something changed.
+   body[data-ph] = assault | counter | fever drives the slide of the hand; the round ULT button gets its gauge as --ult (0..1) and its count as data-n;
+   the strip shown while the cards are down gets its line as data-lock. A tap on a card in the first 150 ms after the hand slides up is ignored
+   (the finger was still swiping the last parry). */
+const H4={ph:'',t:0,ult:-1};
+if(HUD4&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('hud4')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
+function h4Sync(){if(!HUD4||typeof document==='undefined'||!document.body)return;const F=S.f,b=document.body;
+ const ph=!F||S.screen!=='fight'?'':F.foe&&F.foe.stun?'fever':F.ph==='assault'?'assault':'counter';
+ if(ph!==H4.ph){H4.ph=ph;H4.t=performance.now();if(ph)b.dataset.ph=ph;else delete b.dataset.ph}
+ if(!ph)return;const ft=document.querySelector('footer.v2bot');if(ft&&ft.dataset.lock===undefined)ft.dataset.lock='🔒 '+TX('ลงการ์ดได้ตอนเทิร์นเรา');
+ const up=document.querySelector('footer.v2bot .ult-plate');if(up){const sg=up.querySelectorAll('.ult-segs i'),n=[...sg].filter(i=>i.classList.contains('on')||i.className.trim()).length,u=sg.length?n/sg.length:0;
+  if(u!==H4.ult||up.style.getPropertyValue('--ult')===''){H4.ult=u;up.style.setProperty('--ult',u.toFixed(3))}const tp=up.querySelector('.ult-plate__top'),nn=`${n}/${sg.length||4}`;if(tp&&tp.dataset.n!==nn)tp.dataset.n=nn}}
+if(HUD4){const t0=tickUI;tickUI=function(){const r=t0.apply(this,arguments);try{h4Sync()}catch(e){}return r};
+ const p0=playCard;playCard=function(){if(H4.ph==='counter'&&performance.now()-H4.t<150)return;return p0.apply(this,arguments)}}
+/* the bottom HUD floats over the battlefield: everything that places itself by the stage box (the free sword arm, QTE rings, the #cue line)
+   gets the visible part only, i.e. it ends where the bottom HUD starts. The footer's top is cached (it does not move between phases, the hand only slides). */
+const h4Port=()=>{try{return matchMedia('(orientation:portrait) and (max-width:560px)').matches}catch(e){return false}};
+const H4B={top:0,at:0};if(typeof addEventListener==='function')addEventListener('resize',()=>{H4B.at=0});
+if(HUD4&&typeof window!=='undefined'&&window.FX&&FX.stageBox){const sb0=FX.stageBox;FX.stageBox=function(){const b=sb0.apply(this,arguments);if(!b||!h4Port()||!document.body.classList.contains('hud4'))return b;
+ const now=performance.now();if(now-H4B.at>400){const ft=document.querySelector('footer.v2bot');H4B.top=ft&&ft.offsetHeight?ft.getBoundingClientRect().top+22:0;H4B.at=now}
+ return H4B.top&&H4B.top<b.b?{l:b.l,t:b.t,r:b.r,b:H4B.top}:b}}
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<path fill="#59e3ff" d="M12 2l7 7-7 13L5 9z"/><path fill="#c9f6ff" d="M12 2l3 7H9z"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
