@@ -16,6 +16,16 @@
 const CFG={dur:50,p2:15,p3:38,hullMax:3,invuln:1.45,core:9,fire:.13,fireOD:.08,bellCD:.22,
  bell:{cyan:2,emerald:4,rainbow:6},odSec:5.5,spreadSec:10.5,o2Cap:20,coinCap:250,skipCoins:45,
  bellGold:20,o2Cap1:5,o2Bell:8};
+/* one theme per star route (TUM 12 Dec: every route must feel different). o.route picks it; default ember.
+   hz = the route's own hazard, active from phase 2 (CFG.p2) until the warp gate. */
+const ROUTES={
+ ember:{zone:'EMBER BELT',th:'วงแหวนเพลิง',ic:'🌋',c:'#ff7a2b',
+  tip:'หินลาวา: ยิงแตกแล้วมีสะเก็ดไฟพุ่งออก 2 ข้าง',p2:'เข้าสู่แถบวงแหวนเพลิงแล้ว! ระวังหินลาวาแตกเป็นสะเก็ด กับฝูงโดรนนะ!'},
+ cyclone:{zone:'CYCLONE DRIFT',th:'กระแสลมสุริยะ',ic:'🌪',c:'#5fffd2',
+  tip:'ลมสุริยะ: ลูกศรขอบจอเตือนก่อน 1 วิ แล้วลมจะผลักยานไปทางนั้น · กังหันร้างลอยตามลม',p2:'เข้ากระแสลมสุริยะแล้ว! ดูลูกศรขอบจอ ลมจะผลักยานไปทางนั้นนะ!'},
+ ion:{zone:'ION FIELD',th:'สนามประจุไฟฟ้า',ic:'⚡',c:'#ffe14a',
+  tip:'ทุ่น EMP: มาเป็นคู่ เส้นกะพริบ = สายฟ้ากำลังติด ยิงทุ่นลูกไหนก็ได้ให้แตกเพื่อตัดสาย',p2:'สนามประจุไฟฟ้า! ทุ่น EMP คู่จะยิงสายฟ้าเชื่อมกัน ยิงทุ่นให้แตกก่อนสายฟ้าติด!'}};
+const WIND={every:7.2,warn:1.1,act:1.9,push:320,steer:5},ION={every:6.4,warn:1.2,hp:4,vy:95};
 const BELL_SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66];
 const $=(r,s)=>r.querySelector(s);
 let A=null; // active run state (null when not playing)
@@ -81,8 +91,8 @@ function lavaGlowSprite(dpr){const k='lglow|'+dpr;if(SCACHE[k])return SCACHE[k];
 /* real obstacle art (art/warp/*.webp, local AI render, TUM 12 Dec): asteroid / space junk / lava / crystal.
    Pre-rendered ONCE per (art,size,dpr,low,hit) with a danger rim (red = hits you) + dark halo so it pops on the busy
    planet backdrop. Per frame it is one drawImage, same cost as before. Falls back to the old polygon until loaded. */
-const OBS_ART={rock:['rock_1','rock_2','rock_3','rock_4'],junk:['junk_1','junk_2','junk_3'],lava:['lava_1','lava_2'],crystal:['crys_1','crys_2']};
-const OBS_RIM={rock:'#ff3858',junk:'#ff3858',lava:'#ff6a2b',crystal:'#ff3858'};
+const OBS_ART={rock:['rock_1','rock_2','rock_3','rock_4'],junk:['junk_1','junk_2','junk_3'],lava:['lava_1','lava_2'],crystal:['crys_1','crys_2'],mine:['mine_1','mine_2'],fan:['fan_1','fan_2']};
+const OBS_RIM={rock:'#ff3858',junk:'#ff3858',lava:'#ff6a2b',crystal:'#ff3858',mine:'#ff3858',fan:'#ff3858'};
 function obsSrc(e){const l=OBS_ART[e.v||e.k];return l?`art/warp/${l[e.ai%l.length]}.webp`:null}
 function obsSprite(e,d,dpr,low,hit){const src=obsSrc(e);if(!src)return null;const im=img(src);if(!im.complete||!im.naturalWidth)return null;
  const D=Math.round(d),k=`obs|${src}|${D}|${dpr}|${low?1:0}|${hit?1:0}`;if(SCACHE[k])return SCACHE[k];
@@ -114,7 +124,7 @@ Pool.prototype.clear=function(){while(this.a.length)this.kill(this.a.length-1)};
 function bellTier(h){return h>=CFG.bell.rainbow?{id:'rainbow',c:'#ff5fd2'}:h>=CFG.bell.emerald?{id:'emerald',c:'#2cf5ac'}:h>=CFG.bell.cyan?{id:'cyan',c:'#38f2ff'}:{id:'gold',c:'#ffd466'}}
 
 /* ---------- DOM ---------- */
-function build(o){const T=o.tx||(s=>s),r=document.createElement('div');r.className='wp ui-open';r.id='warp';
+function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=document.createElement('div');r.className='wp ui-open';r.id='warp';
  const coin='art/ui_coin.webp';
  r.innerHTML=`<canvas></canvas>
 <header class="wp-hud">
@@ -129,7 +139,7 @@ function build(o){const T=o.tx||(s=>s),r=document.createElement('div');r.classNa
 <button class="wp-pulse" title="${T('ระเบิดคลื่นแสงดาว')} (SPACE)"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5"/><circle class="wp-ring" cx="50" cy="50" r="46" fill="none" stroke="#38f2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
  <span class="wp-pulse-ico">✦</span><span class="wp-pulse-lbl">PULSE</span><span class="wp-pulse-pct">0%</span><kbd class="k-kbd">SPACE</kbd></button>
 <section class="wp-ov wp-start"><div class="k-glass k-glass--gold wp-modal">
- <div class="wp-kick tech">ARK LUMEN TRANSIT · ${o.from.en} ▸ ${o.to.en}</div>
+ <div class="wp-kick tech">ARK LUMEN TRANSIT · ${o.from.en} ▸ ${o.to.en} · ${RT.zone}</div>
  <h1 class="wp-title">STARLIGHT WARP</h1>
  <p class="wp-sub">${T('ขับยาน')} <b>ARK LUMEN</b> ${T('ฝ่าทุ่งอุกกาบาตและฝูงโดรน')} ${CFG.dur} ${T('วินาทีสู่')}<b>${o.to.n}</b>!<br>${T('ยานยิงอัตโนมัติ')} · <b>${T('ยิงเลี้ยง “ระฆังแสงดาว 🔔” ให้เปลี่ยนสี')}</b> ${T('ก่อนบินเข้าไปเก็บ!')}</p>
  <div class="wp-bells">
@@ -138,6 +148,7 @@ function build(o){const T=o.tx||(s=>s),r=document.createElement('div');r.classNa
   <div class="wp-bc"><span class="wp-bd" style="background:#2cf5ac;color:#031c12">🔔</span><b>${T('สีเขียว (4-5 นัด)')}</b><small>${T('เติมเกราะ')} +${CFG.o2Bell} O₂</small></div>
   <div class="wp-bc"><span class="wp-bd" style="background:linear-gradient(135deg,#ff5fd2,#ffd466,#5fffd2);color:#140a00">✦</span><b>${T('สีรุ้ง (6+ นัด)')}</b><small>${T('เลเซอร์รุ้ง+อมตะ')} ${CFG.odSec} ${T('วิ!')}</small></div>
  </div>
+ <div class="wp-hz" style="--hz:${RT.c}"><span class="wp-hz-ic">${RT.ic}</span><div><b>${T(RT.th)}</b><small>${T(RT.tip)}</small></div></div>
  <button class="k-cta wp-cta wp-go"><span>${T('ออกเดินทางสู่')} ${o.to.en} ▸▸</span><kbd class="k-kbd">SPACE</kbd></button>
  <div class="wp-tip"><b>PC:</b> ${T('ขยับเมาส์ หรือ WASD/ลูกศร · กด')} <b>SPACE</b> ${T('ใช้คลื่นแสงดาว')} &nbsp;|&nbsp; <b>${T('มือถือ:')}</b> ${T('ลาก 1 นิ้วตรงไหนก็ได้')}<br>${T('ชนได้ 3 ครั้ง · เกราะหมดก็ไม่แพ้ NOVA จะวาร์ปฉุกเฉินพร้อมของที่เก็บได้')}</div>
 </div></section>
@@ -167,7 +178,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   ship:{x:0,y:0,tx:0,ty:0,vx:0,hull:CFG.hullMax,inv:0,spread:1,spT:0,od:0,cd:0,wcd:0},
   B:new Pool(),EB:new Pool(),E:new Pool(),BL:new Pool(),PK:new Pool(),L:new Pool(),FX:new Pool(),POP:new Pool(),
   stars:[],keys:{},touch:null,tid:null,raf:0,last:performance.now(),sp:{m:.5,pod:3.4,dr:7.2,las:18,fin:0},nt:{p2:0,p3:0},
-  firstBell:true,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
+  firstBell:true,rt:ROUTES[o.route]?o.route:'ember',wind:{t:WIND.every*.55,dir:1,warn:0,act:0},ion:ION.every*.5,LK:new Pool(),eid:0,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
  A=s;
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
  ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);
@@ -183,8 +194,8 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
  on(cv,'pointerdown',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
    s.touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.ship.x,sy:s.ship.y}}else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
- on(cv,'pointermove',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
-  else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
+ on(cv,'pointermove',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
+  else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
  const up=e=>{if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
  on(document,'visibilitychange',()=>{s.hid=document.hidden});
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
@@ -208,11 +219,11 @@ function start(){const s=A;if(s.state!=='idle')return;s.state='playing';$(s.root
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
 
 /* spawners */
-function meteor(kind){const s=A,big=kind==='rock'&&Math.random()<.38,r=(kind==='crystal'?26:kind==='lava'?28:big?36:20)*s.sc;
+function meteor(kind){const s=A,big=kind==='rock'&&Math.random()<.38,r=(kind==='crystal'?26:kind==='lava'||kind==='fan'?28:big?36:20)*s.sc;
  const verts=[];for(let i=0;i<9;i++){const a=i/9*6.283,rr=r*(.76+Math.random()*.32);verts.push(Math.cos(a)*rr,Math.sin(a)*rr)}
- const hp=kind==='crystal'?6:kind==='lava'?5:big?7:3;
- const junk=kind==='rock'&&!big&&Math.random()<.3;/* space junk: same rules as a small rock, looks like ship debris */
- s.E.add({k:kind,v:junk?'junk':null,ai:Math.floor(Math.random()*6),big,x:52+Math.random()*(s.W-104),y:-r-20,vx:(Math.random()-.5)*48,vy:(kind==='crystal'?145:big?115:kind==='lava'?130:175)+Math.random()*55,r,hp,rot:Math.random()*6,vr:(Math.random()-.5)*(junk?4.2:2.4),verts,hf:0})}
+ const hp=kind==='crystal'?6:kind==='lava'||kind==='fan'?5:big?7:3;
+ const junk=kind==='rock'&&!big&&Math.random()<(s.rt==='cyclone'?.5:.3);/* space junk: same rules as a small rock, looks like ship debris */
+ s.E.add({k:kind,v:junk?'junk':null,ai:Math.floor(Math.random()*6),big,x:52+Math.random()*(s.W-104),y:-r-20,vx:(Math.random()-.5)*48,vy:(kind==='crystal'?145:big?115:kind==='lava'?130:175)+Math.random()*55,r,hp,rot:Math.random()*6,vr:kind==='fan'?(Math.random()<.5?-3.6:3.6):(Math.random()-.5)*(junk?4.2:2.4),verts,hf:0})}
 function pod(){const s=A;s.E.add({k:'pod',x:90+Math.random()*(s.W-180),y:-40,vx:(Math.random()-.5)*30,vy:115,r:26*s.sc,hp:3,rot:0,hf:0})}
 function drones(){const s=A,n=s.W>820?4:3,bx=110+Math.random()*(s.W-220),x9=Math.random()<.35,gap=74*s.sc;
  for(let i=0;i<n;i++){const off=i-(n-1)/2;s.E.add({k:'drone',spr:x9?'x9':'hornet',x:Math.max(50,Math.min(s.W-50,bx+off*gap)),y:-50-Math.abs(off)*46,vx:0,vy:135,r:26*s.sc,hp:x9?5:4,ph:Math.random()*6,scd:.9+i*.35,hf:0})}}
@@ -220,6 +231,16 @@ function laser(){const s=A;s.L.add({x:Math.max(70,Math.min(s.W-70,s.ship.x+(Math
 function bell(x,y){const s=A;s.BL.add({x,y,vx:(Math.random()-.5)*50,vy:-120,h:0,r:24*s.sc,spin:0,cd:0,first:s.firstBell});s.firstBell=false;sfx(587,.14,'triangle',.08,880)}
 function coin(x,y,vx,vy,mag){A.PK.add({k:'coin',x,y,vx:vx||0,vy:vy==null?115:vy,mag:!!mag})}
 
+function routeHazard(dt){const s=A,W=s.W;
+ if(s.rt==='cyclone'){const w=s.wind;
+  if(w.act>0){w.act-=dt;if(w.act<=0)w.t=WIND.every}
+  else if(w.warn>0){w.warn-=dt;if(w.warn<=0){w.act=WIND.act;sfx(140,.9,'sawtooth',.05,90)}}
+  else{w.t-=dt;if(w.t<=0){w.dir=Math.random()<.5?-1:1;w.warn=WIND.warn;sfx(520,.22,'triangle',.06,260);if(!s.nt.wind){s.nt.wind=1;nova('worried',w.dir>0?'ลมกำลังมาทางขวา! เตรียมต้านไว้!':'ลมกำลังมาทางซ้าย! เตรียมต้านไว้!')}}}}
+ else if(s.rt==='ion'){s.ion-=dt;if(s.ion<=0){s.ion=ION.every;mines()}}}
+function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.random()*W*.18)),cx=W/2+(Math.random()-.5)*(W-gap-90),y=-30,r=22*s.sc;
+ const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
+ const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
+ if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
 function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=14;sfx(320,.45,'triangle',.12,1280);
  burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-54,'✦ NOVA PULSE!','#38f2ff',24);
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
@@ -263,7 +284,8 @@ function hudTick(){const s=A,d=s.dom,p=s.ship,pct=Math.min(100,s.t/CFG.dur*100),
 function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);const raw=Math.min(.04,(now-s.last)/1000);s.last=now;if(s.hid)return;
  if(s.stop>0){s.stop-=raw;draw();return}
  const play=s.state==='playing',dt=play?raw:raw*.35,p=s.ship,W=s.W,H=s.H,fin=s.t>=CFG.p3,spd=fin?1.85:p.od>0?1.55:1;
- for(const st of s.stars){st.y+=(80+st.z*165)*spd*dt;if(st.y>H+10){st.y=-10;st.x=Math.random()*W}}
+ const wx=s.wind&&s.wind.act>0?s.wind.dir*(260+0)*dt:0;
+ for(const st of s.stars){st.y+=(80+st.z*165)*spd*dt;if(wx){st.x+=wx*st.z;if(st.x>W+10)st.x=-10;else if(st.x<-10)st.x=W+10}if(st.y>H+10){st.y=-10;st.x=Math.random()*W}}
  if(play)update(dt,fin);
  const FX=s.FX.a;for(let i=FX.length-1;i>=0;i--){const q=FX[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.life<=0)s.FX.kill(i)}
  const PP=s.POP.a;for(let i=PP.length-1;i>=0;i--){const q=PP[i];q.y-=52*dt;q.life-=dt;if(q.life<=0)s.POP.kill(i)}
@@ -275,13 +297,16 @@ function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);cons
 
 function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  if(s.t>=CFG.dur){finish(false,false);return}
- if(s.t>=CFG.p2&&!s.nt.p2){s.nt.p2=1;nova('thumbsup','เข้าสู่แถบวงแหวนเพลิงแล้ว! ระวังหินลาวาแตกเป็นสะเก็ด กับฝูงโดรนนะ!')}
+ if(s.t>=CFG.p2&&!s.nt.p2){s.nt.p2=1;nova('thumbsup',ROUTES[s.rt].p2)}
  if(fin&&!s.nt.p3){s.nt.p3=1;nova('happy','ประตูวาร์ปอยู่ข้างหน้าแล้ว! เก็บเหรียญโค้งสุดท้ายให้เรียบเลย!')}
  /* move */
  const K=s.keys,kx=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),ky=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);
- if(kx||ky){const m=Math.hypot(kx,ky);p.tx=p.x+kx/m*520*dt*3;p.ty=p.y+ky/m*520*dt*3}
+ if(kx||ky){s.kbd=1;const m=Math.hypot(kx,ky);p.tx=p.x+kx/m*520*dt*3;p.ty=p.y+ky/m*520*dt*3}
  const topY=s.mob?140:110;p.tx=Math.max(36,Math.min(W-36,p.tx));p.ty=Math.max(topY,Math.min(H-46,p.ty));
- const ox=p.x,k=Math.min(1,dt*16);p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;p.vx=(p.x-ox)/Math.max(.001,dt);
+ /* wind: keyboard pilots drift with the target (must counter-steer); pointer pilots get heavy steering + push */
+ const wa=s.wind.act>0&&p.od<=0;if(wa&&s.kbd)p.tx=Math.max(36,Math.min(W-36,p.tx+s.wind.dir*WIND.push*dt));
+ const ox=p.x,k=Math.min(1,dt*(wa&&!s.kbd?WIND.steer:16));p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;
+ if(wa&&!s.kbd)p.x=Math.max(36,Math.min(W-36,p.x+s.wind.dir*WIND.push*dt));p.vx=(p.x-ox)/Math.max(.001,dt);
  if(p.inv>0)p.inv-=dt;if(p.od>0)p.od-=dt;if(p.spT>0){p.spT-=dt;if(p.spT<=0)p.spread=1}
  /* auto fire */
  const B=s.B;p.cd-=dt;if(p.cd<=0){p.cd=p.od>0?CFG.fireOD:CFG.fire;sfx(p.od>0?780:620,.04,'triangle',.02,340);
@@ -293,10 +318,11 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  if(s.wings.length){p.wcd-=dt;if(p.wcd<=0){p.wcd=.42;for(let q=0;q<s.wings.length;q++)B.add({x:p.x+(q?48:-48)*s.sc,y:p.y,vx:0,vy:-760,d:.6,wb:1})}}
  /* spawns by phase */
  const sp=s.sp;
- if(!fin){sp.m-=dt;if(sp.m<=0){const r=Math.random();meteor(s.t>=CFG.p2&&r<.2?'lava':r<.42?'crystal':'rock');sp.m=s.t<CFG.p2?.72:.5}
+ if(!fin){sp.m-=dt;if(sp.m<=0){const r=Math.random();meteor(s.t>=CFG.p2&&r<.2?(s.rt==='ember'?'lava':s.rt==='cyclone'?'fan':'rock'):r<.42?'crystal':'rock');sp.m=s.t<CFG.p2?.72:.5}
   sp.pod-=dt;if(sp.pod<=0){pod();sp.pod=6.8}
   if(s.t>=11){sp.dr-=dt;if(sp.dr<=0){drones();sp.dr=5.4}}
-  if(s.t>=18){sp.las-=dt;if(sp.las<=0){laser();sp.las=6.2}}}
+  if(s.t>=18){sp.las-=dt;if(sp.las<=0){laser();sp.las=s.rt==='ion'?8.4:6.2}}
+  if(s.t>=CFG.p2)routeHazard(dt)}
  else{s.gateY=Math.min(H*.26,s.gateY+120*dt);sp.fin-=dt;if(sp.fin<=0){sp.fin=.16;const cx=W/2+Math.sin(s.t*2.4)*Math.min(W*.34,280);coin(cx,-20,0,340);if(Math.random()<.06)s.PK.add({k:'o2',x:cx,y:-20,vx:0,vy:280,mag:false})}}
  /* bullets vs bells / foes */
  const Ba=B.a,BL=s.BL.a,E=s.E.a;
@@ -311,11 +337,14 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
   if(used)B.kill(i)}
  /* foes */
  const core=CFG.core;
- for(let i=E.length-1;i>=0;i--){const e=E[i];e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.vr)e.rot+=e.vr*dt;if(e.hf>0)e.hf-=dt;
+ const gust=s.wind.act>0?s.wind.dir*150*dt:0;
+ for(let i=E.length-1;i>=0;i--){const e=E[i];if(gust&&e.k!=='drone'&&e.k!=='pod')e.x+=gust;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.vr)e.rot+=e.vr*dt;if(e.hf>0)e.hf-=dt;
   if(e.k==='drone'){e.ph+=dt*3;e.x+=Math.sin(e.ph)*75*dt;e.scd-=dt;if(e.scd<=0&&e.y>40&&e.y<H*.65){e.scd=1.6;const a=Math.atan2(p.y-e.y,p.x-e.x);s.EB.add({x:e.x,y:e.y+16,vx:Math.cos(a)*235,vy:Math.sin(a)*235})}}
   if(e.hp<=0){s.kills++;s.pulse=Math.min(100,s.pulse+(e.k==='drone'?9:5));sfx(240,.12,'square',.05,90);
    if(e.k==='pod'){burst(e.x,e.y,'#ffd466',18,220);bell(e.x,e.y)}
    else if(e.k==='crystal'){burst(e.x,e.y,'#2cf5ac',16,220);s.PK.add({k:'o2',x:e.x,y:e.y,vx:0,vy:110,mag:false})}
+   else if(e.k==='mine'){burst(e.x,e.y,'#ffe14a',18,240);coin(e.x-10,e.y);coin(e.x+10,e.y);pop(e.x,e.y-24,'ตัดสาย!','#ffe14a',16)}
+   else if(e.k==='fan'){burst(e.x,e.y,'#5fffd2',16,220);for(let q=0;q<3;q++)coin(e.x+(q-1)*16,e.y,(Math.random()-.5)*60,115)}
    else if(e.k==='lava'){burst(e.x,e.y,'#ff7a2b',16,220);for(const vx of[-90,90])s.EB.add({x:e.x,y:e.y,vx,vy:120,ember:1});coin(e.x,e.y)}/* Ember Belt hazard */
    else{burst(e.x,e.y,e.k==='drone'?'#ff4468':'#ff944d',14,200);const n=e.k==='drone'?2:e.big?3:1;for(let q=0;q<n;q++)coin(e.x+(q-1)*16,e.y,(Math.random()-.5)*60,115)}
    s.E.kill(i);continue}
@@ -326,6 +355,11 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
   if(dx*dx+dy*dy<(core+5)*(core+5)){hurt();s.EB.kill(i);continue}if(b.y>H+30||b.x<-30||b.x>W+30)s.EB.kill(i)}
  /* lasers */
  const L=s.L.a;for(let i=L.length-1;i>=0;i--){const l=L[i];if(l.warn>0){l.warn-=dt;if(l.warn<=0)sfx(180,.3,'sawtooth',.08,120)}else{l.act-=dt;if(Math.abs(p.x-l.x)<l.w*.45+core)hurt();if(l.act<=0)s.L.kill(i)}}
+ /* ION FIELD links: hurt when the ship crosses an active beam */
+ const LK=s.LK.a;for(let i=LK.length-1;i>=0;i--){const l=LK[i],a=l.a,b=l.b;
+  if(a.id!==l.ai||b.id!==l.bi||a.hp<=0||b.hp<=0||a.y>H+60){if(l.on>0||l.warn<ION.warn)burst((a.x+b.x)/2,(a.y+b.y)/2,'#ffe14a',6,120);s.LK.kill(i);continue}
+  if(l.warn>0){l.warn-=dt;if(l.warn<=0)sfx(1200,.18,'sawtooth',.05,300)}else{l.on=1;
+   const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x);if(p.x>x0&&p.x<x1){const y=a.y+(b.y-a.y)*(p.x-a.x)/((b.x-a.x)||1);if(Math.abs(p.y-y)<core+6)hurt()}}}
  /* bells: gravity + catch */
  for(let i=BL.length-1;i>=0;i--){const bl=BL[i];bl.vy=Math.min(165,bl.vy+260*dt);bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.spin*=.92;if(bl.cd>0)bl.cd-=dt;
   if(bl.x<42){bl.x=42;bl.vx=Math.abs(bl.vx)}if(bl.x>W-42){bl.x=W-42;bl.vx=-Math.abs(bl.vx)}
@@ -362,6 +396,19 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
  for(const l of s.L.a){if(l.warn>0){c.save();c.strokeStyle='rgba(255,56,88,.85)';c.lineWidth=2.5;c.setLineDash([10,8]);c.beginPath();c.moveTo(l.x,86);c.lineTo(l.x,H);c.stroke();
    c.fillStyle='#ff3858';c.font='800 22px Kanit';c.textAlign='center';c.fillText('⚠',l.x,s.mob?170:114);c.restore()}
   else{const g=c.createLinearGradient(l.x-l.w/2,0,l.x+l.w/2,0);g.addColorStop(0,'rgba(255,56,88,0)');g.addColorStop(.3,'rgba(255,56,88,.85)');g.addColorStop(.5,'#fff');g.addColorStop(.7,'rgba(255,56,88,.85)');g.addColorStop(1,'rgba(255,56,88,0)');c.fillStyle=g;c.fillRect(l.x-l.w/2,0,l.w,H)}}
+ /* ION FIELD beams (under the mines) */
+ for(const l of s.LK.a){const a=l.a,b=l.b;c.save();
+  if(l.warn>0){if(Math.floor(l.warn*12)%2===0){c.strokeStyle='rgba(255,225,74,.75)';c.lineWidth=2;c.setLineDash([8,7]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
+  else{const n=7;c.beginPath();c.moveTo(a.x,a.y);for(let q=1;q<n;q++){const f=q/n;c.lineTo(a.x+(b.x-a.x)*f+(Math.random()-.5)*6,a.y+(b.y-a.y)*f+(Math.random()-.5)*16)}c.lineTo(b.x,b.y);
+   if(!low){c.strokeStyle='rgba(255,225,74,.35)';c.lineWidth=11;c.stroke()}c.strokeStyle='#ffe14a';c.lineWidth=4;c.stroke();c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke()}
+  c.restore()}
+ /* CYCLONE DRIFT: warning chevrons, then gust streaks */
+ if(s.wind&&(s.wind.warn>0||s.wind.act>0)){const w=s.wind,d=w.dir;c.save();
+  if(w.warn>0){if(Math.floor(w.warn*8)%2===0){c.fillStyle='rgba(95,255,210,.9)';c.font=`900 ${s.mob?40:56}px "Chakra Petch",sans-serif`;c.textAlign='center';
+    const x=d>0?(s.mob?44:70):W-(s.mob?44:70),t=d>0?'›››':'‹‹‹';for(const y of[H*.35,H*.55,H*.75])c.fillText(t,x,y);
+    c.font=`800 ${s.mob?15:18}px Kanit,sans-serif`;c.fillText(s.T(d>0?'ลมมาทางขวา!':'ลมมาทางซ้าย!'),x+(d>0?40:-40)*(s.mob?.6:1),H*.35-(s.mob?40:52))}}
+  else{c.strokeStyle='rgba(180,255,235,.55)';c.lineWidth=2.6;c.beginPath();const ph=(s.t*900*d)%W;for(let q=0;q<(low?7:13);q++){const y=(q*97+37)%H,x=((q*211+ph)%W+W)%W;c.moveTo(x,y);c.lineTo(x-d*120,y)}c.stroke()}
+  c.restore()}
  /* pickups */
  const cs=sprite('art/ui_coin.webp',24,24,s.DPR),o2s=o2Sprite(s.DPR);
  for(const q of s.PK.a){if(q.k==='o2')c.drawImage(o2s.cv,q.x-o2s.half,q.y-o2s.half,o2s.sz,o2s.sz);
@@ -376,7 +423,8 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
    c.rotate(e.rot);
    const os=obsSprite(e,e.r*(e.v==='junk'?2.8:2.3),s.DPR,low,e.hf>0);if(os){c.drawImage(os.cv,-os.half,-os.half,os.sz,os.sz);c.restore();continue}
    c.fillStyle=e.hf>0?'#fff':e.k==='crystal'?'#1e6e7a':lava?'#7a2a10':'#4a2926';c.strokeStyle=e.k==='crystal'?'#38f2ff':lava?'#ffb03a':'#ff7b4a';c.lineWidth=lava?3.5:2.5;
-   const v=e.verts;c.beginPath();c.moveTo(v[0],v[1]);for(let q=2;q<v.length;q+=2)c.lineTo(v[q],v[q+1]);c.closePath();c.fill();c.stroke();
+   const v=e.verts;if(!v){c.fillStyle=e.hf>0?'#fff':'#3a3f4a';c.strokeStyle='#ff3858';c.lineWidth=3;c.beginPath();c.arc(0,0,e.r,0,6.283);c.fill();c.stroke();c.restore();continue}
+   c.beginPath();c.moveTo(v[0],v[1]);for(let q=2;q<v.length;q+=2)c.lineTo(v[q],v[q+1]);c.closePath();c.fill();c.stroke();
    if(lava){c.fillStyle='rgba(255,176,58,.8)';c.beginPath();c.arc(0,0,e.r*.35,0,6.283);c.fill()}}
   c.restore()}
  /* bells */

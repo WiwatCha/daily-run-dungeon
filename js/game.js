@@ -1816,7 +1816,7 @@ function bldChipP(F){const k=bldOf(F);if(k!=='blitz')return bldChip(F);const n=F
 const DEV_STAR=true;
 const devStarOk=pi=>DEV_STAR&&!!PLANETS[pi]&&!PLANETS[pi].lock;
 function devStarRow(){if(!DEV_STAR)return'';
- return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p><div class="row"><button class="btn gold" data-a="devwarp">🚀 ${TX('ทดสอบ: มินิเกม STARLIGHT WARP (ดาว 1 → 2)')}</button></div>`}
+ return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p><div class="row">${['0>1','1>2','2>3'].map(k=>`<button class="btn gold" data-a="devwarp" data-p="${k}">🚀 WARP ${k.replace('>',' → ').replace(/\d/g,d=>+d+1)}</button>`).join('')}</div>`}
 /* v88 perf pass (TUM 11 Dec: "still stutters / freezes for a moment in many places, keep the effects").
  Measured on TUM's M1 + headless Chrome before this pass:
   - every card play rebuilt the whole fight HUD (app.innerHTML, ~290 nodes): ~6 ms of JS + layout per play, 49 times in a 25 s fight,
@@ -1880,8 +1880,9 @@ if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='u
    - Rewards: Galaxy Coin at once; O₂ bonus (max +20) at the start of the next run on that star;
      ACE PILOT (no hit) = +6 shield in that run's first fight. Hull 0 = emergency warp, loot kept, never game over.
    - window.__auto (playtest bot): skipped, base reward only. Options > dev row has a test button (DEV_STAR).
-   TO TURN OFF: WARP_ON=false. More routes: add 'from>to' to WARP_ROUTES (Ember Belt hazard is Ignis-only for now). */
-const WARP_ON=true,WARP_ROUTES={'0>1':1};
+   TO TURN OFF: WARP_ON=false. Routes (TUM 12 Dec: every route, each with its own hazard): 0>1 Ember Belt (lava), 1>2 Cyclone Drift (wind gusts),
+   2>3 Ion Field (EMP mine pairs). First flight of each route plays its own short briefing (P.warpSeen / P.warpSeenR). */
+const WARP_ON=true,WARP_ROUTES={'0>1':'ember','1>2':'cyclone','2>3':'ion'};/* value = route theme in js/warp.js ROUTES */
 const warpOk=(a,b)=>WARP_ON&&!!WARP_ROUTES[a+'>'+b]&&!!window.WARP;
 const WARP_STORY=[[NOVA,'แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น','thinking'],
  [NOVA,'ระหว่างทางเป็นวงแหวนเพลิง มีเศษอุกกาบาตกับโดรนโบราณเต็มไปหมด ระบบนำร่องอัตโนมัติก็ยังพังอยู่...','worried'],
@@ -1892,17 +1893,29 @@ const WARP_STORY=[[NOVA,'แกนไฟกลับเข้าที่แล�
  [NOVA,'ถ้าเกราะยานหมดก็ไม่เป็นไร ฉันจะเปิดวาร์ปฉุกเฉินให้ ของที่เก็บได้ไม่หายค่ะ','thumbsup'],
  ['c37','...ฟังดูเหมือนเกมตู้เลย','dumb'],
  [SYS,'ภารกิจ: ขับ ARK LUMEN ฝ่าวงแหวนเพลิง ไปยังประตูวาร์ปสู่ดาวเซไฟรา']];
-function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;
+const WARP_STORY_R={
+ cyclone:[[NOVA,'แกนลมเข้าที่แล้วค่ะ! แต่รอบดาวเซไฟรามีกระแสลมสุริยะพัดแรงมาก ยานจะโดนผลักไปข้างๆ','worried'],
+  ['tempest','ลมพวกนั้นฉันรู้จักดี! มันจะหอนเตือนก่อนพัดทุกที ดูลูกศรแล้วบังคับสวนไว้ก็พอ','hype'],
+  ['c37','สวนลม... เหมือนขี่จักรยานขึ้นสะพานตอนพายุเข้าสินะ','dumb'],
+  [NOVA,'กังหันร้างที่ลอยตามลมยิงแตกได้ ได้เหรียญด้วยค่ะ','happy'],
+  [SYS,'ภารกิจ: ฝ่ากระแสลมสุริยะ ไปยังประตูวาร์ปสู่ดาวโวลทิส']],
+ ion:[[NOVA,'ระหว่างทางไปเทอร์รามีสนามประจุไฟฟ้า ทุ่นระเบิด EMP ลอยเป็นคู่แล้วยิงสายฟ้าเชื่อมกันค่ะ','thinking'],
+  ['linda','เห็นเส้นกะพริบเมื่อไหร่ ยิงทุ่นลูกไหนก็ได้ให้แตก สายฟ้าก็ขาดแล้วจ้า ง่ายนิดเดียว','smug'],
+  ['c37','ถ้ายิงไม่ทันล่ะ','confused'],
+  ['linda','ก็มุดลอดตรงที่ไม่มีสายสิ ที่รัก','flirt'],
+  [SYS,'ภารกิจ: ฝ่าสนามประจุไฟฟ้า ไปยังประตูวาร์ปสู่ดาวเทอร์รา']]};
+function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
  const fin=r=>{r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;saveP();
   S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
  if(window.__auto)return fin(null);
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true)}catch(e){}S={screen:'planet',pi:to};render();
-  WARP.play({from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
- if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go()}
+  WARP.play({route,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+ if(route==='ember'){if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go();return}
+ const seen=P.warpSeenR||(P.warpSeenR={});if(!seen[route]||dev){seen[route]=1;saveP();story(WARP_STORY_R[route],go)}else go()}
 {const a0=act;act=function(a,b){
  if(a==='planet'&&S.screen==='cend'&&S.run&&S.alive&&!S.run.train&&warpOk(S.run.pi,+b.p))return warpGo(S.run.pi,+b.p);
- if(a==='devwarp'){ac();return warpGo(0,1,1)}
+ if(a==='devwarp'){ac();const k=Object.keys(WARP_ROUTES),i=k.indexOf(b&&b.p)>=0?k.indexOf(b.p):0,[f,t]=k[i].split('>').map(Number);return warpGo(f,t,1)}
  return a0.apply(this,arguments)}}
 {const c0=campStart;campStart=function(pi){const out=c0.apply(this,arguments),b=P.warpBuf,run=S.run;
  if(b&&run&&run.pi===b.pi&&!run.train&&pi===b.pi){if(b.o2)run.o2=(run.o2max||100)+b.o2;if(b.ace)run.warpAce=1;P.warpBuf=null;saveP()}return out}}
