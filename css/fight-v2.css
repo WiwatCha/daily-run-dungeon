@@ -578,3 +578,7 @@ html.low body.hud3[data-view=fight] .v2bot .v2pane .pn-g,html.low body.hud3[data
 /* the shield pane sits behind the board + free-star button (it lives in the dock, which is z 20) */
 body.hud2.hud3[data-view=fight] .fx-l{z-index:21}
 @media (max-height:500px){body.hud3[data-view=fight] .v2bot .v2dome{height:24px}body.hud3[data-view=fight] .v2bot .v2blk2{top:-24px;padding:1px 9px 1px 6px}body.hud3[data-view=fight] .v2bot .v2blk2 svg{width:15px;height:17px}}
+/* v90 perf (TUM 12 Dec: phone gets hot): on phones ('lite'/'low' tier) the ECG line no longer animates a dash through a drop-shadow filter
+   (that repainted the filtered path every frame); the HUD timers lay out only themselves when their text or width changes */
+html:is(.lite,.low) body.hud3[data-view=fight] .v2bot .ecg-live{animation:none;filter:none}
+body[data-view=fight] :is(.ftimer,.tlim,#ftt,#pht,#tlt,#phl,#itm){contain:layout style}

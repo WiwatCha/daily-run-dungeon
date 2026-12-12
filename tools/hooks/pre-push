@@ -3,3 +3,4 @@
 # Turn on once per clone:  git config core.hooksPath tools/hooks
 node tools/build.mjs --check || exit 1
 node tools/layout/check.mjs || { echo "Layout check failed: see tools/layout/out/*.png"; exit 1; }
+node tools/perf/css-lint.mjs || exit 1

@@ -46,6 +46,11 @@ git config core.hooksPath tools/hooks   # once per clone: pre-push runs both che
 node tools/build.mjs --check
 node tools/layout/check.mjs             # 6 screen sizes, fails on overlap / off-screen / text spill / tap target <36px
 ```
+**Performance (TUM 12 Dec: phones got hot):** `node tools/perf/css-lint.mjs` runs in pre-push and fails if a file gains a `@keyframes` that animates
+anything but `transform` / `opacity` (filter, box-shadow, text-shadow, width, top... repaint every frame). Never add `backdrop-filter` to fight UI.
+Measure with `node tools/perf/budget.mjs` (phone sizes use a phone user agent, so the game picks the phone graphics tier; `--strip anim|filter|pixi`
+shows what each cost is worth). Compare with the last saved baseline in `tools/perf/out/` before and after a UI change.
+
 After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
 takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
@@ -58,6 +63,9 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | `?hud=3` / `?hud=2` | HUD v3 (decision cluster under battle view, full-width battlefield) on / off (`js/src/39f-hud3.js`) |
 | `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button (PC: C or D) to light the blinking star (`js/src/39g-wild-tap.js`). **On by default with `?hud=3`** (the mockup's "✦ จุดดาวอิสระ" button); `?star=0` turns it off |
 | `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
+| `?hud=4` | HUD4: minimal phone-portrait fight HUD (also turns HUD3 on). Field runs to the screen bottom and never resizes; the hand slides down during the enemy attack (`body[data-ph]`). `css/hud4.css`, `js/src/39n-hud4.js` |
+| `?perf=1` / `?perf=0` | Perf meter in the top-left corner: fps, p95 frame time, long frames, running animations, DOM nodes, graphics tier (`js/src/39m-perf-meter.js`) |
+| `?unl=0..6` / `?unl=x` | Force a stage of the unlock ladder for testing (`js/src/39p-unlock.js`); `x` = back to the real stage |
 
 Example: `http://localhost:8765/?hud=3&star=1&build=1`
 
