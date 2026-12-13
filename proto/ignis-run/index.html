@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<base href="../../">
+<title>Echoes of Lumen · เดโมดาวอิกนิส</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/warp.css">
+<style>
+html,body{margin:0;height:100%;background:#050914;color:#e8f6ff;font-family:Kanit,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:0;background:url(art/bg/fire.webp) center/cover;opacity:.35;filter:saturate(1.1)}
+#bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(5,9,20,.2),rgba(5,9,20,.85))}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;text-align:center}
+.scr[hidden]{display:none}
+.scr{overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+@media (max-height:520px){h2{font-size:20px;margin:0 0 4px}.node{padding:4px 10px;min-width:min(360px,80vw)}.node .ds{display:none}.node .nm{font-size:14px}.node{min-height:0}.node .ic{font-size:18px}#map .path{gap:4px;margin:4px 0 8px}.btn{height:42px}.cc{width:150px;padding:6px}.cc img{aspect-ratio:auto;height:34vh}.cc b{font-size:15px}.cc span{font-size:12px}#vbig{display:none}#vbox{min-height:110px}#vimg{width:90px}#pick .cards{margin:6px 0}}
+h1{font:700 clamp(30px,6vw,54px)/1.1 'Chakra Petch',Kanit;color:#7ff3ff;margin:0 0 6px;text-shadow:0 0 18px #2fd6ff88}
+h2{font:700 clamp(22px,4vw,34px)/1.2 'Chakra Petch',Kanit;color:#ffd76a;margin:0 0 10px}
+.sub{opacity:.8;margin:0 0 18px;font-size:16px}
+.btn{height:54px;padding:0 34px;border:0;font:600 19px Kanit;color:#03141a;background:#5ef0ff;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);margin:6px}
+.btn.gold{background:linear-gradient(135deg,#ffd76a,#ffab1f);color:#1a1200}
+.btn.ghost{background:rgba(94,240,255,.12);color:#bff9ff;border:1px solid #5ef0ff66}
+/* dialogue */
+#vn{justify-content:flex-end;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#vbox{position:relative;width:min(860px,100%);min-height:150px;background:linear-gradient(180deg,rgba(8,20,36,.92),rgba(4,10,20,.96));border:1px solid #5ef0ff55;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);display:flex;gap:14px;align-items:flex-start;text-align:left;padding:16px 18px 34px;box-sizing:border-box;cursor:pointer}
+#vimg{width:min(132px,26vw);aspect-ratio:1;object-fit:cover;object-position:top;border:2px solid #5ef0ff;background:#0b1a2a;flex:none}
+#vimg.hide{display:none}
+#vwho{font:700 16px 'Chakra Petch',Kanit;color:#7ff3ff;margin-bottom:4px}
+#vtxt{font-size:clamp(16px,2.4vw,20px);line-height:1.5}
+#vn.sys #vtxt{font-style:italic;color:#ffd76a;text-align:center;width:100%}
+#vn.wh #vtxt{color:#c58bff;font-style:italic;text-shadow:0 0 10px #8a3dff}
+#vhint{position:absolute;right:22px;bottom:8px;font-size:13px;opacity:.6}
+#vskip{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;height:40px;padding:0 16px;font-size:15px}
+#vbig{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);height:min(58vh,560px);pointer-events:none;filter:drop-shadow(0 0 24px #000)}
+@media (max-width:700px){#vbig{bottom:auto;top:60px;height:44vh}}
+/* map */
+#map .path{display:flex;flex-direction:column-reverse;gap:10px;margin:10px 0 18px}
+.node{display:flex;align-items:center;gap:12px;min-width:min(420px,88vw);padding:10px 14px;background:rgba(10,24,40,.8);border:1px solid #5ef0ff33;text-align:left;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.node .ic{font-size:26px;width:36px;text-align:center}
+.node .nm{font-weight:600;font-size:17px}.node .ds{font-size:13px;opacity:.7}
+.node.done{opacity:.45}.node.now{border-color:#ffd76a;box-shadow:0 0 18px #ffb00055;background:rgba(40,30,10,.85)}
+.node.boss .nm{color:#ff8a9a}
+#hpbar{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+#hpbar i{width:26px;height:12px;background:#5ef0ff;transform:skewX(-30deg);display:block}#hpbar i.off{background:rgba(94,240,255,.15)}
+#crewtag{font-size:14px;color:#7fdcff;min-height:20px}
+/* crew pick */
+#pick .cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.cc{width:min(230px,42vw);background:rgba(10,24,40,.9);border:1px solid #5ef0ff55;padding:10px;cursor:pointer;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);transition:transform .15s}
+.cc:hover{transform:translateY(-4px);border-color:#ffd76a}
+.cc img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.cc b{display:block;font-size:18px;color:#ffd76a;margin:6px 0 2px}.cc span{font-size:14px;opacity:.85}
+@media (max-width:560px){.cc{width:28vw;padding:6px}.cc b{font-size:15px}.cc span{font-size:12px}}
+#fight{position:fixed;inset:0;border:0;width:100%;height:100%;background:#050914}
+#fight[hidden]{display:none}
+.tag{font-size:13px;letter-spacing:.2em;color:#ff7a2b;margin-bottom:6px}
+</style></head><body>
+<div id="bg"></div>
+<div id="title" class="scr"><div class="tag">PLAYABLE DEMO · STAR 1</div><h1>ECHOES OF LUMEN</h1><p class="sub">ดาวอิกนิส · ดาวเพลิงใต้ฟ้าสีเลือด<br>เนื้อเรื่อง → Starlight Warp → ไฟต์ 3 ด่าน → จุดพัก → บอสสการ์เล็ต</p><button class="btn gold" id="bstart">เริ่มภารกิจ</button><p class="sub" style="font-size:13px;margin-top:14px">แนะนำเปิดเสียง · ใช้เวลาประมาณ 10-12 นาที</p></div>
+<div id="vn" class="scr" hidden><img id="vbig" alt=""><button id="vskip" class="btn ghost">ข้าม ▸▸</button><div id="vbox"><img id="vimg" alt=""><div style="flex:1"><div id="vwho"></div><div id="vtxt"></div></div><div id="vhint">แตะเพื่อไปต่อ ▸</div></div></div>
+<div id="map" class="scr" hidden><div class="tag">IGNIS · ปล่องภูเขาไฟ</div><h2 id="mt">เส้นทางสู่ใจกลางดาว</h2><div id="hpbar"></div><div id="crewtag"></div><div class="path" id="path"></div><button class="btn gold" id="bgo">ไปต่อ</button></div>
+<div id="pick" class="scr" hidden><h2>เลือกลูกเรือ 1 คนติดตัว</h2><p class="sub" style="margin:0">ลูกเรือกลายเป็นดาวประจำตัว ช่วยในทุกไฟต์ที่เหลือ</p><div class="cards" id="cards"></div></div>
+<div id="msg" class="scr" hidden><h2 id="mh"></h2><p class="sub" id="mp"></p><div id="mb"></div></div>
+<iframe id="fight" hidden allow="autoplay"></iframe>
+<script>
+const ST={"OPENING": [["sys", "ปี 2099 · โลกเหลือเวลาอีกไม่ถึง 7 ปีก่อนจะอยู่ไม่ได้"], ["sys", "ยาน ARK LUMEN พาลูกเรือ 37 คน ออกตามหาบ้านหลังใหม่"], ["nova", "อรุณสวัสดิ์ค่ะ ผู้บัญชาการ ฉันคือ NOVA AI ประจำยาน วันนี้วันที่ 92 ของการเดินทาง", "friendly"], ["mercury", "ผู้บัญชาการ! เรดาร์จับวัตถุสีดำรูปเมล็ดพืชได้ อยู่ตรงหน้าเราเลย!"], ["nova", "ว-วัตถุไม่มีในฐานข้อมูลค่ะ! ...ขอเรียกว่า The Seed นะคะ ชื่อน่ารักจะได้ไม่น่ากลัว", "shocked"], ["c37", "...ชื่อน่ารักแล้วมันจะไม่ดูดเราเข้าไปไหม NOVA", "dumb"], ["sys", "แสงสีดำกลืนทั้งยาน ลูกเรือถูกดูดหายไปทีละคน"], ["nova", "...กู้คืนระบบ... ผู้บัญชาการ ได้ยินฉันไหมคะ", "glitch"], ["nova", "เราตกบนดาวศูนย์กลาง รอบตัวเรามีดาว 7 ดวงหมุนเป็นวงแหวน แต่ละดวงมีพลังธาตุรุนแรงผิดธรรมชาติ", "worried"], ["nova", "ลูกเรือ 29 คน รวมกัปตันทั้ง 7 กระจายอยู่ทั้ง 7 ดวง และคลื่นสมองของพวกเธอ... มีเสียงของใครบางคนปนอยู่", "thinking"], ["ceres", "เสียงของใครบางคน...? มีคนควบคุมพวกเธออยู่เหรอคะ"], ["nova", "ถ้าเจอกัน พวกเธออาจจำเราไม่ได้แล้วโจมตีใส่! ต้องเอาชนะให้สติกลับมาค่ะ", "panic"], ["nova", "อีกเรื่อง แกนพลังของยานแตกเป็น 7 ชิ้น ตกอยู่ดาวละชิ้น ได้คืนหนึ่งชิ้น ยานกระโดดไปดาวถัดไปได้หนึ่งครั้ง", "thinking"], ["nova", "สุดท้าย ร่างกายคุณผ่านการซ่อมแซมแล้ว รหัส: หมายเลข 37 Version {v} ไม่ต้องกังวลนะคะ แค่รหัสของระบบ", "flustered"], ["c37", "Version... ผมเป็นแอปมือถือเหรอ", "confused"], ["sys", "ภารกิจ: ปลุกสติลูกเรือ → รับแกนพลังคืน → กระโดดไปดาวถัดไป"]], "intro": [["nova", "ดาวอิกนิส ร้อน 70 องศา สนามไฟแรงจนยานลงใกล้ไม่ได้ เราต้องเดินเข้าไป ออกซิเจนในชุดมีจำกัดนะคะ", "thinking"], ["haumea", "สัญญาณกัปตันสการ์เล็ตอยู่ใจกลางภูเขาไฟ เธอกอดแกนไฟของยานไว้... แต่คลื่นสมองเต้นแปลกๆ"], ["nova", "หุ่นรบที่นี่ไม่ได้มาจากยานเรา เก่ากว่าหลายร้อยปี แต่ดีไซน์... เหมือนฝีมือมนุษย์ ขอหลบหลังผู้บัญชาการนะคะ", "panic"]], "pre": [["sys", "ใจกลางปล่องภูเขาไฟ ร่างหนึ่งยืนอยู่ท่ามกลางเปลวเพลิง"], ["scarlet", "ผู้บัญชาการ... ทำไมมาช้านัก ฉันรอที่นี่มา... สามปีแล้ว"], ["c37", "สามปี? ผมเพิ่งตกลงมาเมื่อวานเอง ...หรือผมนอนนานกว่าที่คิด", "confused"], ["scarlet", "เสียงในไฟบอกว่าเธอเป็นของปลอม ถ้าเป็นของจริงก็พิสูจน์มาสิ!"]], "win": [["scarlet", "...ผู้บัญชาการ? ขอโทษนะ เสียงนั้นกระซิบอยู่ในหัวฉันมาสามปี", "fluster"], ["scarlet", "ฉันเห็นหลุมศพในปล่องภูเขาไฟ... สลักชื่อของคุณ", "focus"], ["c37", "หลุมศพที่มีชื่อผม...!? อย่างน้อยหวังว่าสะกดชื่อถูกนะ", "panic"], ["nova", "อาจเป็นภาพหลอนจากความร้อนค่ะ ซีพียูฉันก็เห็นดาวหมุนติ้วแล้ว", "dizzy"], ["scarlet", "แปลกนะ หน้าเหมือนผู้บัญชาการเปี๊ยบ แต่เขาไม่เคยทำหน้าง่วงขนาดนี้", "laugh"], ["c37", "...ตื่นแล้วครับ นี่หน้าปกติ", "stoic"], ["sys", "สการ์เล็ตคืนแกนไฟ · ARK กระโดดไปดาวเซไฟรา · ปลดล็อกโหมด Trial"]], "talk": {"start": [["nova", "ทุกก้าวใช้ออกซิเจน 13 หน่วยนะคะ", "thinking"], ["c37", "งั้นผมเดินก้าวยาวๆ", "dumb"], ["nova", "...ระบบนับเท่าเดิมค่ะ", "flustered"]], "mid": [["c37", "NOVA ทำไมเธอลอยตามหลังผมตลอด", "confused"], ["nova", "เป็นตำแหน่งที่ปลอดภัยที่สุดตามสถิติค่ะ", "thinking"]], "crew": [["nova", "คลื่นสมองเธอกลับมาปกติแล้วค่ะ", "happy"], ["c37", "ดี ...แล้วของผมล่ะ", "stoic"], ["nova", "ของคุณแบนราบมาตั้งแต่แรกค่ะ", "scheming"]], "ev0": [["c37", "หลุมศพนั่น...", "stoic"], ["nova", "ดูสิคะ ก้อนหินรูปหัวใจ!", "happy"], ["c37", "...เปลี่ยนเรื่องเก่งนะ", "dumb"]]}, "bn": "สการ์เล็ต ผู้ถูกเพลิงกลืน"};
+const NAMES={nova:'NOVA',c37:'No.37',scarlet:'สการ์เล็ต',mercury:'เมอร์คิวรี',ceres:'ซีรีส',haumea:'เฮาเมอา',sedna:'เซดนา'};
+const $=id=>document.getElementById(id);
+const G={hp:7,crew:'',node:0};
+const NODES=[{ic:'⚔',nm:'ฮอร์เน็ต',ds:'ไฟต์ 1 · ฝึกเก็บดาว/ปล่อยดาว',stage:1},{ic:'⚔',nm:'รีปเปอร์',ds:'ไฟต์ 2 · ลำแสง + ฟันประชิด',stage:2},{ic:'☠',nm:'โกลิอัท',ds:'หัวหน้า · โล่หน้า + วาดทางดาว · ได้ลูกเรือ',stage:3},{ic:'✚',nm:'จุดพัก',ds:'ฟื้นเลือด +3',rest:1},{ic:'⬢',nm:'สการ์เล็ต',ds:'บอส · กัปตันผู้ถูกเพลิงกลืน',stage:4,boss:1}];
+function show(id){for(const s of document.querySelectorAll('.scr'))s.hidden=s.id!==id;$('fight').hidden=true}
+// ---------- dialogue
+let VQ=null;
+function story(lines,done){VQ={l:lines,i:0,done};show('vn');step()}
+function portrait(w,m){if(w==='nova')return 'art/nova/'+(m||'happy')+'.webp';if(w==='c37')return 'art/captains/c37/'+(m||'stoic')+'.webp';if(w==='scarlet')return 'art/captains/scarlet/'+(m||'ready')+'.webp';return 'art/heroes/'+w+'_card.webp'}
+function step(){if(!VQ)return;if(VQ.i>=VQ.l.length){const d=VQ.done;VQ=null;d&&d();return}
+ const [w,t,m]=VQ.l[VQ.i++],vn=$('vn'),im=$('vimg'),big=$('vbig');vn.classList.toggle('sys',w==='sys');vn.classList.toggle('wh',w==='wh');
+ $('vwho').textContent=w==='sys'||w==='wh'?'':(NAMES[w]||w);$('vtxt').textContent=t.replace('{v}','1');
+ if(w==='sys'||w==='wh'){im.classList.add('hide')}else{im.classList.remove('hide');im.onerror=()=>im.classList.add('hide');im.src=portrait(w,m)}
+ if(w==='scarlet'&&VQ.big!==false){big.hidden=false;big.src='art/heroes/scarlet_full.webp'}else big.hidden=true}
+$('vbox').onclick=step;$('vskip').onclick=e=>{e.stopPropagation();if(VQ){VQ.i=VQ.l.length;step()}};
+addEventListener('keydown',e=>{if($('vn').hidden||!VQ)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();step()}});
+// ---------- map
+function drawMap(){const p=$('path');p.innerHTML='';NODES.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(i<G.node?' done':i===G.node?' now':'')+(n.boss?' boss':'');d.innerHTML=`<div class="ic">${i<G.node?'✓':n.ic}</div><div><div class="nm">${n.nm}</div><div class="ds">${n.ds}</div></div>`;p.appendChild(d)});
+ $('hpbar').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<G.hp?'':'off'}"></i>`).join('');
+ $('crewtag').textContent=G.crew?'ลูกเรือติดตัว: '+NAMES[G.crew]:'';const n=NODES[G.node];$('bgo').textContent=n.rest?'พักที่นี่':n.boss?'เผชิญหน้าบอส':'ลุย!';show('map')}
+$('bgo').onclick=()=>{const n=NODES[G.node];if(n.rest){G.hp=Math.min(7,G.hp+3);msg('จุดพัก','ฟื้นเลือด +3 · เลือดตอนนี้ '+G.hp+'/7',[['ไปต่อ',()=>{G.node++;story(ST.talk.ev0,drawMap)}]]);return}
+ if(n.boss){story([['wh','...ชายคนนั้นคือของปลอม... เผาเขาให้มอด...']].concat(ST.pre),()=>fight(n));return}fight(n)};
+// ---------- fight
+let curN=null;
+function fight(n){curN=n;const f=$('fight');f.src=`proto/star-hoard/?embed=1&stage=${n.stage}&php=${G.hp}&crew=${G.crew}`;for(const s of document.querySelectorAll('.scr'))s.hidden=true;f.hidden=false;f.focus()}
+addEventListener('message',e=>{const d=e.data;if(!d||d.t!=='hoard-end'||!curN)return;const n=curN;curN=null;setTimeout(()=>{$('fight').hidden=true;$('fight').src='about:blank';
+ if(!d.win){msg('แพ้แล้ว...','เลือดหมด · ลองใหม่ได้ เลือดเต็ม 7 ช่อง',[['ลองใหม่',()=>{G.hp=7;fight(n)}],['กลับแผนที่',()=>{G.hp=7;drawMap()}]]);return}
+ G.hp=Math.max(1,d.hp);G.node++;
+ if(n.stage===1)story(ST.talk.start,drawMap);else if(n.stage===2)story(ST.talk.mid,drawMap);else if(n.stage===3)pick();else if(n.boss)story(ST.win,ending)},600)});
+// ---------- crew pick
+const CREW=[['sedna','เซดนา','ดาวโล่: กันการโจมตีให้ 1 ครั้ง ทุก 8 วิ'],['ceres','ซีรีส','ดาวฮีล: PERFECT ครบ 3 ครั้ง ฟื้นเลือด 1 ช่อง'],['mercury','เมอร์คิวรี','ดาวแฝด: ปล่อยดาวทุกครั้งได้ดาวเพิ่ม 2 ดวง']];
+function pick(){const c=$('cards');c.innerHTML='';for(const [id,n,ds] of CREW){const d=document.createElement('div');d.className='cc';d.innerHTML=`<img src="art/heroes/${id}_card.webp" alt=""><b>${n}</b><span>${ds}</span>`;d.onclick=()=>{G.crew=id;story([[id,'ขอบคุณที่ช่วยนะคะ ผู้บัญชาการ! ต่อจากนี้ฉันจะคอยช่วยเอง']].concat(ST.talk.crew),drawMap)};c.appendChild(d)}show('pick')}
+// ---------- misc
+function msg(h,p,btns){$('mh').textContent=h;$('mp').textContent=p;const b=$('mb');b.innerHTML='';for(const [t,f] of btns){const x=document.createElement('button');x.className='btn gold';x.textContent=t;x.onclick=f;b.appendChild(x)}show('msg')}
+function ending(){msg('เคลียร์ดาวอิกนิสแล้ว!','สการ์เล็ตกลับเข้าทีม · ได้แกนไฟคืน · เลือดเหลือ '+G.hp+'/7'+(G.crew?' · ลูกเรือ: '+NAMES[G.crew]:'')+' · ดาวถัดไป: เซไฟรา (ยังไม่มีในเดโม)',[['เล่นใหม่',()=>location.reload()]])}
+function warp(done){if(!window.WARP){done();return}for(const s of document.querySelectorAll('.scr'))s.hidden=true;
+ WARP.play({from:{n:'ดาวศูนย์กลาง',en:'CORE',ic:'✦',el:'light'},to:{n:'ดาวอิกนิส',en:'IGNIS',ic:'🔥',el:'fire'},route:'ember'},r=>{done()})}
+$('bstart').onclick=()=>{story(ST.OPENING.concat([['nova','แกนยานพอกระโดดได้หนึ่งครั้ง เป้าหมาย: ดาวอิกนิส! บังคับยานหลบหิน เก็บระฆังดาวนะคะ','thumbsup']]),()=>warp(()=>story(ST.intro,drawMap)))};
+</script>
+<script src="js/warp.js"></script>
+</body></html>
