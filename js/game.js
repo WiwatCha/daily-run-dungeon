@@ -1927,12 +1927,12 @@ const WARP_STORY_R={
   ['linda','ก็มุดลอดตรงที่ไม่มีสายสิ ที่รัก','flirt'],
   [SYS,'ภารกิจ: ฝ่าสนามประจุไฟฟ้า ไปยังประตูวาร์ปสู่ดาวเทอร์รา']]};
 function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
- const fin=r=>{r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;saveP();
+ const fin=r=>{try{window.__audioHold&&window.__audioHold(false)}catch(e){}r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;saveP();
   S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
  if(window.__auto)return fin(null);
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
- const go=()=>{try{MUS.stop(true)}catch(e){}S={screen:'planet',pi:to};render();
-  WARP.play({route,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+ const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
+  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
  if(route==='ember'){if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go();return}
  const seen=P.warpSeenR||(P.warpSeenR={});if(!seen[route]||dev){seen[route]=1;saveP();story(WARP_STORY_R[route],go)}else go()}
 {const a0=act;act=function(a,b){

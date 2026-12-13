@@ -180,6 +180,8 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   stars:[],keys:{},touch:null,tid:null,raf:0,last:performance.now(),sp:{m:.5,pod:3.4,dr:7.2,las:18,fin:0},nt:{p2:0,p3:0},
   firstBell:true,rt:ROUTES[o.route]?o.route:'ember',wind:{t:WIND.every*.55,dir:1,warn:0,act:0},ion:ION.every*.5,LK:new Pool(),eid:0,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
  A=s;
+ /* BGM (TUM 13 Dec): "Starlight Flight" loops for the whole minigame, every route. Streamed <audio>, not decoded to PCM. */
+ try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;au.volume=s.muted?0:s.vol;bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
  ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);
@@ -197,13 +199,14 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  on(cv,'pointermove',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
   else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
  const up=e=>{if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
- on(document,'visibilitychange',()=>{s.hid=document.hidden});
+ on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.bgm){if(s.hid)s.bgm.pause();else bgmPlay()}});
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
  $(root,'.wp-skip').onclick=()=>{if(s.state==='playing'){s.coins=Math.max(s.coins,CFG.skipCoins);finish(false,true)}else if(s.state==='idle'){s.coins=CFG.skipCoins;finish(false,true)}};
- const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(o.onMute)o.onMute(s.muted)};
+ const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){s.bgm.volume=s.muted?0:s.vol;if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
  s.raf=requestAnimationFrame(loop);
  return s}
 
+function bgmPlay(){const s=A;if(!s||!s.bgm||s.muted)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
 function resize(){const s=A;if(!s)return;s.W=innerWidth;s.H=innerHeight;s.DPR=s.low?1:Math.min(devicePixelRatio||1,2);
  s.cv.width=Math.floor(s.W*s.DPR);s.cv.height=Math.floor(s.H*s.DPR);s.ctx.setTransform(s.DPR,0,0,s.DPR,0,0);
  s.mob=s.W<=820;s.sc=Math.max(.72,Math.min(1,Math.min(s.W,s.H)/700))}/* sprite scale on small screens */
@@ -214,7 +217,7 @@ function pop(x,y,text,c,size){const s=A;if(s.POP.a.length>18)s.POP.kill(0);s.POP
 function burst(x,y,c,n,spd){const s=A,cap=s.low?90:220;n=s.low?Math.ceil(n/2):n;for(let i=0;i<n&&s.FX.a.length<cap;i++){const a=Math.random()*6.283,v=(.35+Math.random()*.85)*spd;
  s.FX.add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*3.5,c,life:.35+Math.random()*.35,max:.7})}}
 
-function start(){const s=A;if(s.state!=='idle')return;s.state='playing';$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
+function start(){const s=A;if(s.state!=='idle')return;s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
 
@@ -261,7 +264,7 @@ function finish(emer,skip){const s=A;if(!s||s.state==='done')return;s.state='don
  $(s.root,'.wp-e1').textContent='+'+coins;$(s.root,'.wp-e2').textContent=`+${s.end.o2} O₂`;$(s.root,'.wp-e3').textContent=String(s.kills);
  $(s.root,'.wp-end').classList.remove('hide')}
 
-function land(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;cancelAnimationFrame(s.raf);clearTimeout(s.tid);
+function land(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;if(s.bgm){s.bgm.pause();s.bgm.removeAttribute('src');s.bgm.load()}cancelAnimationFrame(s.raf);clearTimeout(s.tid);
  s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;s.root.remove();A=null;if(done)done(res)}
 
 /* ---------- HUD (cached DOM refs; write only on change; zero forced reflow) ---------- */
