@@ -27,7 +27,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 <button id="rel">ปล่อยดาว<small>คลิกขวา / SPACE</small></button>
 <div id="ov"><div>
 <h1 id="ot">วงดาวสะสม</h1>
-<p id="op">ปัดกระสุนศัตรู กระสุนจะกลายเป็น<span class="k">ดาว</span>วนรอบตัว<br>ยิ่งเก็บเยอะ ปล่อยแล้วยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น<br>โดนตีครั้งเดียว ดาวกระจายหมด<br><span style="color:#c58bff">ดาวมีแรงดึง ยิ่งเก็บเยอะ กระสุนยิ่งเลี้ยวเข้าหาตัว</span><br class="vn"><span class="vn" style="color:#bff9ff">v5: <b>วงฟ้ารอบตัว = ขอบเขตที่โดนได้</b> (ไม่มีดาว = จุดเล็ก, ถือดาว = วงประ ใหญ่ตามจำนวนดาว) · ตัวละครมุมบนฟันดาบลำแสงหมุนรอบตัว · ไอพ่นพ่นตามทิศที่ขยับ</span><br class="vn vo"><span class="vn vo" style="color:#7ff3ff">v4: ฉากดวลบนดาวอิกนิส · ศัตรูฟันเป็นคอมโบ (PERFECT ครบ = ENCORE +3★) · คลิกขวาค้าง/ลากนิ้วขวา = วาดทางดาว อ้อมโล่ ผ่านดาวราศีรอบศัตรู = คริ</span><br class="vn vo"><span class="vn vo" style="color:#ffd76a">v2: ศัตรูจริง · กระสุน 4 แบบ · ศัตรูพุ่งมาฟัน (ปัด PERFECT +5★) · เก็บครบ 9 ดวง = ราศีเมษ SUPERNOVA</span></p>
+<p id="op">ปัดกระสุนศัตรู กระสุนจะกลายเป็น<span class="k">ดาว</span>วนรอบตัว<br>ยิ่งเก็บเยอะ ปล่อยแล้วยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น<br>โดนตีครั้งเดียว ดาวกระจายหมด<br><span style="color:#c58bff">ดาวมีแรงดึง ยิ่งเก็บเยอะ กระสุนยิ่งเลี้ยวเข้าหาตัว</span><br class="vn"><span class="vn" style="color:#ff9cf0">v6: <b>เข้าไปในวงชมพูรอบศัตรู แล้วแตะ = ฟันดาบใส่ศัตรูตรงๆ</b> (10 + 1.5×ดาวที่ถือ, ศัตรูมึน ×2) · ฟัน 6 ครั้งติด = ดาบร้อนล็อก 1.4 วิ · อยู่ในวงนาน ศัตรูจะสวน (ปัด PERFECT = มึน)</span><br class="vn vo"><span class="vn vo" style="color:#bff9ff">v5: <b>วงฟ้ารอบตัว = ขอบเขตที่โดนได้</b> (ไม่มีดาว = จุดเล็ก, ถือดาว = วงประ ใหญ่ตามจำนวนดาว) · ตัวละครมุมบนฟันดาบลำแสงหมุนรอบตัว · ไอพ่นพ่นตามทิศที่ขยับ</span><br class="vn vo"><span class="vn vo" style="color:#7ff3ff">v4: ฉากดวลบนดาวอิกนิส · ศัตรูฟันเป็นคอมโบ (PERFECT ครบ = ENCORE +3★) · คลิกขวาค้าง/ลากนิ้วขวา = วาดทางดาว อ้อมโล่ ผ่านดาวราศีรอบศัตรู = คริ</span><br class="vn vo"><span class="vn vo" style="color:#ffd76a">v2: ศัตรูจริง · กระสุน 4 แบบ · ศัตรูพุ่งมาฟัน (ปัด PERFECT +5★) · เก็บครบ 9 ดวง = ราศีเมษ SUPERNOVA</span></p>
 <p style="font-size:15px;opacity:.75">ศัตรูยิงตามบีตของเพลงจริง (บีตแมปเดียวกับในเกม) · เลือกเพลงได้<br>PC: เมาส์ = ขยับ · คลิกซ้าย = ปัด · คลิกขวา/Space = ปล่อยดาว<br>มือถือ: นิ้วซ้าย ลากตรงไหนก็ได้ครึ่งจอซ้าย = ขยับ<br>นิ้วขวา แตะตรงไหนก็ได้ครึ่งจอขวา = ฟัน · ปัดนิ้วไปทางศัตรู = ปล่อยดาว</p>
 <div id="sp" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="song" data-s="ignis">อิกนิส ไฟต์ (152)</button><button class="song on" data-s="voltage">Voltage Surge (172)</button><button class="song" data-s="final">The Last Final Movement (152)</button></div>
 <button id="go">เริ่มเล่น</button>
@@ -63,7 +63,7 @@ function burst(x,y,c,n=10,sp=240){for(let i=0;i<n;i++){const a=Math.random()*6.2
 function fire(a,sp=1,k='n'){const bt=BT[k],dx=Math.cos(a),dy=Math.sin(a),v=270*S*sp*bt.sp;const o=EO();B.push({x:o.x,y:o.y,vx:dx*v,vy:dy*v,k,r:bt.r*S,t:0});
 if(!seen[k]&&k!=='n'&&k!=='eat'){seen[k]=1;say(o.x,o.y+(PT()?70:-90)*S,`ใหม่! ${bt.nm} ปัดได้ ★${bt.v}`,k==='shl'?'#ffb347':'#ffd76a',20,1.8)}}
 function clip(n){E.clip={n,t:0}}
-function melee(next){const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}E.mel={t:d,d,first};if(next)return;if(first)say(P.x,P.y-110*S,'ศัตรูพุ่งมาฟัน! วงหดถึงวงทอง = ฟัน!','#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,'⚔ ฟันประชิด!','#ff5a6e',22,1)}
+function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}E.mel={t:d,d,first};if(next)return;if(first)say(P.x,P.y-110*S,'ศัตรูพุ่งมาฟัน! วงหดถึงวงทอง = ฟัน!','#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,'⚔ ฟันประชิด!','#ff5a6e',22,1)}
 function aim(off=0,sp=1,k){const o=EO();return fire(Math.atan2(P.y-o.y,P.x-o.x)+off,sp,k)}
 function onBeat(acc){bc++;const low=E.hp<E.max*.4,fast=BL<.45;if(!AUD||AUD.paused)tone(bc%4?520:780,.05,'square',.02);
 if(E.stun>0||E.mel)return;const ev=fast?bc%4===0:bc%2===0;
@@ -81,7 +81,13 @@ if(E.mel&&!E.mel.done){const t=E.mel.t,a=Math.abs(t);if(t>.24){P.cd=.5;say(P.x,P
 E.mel.done=1;const pf=a<.11;if(pf){lastPf=T;E.mpf=(E.mpf||0)+1}slashFx.push({x:P.x+(E.x+E.ox-P.x)*.35,y:P.y+(E.y+E.oy-P.y)*.35,a:Math.random()*.6-.3+(Math.random()<.5?.8:-.8),t:.35,pf});const k=pf?5:2;for(let i=0;i<k;i++)stars.push({v:pf?2:1,a:Math.random()*6.28});
 stop=pf?.16:.08;shake=pf?22:10;E.stun=pf&&!(E.mrem>0)?1.4:0;E.fl=.12;clip('hurt');flash=pf?.22:.1;burst(P.x,P.y,pf?'#ffd76a':'#7ff3ff',pf?50:20,520);
 sfx('sparry',1,pf?1:.9);sfx('swordhit',.8,.8);say(P.x,P.y-80*S,pf?`PERFECT PARRY! +${k}★`:`ปัดได้ +${k}★`,pf?'#ffd76a':'#7ff3ff',pf?36:26,1.2);P.cd=.25;return}
-P.sw=.16;P.cd=.3;P.cap=0;sfx('eswish',.45,1.1)||tone(900,.07,'triangle',.05,1500);if(tut===1)0}
+if(P.oh>0){say(P.x,P.y-60*S,'ดาบร้อนเกิน!','#ff8a3d',18,.5);sfx('chainbrk',.3,.7);P.cd=.15;return}
+P.sw=.16;P.cd=.3;P.cap=0;sfx('eswish',.45,1.1)||tone(900,.07,'triangle',.05,1500);
+if(Math.hypot(P.x-E.x,P.y-E.y)<MZ()&&!(E.mel&&!E.mel.done)){const st=E.stun>0,dm=Math.round((10+1.5*stars.length)*(st?2:1));E.hp-=dm;E.fl=.1;P.cd=.36;stop=st?.07:.045;shake=Math.max(shake,st?10:6);clip('hurt');
+slashFx.push({x:E.x+E.ox,y:E.y+E.oy,a:Math.random()*1.6-.8,t:.35,pf:st});burst(E.x+E.ox,E.y+E.oy,st?'#ffd76a':'#7ff3ff',st?22:12,360);sfx('swordhit',.9,st?.75:.95);
+say(E.x+(Math.random()-.5)*60*S,E.y-80*S,(st?'CRIT −':'−')+dm,st?'#ffd76a':'#bff9ff',st?30:22,.8);
+P.heat=(P.heat||0)+1;if(P.heat>=6){P.heat=0;P.oh=1.4;say(P.x,P.y-90*S,'OVERHEAT! ดาบล็อก 1.4 วิ','#ff5a3d',24,1.2);sfx('chainbrk',.8,.6)}
+if(E.hp<=0){E.hp=0;burst(E.x,E.y,'#ff5a6e',80,600);setTimeout(()=>end(true),700);run=false}}if(tut===1)0}
 function startDraw(x,y,mode,id){if(!run||!stars.length||DR)return;DR={pts:[[x,y]],mode,id,t0:performance.now(),hit:new Set()};sfx('eswish',.35,.6)}
 function addDraw(x,y){if(!DR)return;const l=DR.pts[DR.pts.length-1];if(Math.hypot(x-l[0],y-l[1])<8)return;DR.pts.push([x,y]);ZN().forEach((q,i)=>{if(!DR.hit.has(i)&&Math.hypot(q[0]-x,q[1]-y)<26){DR.hit.add(i);sfx('swordhit',.3,1+DR.hit.size*.08);burst(q[0],q[1],'#ffd76a',6,140)}})}
 function finishDraw(){if(!DR)return;const d=DR;DR=null;let len=0;for(let i=1;i<d.pts.length;i++)len+=Math.hypot(d.pts[i][0]-d.pts[i-1][0],d.pts[i][1]-d.pts[i-1][1]);release(len>50?d.pts:null,d.hit.size)}
@@ -89,7 +95,8 @@ function release(path,zh=0){if(!run||!stars.length)return;const n=stars.length,r
 const sn=n>=9;stars.forEach((s,i)=>{const a=s.a;shots.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,v:s.v,i,n,sn,cm,path,pi:0,d:i*.045,vx:0,vy:0})});if(sn){E.snc=1.2;say(P.x,P.y-90*S,'SUPERNOVA!','#ffd76a',34,1.2)}
 best=Math.max(best,dmgPrev());stars=[];(sfx('crit',.8),sfx('eswish',.6,.75))||tone(220,.35,'sawtooth',.06,880);if(tut===2)tut=3}
 
-function drawHero(g){const fa=Math.atan2(E.y-P.y,E.x-P.x),sp=Math.hypot(P.vx||0,P.vy||0),k=S*1.8,hurtC=P.inv>0&&Math.sin(T*40)>0;
+const MZ=()=>185*S;
+function drawHero(g){{const cd=Math.hypot(P.x-E.x,P.y-E.y),inz=cd<MZ();g.save();g.setLineDash([8,8]);g.lineDashOffset=-T*30;g.strokeStyle=inz?`rgba(255,120,200,${.55+.25*Math.sin(T*8)})`:'rgba(255,120,200,.18)';g.lineWidth=inz?3:1.5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),0,7);g.stroke();g.setLineDash([]);if(inz&&P.close>.6&&!E.mel){g.strokeStyle=`rgba(255,60,90,${(P.close-.6)/.7})`;g.lineWidth=5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),-Math.PI/2,-Math.PI/2+6.28*Math.min(1,(P.close-.6)/.7));g.stroke()}g.restore()}const fa=Math.atan2(E.y-P.y,E.x-P.x),sp=Math.hypot(P.vx||0,P.vy||0),k=S*1.8,hurtC=P.inv>0&&Math.sin(T*40)>0;
 // jets: flame opposite to movement (idle = small backward flicker)
 const mvA=sp>25?Math.atan2(-(P.vy||0),-(P.vx||0)):fa+Math.PI,fl=(sp>25?10+Math.min(34,sp*.06):6)*k*(.85+.3*Math.random());
 for(const sd of[-1,1]){const nx=P.x+Math.cos(fa+Math.PI)*12*k+Math.cos(fa+Math.PI/2)*sd*6*k,ny=P.y+Math.sin(fa+Math.PI)*12*k+Math.sin(fa+Math.PI/2)*sd*6*k;
@@ -118,8 +125,8 @@ const sx=-1,sy=12,hx=sx+Math.cos(swa)*13,hy=sy+Math.sin(swa)*13;
 g.strokeStyle=suit;g.lineCap='round';g.lineWidth=5.2;g.beginPath();g.moveTo(sx,sy);g.lineTo((sx+hx)/2+Math.cos(swa+1.2)*3,(sy+hy)/2+Math.sin(swa+1.2)*3);g.lineTo(hx,hy);g.stroke();
 g.fillStyle='#8aa0b8';g.beginPath();g.arc(hx,hy,3,0,7);g.fill();
 const bl=48+(sw>=0?8:0),bx=hx+Math.cos(swa)*bl,by=hy+Math.sin(swa)*bl;
-g.shadowColor='#3fd8ff';g.shadowBlur=22;g.strokeStyle='rgba(63,200,255,.55)';g.lineWidth=9;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();
-g.strokeStyle='#bff6ff';g.lineWidth=4;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();g.shadowBlur=0;
+const ht=Math.min(1,(P.heat||0)/6),ohx=P.oh>0;g.shadowColor=ohx?'#555':ht>.5?'#ff7a3d':'#3fd8ff';g.shadowBlur=ohx?4:22;g.strokeStyle=ohx?'rgba(120,120,130,.5)':`rgba(${63+192*ht|0},${200-120*ht|0},${255-200*ht|0},.6)`;g.lineWidth=9;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();
+g.strokeStyle=ohx?'#888':ht>.5?'#ffd2b0':'#bff6ff';g.lineWidth=4;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(hx,hy);g.lineTo(bx,by);g.stroke();g.shadowBlur=0;
 g.restore();
 // HITBOX: exactly what can be hit
 const n=stars.length,hr=n?Math.max(11*S,ringR()*.6):11*S;g.save();g.fillStyle=hurtC?'rgba(255,46,77,.22)':'rgba(94,240,255,.10)';g.strokeStyle=hurtC?'#ff2e4d':'rgba(127,243,255,.95)';g.lineWidth=2;g.setLineDash(n?[6,5]:[]);g.beginPath();g.arc(P.x,P.y,hr,0,7);g.fill();g.stroke();g.setLineDash([]);
@@ -133,10 +140,10 @@ if(AUD&&!AUD.paused&&BMc){const ms=AUD.currentTime*1000,bb=BMc.b;if(ms<lastMs-50
 const tAt=i=>i<bb.length?bb[i]:bb[bb.length-1]+(i-bb.length+1)*60000/BMc.bpm;
 while(tAt(bi)<=ms){if(tAt(bi)>ms-200){BL=(tAt(bi+1)-tAt(bi))/1000;beat=(ms-tAt(bi))/1000;onBeat(i2a(bi))}bi++}}
 else{BL=60/BPM*(E.hp<E.max*.4?.87:1);if(beat>=BL){beat-=BL;onBeat(bc%4===0)}}
-const pt=PT(),zx0=W*.04,zx1=W*.96,zy0=H*.06,zy1=H*.96;P.tx=Math.max(zx0,Math.min(zx1,P.tx));P.ty=Math.max(zy0,Math.min(zy1,P.ty));{const ex=P.tx-E.x,ey=P.ty-E.y,ed=Math.hypot(ex,ey)||1;if(ed<150){P.tx=E.x+ex/ed*150;P.ty=E.y+ey/ed*150}}if(!pt){const z=ZR();if(P.tx<z[0]+z[2]+24*S)P.ty=Math.max(P.ty,z[1]+z[3]+28*S)}
+const pt=PT(),zx0=W*.04,zx1=W*.96,zy0=H*.06,zy1=H*.96;P.tx=Math.max(zx0,Math.min(zx1,P.tx));P.ty=Math.max(zy0,Math.min(zy1,P.ty));{const ex=P.tx-E.x,ey=P.ty-E.y,ed=Math.hypot(ex,ey)||1;if(ed<78){P.tx=E.x+ex/ed*78;P.ty=E.y+ey/ed*78}}if(!pt){const z=ZR();if(P.tx<z[0]+z[2]+24*S)P.ty=Math.max(P.ty,z[1]+z[3]+28*S)}
 {const ox=P.x,oy=P.y;P.x+=(P.tx-P.x)*Math.min(1,dt*24);P.y+=(P.ty-P.y)*Math.min(1,dt*24);const ivx=(P.x-ox)/Math.max(dt,1e-3),ivy=(P.y-oy)/Math.max(dt,1e-3);P.vx=(P.vx||0)*.7+ivx*.3;P.vy=(P.vy||0)*.7+ivy*.3}
 if(tut===0&&T>1.5)tut=1;
-P.cd-=dt;P.inv-=dt;if(P.sw>0){P.sw-=dt;if(P.sw<=0&&!P.cap)P.cd=.42}
+P.cd-=dt;P.inv-=dt;P.oh=(P.oh||0)-dt;if(P.oh<=0)P.heat=Math.max(0,(P.heat||0)-1.6*dt);E.mcd=(E.mcd||0)-dt;{const cd=Math.hypot(P.x-E.x,P.y-E.y);if(run&&cd<MZ()&&!E.mel&&E.stun<=0){P.close=(P.close||0)+dt;if(!seen.zone){seen.zone=1;say(P.x,P.y-120*S,'เข้าระยะดาบ! แตะ = ฟันศัตรู · อยู่นาน ศัตรูจะสวน','#ff9cf0',20,2.2)}if(P.close>1.3&&E.mcd<=0&&T>4){P.close=0;E.mcd=3;melee();say(E.x,E.y+(PT()?120:-120)*S,'⚔ ศัตรูสวนระยะประชิด!','#ff5a6e',22,1)}}else P.close=Math.max(0,(P.close||0)-dt)}if(P.sw>0){P.sw-=dt;if(P.sw<=0&&!P.cap)P.cd=.42}
 E.stun-=dt;E.fl-=dt;E.ph+=dt;{const c=(T-14)%16;const up=T>24&&c<6;if(up&&!E.sh){if(!seen.sh){seen.sh=1;say(E.x,E.y+(150)*S,'โล่หน้า! วาดทางให้ดาวอ้อมไปด้านหลัง','#7ff3ff',22,2.2);tut=4}}E.sh=up}if(E.clip){E.clip.t+=dt;if(E.clip.t*12>=CLIP[E.clip.n].n)E.clip=null}if(E.snc>0)E.snc-=dt;
 TS=1;if(DR){TS=.3;if(performance.now()-DR.t0>2200)finishDraw()}if(E.mel){const m=E.mel;m.t-=dt;const p=Math.min(1,1-m.t/m.d);if(m.first&&p>.35&&!m.done)TS=.4;
 const e=m.done?Math.max(0,1-(-m.t)*3):p*p;E.ox=(P.x-E.x)*.7*e;E.oy=(P.y-E.y)*.7*e;
