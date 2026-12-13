@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;background:#050914;overflow:hidden;touch-action:n
 canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 #rel{position:fixed;right:18px;bottom:18px;min-width:132px;height:64px;border:0;color:#1a1200;font:700 18px 'Kanit',sans-serif;background:linear-gradient(135deg,#ffd76a,#ffab1f);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);cursor:pointer}
 #rel small{display:block;font:600 12px 'Chakra Petch',sans-serif;opacity:.7}
-#ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,6,14,.78);color:#e8f6ff;font-family:'Kanit',sans-serif;text-align:center}
+#ov{position:fixed;inset:0;display:grid;place-items:safe center;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;background:rgba(3,6,14,.78);color:#e8f6ff;font-family:'Kanit',sans-serif;text-align:center}
 #ov[hidden]{display:none}
 #ov h1{font:700 clamp(32px,6vw,56px)/1.05 'Chakra Petch','Kanit',sans-serif;margin:0 0 10px;color:#7ff3ff}
 #ov p{max-width:560px;margin:6px auto;font-size:17px;line-height:1.5;padding:0 16px}
@@ -20,14 +20,14 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 @media(max-height:460px){#ov h1{font-size:30px;margin:0 0 4px}#ov p{font-size:14px;margin:3px auto}#ov button{margin-top:8px;height:42px}}
 
 #ov .song{margin:0;height:44px;padding:0 14px;font-size:15px;background:rgba(94,240,255,.12);color:#bff9ff;border:1px solid rgba(94,240,255,.4)}#ov .song.on{background:#ffd76a;color:#1a1200;border-color:#ffd76a}
-@media (max-height:520px){#op .vn{display:none}}</style></head><body>
+@media (max-height:520px){#op .vn{display:none}}@media (max-width:600px){#op .vo{display:none}}#ov #go{position:sticky;bottom:8px}</style></head><body>
 <canvas id="c"></canvas>
 <button id="gv" style="position:fixed;left:50%;top:14px;transform:translateX(-50%);height:40px;padding:0 18px;border:1px solid #a77bff;background:rgba(40,20,70,.7);color:#e6d6ff;font:600 15px Kanit,sans-serif;cursor:pointer">แรงดึงดาว: เปิด (G)</button>
 <button id="mu" style="position:fixed;left:18px;bottom:18px;height:40px;padding:0 14px;border:1px solid #5ef0ff55;background:rgba(5,20,30,.7);color:#bff9ff;font:600 14px Kanit,sans-serif;cursor:pointer">🔊 เสียง</button>
 <button id="rel">ปล่อยดาว<small>คลิกขวา / SPACE</small></button>
 <div id="ov"><div>
 <h1 id="ot">วงดาวสะสม</h1>
-<p id="op">ปัดกระสุนศัตรู กระสุนจะกลายเป็น<span class="k">ดาว</span>วนรอบตัว<br>ยิ่งเก็บเยอะ ปล่อยแล้วยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น<br>โดนตีครั้งเดียว ดาวกระจายหมด<br><span style="color:#c58bff">ดาวมีแรงดึง ยิ่งเก็บเยอะ กระสุนยิ่งเลี้ยวเข้าหาตัว</span><br class="vn"><span class="vn" style="color:#bff9ff">v5: <b>วงฟ้ารอบตัว = ขอบเขตที่โดนได้</b> (ไม่มีดาว = จุดเล็ก, ถือดาว = วงประ ใหญ่ตามจำนวนดาว) · ตัวละครมุมบนฟันดาบลำแสงหมุนรอบตัว · ไอพ่นพ่นตามทิศที่ขยับ</span><br class="vn"><span class="vn" style="color:#7ff3ff">v4: ฉากดวลบนดาวอิกนิส · ศัตรูฟันเป็นคอมโบ (PERFECT ครบ = ENCORE +3★) · คลิกขวาค้าง/ลากนิ้วขวา = วาดทางดาว อ้อมโล่ ผ่านดาวราศีรอบศัตรู = คริ</span><br class="vn"><span class="vn" style="color:#ffd76a">v2: ศัตรูจริง · กระสุน 4 แบบ · ศัตรูพุ่งมาฟัน (ปัด PERFECT +5★) · เก็บครบ 9 ดวง = ราศีเมษ SUPERNOVA</span></p>
+<p id="op">ปัดกระสุนศัตรู กระสุนจะกลายเป็น<span class="k">ดาว</span>วนรอบตัว<br>ยิ่งเก็บเยอะ ปล่อยแล้วยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น<br>โดนตีครั้งเดียว ดาวกระจายหมด<br><span style="color:#c58bff">ดาวมีแรงดึง ยิ่งเก็บเยอะ กระสุนยิ่งเลี้ยวเข้าหาตัว</span><br class="vn"><span class="vn" style="color:#bff9ff">v5: <b>วงฟ้ารอบตัว = ขอบเขตที่โดนได้</b> (ไม่มีดาว = จุดเล็ก, ถือดาว = วงประ ใหญ่ตามจำนวนดาว) · ตัวละครมุมบนฟันดาบลำแสงหมุนรอบตัว · ไอพ่นพ่นตามทิศที่ขยับ</span><br class="vn vo"><span class="vn vo" style="color:#7ff3ff">v4: ฉากดวลบนดาวอิกนิส · ศัตรูฟันเป็นคอมโบ (PERFECT ครบ = ENCORE +3★) · คลิกขวาค้าง/ลากนิ้วขวา = วาดทางดาว อ้อมโล่ ผ่านดาวราศีรอบศัตรู = คริ</span><br class="vn vo"><span class="vn vo" style="color:#ffd76a">v2: ศัตรูจริง · กระสุน 4 แบบ · ศัตรูพุ่งมาฟัน (ปัด PERFECT +5★) · เก็บครบ 9 ดวง = ราศีเมษ SUPERNOVA</span></p>
 <p style="font-size:15px;opacity:.75">ศัตรูยิงตามบีตของเพลงจริง (บีตแมปเดียวกับในเกม) · เลือกเพลงได้<br>PC: เมาส์ = ขยับ · คลิกซ้าย = ปัด · คลิกขวา/Space = ปล่อยดาว<br>มือถือ: นิ้วซ้าย ลากตรงไหนก็ได้ครึ่งจอซ้าย = ขยับ<br>นิ้วขวา แตะตรงไหนก็ได้ครึ่งจอขวา = ฟัน · ปัดนิ้วไปทางศัตรู = ปล่อยดาว</p>
 <div id="sp" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="song" data-s="ignis">อิกนิส ไฟต์ (152)</button><button class="song on" data-s="voltage">Voltage Surge (172)</button><button class="song" data-s="final">The Last Final Movement (152)</button></div>
 <button id="go">เริ่มเล่น</button>
