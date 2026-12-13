@@ -74,12 +74,12 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0
   await page.waitForTimeout(900);
   report(S,'bridge',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'bridge'}),errs);await shot(page,'bridge');await ctx.close()}
  if(SCREENS.includes('fight')){const{ctx,page,errs}=await mk();
-  try{await toFight(page,URL_+'?hud=3&star=1&build=1');await mockFight(page);
+  try{await toFight(page,URL_+'?hud=3&star=1&build=1&hoard=0');await mockFight(page);
    report(S,'fight',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'fight'}),errs);await shot(page,'fight')}
   catch(e){report(S,'fight',{err:['could not reach the fight: '+e.message]},errs)}
   await ctx.close()}
  if(SCREENS.includes('reward')||SCREENS.includes('cend')){const{ctx,page,errs}=await mk();
-  try{await toFight(page,URL_+'?hud=3&star=1&build=1');await toReward(page,false);
+  try{await toFight(page,URL_+'?hud=3&star=1&build=1&hoard=0');await toReward(page,false);
    if(SCREENS.includes('reward')){report(S,'reward',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}),errs);await shot(page,'reward')}
    if(SCREENS.includes('cend')){await toDefeat(page,false);report(S,'cend',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'cend'}),errs);await shot(page,'cend')}
   }catch(e){report(S,'result',{err:['could not reach the result screens: '+e.message]},errs)}

@@ -1,10 +1,10 @@
 
-// ----- Star Hoard gameplay inside the main game (switch ?hoard=1, ?hoard=0 turns it off) -----
+// ----- Star Hoard gameplay inside the main game (on by default; ?hoard=0 = old card fights for this tab, ?hoard=1 back on) -----
 // The fight runs in proto/star-hoard/ (iframe, main=1). Story, map, O₂, menus stay in the main game.
 // The fight reports back with postMessage {t:'hoard-end',win,hp}: hp is in pips (out of pmax), mapped to the run's HP.
 // Crew = up to 3 equipped orbit-star perks (P.hteam), captain = ring ultimate (P.cap), star chips = per-run passives
 // picked after normal fights (S.run.chips), sword upgrades = permanent (P.hsw, replaces the ARK-37 gun upgrades).
-const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.setItem('hoard','1');if(q==='0')sessionStorage.removeItem('hoard');return sessionStorage.getItem('hoard')==='1'}catch(e){return false}})();
+const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.removeItem('hoard');if(q==='0')sessionStorage.setItem('hoard','0');return sessionStorage.getItem('hoard')!=='0'}catch(e){return false}})();
 if(HOARD&&typeof document!=='undefined'&&document.body)document.body.classList.add('hoard');
 const HTEAM_N=3;
 // crew perk from the card data: role + rarity decide the kind, rarity decides the strength
