@@ -32,7 +32,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 <div id="sp" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="song" data-s="ignis">อิกนิส ไฟต์ (152)</button><button class="song on" data-s="voltage">Voltage Surge (172)</button><button class="song" data-s="final">The Last Final Movement (152)</button></div>
 <a id="camp" href="../ignis-run/" style="display:block;margin:12px auto 0;width:max-content;padding:12px 22px;background:linear-gradient(135deg,#ffd76a,#ffab1f);color:#1a1200;font:700 18px Kanit;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)">▶ ใหม่! เล่นดาวอิกนิสครบรอบ (เนื้อเรื่อง + Warp + บอส)</a><button id="go">เริ่มเล่น</button>
 </div></div>
-<script src="beats.js"></script>
+<script src="beats.js"></script><script>if(/main=1/.test(location.search))document.write('<script src="../../js/beats.js"><\/script>')</script>
 <script>
 {
 const cv=document.getElementById('c'),g=cv.getContext('2d'),ov=document.getElementById('ov'),relB=document.getElementById('rel');
@@ -50,9 +50,16 @@ const NV=999,LVS=[null,
  {foe:'reaper',name:'REAPER',hp:680,song:'ignis',title:'ไฟต์ 2 · รีปเปอร์',hint:'<b>ภัยใหม่: ลำแสงแดง</b> ปัดไม่ได้ ต้องหลบออกจากเส้นเตือน<br><b>ทักษะใหม่: ฟันประชิด</b> เข้าวงชมพูรอบศัตรูแล้วแตะ = ฟันตรงๆ (ฟันรัว 6 ครั้ง ดาบร้อนล็อก)',t:{spread:16,mis:8,ndl:14,shl:22,mel:10,beam:20,eat:NV,shield:NV}},
  {foe:'goliath',name:'☠ GOLIATH (หัวหน้า)',hp:900,song:'final',elite:1,title:'หัวหน้า · โกลิอัท',hint:'<b>ภัยใหม่: โล่หน้า</b> ดาวที่ยิงตรงจะโดนกัน<br><b>ทักษะใหม่: วาดทางดาว</b> คลิกขวาค้างแล้วลาก / ลากนิ้วขวา = เวลาช้าลง วาดเส้นอ้อมไปหลังศัตรู<br>ลากผ่านดาวราศีรอบตัวศัตรู = คริติคอล',t:{spread:12,mis:8,ndl:14,shl:18,mel:10,beam:26,eat:NV,shield:8}},
  {foe:'scarlet',name:'⬢ SCARLET (บอส)',hp:1400,song:'boss',boss:1,title:'บอส · สการ์เล็ต ผู้ถูกเพลิงกลืน',hint:'<b>ภัยใหม่: ลูกม่วงกินดาว</b> ปัดไม่ได้ โดนแล้วดาวหายหมด ปล่อยดาวก่อนโดน<br>เลือดบอสต่ำกว่าครึ่ง = <b>PHASE 2</b> ยิงถี่ขึ้น ฟันบ่อยขึ้น<br>ใช้ทุกอย่างที่เรียนมา!',t:{spread:10,mis:6,ndl:12,shl:16,mel:8,beam:20,eat:28,shield:14}}];
-const LV=LVS[STG]||{foe:'hornet',name:'HORNET MK-II',hp:750,song:null,t:{spread:20,mis:8,ndl:16,shl:18,mel:10,beam:40,eat:50,shield:24}};
-const AROOT=GH?'../../art/foes/':'foes/';const IM={};{const F=LV.foe,src=F==='scarlet'?{B:'../../art/heroes/scarlet_full.webp',L:'../../art/heroes/scarlet_full.webp',D:'../../art/heroes/scarlet_full.webp'}:{B:AROOT+F+'.webp',L:AROOT+F+'_lunge.webp',D:AROOT+F+'_dazed.webp'};for(const k in src){const i=new Image();i.src=src[k];IM[k]=i}if(F==='hornet')for(const n of['ai/hornet_pods','ai/hornet_hurt']){const i=new Image();i.src=AROOT+n+'.webp';IM[n]=i}}
-if(EMB&&LV.title){document.getElementById('ot').textContent=LV.title;const CN={"sedna": "เซดนา: กันการโจมตีให้ 1 ครั้ง ทุก 8 วิ", "ceres": "ซีรีส: PERFECT ครบ 3 ครั้ง ฟื้นเลือด 1 ช่อง", "mercury": "เมอร์คิวรี: ปล่อยดาวทุกครั้งได้ดาวแฝดเพิ่ม 2 ดวง"};document.getElementById('op').innerHTML=LV.hint+(CN[CREW]?'<br><span style="color:#7fdcff">ลูกเรือติดตัว · '+CN[CREW]+'</span>':'')+'<br><span style="color:#ff8a9a">เลือดเรา '+PHP0+'/7</span>';document.getElementById('go').textContent='สู้!'}
+const MAIN=QS.get('main')==='1';
+function mainLV(){const ty=QS.get('type')||'fight',pi=Math.max(0,+QS.get('pi')||0),fl=Math.max(0,+QS.get('fl')||0),img=QS.get('img')||'art/foes/hornet.webp',boss=ty==='boss',elite=ty==='elite'||ty==='ghost';
+ const id=(img.match(/foes\/(\w+?)(boss)?\.webp/)||[])[1]||'',hero=/heroes\//.test(img);
+ const e=Math.min(1,(fl+pi*6)/9);/* 0 = first room of planet 1 .. 1 = late game */const k=x=>Math.round(x-6*e-3*Math.min(pi,2));
+ const t=boss?{spread:k(14),mis:k(10),ndl:k(16),shl:k(20),mel:k(12),beam:k(24),eat:k(32),shield:k(18)}:elite?{spread:k(16),mis:k(10),ndl:k(18),shl:k(22),mel:k(12),beam:k(30),eat:pi>=1?k(40):NV,shield:k(10)}:{spread:k(24),mis:k(12),ndl:fl>=3||pi>=1?k(20):NV,shl:fl>=4||pi>=1?k(24):NV,mel:k(14),beam:fl>=2||pi>=1?k(28):NV,eat:pi>=2?k(40):NV,shield:NV};for(const q in t)t[q]=Math.max(4,t[q]);
+ const hp=+QS.get('hp')||Math.round(boss?1400+350*pi:ty==='elite'?900+200*pi:ty==='ghost'?800+150*pi:520+120*pi+30*fl);
+ return{foe:hero?'hero':id,img,hero,name:QS.get('nm')||'ENEMY',hp,song:QS.get('mus')||'ignis_battle',boss,elite,title:QS.get('nm')||'',p2:boss?'PHASE 2!':'',hint:(boss?'<b>บอส</b> · เลือดต่ำกว่าครึ่ง = PHASE 2 ยิงถี่ขึ้น<br>':elite?'<b>หัวหน้า</b> · มีโล่หน้า วาดทางดาวอ้อมไปด้านหลัง<br>':'')+'แตะ/คลิกซ้ายตอนกระสุนเข้าใกล้ = เก็บดาว · ปล่อยดาว = คลิกขวา / Space / ปัดนิ้วขวาไปทางศัตรู<br>เข้าวงชมพูรอบศัตรูแล้วแตะ = ฟันประชิด',t}}
+const LV=MAIN?mainLV():LVS[STG]||{foe:'hornet',name:'HORNET MK-II',hp:750,song:null,t:{spread:20,mis:8,ndl:16,shl:18,mel:10,beam:40,eat:50,shield:24}};
+const AROOT=GH?'../../art/foes/':'foes/';const IM={};{const F=LV.foe,src=LV.img?(LV.hero?{B:'../../'+LV.img,L:'../../'+LV.img,D:'../../'+LV.img}:{B:'../../'+LV.img,L:'../../'+LV.img.replace('.webp','_lunge.webp'),D:'../../'+LV.img.replace('.webp','_dazed.webp')}):F==='scarlet'?{B:'../../art/heroes/scarlet_full.webp',L:'../../art/heroes/scarlet_full.webp',D:'../../art/heroes/scarlet_full.webp'}:{B:AROOT+F+'.webp',L:AROOT+F+'_lunge.webp',D:AROOT+F+'_dazed.webp'};for(const k in src){const i=new Image();if(k!=='B')i.onerror=()=>{i.onerror=null;i.src=src.B};i.src=src[k];IM[k]=i}if(F==='hornet')for(const n of['ai/hornet_pods','ai/hornet_hurt']){const i=new Image();i.src=AROOT+n+'.webp';IM[n]=i}}
+if(EMB&&(LV.title||MAIN)){document.getElementById('ot').textContent=LV.title;const CN={"sedna": "เซดนา: กันการโจมตีให้ 1 ครั้ง ทุก 8 วิ", "ceres": "ซีรีส: PERFECT ครบ 3 ครั้ง ฟื้นเลือด 1 ช่อง", "mercury": "เมอร์คิวรี: ปล่อยดาวทุกครั้งได้ดาวแฝดเพิ่ม 2 ดวง"};document.getElementById('op').innerHTML=LV.hint+(CN[CREW]?'<br><span style="color:#7fdcff">ลูกเรือติดตัว · '+CN[CREW]+'</span>':'')+'<br><span style="color:#ff8a9a">เลือดเรา '+PHP0+'/7</span>';document.getElementById('go').textContent='สู้!'}
 const FAR=()=>IM.B.naturalWidth?IM.B.naturalWidth/IM.B.naturalHeight:1.2;
 const CLIP={pods:{im:'ai/hornet_pods',fw:384,cols:7,n:14,sr:[53.4,92.4,276.6]},hurt:{im:'ai/hornet_hurt',fw:384,cols:7,n:14,sr:[53.4,92.4,276.6]}};
 const ZN=()=>ZP.map(q=>[E.x+(q[0]-52)*3.2,E.y+(q[1]-46)*3.2]);const ZP=[[88,30],[64,38],[50,46],[44,58],[30,66],[16,60],[72,20],[24,40],[56,72]],ZE=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,6],[5,7],[3,8]];
@@ -75,7 +82,7 @@ function clip(n){if(LV.foe!=='hornet')return;E.clip={n,t:0}}
 function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}E.mel={t:d,d,first};if(next)return;if(first)say(P.x,P.y-110*S,'ศัตรูพุ่งมาฟัน! วงหดถึงวงทอง = ฟัน!','#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,'⚔ ฟันประชิด!','#ff5a6e',22,1)}
 function aim(off=0,sp=1,k){const o=EO();return fire(Math.atan2(P.y-o.y,P.x-o.x)+off,sp,k)}
 function onBeat(acc){bc++;const low=E.hp<E.max*.4,fast=BL<.45;if(!AUD||AUD.paused)tone(bc%4?520:780,.05,'square',.02);
-if(E.stun>0||E.mel)return;if(LV.boss&&!E.p2&&E.hp<E.max*.5){E.p2=1;shake=20;flash=.3;say(E.x,E.y+(PT()?140:-140)*S,'PHASE 2! สการ์เล็ตคลั่ง','#ff2e4d',32,1.8);sfx('mboom',1)}const ev=E.p2?(fast?bc%2===0:true):(fast?bc%4===0:bc%2===0);
+if(E.stun>0||E.mel)return;if(LV.boss&&!E.p2&&E.hp<E.max*.5){E.p2=1;shake=20;flash=.3;say(E.x,E.y+(PT()?140:-140)*S,(LV.p2||'PHASE 2! สการ์เล็ตคลั่ง'),'#ff2e4d',32,1.8);sfx('mboom',1)}const ev=E.p2?(fast?bc%2===0:true):(fast?bc%4===0:bc%2===0);
 if(T<6){if(bc%(fast?4:2)===0)aim(0,.85);return}
 if(ev||(low&&acc))aim(0,low?1.1:1);
 if(T>LV.t.spread&&acc&&bc%(fast?8:4)===1){for(const o of[-.28,0,.28])aim(o,.95)}
@@ -196,12 +203,12 @@ g.fillStyle='rgba(94,240,255,.035)';if(0)0;else g.fillRect(W*.06-30*S,H*.08,W*.4
 for(const s of slashes){const a=s.tel>0;g.save();if(s.v){g.translate(s.x,H);g.rotate(-Math.PI/2);g.translate(0,-s.y);s.y0=s.y}const sl=s.v?H:W*.6;g.fillStyle=a?`rgba(255,60,90,${.12+.12*Math.sin(T*30)})`:'rgba(255,90,110,.75)';g.fillRect(0,s.y-s.h/2,sl,s.h);
 if(a){g.save();g.beginPath();g.rect(0,s.y-s.h/2,sl,s.h);g.clip();g.strokeStyle='rgba(255,80,100,.35)';g.lineWidth=10*S;for(let x=-H;x<sl;x+=36*S){g.beginPath();g.moveTo(x,s.y+s.h);g.lineTo(x+s.h*2,s.y-s.h);g.stroke()}g.restore()}g.restore()}
 // enemy
-{const ex=E.x+E.ox,ey=E.y+E.oy+Math.sin(T*3)*6*S,EH=(PT()?170:250)*S*(LV.foe==='scarlet'?1.35:1)*(E.mel&&!E.mel.done?1+.25*Math.min(1,1-E.mel.t/E.mel.d):1),EW=EH*FAR(),x0=ex-EW/2,y0=ey-EH/2;
+{const ex=E.x+E.ox,ey=E.y+E.oy+Math.sin(T*3)*6*S,EH=(PT()?170:250)*S*(LV.foe==='scarlet'||LV.hero?1.35:1)*(E.mel&&!E.mel.done?1+.25*Math.min(1,1-E.mel.t/E.mel.d):1),EW=EH*FAR(),x0=ex-EW/2,y0=ey-EH/2;
 if(E.snc>0){g.save();g.globalAlpha=Math.min(1,E.snc);g.strokeStyle='#ffd76a';g.lineWidth=4*S;g.shadowColor='#ffb000';g.shadowBlur=20;const zs=EH*1.6/100,zx=ex-50*zs,zy=ey-50*zs;for(const [i,j] of ZE){g.beginPath();g.moveTo(zx+ZP[i][0]*zs,zy+ZP[i][1]*zs);g.lineTo(zx+ZP[j][0]*zs,zy+ZP[j][1]*zs);g.stroke()}for(const q of ZP)star4(zx+q[0]*zs,zy+q[1]*zs,12*S,'#fff');g.restore()}
 g.save();if(E.fl>0)g.filter='brightness(2.2)';if(E.hp<E.max*.4){g.shadowColor='#ff2e4d';g.shadowBlur=25+15*pulse}
 let drawn=0;const c=E.clip&&CLIP[E.clip.n],ci=c&&IM[c.im];if(LV.boss){g.shadowColor=E.p2?'#ff2e4d':'#b04dff';g.shadowBlur=30+15*pulse}
 if(E.mel&&!E.mel.done&&IM.L.complete&&IM.L.naturalWidth){const L=IM.L,lh=EH*1.15,lw=lh*L.naturalWidth/L.naturalHeight;g.drawImage(L,ex-lw/2,ey-lh/2,lw,lh);drawn=1}
-else if(E.stun>0&&IM.D.complete&&IM.D.naturalWidth){if(LV.foe==='scarlet'){g.save();g.translate(ex,ey);g.rotate(.18*Math.sin(T*6));g.drawImage(IM.D,-EW/2,-EH/2,EW,EH);g.restore()}else g.drawImage(IM.D,x0,y0,EW,EH);drawn=1}
+else if(E.stun>0&&IM.D.complete&&IM.D.naturalWidth){if(LV.foe==='scarlet'||LV.hero){g.save();g.translate(ex,ey);g.rotate(.18*Math.sin(T*6));g.drawImage(IM.D,-EW/2,-EH/2,EW,EH);g.restore()}else g.drawImage(IM.D,x0,y0,EW,EH);drawn=1}
 else if(c&&ci.complete&&ci.naturalWidth){const f=Math.min(c.n-1,Math.floor(E.clip.t*12)),k=EW/c.sr[2];g.drawImage(ci,(f%c.cols)*c.fw,Math.floor(f/c.cols)*c.fw,c.fw,c.fw,x0-c.sr[0]*k,y0-c.sr[1]*k,c.fw*k,c.fw*k);drawn=1}
 else if(IM.B.complete&&IM.B.naturalWidth){g.drawImage(IM.B,x0,y0,EW,EH);drawn=1}
 if(!drawn){g.fillStyle='#b3122c';g.beginPath();g.arc(ex,ey,60*S,0,7);g.fill()}
@@ -269,7 +276,7 @@ if(flick&&flick.t>0){flick.t-=1/60;g.strokeStyle=`rgba(255,215,106,${flick.t*2.5
 relB.style.display=TOUCH?'none':'';relB.style.filter=stars.length?'none':'grayscale(1) brightness(.6)';}
 let last=performance.now();function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(stop>0){stop-=dt;dt=0}if(run&&ov.hidden)upd(dt);draw();requestAnimationFrame(loop)}
 reset();run=false;requestAnimationFrame(loop);
-document.getElementById('go').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;reset();lastSave=0;ov.hidden=true;startMusic()};
+document.getElementById('go').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}reset();lastSave=0;ov.hidden=true;startMusic()};
 function startMusic(){try{if(AUD){AUD.pause()}AUD=new Audio(MURL[SONG]);AUD.loop=true;AUD.volume=VOL;BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
 let VOL=.7;document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{SONG=b.dataset.s;document.querySelectorAll('.song').forEach(x=>x.classList.toggle('on',x===b))});
 const mu=document.getElementById('mu');mu.onclick=e=>{e.stopPropagation();VOL=VOL?0:.7;if(AUD)AUD.volume=VOL;SV=VOL?1:0;mu.textContent=VOL?'🔊 เสียง':'🔇 เสียง';mu.blur()};
