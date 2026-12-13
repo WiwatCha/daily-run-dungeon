@@ -62,6 +62,7 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 
 | Switch | Effect |
 |---|---|
+| `?hoard=0` / `?hoard=1` | Star Hoard fights (`js/src/39s-hoard.js` + `proto/star-hoard/`) are the default; `?hoard=0` brings back the old card fights for this tab. Card HUD switches below only matter with `?hoard=0` |
 | `?hud=3` / `?hud=2` | HUD v3 (decision cluster under battle view, full-width battlefield) on / off (`js/src/39f-hud3.js`) |
 | `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button (PC: C or D) to light the blinking star (`js/src/39g-wild-tap.js`). **On by default with `?hud=3`** (the mockup's "✦ จุดดาวอิสระ" button); `?star=0` turns it off |
 | `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
