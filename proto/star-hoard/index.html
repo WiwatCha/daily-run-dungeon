@@ -94,7 +94,7 @@ if(AUD&&!AUD.paused&&BMc){const ms=AUD.currentTime*1000,bb=BMc.b;if(ms<lastMs-50
 const tAt=i=>i<bb.length?bb[i]:bb[bb.length-1]+(i-bb.length+1)*60000/BMc.bpm;
 while(tAt(bi)<=ms){if(tAt(bi)>ms-200){BL=(tAt(bi+1)-tAt(bi))/1000;beat=(ms-tAt(bi))/1000;onBeat(i2a(bi))}bi++}}
 else{BL=60/BPM*(E.hp<E.max*.4?.87:1);if(beat>=BL){beat-=BL;onBeat(bc%4===0)}}
-const pt=PT(),zx0=pt?W*.08:W*.06,zx1=pt?W*.92:W*.55,zy0=pt?H*.48:H*.12,zy1=pt?H*.86:H*.92;P.tx=Math.max(zx0,Math.min(zx1,P.tx));P.ty=Math.max(zy0,Math.min(zy1,P.ty));if(!pt){const z=ZR();if(P.tx<z[0]+z[2]+24*S)P.ty=Math.max(P.ty,z[1]+z[3]+28*S)}
+const pt=PT(),zx0=W*.04,zx1=W*.96,zy0=H*.06,zy1=H*.96;P.tx=Math.max(zx0,Math.min(zx1,P.tx));P.ty=Math.max(zy0,Math.min(zy1,P.ty));{const ex=P.tx-E.x,ey=P.ty-E.y,ed=Math.hypot(ex,ey)||1;if(ed<150){P.tx=E.x+ex/ed*150;P.ty=E.y+ey/ed*150}}if(!pt){const z=ZR();if(P.tx<z[0]+z[2]+24*S)P.ty=Math.max(P.ty,z[1]+z[3]+28*S)}
 P.x+=(P.tx-P.x)*Math.min(1,dt*14);P.y+=(P.ty-P.y)*Math.min(1,dt*14);
 if(tut===0&&T>1.5)tut=1;
 P.cd-=dt;P.inv-=dt;if(P.sw>0){P.sw-=dt;if(P.sw<=0&&!P.cap)P.cd=.42}
@@ -132,8 +132,8 @@ function draw(){const pulse=Math.max(0,1-beat/BL);g.setTransform(dpr,0,0,dpr,0,0
 const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#060d1f');gr.addColorStop(1,'#12061a');g.fillStyle=gr;g.fillRect(0,0,W,H);
 for(const s of bg){s.x-=(.02+s.z*.06)/60;if(s.x<0)s.x+=1;g.fillStyle=`rgba(180,220,255,${.2+s.z*.6})`;g.fillRect(s.x*W,s.y*H,1+s.z*1.6,1+s.z*1.6)}
 g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-g.fillStyle='rgba(94,240,255,.035)';if(PT())g.fillRect(W*.04,H*.44,W*.92,H*.46);else g.fillRect(W*.06-30*S,H*.08,W*.49+60*S,H*.88);
-for(const s of slashes){const a=s.tel>0;g.save();if(s.v){g.translate(s.x,H);g.rotate(-Math.PI/2);g.translate(0,-s.y);s.y0=s.y}const sl=s.v?H*.56:W*.6;g.fillStyle=a?`rgba(255,60,90,${.12+.12*Math.sin(T*30)})`:'rgba(255,90,110,.75)';g.fillRect(0,s.y-s.h/2,sl,s.h);
+g.fillStyle='rgba(94,240,255,.035)';if(0)0;else g.fillRect(W*.06-30*S,H*.08,W*.49+60*S,H*.88);
+for(const s of slashes){const a=s.tel>0;g.save();if(s.v){g.translate(s.x,H);g.rotate(-Math.PI/2);g.translate(0,-s.y);s.y0=s.y}const sl=s.v?H:W*.6;g.fillStyle=a?`rgba(255,60,90,${.12+.12*Math.sin(T*30)})`:'rgba(255,90,110,.75)';g.fillRect(0,s.y-s.h/2,sl,s.h);
 if(a){g.save();g.beginPath();g.rect(0,s.y-s.h/2,sl,s.h);g.clip();g.strokeStyle='rgba(255,80,100,.35)';g.lineWidth=10*S;for(let x=-H;x<sl;x+=36*S){g.beginPath();g.moveTo(x,s.y+s.h);g.lineTo(x+s.h*2,s.y-s.h);g.stroke()}g.restore()}g.restore()}
 // enemy
 {const ex=E.x+E.ox,ey=E.y+E.oy+Math.sin(T*3)*6*S,EH=(PT()?170:250)*S*(E.mel&&!E.mel.done?1+.25*Math.min(1,1-E.mel.t/E.mel.d):1),EW=EH*768/638,x0=ex-EW/2,y0=ey-EH/2;
