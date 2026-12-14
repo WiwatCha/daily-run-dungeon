@@ -6,6 +6,9 @@
 // picked after normal fights (S.run.chips), sword upgrades = permanent (P.hsw, replaces the ARK-37 gun upgrades).
 const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.removeItem('hoard');if(q==='0')sessionStorage.setItem('hoard','0');return sessionStorage.getItem('hoard')!=='0'}catch(e){return false}})();
 if(HOARD&&typeof document!=='undefined'&&document.body)document.body.classList.add('hoard');
+// ?wide=1 / ?wide=0 (kept per tab): P1 widescreen layouts for PC (fight HUD wings, 2-column map and blade page). Mockup stage: off by default until TUM OKs it
+const WIDE2=(()=>{try{if(typeof location==='undefined')return false;const q=new URLSearchParams(location.search).get('wide');if(q==='1')sessionStorage.setItem('wide2','1');if(q==='0')sessionStorage.removeItem('wide2');return sessionStorage.getItem('wide2')==='1'}catch(e){return false}})();
+if(WIDE2&&typeof document!=='undefined'&&document.body)document.body.classList.add('wide2');
 const HTEAM_N=3;
 // crew perk from the card data: role + rarity decide the kind, rarity decides the strength
 function hKind(id){const c=CARDS[id];if(!c)return null;const r=Math.min(3,c.r||0),e=c.e||{};
@@ -40,7 +43,7 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},key=musKind(),BMX=window.B
  const o={embed:'1',main:'1',type:F.type,pi:String(run.pi||0),fl:String(run.room||0),img:hoardImg(foes[0]),nm:foes[0].name||F.foe.name||'',mus,pmax:String(pm),php:String(Math.max(1,Math.min(pm,p.hp))),les:String(les),ver:String(VER())};
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam();if(tm.length)o.crew=tm.map(id=>{const k=hKind(id);return`${id}~${CARDS[id].n}~${k[0]}~${k[1]}`}).join(',');
- const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';
+ const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';if(WIDE2)o.wide='1';
  F.hd=1;S.screen='fight';render();
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
   if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
@@ -72,14 +75,18 @@ function hChipView(){const run=S.run,o=S.hch||[],have=run.chips||[];
  <div class="hchl">${o.map((k,i)=>`<button class="hchc" data-a="hcpk" data-k="${k}"><span class="hchi">${HCHIP[k][0]}</span><b>${E(TX(HCHIP[k][1]))}</b><p>${E(TX(HCHIP[k][2]))}</p><span class="hchk">${i+1}</span></button>`).join('')}</div>
  <div class="row"><button class="btn" data-a="skip">${TX('ข้าม')}</button><button class="btn" data-a="hcrr" ${(P.mat.cry||0)>=1?'':'disabled'}>🔄 ${TX('สุ่มใหม่')} 💠1 <small>(${TX('มี')} ${P.mat.cry||0})</small></button></div></div>`}
 function hSwordView(){const sc=P.mat.scrap||0,sw=hSw();const NC=['#ff6a2e','#4fe6ff','#9be7ff'],NI=['⚔','🪐','❄'];
- const row=k=>{const [nm,ds,mx]=HSW[k],lv=sw[k],c=hSwCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${TX(nm)} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${hSwDs(k,lv)}</p></div><span class="gnode">${NI[k]}</span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
- ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hswup" data-k="${k}" ${sc>=c?'':'disabled'}><b>${TX('อัปเกรด')}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
+ const row=k=>{const [nm,ds,mx]=HSW[k],lv=sw[k],c=hSwCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${TX(nm)} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${hSwDs(k,lv)}</p>${c==null?'':`<small class="gnx">${TX('ถัดไป')} ▸ ${hSwDs(k,lv+1)}</small>`}</div><span class="gnode">${NI[k]}</span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
+ ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hswup" data-k="${k}" ${sc>=c?'':'disabled'}><b>${sc>=c?TX('อัปเกรด'):TX('ขาดอีก')+' '+(c-sc)}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
  const suit=()=>{const lv=(P.ship&&P.ship.med)||0,c=lv>=SHIPMAX?null:SHIPC[lv];return`<div class="gup" style="--nc:#5effa8"><div class="gi"><b>Body Suit <span class="glv">LV ${lv}/${SHIPMAX}</span></b><p class="sub">${TX('ช่องเลือดในไฟต์')} ${hPmax()} ${TX('ช่อง')}${c==null?'':` → ${hPmax()+1}`}</p></div><span class="gnode">⛨</span><div class="gbarw"><span class="glv">LV ${lv} / ${SHIPMAX}</span><i class="gbar"><i style="width:${lv/SHIPMAX*100}%"></i></i></div>
- ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hsuit" ${sc>=c?'':'disabled'}><b>${TX('อัปเกรด')}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
+ ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hsuit" ${sc>=c?'':'disabled'}><b>${sc>=c?TX('อัปเกรด'):TX('ขาดอีก')+' '+(c-sc)}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
  return`${backBar(TX('ดาบลำแสง & Body Suit'))}<div class="gunpg"><div class="gtop"><div class="gcap"><div class="gglass"><span class="ggun"><img src="art/heroes/c37_full.webp" alt="" draggable="false"></span></div><span class="msn-ped"></span></div>
  <div class="ginfo"><h2>${TX('ดาบลำแสง No.37')}</h2><p class="sub">${TX('ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · ฟันตอนวงหดถึงวงทอง = ปัด · เข้าวงชมพูแล้วฟัน = ฟันประชิด')}</p>
  <div class="gstats"><div class="gst" style="--sc:#ff7a3a"><b>${TX('ฟันประชิด')}</b><span><em>+${sw[0]*10}%</em></span></div><div class="gst" style="--sc:#4fe6ff"><b>${TX('ระยะเก็บ')}</b><span class="big">+${sw[1]*6}</span></div><div class="gst" style="--sc:#ffc23d"><b>${TX('วัตถุดิบ')}</b><span>${bsvg('scrap')} ${sc.toLocaleString()}</span></div></div></div></div>
  <div class="glist">${[0,1,2].map(row).join('')}${suit()}</div></div>`}
+// P1 wide map (?wide=1): left telemetry column = squad, captain and the run's star chips
+function hMapSide(run){const tm=hTeam(),cp=hCap(),ch=run.chips||[];
+ return`<section class="hmside k-glass" data-box><h3>SQUAD</h3><div class="hmsq">${tm.map(id=>`<span class="hmc">${heroArt(id)}<b>${E(CARDS[id].n)}</b><small>${E(hKindTxt(id))}</small></span>`).join('')||`<p class="sub">${TX('ยังไม่มีลูกเรือติดตัว')}</p>`}${cp?`<span class="hmc cpt">${heroArt(cp)}<b>👑 ${E(CARDS[cp].n)}</b><small>${E(TX(HCPT[cp][0]))} · Q</small></span>`:''}</div>
+ <h3>STAR CHIPS <i>${ch.length}</i></h3><div class="hmch">${ch.map(k=>`<span title="${E(TX(HCHIP[k][2]))}">${HCHIP[k][0]} ${E(TX(HCHIP[k][1]))}</span>`).join('')||`<p class="sub">${TX('ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น')}</p>`}</div></section>`}
 // returns true when the action was handled here
 function hoardAct(a,b){if(!HOARD)return false;
  if(a==='deck'){S={screen:'hteam'};hTeam();render();return true}
@@ -137,7 +144,7 @@ if(typeof I18N!=='undefined'){const T={
  'ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · ฟันตอนวงหดถึงวงทอง = ปัด · เข้าวงชมพูแล้วฟัน = ฟันประชิด':['Slash as a shot nears = catch a star · slash when the ring hits gold = parry · slash inside the pink ring = melee','弾が近い時に斬る＝星を回収・輪が金に重なる時に斬る＝パリィ・ピンクの輪の中で斬る＝近接','子弹靠近时斩＝收星 · 圈缩到金圈时斩＝格挡 · 在粉圈内斩＝近战'],
  'ฟันประชิด':['Melee','近接','近战'],'ระยะเก็บ':['Catch range','回収範囲','收星范围'],'อัปเกรด Body Suit แล้ว!':['Body Suit upgraded!','ボディスーツ強化！','战斗服已升级！'],'อัปเกรดดาบแล้ว!':['Blade upgraded!','ブレード強化！','光剑已升级！'],
  'คมดาบ':['Blade Edge','刃の鋭さ','剑锋'],'วงเก็บดาว':['Star Catch','星の回収','收星圈'],'ระบายความร้อน':['Heat Vent','放熱','散热'],
- 'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
+ 'ถัดไป':['Next','次','下一级'],'ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น':['Win a normal fight = pick 1 star chip','通常戦に勝つとスターチップを1つ選択','赢得普通战斗＝选择1枚星芯片'],'ขาดอีก':['Need','あと','还差'],'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
  '⭐ <b>เก็บดาว</b>: ฟันตอนกระสุนเข้าใกล้ กระสุนจะกลายเป็นดาววนรอบตัว':['⭐ <b>Catch stars</b>: slash as a shot comes close and it becomes a star orbiting you','⭐ <b>星を回収</b>：弾が近づいた時に斬ると、周りを回る星になる','⭐ <b>收星</b>：子弹靠近时斩击，子弹会变成环绕你的星星'],
  '💥 <b>ปล่อยดาว</b>: ยิ่งถือเยอะยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น โดนแล้วดาวกระจาย':['💥 <b>Release stars</b>: more stars hit harder, but the ring grows and is easier to hit; a hit scatters them','💥 <b>星を発射</b>：多いほど強いが輪が大きく当たりやすい。被弾すると星が散る','💥 <b>释放星星</b>：越多越强，但星环变大更容易被击中，被击中星星会散落'],
  '⚔ <b>ศัตรูพุ่งฟัน</b>: ฟันตอนวงแดงหดถึงวงทอง = PERFECT ได้ดาวทอง':['⚔ <b>Enemy lunge</b>: slash when the red ring shrinks to gold = PERFECT, gold stars','⚔ <b>敵の突進</b>：赤い輪が金に縮んだ時に斬る＝PERFECTで金の星','⚔ <b>敌人突刺</b>：红圈缩到金圈时斩击＝PERFECT，获得金星'],

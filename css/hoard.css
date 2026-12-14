@@ -34,3 +34,26 @@
 .hpips i{width:12px;height:9px;background:rgba(94,240,255,.15);transform:skewX(-20deg)}
 .hpips i.on{background:#2cf5ac;box-shadow:0 0 6px rgba(44,245,172,.6)}
 .hpips.low i.on{background:#ff3858;box-shadow:0 0 6px rgba(255,56,88,.6)}
+/* P1 widescreen mockup (?wide=1): 2-column run map and blade page on PC */
+.gunpg .gnx{display:block;margin-top:2px;font-size:12px;color:#ffd466;opacity:.9}
+.gunpg .gbtn.poor b{color:#ff8a9a}
+@media (min-width:1200px) and (min-aspect-ratio:13/10){
+ body.wide2[data-view=cmap] main{max-width:none}
+ body.wide2[data-view=cmap] #app{max-width:1440px!important;width:calc(100vw - 64px);margin:0 auto;display:grid;grid-template-columns:minmax(420px,36%) 1fr;grid-auto-rows:min-content;column-gap:40px;align-content:start}
+ body.wide2[data-view=cmap] #app>*{grid-column:1}
+ body.wide2[data-view=cmap] #app>.cmap{grid-column:2;grid-row:1/span 30;width:100%;max-width:640px;margin:8px auto 0}
+ body.wide2[data-view=cmap] #app>.chead .cstats{flex-wrap:wrap;row-gap:8px}
+ body.wide2[data-view=hsword] main{max-width:none}
+ body.wide2[data-view=hsword] #app{max-width:1440px!important;width:calc(100vw - 64px);margin:0 auto}
+ body.wide2[data-view=hsword] .gunpg{display:grid;grid-template-columns:40% 1fr;gap:32px;align-items:start}
+ body.wide2[data-view=hsword] .gunpg .gtop{flex-direction:column;align-items:stretch}
+}
+.hmside{padding:14px 16px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.hmside h3{margin:4px 0 0;font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.18em;color:#38f2ff}.hmside h3 i{font-style:normal;color:#ffd466;margin-left:6px}
+.hmsq{display:flex;flex-direction:column;gap:6px}
+.hmc{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center}
+.hmc>:first-child{grid-row:1/3;width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(56,242,255,.5)}
+.hmc>:first-child img{width:100%;height:100%;object-fit:cover;object-position:top}
+.hmc b{font-size:15px}.hmc small{font-size:12px;color:#bfe9ff;opacity:.85}.hmc.cpt>:first-child{box-shadow:0 0 0 2px #ff5fd2}
+.hmch{display:flex;flex-wrap:wrap;gap:6px}.hmch span{padding:4px 10px;background:rgba(255,212,102,.12);border-left:2px solid #ffd466;font-size:13px}
+@media (min-width:1200px) and (min-aspect-ratio:13/10){body.wide2[data-view=cmap] #app>.chead .o2bar{height:12px;flex-basis:100%}body.wide2[data-view=cmap] #app>.chead .o2{font-size:18px}}
