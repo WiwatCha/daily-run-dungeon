@@ -2195,22 +2195,34 @@ function hFightView(){return`<section class="hwait">${S.revAsk?`<div class="paus
 // first-time tutorial: an easy Star Hoard fight instead of the card lesson
 function hoardTut(){const F=S.f;F.hd=1;S.screen='fight';render();hFrame(new URLSearchParams({embed:'1',main:'1',tut:'1',type:'fight',pi:'0',fl:'0',img:'art/foes/hornet.webp',nm:TX('หุ่นฝึกซ้อม'),mus:'ignis_battle',pmax:'6',php:'6',les:'0'}),d=>{if(S.f!==F)return;if(d.win){F.foe.hp=0;check()}else hoardTut()})}
 // ----- screens -----
-const HSL=[[21,80.1,56.2,8.2,1],[34,80.1,56.2,8.2,1],[66,80.1,56.2,8.2,1],[79,80.1,56.2,8.2,1]];
-function hTeamView(){const tm=hTeam(),cid=hCap(),RIC={atk:'⚔',def:'⛨',sup:'✚'};
- const cap=(k)=>{const [x,by,ty,w,f]=HSL[k],pos=`left:${x}%;top:${ty}%;width:${w}%;height:${by-ty}%`,tg=`left:${x}%;top:${by+.8}%`;
-  if(k===3)return`<div class="tcap empty fr hlock" style="${pos}"><span class="tpl">🔒</span></div><span class="ttag empty fr" style="${tg}">${TX('ติดได้ 3 คน')}</span>`;
-  const id=tm[k];if(!id)return`<button class="tcap empty fr ${S.hts===k?'tsel':''}" style="${pos}" data-a="hts" data-i="${k}"><span class="tpl">+</span></button><span class="ttag empty fr" style="${tg}">${TX('ว่าง')}</span>`;
-  const c=CARDS[id],src=heroImg(id,{full:1});return`<button class="tcap fr r${c.r} ${S.hts===k?'tsel':''}" style="${pos};--c:${ROLE[c.role].h};--k:${k}" data-a="hts" data-i="${k}">${S.hts===k?'<b class="tselb">🔁</b>':''}${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}<i class="tro">${RIC[c.role]}</i></button><span class="ttag fr" style="${tg};--c:${ROLE[c.role].h};--rc:${RAR[c.r][1]}"><b>${E(c.n)}</b><small>${E(hKindTxt(id))}</small><i class="tri">${RIC[c.role]}</i><span class="tinfo" data-a="card" data-id="${id}">i</span></span>`};
- const cs=cid&&heroImg(cid,{full:1}),pick=S.hcp?'cap':S.hts!=null?'crew':null;
- const pool=pick==='cap'?ALLIDS.filter(id=>CARDS[id].cpt&&HCPT[id]):ALLIDS.filter(isCrew);
- return`${backBar(TX('ลูกเรือ'))}<div class="tteam htm"><div class="tsw"><div class="tstage">${[0,1,2,3].map(cap).join('')}
- ${cid?`<button class="tcpt" data-a="hcp"><span class="tcb">⚡ CAPTAIN</span><i class="tcau"></i>${cs?`<img src="${cs}" alt="" draggable="false">`:heroArt(cid)}</button>`:`<div class="tcpt lock"><span class="tcb">${UNL().cap?'👑 '+TX('ยังไม่มีกัปตัน'):'🔒 CAPTAIN'}</span></div>`}</div></div>
- <div class="tui"><div class="thead"><h2>${TX('ทีมติดตัว')} (${tm.length}/${HTEAM_N})</h2><p class="sub">${TX('ลูกเรือแต่ละคนให้พลังพิเศษกับวงดาว 1 อย่าง')}</p></div>
- <div class="tright"><section class="tcmd hcrew">${tm.map(id=>`<p><b>${E(CARDS[id].n)}</b> · ${E(hKindTxt(id))}</p>`).join('')||`<p>${TX('ยังไม่มีลูกเรือติดตัว')}</p>`}</section>
- ${UNL().cap?`<section class="tcmd ${S.hcp?'pick':''}"><div class="tch">Captain Command</div>${cid?`<div class="tsk"><span class="tski">${heroArt(cid)}</span><div><small>${TX('ท่าไม้ตายวงดาว')}</small><b>${E(TX(HCPT[cid][0]))}</b></div></div><p>${E(TX(HCPT[cid][1]))}</p><p class="tcn">${TX('PERFECT ครบ 6 ครั้ง แล้วกด Q หรือปุ่มท่าไม้ตาย')}</p>`:`<p>${TX('ยังไม่ได้เลือกกัปตัน')}</p>`}<button class="btn sm ${S.hcp?'gold':''}" data-a="hcp">${S.hcp?TX('แตะกัปตันด้านล่างเพื่อเลือก'):TX('👑 เปลี่ยนกัปตัน')}</button></section>`:`<p class="sub lockl tcmd">🔒 ${TX('กัปตันปลดล็อกเมื่อเคลียร์ดาวอิกนิส')}</p>`}</div></div></div>
- ${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}<ol class="dguide"><li class="${pick?'':'on'}">${TX('แตะช่องลูกเรือ (หรือกัปตัน) ที่อยากเปลี่ยน')}</li><li class="${pick?'on':''}">${TX('แตะลูกเรือในคลังด้านล่าง เพื่อใส่แทน')}</li></ol>
- ${S.hts!=null&&tm[S.hts]?`<div class="dbar"><span class="dbi">${heroArt(tm[S.hts])}</span><div><b>🔁 ${TX('กำลังเปลี่ยน')} ${E(CARDS[tm[S.hts]].n)}</b><small>${TX('แตะลูกเรือในคลังด้านล่าง')} ⬇</small></div><button class="btn sm" data-a="htx">${TX('นำออก')}</button><button class="btn sm" data-a="htc">✕</button></div>`:''}
- <h2 id="dcoll">${pick==='cap'?TX('👑 แตะเพื่อตั้งเป็นกัปตัน'):TX('คลังลูกเรือ (แตะเพื่อติดตัว)')}</h2><div class="coll">${pool.slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||CARDS[b].r-CARDS[a].r).map(id=>`<div class="htile">${tile(id,{attr:`data-a="hta" data-id="${id}"`,cls:(tm.includes(id)||cid===id?'used ':'')+(P.own[id]?'pk':'dim'),cnt:P.own[id]&&(tm.includes(id)||cid===id)?TX('ติดตัวแล้ว'):null})}<small class="hkt">${pick==='cap'||CARDS[id].cpt?E(TX(HCPT[id][0])):E(hKindTxt(id))}</small></div>`).join('')}</div>`}
+// ----- team screen v2 (TUM 14 Dec: "readable in 2 seconds"): 3 crew slots + captain on top, pool below grouped by what the power does -----
+// Each crew = ONE power: big icon + big number. Tap a crew below = add (team full: then tap who leaves). Tap ✕ on a team slot = remove.
+const HKM={blk:['def','โล่อัตโนมัติ',v=>`${v} วิ`],heal:['def',v=>`ทุก PERFECT ${v} ครั้ง`,v=>`+1 ช่อง`],twin:['star','ดาวแฝด',v=>`+${v} ดวง`],pow:['star','ดาวแรงขึ้น',v=>`+${v}%`],start:['star','เริ่มมีดาวทอง',v=>`${v} ดวง`],gold:['star','PERFECT กว้าง',v=>`+${v}`],bash:['blade','ปัดแล้วสวน',v=>`${v} ดาเมจ`],stun:['blade','มึนนานขึ้น',v=>`+${v}%`]};
+const HKF={def:['#2cf5ac','ป้องกัน'],star:['#ffd466','ดาว'],blade:['#ff6a3d','ดาบ']};
+const HKI={blk:'<path d="M24 4l16 6v12c0 10-7 17-16 22C15 39 8 32 8 22V10z"/><path class="f" d="M24 12l9 3.5v7c0 6-4 10.5-9 13.5-5-3-9-7.5-9-13.5v-7z" fill-opacity=".35"/>',heal:'<path d="M24 42S6 31 6 18a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z"/><path d="M24 16v14M17 23h14" stroke-width="4"/>',twin:'<path class="f" d="M16 10l2.6 7 7.4.4-5.8 4.6 2 7.2L16 25l-6.2 4.2 2-7.2L6 17.4l7.4-.4z"/><path class="f" d="M33 20l2.6 7 7.4.4-5.8 4.6 2 7.2-6.2-4.2-6.2 4.2 2-7.2-5.8-4.6 7.4-.4z"/>',pow:'<path class="f" d="M24 10l3.5 9.5 10 .5-7.8 6.2 2.7 9.8L24 30.4l-8.4 5.6 2.7-9.8-7.8-6.2 10-.5z"/><path d="M24 2v4M44 22h-4M8 22H4M38 6l-3 3M10 6l3 3"/>',start:'<path class="f" d="M24 6l3.2 8.6 9.2.5-7.2 5.7 2.5 8.9L24 24.6l-7.7 5.1 2.5-8.9-7.2-5.7 9.2-.5z"/><path d="M10 42h28M24 34v8M18 38l6-4 6 4"/>',gold:'<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="10" stroke-width="5" class="gr"/><circle cx="24" cy="24" r="3" class="f"/>',bash:'<path d="M8 40L34 14M31 11l6 6M6 42l4-4"/><path d="M40 26l-6 6M44 32l-8 2M36 40l2-8" />',stun:'<path d="M24 24c0-3 4-3 4 0s-5 6-8 3-1-10 5-10 10 6 8 12-10 9-16 5"/><path class="f" d="M38 6l1.5 3.6 3.9.3-3 2.5 1 3.8-3.4-2.1-3.4 2.1 1-3.8-3-2.5 3.9-.3zM9 30l1.2 2.8 3 .2-2.3 1.9.8 2.9L9 36.2l-2.7 1.6.8-2.9L4.8 33l3-.2z"/>'};
+const hKIco=k=>`<svg class="hcsv" viewBox="0 0 48 48" aria-hidden="true">${HKI[k]||''}</svg>`;
+// one power, short form: {k,f,c,t,v,d} = kind, family, colour, title, big value, full sentence
+function hPow(id){const k=hKind(id);if(!k)return null;const m=HKM[k[0]];return{k:k[0],f:m[0],c:HKF[m[0]][0],t:typeof m[1]==='function'?m[1](k[1]):TX(m[1]),v:m[2](k[1]),d:hKindTxt(id)}}
+const hPowTag=(p,cls)=>p?`<span class="htp ${cls||''}" style="--pc:${p.c}">${hKIco(p.k)}<b>${E(p.v)}</b><small>${E(p.t)}</small></span>`:'';
+function hTeamView(){const tm=hTeam(),cid=hCap(),capOn=UNL().cap,pend=S.hpend,f=S.hf||'all';
+ const slot=k=>{const id=tm[k];
+  if(!id)return`<div class="ht2s empty ${pend?'pend':''}" ${pend?`data-a="hts2" data-i="${k}" role="button"`:''}><span class="ht2n">${k+1}</span><i class="ht2plus">+</i><small>${TX(pend?'แตะเพื่อใส่ตรงนี้':'ว่าง · แตะลูกเรือด้านล่าง')}</small></div>`;
+  const c=CARDS[id],p=hPow(id),src=heroImg(id,{full:1});
+  return`<button class="ht2s ${pend?'pend':''}" style="--pc:${p.c}" data-a="hts2" data-i="${k}"><span class="ht2n">${k+1}</span><span class="ht2im">${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}</span><span class="ht2tx"><b class="ht2nm">${E(c.n)}</b>${hPowTag(p,'big')}<small class="ht2d">${E(p.d)}</small></span>${pend?`<i class="ht2sw">⇄</i>`:`<i class="ht2x" aria-label="${TX('เอาออก')}">✕</i>`}</button>`};
+ const cs=cid&&heroImg(cid,{full:1});
+ const capCard=!capOn?`<div class="ht2c0 lock"><span class="ht2cb">👑 ${TX('กัปตัน')}</span><p>🔒 ${TX('ปลดล็อกเมื่อเคลียร์ดาวอิกนิส')}</p></div>`
+  :`<button class="ht2c0 ${cid?'':'empty'}" data-a="hf" data-k="cap"><span class="ht2cb">👑 ${TX('กัปตัน')}<em> · ${TX('ท่าไม้ตาย')} <kbd>Q</kbd></em></span>${cid?`<span class="ht2im">${cs?`<img src="${cs}" alt="" draggable="false">`:heroArt(cid)}</span><span class="ht2tx"><b class="ht2nm">${E(CARDS[cid].n)}</b><b class="ht2ult">⚡ ${E(TX(HCPT[cid][0]))}</b><small class="ht2d">${E(TX(HCPT[cid][1]))}</small><small class="ht2q">${TX('PERFECT ครบ 6 ครั้ง → กด Q')}</small></span>`:`<i class="ht2plus">+</i><small>${TX('แตะเพื่อเลือกกัปตัน')}</small>`}</button>`;
+ const hint=pend?`<b>⇄ ${TX('แตะคนในทีมที่จะสลับออก')}</b> · ${E(CARDS[pend].n)} <button class="btn sm" data-a="hpc">✕ ${TX('ยกเลิก')}</button>`:f==='cap'?TX('แตะกัปตันด้านล่าง เพื่อตั้งเป็นกัปตัน'):tm.length<HTEAM_N?TX('แตะลูกเรือด้านล่าง เพื่อใส่ทีม'):TX('แตะลูกเรือด้านล่าง เพื่อสลับเข้าทีม · แตะ ✕ เพื่อเอาออก');
+ const tabs=[['all','ทั้งหมด',''],['def','ป้องกัน',HKF.def[0]],['star','ดาว',HKF.star[0]],['blade','ดาบ',HKF.blade[0]]].concat(capOn?[['cap','👑 กัปตัน','#ffb547']]:[]);
+ const pool=(f==='cap'?ALLIDS.filter(id=>CARDS[id].cpt&&HCPT[id]):ALLIDS.filter(id=>isCrew(id)&&(f==='all'||(hPow(id)||{}).f===f))).slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||CARDS[b].r-CARDS[a].r);
+ const card=id=>{const c=CARDS[id],own=!!P.own[id],cap=f==='cap',inT=cap?cid===id:tm.includes(id),p=cap?null:hPow(id),src=heroImg(id,{full:1}),rr=RAR[Math.min(c.r||0,RAR.length-1)];
+  return`<button class="ht2p ${inT?'in':''} ${own?'':'lock'} ${pend===id?'sel':''}" style="--pc:${cap?'#ffb547':p.c};--rc:${rr[1]}" data-a="hta2" data-id="${id}" title="${E(cap?TX(HCPT[id][1]):p.d)}"><span class="ht2im">${src?`<img src="${src}" alt="" loading="lazy" draggable="false">`:heroArt(id)}</span><i class="ht2r">${rr[0]}</i>${inT?`<i class="ht2in">✓ ${TX(cap?'กัปตัน':'ในทีม')}</i>`:''}${own?'':`<i class="ht2lk">🔒</i>`}<b class="ht2nm">${E(c.n)}</b>${cap?`<span class="htp cap" style="--pc:#ffb547">⚡<small>${E(TX(HCPT[id][0]))}</small></span><small class="ht2d">${E(TX(HCPT[id][1]))}</small>`:hPowTag(p)}</button>`};
+ return`${backBar(TX('จัดทีม'))}<div class="ht2">
+ <section class="ht2team k-glass" data-box><header><h2>${TX('ทีมของคุณ')} <i>${tm.length}/${HTEAM_N}</i></h2><p>${TX('ลูกเรือ 1 คน = พลัง 1 อย่างในไฟต์')}</p></header>
+ <div class="ht2sl">${[0,1,2].map(slot).join('')}${capCard}</div></section>
+ <section class="ht2pool"><p class="ht2hint ${pend?'pend':''}">${hint}</p>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}
+ <nav class="ht2tab">${tabs.map(([k,n,c])=>`<button class="${f===k?'on':''}" style="${c?`--pc:${c}`:''}" data-a="hf" data-k="${k}">${c&&k!=='cap'?'<i></i>':''}${TX(n)}</button>`).join('')}</nav>
+ <div class="ht2grid">${pool.map(card).join('')}</div></section></div>`}
 function hChipView(){const run=S.run,o=S.hch||[],have=run.chips||[];
  return track()+`<div class="hchip"><div class="hchh"><small>STARLIGHT CHIP</small><h2>${TX('เลือกชิปดาว 1 ชิ้น')}</h2><p class="sub">${TX('ติดตัวตลอดรันนี้')}</p>${S.gateOk!=null?`<p class="hgate ${S.gateOk?'ok':'late'}">⏱ ${TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10')}</p>`:''}</div>
  <div class="hchl">${o.map((k,i)=>`<button class="hchc k-glass" style="--fc:${HCFC[HCHF[k]][0]}" data-a="hcpk" data-k="${k}"><span class="hchf">${TX(HCFC[HCHF[k]][1])}</span><span class="hchi">${hChipIco(k)}</span><b>${E(TX(HCHIP[k][1]))}</b><p>${E(TX(HCHIP[k][2]))}</p><span class="hchk">${i+1}</span></button>`).join('')}</div>
@@ -2233,6 +2245,16 @@ function hMapSide(run){const tm=hTeam(),cp=hCap(),ch=run.chips||[];
 function hoardAct(a,b){if(!HOARD)return false;
  if(a==='deck'){S={screen:'hteam'};hTeam();render();return true}
  if(a==='gun'){S={screen:'hsword'};render();return true}
+ if(a==='hf'){S.hf=b.k||'all';S.hpend=null;S.msg=null;SFX.click();render();return true}
+ if(a==='hpc'){S.hpend=null;S.msg=null;render();return true}
+ if(a==='hts2'){const k=+b.i,tm=hTeam();if(S.hpend){const id=S.hpend,at=tm.indexOf(id);if(at>=0)tm.splice(at,1);if(k<tm.length)tm[k]=id;else tm.push(id);S.hpend=null;S.msg=TX('ใส่ทีมแล้ว: ')+CARDS[id].n;SFX.rare();saveP();render();return true}
+  if(tm[k]){const n=CARDS[tm[k]].n;tm.splice(k,1);S.msg=TX('เอาออกแล้ว: ')+n;SFX.click();saveP();render()}return true}
+ if(a==='hta2'){const id=b.id,tm=hTeam();if(!P.own[id]){S.msg=TX('ยังไม่มีลูกเรือคนนี้ · ได้จากรางวัลในภารกิจ');SFX.deny();render();return true}
+  if(S.hf==='cap'){if(CARDS[id].cpt&&HCPT[id]){P.cap=id;S.msg=TX('ตั้งกัปตันแล้ว: ')+CARDS[id].n;SFX.rare();saveP()}else SFX.deny();render();return true}
+  if(!isCrew(id)){SFX.deny();return true}
+  const at=tm.indexOf(id);if(at>=0){tm.splice(at,1);S.hpend=null;S.msg=TX('เอาออกแล้ว: ')+CARDS[id].n;SFX.click()}
+  else if(tm.length<HTEAM_N){tm.push(id);S.hpend=null;S.msg=TX('ใส่ทีมแล้ว: ')+CARDS[id].n;SFX.rare()}
+  else{S.hpend=S.hpend===id?null:id;S.msg=null;SFX.click()}saveP();render();return true}
  if(a==='hts'){const k=+b.i;S.hts=S.hts===k?null:k;S.hcp=0;S.msg=null;SFX.click();render();return true}
  if(a==='hcp'){S.hcp=S.hcp?0:1;S.hts=null;S.msg=null;SFX.click();render();return true}
  if(a==='htc'){S.hts=null;S.hcp=0;render();return true}
