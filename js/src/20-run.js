@@ -51,7 +51,7 @@ function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Ma
 // ----- v13 phase 4: campaign (star map, oxygen, clones) -----
 const planetOpen=i=>{const pl=PLANETS[i];return!!pl&&!pl.lock&&(i===0||P.camp.clear.includes(PLANETS[i-1].id))};
 function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss),pool=IDS.filter(id=>CARDS[id].r<=2&&!bossIds.includes(id)&&!STARTER.includes(id));
- const lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0,ei=0;const plE=PLANETS[pi]||{},evs=shuffle(r,EVENTS.map((_,i)=>i).filter(i=>!EVENTS[i].pl||EVENTS[i].pl===plE.id));if(plE.ev!=null&&evs.includes(plE.ev)){evs.splice(evs.indexOf(plE.ev),1);evs.unshift(plE.ev)}// v67: pl = planet-only event, ev = featured event (first event node)
+ const lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0,ei=0;const plE=PLANETS[pi]||{},evs=shuffle(r,EVENTS.map((_,i)=>i).filter(i=>!EVENTS[i].off).filter(i=>!EVENTS[i].pl||EVENTS[i].pl===plE.id));if(plE.ev!=null&&evs.includes(plE.ev)){evs.splice(evs.indexOf(plE.ev),1);evs.unshift(plE.ev)}// v67: pl = planet-only event, ev = featured event (first event node)
  const W=[['fight',40],['elite',14],['event',20],['rest',9],['gate',10],['crew',7]];
  const NL=train?4:10;for(let k=0;k<NL;k++){const n=k===NL-1?1:k===0?2:2+Math.floor(r()*2),row=[];
   for(let j=0;j<n;j++){let t;if(train)t=k===NL-1?'elite':pick(r,['fight','fight','gate']);else if(k===9)t='boss';else if(k===0)t='fight';else if(k===8)t=j===0?'rest':pick(r,['fight','event','gate']);

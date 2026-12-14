@@ -299,7 +299,7 @@ function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Ma
 // ----- v13 phase 4: campaign (star map, oxygen, clones) -----
 const planetOpen=i=>{const pl=PLANETS[i];return!!pl&&!pl.lock&&(i===0||P.camp.clear.includes(PLANETS[i-1].id))};
 function genMap(seed,pi,train){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss),pool=IDS.filter(id=>CARDS[id].r<=2&&!bossIds.includes(id)&&!STARTER.includes(id));
- const lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0,ei=0;const plE=PLANETS[pi]||{},evs=shuffle(r,EVENTS.map((_,i)=>i).filter(i=>!EVENTS[i].pl||EVENTS[i].pl===plE.id));if(plE.ev!=null&&evs.includes(plE.ev)){evs.splice(evs.indexOf(plE.ev),1);evs.unshift(plE.ev)}// v67: pl = planet-only event, ev = featured event (first event node)
+ const lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0,ei=0;const plE=PLANETS[pi]||{},evs=shuffle(r,EVENTS.map((_,i)=>i).filter(i=>!EVENTS[i].off).filter(i=>!EVENTS[i].pl||EVENTS[i].pl===plE.id));if(plE.ev!=null&&evs.includes(plE.ev)){evs.splice(evs.indexOf(plE.ev),1);evs.unshift(plE.ev)}// v67: pl = planet-only event, ev = featured event (first event node)
  const W=[['fight',40],['elite',14],['event',20],['rest',9],['gate',10],['crew',7]];
  const NL=train?4:10;for(let k=0;k<NL;k++){const n=k===NL-1?1:k===0?2:2+Math.floor(r()*2),row=[];
   for(let j=0;j<n;j++){let t;if(train)t=k===NL-1?'elite':pick(r,['fight','fight','gate']);else if(k===9)t='boss';else if(k===0)t='fight';else if(k===8)t=j===0?'rest':pick(r,['fight','event','gate']);
@@ -2243,7 +2243,9 @@ function HPU(v){return HOARD?Math.max(1,Math.round(v/(8*HX))):v}
 // a run saved before this change still holds card-era HP (50+): convert it once, keeping the same fraction
 function hpPipFix(o){if(!HOARD||!o||!(o.max>14))return;const m=hPmax();o.hp=o.hp>0?Math.max(1,Math.round(m*o.hp/o.max)):0;o.max=m}
 const hPips=(hp,mx)=>`<i class="hpips ${hp<=Math.max(1,mx*.25)?'low':''}">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</i>`;
-if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS)for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง').replace(' (HP สูงสุด +2 ถาวร)','')}
+// TUM 14 Dec: event choices with no effect in Star Hoard (clone data +1, team gauge +40, team attack +1) are cut.
+// An event left with no choice is never picked for new maps (ev.off); an old saved map that still points at it gets one plain "walk on".
+if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
 if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'ข้อมูลโคลนบางส่วนถูกส่งต่อ: ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)',DEATH[2][2]];
 // ----- translations for the Star Hoard screens (Thai is the source text) -----
 const HKTXT_L={en:{blk:v=>`Blocks 1 hit every ${v}s`,heal:v=>`Every ${v} PERFECTs heal 1 HP pip`,twin:v=>`Releases add ${v} twin star${v>1?'s':''}`,pow:v=>`Released stars hit ${v}% harder`,stun:v=>`Stuns last longer, stunned foes take +${v}%`,bash:v=>`PERFECT lunge parry counters for ${v}`,start:v=>`Start each fight with ${v} gold stars`,gold:v=>`PERFECT window +${v}`},
@@ -2257,7 +2259,7 @@ if(typeof I18N!=='undefined'){const T={
  'จัดทีม & กัปตัน':['Squad & Captain','編成＆キャプテン','编队与队长'],'อัปเกรดดาบ / Body Suit':['Blade / Body Suit','ブレード／ボディスーツ','光剑／战斗服'],'ดาบ':['Blade','ブレード','光剑'],
  'พร้อมลงจอดแล้วค่ะผู้บัญชาการ เช็กทีมกับดาบแล้วออกลุยกันเลย!':["is ready for landing, Commander. Check your squad and blade, then let's drop!",'着陸準備完了です、司令官。編成とブレードを確認して出撃しましょう！','已准备好着陆，指挥官。检查好队伍和光剑就出发吧！'],
  'ช่อง':['pips','マス','格'],'ช่องเลือด':['HP pips','HPマス','HP格'],'ช่องเลือดในไฟต์':['HP pips in fights','戦闘中のHPマス','战斗中的HP格'],
- 'HP -1 ช่อง':['HP -1 pip','HP-1マス','HP-1格'],'❤ ข้อมูลโคลน +1 แต่ HP -1 ช่อง':['❤ Clone Data +1 but HP -1 pip','記憶の欠片+1、ただしHP-1マス','记忆碎片+1，但HP-1格'],'❤ ข้อมูลโคลน +1':['❤ Clone Data +1','記憶の欠片+1','记忆碎片+1'],
+ 'HP -1 ช่อง':['HP -1 pip','HP-1マス','HP-1格'],'เดินผ่านไป':['Walk on','通り過ぎる','直接走过'],'ไปต่อ':['Move on','先へ進む','继续前进'],'❤ ข้อมูลโคลน +1 แต่ HP -1 ช่อง':['❤ Clone Data +1 but HP -1 pip','記憶の欠片+1、ただしHP-1マス','记忆碎片+1，但HP-1格'],'❤ ข้อมูลโคลน +1':['❤ Clone Data +1','記憶の欠片+1','记忆碎片+1'],
  'HP -1 ช่อง แต่เกจทีม +40':['HP -1 pip but team gauge +40','HP-1マス、ただしチームゲージ+40','HP-1格，但队伍槽+40'],'ได้Galaxy Coin +40 แต่ HP -1 ช่อง':['Galaxy Coins +40, but HP -1 pip','ギャラクシーコイン+40、ただしHP-1マス','银河币+40，但HP-1格'],
  'ข้อมูลโคลนบางส่วนถูกส่งต่อ: ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)':['Some clone data was carried over: +1 HP pip every 5 bodies (max +2).','クローンデータの一部を引き継ぎました：5体ごとにHP+1マス（最大+2）','部分克隆数据已继承：每5具身体HP+1格（最多+2）'],
  'ชุบชีวิต HP 50%':['Revive at 50% HP','HP50%で復活','以50% HP复活'],'1 ครั้ง/รัน':['once per run','1ラン1回','每局1次'],'หุ่นฝึกซ้อม':['Training Dummy','訓練用ダミー','训练假人'],
