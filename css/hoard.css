@@ -70,3 +70,11 @@
 .hmc b{font-size:15px}.hmc small{font-size:12px;color:#bfe9ff;opacity:.85}.hmc.cpt>:first-child{box-shadow:0 0 0 2px #ff5fd2}
 .hmch{display:flex;flex-wrap:wrap;gap:6px}.hmch span{padding:4px 10px 4px 6px;background:color-mix(in srgb,var(--fc,#ffd466) 12%,transparent);border-left:2px solid var(--fc,#ffd466);font-size:13px}
 @media (min-width:1200px) and (min-aspect-ratio:13/10){body.wide2[data-view=cmap] #app>.chead .o2bar{height:12px;flex-basis:100%}body.wide2[data-view=cmap] #app>.chead .o2{font-size:18px}}
+/* TUM 14 Dec: Star Hoard reward = crew perk text (no card cost/value), rest stop without deck thinning */
+.hrw .k-card__perk{display:block;font:600 13px/1.3 'Kanit',sans-serif;color:#eaf7ff;background:rgba(4,12,26,.78);border-left:3px solid var(--role-color);padding:4px 7px;margin:3px 0 2px;text-shadow:0 1px 2px #000;white-space:normal}
+.hrw .k-card__star{white-space:normal}
+.hrwn{margin:14px 4px;text-align:center}
+.hrest{text-align:center;padding:8px 0}.hrest .row{justify-content:center;flex-wrap:wrap;gap:12px}
+.hrw .hrw-own{position:absolute;left:6px;top:6px;z-index:3;font:700 11px/1 'Chakra Petch','Kanit',sans-serif;padding:4px 7px;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.hrw .hrw-own.n{background:#ffd466;color:#1a1200}.hrw .hrw-own.o{background:rgba(20,30,45,.85);color:#b9c8dc;border:1px solid #b9c8dc55}
+.vx-row.hrw1{display:flex!important;justify-content:center}.vx-row.hrw1 .vx-col{width:min(240px,40%);max-width:240px;flex:none}
