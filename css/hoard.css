@@ -20,3 +20,4 @@
 .gunpg .ggun img{max-height:100%;object-fit:contain}
 .gunpg .gnode{font-size:20px;display:grid;place-items:center}
 @media (max-width:700px){.hchl{grid-template-columns:1fr}.hchc{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 12px}.hchi{font-size:34px}.hchc p{flex-basis:100%}}
+.hwait{position:fixed;inset:0;background:#03060d;display:flex;align-items:center;justify-content:center;z-index:50}.hwait .revbox{position:relative}
