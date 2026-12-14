@@ -247,7 +247,7 @@ home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift
  return bridge()},
 stars(){const C=P.camp;
  // [planet x,y,diameter, label x,y] in % of art/maps/starmap.webp (2000x1055)
- const SPOS=[[23.5,60.9,7,23.9,71.4],[36.9,45.3,6.6,37.1,55.1],[52.3,40.8,7,53.3,51.5],[57.9,20.7,5.3,57.4,13.8],[66.7,32.2,6,67.8,41.7],[73.3,17.8,4.9,73.6,25.2],[79.4,7,5.3,80.6,15.2]];
+ const SPOS=[[23.5,60.9,7,23.9,71.4],[36.9,45.3,6.6,37.1,55.1],[52.3,40.8,7,53.3,51.5],[57.9,20.7,5.3,57.4,10.2],[66.7,32.2,6,67.8,41.7],[73.3,17.8,4.9,73.6,25.2],[79.4,7,5.3,80.6,15.2]];
  const btn=(xy,i)=>{const pl=PLANETS[i];if(!pl)return'';const open=planetOpen(i),ok=C.clear.includes(pl.id),ec=ELEM[pl.el],cls=`${ok?'done':''} ${open?'open':'lock'} ${open&&!ok?'next':''}`;
   return`<button class="hpl ${cls}" style="left:${xy[0]}%;top:${xy[1]}%;width:${xy[2]}%;--ec:${ec.c}" data-a="${open?'planet':'noop'}" data-p="${i}" ${open?'':'disabled'} aria-label="${E(TX(pl.n))}">${ok?'<i class="hok">✓</i>':open?'':'<i class="hlk">🔒</i>'}</button>
   <div class="hlb ${cls}" style="left:${xy[3]}%;top:${xy[4]}%;--ec:${ec.c}"><b>${E(TX(pl.n))}</b><small>${ok?TX('เคลียร์แล้ว ✓'):open?E(TX(pl.sub)):pl.lock?TX('เร็วๆ นี้'):TX('เคลียร์ดาวก่อนหน้าก่อน')}</small></div>`};
@@ -341,7 +341,7 @@ fight(){const {p,foe}=S.f,ghost=!foe.pat,it=intentOf(foe),lth=lethalNext(S.f),tu
 reward(){/* UI v2 (TUM-approved Gemini mockup 02-victory-reward.html): left = MVP stage (watermark, quote above the stat ribbon), right = pick 1 of 3 k-cards.
  Hotkeys 1/2/3, S skip, R reroll. Cards size with container queries (css/victory-v2.css), so nothing is measured in JS. */
  const perm=S.rewPerm,rr=S.camp&&!S.free,run=S.run,F=S.f,p=F&&F.p,pl=S.camp&&run&&PLANETS[run.pi];
- const side=(S.rescued?rescueBox(S.rescued):'')+(S.armDrop?`<div class="rescue arm"><span class="aico">${ARMS[S.armDrop.t].i}</span><div><b>${TX("ได้อาวุธจากหัวหน้า!")}</b> ${ARMS[S.armDrop.t].n} ${'★'.repeat(S.armDrop.r+1)} <span class="sub">${S.armDrop.note}</span></div></div>`:'')+(S.gateOk!=null?`<p class="center rwGate"><b>${S.gateOk?TX('ผ่านประตูเวลา! O₂ +20'):TX('ไม่ทันเวลา ประตูปิดแล้ว')}</b></p>`:'');
+ const side=(S.rescued?rescueBox(S.rescued):'')+(S.armDrop?`<div class="rescue arm"><span class="aico">${ARMS[S.armDrop.t].i}</span><div><b>${TX("ได้อาวุธจากหัวหน้า!")}</b> ${ARMS[S.armDrop.t].n} ${'★'.repeat(S.armDrop.r+1)} <span class="sub">${S.armDrop.note}</span></div></div>`:'')+(S.gateOk!=null?`<p class="center rwGate"><b>${HOARD?TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10'):S.gateOk?TX('ผ่านประตูเวลา! O₂ +20'):TX('ไม่ทันเวลา ประตูปิดแล้ว')}</b></p>`:'');
  // top telemetry
  const hp=p?Math.max(0,p.hp):run?run.hp:0,hm=p?p.max:run?run.max:1,hsn=HOARD&&hm<=14?hm:10,seg=HOARD&&hm<=14?hp:Math.round(Math.min(1,hp/Math.max(1,hm))*10);
  const top=S.free||!run?'':`<header class="k-glass vx-top"><div class="vx-tl"><span class="vx-dia" style="color:${pl?ELEM[pl.el].c:'#ff6a2a'}">◆</span><span>${pl?E(String(pl.id).toUpperCase()):E(ep().t)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:Math.min((run.room||0)+1,7)}/${run.G?run.G.length:7}</span><small>${TX('โคลน')} No.37 V${VER()} · ${run.train?TX('เขตฝึกวัตถุดิบ'):(d=>d?TX(d):runD(run).n)({Normal:'ระดับปกติ',Hard:'ระดับยาก',Nightmare:'ระดับฝันร้าย'}[runD(run).n])}</small></div>
