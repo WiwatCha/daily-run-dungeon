@@ -2181,7 +2181,8 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},key=musKind(),BMX=window.B
  const foes=F.foes&&F.foes.length>1?F.foes:[F.foe],tot=F.type==='fight'?400+120*(run.pi||0)+30*(run.room||0):0,share=foes.length===1?[1]:foes.map((x,i)=>(i?(foes.length>2?.3:.45):(foes.length>2?.4:.55))*1.15);
  const rules=[...new Set([S.trial,...((run.heat)||[])].filter(Boolean))].map(k=>HRULE[k]).filter(Boolean);
  const firstEl=F.type==='elite'&&!P.hel,firstBo=F.type==='boss'&&!P.hbo,les=hLes(F);
- const o={embed:'1',main:'1',type:F.type,pi:String(run.pi||0),fl:String(run.room||0),img:hoardImg(foes[0]),nm:foes[0].name||F.foe.name||'',mus,pmax:String(pm),php:String(Math.max(1,Math.min(pm,p.hp))),les:String(les),ver:String(VER())};
+ const bf=F.type==='boss'&&(PLANETS[run.pi||0]||{}).bfoe;/* TUM 14 Dec: a planet whose boss is a monster (Terra = crab) shows that monster, not the captain */
+ const o={embed:'1',main:'1',type:F.type,pi:String(run.pi||0),fl:String(run.room||0),img:bf?`art/foes/${bf}.webp`:hoardImg(foes[0]),nm:foes[0].name||F.foe.name||'',mus,pmax:String(pm),php:String(Math.max(1,Math.min(pm,p.hp))),les:String(les),ver:String(VER())};
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam();if(tm.length)o.crew=tm.map(id=>{const k=hKind(id);return`${id}~${CARDS[id].n}~${k[0]}~${k[1]}`}).join(',');
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';{const pl=PLANETS[run.pi||0];if(pl&&pl.el)o.bg=pl.el}/* TUM 14 Dec: backdrop follows the planet's theme */if(F.opt&&F.opt.gate)o.lim=String(HGATE);
