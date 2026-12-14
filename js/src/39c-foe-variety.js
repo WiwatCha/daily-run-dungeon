@@ -14,7 +14,7 @@ const AFXN=['swift','thorns','berserk','regen','trick','bulwark'];
 const afx=(e,k)=>!!(e&&e.afx&&e.afx.includes(k));
 const vPi=()=>(S.camp&&S.run&&S.run.pi)||0;
 /* how many affixes: fight 20% on planet 1 (from floor 4), then 45% / 60% for 1 · elite 1, 2 from planet 3 · ghost/boss none (they have their own kits) */
-function rollAfx(type,foe,r){if(S.isTut||!S.camp||(S.run&&S.run.train)||!foe.mvs)return;const pi=vPi();let n=0;
+function rollAfx(type,foe,r){if(HOARD||S.isTut||/* Star Hoard fights have no affixes: never show tags that do nothing */!S.camp||(S.run&&S.run.train)||!foe.mvs)return;const pi=vPi();let n=0;
  if(type==='fight')n=pi<1&&((S.run&&S.run.room)||0)<3?0:r()<[.2,.45,.6][Math.min(pi,2)]?1:0;else if(type==='elite')n=pi<2?1:r()<.5?2:1;
  const L=AFXN.slice();foe.afx=[];while(n-->0&&L.length){const k=wpick(r,L,x=>AFX[x].w);L.splice(L.indexOf(k),1);foe.afx.push(k)}if(!foe.afx.length)delete foe.afx}
 /* rhythm bag: n normal, f fast (×.72), s slow (×1.35), b breathe (×1.6), h feint. Phrases are shuffled so a combo stays together */

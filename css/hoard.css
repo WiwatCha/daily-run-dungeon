@@ -21,3 +21,16 @@
 .gunpg .gnode{font-size:20px;display:grid;place-items:center}
 @media (max-width:700px){.hchl{grid-template-columns:1fr}.hchc{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 12px}.hchi{font-size:34px}.hchc p{flex-basis:100%}}
 .hwait{position:fixed;inset:0;background:#03060d;display:flex;align-items:center;justify-content:center;z-index:50}.hwait .revbox{position:relative}
+/* team screen (P0 audit 14 Dec): power tags never cover each other or the role icon; the crew pool's first row fits a 1080p screen */
+.htm .ttag{width:12.4cqw;min-width:0;box-sizing:border-box;padding:.45cqw 1.9cqw .45cqw .7cqw}
+.htm .ttag b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htm .ttag small{white-space:normal;line-height:1.25}
+.htm .ttag .tri{display:none}
+.htm .ttag .tinfo{top:.35cqw;right:.35cqw;transform:scale(.72);transform-origin:top right}
+.htm .ttag.empty{width:auto;padding:.35cqw .7cqw}
+@media (min-width:901px){.htm.tteam{--tw:min(1280px,calc(100vw - 24px),max(720px,calc((100vh - 440px)*16/9)));width:var(--tw);margin-left:calc(50% - var(--tw)/2)}}
+/* HP pips on the run map header (same unit as the fight) */
+.hpips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.hpips i{width:12px;height:9px;background:rgba(94,240,255,.15);transform:skewX(-20deg)}
+.hpips i.on{background:#2cf5ac;box-shadow:0 0 6px rgba(44,245,172,.6)}
+.hpips.low i.on{background:#ff3858;box-shadow:0 0 6px rgba(255,56,88,.6)}
