@@ -588,7 +588,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  if(a==='rreroll'){if((P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rb=rbPick(S.rb);saveP();SFX.rare();render();return}
  if(a==='boon'){const run=S.run,bo=RBOON[S.rb||0];if(bo.k==='mhp'){run.max+=6*HX;run.hp+=6*HX}else if(bo.k==='sync')run.sync=Math.min(100,(run.sync||0)+50);else if(bo.k==='o2')run.o2=Math.min(run.o2max||100,(run.o2||0)+25);else if(bo.k==='coin'){P.mat.scrap=(P.mat.scrap||0)+40;saveP()}SFX.heal&&SFX.heal();nextRoom();return}
  if(a==='revive'||a==='giveup'){if(!S.revAsk||!S.f)return;S.revAsk=false;const p=S.f.p;/* v83 (TUM fb2): the box closes on the tap itself; the save, re-render and result screen load a frame later */const bx=document.querySelector('.revbox');if(bx)bx.remove();
-  if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);SFX.heal&&SFX.heal();requestAnimationFrame(()=>{render();FX.flash&&FX.flash('#9ff3ff',.5);setTimeout(saveP,250)});return}
+  if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);SFX.heal&&SFX.heal();if(S.f.hd){saveP();return hoardFight()}requestAnimationFrame(()=>{render();FX.flash&&FX.flash('#9ff3ff',.5);setTimeout(saveP,250)});return}
   S.busy=true;SFX.lose();setTimeout(()=>{S.run.hp=0;merge(p);render();setTimeout(()=>{S.busy=false;finish(false)},400)},30);return}
  if(a==='tnt'){S.tnt=(+b.i||0)%4;render();return}
  if(a==='reroll'){if(!S.rew||(P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rrN=(S.rrN||0)+1;S.rew=rewardOpts(S.rewType||'fight');saveP();SFX.rare();render();return}
@@ -781,6 +781,6 @@ window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.
 {const k='ddr3-lasterr';try{const prev=LS.get(k),cr=LS.get('ddr3-crumb');window.__lastCrash={err:prev,crumb:cr};if(cr&&cr.s&&cr.s!=='title')console.warn('last session ended on',cr.s,prev||'(no JS error: likely the browser reloaded the tab)')}catch(e){}
  addEventListener('error',e=>{LS.set(k,{m:String(e.message||e.error||'?').slice(0,300),s:S&&S.screen,t:Date.now()})});addEventListener('unhandledrejection',e=>{LS.set(k,{m:'promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,300),s:S&&S.screen,t:Date.now()})});
  const r1=render;render=function(){const out=r1.apply(this,arguments);try{localStorage.setItem('ddr3-crumb',JSON.stringify({s:S.screen,t:Date.now()}))}catch(e){}return out}}
-if(HOARD){VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone}/* Star Hoard screens (39s-hoard.js) */
+if(HOARD){VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone;const cf=VIEWS.fight;VIEWS.fight=()=>S.f&&S.f.hd?hFightView():cf()}/* Star Hoard screens (39s-hoard.js) */
 pendBoot();render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }

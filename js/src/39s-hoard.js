@@ -41,12 +41,15 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},key=musKind(),BMX=window.B
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam();if(tm.length)o.crew=tm.map(id=>{const k=hKind(id);return`${id}~${CARDS[id].n}~${k[0]}~${k[1]}`}).join(',');
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';
- S.screen='fight';render();
+ F.hd=1;S.screen='fight';render();
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
   if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,Math.round(p.max*ps/pm)));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
-  render();check()})}
+  hAfter(F)})}
+// after the Star Hoard fight: no card-mode FINISH scene (check() skips it when F.hd); a revive (dawn chip or 💠) re-opens the fight
+function hAfter(F){if(check())return;if(S.f===F&&F.p.hp>0&&!S.revAsk)return hoardFight();render()}
+function hFightView(){return`<section class="hwait">${S.revAsk?`<div class="pausebox revbox"><b>${TX('ทีมล้ม!')}</b><p>${TX('ชุบชีวิต HP 50%')} · ${TX('1 ครั้ง/รัน')}<br><small>${TX('มี')} 💠${P.mat.cry}</small></p><button class="btn main big" data-a="revive">💠${REVC} ${TX('ชุบชีวิต')}</button><button class="btn" data-a="giveup">${TX('ยอมแพ้')}</button></div>`:''}</section>`}
 // first-time tutorial: an easy Star Hoard fight instead of the card lesson
-function hoardTut(){const F=S.f;S.screen='fight';render();hFrame(new URLSearchParams({embed:'1',main:'1',tut:'1',type:'fight',pi:'0',fl:'0',img:'art/foes/hornet.webp',nm:TX('หุ่นฝึกซ้อม'),mus:'ignis_battle',pmax:'6',php:'6',les:'0'}),d=>{if(S.f!==F)return;if(d.win){F.foe.hp=0;render();check()}else hoardTut()})}
+function hoardTut(){const F=S.f;F.hd=1;S.screen='fight';render();hFrame(new URLSearchParams({embed:'1',main:'1',tut:'1',type:'fight',pi:'0',fl:'0',img:'art/foes/hornet.webp',nm:TX('หุ่นฝึกซ้อม'),mus:'ignis_battle',pmax:'6',php:'6',les:'0'}),d=>{if(S.f!==F)return;if(d.win){F.foe.hp=0;check()}else hoardTut()})}
 // ----- screens -----
 const HSL=[[21,80.1,56.2,8.2,1],[34,80.1,56.2,8.2,1],[66,80.1,56.2,8.2,1],[79,80.1,56.2,8.2,1]];
 function hTeamView(){const tm=hTeam(),cid=hCap(),RIC={atk:'⚔',def:'⛨',sup:'✚'};
