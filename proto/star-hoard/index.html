@@ -4,7 +4,9 @@
 <title>ต้นแบบ วงดาวสะสม</title>
 <meta name="claude:search" content="A playable concept prototype for a sci-fi action game idea: parry enemy bullets so they turn into stars orbiting your character, then release the whole ring at the enemy for a big combo. Dark space scene with a cyan hero, a crimson enemy, gold stars and danger beams. Similar to a bullet-hell shooter mixed with a parry duel and push-your-luck risk.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<script>/* embedded in the main game: hide the standalone demo start panel until the script has replaced it (TUM 14 Dec: it flashed for a moment) */if(/[?&]embed=1/.test(location.search))document.documentElement.className='emb'</script>
 <style>
+html.emb:not(.rdy) #ov>div{visibility:hidden}
 html,body{margin:0;height:100%;background:#050914;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 #rel{position:fixed;right:18px;bottom:18px;min-width:132px;height:64px;border:0;color:#1a1200;font:700 18px 'Kanit',sans-serif;background:linear-gradient(135deg,#ffd76a,#ffab1f);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);cursor:pointer}
@@ -458,4 +460,4 @@ relB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();r
 const gv=document.getElementById('gv');const tg=()=>{GRAV=!GRAV;gv.textContent='แรงดึงดาว: '+(GRAV?'เปิด':'ปิด')+' (G)'};gv.addEventListener('click',e=>{e.stopPropagation();tg();gv.blur()});if(TOUCH||MAIN)gv.style.display='none';/* test switch: standalone demo only */
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&!MAIN)tg();if(e.code==='Space'||e.code==='KeyR'){e.preventDefault();release()}if(e.code==='KeyJ'||e.code==='KeyF')swing();if(e.code==='KeyQ')useUlt()});
 }
-</script><script>{const q=new URLSearchParams(location.search);if(q.get('embed')==='1'||!/\/proto\//.test(location.pathname)){const cp=document.getElementById('camp');if(cp)cp.remove()}if(q.get('embed')==='1'){document.getElementById('sp').style.display='none';const ps=document.querySelectorAll('#ov p');if(ps[1])ps[1].style.display='none';}}</script></body></html>
+</script><script>{const q=new URLSearchParams(location.search);if(q.get('embed')==='1'||!/\/proto\//.test(location.pathname)){const cp=document.getElementById('camp');if(cp)cp.remove()}if(q.get('embed')==='1'){/* demo-only parts never shown in the main game: song picker, controls text, gravity test switch */for(const id of['sp','gv'])document.getElementById(id)?.remove();const ps=document.querySelectorAll('#ov p');if(ps[1])ps[1].remove();document.documentElement.classList.add('rdy')}}</script></body></html>
