@@ -50,7 +50,7 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  // UI v2 (TUM-approved Gemini mockup 03-control-room.html). One menu list:
  // [key, PC rail label, phone bar label ('' = not in the phone bar), glyph, badge, rail colour]. PC = right rail, phone = bottom bar (+ small chips row).
  const lkOf=k=>(k==='ark'&&!UNL().ark)||(k==='riftv'&&!rift);
- const nav=[['home','',TX('สะพาน'),'⌂',''],['stars',TX('แผนที่ดาว'),TX('แผนที่'),'✦',E(TX(pl.n))],HOARD?['deck',TX('จัดทีม & กัปตัน'),TX('จัดทีม'),'▤',hTeam().length+' / '+HTEAM_N]:['deck',TX('จัดทีม & เลือกสาย'),TX('จัดทีม'),'▤',dn+' / 8'],HOARD?['gun',TX('อัปเกรดดาบลำแสง'),TX('ดาบ'),'⚔','LV.'+hSw().reduce((x,y)=>x+y,0)]:['gun',TX('อัปเกรดปืน ARK-37'),TX('ปืน'),'◎','LV.'+gl],
+ const nav=[['home','',TX('สะพาน'),'⌂',''],['stars',TX('แผนที่ดาว'),TX('แผนที่'),'✦',E(TX(pl.n))],HOARD?['deck',TX('จัดทีม & กัปตัน'),TX('จัดทีม'),'▤',hTeam().length+' / '+HTEAM_N]:['deck',TX('จัดทีม & เลือกสาย'),TX('จัดทีม'),'▤',dn+' / 8'],HOARD?['gun',TX('อัปเกรดดาบ / Body Suit'),TX('ดาบ'),'⚔','LV.'+hSw().reduce((x,y)=>x+y,0)]:['gun',TX('อัปเกรดปืน ARK-37'),TX('ปืน'),'◎','LV.'+gl],
   ['crewv',TX('บันทึกลูกเรือ'),TX('บันทึก'),'◈',sn?'◆ '+sn:crew+' / 37','v'],['clogv',TX('ความสำเร็จกัปตัน'),'','★',cr?TX('รับ')+' 💠 '+cr:''],['shop',TX('ไถ่ตัว'),TX('ไถ่ตัว'),'✚',''],
   ['ark',TX('ยาน ARK'),'','⟁',''],['riftv',TX('บททดสอบดาว'),'','⧗',rift?weekRules().map(k=>TRULES[k][2]).join(' '):'','v']];
  const lkd=nav.filter(([k])=>lkOf(k)).map(n=>n[1]),more=nav.filter(([k,,m])=>!m&&k!=='home'&&!lkOf(k));
@@ -557,7 +557,7 @@ function cendFail(run,pl,fl,tot){const C=P.camp,v=VER(),hpN=HX*(50+Math.min(20,C
   {img:'art/nova/annoyed.webp',who:TX('NOVA · โหมดบ่นจริงจัง'),pill:TX('ลืมกางโล่'),q:`${TX('ศัตรูง้างมือทีไรต้องกางโล่หรือปัดป้องนะ! โคลน')} <b>V${Math.max(1,v-1)}</b> ${TX('ปลิวเพราะความห้าวแท้ๆ เลยนะเนี่ย!')}`},
   {img:'art/captains/c37/gah.webp',who:`${TX('COMMANDER NO.37 · ร่างโคลน')} V${v} ${TX('ตื่นแล้ว')}`,pill:TX('No.37 ฮึดเอาคืน'),q:`${TX('ชิ… เมื่อกี๊แค่อุ่นเครื่อง ร่าง')} <b>V${v}</b> ${TX('พร้อมเต็มร้อยแล้ว ส่งฉันลงไปเอาคืนเดี๋ยวนี้!')}`}];
  if(S.tnt==null)S.tnt=Math.floor(Math.random()*(foe?4:3));if(!foe&&S.tnt===1)S.tnt=3;/* TUM 10 Dec: the taunt is picked at random, no visible dice button */const t=T[S.tnt%4];
- const tip=ft==='boss'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าบอส'):ft==='elite'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อรับมือหัวหน้า'):TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าศัตรู');
+ const tip=HOARD?(ft==='boss'||ft==='elite'?TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วจับจังหวะปัดดาบให้ PERFECT'):TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วเก็บดาวให้มากก่อนปล่อย')):ft==='boss'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าบอส'):ft==='elite'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อรับมือหัวหน้า'):TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าศัตรู');
  return`<div class="dx"><div class="dx-alert" aria-hidden="true"></div><main class="dx-main">
  <section class="k-glass k-glass--danger dx-clone"><div class="dx-ck">⚠ SIGNAL TERMINATED · ${E(String(pl.id).toUpperCase())} LAYER ${fl}/${tot}</div><img class="dx-art" src="art/heroes/c37_full.webp" alt="" draggable="false">
   <div class="dx-pill"><div><small>NEXT CLONE BODY</small><b>NO.37 · V${Math.max(1,v-1)} → V${v}</b></div><span>${up?'+2 ':''}MAX HP (${hpN})</span></div></section>
@@ -568,7 +568,7 @@ function cendFail(run,pl,fl,tot){const C=P.camp,v=VER(),hpN=HX*(50+Math.min(20,C
   <div class="k-glass k-glass--danger dx-prog"><div class="dx-ph"><span>${TX('ความคืบหน้าดาว')} <b>${E(String(pl.id).toUpperCase())} · ${E(TX(pl.sub))}</b></span><span class="dx-pct">${pct}% · ${TX('ชั้น')} ${fl}/${tot}</span></div>
   <div class="k-segs k-segs--cr dx-bar">${Array.from({length:10},(_,i)=>`<i class="${i<seg?'on':''}"></i>`).join('')}</div><div class="dx-tip">💡 ${TX('เคล็ดลับเอาคืน:')} ${tip}</div></div>
   <div class="dx-act"><button class="k-cta dx-go" data-a="camp" data-p="${run.pi}" data-d="${run.dif||0}" data-tr="${run.train||''}"><span>${TX('ล้างตาเดี๋ยวนี้! ลงสนามใหม่')} ▸▸</span><kbd class="k-kbd">ENTER</kbd></button>
-  <button class="k-cta k-cta--cyan" data-a="ark"><span>◎ ${TX('อัปเกรดปืน / ยาน ARK')}</span></button><button class="k-ghost" data-a="home">← ${TX('กลับแผนที่ดาว')}</button></div></section></main></div>`}
+  ${HOARD?`<button class="k-cta k-cta--cyan" data-a="gun"><span>⚔ ${TX('อัปเกรดดาบ / Body Suit')}</span></button>`:`<button class="k-cta k-cta--cyan" data-a="ark"><span>◎ ${TX('อัปเกรดปืน / ยาน ARK')}</span></button>`}<button class="k-ghost" data-a="home">← ${TX('กลับแผนที่ดาว')}</button></div></section></main></div>`}
 // recommended pick: a heal card when team HP is under half, otherwise the highest rarity (first one on a tie)
 function rwRec(ids){if(!ids||!ids.length)return -1;const run=S.run,F=S.f,p=F&&F.p,fr=p?p.hp/p.max:run?run.hp/Math.max(1,run.max):1;
  if(fr<.5){const k=ids.findIndex(id=>{const e=cardVal(id,lvl(id))||{};return e.heal>0});if(k>=0)return k}

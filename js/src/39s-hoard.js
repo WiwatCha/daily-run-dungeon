@@ -74,10 +74,12 @@ function hChipView(){const run=S.run,o=S.hch||[],have=run.chips||[];
 function hSwordView(){const sc=P.mat.scrap||0,sw=hSw();const NC=['#ff6a2e','#4fe6ff','#9be7ff'],NI=['⚔','🪐','❄'];
  const row=k=>{const [nm,ds,mx]=HSW[k],lv=sw[k],c=hSwCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${TX(nm)} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${TX(ds(lv))}</p></div><span class="gnode">${NI[k]}</span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
  ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hswup" data-k="${k}" ${sc>=c?'':'disabled'}><b>${TX('อัปเกรด')}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
- return`${backBar(TX('ดาบลำแสง'))}<div class="gunpg"><div class="gtop"><div class="gcap"><div class="gglass"><span class="ggun"><img src="art/heroes/c37_full.webp" alt="" draggable="false"></span></div><span class="msn-ped"></span></div>
+ const suit=()=>{const lv=(P.ship&&P.ship.med)||0,c=lv>=SHIPMAX?null:SHIPC[lv];return`<div class="gup" style="--nc:#5effa8"><div class="gi"><b>Body Suit <span class="glv">LV ${lv}/${SHIPMAX}</span></b><p class="sub">${TX('ช่องเลือดในไฟต์')} ${hPmax()} ${TX('ช่อง')}${c==null?'':` → ${hPmax()+1}`}</p></div><span class="gnode">⛨</span><div class="gbarw"><span class="glv">LV ${lv} / ${SHIPMAX}</span><i class="gbar"><i style="width:${lv/SHIPMAX*100}%"></i></i></div>
+ ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hsuit" ${sc>=c?'':'disabled'}><b>${TX('อัปเกรด')}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
+ return`${backBar(TX('ดาบลำแสง & Body Suit'))}<div class="gunpg"><div class="gtop"><div class="gcap"><div class="gglass"><span class="ggun"><img src="art/heroes/c37_full.webp" alt="" draggable="false"></span></div><span class="msn-ped"></span></div>
  <div class="ginfo"><h2>${TX('ดาบลำแสง No.37')}</h2><p class="sub">${TX('ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · ฟันตอนวงหดถึงวงทอง = ปัด · เข้าวงชมพูแล้วฟัน = ฟันประชิด')}</p>
  <div class="gstats"><div class="gst" style="--sc:#ff7a3a"><b>${TX('ฟันประชิด')}</b><span><em>+${sw[0]*10}%</em></span></div><div class="gst" style="--sc:#4fe6ff"><b>${TX('ระยะเก็บ')}</b><span class="big">+${sw[1]*6}</span></div><div class="gst" style="--sc:#ffc23d"><b>${TX('วัตถุดิบ')}</b><span>${bsvg('scrap')} ${sc.toLocaleString()}</span></div></div></div></div>
- <div class="glist">${[0,1,2].map(row).join('')}</div></div>`}
+ <div class="glist">${[0,1,2].map(row).join('')}${suit()}</div></div>`}
 // returns true when the action was handled here
 function hoardAct(a,b){if(!HOARD)return false;
  if(a==='deck'){S={screen:'hteam'};hTeam();render();return true}
@@ -92,6 +94,7 @@ function hoardAct(a,b){if(!HOARD)return false;
   S.hts=null;S.msg=TX('ติดตัวแล้ว: ')+CARDS[id].n;SFX.rare();saveP();render();return true}
  if(a==='hcpk'){const k=b.k;if(!S.run||!HCHIP[k])return true;S.run.chips=(S.run.chips||[]).concat(k);SFX.rare();bigText(HCHIP[k][0]+' '+TX(HCHIP[k][1]),'gold',TX(HCHIP[k][2]));nextRoom();return true}
  if(a==='hcrr'){if((P.mat.cry||0)<1)return true;P.mat.cry--;S.rrN=(S.rrN||0)+1;S.hch=hChipOpts();saveP();render();return true}
+ if(a==='hsuit'){const lv=P.ship.med||0,c=lv>=SHIPMAX?null:SHIPC[lv];if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;P.ship.med=lv+1;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรด Body Suit แล้ว!'),'gold',`${TX('ช่องเลือด')} ${hPmax()}`);return true}
  if(a==='hswup'){const k=+b.k,c=hSwCost(k);if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;hSw()[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดดาบแล้ว!'),'gold',TX(HSW[k][0])+' LV '+hSw()[k]);return true}
  return false}
 if(HOARD&&typeof TUTSTORY!=='undefined'&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'อ่านวิธีเล่นบนจอ แล้วกด สู้! ได้เลยค่ะ ปัดกระสุนให้กลายเป็นดาว แล้วปล่อยใส่หุ่นฝึก','happy'];
