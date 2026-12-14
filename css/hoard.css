@@ -177,3 +177,23 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
  .ht2hint{font-size:13px}
 }
 @media (max-height:500px) and (min-aspect-ratio:1/1){.ht2team{position:static}.ht2{grid-template-columns:minmax(300px,36%) 1fr}.ht2s .ht2im,.ht2c0 .ht2im{flex-basis:56px;width:56px}.ht2s .ht2d,.ht2c0 .ht2q{display:none}.ht2s,.ht2c0{padding:4px 8px}.ht2s.empty,.ht2c0.empty{min-height:64px}.ht2team header p{display:none}}
+/* team screen v2 (TUM 14 Dec 20:12): rounded premium cards instead of clipped corners (the clip-path cut the border off) */
+.ht2s,.ht2c0,.ht2p{clip-path:none;border-radius:14px;border:1.5px solid transparent;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--pc,#38f2ff) 12%,#0f1a33) 0%,#070d1c 70%) padding-box,
+  linear-gradient(140deg,color-mix(in srgb,var(--pc,#38f2ff) 85%,#fff 15%) 0%,color-mix(in srgb,var(--pc,#38f2ff) 25%,transparent) 38%,rgba(255,255,255,.06) 62%,color-mix(in srgb,var(--pc,#38f2ff) 55%,transparent) 100%) border-box;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 8px 22px rgba(0,0,0,.38)}
+.ht2p{border-radius:12px;border-width:1px}
+.ht2s.empty,.ht2c0.empty{background:rgba(8,16,34,.55);border:1.5px dashed rgba(127,243,255,.32);box-shadow:none}
+.ht2c0.empty{border-color:rgba(255,212,102,.4)}
+.ht2p.in{border-width:2px;background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0f1a33) 0%,#070d1c 75%) padding-box,linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%) border-box;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px color-mix(in srgb,var(--pc) 35%,transparent),0 0 20px color-mix(in srgb,var(--pc) 35%,transparent),0 8px 22px rgba(0,0,0,.4)}
+.ht2p.sel{border:2px solid #ffd466;background:linear-gradient(165deg,rgba(255,212,102,.16),#070d1c 75%)}
+.ht2p:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 16px color-mix(in srgb,var(--pc) 30%,transparent),0 10px 24px rgba(0,0,0,.45)}
+.ht2im{border-radius:9px}
+.ht2p .ht2im{border-radius:8px}
+.ht2n{border-radius:6px;left:8px;top:7px}
+.ht2r,.ht2in{border-radius:5px}
+.ht2x,.ht2sw{border-radius:8px;right:7px;top:7px}
+.ht2tab button{clip-path:none;border-radius:999px;padding:0 16px}
+.ht2hint{border-radius:10px}
+@media (max-width:699px),(max-aspect-ratio:1/1){.ht2s,.ht2c0{border-radius:12px}.ht2tab button{padding:0 4px}.ht2n{left:6px;top:5px}.ht2x,.ht2sw{right:5px;top:5px}}
