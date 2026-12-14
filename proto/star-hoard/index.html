@@ -235,7 +235,7 @@ if(CPS[CPID]&&P.ug>=UGN)useUlt()}
 function foeDown(){if(E.wv<WAVES.length){const w=WAVES[E.wv++];E.hp=E.max=w.hp;E.stun=1.2;E.mel=null;E.clip=null;B.length=0;slashes.length=0;if(IMW[E.wv]){IM.B=IMW[E.wv].B;IM.L=IMW[E.wv].L;IM.D=IMW[E.wv].D}LV.name=w.nm||LV.name;LV.foe=((w.img.match(/foes\/(\w+?)\.webp/)||[])[1])||LV.foe;flash=.2;shake=14;say(E.x,E.y+120*S,'ศัตรูตัวถัดไป!','#ff8a9a',28,1.4);sfx('mboom',.7);return}E.hp=0;burst(E.x,E.y,'#ff5a6e',80,600);setTimeout(()=>end(true),700);run=false}
 function useUlt(){if(!run||!CPS[CPID]||P.ug<UGN)return;P.ug=0;P.ulk=CPID;flash=.35;shake=16;stop=.12;sfx('mboom',.9);sfx('crit',.8);say(P.x,P.y-150*S,CPS[CPID][0]+'!','#ff9cf0',34,1.6);burst(P.x,P.y,'#ff9cf0',60,520);
 if(CPID==='scarlet')P.ult=6;else if(CPID==='tempest'){P.ult=3;for(let i=B.length-1;i>=0;i--){if(B[i].k==='eat')continue;const bv=BT[B[i].k].v;for(let q=0;q<bv;q++)stars.push({v:1,a:Math.random()*6.28});burst(B[i].x,B[i].y,'#7ff3ff',6);B.splice(i,1)}}else if(CPID==='linda'){P.ult=5;for(let q=0;q<3;q++)stars.push({v:2,a:q*2})}else if(CPID==='granite')P.ult=4;else if(CPID==='riptide'){const dm=Math.round((60+8*stars.length)*RDMG);E.hp-=dm;E.fl=.2;say(E.x,E.y-90*S,'−'+dm,'#7fdcff',40,1.2);burst(E.x,E.y,'#7fdcff',50,500);if(E.hp<=0)foeDown()}else if(CPID==='solaris'){P.hp=Math.min(PMAX,P.hp+2);P.inv=2}else if(CPID==='vesper'){E.stun=3;E.mel=null}}
-function end(win){run=false;if(BOT>=0){window.__res={win,hp:P.hp,T,hs:window.__hs,eh:Math.round(E.hp)};try{parent.postMessage({t:'hoard-end',win,hp:Math.max(0,P.hp),best,T},'*')}catch(e){}return}if(AUD)AUD.pause();if(EMB){try{parent.postMessage({t:'hoard-end',win,hp:Math.max(0,P.hp),best},'*')}catch(e){}return}document.getElementById('ot').textContent=win?'ชนะ!':'แพ้แล้ว';document.getElementById('op').innerHTML=win?`ปล่อยดาวครั้งที่แรงที่สุด: <span class="k">${best}</span><br>ลองเก็บให้เยอะกว่านี้แล้วปล่อยทีเดียว`:'ลองปล่อยดาวเร็วขึ้นเมื่อวงเริ่มใหญ่<br>หรือเสี่ยงเก็บต่อถ้ามั่นใจ';document.getElementById('go').textContent='เล่นอีกครั้ง';ov.hidden=false}
+function end(win){run=false;if(BOT>=0){window.__res={win,hp:P.hp,T,hs:window.__hs,eh:Math.round(E.hp)};try{parent.postMessage({t:'hoard-end',win,hp:Math.max(0,P.hp),best,T},'*')}catch(e){}return}if(AUD)AUD.pause();if(EMB){try{parent.postMessage({t:'hoard-end',win,hp:Math.max(0,P.hp),best,T},'*')}catch(e){}return}document.getElementById('ot').textContent=win?'ชนะ!':'แพ้แล้ว';document.getElementById('op').innerHTML=win?`ปล่อยดาวครั้งที่แรงที่สุด: <span class="k">${best}</span><br>ลองเก็บให้เยอะกว่านี้แล้วปล่อยทีเดียว`:'ลองปล่อยดาวเร็วขึ้นเมื่อวงเริ่มใหญ่<br>หรือเสี่ยงเก็บต่อถ้ามั่นใจ';document.getElementById('go').textContent='เล่นอีกครั้ง';ov.hidden=false}
 function upd(dt){const rdt=dt;dt*=TS;T+=dt;beat+=rdt;flash=Math.max(0,flash-rdt);
 if(AUD&&!AUD.paused&&BMc){const ms=AUD.currentTime*1000,bb=BMc.b;if(ms<lastMs-500)bi=0;lastMs=ms;
 const tAt=i=>i<bb.length?bb[i]:bb[bb.length-1]+(i-bb.length+1)*60000/BMc.bpm;
@@ -287,6 +287,11 @@ function wideBack(pulse){/* outside the field: the same planet backdrop, dimmed,
 function wideRails(pulse){for(const x of[L.fx-1,L.fx+L.fw+1]){const gr=g.createLinearGradient(0,L.fy,0,L.fy+L.fh);gr.addColorStop(0,'rgba(56,242,255,0)');gr.addColorStop(.2,'rgba(56,242,255,.85)');gr.addColorStop(.8,'rgba(255,212,102,.85)');gr.addColorStop(1,'rgba(255,212,102,0)');
   g.save();g.shadowColor='#38f2ff';g.shadowBlur=14;g.strokeStyle=gr;g.lineWidth=2;g.beginPath();g.moveTo(x,L.fy);g.lineTo(x,L.fy+L.fh);g.stroke();g.restore();
   g.fillStyle='rgba(56,242,255,.9)';for(let k=0;k<6;k++){const y=L.fy+L.fh*(.15+k*.14);g.fillRect(x<SW/2?x-7:x+1,y,6,2)}}}
+/* P2 time gate (Antigravity audit 1.4): ?lim=45 shows a countdown; win in time = O₂ +25, late = O₂ +10 (paid by the main game) */const GLIM=Math.max(0,+QS.get('lim')||0);let gLate=0,GW=null;
+function gateChip(pulse){if(!GLIM)return;const rm=GLIM-T,ok=rm>0;if(!ok&&!gLate){gLate=1;say(P.x,P.y-120*S,'ประตูเวลาปิดแล้ว · ชนะได้ O₂ +10','#ff8a5a',22,1.4)}
+ const WD=wideOn()&&GW,w=WD?GW[2]:178,h=WD?58:44,x=WD?GW[0]:L.fx+8,y=WD?GW[1]:L.fy+8,warn=ok&&rm<10,c=!ok?'#ff3858':warn?'#ffd466':'#38f2ff';g.save();if(warn)g.globalAlpha=.75+.25*pulse;panel(x,y,w,h,c);
+ g.textAlign='left';g.font="700 12px 'Chakra Petch',Kanit";g.fillStyle=c;g.fillText('⏱ ประตูเวลา',x+12,y+(WD?22:18));g.font=`600 ${WD?15:12}px Kanit`;g.fillStyle='rgba(220,235,255,.85)';g.fillText(ok?'ชนะทัน O₂ +25':'เกินเวลา O₂ +10',x+12,y+(WD?44:36));
+ g.textAlign='right';g.font=`700 ${WD?34:24}px 'Chakra Petch'`;g.fillStyle=ok?'#fff':c;g.fillText(ok?Math.ceil(rm)+'s':'0s',x+w-12,y+(WD?42:32));g.restore()}
 function panel(x,y,w,h,c){g.fillStyle='rgba(6,14,28,.72)';cham(x,y,w,h,g.fillStyle,1);g.strokeStyle=c||'rgba(56,242,255,.28)';g.lineWidth=1;cham(x,y,w,h,g.strokeStyle,0);
  g.strokeStyle=c||'#38f2ff';g.lineWidth=2;g.beginPath();g.moveTo(x+w-14,y);g.lineTo(x+w,y);g.lineTo(x+w,y+14);g.moveTo(x,y+h-14);g.lineTo(x,y+h);g.lineTo(x+14,y+h);g.stroke()}
 function segBar(x,y,w,h,n,fill,on,off){const gp=3,cw=(w-gp*(n-1))/n,sk=h*.45;for(let i=0;i<n;i++){const cx=x+i*(cw+gp);g.fillStyle=i<fill?(typeof on==='function'?on(i):on):off;g.beginPath();g.moveTo(cx+sk,y);g.lineTo(cx+cw,y);g.lineTo(cx+cw-sk,y+h);g.lineTo(cx,y+h);g.closePath();g.fill()}}
@@ -311,7 +316,7 @@ function hudWide(pulse,mood){const pad=24,lw=L.fx-pad*2,rx=L.fx+L.fw+pad,rw=SW-r
  const tags=[E.p2&&['PHASE 2','#ff3858'],E.sh&&['SHIELD','#38f2ff'],E.stun>0&&['STUN','#ffd466']].filter(Boolean);let tx=rx+80;g.font="700 12px 'Chakra Petch'";for(const [t,c] of tags){const w=g.measureText(t).width+14;g.fillStyle=c;g.fillRect(tx,y-12,w,17);g.fillStyle='#050914';g.fillText(t,tx+7,y+1);tx+=w+6}
  g.font="700 30px 'Chakra Petch',Kanit";g.fillStyle='#fff';g.fillText(LV.name,rx,y+34);
  segBar(rx,y+48,rw,20,24,Math.ceil(24*Math.max(0,E.hp/E.max)),'#ff3858','rgba(255,56,88,.13)');g.textAlign='right';g.font="700 14px 'Chakra Petch'";g.fillStyle='#ffb3c0';g.fillText(Math.ceil(Math.max(0,E.hp))+' / '+E.max,rx+rw,y+88);g.textAlign='left';
- y+=112;const n=stars.length,k=Math.min(9,n),full=n>=SNN;panel(rx,y,rw,206,full?'#ffd466':null);
+ y+=112;const n=stars.length,k=Math.min(9,n),full=n>=SNN;panel(rx,y,rw,206,full?'#ffd466':null);GW=[rx,y+222,rw];
  g.font="700 13px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText('STAR HOARD',rx+14,y+22);g.font="700 54px 'Chakra Petch'";g.fillStyle=full?'#ffd466':'#fff';g.fillText('★ '+k+' / 9',rx+14,y+80);
  g.font="600 17px Kanit";g.fillStyle='rgba(232,246,255,.85)';g.fillText('ปล่อยตอนนี้',rx+14,y+110);g.font="700 30px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText(String(dmgPrev()),rx+14,y+142);
  if(full){g.globalAlpha=.6+.4*pulse;g.font="700 18px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText('✦ SUPERNOVA READY!',rx+14,y+186);g.globalAlpha=1}
@@ -374,7 +379,7 @@ g.restore();
 // HUD
 {const pad=16,lw=L.fx,rx=L.fx+L.fw;
 const WD=wideOn();if(WD)wideRails(pulse);else{g.strokeStyle='rgba(94,240,255,.4)';g.lineWidth=2;g.strokeRect(L.fx-1,L.fy-1,L.fw+2,L.fh+2)}
-if(flash>0){g.fillStyle=`rgba(255,255,255,${flash})`;g.fillRect(0,0,SW,SH)}
+if(flash>0){g.fillStyle=`rgba(255,255,255,${flash})`;g.fillRect(0,0,SW,SH)}gateChip(pulse);
 const mood=P.inv>0?'panic':(T-lastPf<1.2?'smile':'stoic');let hpX,hpY,zR,eb;if(WD)hudWide(pulse,mood);else{
 if(L.land){const pw=lw-pad*2,av=Math.min(pw,SH*.28),im=AV[mood];
 g.textAlign='left';g.font="700 15px 'Chakra Petch'";g.fillStyle='#7ff3ff';g.fillText('No.37 · Version '+(Math.max(1,+QS.get('ver')||1)),pad,pad+14);

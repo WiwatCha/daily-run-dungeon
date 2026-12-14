@@ -10,16 +10,29 @@
 .hchh small{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.2em;color:#7ff3ff}
 .hchh h2{margin:4px 0}
 .hchl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.hchc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 14px 18px;min-height:220px;border:1px solid rgba(127,243,255,.35);color:#e8f6ff;cursor:pointer;
- background:linear-gradient(160deg,rgba(20,40,70,.85),rgba(10,14,30,.92));clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);transition:transform .15s}
-.hchc:hover,.hchc:focus-visible{transform:translateY(-4px);border-color:#ffd76a}
-.hchi{font-size:46px;line-height:1}
+.hchc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 14px 18px;min-height:230px;color:#e8f6ff;cursor:pointer;font:inherit;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--fc) 14%,rgba(16,28,56,.8)),rgba(6,11,24,.9));transition:transform .18s var(--k-ease,ease),box-shadow .18s;transform-style:preserve-3d;overflow:hidden}
+.hchc::before{--bc:var(--fc);opacity:.95}
+.hchc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,color-mix(in srgb,var(--fc) 30%,transparent) 52%,transparent 66%) -120% 0/250% 100% no-repeat;opacity:0;transition:opacity .2s,background-position .6s}
+.hchc:hover,.hchc:focus-visible{transform:perspective(700px) rotateX(5deg) rotateY(-7deg) translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 24px color-mix(in srgb,var(--fc) 40%,transparent);outline:none}
+.hchc:hover::after,.hchc:focus-visible::after{opacity:1;background-position:120% 0}
+.hchi{line-height:1;display:grid;place-items:center}
+.hcsv{width:64px;height:64px;color:var(--fc);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--fc) 70%,transparent))}
+.hcsv .f{fill:currentColor}
+.hchf{position:absolute;right:12px;top:9px;font:700 11px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:var(--fc)}
 .hchc b{font:700 20px 'Kanit',sans-serif;color:#ffd76a}
 .hchc p{margin:0;font-size:14px;line-height:1.45;text-align:center;opacity:.9}
 .hchk{position:absolute;left:10px;top:8px;font:700 13px 'Chakra Petch',sans-serif;color:#1a1200;background:#ffd76a;padding:1px 7px}
+.hgate{margin:6px 0 0;font:700 15px Kanit,sans-serif;color:#2cf5ac}.hgate.late{color:#ffae2b}
+.hchave{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.hchave small{font:700 12px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:#a6b9e0}.hchave small i{font-style:normal;color:#ffd466;margin-left:6px}
+.hchave div{display:flex;flex-wrap:wrap;gap:8px}.hchave em{font-style:normal;opacity:.6;font-size:14px}
+.hchave span,.hmch span{display:inline-flex;align-items:center;gap:6px}
+.hchave span{padding:4px 10px 4px 6px;background:color-mix(in srgb,var(--fc) 12%,transparent);border-left:2px solid var(--fc);font-size:14px}
+.hchave .hcsv,.hmch .hcsv{width:22px;height:22px;stroke-width:3.4}
 .gunpg .ggun img{max-height:100%;object-fit:contain}
 .gunpg .gnode{font-size:20px;display:grid;place-items:center}
-@media (max-width:700px){.hchl{grid-template-columns:1fr}.hchc{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 12px}.hchi{font-size:34px}.hchc p{flex-basis:100%}}
+@media (max-width:700px){.hchl{grid-template-columns:1fr}.hchc{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 12px}.hcsv{width:44px;height:44px}.hchc p{flex-basis:100%}}
 .hwait{position:fixed;inset:0;background:#03060d;display:flex;align-items:center;justify-content:center;z-index:50}.hwait .revbox{position:relative}
 /* team screen (P0 audit 14 Dec): power tags never cover each other or the role icon; the crew pool's first row fits a 1080p screen */
 .htm .ttag{width:12.4cqw;min-width:0;box-sizing:border-box;padding:.45cqw 1.9cqw .45cqw .7cqw}
@@ -55,5 +68,5 @@
 .hmc>:first-child{grid-row:1/3;width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(56,242,255,.5)}
 .hmc>:first-child img{width:100%;height:100%;object-fit:cover;object-position:top}
 .hmc b{font-size:15px}.hmc small{font-size:12px;color:#bfe9ff;opacity:.85}.hmc.cpt>:first-child{box-shadow:0 0 0 2px #ff5fd2}
-.hmch{display:flex;flex-wrap:wrap;gap:6px}.hmch span{padding:4px 10px;background:rgba(255,212,102,.12);border-left:2px solid #ffd466;font-size:13px}
+.hmch{display:flex;flex-wrap:wrap;gap:6px}.hmch span{padding:4px 10px 4px 6px;background:color-mix(in srgb,var(--fc,#ffd466) 12%,transparent);border-left:2px solid var(--fc,#ffd466);font-size:13px}
 @media (min-width:1200px) and (min-aspect-ratio:13/10){body.wide2[data-view=cmap] #app>.chead .o2bar{height:12px;flex-basis:100%}body.wide2[data-view=cmap] #app>.chead .o2{font-size:18px}}
