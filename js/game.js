@@ -337,7 +337,7 @@ const canGo=(k,j)=>{const run=S.run,a=run.at;if(!run.G[k]||!run.G[k][j])return f
 // v53 Quick save (pause menu): re-write the run auto-save ('ddr3-autorun', v49) from a snapshot taken just BEFORE stepping onto this node, so 'Continue run' replays this fight from its door
 const QS={save:()=>{const n=S.qsNode;if(!S.camp||!n||(S.run&&S.run.train))return false;try{const o=JSON.parse(n.snap);localStorage.setItem('ddr3-autorun',JSON.stringify({screen:'cmap',seed:o.seed,practice:false,camp:o.camp,run:o.run,log:[]}));return true}catch(e){return false}}};
 function enterNode(k,j){const run=S.run,pl=PLANETS[run.pi];if(!canGo(k,j)){SFX.deny();return}try{S.qsNode={k,j,snap:JSON.stringify({seed:S.seed,camp:S.camp,run})}}catch(e){S.qsNode=null}const n=run.G[k][j];run.at=[k,j];run.trail.push([k,j]);run.room=k;S.msg=null;S.rescued=null;S.armDrop=null;
- const o2t0=o2Tier(run);if(run.o2>=O2STEP)run.o2-=O2STEP;else{run.o2=0;run.hp-=O2HURT;S.o2hit=1;S.msg=TX('ออกซิเจนหมด! เสีย HP ทุกก้าว');if(run.hp<=0){run.hp=0;S.done=false;return campFinish(false)}}{const t1=o2Tier(run);if(O2R[t1]>O2R[o2t0])S.o2alert=t1}
+ const o2t0=o2Tier(run);if(run.o2>=O2STEP)run.o2-=O2STEP;else{run.o2=0;run.hp-=O2HURT;S.o2hit=1;S.msg=TX('ออกซิเจนหมด! เสีย HP ทุกก้าว');if(run.hp<=0){run.hp=0;S.done=false;return campFinish(false)}}{const t1=o2Tier(run);if(O2R[t1]>O2R[o2t0])S.o2alert=t1}hMedStep(run,k,n);if(S.medHeal){S.msg=`✚ ${TX('ห้องพยาบาลฟื้นเลือด')} +${S.medHeal}`;S.medHeal=0}
  if(n.t==='fight')enterRoom('fight');else if(n.t==='elite')enterRoom('elite');else if(n.t==='gate')enterRoom('fight',{lim:35,gate:1});
  else if(n.t==='crew')enterRoom('ghost',{face:n.face,name:TX('ลูกเรือถูกควบคุม · ')+CARDS[n.face].n,crew:1});
  else if(n.t==='boss')enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre});
@@ -2144,7 +2144,7 @@ if(MULT&&typeof window!=='undefined')window.__mc={mcOf,mcVal,mcX,mcStars,mcRelea
 const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.removeItem('hoard');if(q==='0')sessionStorage.setItem('hoard','0');return sessionStorage.getItem('hoard')!=='0'}catch(e){return false}})();
 if(HOARD&&typeof document!=='undefined'&&document.body)document.body.classList.add('hoard');
 // ?wide=1 / ?wide=0 (kept per tab): P1 widescreen layouts for PC (fight HUD wings, 2-column map and blade page). Mockup stage: off by default until TUM OKs it
-const WIDE2=(()=>{try{if(typeof location==='undefined')return false;const q=new URLSearchParams(location.search).get('wide');if(q==='1')sessionStorage.setItem('wide2','1');if(q==='0')sessionStorage.removeItem('wide2');return sessionStorage.getItem('wide2')==='1'}catch(e){return false}})();
+const WIDE2=(()=>{try{if(typeof location==='undefined')return false;const q=new URLSearchParams(location.search).get('wide');if(q==='0')sessionStorage.setItem('wide2','0');if(q==='1')sessionStorage.removeItem('wide2');return sessionStorage.getItem('wide2')!=='0'}catch(e){return true}})();/* TUM OK 14 Dec: on by default */
 if(WIDE2&&typeof document!=='undefined'&&document.body)document.body.classList.add('wide2');
 const HTEAM_N=3;
 // crew perk from the card data: role + rarity decide the kind, rarity decides the strength
@@ -2166,7 +2166,8 @@ const HSW=[['คมดาบ',lv=>`ฟันประชิดแรงขึ้
 const hSw=()=>{if(!Array.isArray(P.hsw))P.hsw=[0,0,0];return P.hsw};
 const hSwCost=k=>{const lv=hSw()[k];return lv>=HSW[k][2]?null:SHIPC[lv]};
 // HP pips: 6 + infirmary level + 1 per 5 deaths (max +2)
-const hPmax=()=>6+((P.ship&&P.ship.med)||0)+Math.min(2,Math.floor(Math.max(0,((P.camp&&P.camp.clone)||37)-37)/5));
+const hSuit=()=>{if(P.hsuit==null)P.hsuit=(P.ship&&P.ship.med)||0;return P.hsuit};/* old saves: Body Suit level = the shared level it used to be */
+const hPmax=()=>6+hSuit()+Math.min(2,Math.floor(Math.max(0,((P.camp&&P.camp.clone)||37)-37)/5));
 const HRULE={chain:'one',tri:'grav2',onesword:'blade',noshield:'noparry',free:'glass',gunner:'auto9',hourglass:'rush'};
 if(HOARD){Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัด','ปัดพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
 function hoardImg(foe){const a=foeArt(foe),s=a&&a[1];if(typeof s==='string'&&/^art\/.+\.webp$/.test(s))return s;const f=foe.face;return f?`art/heroes/${f}_full.webp`:'art/foes/hornet.webp'}
@@ -2180,7 +2181,7 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},key=musKind(),BMX=window.B
  const o={embed:'1',main:'1',type:F.type,pi:String(run.pi||0),fl:String(run.room||0),img:hoardImg(foes[0]),nm:foes[0].name||F.foe.name||'',mus,pmax:String(pm),php:String(Math.max(1,Math.min(pm,p.hp))),les:String(les),ver:String(VER())};
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam();if(tm.length)o.crew=tm.map(id=>{const k=hKind(id);return`${id}~${CARDS[id].n}~${k[0]}~${k[1]}`}).join(',');
- const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';if(WIDE2)o.wide='1';
+ const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';
  F.hd=1;S.screen='fight';render();
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
   if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
@@ -2214,7 +2215,7 @@ function hChipView(){const run=S.run,o=S.hch||[],have=run.chips||[];
 function hSwordView(){const sc=P.mat.scrap||0,sw=hSw();const NC=['#ff6a2e','#4fe6ff','#9be7ff'],NI=['⚔','🪐','❄'];
  const row=k=>{const [nm,ds,mx]=HSW[k],lv=sw[k],c=hSwCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${TX(nm)} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${hSwDs(k,lv)}</p>${c==null?'':`<small class="gnx">${TX('ถัดไป')} ▸ ${hSwDs(k,lv+1)}</small>`}</div><span class="gnode">${NI[k]}</span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
  ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hswup" data-k="${k}" ${sc>=c?'':'disabled'}><b>${sc>=c?TX('อัปเกรด'):TX('ขาดอีก')+' '+(c-sc)}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
- const suit=()=>{const lv=(P.ship&&P.ship.med)||0,c=lv>=SHIPMAX?null:SHIPC[lv];return`<div class="gup" style="--nc:#5effa8"><div class="gi"><b>Body Suit <span class="glv">LV ${lv}/${SHIPMAX}</span></b><p class="sub">${TX('ช่องเลือดในไฟต์')} ${hPmax()} ${TX('ช่อง')}${c==null?'':` → ${hPmax()+1}`}</p></div><span class="gnode">⛨</span><div class="gbarw"><span class="glv">LV ${lv} / ${SHIPMAX}</span><i class="gbar"><i style="width:${lv/SHIPMAX*100}%"></i></i></div>
+ const suit=()=>{const lv=hSuit(),c=lv>=SHIPMAX?null:SHIPC[lv];return`<div class="gup" style="--nc:#5effa8"><div class="gi"><b>Body Suit <span class="glv">LV ${lv}/${SHIPMAX}</span></b><p class="sub">${TX('ช่องเลือดในไฟต์')} ${hPmax()} ${TX('ช่อง')}${c==null?'':` → ${hPmax()+1}`}</p></div><span class="gnode">⛨</span><div class="gbarw"><span class="glv">LV ${lv} / ${SHIPMAX}</span><i class="gbar"><i style="width:${lv/SHIPMAX*100}%"></i></i></div>
  ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="hsuit" ${sc>=c?'':'disabled'}><b>${sc>=c?TX('อัปเกรด'):TX('ขาดอีก')+' '+(c-sc)}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
  return`${backBar(TX('ดาบลำแสง & Body Suit'))}<div class="gunpg"><div class="gtop"><div class="gcap"><div class="gglass"><span class="ggun"><img src="art/heroes/c37_full.webp" alt="" draggable="false"></span></div><span class="msn-ped"></span></div>
  <div class="ginfo"><h2>${TX('ดาบลำแสง No.37')}</h2><p class="sub">${TX('ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · ฟันตอนวงหดถึงวงทอง = ปัด · เข้าวงชมพูแล้วฟัน = ฟันประชิด')}</p>
@@ -2238,7 +2239,7 @@ function hoardAct(a,b){if(!HOARD)return false;
   S.hts=null;S.msg=TX('ติดตัวแล้ว: ')+CARDS[id].n;SFX.rare();saveP();render();return true}
  if(a==='hcpk'){const k=b.k;if(!S.run||!HCHIP[k])return true;S.run.chips=(S.run.chips||[]).concat(k);SFX.rare();bigText(HCHIP[k][0]+' '+TX(HCHIP[k][1]),'gold',TX(HCHIP[k][2]));nextRoom();return true}
  if(a==='hcrr'){if((P.mat.cry||0)<1)return true;P.mat.cry--;S.rrN=(S.rrN||0)+1;S.hch=hChipOpts();saveP();render();return true}
- if(a==='hsuit'){const lv=P.ship.med||0,c=lv>=SHIPMAX?null:SHIPC[lv];if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;P.ship.med=lv+1;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรด Body Suit แล้ว!'),'gold',`${TX('ช่องเลือด')} ${hPmax()}`);return true}
+ if(a==='hsuit'){const lv=hSuit(),c=lv>=SHIPMAX?null:SHIPC[lv];if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;P.hsuit=lv+1;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรด Body Suit แล้ว!'),'gold',`${TX('ช่องเลือด')} ${hPmax()}`);return true}
  if(a==='hswup'){const k=+b.k,c=hSwCost(k);if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;hSw()[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดดาบแล้ว!'),'gold',TX(HSW[k][0])+' LV '+hSw()[k]);return true}
  return false}
 if(HOARD&&typeof TUTSTORY!=='undefined'&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'อ่านวิธีเล่นบนจอ แล้วกด สู้! ได้เลยค่ะ ปัดกระสุนให้กลายเป็นดาว แล้วปล่อยใส่หุ่นฝึก','happy'];
@@ -2254,6 +2255,10 @@ const hPips=(hp,mx)=>`<i class="hpips ${hp<=Math.max(1,mx*.25)?'low':''}">${Arra
 // An event left with no choice is never picked for new maps (ev.off); an old saved map that still points at it gets one plain "walk on".
 if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
 if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'ข้อมูลโคลนบางส่วนถูกส่งต่อ: ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)',DEATH[2][2]];
+// TUM 14 Dec: Med Bay (ARK) no longer equals Body Suit. Lv1+: heal 1 HP pip on reaching floor 5 and on stepping onto the boss (Lv3+: 2 pips)
+const hMedHeal=()=>{const lv=(P.ship&&P.ship.med)||0;return lv<1?0:lv>=3?2:1};
+function hMedStep(run,k,n){if(!HOARD||!run||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
+if(HOARD&&typeof SHIP!=='undefined'&&SHIP.med)SHIP.med[1]='ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)';
 // ----- translations for the Star Hoard screens (Thai is the source text) -----
 const HKTXT_L={en:{blk:v=>`Blocks 1 hit every ${v}s`,heal:v=>`Every ${v} PERFECTs heal 1 HP pip`,twin:v=>`Releases add ${v} twin star${v>1?'s':''}`,pow:v=>`Released stars hit ${v}% harder`,stun:v=>`Stuns last longer, stunned foes take +${v}%`,bash:v=>`PERFECT lunge parry counters for ${v}`,start:v=>`Start each fight with ${v} gold stars`,gold:v=>`PERFECT window +${v}`},
  ja:{blk:v=>`${v}秒ごとに攻撃を1回防ぐ`,heal:v=>`PERFECT${v}回でHPを1マス回復`,twin:v=>`星の発射時に双子星+${v}`,pow:v=>`発射する星の威力+${v}%`,stun:v=>`スタン延長、スタン中の敵へのダメージ+${v}%`,bash:v=>`突進をPERFECTで弾くと${v}ダメージで反撃`,start:v=>`戦闘開始時に金の星${v}個`,gold:v=>`PERFECTの判定+${v}`},
@@ -2281,7 +2286,7 @@ if(typeof I18N!=='undefined'){const T={
  'ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · ฟันตอนวงหดถึงวงทอง = ปัด · เข้าวงชมพูแล้วฟัน = ฟันประชิด':['Slash as a shot nears = catch a star · slash when the ring hits gold = parry · slash inside the pink ring = melee','弾が近い時に斬る＝星を回収・輪が金に重なる時に斬る＝パリィ・ピンクの輪の中で斬る＝近接','子弹靠近时斩＝收星 · 圈缩到金圈时斩＝格挡 · 在粉圈内斩＝近战'],
  'ฟันประชิด':['Melee','近接','近战'],'ระยะเก็บ':['Catch range','回収範囲','收星范围'],'อัปเกรด Body Suit แล้ว!':['Body Suit upgraded!','ボディスーツ強化！','战斗服已升级！'],'อัปเกรดดาบแล้ว!':['Blade upgraded!','ブレード強化！','光剑已升级！'],
  'คมดาบ':['Blade Edge','刃の鋭さ','剑锋'],'วงเก็บดาว':['Star Catch','星の回収','收星圈'],'ระบายความร้อน':['Heat Vent','放熱','散热'],
- 'ถัดไป':['Next','次','下一级'],'ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น':['Win a normal fight = pick 1 star chip','通常戦に勝つとスターチップを1つ選択','赢得普通战斗＝选择1枚星芯片'],'ขาดอีก':['Need','あと','还差'],'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
+ 'ถัดไป':['Next','次','下一级'],'ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)':['Heals 1 HP pip on floor 5 and before the boss (Lv 3+: 2 pips)','5階とボス前にHPを1マス回復（Lv3以上は2マス）','到达第5层和Boss前恢复1格HP（3级以上恢复2格）'],'ห้องพยาบาลฟื้นเลือด':['Med Bay heal','医務室の回復','医疗舱治疗'],'ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น':['Win a normal fight = pick 1 star chip','通常戦に勝つとスターチップを1つ選択','赢得普通战斗＝选择1枚星芯片'],'ขาดอีก':['Need','あと','还差'],'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
  '⭐ <b>เก็บดาว</b>: ฟันตอนกระสุนเข้าใกล้ กระสุนจะกลายเป็นดาววนรอบตัว':['⭐ <b>Catch stars</b>: slash as a shot comes close and it becomes a star orbiting you','⭐ <b>星を回収</b>：弾が近づいた時に斬ると、周りを回る星になる','⭐ <b>收星</b>：子弹靠近时斩击，子弹会变成环绕你的星星'],
  '💥 <b>ปล่อยดาว</b>: ยิ่งถือเยอะยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น โดนแล้วดาวกระจาย':['💥 <b>Release stars</b>: more stars hit harder, but the ring grows and is easier to hit; a hit scatters them','💥 <b>星を発射</b>：多いほど強いが輪が大きく当たりやすい。被弾すると星が散る','💥 <b>释放星星</b>：越多越强，但星环变大更容易被击中，被击中星星会散落'],
  '⚔ <b>ศัตรูพุ่งฟัน</b>: ฟันตอนวงแดงหดถึงวงทอง = PERFECT ได้ดาวทอง':['⚔ <b>Enemy lunge</b>: slash when the red ring shrinks to gold = PERFECT, gold stars','⚔ <b>敵の突進</b>：赤い輪が金に縮んだ時に斬る＝PERFECTで金の星','⚔ <b>敌人突刺</b>：红圈缩到金圈时斩击＝PERFECT，获得金星'],
