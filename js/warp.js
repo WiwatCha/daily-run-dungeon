@@ -40,7 +40,7 @@ function sprite(src,w,h,dpr,round){const key=src+'|'+w+'|'+dpr+'|'+(round?1:0),c
   g.strokeStyle='#ffd466';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,w/2-1,0,7);g.stroke()}
  else{const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;g.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
  return c[key]=cv}
-/* star-fighter art (four-point star, ImagineArt, TUM picked design 3 on 15 Dec 2026); vector sprite below is the fallback until it loads */
+/* star-fighter art (four-point star, ImagineArt, TUM picked design 3 on 15 Dec 2026; sprite = concept art rotated nose-up, not redrawn); vector sprite below is the fallback until it loads */
 const SHIP_ART='art/warp/ship.webp';
 /* ARK LUMEN seen from above, drawn once (the ARK art is a full scene, not a sprite) */
 function shipSprite(dpr){const k='ship'+dpr;if(sprite[k])return sprite[k];const w=80,h=92,cv=document.createElement('canvas');cv.width=w*dpr;cv.height=h*dpr;
@@ -451,9 +451,9 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
   if(p.od>0||p.spread>1){const f=p.od>0?p.od/CFG.odSec:p.spT/CFG.spreadSec;c.strokeStyle=p.od>0?'#ff5fd2':'#38f2ff';c.lineWidth=3.5;c.beginPath();c.arc(0,0,50,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,f));c.stroke()}
   const fl=22+Math.random()*14+(p.od>0?18:0),fg=c.createLinearGradient(0,36,0,36+fl);fg.addColorStop(0,'#fff');fg.addColorStop(.4,p.od>0?'#ff5fd2':'#38f2ff');fg.addColorStop(1,'rgba(56,242,255,0)');
   const SI=img(SHIP_ART),art=SI.complete&&SI.naturalWidth>0;
-  c.fillStyle=fg;if(art){c.beginPath();c.moveTo(-9,36);c.lineTo(-6,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(6,36+fl);c.lineTo(9,36);c.fill()}
+  c.fillStyle=fg;if(art){const f2=fl*.7;c.beginPath();c.moveTo(-10,46);c.lineTo(-7,46+f2);c.lineTo(-4,46);c.fill();c.beginPath();c.moveTo(1,46);c.lineTo(4,46+f2);c.lineTo(7,46);c.fill()}
   else{c.beginPath();c.moveTo(-11,36);c.lineTo(-7,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(7,36+fl);c.lineTo(11,36);c.fill()}
-  if(art)c.drawImage(SI,-46,8-47,92,92);else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
+  if(art)c.drawImage(SI,-61,8-71,104,127);/* cut straight from concept 3 (TUM 15 Dec: in-game must match the video ship); core at (0,8) */else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
   c.fillStyle='#fff';c.beginPath();c.arc(0,8,4.5,0,6.283);c.fill();/* hitbox core */
   const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?48:-48;if(im)c.drawImage(im,wx-15,4+wy-15,30,30);else{c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}});
   for(let q=s.wings.length;q<2;q++){const wx=q?48:-48;c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}
