@@ -321,7 +321,7 @@ crawl(){const C=CRAWL,T=x=>E(cRep(TX(x)));return`<section class="crawl" aria-lab
  <div class="cr-tilt"><div class="cr-text"><p class="cr-ep">${T(C.ep)}</p><h2 class="cr-title">${T(C.title)}<small>${T(C.sub)}</small></h2>${C.paras.map(x=>`<p>${T(x)}</p>`).join('')}<ul>${C.goals.map(x=>`<li>${T(x)}</li>`).join('')}</ul><p>${T(C.last)}</p><p class="cr-end">${T(C.end)}<small>${T(C.end2)}</small></p></div></div>
  <button class="btn cr-skip" data-a="crawlend">${TX('ข้าม ⏭')}</button></section>`},
 story(){const s=S.story,[who,txt]=s.lines[s.i];if(s.voI!==s.i){s.voI=s.i;voPlay(txt)}if(who==='?')return`<section class="vnscene choice"><div class="vnbg"></div><div class="vnbox"><span class="who sys">${TX("คำสั่งของคุณ")}</span><p>${E(cRep(TX(txt)))}</p><div class="choices">${s.lines[s.i][2].map((o,k)=>`<button class="btn choice" data-a="choose" data-k="${k}"><b>${E(TX(o[0]))}</b><span class="sub">${E(TX(o[2]))}</span></button>`).join('')}</div></div></section>`;return`<section class="vnscene ${who==='nex'?'evil':''}"><div class="vnbg"></div><div class="vnchar" key="${s.i}">${who===NOVA?novaAv(s.lines[s.i][2]):AVM[who]&&(s.lines[s.i][2]||!CARDS[who])?capAv(who,s.lines[s.i][2]):heroArt(who,{full:1})}</div>
- <div class="vnbox ${who===SYS?'caption':'speech'}"><span class="who ${who==='nex'?'villain':who===SYS?'sys':who===NOVA?'nova':''}">${who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':who==='c37'?TX('หมายเลข 37'):CARDS[who].n}</span><p>${E(cRep(TX(txt)))}</p><div class="row end"><span class="sub">${S.isTut?TX('บทนำ'):'ECHOES OF LUMEN'} · ${s.i+1}/${s.lines.length}</span><span class="sp"></span><button class="btn sm" data-a="sskip">${TX("ข้าม")}</button><button class="btn main" data-a="snext">${s.i<s.lines.length-1?TX('ต่อไป'):TX('ไปกันเลย!')}</button></div></div></section>`},
+ <div class="vnbox ${who===SYS?'caption':'speech'}"><span class="who ${who==='nex'?'villain':who===SYS?'sys':who===NOVA?'nova':''}">${who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':who==='c37'?TX('หมายเลข 37'):CARDS[who].n}</span><p>${E(cRep(TX(txt)))}</p><div class="row end"><span class="sub">${S.isTut?TX('บทนำ'):'ECHOES OF LUMEN'} · ${s.i+1}/${s.lines.length}</span><span class="sp"></span><button class="btn sm sauto ${P.autoDlg?'on':''}" data-a="sauto" aria-pressed="${P.autoDlg?'true':'false'}">Auto Dialog ${P.autoDlg?'✓':'▶'}</button><button class="btn sm" data-a="sskip">${TX("ข้าม")}</button><button class="btn main" data-a="snext">${s.i<s.lines.length-1?TX('ต่อไป'):TX('ไปกันเลย!')}</button></div></div></section>`},
 map(){const run=S.run,i=run.room,opts=run.opts[i]||[run.path[i]];return track()+`
  <div class="stats"><span>${TX("เลือด")} <b>${run.hp}/${run.max}</b></span><span>${TX("หน่วย")} <b>${run.deck.length}</b> ${TX("ใบ")}</span><span>SYNC <b>${run.sync}%</b></span><span>${TX("คะแนน")} <b class="goldt">${run.score}</b></span></div>
  <h2>${TX("ห้องที่")} ${i+1}: ${opts.length>1?TX('เลือกเส้นทาง'):TX('ประตูเดียว')}</h2>${run.field&&run.field[i]?(fe=>`<div class="fieldnote" style="--ec:${ELEM[fe].c}"><b>${ELEM[fe].i} ${TX("สนาม")}${ELEM[fe].f}</b> ${TX("ตัวละครธาตุ")}${ELEM[fe].n}${TX("แรงขึ้น 10% · ในเด็คคุณมี")} ${run.deck.filter(k=>CARDS[k].el===fe).length} ${TX("ใบ")}</div>`)(run.field[i]):''}<div class="doors">${opts.map(t=>`<button class="door d-${t}" data-a="enter" data-t="${t}"><span class="dico">${ICO[DOORICO[t]]}</span><b>${TY[t][0]}</b><span class="sub">${TY[t][1]}</span></button>`).join('')}</div>`},
@@ -437,6 +437,13 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
    nextC=a.currentTime+.05;nextB=a.currentTime+1.5;ci=Math.floor(Math.random()*4);tick();timer=setInterval(tick,400)},
   stop(){if(!timer)return;clearInterval(timer);timer=null;const b=bus,l=lfo;bus=null;try{const t=AC.currentTime;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>{try{b.disconnect();l.stop()}catch(e){}},1400)}catch(e){}},
   sync(){want()?this.start():this.stop()}}})();
+/* TUM 15 Dec: Auto Dialog = story lines move on by themselves once the text is fully typed and the voice line (if any) has ended,
+   after a short read pause that grows with the line length. Choice lines ('?') always wait for the player. Saved in P.autoDlg. */
+function sAutoT(){if(!P.autoDlg||window.__auto||S.screen!=='story'||!S.story){sAutoT.k='';return}const s=S.story,ln=s.lines[s.i];if(!ln||ln[0]==='?'){sAutoT.k='';return}
+ const au=voPlay.au,talking=au&&!au.ended&&!au.paused;if(typeOn.busy||talking){sAutoT.k='';return}
+ const k=s.i+'|'+s.lines.length;if(sAutoT.k!==k){sAutoT.k=k;sAutoT.at=performance.now()+Math.min(2600,900+String(TX(ln[1])).length*28);return}
+ if(performance.now()>=sAutoT.at){sAutoT.k='';act('snext',{})}}
+if(typeof setInterval!=='undefined')setInterval(sAutoT,150);
 // ----- typewriter story text with retro blips -----
 function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||typeof document==='undefined'||!document.querySelector)return;const el=document.querySelector('#app .vnbox p');if(!el)return;
  const full=el.textContent,seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(full)].map(x=>x.segment):[...full];
@@ -636,7 +643,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
  
  else if(a==='clog'){return clogClaim(b.k)}else if(a==='clogall'){return clogAll()}
- else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}
+ else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}else if(a==='sauto'){P.autoDlg=!P.autoDlg;saveP();sAutoT.k='';render()}
  else if(a==='tutgo'){S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()}
  else if(a==='tutnext'){tutAdvance();render()}
  else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}
