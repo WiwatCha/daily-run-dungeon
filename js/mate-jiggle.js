@@ -13,6 +13,12 @@ const DBG=Q.get('jgdbg')==='1',NOGUARD=Q.get('jgfps')==='0';
 // amp = how far the flesh may travel, as a fraction of r. Mark more captains here.
 const CFG={
  scarlet:{ph:'chest_mid',amp:.42,pts:[[.502,.343,.046],[.610,.334,.054]]},
+ tempest:{ph:'chest_mid',amp:.42,pts:[[.543,.345,.052],[.652,.362,.058]]},
+ linda:{ph:'chest_mid',amp:.42,pts:[[.470,.250,.060],[.630,.250,.064]]},
+ granite:{ph:'chest_low',amp:.36,pts:[[.535,.245,.052],[.650,.240,.055]]},
+ riptide:{ph:'chest_mid',amp:.42,pts:[[.630,.280,.052],[.750,.280,.050]]},
+ // solaris: left out on purpose, her rifle and arms cross the chest, a warp there would bend the gun
+ vesper:{ph:'chest_mid',amp:.42,pts:[[.410,.235,.058],[.550,.235,.060]]},
 };
 // Rig Studio presets: [bounce, damp, weight, wind, swing] (0-100)
 const PRE={chest_low:[62,52,30,0,35],chest_mid:[52,40,42,0,55],chest_high:[44,30,55,0,75]};
