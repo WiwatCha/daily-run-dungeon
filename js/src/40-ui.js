@@ -6,9 +6,9 @@ const backBar=t=>`<div class="bkbar"><button class="btn sm" data-a="${S.from==='
 // Captain heroines hang out on the bridge next to No.37 and get flustered now and then
 const brMates=()=>{const own=CPT_IDS.filter(k=>P.own[k]&&AVM[k]),c=capId();own.sort((a,b)=>(b===c)-(a===c));return own.slice(0,2)};
 const SHY=['ห-หันมามองทำไมคะ...','อย่าจ้องนานสิ ผู้บัญชาการ!','...วันนี้ดูดีนะ (พูดเบาๆ)','ไม่ได้เขินนะ! แค่ห้องมันร้อน','ร่างใหม่นี่... ก็ไม่เลวนะ','ถ้าตายอีกรอบ ฉันโกรธจริงนะ!'];
-function mateShy(id){const el=document.querySelector(`#app .br-mate[data-id="${id}"]`);if(!el||!CARDS[id]||!el.offsetWidth)return;document.querySelectorAll('.br-shy').forEach(n=>n.remove());const r=el.getBoundingClientRect(),av=avSrc(id,['fluster','flirt','kiss','shy'][Math.floor(Math.random()*4)]),b=document.createElement('div');b.className='br-shy';
- b.innerHTML=`${av?`<img src="${av}" alt="">`:''}<div><b>${E(CARDS[id].n)}</b><span>${E(TX(SHY[Math.floor(Math.random()*SHY.length)]))}</span></div>`;b.style.left=Math.max(8,Math.min(innerWidth-250,r.left+r.width*.5-120))+'px';b.style.top=Math.max(70,r.top+r.height*.06)+'px';document.body.appendChild(b);el.classList.add('blush');setTimeout(()=>{el.classList.remove('blush');b.classList.add('out');setTimeout(()=>b.remove(),400)},3600)}
-setInterval(()=>{if(S.screen!=='home'||!document.body||document.body.dataset.view!=='bridge'||document.hidden)return;const m=[...document.querySelectorAll('#app .br-mate')].filter(e=>e.offsetWidth);if(!m.length||Math.random()<.35)return;mateShy(m[Math.floor(Math.random()*m.length)].dataset.id)},9000);
+/* TUM 15 Dec: the line is placed by brSay (39u-br-say.js) so it never covers a face, a body or a menu panel; one bubble at a time */
+function mateShy(id,force){const el=document.querySelector(`#app .br-mate[data-id="${id}"]`);if(!el||!CARDS[id]||!el.offsetWidth)return;brSay(id,TX(SHY[Math.floor(Math.random()*SHY.length)]),{force,mood:['fluster','flirt','kiss','shy'][Math.floor(Math.random()*4)],ms:3600})}
+setInterval(()=>{if(S.screen!=='home'||!document.body||document.body.dataset.view!=='bridge'||document.hidden)return;const m=[...document.querySelectorAll('#app .br-mate')].filter(e=>e.offsetWidth);if(!m.length||Math.random()<.35||brSayBusy())return;mateShy(m[Math.floor(Math.random()*m.length)].dataset.id)},9000);
 // Bridge line-up: No.37 + captains at one shared height, side by side (no overlap), below the top panels. Portrait: 1 captain, wide: 2.
 function layoutMates(){const st=document.querySelector('#app .br-stage'),c=st&&st.querySelector('.br-c37');if(!st||!c)return;
  const ms=[...st.querySelectorAll('.br-mate')];[c,...ms].forEach(e=>e.style.cssText='');if(!c.offsetWidth)return;
@@ -644,7 +644,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
   else if(x==='atk')run.atk=1;else if(x==='def'){run.max+=HPU(10*HX);run.hp+=HPU(10*HX)}else if(x==='sync')run.sync=40;s.lines.splice(s.i+1,0,[o[3],o[4]]);s.i++;SFX.link();render()}
  else if(a==='deck'){S={screen:'deck',dk:S.screen==='card'&&S.dkKeep?S.dkKeep:P.deck.slice()};}
  else if(a==='cappick'){S.capPick=!S.capPick;S.dSel=null;render();if(S.capPick)dScroll()}
- else if(a==='mateshy'){mateShy(b.id);return}
+ else if(a==='mateshy'){mateShy(b.id,1);return}
  else if(a==='capset'){if(P.own[b.id]){P.cap=b.id;saveP();SFX.rare()}S.capShown=1;render()}
  else if(a==='capclose'){S.capShown=1;SFX.click();render()}
  else if(a==='dcancel'){S.dSel=null;render()}
