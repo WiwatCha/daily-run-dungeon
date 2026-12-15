@@ -41,7 +41,7 @@ function sprite(src,w,h,dpr,round){const key=src+'|'+w+'|'+dpr+'|'+(round?1:0),c
  else{const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;g.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
  return c[key]=cv}
 /* star-fighter art (four-point star, ImagineArt, TUM picked design 3 on 15 Dec 2026; sprite = straight top-down of concept 3); vector sprite below is the fallback until it loads */
-const SHIP_ART='art/warp/ship.webp';
+const SHIP_ART='art/warp/ship.webp',WINGX=72;/* wingman offset: outside the star ship's wing tips */
 /* banking: the top-down art squeezes sideways and the low wing darkens (a fake roll, so the ship always stays the same drawing) */
 function shipRoll(im,side){const k='roll'+side;if(sprite[k])return sprite[k];const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
  g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,0,w,0);
@@ -339,7 +339,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
   else if(p.spread>=3)for(const vx of[-125,0,125])B.add({x:p.x,y:p.y-26,vx,vy:-840,d:1.2});
   else{B.add({x:p.x-10,y:p.y-26,vx:0,vy:-840,d:1});B.add({x:p.x+10,y:p.y-26,vx:0,vy:-840,d:1})}}
  /* captain wing-bits: small extra shots */
- if(s.wings.length){p.wcd-=dt;if(p.wcd<=0){p.wcd=.42;for(let q=0;q<s.wings.length;q++)B.add({x:p.x+(q?48:-48)*s.sc,y:p.y,vx:0,vy:-760,d:.6,wb:1})}}
+ if(s.wings.length){p.wcd-=dt;if(p.wcd<=0){p.wcd=.42;for(let q=0;q<s.wings.length;q++)B.add({x:p.x+(q?WINGX:-WINGX)*s.sc,y:p.y,vx:0,vy:-760,d:.6,wb:1})}}
  /* spawns by phase */
  const sp=s.sp;
  if(!fin){sp.m-=dt;if(sp.m<=0){const r=Math.random();meteor(s.t>=CFG.p2&&r<.2?(s.rt==='ember'?'lava':s.rt==='cyclone'?'fan':'rock'):r<.42?'crystal':'rock');sp.m=s.t<CFG.p2?.72:.5}
@@ -476,8 +476,8 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
    c.save();c.scale(sq,1);const a0=c.globalAlpha,ar=Math.abs(roll);c.globalAlpha=a0*(1-ar);c.drawImage(SI,-54,-54,108,108);
    if(ar>.02){c.globalAlpha=a0*ar;c.drawImage(shipRoll(SI,roll<0?-1:1),-54,-54,108,108)}c.globalAlpha=a0;c.restore()}else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
   c.fillStyle='#fff';c.beginPath();c.arc(0,8,4.5,0,6.283);c.fill();/* hitbox core */
-  const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?48:-48;if(im)c.drawImage(im,wx-15,4+wy-15,30,30);else{c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}});
-  for(let q=s.wings.length;q<2;q++){const wx=q?48:-48;c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}
+  const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?WINGX:-WINGX;if(im)c.drawImage(im,wx-15,4+wy-15,30,30)});
+  /* empty wingman slots draw nothing (TUM 15 Dec: no yellow dots when there is no captain) */
   c.restore()}
  /* particles + popups */
  for(const q of s.FX.a){c.globalAlpha=Math.max(0,q.life/q.max);c.fillStyle=q.c;c.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}c.globalAlpha=1;
