@@ -238,3 +238,41 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
  .hcpb b{font-size:22px}.hcpb small{font-size:11px}.hcpb em{display:none}
  .hcpok{font-size:11px;right:auto;left:2px;top:auto;bottom:2px}
 }
+/* crew skills v2 (TUM 15 Dec): squad emblem instead of N/SR/SSR/UR, one unique skill per crew, 🔗 chain + 👑 full squad */
+.tr:empty,.k-card__rar:empty,.ht2r:empty{display:none}
+.hemb{width:24px;height:24px;flex:none;display:inline-block;vertical-align:middle}
+.hski{width:24px;height:24px;flex:none}
+.ht2nm{display:flex;align-items:center;gap:6px;min-width:0}
+.ht2nm .hemb{width:22px;height:22px}
+.htp b{font:700 16px Kanit,sans-serif}.htp.big b{font-size:19px}.htp.big .hski{width:28px;height:28px}
+.ht2ch{display:block;font-size:12px;line-height:1.3;color:#6d7f99}
+.ht2ch.on{color:#ffe0b8;text-shadow:0 0 8px color-mix(in srgb,var(--pc) 60%,transparent)}
+.ht2ch.gen{color:#6d7f99}
+.ht2s.chn{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 2px color-mix(in srgb,var(--pc) 70%,transparent),0 0 18px color-mix(in srgb,var(--pc) 40%,transparent)}
+.ht2chs{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--pc,#38f2ff);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 22%,rgba(8,14,30,.9)),rgba(8,12,26,.92));display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.35;color:#ffe9d2}
+.ht2chs b{display:flex;align-items:center;gap:6px;font:700 14px Kanit,sans-serif;color:var(--pc)}
+.ht2chs .fu{color:#ffd466;font-weight:600}.ht2chs .dim{color:#9fb0c8}
+.ht2chs.none{border:1px dashed rgba(127,243,255,.3);background:rgba(8,16,34,.5);color:#8fb3d9;font-size:12.5px}
+.ht2full{display:inline-block;align-self:flex-start;margin-top:2px;padding:1px 10px;border-radius:999px;font:700 13px Kanit,sans-serif;color:#1a1200;background:linear-gradient(90deg,#ffd466,#ff9d3d)}
+.ht2fu{font-size:12px;color:#ffe3a8}
+.ht2c0.full{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 2px #ffd466,0 0 22px rgba(255,212,102,.45)}
+.ht2p .ht2e{position:absolute;left:6px;top:6px;z-index:2;width:26px;height:26px}
+.ht2in.ck{background:#ff8a3d;color:#1a0c00}
+.ht2p .ht2ch{font-size:11px}
+.ht2tab button{display:inline-flex;align-items:center;gap:6px}
+.ht2tab button .hemb{width:20px;height:20px}
+.ht2tab button.on .hemb{filter:brightness(.25)}
+.hcpsq{display:flex;align-items:center;gap:5px;font-size:11.5px;line-height:1.3;color:#ffe3a8}.hcpsq .hemb{width:18px;height:18px}
+.k-card__rar.hrq{background:none;padding:0;border:0}.k-card__rar.hrq .hemb{width:30px;height:30px}
+.vx-syn .hski{width:18px;height:18px;vertical-align:-3px}
+@media (max-width:699px),(max-aspect-ratio:1/1){
+ .ht2s .ht2ch{display:none}.ht2nm .hemb{width:16px;height:16px}.htp.big .hski{width:20px;height:20px}.htp.big b{font-size:13px}
+ .ht2chs{margin-top:6px;padding:6px 9px;font-size:11.5px}.ht2chs b{font-size:12.5px}.ht2chs .hemb{width:18px;height:18px}
+ .ht2full{font-size:11px;padding:0 7px;white-space:nowrap}.ht2c0 .ht2big{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ht2fu{display:none}
+ .ht2p .ht2e{width:20px;height:20px;left:4px;top:4px}.ht2p .hski{width:16px;height:16px}.ht2p .htp b{font-size:12.5px}
+ .ht2p .ht2d{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.3}
+ .ht2p .ht2ch{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .ht2tab{grid-template-columns:repeat(5,minmax(0,1fr))}.ht2tab button{justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .ht2s .htp{min-width:0}.ht2s .htp b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ht2tab button .hemb{width:16px;height:16px}
+}
