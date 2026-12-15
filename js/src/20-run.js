@@ -35,15 +35,20 @@ function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTu
  const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=[TX('บทเรียน: เจอหุ่นฝึกซ้อม')];story(TUTSTORY,startFight)}
 function mkMob(m,sc,r){const k=1.2+sc*.12,foe=mkF(m.n,Math.round(m.hp*k),[],r);foe.m=m;foe.pat=m.pat.map(x=>({...x,a:x.a&&Math.round(x.a*(1.35+sc*.08)),d:x.d&&Math.round(x.d*k)}));foe.pi=0;if(MOVES[m.id]){foe.mvs=MOVES[m.id];foe.ka=1.35+sc*.08;foe.kd=k;foe.q=[]}return foe}
 function foeFin(foe,type,run){if(!UNL().brk&&type!=='elite'&&type!=='boss')foe.bmax=-1;if(S.camp&&lrnPl()&&type!=='boss')foe.bmax=-1;if(type==='elite'&&S.camp&&!P.camp.seenEl){P.camp.seenEl=1;S.unlBrk=1}foe.brk=0;foe.bmax=foe.bmax===-1?0:{fight:8,elite:10,ghost:10,boss:11}[type];foe.base=FOEBASE[type];foe.hp=foe.max=Math.round(foe.max*HPM*(S.camp?run.em||1:1));if(S.camp)foe.dmM=Math.pow(run.em||1,.8);{const B=window.__BAL||BAL;foe.hp=foe.max=Math.round(foe.max*((B.h||{})[type]||1));foe.dmM=(foe.dmM||1)*((B.d||{})[type]||1)*(S.camp?1+(B.r||0)*(run.pi||0):1)*(S.camp&&type==='fight'&&lrnPl()?(B.l||1):1);const tr=S.camp&&PLANETS[run.pi]&&PLANETS[run.pi].trim;if(tr){const q=tr[type]||tr.all;if(q){foe.hp=foe.max=Math.round(foe.max*q[0]);foe.dmM*=q[1]}}/* v84: per-planet [HP, dmg] trim by room type, tuned with the bot */}if(MULT){foe.hp=foe.max=Math.round(foe.max*MC_K*(MC_TK[type]||1)*(S.camp&&(run.pi||0)>0?MC_PL:1))}foe.arm=foe.armMax=S.camp&&!(lrnPl()&&type!=='boss')?({elite:3,ghost:3,boss:5}[type]||0):0;}
+/* TUM 15 Dec: never the same enemy in back-to-back fights. run.lf = {i: room, prev: ids of the fight before room i, cur: ids met in room i}.
+   Re-entering the same room (retry / reload) reuses prev, so the seeded pick stays the same. */
+function foeNoRep(run,i){const L=run.lf||{};return(L.i===i?L.prev:L.cur)||[]}
+function foeNoRepSet(run,i,foes){const L=run.lf||{},prev=L.i===i?L.prev:L.cur;run.lf={i,prev:prev||[],cur:foes.map(f=>f.m&&f.m.id).filter(Boolean)}}
+function pickFresh(r,L,ex){const f=L.filter(m=>!ex.includes(m.id));return pick(r,f.length?f:L)}
 function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Math.min(8,Math.round(i*.65+(run.pi||0)*2)):i;run.path[i]=type;
  if(type==='rest'){S.rb=rbPick(-1);S.screen='rest';return render()}
  if(type==='chest'){S.rew=rewardOpts('chest');S.screen='reward';S.free=true;SFX.rare();return render()}
  const r=R(S.seed,200+i);let foe;
- if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];foe=mkMob(opt.mob||(xf&&r()<xp[1]?xf:pick(r,type==='elite'?ELITES:MOBS)),sc,r)}
+ if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:MOBS,ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
   foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
  foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||!UNL().el;foeFin(foe,type,run);
- const foes=sqBuild(type,foe,opt,run,i,sc);
+ const foes=sqBuild(type,foe,opt,run,i,sc);if((type==='fight'||type==='elite')&&!opt.mob)foeNoRepSet(run,i,foes);
  const p=mkF(TX('คุณ'),run.max,run.deck,R(S.seed,500+i));p.hp=run.hp;p.lv=lvl;
  S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};if(foes.length>1){S.f.foes=foes;S.f.tg=0}S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];p.hmax=HAND;p.ch=[];p.str=run.atk||0;if(run.sync>20)run.sync=20;drawN(p,HAND,S.f.r);p.en=1;p.ch=p.ch.map(()=>0);
  if(opt.pre)story(opt.pre,startFight);else if(S.camp||S.rift)startFight();else if(type==='ghost')story(ep().ghost,startFight);else if(type==='boss')story(ep().boss,startFight);else startFight()}
