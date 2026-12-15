@@ -2,7 +2,8 @@
 // Code wraps text in TX("..."); data objects (cards, foes, elements...) are translated in place here, once, at load.
 // Adding a language = add lang/xx.js + an entry in LANGS. Missing entries fall back to English, then Thai.
 const LANGS={th:'ไทย',en:'English',ja:'日本語',zh:'中文'};
-const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('drf-lang'));if(LANGS[s])return s}catch(e){}const n=String((typeof navigator!=='undefined'&&navigator.language)||'th').slice(0,2).toLowerCase();return LANGS[n]?n:'en'})();
+// Default is Thai for everyone (first playtest group is Thai, TUM 15 Dec 2026); a language the player picked is kept.
+const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('drf-lang'));if(LANGS[s])return s}catch(e){}return'th'})();
 const I18N=(typeof window!=='undefined'&&window.I18N)||{};
 function TX(s){if(LANG==='th'||s==null)return s;const d=I18N[LANG],e=I18N.en;return d&&d[s]!=null?d[s]:e&&e[s]!=null?e[s]:s}
 const setLang=c=>{try{localStorage.setItem('drf-lang',JSON.stringify(c))}catch(e){}location.reload()};
