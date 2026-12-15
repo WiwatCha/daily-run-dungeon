@@ -391,7 +391,6 @@ q.stroke();const fade=q.createRadialGradient(0,0,ri,0,0,ro);fade.addColorStop(0,
 q.lineCap='round';q.shadowColor='#5ef0ff';q.shadowBlur=26*S;q.strokeStyle='rgba(94,240,255,.55)';q.lineWidth=14*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();q.shadowBlur=18*S;q.strokeStyle='#bff9ff';q.lineWidth=7*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();
 q.shadowBlur=0;q.strokeStyle='#ffffff';q.lineWidth=2*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();
 q.strokeStyle='rgba(127,243,255,.55)';q.lineWidth=1.5*S;q.beginPath();q.arc(0,0,R-14*S,-SHA+.06,SHA-.06);q.stroke();
-q.strokeStyle='rgba(3,12,24,.9)';q.lineWidth=2.5*S;for(let a=-SHA+.24;a<SHA-.1;a+=.24){q.beginPath();q.moveTo(Math.cos(a)*(R-4*S),Math.sin(a)*(R-4*S));q.lineTo(Math.cos(a+.03)*(R+4*S),Math.sin(a+.03)*(R+4*S));q.stroke()}
 for(const sd of [-1,1]){const a=sd*SHA,x=Math.cos(a)*R,y=Math.sin(a)*R;q.save();q.translate(x,y);q.rotate(a);q.shadowColor='#5ef0ff';q.shadowBlur=14*S;q.fillStyle='#e8fdff';q.beginPath();q.moveTo(-10*S,0);q.lineTo(0,-6*S*sd);q.lineTo(10*S,0);q.lineTo(0,6*S*sd);q.closePath();q.fill();q.restore()}
 Object.assign(SHC,{k:key,c,ext,R});return SHC}
 function drawShield(pulse){const sp=shieldSpr(),ex=E.x+E.ox+(E.kx||0),ey=E.y+E.oy+(E.ky||0),fa=Math.atan2(P.y-ey,P.x-ex),r=Math.min(1,E.shR==null?1:E.shR),e=1+2.2*Math.pow(r-1,3)+1.2*Math.pow(r-1,2),R=sp.R;
