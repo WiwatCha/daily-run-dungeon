@@ -47,7 +47,7 @@ function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Ma
  if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:MOBS,ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
   foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
- foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||!UNL().el;foeFin(foe,type,run);
+ foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||HOARD||!UNL().el;foeFin(foe,type,run);
  const foes=sqBuild(type,foe,opt,run,i,sc);if((type==='fight'||type==='elite')&&!opt.mob)foeNoRepSet(run,i,foes);
  const p=mkF(TX('คุณ'),run.max,run.deck,R(S.seed,500+i));p.hp=run.hp;p.lv=lvl;
  S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};if(foes.length>1){S.f.foes=foes;S.f.tg=0}S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];p.hmax=HAND;p.ch=[];p.str=run.atk||0;if(run.sync>20)run.sync=20;drawN(p,HAND,S.f.r);p.en=1;p.ch=p.ch.map(()=>0);
@@ -156,7 +156,24 @@ function mapDock(b,mid){const m=document.querySelector('#app .cmap');if(!m||!b.g
 function o2Banner(t){const id=AVM[capId()]?capId():'c37',L=O2BARK[t],[m,line]=L[Math.floor(Math.random()*L.length)],f=o2Plan(S.run),b=document.createElement('div');document.querySelectorAll('.o2ban').forEach(n=>n.remove());b.className=`o2ban t-${t}`;
  b.innerHTML=`<div class="o2bh">${TX(O2HEAD[t])}<small>O₂ ${S.run.o2}${f.bad?` · ${TX('ขาด')} ${f.bad} ${TX('ก้าว')}`:''}</small></div><div class="o2bb"><img src="${avSrc(id,m)||''}" alt=""><div><b>${id==='c37'?TX('หมายเลข 37'):E(CARDS[id].n)}</b><span>${E(TX(line))}</span></div></div>`;document.body.appendChild(b);mapDock(b,1);
  try{if(t!=='warn'){[0,.22].forEach(d=>tone(t==='empty'?330:560,.14,'square',.04,null,d))}else tone(700,.12,'triangle',.04)}catch(e){}setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},3800)}
-const capReveal=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');return`<div class="crev" style="--rc:${RAR[4][1]}"><div class="crays"></div><div class="cburst"></div>${Array.from({length:18},(_,k)=>`<i class="csp" style="--x:${(k*53)%100}%;--d:${(k%6)*.25}s"></i>`).join('')}<div class="cin"><div class="cnew">NEW CAPTAIN!</div>${src?`<img class="cart" src="${src}" alt="">`:`<div class="cart">${heroArt(id)}</div>`}<div class="cinfo">${av?`<img class="cav" src="${av}" alt="">`:''}<div><b class="cnm">👑 ${E(CARDS[id].n)}</b><small>${E(TX((CPTK[id]||{}).t||''))}</small><p>“${E(TX(CARDS[id].q||''))}”</p></div></div><div class="cbtns"><button class="btn gold big" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}</button><button class="btn" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div><p class="sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า ลูกเรือ')}</p></div></div>`};
+const capRevealOld=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');return`<div class="crev" style="--rc:${RAR[4][1]}"><div class="crays"></div><div class="cburst"></div>${Array.from({length:18},(_,k)=>`<i class="csp" style="--x:${(k*53)%100}%;--d:${(k%6)*.25}s"></i>`).join('')}<div class="cin"><div class="cnew">NEW CAPTAIN!</div>${src?`<img class="cart" src="${src}" alt="">`:`<div class="cart">${heroArt(id)}</div>`}<div class="cinfo">${av?`<img class="cav" src="${av}" alt="">`:''}<div><b class="cnm">👑 ${E(CARDS[id].n)}</b><small>${E(TX((CPTK[id]||{}).t||''))}</small><p>“${E(TX(CARDS[id].q||''))}”</p></div></div><div class="cbtns"><button class="btn gold big" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}</button><button class="btn" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div><p class="sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า ลูกเรือ')}</p></div></div>`};
+/* UI AAA (UI-09 + open question 3 = A, TUM 15 Dec): NEW CAPTAIN reads the captain's real Star Hoard ult (HCPT/HCR, the same data
+   as the fight's ult panel and the team screen), never the card-era CPTK text. Dark Kinetic 45° panel instead of the purple starburst. */
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!=='Escape'))return;const b=document.querySelector(`#app .crev2 [data-a="${e.key==='Enter'?'capset':'capclose'}"]`);if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.click()},true);/* NEW CAPTAIN: Enter = set as captain, Esc = later */
+const capReveal=id=>{if(!HOARD||typeof HCR==='undefined'||!HCR[id])return capRevealOld(id);
+ const src=heroImg(id,{full:1}),av=avSrc(id,'hype'),r=HCR[id],ro=HCROLE[r[0]],u=HCPT[id]||['',''];
+ return`<div class="crev2" style="--rc:${ro[0]}"><div class="crev2-bg" aria-hidden="true"></div>
+ <div class="crev2-in"><div class="crev2-art">${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}</div>
+ <section class="crev2-info"><div class="crev2-kick"><i></i>NEW CAPTAIN<span>${TX('กัปตันเข้าร่วมทีม')}</span></div>
+  <h1 class="crev2-nm">👑 ${E(CARDS[id].n)}</h1>
+  <div class="k-chamfer k-chamfer--gold crev2-ult" data-cut>
+   <div class="crev2-ut"><span class="crev2-role">${hcIco(r[0],16)} ${TX(ro[1])}</span><small>${TX('ท่าไม้ตาย')} <kbd class="k-keycap">Q</kbd></small></div>
+   <b class="crev2-un">${E(TX(u[0]))}</b>
+   <div class="crev2-big"><b>${E(TX(r[1]))}</b><span>${E(TX(r[2]))}</span></div>
+   <div class="crev2-use"><i>${TX('ใช้ตอน')}</i>${E(TX(r[3]))}</div></div>
+  ${CARDS[id].q?`<div class="k-chamfer crev2-q" data-cut>${av?`<img src="${av}" alt="" draggable="false">`:''}<p>“${E(TX(CARDS[id].q))}”</p></div>`:''}
+  <div class="crev2-btns"><button class="k-btn k-btn--primary is-ready" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}<kbd class="k-keycap">ENTER</kbd></button><button class="k-btn k-btn--secondary" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div>
+  <p class="crev2-sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า จัดทีม & กัปตัน')}</p></section></div></div>`};
 // #14 anime-style result header: VICTORY banner, MVP heroine with a speech bubble, stat chips, expression avatars
 const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',c=CARDS[mvp]||{},src=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
  const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);

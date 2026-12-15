@@ -258,3 +258,23 @@ html.low .br-compass{animation:none}
 @keyframes brsayin{from{opacity:0;transform:translateY(-4px)}}
 @media (min-width:1200px) and (min-height:700px){.brsay{max-width:236px;font-size:13px}.brsay img{width:34px;height:34px}.brsay b{font-size:12px}}
 @media (min-width:1600px) and (min-height:900px){.brsay{max-width:280px;font-size:15px;padding:6px 11px 6px 6px}.brsay img{width:40px;height:40px}.brsay b{font-size:13px}}
+
+/* ---------- UI AAA (UI-07, TUM 15 Dec: Gemini option A): ONE Comms box bottom-left for every Control Room line ----------
+   NOVA by default; brSay() swaps in the captain / No.37 (avatar, name, colour) for a few seconds, then NOVA comes back.
+   45° frame = .k-chamfer (kinetic-v2.css), avatar = same two-layer cut. Phone portrait: slim strip above the Commander plate. */
+.bridge .br-nova{--cut:14px;--stroke:2px;padding:10px 16px 10px 12px;border-radius:0}
+.bridge .br-nova.say{display:flex}
+.bridge .br-nova[data-who=cap]{--c-border:linear-gradient(135deg,#ffd0a8 0%,#ff8a3d 45%,rgba(255,138,61,.4) 100%);--c-fill:linear-gradient(160deg,rgba(48,20,12,.95) 0%,rgba(8,8,20,.97) 100%)}
+.bridge .br-nova[data-who=c37]{--c-border:linear-gradient(135deg,#e5d4ff 0%,#b975ff 45%,rgba(185,117,255,.4) 100%);--c-fill:linear-gradient(160deg,rgba(30,16,56,.95) 0%,rgba(8,8,22,.97) 100%)}
+.bridge .br-nova[data-who=cap] small{color:#ffb27a}.bridge .br-nova[data-who=c37] small{color:#d4b8ff}
+.br-nova.in{animation:brsayin var(--k-enter,240ms) var(--k-ease,ease) both}
+@keyframes brsayin{from{opacity:0;transform:translateY(8px)}}
+.br-av{--cut:8px;--cut-in:calc(var(--cut) - 2px * .586);position:relative;flex:none;display:block;width:44px;height:44px;padding:2px;background:var(--k-cyan,#38f2ff);
+ clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.br-nova[data-who=cap] .br-av{background:#ff8a3d}.br-nova[data-who=c37] .br-av{background:#b975ff}
+.bridge .br-nova .br-av img{display:block;width:100%;height:100%;border:0;border-radius:0;object-fit:cover;object-position:top;background:#0a1630;
+ clip-path:polygon(var(--cut-in) 0,100% 0,100% calc(100% - var(--cut-in)),calc(100% - var(--cut-in)) 100%,0 100%,0 var(--cut-in))}
+.bridge .br-nova small{line-height:1.42}.bridge .br-nova small i{font:600 1.08em Kanit,sans-serif;letter-spacing:0;font-style:normal}.bridge .br-nova b{line-height:1.42}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px) and (max-height:600px){.br-av{width:52px;height:52px}}
+@media (orientation:landscape) and (max-height:600px){.br-av{width:32px;height:32px;--cut:6px}.bridge .br-nova{padding:6px 10px 6px 8px}}
+html.low .br-nova.in{animation:none}

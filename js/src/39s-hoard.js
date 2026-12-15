@@ -103,7 +103,9 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}~${hFull(tm)?1:0}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';{const pl=PLANETS[run.pi||0];if(pl&&pl.el){o.bg=pl.el;if(F.bgv===undefined)F.bgv=hBgPick(pl.el,F.type);if(F.bgv)o.bgv=F.bgv}}/* TUM 14 Dec: backdrop follows the planet's theme; 15 Dec: several scenes per planet, never the same twice in a row */if(F.opt&&F.opt.gate)o.lim=String(HGATE);
  F.hd=1;S.screen='fight';render();
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
-  F.hT=+d.T||0;if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
+  F.hT=+d.T||0;/* fight stats (PERFECT parries, SUPERNOVAs, hits taken): Captain's Log totals + kept on the fight for the result screen */
+  const st=d.st&&typeof d.st==='object'?d.st:null;F.hst=st;if(st){P.lg=P.lg||{};P.lg.perf=(P.lg.perf||0)+(st.pf|0);P.lg.nova=(P.lg.nova||0)+(st.nova|0)}
+  if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
   hAfter(F)})}
 // after the Star Hoard fight: no card-mode FINISH scene (check() skips it when F.hd); a revive (dawn chip or 💠) re-opens the fight
 function hAfter(F){if(check())return;if(S.f===F&&F.p.hp>0&&!S.revAsk)return hoardFight();render()}

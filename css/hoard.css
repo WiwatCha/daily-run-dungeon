@@ -188,6 +188,25 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
 .ht2p.in{border-width:2px;background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0f1a33) 0%,#070d1c 75%) padding-box,linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%) border-box;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px color-mix(in srgb,var(--pc) 35%,transparent),0 0 20px color-mix(in srgb,var(--pc) 35%,transparent),0 8px 22px rgba(0,0,0,.4)}
 .ht2p.sel{border:2px solid #ffd466;background:linear-gradient(165deg,rgba(255,212,102,.16),#070d1c 75%)}
+/* UI AAA (UI-08, TUM 15 Dec, Gemini v20261215zk): team cards back to the 45° cut, drawn the zero-clip way.
+   ::before = border colour, ::after = fill inset by --stroke with the inner bevel cut - stroke*0.586, so the diagonal edge
+   is as thick as the straight ones (the 14 Dec clip-path cut the border off; the rounded 14px box broke the sci-fi look). */
+.ht2s,.ht2c0,.ht2p{--cut:12px;--stroke:1.5px;--cut-in:calc(var(--cut) - var(--stroke) * .586);
+ --bd:linear-gradient(140deg,color-mix(in srgb,var(--pc,#38f2ff) 85%,#fff 15%) 0%,color-mix(in srgb,var(--pc,#38f2ff) 25%,transparent) 38%,rgba(255,255,255,.1) 62%,color-mix(in srgb,var(--pc,#38f2ff) 55%,transparent) 100%);
+ --fl:linear-gradient(165deg,color-mix(in srgb,var(--pc,#38f2ff) 12%,#0f1a33) 0%,#070d1c 70%);
+ border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;clip-path:none;isolation:isolate}
+.ht2p{--cut:10px;--stroke:1px}
+.ht2s::before,.ht2c0::before,.ht2p::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:var(--bd);
+ clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.ht2s::after,.ht2c0::after,.ht2p::after{content:'';position:absolute;inset:var(--stroke);z-index:-1;pointer-events:none;background:var(--fl);
+ clip-path:polygon(var(--cut-in) 0,100% 0,100% calc(100% - var(--cut-in)),calc(100% - var(--cut-in)) 100%,0 100%,0 var(--cut-in))}
+.ht2s.empty,.ht2c0.empty{--bd:rgba(127,243,255,.32);--fl:rgba(8,16,34,.78)}
+.ht2c0.empty{--bd:rgba(255,212,102,.45)}
+.ht2s.empty.pend{--bd:#ffd466}
+.ht2p.in{--stroke:2px;--bd:linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%);--fl:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0f1a33) 0%,#070d1c 75%);
+ filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc) 40%,transparent))}
+.ht2p.sel{--stroke:2px;--bd:#ffd466;--fl:linear-gradient(165deg,rgba(255,212,102,.16),#070d1c 75%)}
+html.low .ht2p.in{filter:none}
 .ht2p:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 16px color-mix(in srgb,var(--pc) 30%,transparent),0 10px 24px rgba(0,0,0,.45)}
 .ht2im{border-radius:9px}
 .ht2p .ht2im{border-radius:8px}
