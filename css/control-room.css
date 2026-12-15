@@ -236,3 +236,25 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 @keyframes brfirst2{to{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 44px 6px rgba(255,212,102,.5)}}
 @media (prefers-reduced-motion:reduce){.bridge .br-c37,.bridge .br-mate,.br-sortie.first,.br-compass{animation:none}.bridge .br-nav button,.bridge .br-nav button::after{transition:none}}
 html.low .br-compass{animation:none}
+
+/* ---------- TUM 15 Dec: speech bubble (captain shy lines + No.37). Small, placed by brSay() in js/src/39u-br-say.js
+   on a free spot next to the speaker's head, never over a character or a panel. .dock = slim line over the status line. ---------- */
+.brsay{position:fixed;z-index:60;display:flex;gap:6px;align-items:center;max-width:206px;padding:5px 9px 5px 5px;border-radius:10px;background:#fff;color:#2a1d5e;
+ box-shadow:0 0 0 2px #ff7ab8,0 6px 14px rgba(0,0,0,.45);font:600 12px/1.25 Kanit,sans-serif;pointer-events:none;animation:vbub .3s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 100%}
+.brsay img{width:30px;height:30px;border-radius:7px;object-fit:cover;flex:none;background:#ffe3f0}
+.brsay>div{min-width:0}.brsay b{display:block;color:#d6337a;font-size:11px;line-height:1.15}.brsay span{display:block}
+.brsay.c37{background:rgba(10,12,26,.94);color:#efe6ff;box-shadow:0 0 0 1px rgba(190,150,255,.75),0 0 12px rgba(160,110,255,.35);font-family:'Chakra Petch',Kanit,sans-serif}
+.brsay.c37 b{color:#c9a8ff}.brsay.c37 img{background:#1c1838}
+.brsay[data-tail]::after{content:'';position:absolute;width:9px;height:9px;background:inherit;box-shadow:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+.brsay[data-tail=l]::after{left:-4px;top:var(--ty);transform:translateY(-50%) rotate(-45deg)}
+.brsay[data-tail=r]::after{right:-4px;top:var(--ty);transform:translateY(-50%) rotate(135deg)}
+.brsay[data-tail=t]::after{top:-4px;left:var(--tx);transform:translateX(-50%) rotate(45deg)}
+.brsay[data-tail=b]::after{bottom:-4px;left:var(--tx);transform:translateX(-50%) rotate(-135deg)}
+.brsay.dock{max-width:none;padding:2px 8px 2px 3px;border-radius:7px;animation-name:brsayin}
+.brsay.dock img{width:20px;height:20px;border-radius:5px}
+.brsay.dock>div{display:flex;gap:5px;align-items:baseline;white-space:nowrap;overflow:hidden}.brsay.dock span{overflow:hidden;text-overflow:ellipsis}
+.brsay.dock b::after{content:':'}
+.brsay.out{opacity:0;transition:opacity .28s}
+@keyframes brsayin{from{opacity:0;transform:translateY(-4px)}}
+@media (min-width:1200px) and (min-height:700px){.brsay{max-width:236px;font-size:13px}.brsay img{width:34px;height:34px}.brsay b{font-size:12px}}
+@media (min-width:1600px) and (min-height:900px){.brsay{max-width:280px;font-size:15px;padding:6px 11px 6px 6px}.brsay img{width:40px;height:40px}.brsay b{font-size:13px}}
