@@ -197,3 +197,44 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
 .ht2tab button{clip-path:none;border-radius:999px;padding:0 16px}
 .ht2hint{border-radius:10px}
 @media (max-width:699px),(max-aspect-ratio:1/1){.ht2s,.ht2c0{border-radius:12px}.ht2tab button{padding:0 4px}.ht2n{left:6px;top:5px}.ht2x,.ht2sw{right:5px;top:5px}}
+/* captain picker (TUM 15 Dec, option B): grouped by role colour, one big number, "use when". The frame is the button's own background,
+   the content sits inside a clipped inner box, so the cut corners always keep their border. */
+.ht2big{font:600 22px Kanit,sans-serif;line-height:1.1;white-space:nowrap}
+.hcri{vertical-align:-.15em;flex:none}
+.hcpw{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-start}
+.hcpg{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hcpgh{margin:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;font:600 18px Kanit,sans-serif;color:#05070f;background:linear-gradient(90deg,var(--c),transparent 95%)}
+.hcpgh .hcri{color:#05070f}
+.hcpcs{display:flex;gap:10px}
+.hcpc{--c:#ffb547;position:relative;width:178px;padding:2px;border:0;font:inherit;color:#e8f6ff;text-align:left;cursor:pointer;background:color-mix(in srgb,var(--c) 45%,transparent);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.hcpc.in{background:var(--c);padding:3px}
+.hcpc.lock{opacity:.55}
+.hcpi{display:flex;flex-direction:column;height:100%;background:linear-gradient(180deg,#0c1628,#070b16);clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
+.hcpa{position:relative;display:block;height:150px;overflow:hidden}
+.hcpa img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.hcpa svg{width:100%;height:100%}
+.hcpok{position:absolute;right:6px;top:6px;font:700 13px Kanit,sans-serif;font-style:normal;background:var(--c);color:#05070f;padding:1px 7px}
+.hcplk{position:absolute;left:6px;top:6px;font-style:normal}
+.hcpm{display:flex;flex-direction:column;padding:6px 10px 0}
+.hcpn{font-size:13px;color:#a9bdd6}
+.hcpu{font:600 17px Kanit,sans-serif;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcpb{margin:8px 8px 8px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;background:color-mix(in srgb,var(--c) 10%,#05070f);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.hcpb b{font:600 30px Kanit,sans-serif;color:var(--c);line-height:1.15;white-space:nowrap}
+.hcpb small{font-size:12.5px;color:#cfe3f7;text-align:center;line-height:1.3}
+.hcpb em{font-style:normal;font-size:11px;color:#7f93ad}
+.hcpuse{margin:auto 8px 8px;padding:5px 8px;background:#0f1d33;border-left:4px solid var(--c);font:600 15px Kanit,sans-serif;line-height:1.25}
+.hcpuse i{display:block;font:700 10px 'Chakra Petch',Kanit,sans-serif;font-style:normal;letter-spacing:1px;color:var(--c)}
+@media (max-height:820px){.hcpa{height:112px}}
+/* phones: one captain per row (face | name + use | big number), like the approved mockup */
+@media (max-width:699px),(max-aspect-ratio:1/1),(max-height:500px){
+ .hcpw{flex-direction:column;flex-wrap:nowrap;gap:8px}.hcpg{width:100%}.hcpcs{flex-direction:column;gap:6px}
+ .hcpgh{height:28px;font-size:15px}
+ .hcpc{width:100%}
+ .hcpi{display:grid;grid-template-columns:64px minmax(0,1fr) 112px;grid-template-rows:auto 1fr;height:auto;min-height:84px}
+ .hcpa{grid-row:1/3;height:auto}
+ .hcpm{grid-column:2;padding:4px 8px 0}
+ .hcpuse{grid-column:2;grid-row:2;align-self:end;margin:0 8px 6px;padding:0;background:none;border:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcpuse i{display:inline;margin-right:4px}
+ .hcpb{grid-column:3;grid-row:1/3;margin:0;border:0;justify-content:center}
+ .hcpb b{font-size:22px}.hcpb small{font-size:11px}.hcpb em{display:none}
+ .hcpok{font-size:11px;right:auto;left:2px;top:auto;bottom:2px}
+}
