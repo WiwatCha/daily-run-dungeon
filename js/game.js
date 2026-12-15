@@ -2832,7 +2832,7 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
    after a short read pause that grows with the line length. Choice lines ('?') always wait for the player. Saved in P.autoDlg. */
 function sAutoT(){if(!P.autoDlg||window.__auto||S.screen!=='story'||!S.story){sAutoT.k='';return}const s=S.story,ln=s.lines[s.i];if(!ln||ln[0]==='?'){sAutoT.k='';return}
  const au=voPlay.au,talking=au&&!au.ended&&!au.paused;if(typeOn.busy||talking){sAutoT.k='';return}
- const k=s.i+'|'+s.lines.length;if(sAutoT.k!==k){sAutoT.k=k;sAutoT.at=performance.now()+Math.min(2600,900+String(TX(ln[1])).length*28);return}
+ const k=s.i+'|'+s.lines.length;if(sAutoT.k!==k){sAutoT.k=k;/* TUM 15 Dec: voiced lines flow on almost at once (0.35 s); silent lines get a short read pause */sAutoT.at=performance.now()+(au&&au.ended?350:Math.min(1600,450+String(TX(ln[1])).length*14));return}
  if(performance.now()>=sAutoT.at){sAutoT.k='';act('snext',{})}}
 if(typeof setInterval!=='undefined')setInterval(sAutoT,150);
 // ----- typewriter story text with retro blips -----
@@ -3034,7 +3034,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
  
  else if(a==='clog'){return clogClaim(b.k)}else if(a==='clogall'){return clogAll()}
- else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}else if(a==='sauto'){P.autoDlg=!P.autoDlg;saveP();sAutoT.k='';render()}
+ else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}else if(a==='sauto'){P.autoDlg=!P.autoDlg;saveP();sAutoT.k='';/* TUM 15 Dec: no full re-render here (it re-typed the current line); just flip the button */const bt=document.querySelector('#app [data-a="sauto"]');if(bt){bt.classList.toggle('on',!!P.autoDlg);bt.setAttribute('aria-pressed',P.autoDlg?'true':'false');bt.textContent='Auto Dialog '+(P.autoDlg?'✓':'▶')}else render()}
  else if(a==='tutgo'){S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()}
  else if(a==='tutnext'){tutAdvance();render()}
  else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}
