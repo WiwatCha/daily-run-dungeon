@@ -199,7 +199,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  s.on=[];const on=(t,e,f,opt)=>{t.addEventListener(e,f,opt);s.on.push([t,e,f,opt])};
  on(window,'resize',resize);
  on(window,'keydown',e=>{e.stopPropagation();const k=e.code;s.keys[k]=true;
-  if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
+  if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
  },true);
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
  on(cv,'pointerdown',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
@@ -225,7 +225,19 @@ function pop(x,y,text,c,size){const s=A;if(s.POP.a.length>18)s.POP.kill(0);s.POP
 function burst(x,y,c,n,spd){const s=A,cap=s.low?90:220;n=s.low?Math.ceil(n/2):n;for(let i=0;i<n&&s.FX.a.length<cap;i++){const a=Math.random()*6.283,v=(.35+Math.random()*.85)*spd;
  s.FX.add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*3.5,c,life:.35+Math.random()*.35,max:.7})}}
 
-function start(){const s=A;if(s.state!=='idle')return;s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
+/* launch / landing clips (ImagineArt Seedance draft, TUM picked 15 Dec 2026). Fullscreen <video> over the minigame; tap, click, Space or Enter skips.
+   Off on html.low and ?wpcine=0. Same ship art as the in-game sprite. */
+const CINE={launch:'art/warp/launch.mp4',land:'art/warp/land.mp4'};
+function cineOk(){const s=A;return s&&!s.low&&!/[?&]wpcine=0/.test(location.search)}
+function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
+ const v=document.createElement('video'),wrap=document.createElement('div');wrap.className='wp-cine';v.src=CINE[key];v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+ v.muted=s.muted;v.volume=s.vol==null?.8:s.vol;wrap.appendChild(v);const tip=document.createElement('span');tip.className='wp-cine-skip';tip.textContent=s.T('แตะเพื่อข้าม');wrap.appendChild(tip);
+ s.root.appendChild(wrap);let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(guard);s.cine=null;wrap.classList.add('out');setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();wrap.remove()},260);cb()};
+ s.cine=end;v.onended=end;v.onerror=end;wrap.onpointerdown=e=>{e.preventDefault();end()};
+ const guard=setTimeout(end,9000);/* never strand the player if the clip stalls */
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(end)})}
+function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');cine('launch',()=>{s.launched=2;start()});return}
+ s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
 
@@ -272,7 +284,8 @@ function finish(emer,skip){const s=A;if(!s||s.state==='done')return;s.state='don
  $(s.root,'.wp-e1').textContent='+'+coins;$(s.root,'.wp-e2').textContent=`+${s.end.o2} O₂`;$(s.root,'.wp-e3').textContent=String(s.kills);
  $(s.root,'.wp-end').classList.remove('hide')}
 
-function land(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;if(s.bgm){s.bgm.pause();s.bgm.removeAttribute('src');s.bgm.load()}cancelAnimationFrame(s.raf);clearTimeout(s.tid);
+function land(){const s=A;if(!s||s.state!=='done'||s.cine)return;if(!s.landed&&cineOk()){s.landed=1;if(s.bgm)s.bgm.pause();cine('land',land2);return}land2()}
+function land2(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;if(s.bgm){s.bgm.pause();s.bgm.removeAttribute('src');s.bgm.load()}cancelAnimationFrame(s.raf);clearTimeout(s.tid);
  s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;s.root.remove();A=null;if(done)done(res)}
 
 /* ---------- HUD (cached DOM refs; write only on change; zero forced reflow) ---------- */
@@ -457,11 +470,11 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
   if(p.od>0||p.spread>1){const f=p.od>0?p.od/CFG.odSec:p.spT/CFG.spreadSec;c.strokeStyle=p.od>0?'#ff5fd2':'#38f2ff';c.lineWidth=3.5;c.beginPath();c.arc(0,0,50,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,f));c.stroke()}
   const fl=22+Math.random()*14+(p.od>0?18:0),fg=c.createLinearGradient(0,36,0,36+fl);fg.addColorStop(0,'#fff');fg.addColorStop(.4,p.od>0?'#ff5fd2':'#38f2ff');fg.addColorStop(1,'rgba(56,242,255,0)');
   const sq=1-.3*Math.abs(roll);
-  c.fillStyle=fg;if(art){const f2=fl*.75,ex=sq*5;c.beginPath();c.moveTo(-ex-3.5,52);c.lineTo(-ex,52+f2);c.lineTo(-ex+3.5,52);c.fill();c.beginPath();c.moveTo(ex-3.5,52);c.lineTo(ex,52+f2);c.lineTo(ex+3.5,52);c.fill()}
+  c.fillStyle=fg;if(art){const f2=fl*.8,ex=sq*6;c.beginPath();c.moveTo(-ex-4,50);c.lineTo(-ex,50+f2);c.lineTo(-ex+4,50);c.fill();c.beginPath();c.moveTo(ex-4,50);c.lineTo(ex,50+f2);c.lineTo(ex+4,50);c.fill()}
   else{c.beginPath();c.moveTo(-11,36);c.lineTo(-7,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(7,36+fl);c.lineTo(11,36);c.fill()}
-  if(art){/* straight top-down of concept 3 (TUM 15 Dec), core at (0,8); roll = squeeze + low-wing shade */
-   c.save();c.scale(sq,1);const a0=c.globalAlpha,ar=Math.abs(roll);c.globalAlpha=a0*(1-ar);c.drawImage(SI,-52,8-52,104,104);
-   if(ar>.02){c.globalAlpha=a0*ar;c.drawImage(shipRoll(SI,roll<0?-1:1),-52,8-52,104,104)}c.globalAlpha=a0;c.restore()}else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
+  if(art){/* top-down star ship as in the launch/landing clips: nose up, wings left/right, short engine tail (TUM 15 Dec), core at (0,8); roll = squeeze + low-wing shade */
+   c.save();c.scale(sq,1);const a0=c.globalAlpha,ar=Math.abs(roll);c.globalAlpha=a0*(1-ar);c.drawImage(SI,-54,-54,108,108);
+   if(ar>.02){c.globalAlpha=a0*ar;c.drawImage(shipRoll(SI,roll<0?-1:1),-54,-54,108,108)}c.globalAlpha=a0;c.restore()}else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
   c.fillStyle='#fff';c.beginPath();c.arc(0,8,4.5,0,6.283);c.fill();/* hitbox core */
   const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?48:-48;if(im)c.drawImage(im,wx-15,4+wy-15,30,30);else{c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}});
   for(let q=s.wings.length;q<2;q++){const wx=q?48:-48;c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}
