@@ -68,6 +68,16 @@ function sfx(f,d,type,vol,to){if(!A||A.muted)return;try{AC=AC||new(window.AudioC
  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
  g.gain.setValueAtTime(vol||.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.01)}catch(e){}}
 
+/* Coin pickup sample (TUM 15 Dec): audio/sfx/coin.mp3 decoded once into a buffer. Coins come in streams, so at most one
+   play per 45 ms, with a slight random pitch so a run of pickups doesn't sound machine-gunned. Falls back to the old chime. */
+let coinBuf=null,coinReq=0,coinLast=0;
+function coinLoad(){if(coinReq)return;coinReq=1;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ fetch('audio/sfx/coin.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{coinBuf=d}).catch(()=>{})}catch(e){}}
+function coinSfx(){if(!A||A.muted)return;if(!coinBuf){coinLoad();sfx(1046,.06,'sine',.035,1318);return}
+ try{if(AC.state==='suspended')AC.resume();const t=AC.currentTime;if(t-coinLast<.045)return;coinLast=t;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=coinBuf;src.playbackRate.value=.96+Math.random()*.08;g.gain.value=.32;
+ src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
+
 /* "กริ๊งๆ" bell ring (TUM 15 Dec): two quick strikes of a small metal bell. Inharmonic bell partials (1, 2.76, 5.4, 8.9)
    with a fast attack and long decay, plus a ~16 Hz shimmer so it sounds like the bell is shaking. Pitch climbs with the hit count. */
 function bellRing(f){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -202,7 +212,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  /* BGM (TUM 13 Dec): "Starlight Flight" loops for the whole minigame, every route. Streamed <audio>, not decoded to PCM. */
  try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;au.volume=s.muted?0:s.vol;bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
- ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);
+ ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
@@ -257,7 +267,7 @@ function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
  const guard=setTimeout(end,9000);/* never strand the player if the clip stalls */
  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(end)})}
 function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');
-  const p=s.ship;iris(s.root,p.x,p.y,bigR(),0,IRIS_MS,()=>{cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)})});return}
+  /* TUM 15 Dec: launch clip FIRST, then the circle transition opens the minigame (the minigame screen used to show for a moment before the clip) */s.root.style.clipPath='circle(0px at 50% 50%)';cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)});return}
  s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
@@ -422,7 +432,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  for(let i=PK.length-1;i>=0;i--){const q=PK[i],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
   if(d<mr||q.mag){q.mag=true;q.vx=dx/(d||1)*580;q.vy=dy/(d||1)*580}q.x+=q.vx*dt;q.y+=q.vy*dt;
   if(d<34){if(q.k==='o2'){const g=Math.min(CFG.o2Cap1,CFG.o2Cap-s.o2);s.o2+=g;sfx(740,.14,'sine',.08,1080);pop(q.x,q.y-16,g?`+${g} O₂`:'O₂ MAX','#2cf5ac',17)}
-   else{s.coins+=1;s.pulse=Math.min(100,s.pulse+1.2);sfx(1046,.06,'sine',.035,1318)}s.PK.kill(i);continue}
+   else{s.coins+=1;s.pulse=Math.min(100,s.pulse+1.2);coinSfx()}s.PK.kill(i);continue}
   if(q.y>H+40)s.PK.kill(i)}}
 
 /* ---------- render ---------- */
