@@ -13,7 +13,7 @@
    ========================================================================== */
 (function(){
 'use strict';
-const CFG={dur:50,p2:15,p3:38,hullMax:3,invuln:1.45,core:9,fire:.13,fireOD:.08,bellCD:.22,
+const CFG={dur:120,p2:36,p3:105,/* TUM 15 Dec: 2 min (was 50 s); warp-gate sprint = last 15 s */hullMax:3,invuln:1.45,core:9,fire:.13,fireOD:.08,bellCD:.22,
  bell:{cyan:2,emerald:4,rainbow:6},odSec:5.5,spreadSec:10.5,o2Cap:20,coinCap:250,skipCoins:45,
  bellGold:20,o2Cap1:5,o2Bell:8};
 /* one theme per star route (TUM 12 Dec: every route must feel different). o.route picks it; default ember.
@@ -67,6 +67,16 @@ let AC=null;
 function sfx(f,d,type,vol,to){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
  g.gain.setValueAtTime(vol||.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.01)}catch(e){}}
+
+/* "กริ๊งๆ" bell ring (TUM 15 Dec): two quick strikes of a small metal bell. Inharmonic bell partials (1, 2.76, 5.4, 8.9)
+   with a fast attack and long decay, plus a ~16 Hz shimmer so it sounds like the bell is shaking. Pitch climbs with the hit count. */
+function bellRing(f){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const t0=AC.currentTime,out=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();out.gain.value=1;
+ lfo.frequency.value=16;lg.gain.value=.35;lfo.connect(lg);lg.connect(out.gain);out.connect(AC.destination);
+ const P=A.low?[[1,.06,.55],[2.76,.025,.3]]:[[1,.06,.6],[2.76,.03,.38],[5.4,.016,.22],[8.93,.008,.12]];
+ [[0,1],[.075,.7]].forEach(([dt,amp])=>{const t=t0+dt;for(const [r,v,d] of P){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*r*(dt?1.003:1);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*amp,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02)}});
+ lfo.start(t0);lfo.stop(t0+.7)}catch(e){}}
 
 /* pre-rendered offscreen sprites: zero per-frame shadowBlur, zero ctx.font style invalidation on main canvas */
 const SCACHE={};
@@ -174,6 +184,7 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
 /* ---------- public ---------- */
 function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',ic:'🔥',el:'fire'};o.to=o.to||{n:'Zephyra',en:'ZEPHYRA',ic:'🌪',el:'wind'};
  const T=o.tx||(s=>s),low=document.documentElement.classList.contains('low'),root=build(o);document.body.appendChild(root);
+ const irisBg=document.createElement('div');irisBg.className='wp-irisbg';document.body.insertBefore(irisBg,root);/* black behind the circle transitions */
  /* pause background Pixi stage & hide #app behind fullscreen WARP so zero background style/paint/ticker runs */
  try{window.FX&&FX.sleep&&FX.sleep()}catch(e){}
  const mainEl=document.querySelector('main');const prevDisp=mainEl?mainEl.style.display:'';if(mainEl)mainEl.style.display='none';
@@ -182,7 +193,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   pulseBtn:$(root,'.wp-pulse'),pulsePct:$(root,'.wp-pulse-pct'),pulseRing:$(root,'.wp-ring'),
   fill:$(root,'.wp-fill'),dot:$(root,'.wp-dot'),mid:$(root,'.wp-mid'),center:$(root,'.wp-center'),buff:$(root,'.wp-buff'),
   radio:$(root,'.wp-radio'),radioImg:$(root,'.wp-radio img'),radioTxt:$(root,'.wp-radio .wp-txt')};
- const s={o,done,T,low,root,cv,ctx,dom,mainEl,prevDisp,W:0,H:0,DPR:1,state:'idle',t:0,coins:0,o2:0,kills:0,dmg:0,pulse:45,shake:0,stop:0,flash:0,gateY:-280,muted:!!o.mute,
+ const s={o,done,T,low,root,irisBg,cv,ctx,dom,mainEl,prevDisp,W:0,H:0,DPR:1,state:'idle',t:0,coins:0,o2:0,kills:0,dmg:0,pulse:45,shake:0,stop:0,flash:0,gateY:-280,muted:!!o.mute,
   ship:{x:0,y:0,tx:0,ty:0,vx:0,hull:CFG.hullMax,inv:0,spread:1,spT:0,od:0,cd:0,wcd:0},
   B:new Pool(),EB:new Pool(),E:new Pool(),BL:new Pool(),PK:new Pool(),L:new Pool(),FX:new Pool(),POP:new Pool(),
   stars:[],keys:{},touch:null,tid:null,raf:0,last:performance.now(),sp:{m:.5,pod:3.4,dr:7.2,las:18,fin:0},nt:{p2:0,p3:0},
@@ -225,18 +236,28 @@ function pop(x,y,text,c,size){const s=A;if(s.POP.a.length>18)s.POP.kill(0);s.POP
 function burst(x,y,c,n,spd){const s=A,cap=s.low?90:220;n=s.low?Math.ceil(n/2):n;for(let i=0;i<n&&s.FX.a.length<cap;i++){const a=Math.random()*6.283,v=(.35+Math.random()*.85)*spd;
  s.FX.add({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*3.5,c,life:.35+Math.random()*.35,max:.7})}}
 
-/* launch / landing clips (ImagineArt Seedance draft, TUM picked 15 Dec 2026). Fullscreen <video> over the minigame; tap, click, Space or Enter skips.
+/* launch / landing clips (ImagineArt Seedance draft upscaled to 1080p, TUM picked 15 Dec 2026). Fullscreen <video> over the minigame; tap, click, Space or Enter skips.
    Off on html.low and ?wpcine=0. Same ship art as the in-game sprite. */
 const CINE={launch:'art/warp/launch.mp4',land:'art/warp/land.mp4'};
 function cineOk(){const s=A;return s&&!s.low&&!/[?&]wpcine=0/.test(location.search)}
+/* circle iris transition (TUM 15 Dec): clip el to a circle around (cx,cy) and ease its radius r0 -> r1. JS-driven, no CSS keyframes. */
+function iris(el,cx,cy,r0,r1,ms,cb){const t0=performance.now(),big=Math.hypot(innerWidth,innerHeight);
+ const st=()=>{const k=Math.min(1,(performance.now()-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,r=Math.max(0,r0+(r1-r0)*e);
+  el.style.clipPath=`circle(${r.toFixed(1)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px)`;if(k<1)requestAnimationFrame(st);else{if(r1>=big)el.style.clipPath='';if(cb)cb()}};st()}
+const IRIS_MS=520;
+function bigR(){return Math.hypot(innerWidth,innerHeight)}
 function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
  const v=document.createElement('video'),wrap=document.createElement('div');wrap.className='wp-cine';v.src=CINE[key];v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
  v.muted=s.muted;v.volume=s.vol==null?.8:s.vol;wrap.appendChild(v);const tip=document.createElement('span');tip.className='wp-cine-skip';tip.textContent=s.T('แตะเพื่อข้าม');wrap.appendChild(tip);
- s.root.appendChild(wrap);let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(guard);s.cine=null;wrap.classList.add('out');setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();wrap.remove()},260);cb()};
+ document.body.appendChild(wrap);/* outside the (clipped) minigame root */let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(guard);s.cine=null;wrap.classList.add('out');setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();wrap.remove()},260);cb()};
  s.cine=end;v.onended=end;v.onerror=end;wrap.onpointerdown=e=>{e.preventDefault();end()};
+ /* open from a dot in the middle; close back to the middle just before the clip ends */
+ const cx=innerWidth/2,cy=innerHeight/2;iris(wrap,cx,cy,0,bigR(),IRIS_MS);let closing=false;
+ v.ontimeupdate=()=>{if(!closing&&v.duration&&v.currentTime>=v.duration-IRIS_MS/1000-.05){closing=true;iris(wrap,cx,cy,bigR(),0,IRIS_MS,end)}};
  const guard=setTimeout(end,9000);/* never strand the player if the clip stalls */
  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(end)})}
-function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');cine('launch',()=>{s.launched=2;start()});return}
+function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');
+  const p=s.ship;iris(s.root,p.x,p.y,bigR(),0,IRIS_MS,()=>{cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)})});return}
  s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
@@ -284,9 +305,9 @@ function finish(emer,skip){const s=A;if(!s||s.state==='done')return;s.state='don
  $(s.root,'.wp-e1').textContent='+'+coins;$(s.root,'.wp-e2').textContent=`+${s.end.o2} O₂`;$(s.root,'.wp-e3').textContent=String(s.kills);
  $(s.root,'.wp-end').classList.remove('hide')}
 
-function land(){const s=A;if(!s||s.state!=='done'||s.cine)return;if(!s.landed&&cineOk()){s.landed=1;if(s.bgm)s.bgm.pause();cine('land',land2);return}land2()}
+function land(){const s=A;if(!s||s.state!=='done'||s.cine)return;if(!s.landed&&cineOk()){s.landed=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-end').classList.add('hide');iris(s.root,s.W/2,Math.max(60,Math.min(s.H-60,s.gateY)),bigR(),0,IRIS_MS,()=>{cine('land',land2)});return}/* the ship is inside the warp gate now: close on the gate */land2()}
 function land2(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;if(s.bgm){s.bgm.pause();s.bgm.removeAttribute('src');s.bgm.load()}cancelAnimationFrame(s.raf);clearTimeout(s.tid);
- s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;s.root.remove();A=null;if(done)done(res)}
+ s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;s.root.remove();s.irisBg.remove();A=null;if(done)done(res)}
 
 /* ---------- HUD (cached DOM refs; write only on change; zero forced reflow) ---------- */
 function hud(){const s=A,d=s.dom,p=s.ship;
@@ -353,7 +374,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  for(let i=Ba.length-1;i>=0;i--){const b=Ba[i];b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y<-40||b.x<-40||b.x>W+40){B.kill(i);continue}
   let used=false;
   if(!b.wb)for(const bl of BL){const dx=b.x-bl.x,dy=b.y-bl.y,rr=bl.r+12;if(dx*dx+dy*dy<rr*rr){if(bl.cd>0)continue;/* cooldown: bullet passes through */
-    bl.h++;bl.cd=CFG.bellCD;bl.vy=-175;bl.vx=(W/2-bl.x)*.32+(Math.random()-.5)*40;bl.spin=12;sfx(BELL_SCALE[Math.min(bl.h,6)],.16,'triangle',.11);
+    bl.h++;bl.cd=CFG.bellCD;bl.vy=-175;bl.vx=(W/2-bl.x)*.32+(Math.random()-.5)*40;bl.spin=12;bellRing(BELL_SCALE[Math.min(bl.h,6)]*2);
     const t=bellTier(bl.h);burst(bl.x,bl.y,t.c,8,130);if(bl.h===2)pop(bl.x,bl.y-26,'ปืนกระจาย!',t.c,17);else if(bl.h===4)pop(bl.x,bl.y-26,'เกราะ +8 O₂',t.c,17);else if(bl.h===6)pop(bl.x,bl.y-26,'★ OVERDRIVE!',t.c,17);
     if(!b.pc){used=true;break}}}
   if(used){B.kill(i);continue}
