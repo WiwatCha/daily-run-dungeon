@@ -257,7 +257,7 @@ function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
  const guard=setTimeout(end,9000);/* never strand the player if the clip stalls */
  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(end)})}
 function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');
-  const p=s.ship;iris(s.root,p.x,p.y,bigR(),0,IRIS_MS,()=>{cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)})});return}
+  /* TUM 15 Dec: launch clip FIRST, then the circle transition opens the minigame (the minigame screen used to show for a moment before the clip) */s.root.style.clipPath='circle(0px at 50% 50%)';cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)});return}
  s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
