@@ -2272,6 +2272,7 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam(),chq=hChain(tm);if(tm.length)o.crew=tm.filter(id=>HSK[id]).map(id=>`${id}~${CARDS[id].n}~${HSK[id][0]}~${chq&&hSq(id)===chq?1:0}~${hSq(id)}`).join(',');
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}~${hFull(tm)?1:0}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';{const pl=PLANETS[run.pi||0];if(pl&&pl.el){o.bg=pl.el;if(F.bgv===undefined)F.bgv=hBgPick(pl.el,F.type);if(F.bgv)o.bgv=F.bgv}}/* TUM 14 Dec: backdrop follows the planet's theme; 15 Dec: several scenes per planet, never the same twice in a row */if(F.opt&&F.opt.gate)o.lim=String(HGATE);
+ {/* UI-01 (Gemini AAA): stage strip + O₂ chip in the fight HUD, real run data */const pl=PLANETS[run.pi||0];if(pl)o.stg=`${TX(pl.n)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:(run.room||0)+1}/${run.G?run.G.length:'?'} · ${F.type==='boss'?'BOSS':F.type==='elite'?'ELITE':'NORMAL'}`;if(run.o2!=null&&run.o2max)o.o2=String(Math.round(100*run.o2/run.o2max))}
  F.hd=1;S.screen='fight';render();
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
   F.hT=+d.T||0;/* fight stats (PERFECT parries, SUPERNOVAs, hits taken): Captain's Log totals + kept on the fight for the result screen */
