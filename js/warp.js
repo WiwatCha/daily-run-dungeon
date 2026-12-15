@@ -40,6 +40,8 @@ function sprite(src,w,h,dpr,round){const key=src+'|'+w+'|'+dpr+'|'+(round?1:0),c
   g.strokeStyle='#ffd466';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,w/2-1,0,7);g.stroke()}
  else{const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;g.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
  return c[key]=cv}
+/* star-fighter art (four-point star, ImagineArt, TUM picked design 3 on 15 Dec 2026); vector sprite below is the fallback until it loads */
+const SHIP_ART='art/warp/ship.webp';
 /* ARK LUMEN seen from above, drawn once (the ARK art is a full scene, not a sprite) */
 function shipSprite(dpr){const k='ship'+dpr;if(sprite[k])return sprite[k];const w=80,h=92,cv=document.createElement('canvas');cv.width=w*dpr;cv.height=h*dpr;
  const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(w/2,h/2);
@@ -184,7 +186,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;au.volume=s.muted?0:s.vol;bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
  ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);
- for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);
+ for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
  /* controls */
@@ -448,8 +450,10 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
   if(p.inv>0&&Math.floor(p.inv*18)%2===0)c.globalAlpha=.42;
   if(p.od>0||p.spread>1){const f=p.od>0?p.od/CFG.odSec:p.spT/CFG.spreadSec;c.strokeStyle=p.od>0?'#ff5fd2':'#38f2ff';c.lineWidth=3.5;c.beginPath();c.arc(0,0,50,-Math.PI/2,-Math.PI/2+6.283*Math.max(0,f));c.stroke()}
   const fl=22+Math.random()*14+(p.od>0?18:0),fg=c.createLinearGradient(0,36,0,36+fl);fg.addColorStop(0,'#fff');fg.addColorStop(.4,p.od>0?'#ff5fd2':'#38f2ff');fg.addColorStop(1,'rgba(56,242,255,0)');
-  c.fillStyle=fg;c.beginPath();c.moveTo(-11,36);c.lineTo(-7,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(7,36+fl);c.lineTo(11,36);c.fill();
-  c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
+  const SI=img(SHIP_ART),art=SI.complete&&SI.naturalWidth>0;
+  c.fillStyle=fg;if(art){c.beginPath();c.moveTo(-9,36);c.lineTo(-6,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(6,36+fl);c.lineTo(9,36);c.fill()}
+  else{c.beginPath();c.moveTo(-11,36);c.lineTo(-7,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(7,36+fl);c.lineTo(11,36);c.fill()}
+  if(art)c.drawImage(SI,-46,8-47,92,92);else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
   c.fillStyle='#fff';c.beginPath();c.arc(0,8,4.5,0,6.283);c.fill();/* hitbox core */
   const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?48:-48;if(im)c.drawImage(im,wx-15,4+wy-15,30,30);else{c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}});
   for(let q=s.wings.length;q<2;q++){const wx=q?48:-48;c.fillStyle='#ffd466';c.beginPath();c.arc(wx,10+wy,6,0,6.283);c.fill()}
