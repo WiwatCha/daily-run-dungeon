@@ -11,6 +11,8 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const sleep=ms=>window.__auto?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const FX=window.FX;
 // ----- profile & growth -----
+/* TUM 15 Dec: ONE gem icon for Stellar Crystal on every screen (was 💠 / 💎 emoji / svg, differs per OS) */
+const GEM='<img class="gem" src="art/ui_gem.svg" alt="💎" draggable="false">';
 const P=Object.assign({xp:{},tut:0,assist:false,mute:false,music:true},LS.get('ddr3-prof')||{});if(!P.camp)P.camp={clone:37,frag:0,clear:[],seen:{},open:0,crew:0};if(!P.camp.hard)P.camp.hard=[];if(!P.camp.night)P.camp.night=[];if(!P.mat)P.mat={scrap:0,cry:0};if(!P.gear)P.gear={};if(!P.ship)P.ship={o2:0,med:0,trn:0,slv:0};const saveP=()=>{LS.set('ddr3-prof',P);LS.set('ddr3-autot',Date.now())};
 if(!P.libSeen){P.libSeen={};Object.keys(P.tips||{}).forEach(k=>{if(k.slice(0,2)==='n_')P.libSeen[k.slice(2)]=1})}// v63: lessons already seen before the 📖 red dot existed count as read
 if(P.tutP==null)P.tutP=P.tut?2:0;// v41: tutorial parts done (1 = basics fight, 2 = LINK/ult briefing, 3 = fever/dodge/boss seal briefing)
