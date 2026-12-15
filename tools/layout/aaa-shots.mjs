@@ -44,6 +44,12 @@ const SCREENS={
  sword:`S={screen:'hsword'};render()`,
  planet:`S={screen:'planet',pi:3};render()`,
  cmap:`campStart(3);render()`,
+ pclear:`campStart(3);S.alive=true;S.done=true;S.screen='cend';S.newCap=null;S.capShown=true;S.firstClear=true;S.growth=[];S.run.loot={scrap:1250,cry:3};S.run.score=4820;S.run.bres={T:38,st:{pf:6,nova:2,hits:0},hp:5,max:6,type:'boss'};render()`,
+ chip:`campStart(3);S.hres={T:52,st:{pf:3,nova:1,hits:1},hp:4,max:6,type:'fight'};S.loot={sc:24,cr:0,xp:8};S.gateOk=false;S.hch=hChipOpts();S.screen='hchip';render()`,
+ story:`campStart(0);story(PLANETS[0].intro,()=>{});S.story.i=0;render()`,
+ story2:`campStart(0);story(PLANETS[0].intro,()=>{});S.story.i=1;render()`,
+ storys:`campStart(0);story(PLANETS[0].pre,()=>{});S.story.i=0;render()`,
+ storyc:`campStart(0);story(PLANETS[0].pre,()=>{});S.story.i=2;render()`,
  defeat:`campStart(3);S.alive=false;S.done=true;S.screen='cend';S.growth=[];S.newCap=null;S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
 };
 const SCR=(arg('--screens')||Object.keys(SCREENS).join(',')).split(',');
@@ -69,7 +75,7 @@ for(const sz of SIZES){if(only&&!only.split(',').includes(sz.k))continue;
       const sh=c.boxShadow&&c.boxShadow!=='none';if(bw||sh)out.push(`clip+${bw?'border':'shadow'}: ${nm(e)}${ps||''}`)}}
     if(/^(BUTTON|SPAN|B|SMALL|P|EM|I|LABEL)$/.test(e.tagName)&&cs.overflow!=='visible'&&e.scrollHeight>=e.clientHeight+3&&e.clientHeight>0&&/[฀-๿]/.test(e.textContent))out.push(`warn thai may clip: ${nm(e)} "${e.textContent.trim().slice(0,30)}"`)}
    /* GDD §0: removed systems must not show up as words on screen (UI-09) */
-   const tx=document.body.innerText||'',m=tx.match(/[^\n]{0,24}(การ์ด|เด็ค|LINK|Energy|ปืน|กาชา|ชนะทาง)[^\n]{0,24}/g);if(m)m.slice(0,6).forEach(x=>out.push('removed-system word: '+x.trim()));
+   const tx=(document.body.innerText||'').replace(/COMMS LINK|HOLOLINK/g,''),m=tx.match(/[^\n]{0,24}(การ์ด|เด็ค|LINK|Energy|ปืน|กาชา|ชนะทาง)[^\n]{0,24}/g);if(m)m.slice(0,6).forEach(x=>out.push('removed-system word: '+x.trim()));
    return[...new Set(out)]});
   /* frames already scheduled for a later phase of the AAA plan: reported, not failed */
   const LATER=[[/msn-/,'UI-14 (phase 4)']];bad.forEach((x,i)=>{const l=LATER.find(([r])=>r.test(x));if(l&&!x.startsWith('warn'))bad[i]='warn later '+l[1]+': '+x});
