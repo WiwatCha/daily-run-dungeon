@@ -53,6 +53,8 @@ shows what each cost is worth). Compare with the last saved baseline in `tools/p
 
 After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
 takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
+**Battle animation strips** (`art/foes/anim/<id>/`, `art/heroes/anim/<id>/`, `art/heroes/c37_anim/`): after adding or changing any strip, run
+`python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
 After any change to the Star Hoard fight (`proto/star-hoard/`), also run `node tools/playtest/path-release-audit.mjs` (fails if releasing stars along a drawn path
 produces NaN or an error, or if one draw error stops the fight loop: that froze the game on 15 Dec).
 After any change to QTE timing or the music/beat map, also run `node tools/playtest/beat-audit.mjs --synth` (fails if QTE strikes drift off the music beat:
