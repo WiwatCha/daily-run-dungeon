@@ -140,7 +140,9 @@ function burst(x,y,c,n=10,sp=240){for(let i=0;i<n;i++){const a=Math.random()*6.2
 function fire(a,sp=1,k='n'){const bt=BT[k],dx=Math.cos(a),dy=Math.sin(a),v=270*S*sp*bt.sp;const o=EO();B.push({x:o.x,y:o.y,vx:dx*v,vy:dy*v,k,r:bt.r*S,t:0});
 if(!seen[k]&&k!=='n'&&k!=='eat'){seen[k]=1;say(o.x,o.y+(PT()?70:-90)*S,`ใหม่! ${bt.nm} ปัดได้ ★${bt.v}`,k==='shl'?'#ffb347':'#ffd76a',20,1.8)}}
 function clip(n){if(fani(n==='pods'?'shoot_nova_shell':n,n==='pods'?2:0))return;if(LV.foe!=='hornet')return;E.clip={n,t:0}}
-function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}E.mel={t:d,d,first};if(next)return;if(first)say(P.x,P.y-110*S,'ศัตรูพุ่งมาฟัน! วงหดถึงวงทอง = '+DV('กด SPACE!','แตะปุ่ม ปัด!'),'#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,'⚔ ฟันประชิด!','#ff5a6e',22,1)}
+/* TUM 15 Dec: the slowed-down, longer first lunge only on the first planet (pi 0); later planets lunge at full speed */
+const SLOWF=!MAIN||(+QS.get('pi')||0)===0;
+function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first&&SLOWF?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}E.mel={t:d,d,first:first&&SLOWF};if(next)return;if(first)say(P.x,P.y-110*S,'ศัตรูพุ่งมาฟัน! วงหดถึงวงทอง = '+DV('กด SPACE!','แตะปุ่ม ปัด!'),'#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,'⚔ ฟันประชิด!','#ff5a6e',22,1)}
 function aim(off=0,sp=1,k){const o=EO();return fire(Math.atan2(P.y-o.y,P.x-o.x)+off,sp,k)}
 function onBeat(acc){bc++;const low=E.hp<E.max*.4,fast=BL<.45;if(!AUD||AUD.paused)tone(bc%4?520:780,.05,'square',.02);
 if(E.stun>0||E.mel)return;if(LV.boss&&!E.p2&&E.hp<E.max*.5){E.p2=1;fani('phase2_transform');shake=20;flash=.3;say(E.x,E.y+(PT()?140:-140)*S,(LV.p2||'PHASE 2! สการ์เล็ตคลั่ง'),'#ff2e4d',32,1.8);sfx('mboom',1)}const ev=E.p2||RS.has('rush')?(fast?bc%2===0:true):(fast?bc%4===0:bc%2===0);
