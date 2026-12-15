@@ -52,4 +52,13 @@ deb=lp(deb,9000)
 up=sweep(600,2400,.25)*ex(.25,8)  # bright "energy release" zap on top
 ek=mix((crk,0,.9),(sub,0,1.3),(body,0,1.0),(up,0,.25),(pops[0],.22,.7),(pops[1],.41,.55),(pops[2],.63,.45),(deb,.15,.35))
 save('ekill',sat(ek/np.max(np.abs(ek)),2.2))
+# 4) scrit: critical slash on a stunned enemy (TUM 15 Dec: heavier, more satisfying). Metal clang + slice hiss + sub punch + bass drop + bright ring tail.
+clang=bell(523,.9,5.5,((1,1),(2.41,.7),(3.87,.5),(5.93,.35),(8.1,.2)))
+slice=hp(noise(.18),3500)*ex(.18,22)*np.linspace(.3,1,int(SR*.18))**2
+punch=sweep(150,38,.45)*ex(.45,7)
+kick=sat(sweep(90,30,.25)*ex(.25,12),3)
+body=lp(noise(.35),1200)*ex(.35,14)
+ring=bell(2093,1.0,4,((1,1),(1.5,.6),(2.0,.35)))
+sc=mix((slice,0,.55),(clang,.06,.75),(punch,.06,1.4),(kick,.06,1.1),(body,.06,.7),(ring,.1,.28))
+save('scrit',sat(sc/np.max(np.abs(sc)),2.0))
 print('ok')
