@@ -107,6 +107,8 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  filter:drop-shadow(0 0 28px rgba(185,117,255,.36)) drop-shadow(0 28px 40px rgba(0,0,0,.85))}
 .bridge .br-mate{right:0;height:92%;z-index:1;pointer-events:auto;cursor:pointer;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,120,200,.25)) drop-shadow(0 16px 24px #000);animation:brbreathe 5.2s ease-in-out infinite;transform-origin:50% 100%;transition:filter .4s}
 .bridge .br-mate.m1{display:none}
+/* chest jiggle canvas (js/mate-jiggle.js) sits on top of its <img>, which stays under it for the glow and the taps */
+.bridge .br-jg{position:absolute;bottom:auto;z-index:1;pointer-events:none}
 .bridge .br-mate.blush{filter:brightness(1.05) drop-shadow(0 0 18px #ff7ab8) drop-shadow(0 16px 24px #000);animation:mateshy .5s ease-in-out 2}
 
 /* ---------- Next Mission launch pod ---------- */
