@@ -44,7 +44,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),ov=document.getEleme
 let W,H,S,dpr;
 let SW,SH,L={fx:0,fy:0,k:1,fw:600,fh:800,land:true};const FW=600,FH=800,TB=64;
 function rs(){dpr=Math.min(2,devicePixelRatio||1);SW=innerWidth;SH=innerHeight;cv.width=SW*dpr;cv.height=SH*dpr;W=FW;H=FH;S=.9;
-const land=SW>=SH*.9;let k=land?Math.min(SH/FH,(SW-340)/FW):Math.min(SW/FW,(SH-TB-150)/FH);k=Math.max(k,.2);const fw=FW*k,fh=FH*k;L={k,fw,fh,land,fx:(SW-fw)/2,fy:land?(SH-fh)/2:TB}}
+const land=SW>=SH*.9,GT=/* TUM 15 Dec: time gate timer gets its own strip above the field so it never covers the enemy (portrait); landscape puts it outside the field: PC wide = left wing under SUIT HP, others = right wing */(+new URLSearchParams(location.search).get('lim')||0)>0&&!land?74:0;let k=land?Math.min((SH-GT)/FH,(SW-340)/FW):Math.min(SW/FW,(SH-TB-GT-150)/FH);k=Math.max(k,.2);const fw=FW*k,fh=FH*k;L={k,fw,fh,land,gt:GT,fx:(SW-fw)/2,fy:land?GT+(SH-GT-fh)/2:TB+GT}}
 addEventListener('resize',rs);rs();
 const bg=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
 let AC=null;const GH=/\/proto\//.test(location.pathname);const SROOT=GH?'../../audio/sfx/':'sfx/';
@@ -493,24 +493,24 @@ let gTk=-1;const GFAST=1.06;
 function gTick(hi){if(!AC||!SV||BOT>=0)return;try{const t=AC.currentTime,o=AC.createOscillator(),v=AC.createGain();o.type='square';o.frequency.value=hi;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.09*SV,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+.1)}catch(e){}}
 function gateTempo(r){if(AUD&&AUD.playbackRate!==r)try{AUD.playbackRate=r}catch(e){}}
 function gateChip(){if(!GLIM)return;const rm=GLIM-T,ok=rm>0,warn=ok&&rm<=10,sec=Math.ceil(Math.max(0,rm)),fr=warn?rm-Math.floor(rm):0,beatP=warn?Math.pow(fr,3):0;
- if(!ok&&!gLate){gLate=1;gateTempo(1);say(W/2,H*.3,'ประตูเวลาปิดแล้ว · ชนะได้ O₂ +10','#ff8a5a',22,1.8)}
- if(run&&warn&&sec!==gTk){gTk=sec;gTick(660+(10-sec)*70);if(sec<=3)setTimeout(()=>gTick(1320),160);gateTempo(GFAST);if(sec===10)say(W/2,H*.3,'เหลือ 10 วิ! รีบปล่อยดาว','#ff3858',26,1.4)}
+ if(!ok&&!gLate){gLate=1;gateTempo(1)}
+ if(run&&warn&&sec!==gTk){gTk=sec;gTick(660+(10-sec)*70);if(sec<=3)setTimeout(()=>gTick(1320),160);gateTempo(GFAST)}
  if(!run)gateTempo(1);
- const c=!ok?'#ff8a5a':warn?'#ff3858':'#38f2ff',cx=L.fx+L.fw/2,w=ok?Math.max(150,Math.min(230,L.fw*.42)):Math.max(150,Math.min(200,L.fw*.36)),h=ok?86:30,x=cx-w/2,y=L.fy+(L.land?8:6);
+ const c=!ok?'#ff8a5a':warn?'#ff3858':'#38f2ff',strip=L.gt>0,WG=!strip&&wideOn()&&GW,rx=L.fx+L.fw,w=WG?GW[2]:strip?(ok?Math.min(320,SW-24):Math.min(230,SW-24)):SW-rx-32,h=ok?(WG?96:64):30,x=WG?GW[0]:strip?SW/2-w/2:rx+16,y=WG?GW[1]:strip?TB+(L.gt-h)/2:150,cx=x+w/2,BIG=WG&&ok;
  /* red screen edges: stronger each second, pulse on every tick */
  if(warn&&run){const a=(.32+.5*(1-rm/10))*(.55+.45*beatP),e=Math.min(SW,SH)*.16;g.save();
   const ed=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,`rgba(255,30,60,${a})`);gr.addColorStop(1,'rgba(255,30,60,0)');g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)};
   ed(0,0,0,e,0,0,SW,e);ed(0,SH,0,SH-e,0,SH-e,SW,e);ed(0,0,e,0,0,0,e,SH);ed(SW,0,SW-e,0,SW-e,0,e,SH);
   g.strokeStyle=`rgba(255,56,88,${.5+.5*beatP})`;g.lineWidth=4;g.strokeRect(2,2,SW-4,SH-4);g.restore()}
- /* let the fight show through when the hero or the enemy is under the timer */
- const und=[[P.x,P.y],[E.x,E.y]].some(q=>{const sx=L.fx+q[0]*L.k,sy=L.fy+q[1]*L.k;return sx>x-30&&sx<x+w+30&&sy<y+h+40});
- g.save();g.fillStyle=warn?`rgba(40,4,12,${und?.4:.82})`:`rgba(6,14,28,${und?.35:.78})`;cham(x,y,w,h,g.fillStyle,1);g.lineWidth=warn?2+2*beatP:1.5;cham(x,y,w,h,c,0);
+ g.save();g.fillStyle=warn?'rgba(40,4,12,.9)':'rgba(6,14,28,.85)';cham(x,y,w,h,g.fillStyle,1);g.lineWidth=warn?2+2*beatP:1.5;cham(x,y,w,h,c,0);
  g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.moveTo(x+w-16,y);g.lineTo(x+w,y);g.lineTo(x+w,y+16);g.moveTo(x,y+h-16);g.lineTo(x,y+h);g.lineTo(x+16,y+h);g.stroke();
- g.textAlign='center';{const t=ok?'⏱ ประตูเวลา · ชนะทัน O₂ +25':'⏱ เกินเวลา · ชนะได้ O₂ +10';g.font="700 12px 'Chakra Petch',Kanit";const fs=Math.max(9,Math.min(12,12*(w-18)/g.measureText(t).width));g.font=`700 ${fs.toFixed(1)}px 'Chakra Petch',Kanit`;g.fillStyle=c;g.fillText(t,cx,y+(ok?17:h/2+5))}
- if(!ok){g.restore();return}
- const sz=Math.round(44*(1+.22*beatP));g.font=`700 ${sz}px 'Chakra Petch'`;if(warn){g.shadowColor='#ff3858';g.shadowBlur=14}g.fillStyle=!ok?c:warn?'#ff5a6e':'#fff';g.fillText(String(sec),cx,y+60+(sz-44)*.35);g.shadowBlur=0;
- /* draining bar: 45° slanted segments, one per 3 s */
- const n=15,bw=w-28;segBar(x+14,y+h-16,bw,8,n,Math.ceil(n*Math.max(0,rm)/GLIM),warn?(i=>i%2?'#ffd466':'#ff3858'):'#38f2ff',warn?'rgba(255,56,88,.18)':'rgba(56,242,255,.15)');
+ if(!ok){g.textAlign='center';const t='⏱ เกินเวลา · ชนะได้ O₂ +10';g.font="700 13px 'Chakra Petch',Kanit";g.fillStyle=c;g.fillText(t,cx,y+h/2+5);g.restore();return}
+ /* left: what the gate is; right: big seconds; bottom: draining bar */
+ const nw=Math.min(BIG?90:96,w*.36),lx=x+14,lw=w-nw-28;g.textAlign='left';
+ const fit=(t,f,mx)=>{g.font=`700 ${f}px 'Chakra Petch',Kanit`;const m=g.measureText(t).width;if(m>mx)g.font=`700 ${Math.max(9,f*mx/m).toFixed(1)}px 'Chakra Petch',Kanit`};
+ fit('⏱ ประตูเวลา',BIG?17:15,lw);g.fillStyle=c;g.fillText('⏱ ประตูเวลา',lx,y+(BIG?30:24));fit('ชนะทัน O₂ +25',BIG?15:13,lw);g.fillStyle='rgba(232,246,255,.9)';g.fillText('ชนะทัน O₂ +25',lx,y+(BIG?56:43));
+ const B0=BIG?60:42,sz=Math.round(B0*(1+.22*beatP));g.textAlign='right';g.font=`700 ${sz}px 'Chakra Petch'`;if(warn){g.shadowColor='#ff3858';g.shadowBlur=14}g.fillStyle=warn?'#ff5a6e':'#fff';g.fillText(String(sec),x+w-14,y+(BIG?66:46)+(sz-B0)*.3);g.shadowBlur=0;
+ const n=15;segBar(x+14,y+h-12,w-28,6,n,Math.ceil(n*Math.max(0,rm)/GLIM),warn?(i=>i%2?'#ffd466':'#ff3858'):'#38f2ff',warn?'rgba(255,56,88,.18)':'rgba(56,242,255,.15)');
  g.restore()}
 function panel(x,y,w,h,c){g.fillStyle='rgba(6,14,28,.72)';cham(x,y,w,h,g.fillStyle,1);g.strokeStyle=c||'rgba(56,242,255,.28)';g.lineWidth=1;cham(x,y,w,h,g.strokeStyle,0);
  g.strokeStyle=c||'#38f2ff';g.lineWidth=2;g.beginPath();g.moveTo(x+w-14,y);g.lineTo(x+w,y);g.lineTo(x+w,y+14);g.moveTo(x,y+h-14);g.lineTo(x,y+h);g.lineTo(x+14,y+h);g.stroke()}
@@ -525,7 +525,7 @@ function hudWide(pulse,mood){const pad=24,lw=L.fx-pad*2,rx=L.fx+L.fw+pad,rw=SW-r
  let y=ay+av+28;g.font="700 13px 'Chakra Petch'";g.fillStyle=hc;g.fillText('SUIT HP',pad,y);g.font="700 34px 'Chakra Petch'";g.textAlign='right';g.fillText(P.hp+' / '+PMAX,pad+av,y+6);g.textAlign='left';
  segBar(pad,y+14,av,22,PMAX,P.hp,hc,'rgba(94,240,255,.13)');
  if(hf<=.25&&run){g.globalAlpha=.4+.4*pulse;g.strokeStyle='#ff3858';g.lineWidth=2;g.strokeRect(pad-4,y+10,av+8,30);g.globalAlpha=1}
- y+=62;if(CREWL.length){g.font="700 13px 'Chakra Petch'";g.fillStyle='#38f2ff';g.fillText('SQUAD',pad,y);y+=10;
+ y+=62;if(GLIM){GW=[pad,y-8,av];y+=114}if(CREWL.length){g.font="700 13px 'Chakra Petch'";g.fillStyle='#38f2ff';g.fillText('SQUAD',pad,y);y+=10;
   for(const c of CREWL){const r=22,cx=pad+r,cy=y+r+4,ci=CRIM[c.id];g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();g.fillStyle='#0d2340';g.fillRect(cx-r,cy-r,2*r,2*r);if(ci&&ci.complete&&ci.naturalWidth){const s=2*r/ci.naturalWidth;g.drawImage(ci,cx-r,cy-r,2*r,ci.naturalHeight*s)}g.restore();
    let rdy=1;if(c.k==='blk'){rdy=P.sgt>0?1-P.sgt/KIT.blk:1}else if(c.k==='heal'){rdy=(P.cp||0)/Math.max(1,Math.round(KIT.heal))}
    g.strokeStyle='rgba(56,242,255,.2)';g.lineWidth=3;g.beginPath();g.arc(cx,cy,r+3,0,7);g.stroke();g.strokeStyle=rdy>=1?'#2cf5ac':'#38f2ff';g.beginPath();g.arc(cx,cy,r+3,-Math.PI/2,-Math.PI/2+6.283*Math.min(1,rdy));g.stroke();
@@ -537,7 +537,7 @@ function hudWide(pulse,mood){const pad=24,lw=L.fx-pad*2,rx=L.fx+L.fw+pad,rw=SW-r
  if(DUO){ES.slice().sort((a,b)=>a.sni-b.sni).forEach((e,q)=>{const yy=y+30+q*44,tg=tgtE()===e&&ES.length>1;g.font="700 19px 'Chakra Petch',Kanit";g.fillStyle=e.col;g.fillText(DSN[e.sni]+' '+dNm(e)+(e.mel&&!e.mel.done?'  ⚔':''),rx,yy);if(tg){g.fillStyle='#ffd76a';g.font="700 12px 'Chakra Petch',Kanit";g.textAlign='right';g.fillText('◎ เป้าดาว',rx+rw,yy);g.textAlign='left'}segBar(rx,yy+8,rw,13,24,Math.ceil(24*Math.max(0,e.hp/e.max)),e.col,'rgba(255,255,255,.1)')})}else{
  g.font="700 30px 'Chakra Petch',Kanit";g.fillStyle='#fff';g.fillText(LV.name,rx,y+34);
  segBar(rx,y+48,rw,20,24,Math.ceil(24*Math.max(0,E.hp/E.max)),'#ff3858','rgba(255,56,88,.13)');g.textAlign='right';g.font="700 14px 'Chakra Petch'";g.fillStyle='#ffb3c0';g.fillText(Math.ceil(Math.max(0,E.hp))+' / '+E.max,rx+rw,y+88);g.textAlign='left'}
- y+=112;const n=stars.length,k=Math.min(9,n),full=n>=SNN;panel(rx,y,rw,206,full?'#ffd466':null);GW=[rx,y+222,rw];
+ y+=112;const n=stars.length,k=Math.min(9,n),full=n>=SNN;panel(rx,y,rw,206,full?'#ffd466':null);
  g.font="700 13px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText('STAR HOARD',rx+14,y+22);g.font="700 54px 'Chakra Petch'";g.fillStyle=full?'#ffd466':'#fff';g.fillText('★ '+k+' / 9',rx+14,y+80);
  g.font="600 17px Kanit";g.fillStyle='rgba(232,246,255,.85)';g.fillText('ปล่อยตอนนี้',rx+14,y+110);g.font="700 30px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText(String(dmgPrev()),rx+14,y+142);
  if(full){g.globalAlpha=.6+.4*pulse;g.font="700 18px 'Chakra Petch'";g.fillStyle='#ffd466';g.fillText('✦ SUPERNOVA READY!',rx+14,y+186);g.globalAlpha=1}
