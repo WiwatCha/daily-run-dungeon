@@ -53,6 +53,8 @@ shows what each cost is worth). Compare with the last saved baseline in `tools/p
 
 After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
 takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
+After any change to the Star Hoard fight (`proto/star-hoard/`), also run `node tools/playtest/path-release-audit.mjs` (fails if releasing stars along a drawn path
+produces NaN or an error, or if one draw error stops the fight loop: that froze the game on 15 Dec).
 After any change to QTE timing or the music/beat map, also run `node tools/playtest/beat-audit.mjs --synth` (fails if QTE strikes drift off the music beat:
 median > 30 ms or p90 > 60 ms). `tools/beats/beats.py` rebuilds `js/beats.js` with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
