@@ -15,9 +15,36 @@ function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="nova
 // v67: one purple whisper line before fights with controlled crew / brainwashed bosses (story/echoes-of-lumen-script-v2.md §3)
 function whisper(){const F=S.f;if(!F||S.isTut||!S.camp||window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';const wl=WHISPER[Math.floor(Math.random()*WHISPER.length)];d.textContent=TX(wl);voPlay(wl);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
 // v70 voice-over: plays the recorded English line for a Thai source line (VO in js/story.js), on top of any language's text
+/* TUM 15 Dec (voice lines missing on phones from the planet-1 boss on): each line used to be a NEW <audio> element started from
+   code. Phones (iOS Safari above all) only let a new <audio> play right after a tap, so lines that start on their own were dropped
+   silently: the first line after a fight (the fight frame ends it, no tap), every line moved on by Auto Dialog, and whispers.
+   Lines now play through the game's Web Audio context (AC), the same one the SFX and music use: once the first tap unlocks it,
+   it can play at any time. Files are fetched + decoded ahead for the whole scene when it opens (voPre). <audio> stays as the
+   fallback when there is no Web Audio. Every attempt is logged in voPlay.log ({id, ok, why}) so a dropped line shows up in
+   tools/vo-audit.mjs --live and in the console (window.__voLog()). Re-recorded files: bump VOV so phones fetch the new copy. */
+const VOV='20261215',VOB={},VOP={};
+const voUrl=id=>'audio/vo/en/'+id+'.mp3?v='+VOV;
+function voLog(id,ok,why){const L=voPlay.log||(voPlay.log=[]);L.push({id,ok,why,t:Math.round(performance.now())});if(L.length>60)L.shift();if(!ok&&typeof console!=='undefined')console.warn('[VO] '+id+' not played: '+why)}
+function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a||typeof fetch!=='function')return Promise.reject(Error('no Web Audio'));
+ return VOP[id]||(VOP[id]=fetch(voUrl(id)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[id]=buf)).catch(e=>{delete VOP[id];throw e}))}
+function voPre(lines){if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
 function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
-function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto||typeof Audio==='undefined')return;try{const a=voPlay.au=new Audio('audio/vo/en/'+VO[txt]+'.mp3?v=20261207d');a.volume=.95;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function story(lines,then){if(!lines||!lines.length)return then();S.story={lines,i:0,then};S.screen='story';render()}
+function voEl(id,h){if(typeof Audio==='undefined'){h.ended=true;return voLog(id,false,'no Audio')}try{const el=h.el=new Audio(voUrl(id));el.volume=.95;el.onended=()=>{h.ended=true};el.onerror=()=>{h.ended=true;voLog(id,false,'file error')};const p=el.play();if(p&&p.then)p.then(()=>voLog(id,true,'audio'),e=>{h.ended=true;voLog(id,false,'blocked: '+(e&&e.name||e))});else voLog(id,true,'audio')}catch(e){h.ended=true;voLog(id,false,String(e))}}
+function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto)return;const id=VO[txt],a=ac();
+ /* h looks like an <audio> to callers (sAutoT reads .ended / .paused; voStop calls .pause()) */
+ const h=voPlay.au={id,paused:false,ended:false,src:null,el:null,pause(){this.paused=true;try{this.src&&this.src.stop()}catch(e){}try{this.el&&this.el.pause()}catch(e){}}};
+ if(!a)return voEl(id,h);
+ /* a line that cannot start within 5 s (slow network) is let go, so Auto Dialog never hangs on it */
+ const late=setTimeout(()=>{if(voPlay.au===h&&!h.src&&!h.el){h.ended=true;voLog(id,false,'load timeout')}},5000);
+ voLoad(id).then(buf=>{clearTimeout(late);if(voPlay.au!==h||h.paused||h.ended)return;
+  const go=()=>{if(voPlay.au!==h||h.paused||h.ended||h.src||h.el)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=buf;s.connect(g).connect(a.destination);s.onended=()=>{h.ended=true};h.src=s;s.start();voLog(id,true,'webaudio')};
+  if(a.state==='running')return go();
+  /* context asleep (no tap yet / page was hidden): wake it; if it will not wake within 1.2 s, try a plain <audio> */
+  let p=null;try{p=a.resume()}catch(e){}if(p&&p.then)p.then(()=>{if(a.state==='running')go()},()=>{});
+  setTimeout(()=>{if(voPlay.au===h&&!h.src&&!h.el&&!h.paused&&!h.ended)voEl(id,h)},1200)},
+  e=>{clearTimeout(late);if(voPlay.au!==h||h.paused)return;voLog(id,false,'load: '+(e&&e.message||e)+' (trying <audio>)');voEl(id,h)})}
+if(typeof window!=='undefined')window.__voLog=()=>(voPlay.log||[]).slice();
+function story(lines,then){if(!lines||!lines.length)return then();voPre(lines);S.story={lines,i:0,then};S.screen='story';render()}
 function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
  {run.field=null}
  [1,2,4,5].forEach(i=>run.opts[i]=shuffle(R(seed,100+i),['fight','elite','rest','chest']).slice(0,2));S={screen:'map',seed,practice,run,log:[],rift:1};story([CHOICE],()=>{S.screen='map';render()})}
@@ -29,7 +56,7 @@ function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','eli
 function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;S.les=null;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';
  if(tp<3&&(fw>=3||boss)){P.tutP=3;saveP();setTimeout(()=>S.f===F&&tutShow('fever'),1500)}}
 function lesBox(){const L=LES[S.les.p],n=L.s.length,i=S.les.i,st=L.s[i],last=i>=n-1;return`<div class="coach lesbox">${heroArt('ceres')}<div><small class="tstep">${TX(L.h)} · ${i+1}/${n}</small>${TX(st.t)}<div class="row">${st.try?`<button class="btn main sm" data-a="lestry">${TX('ลองตัดผนึก ✂')}</button>`:''}<button class="btn ${st.try?'':'main'} sm" data-a="lesnext">${last?TX('เริ่มสู้ ▶'):TX('เข้าใจแล้ว ▶')}</button></div></div></div>`}
-function startFight(){if(HOARD&&S.f&&!window.__auto){if(S.isTut)return hoardTut();whisper();return hoardFight()}whisper();if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&unlStage()>=1&&!(P.tips&&P.tips.gun2)){/* v90 ladder: the gun is introduced in the 2nd real fight */P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText('🔫 '+gunHow(),'gold',TX('จุดเรืองแสง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อกเกจมึน!'),'gold',TX('โจมตีให้เกจมึนเต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();if(S.f&&!S.isTut)afxIntro(S.f);if(S.f)sqIntro(S.f);S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
+function startFight(){{const pl=S.run&&PLANETS[S.run.pi];if(S.f&&S.f.type==='boss'&&pl&&!S.isTut)voPre(pl.win)}/* boss win scene: voices fetched during the fight */if(HOARD&&S.f&&!window.__auto){if(S.isTut)return hoardTut();whisper();return hoardFight()}whisper();if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&unlStage()>=1&&!(P.tips&&P.tips.gun2)){/* v90 ladder: the gun is introduced in the 2nd real fight */P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText('🔫 '+gunHow(),'gold',TX('จุดเรืองแสง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อกเกจมึน!'),'gold',TX('โจมตีให้เกจมึนเต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();if(S.f&&!S.isTut)afxIntro(S.f);if(S.f)sqIntro(S.f);S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
 function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
  const p=mkF(TX('คุณ'),40,[],r);p.lv=lvl;p.hand=['mercury','mercury','sedna','ceres'];p.ch=[1,1,1,1];p.en=5;p.hmax=HAND;p.draw=['sedna','mercury','ceres','quaoar','mercury','sedna','mercury','ceres','sedna','mercury','quaoar','mercury'];
  const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=[TX('บทเรียน: เจอหุ่นฝึกซ้อม')];story(TUTSTORY,startFight)}

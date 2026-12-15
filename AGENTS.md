@@ -57,6 +57,10 @@ takes a hit with no visible cue on screen: no slash/parry graphic and no auto-gu
 `python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
 After any change to the Star Hoard fight (`proto/star-hoard/`), also run `node tools/playtest/path-release-audit.mjs` (fails if releasing stars along a drawn path
 produces NaN or an error, or if one draw error stops the fight loop: that froze the game on 15 Dec).
+**Voice-over** (`VO` map in `js/story.js` -> `audio/vo/en/<ID>.mp3`): pre-push runs `node tools/playtest/vo-audit.mjs` (fails if a VO key no longer matches its story line
+or a file is missing; prints which lines are not voiced yet). After changing `voPlay()` or story/Auto Dialog flow, run it with `--live` (phone autoplay rule:
+every voiced boss line must play with no tap). Play voice only through `voPlay()` (Web Audio); a new `<audio>` started without a tap is silent on phones.
+If you re-record a file under the same ID, bump `VOV` in `js/src/20-run.js`.
 After any change to QTE timing or the music/beat map, also run `node tools/playtest/beat-audit.mjs --synth` (fails if QTE strikes drift off the music beat:
 median > 30 ms or p90 > 60 ms). `tools/beats/beats.py` rebuilds `js/beats.js` with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
