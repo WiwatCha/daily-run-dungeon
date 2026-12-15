@@ -387,7 +387,8 @@ const gr=q.createRadialGradient(0,0,ri,0,0,ro);gr.addColorStop(0,'rgba(40,140,25
 band();q.fillStyle=gr;q.fill();
 q.save();band();q.clip();const hs=8.5*S,hw=hs*Math.sqrt(3);q.strokeStyle='rgba(190,252,255,.8)';q.lineWidth=1.5*S;q.beginPath();
 for(let y=-ro-hs*2,row=0;y<ro+hs*2;y+=hs*1.5,row++)for(let x=ri*.4+(row%2?hw/2:0);x<ro+hw;x+=hw){for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3,X=x+Math.cos(a)*hs*.92,Y=y+Math.sin(a)*hs*.92;k?q.lineTo(X,Y):q.moveTo(X,Y)}q.closePath()}
-q.stroke();const fade=q.createRadialGradient(0,0,ri,0,0,ro);fade.addColorStop(0,'rgba(3,6,13,1)');fade.addColorStop(.4,'rgba(3,6,13,.2)');fade.addColorStop(.7,'rgba(3,6,13,0)');q.globalCompositeOperation='destination-out';q.fillStyle=fade;band();q.fill();q.restore();
+q.stroke();const fade=q.createRadialGradient(0,0,ri,0,0,ro);fade.addColorStop(0,'rgba(3,6,13,1)');fade.addColorStop(.3,'rgba(3,6,13,.6)');fade.addColorStop(.6,'rgba(3,6,13,.18)');fade.addColorStop(.82,'rgba(3,6,13,0)');q.globalCompositeOperation='destination-out';q.fillStyle=fade;band();q.fill();
+/* TUM 15 Dec: soft ends, so the cells melt away toward both tips instead of a hard cut */if(q.createConicGradient){const cg=q.createConicGradient(-SHA,0,0),tw=6.2832,f=.5;cg.addColorStop(0,'rgba(0,0,0,1)');cg.addColorStop(f/tw,'rgba(0,0,0,0)');cg.addColorStop((2*SHA-f)/tw,'rgba(0,0,0,0)');cg.addColorStop(2*SHA/tw,'rgba(0,0,0,1)');cg.addColorStop(1,'rgba(0,0,0,1)');q.fillStyle=cg;band();q.fill()}q.restore();
 q.lineCap='round';q.shadowColor='#5ef0ff';q.shadowBlur=26*S;q.strokeStyle='rgba(94,240,255,.55)';q.lineWidth=14*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();q.shadowBlur=18*S;q.strokeStyle='#bff9ff';q.lineWidth=7*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();
 q.shadowBlur=0;q.strokeStyle='#ffffff';q.lineWidth=2*S;q.beginPath();q.arc(0,0,R,-SHA,SHA);q.stroke();
 q.strokeStyle='rgba(127,243,255,.55)';q.lineWidth=1.5*S;q.beginPath();q.arc(0,0,R-14*S,-SHA+.06,SHA-.06);q.stroke();
