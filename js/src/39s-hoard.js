@@ -225,5 +225,6 @@ if(typeof I18N!=='undefined'){const T={
 
 /* TUM 15 Dec: more fight scenes per planet (art/bg/fight/<id>.webp, Z-Image Turbo). '' = the planet's base art (art/bg/<el>.webp).
    Boss fights use the first entry of HBG_BOSS when a planet has one. A normal fight never repeats the scene of the fight before. */
-const HBG={fire:[''],wind:[''],thunder:[''],earth:[''],water:[''],light:[''],dark:['']},HBG_BOSS={};
+const HBG={fire:['fire_crater','fire_forge','fire_ruins'],wind:['wind_canyon','wind_village','wind_towers'],thunder:['thunder_city','thunder_plain','thunder_spires'],earth:['earth_chasm','earth_jungle','earth_coast'],water:[''],light:[''],dark:['']},
+ HBG_BOSS={fire:'fire_crater',wind:'wind_towers',thunder:'thunder_spires',earth:'earth_coast'};/* TUM 15 Dec picked these; old element art stays only for planets 5-7 */
 function hBgPick(el,type){const run=S.run||{};if(type==='boss'&&HBG_BOSS[el])return run.bgl=HBG_BOSS[el];const l=HBG[el]||[''];let c=l.filter(x=>x!==run.bgl);if(!c.length)c=l;const v=c[Math.floor(Math.random()*c.length)];run.bgl=v;return v}
