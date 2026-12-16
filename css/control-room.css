@@ -281,7 +281,7 @@ html.low .br-nova.in{animation:none}
 /* TUM 16 Dec (land-bridge): in phone-landscape the Comms box sat on No.37 / Ceres' faces. Park it in the empty console strip
    under the right-hand menu, above NEXT MISSION, so it covers no character at all. */
 @media (orientation:landscape) and (max-height:600px){
- .bridge .br-nova{position:fixed;right:var(--pad,10px);left:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + var(--dockh,62px));width:min(40vw,360px);margin:0;z-index:6}
+ .bridge .br-nova{position:fixed;right:var(--pad,10px);left:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + var(--dockh,64px));width:min(40vw,360px);margin:0;z-index:6}
 }
 /* ============================================================================
    UI-18 (Gemini v2 mockup UI-18-pc / UI-18-iphone, TUM 16 Dec): Starlight Saber menu
