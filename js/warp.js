@@ -452,7 +452,7 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
    c.fillStyle='#ff3858';c.font='800 22px Kanit';c.textAlign='center';c.fillText('⚠',l.x,s.mob?170:114);c.restore()}
   else{const g=c.createLinearGradient(l.x-l.w/2,0,l.x+l.w/2,0);g.addColorStop(0,'rgba(255,56,88,0)');g.addColorStop(.3,'rgba(255,56,88,.85)');g.addColorStop(.5,'#fff');g.addColorStop(.7,'rgba(255,56,88,.85)');g.addColorStop(1,'rgba(255,56,88,0)');c.fillStyle=g;c.fillRect(l.x-l.w/2,0,l.w,H)}}
  /* ION FIELD beams (under the mines) */
- for(const l of s.LK.a){const a=l.a,b=l.b;c.save();
+ for(const l of s.LK.a){const a=l.a,b=l.b;c.save();/* UI-16 safe zone: beams never cross the distance bar (top 72px PC / 130px phone) */c.beginPath();c.rect(0,s.mob?130:72,s.W,99999);c.clip();
   if(l.warn>0){if(Math.floor(l.warn*12)%2===0){c.strokeStyle='rgba(255,225,74,.75)';c.lineWidth=2;c.setLineDash([8,7]);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}
   else{const n=7;c.beginPath();c.moveTo(a.x,a.y);for(let q=1;q<n;q++){const f=q/n;c.lineTo(a.x+(b.x-a.x)*f+(Math.random()-.5)*6,a.y+(b.y-a.y)*f+(Math.random()-.5)*16)}c.lineTo(b.x,b.y);
    if(!low){c.strokeStyle='rgba(255,225,74,.35)';c.lineWidth=11;c.stroke()}c.strokeStyle='#ffe14a';c.lineWidth=4;c.stroke();c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke()}

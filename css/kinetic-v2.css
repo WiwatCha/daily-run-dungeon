@@ -807,3 +807,15 @@ body:not([data-view=fight]) .chead::after{inset:var(--stroke);z-index:-1;backgro
 .mbtn.hot::before{background:#ffb39c}.mbtn.hot::after{background:linear-gradient(90deg,#ff3d8a,#ff7a5a)}
 .msn-grid:has(.mbtn.hot:not([disabled])){filter:drop-shadow(0 0 10px rgba(255,80,120,.35))}
 html.low .msn-crew,html.low .msn-dif,html.low .heatg,html.low .msn-dock,html.low .msn-grid{filter:none}
+
+/* ===== UI-16 Title CTA: gold primary 45° button + ENTER keycap ===== */
+.ttl-mi.main{position:relative;isolation:isolate;border-left:0;min-height:max(46px,3.2cqw);margin:.2cqw 0 .5cqw;padding:.4cqw 1.6cqw;gap:1cqw;justify-content:space-between;color:#1a0f00;font-weight:800;text-shadow:none;letter-spacing:.1em}
+.ttl-mi.main::before,.ttl-mi.main::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.ttl-mi.main::before{inset:0;background:#fff3c4;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.ttl-mi.main::after{inset:1.5px;background:linear-gradient(180deg,#ffe08a,#ffb73a 55%,#f08a1c);clip-path:polygon(13.1px 0,100% 0,100% calc(100% - 13.1px),calc(100% - 13.1px) 100%,0 100%,0 13.1px)}
+.ttl-mi.main kbd{font:700 max(10px,.8cqw)/1 'Chakra Petch',sans-serif;letter-spacing:.06em;padding:.35cqw .6cqw;color:#ffd466;background:#1a1200;clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.ttl-menu:has(.ttl-mi.main){filter:drop-shadow(0 0 14px rgba(255,190,60,.28))}
+.ttl-mi.main:hover,.ttl-mi.main:focus-visible{background:none;filter:brightness(1.08)}
+@media (pointer:coarse){.ttl-mi.main kbd{display:none}.ttl-mi.main{justify-content:center}}
+@media (orientation:portrait){.ttl-mi.main{min-height:52px;font-size:19px}}
+html.low .ttl-menu{filter:none}

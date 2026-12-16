@@ -142,3 +142,17 @@ html.low .wp-fill{box-shadow:none}
 @media (orientation:portrait){.wp-cine video{object-fit:contain}}
 .wp-cine-skip{position:absolute;right:18px;bottom:max(16px,env(safe-area-inset-bottom));font:600 13px Kanit,"Chakra Petch",sans-serif;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);padding:6px 12px;border:1px solid rgba(56,242,255,.4);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
 .wp-irisbg{position:fixed;inset:0;z-index:8999;background:#000;pointer-events:none}
+
+/* ===== UI-16 Warp start: 45° two-layer frames (no border under clip-path) ===== */
+.wp-hz{position:relative;isolation:isolate;border:0!important;background:none;clip-path:none;padding-left:18px}
+.wp-hz::before,.wp-hz::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.wp-hz::before{inset:0;background:var(--hz);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.wp-hz::after{inset:1px 1px 1px 4px;background:linear-gradient(90deg,color-mix(in srgb,var(--hz) 14%,#081024),rgba(8,16,36,.96) 60%);clip-path:polygon(0 0,calc(100% - 11.4px) 0,100% 11.4px,100% 100%,9.6px 100%,0 calc(100% - 9.6px))}
+.wp-bc{position:relative;isolation:isolate;border:0!important;border-radius:0;background:none}
+.wp-bc::before,.wp-bc::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.wp-bc::before{inset:0;background:rgba(255,255,255,.2);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.wp-bc::after{inset:1px;background:rgba(8,16,36,.94);clip-path:polygon(9.4px 0,100% 0,100% calc(100% - 9.4px),calc(100% - 9.4px) 100%,0 100%,0 9.4px)}
+.wp-cine-skip{border:0!important;background:none;isolation:isolate}
+.wp-cine-skip::before,.wp-cine-skip::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.wp-cine-skip::before{inset:0;background:rgba(56,242,255,.4);clip-path:inherit}
+.wp-cine-skip::after{inset:1px;background:rgba(0,0,0,.55);clip-path:polygon(7.4px 0,100% 0,100% calc(100% - 7.4px),calc(100% - 7.4px) 100%,0 100%,0 7.4px)}
