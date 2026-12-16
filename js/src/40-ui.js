@@ -475,13 +475,13 @@ function rsType(){clearInterval(rsType.t);const box=typeof document!=='undefined
  const cp=SQUAD[S.rescued],pf=620+((hsh(String(cp||S.rescued))%5)*55),GL='▓▒░<>/\\#*+=01';
  const jobs=rows.map(r=>{const tn=r.lastChild&&r.lastChild.nodeType===3?r.lastChild:null,kind=r.classList.contains('rs-nova')?'fade':r.classList.contains('rs-shard')&&!r.classList.contains('dim')?'dec':'type';let gh=null;if(tn&&kind==='type'){gh=document.createElement('span');gh.className='rs-gh';r.appendChild(gh)}return{r,tn,gh,kind,full:tn?tn.nodeValue:'',seg:tn?segs(tn.nodeValue):[]}});
  box.classList.add('rs-tw');jobs.forEach(j=>{if(j.gh)j.gh.textContent=j.full;if(j.tn&&j.kind==='type')j.tn.nodeValue='';if(j.kind==='dec')j.tn.nodeValue=j.seg.map(c=>/\s/.test(c)?' ':GL[(Math.random()*GL.length)|0]).join('')});/* the ghost span keeps the full text's space so the box never grows while typing */
- let ji=-1,k=0,wait=Math.round(550/32);
+ let ji=-1,k=0,wait=Math.round(250/32);
  const done=()=>{clearInterval(rsType.t);jobs.forEach(j=>{j.r.classList.add('on');if(j.tn)j.tn.nodeValue=j.full;if(j.gh)j.gh.remove()});box.classList.add('rs-done')};
  box.addEventListener('pointerdown',done,{once:true});
  rsType.t=setInterval(()=>{if(!box.isConnected){clearInterval(rsType.t);return}if(wait>0){wait--;return}
   const j=jobs[ji];
   if(!j||k>=j.seg.length){ji++;k=0;const n=jobs[ji];if(!n)return done();n.r.classList.add('on');if(n.kind==='fade'){tone(1250,.12,'sine',.04);tone(1660,.14,'sine',.03,null,.07);wait=8}else if(n.kind==='dec'){tone(260,.28,'sine',.04,1100);wait=4}else wait=3;if(!n.tn)wait+=6;return}
-  if(j.kind==='type'){k++;j.tn.nodeValue=j.seg.slice(0,k).join('');const ch=j.seg[k-1]||'';if(k%2===1&&/\S/.test(ch)&&!/[.,!?…·"]/.test(ch))tone(pf*(1+((k*7)%3)*.04),.035,'square',.035);j.gh.textContent=j.seg.slice(k).join('');if(k>=j.seg.length){wait=6;j.gh.textContent=''}}
+  if(j.kind==='type'){k=Math.min(j.seg.length,k+2);/* 2 graphemes a tick (TUM 16 Dec: the box looked empty for too long) */j.tn.nodeValue=j.seg.slice(0,k).join('');const ch=j.seg[k-1]||'';if(k%4<2&&/\S/.test(ch)&&!/[.,!?…·"]/.test(ch))tone(pf*(1+((k*7)%3)*.04),.035,'square',.035);j.gh.textContent=j.seg.slice(k).join('');if(k>=j.seg.length){wait=6;j.gh.textContent=''}}
   else if(j.kind==='dec'){k=Math.min(j.seg.length,k+2);let t=j.seg.slice(0,k).join('');for(let i=k;i<j.seg.length;i++)t+=/\s/.test(j.seg[i])?' ':GL[(Math.random()*GL.length)|0];j.tn.nodeValue=t;if(k%6===0)tone(1700+Math.random()*700,.018,'triangle',.018);if(k>=j.seg.length)wait=6}
   else k=1e9},32)}
 // ===== v21 save slots: 5 separate saves (localStorage ddr3-slot-1..5), each exportable/importable as its own .json file.

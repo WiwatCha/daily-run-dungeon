@@ -368,3 +368,9 @@ html.low .hchc:hover{box-shadow:none}
  .vx-col .vx-cta{padding:0 4px;font-size:clamp(12px,7.6cqw,17px)}/* the name lives only here now: keep long names (Ganymede) whole */
 }
 @media (min-width:821px) and (max-height:500px) and (pointer:coarse){.hrw .hrw-sk{display:none}.vx-desc{margin-top:6px}}/* phone landscape: the skill name already sits in .vx-syn above the card */
+/* victory rescue box (TUM 16 Dec): rows waiting for the typewriter show as faint bars instead of an empty box; portrait sits at the top on PC */
+.rescue.rs-tw>div>div:not(.on){opacity:.35!important}
+.vx-side .rescue{align-items:flex-start}
+.vx-row.hrw1+.vx-desc small{display:none}
+@media (max-width:820px) and (orientation:portrait){.vx-row.hrw1 .vx-col{width:calc(100cqh/1.5);max-width:none}}/* rescued crew: one card exactly as tall as the row (no pick button under it) */
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){.vx-row.hrw1{display:none!important}}/* small Android: the rescue box above already shows her face and name; the skill stays in .vx-desc, so the MVP panel keeps room for the box */
