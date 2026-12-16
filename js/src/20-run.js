@@ -15,9 +15,36 @@ function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="nova
 // v67: one purple whisper line before fights with controlled crew / brainwashed bosses (story/echoes-of-lumen-script-v2.md §3)
 function whisper(){const F=S.f;if(!F||S.isTut||!S.camp||window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';const wl=WHISPER[Math.floor(Math.random()*WHISPER.length)];d.textContent=TX(wl);voPlay(wl);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
 // v70 voice-over: plays the recorded English line for a Thai source line (VO in js/story.js), on top of any language's text
+/* TUM 15 Dec (voice lines missing on phones from the planet-1 boss on): each line used to be a NEW <audio> element started from
+   code. Phones (iOS Safari above all) only let a new <audio> play right after a tap, so lines that start on their own were dropped
+   silently: the first line after a fight (the fight frame ends it, no tap), every line moved on by Auto Dialog, and whispers.
+   Lines now play through the game's Web Audio context (AC), the same one the SFX and music use: once the first tap unlocks it,
+   it can play at any time. Files are fetched + decoded ahead for the whole scene when it opens (voPre). <audio> stays as the
+   fallback when there is no Web Audio. Every attempt is logged in voPlay.log ({id, ok, why}) so a dropped line shows up in
+   tools/vo-audit.mjs --live and in the console (window.__voLog()). Re-recorded files: bump VOV so phones fetch the new copy. */
+const VOV='20261215',VOB={},VOP={};
+const voUrl=id=>'audio/vo/en/'+id+'.mp3?v='+VOV;
+function voLog(id,ok,why){const L=voPlay.log||(voPlay.log=[]);L.push({id,ok,why,t:Math.round(performance.now())});if(L.length>60)L.shift();if(!ok&&typeof console!=='undefined')console.warn('[VO] '+id+' not played: '+why)}
+function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a||typeof fetch!=='function')return Promise.reject(Error('no Web Audio'));
+ return VOP[id]||(VOP[id]=fetch(voUrl(id)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[id]=buf)).catch(e=>{delete VOP[id];throw e}))}
+function voPre(lines){if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
 function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
-function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto||typeof Audio==='undefined')return;try{const a=voPlay.au=new Audio('audio/vo/en/'+VO[txt]+'.mp3?v=20261207d');a.volume=.95;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function story(lines,then){if(!lines||!lines.length)return then();S.story={lines,i:0,then};S.screen='story';render()}
+function voEl(id,h){if(typeof Audio==='undefined'){h.ended=true;return voLog(id,false,'no Audio')}try{const el=h.el=new Audio(voUrl(id));el.volume=.95;el.onended=()=>{h.ended=true};el.onerror=()=>{h.ended=true;voLog(id,false,'file error')};const p=el.play();if(p&&p.then)p.then(()=>voLog(id,true,'audio'),e=>{h.ended=true;voLog(id,false,'blocked: '+(e&&e.name||e))});else voLog(id,true,'audio')}catch(e){h.ended=true;voLog(id,false,String(e))}}
+function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto)return;const id=VO[txt],a=ac();
+ /* h looks like an <audio> to callers (sAutoT reads .ended / .paused; voStop calls .pause()) */
+ const h=voPlay.au={id,paused:false,ended:false,src:null,el:null,pause(){this.paused=true;try{this.src&&this.src.stop()}catch(e){}try{this.el&&this.el.pause()}catch(e){}}};
+ if(!a)return voEl(id,h);
+ /* a line that cannot start within 5 s (slow network) is let go, so Auto Dialog never hangs on it */
+ const late=setTimeout(()=>{if(voPlay.au===h&&!h.src&&!h.el){h.ended=true;voLog(id,false,'load timeout')}},5000);
+ voLoad(id).then(buf=>{clearTimeout(late);if(voPlay.au!==h||h.paused||h.ended)return;
+  const go=()=>{if(voPlay.au!==h||h.paused||h.ended||h.src||h.el)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.95;s.buffer=buf;s.connect(g).connect(a.destination);s.onended=()=>{h.ended=true};h.src=s;s.start();voLog(id,true,'webaudio')};
+  if(a.state==='running')return go();
+  /* context asleep (no tap yet / page was hidden): wake it; if it will not wake within 1.2 s, try a plain <audio> */
+  let p=null;try{p=a.resume()}catch(e){}if(p&&p.then)p.then(()=>{if(a.state==='running')go()},()=>{});
+  setTimeout(()=>{if(voPlay.au===h&&!h.src&&!h.el&&!h.paused&&!h.ended)voEl(id,h)},1200)},
+  e=>{clearTimeout(late);if(voPlay.au!==h||h.paused)return;voLog(id,false,'load: '+(e&&e.message||e)+' (trying <audio>)');voEl(id,h)})}
+if(typeof window!=='undefined')window.__voLog=()=>(voPlay.log||[]).slice();
+function story(lines,then){if(!lines||!lines.length)return then();voPre(lines);S.story={lines,i:0,then};S.screen='story';render()}
 function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
  {run.field=null}
  [1,2,4,5].forEach(i=>run.opts[i]=shuffle(R(seed,100+i),['fight','elite','rest','chest']).slice(0,2));S={screen:'map',seed,practice,run,log:[],rift:1};story([CHOICE],()=>{S.screen='map';render()})}
@@ -29,7 +56,7 @@ function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','eli
 function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;S.les=null;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';
  if(tp<3&&(fw>=3||boss)){P.tutP=3;saveP();setTimeout(()=>S.f===F&&tutShow('fever'),1500)}}
 function lesBox(){const L=LES[S.les.p],n=L.s.length,i=S.les.i,st=L.s[i],last=i>=n-1;return`<div class="coach lesbox">${heroArt('ceres')}<div><small class="tstep">${TX(L.h)} · ${i+1}/${n}</small>${TX(st.t)}<div class="row">${st.try?`<button class="btn main sm" data-a="lestry">${TX('ลองตัดผนึก ✂')}</button>`:''}<button class="btn ${st.try?'':'main'} sm" data-a="lesnext">${last?TX('เริ่มสู้ ▶'):TX('เข้าใจแล้ว ▶')}</button></div></div></div>`}
-function startFight(){if(HOARD&&S.f&&!window.__auto){if(S.isTut)return hoardTut();whisper();return hoardFight()}whisper();if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&unlStage()>=1&&!(P.tips&&P.tips.gun2)){/* v90 ladder: the gun is introduced in the 2nd real fight */P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText('🔫 '+gunHow(),'gold',TX('จุดเรืองแสง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อกเกจมึน!'),'gold',TX('โจมตีให้เกจมึนเต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();if(S.f&&!S.isTut)afxIntro(S.f);if(S.f)sqIntro(S.f);S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
+function startFight(){{const pl=S.run&&PLANETS[S.run.pi];if(S.f&&S.f.type==='boss'&&pl&&!S.isTut)voPre(pl.win)}/* boss win scene: voices fetched during the fight */if(HOARD&&S.f&&!window.__auto){if(S.isTut)return hoardTut();whisper();return hoardFight()}whisper();if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&unlStage()>=1&&!(P.tips&&P.tips.gun2)){/* v90 ladder: the gun is introduced in the 2nd real fight */P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText('🔫 '+gunHow(),'gold',TX('จุดเรืองแสง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อกเกจมึน!'),'gold',TX('โจมตีให้เกจมึนเต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();if(S.f&&!S.isTut)afxIntro(S.f);if(S.f)sqIntro(S.f);S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
 function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
  const p=mkF(TX('คุณ'),40,[],r);p.lv=lvl;p.hand=['mercury','mercury','sedna','ceres'];p.ch=[1,1,1,1];p.en=5;p.hmax=HAND;p.draw=['sedna','mercury','ceres','quaoar','mercury','sedna','mercury','ceres','sedna','mercury','quaoar','mercury'];
  const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=[TX('บทเรียน: เจอหุ่นฝึกซ้อม')];story(TUTSTORY,startFight)}
@@ -47,7 +74,7 @@ function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Ma
  if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:MOBS,ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
   foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
- foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||!UNL().el;foeFin(foe,type,run);
+ foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||HOARD||!UNL().el;foeFin(foe,type,run);
  const foes=sqBuild(type,foe,opt,run,i,sc);if((type==='fight'||type==='elite')&&!opt.mob)foeNoRepSet(run,i,foes);
  const p=mkF(TX('คุณ'),run.max,run.deck,R(S.seed,500+i));p.hp=run.hp;p.lv=lvl;
  S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};if(foes.length>1){S.f.foes=foes;S.f.tg=0}S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];p.hmax=HAND;p.ch=[];p.str=run.atk||0;if(run.sync>20)run.sync=20;drawN(p,HAND,S.f.r);p.en=1;p.ch=p.ch.map(()=>0);
@@ -104,6 +131,7 @@ function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=runD(run),tm=run.trai
  const sc=Math.round({fight:15,elite:30,ghost:25,boss:70}[type]*D.l*(1+.1*P.ship.slv)*tm),cr=Math.round(({elite:1,ghost:1,boss:3}[type]||0)*D.l*tm),xp=Math.round({fight:8,elite:14,ghost:14,boss:30}[type]*D.l*(1+.1*P.ship.trn)*xm);
  P.mat.scrap+=sc;P.mat.cry+=cr;run.loot.scrap+=sc;run.loot.cry+=cr;[...new Set(run.deck)].forEach(id=>{if(P.own[id])P.xp[id]=(P.xp[id]||0)+xp});S.loot={sc,cr,xp};if(isFinite(F.lim)){const g=Math.ceil(Math.max(0,F.lim-F.time)/6);if(g){run.o2=Math.min(run.o2max||100,run.o2+g);S.log.push(`O₂ +${g} · ${TX('ชนะเร็ว')}`)}}
  if(HOARD&&o.gate){const ok=(F.hT||0)<=HGATE;run.o2=Math.min(run.o2max||100,run.o2+(ok?25:10));S.gateOk=ok}else{if(o.gate&&!F.od)run.o2=Math.min(run.o2max||100,run.o2+20);S.gateOk=o.gate?!F.od:null}
+ if(HOARD){/* UI-04: real stats of this fight for the result strip / PLANET CLEAR rank */S.hres={T:+F.hT||0,st:F.hst||{},hp:F.p.hp,max:F.p.max,type};if(type==='boss')run.bres=S.hres}
  if(o.crew){P.own[o.face]=(P.own[o.face]||0)+1;P.camp.crew++;syncLog();S.rescued=o.face}
  saveP()}
 function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
@@ -156,7 +184,27 @@ function mapDock(b,mid){const m=document.querySelector('#app .cmap');if(!m||!b.g
 function o2Banner(t){const id=AVM[capId()]?capId():'c37',L=O2BARK[t],[m,line]=L[Math.floor(Math.random()*L.length)],f=o2Plan(S.run),b=document.createElement('div');document.querySelectorAll('.o2ban').forEach(n=>n.remove());b.className=`o2ban t-${t}`;
  b.innerHTML=`<div class="o2bh">${TX(O2HEAD[t])}<small>O₂ ${S.run.o2}${f.bad?` · ${TX('ขาด')} ${f.bad} ${TX('ก้าว')}`:''}</small></div><div class="o2bb"><img src="${avSrc(id,m)||''}" alt=""><div><b>${id==='c37'?TX('หมายเลข 37'):E(CARDS[id].n)}</b><span>${E(TX(line))}</span></div></div>`;document.body.appendChild(b);mapDock(b,1);
  try{if(t!=='warn'){[0,.22].forEach(d=>tone(t==='empty'?330:560,.14,'square',.04,null,d))}else tone(700,.12,'triangle',.04)}catch(e){}setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)},3800)}
-const capReveal=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');return`<div class="crev" style="--rc:${RAR[4][1]}"><div class="crays"></div><div class="cburst"></div>${Array.from({length:18},(_,k)=>`<i class="csp" style="--x:${(k*53)%100}%;--d:${(k%6)*.25}s"></i>`).join('')}<div class="cin"><div class="cnew">NEW CAPTAIN!</div>${src?`<img class="cart" src="${src}" alt="">`:`<div class="cart">${heroArt(id)}</div>`}<div class="cinfo">${av?`<img class="cav" src="${av}" alt="">`:''}<div><b class="cnm">👑 ${E(CARDS[id].n)}</b><small>${E(TX((CPTK[id]||{}).t||''))}</small><p>“${E(TX(CARDS[id].q||''))}”</p></div></div><div class="cbtns"><button class="btn gold big" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}</button><button class="btn" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div><p class="sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า ลูกเรือ')}</p></div></div>`};
+const capRevealOld=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');return`<div class="crev" style="--rc:${RAR[4][1]}"><div class="crays"></div><div class="cburst"></div>${Array.from({length:18},(_,k)=>`<i class="csp" style="--x:${(k*53)%100}%;--d:${(k%6)*.25}s"></i>`).join('')}<div class="cin"><div class="cnew">NEW CAPTAIN!</div>${src?`<img class="cart" src="${src}" alt="">`:`<div class="cart">${heroArt(id)}</div>`}<div class="cinfo">${av?`<img class="cav" src="${av}" alt="">`:''}<div><b class="cnm">👑 ${E(CARDS[id].n)}</b><small>${E(TX((CPTK[id]||{}).t||''))}</small><p>“${E(TX(CARDS[id].q||''))}”</p></div></div><div class="cbtns"><button class="btn gold big" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}</button><button class="btn" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div><p class="sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า ลูกเรือ')}</p></div></div>`};
+/* UI AAA (UI-09 + open question 3 = A, TUM 15 Dec): NEW CAPTAIN reads the captain's real Star Hoard ult (HCPT/HCR, the same data
+   as the fight's ult panel and the team screen), never the card-era CPTK text. Dark Kinetic 45° panel instead of the purple starburst. */
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!=='Escape'))return;const b=document.querySelector(`#app .crev2 [data-a="${e.key==='Enter'?'capset':'capclose'}"]`);if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.click()},true);/* NEW CAPTAIN: Enter = set as captain, Esc = later */
+/* TUM 16 Dec: NEW CAPTAIN background = the planet she was rescued on (story art), dimmed, + role-colour rays, holo floor, CAPTAIN watermark, 45° hazard band */
+const CREV_ENV={ignis:'ignis_core',terra:'terra_nest',voltis:'voltis_tower',zephyra:'zephyra_tower'};
+function crevEnv(id){const pl=PLANETS.find(p=>p.boss===id);return pl&&CREV_ENV[pl.id]||'ark_bridge'}
+const capReveal=id=>{if(!HOARD||typeof HCR==='undefined'||!HCR[id])return capRevealOld(id);
+ const src=heroImg(id,{full:1}),av=avSrc(id,'hype'),r=HCR[id],ro=HCROLE[r[0]],u=HCPT[id]||['',''];
+ return`<div class="crev2" style="--rc:${ro[0]}"><div class="crev2-bg" aria-hidden="true"><i class="crev2-env" style="background-image:url(art/bg/story/${crevEnv(id)}.webp)"></i><i class="crev2-rays"></i><i class="crev2-floor"></i><b class="crev2-wm">CAPTAIN</b><i class="crev2-hz"></i></div>
+ <div class="crev2-in"><div class="crev2-art">${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}</div>
+ <section class="crev2-info"><div class="crev2-kick"><i></i>NEW CAPTAIN<span>${TX('กัปตันเข้าร่วมทีม')}</span></div>
+  <h1 class="crev2-nm">👑 ${E(CARDS[id].n)}</h1>
+  <div class="k-chamfer k-chamfer--gold crev2-ult" data-cut>
+   <div class="crev2-ut"><span class="crev2-role">${hcIco(r[0],16)} ${TX(ro[1])}</span><small>${TX('ท่าไม้ตาย')} <kbd class="k-keycap">Q</kbd></small></div>
+   <b class="crev2-un">${E(TX(u[0]))}</b>
+   <div class="crev2-big"><b>${E(TX(r[1]))}</b><span>${E(TX(r[2]))}</span></div>
+   <div class="crev2-use"><i>${TX('ใช้ตอน')}</i>${E(TX(r[3]))}</div></div>
+  ${CARDS[id].q?`<div class="k-chamfer crev2-q" data-cut>${av?`<img src="${av}" alt="" draggable="false">`:''}<p>“${E(TX(CARDS[id].q))}”</p></div>`:''}
+  <div class="crev2-btns"><button class="k-btn k-btn--primary is-ready" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}<kbd class="k-keycap">ENTER</kbd></button><button class="k-btn k-btn--secondary" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div>
+  <p class="crev2-sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า จัดทีม & กัปตัน')}</p></section></div></div>`};
 // #14 anime-style result header: VICTORY banner, MVP heroine with a speech bubble, stat chips, expression avatars
 const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',c=CARDS[mvp]||{},src=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
  const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);

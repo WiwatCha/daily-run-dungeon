@@ -4,11 +4,11 @@
 // 3) affixes: random tags on a foe (normal fights from planet 2, elites always 1-2) that change how it plays
 // The bot (window.__auto='mix') reads the tempo through doQTE's df: faster/trickier = more misses, so balance runs see it.
 const AFX={
- swift:{i:'⚡',n:'เร็ว',c:'#ffd23d',t:'ออกท่าเร็วขึ้น · วงปัดหดไวกว่าปกติ',w:1},
+ swift:{i:'⚡',n:'เร็ว',c:'#ffd23d',t:'ออกท่าเร็วขึ้น · วงปัดป้องหดไวกว่าปกติ',w:1},
  thorns:{i:'✷',n:'เกราะหนาม',c:'#ff8a3d',t:'การ์ดโจมตีโดนหนามสะท้อน 12% · ปืนไม่โดน',w:1},
  berserk:{i:'🔥',n:'คลั่ง',c:'#ff2d55',t:'HP ต่ำกว่าครึ่ง ดาเมจ ×1.3 · ปิดไฟต์ให้ไว',w:1},
  regen:{i:'✚',n:'ฟื้นตัว',c:'#3dff9a',t:'ฟื้น HP 3% ทุกท่า · มึน (BREAK) = หยุดฟื้น',w:1},
- trick:{i:'🎭',n:'ท่าหลอก',c:'#c08cff',t:'ง้างหลอกบ่อย · รอวงหดจริงก่อนปัด',w:.8},
+ trick:{i:'🎭',n:'ท่าหลอก',c:'#c08cff',t:'ง้างหลอกบ่อย · รอวงหดจริงก่อนปัดป้อง',w:.8},
  bulwark:{i:'⬢',n:'กระดองหนา',c:'#3db9ff',t:'ท่าตั้งรับได้โล่ ×1.6',w:.8}};
 const AFXN=['swift','thorns','berserk','regen','trick','bulwark'];
 const afx=(e,k)=>!!(e&&e.afx&&e.afx.includes(k));
@@ -66,6 +66,6 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 html.low .afx.on{animation:none}
 .afxpop{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:800 22px 'Chakra Petch',sans-serif;text-shadow:0 0 8px #000,0 0 14px currentColor;pointer-events:none;animation:afxu 1.2s ease-out forwards;z-index:30}
 @keyframes afxu{from{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}to{opacity:0;transform:translate(-50%,-40px)}}`;document.head.appendChild(st)}
-if(typeof I18N!=='undefined'){const A={en:{'เร็ว':'Swift','ออกท่าเร็วขึ้น · วงปัดหดไวกว่าปกติ':'Attacks faster · the parry ring closes sooner','เกราะหนาม':'Thorns','การ์ดโจมตีโดนหนามสะท้อน 12% · ปืนไม่โดน':'Attack cards take 12% back · the gun is safe','คลั่ง':'Berserk','HP ต่ำกว่าครึ่ง ดาเมจ ×1.3 · ปิดไฟต์ให้ไว':'Below half HP: damage ×1.3 · finish it fast','ฟื้นตัว':'Regen','ฟื้น HP 3% ทุกท่า · มึน (BREAK) = หยุดฟื้น':'Heals 3% HP each move · BREAK stops it','ท่าหลอก':'Trickster','ง้างหลอกบ่อย · รอวงหดจริงก่อนปัด':'Feints often · wait for the real swing','กระดองหนา':'Bulwark','ท่าตั้งรับได้โล่ ×1.6':'Guard moves give ×1.6 shield','หนามสะท้อน':'Thorns','หนาม':'Thorns','ท่าผสม':'Combo','ท่าผสม! ต่อด้วยท่าหลบ':'Combo! A dodge comes next'},
+if(typeof I18N!=='undefined'){const A={en:{'เร็ว':'Swift','ออกท่าเร็วขึ้น · วงปัดป้องหดไวกว่าปกติ':'Attacks faster · the parry ring closes sooner','เกราะหนาม':'Thorns','การ์ดโจมตีโดนหนามสะท้อน 12% · ปืนไม่โดน':'Attack cards take 12% back · the gun is safe','คลั่ง':'Berserk','HP ต่ำกว่าครึ่ง ดาเมจ ×1.3 · ปิดไฟต์ให้ไว':'Below half HP: damage ×1.3 · finish it fast','ฟื้นตัว':'Regen','ฟื้น HP 3% ทุกท่า · มึน (BREAK) = หยุดฟื้น':'Heals 3% HP each move · BREAK stops it','ท่าหลอก':'Trickster','ง้างหลอกบ่อย · รอวงหดจริงก่อนปัดป้อง':'Feints often · wait for the real swing','กระดองหนา':'Bulwark','ท่าตั้งรับได้โล่ ×1.6':'Guard moves give ×1.6 shield','หนามสะท้อน':'Thorns','หนาม':'Thorns','ท่าผสม':'Combo','ท่าผสม! ต่อด้วยท่าหลบ':'Combo! A dodge comes next'},
  ja:{'เร็ว':'迅速','เกราะหนาม':'棘の鎧','คลั่ง':'狂暴','ฟื้นตัว':'再生','ท่าหลอก':'フェイント','กระดองหนา':'重装甲','ท่าผสม':'コンボ'},
  zh:{'เร็ว':'迅捷','เกราะหนาม':'荆棘甲','คลั่ง':'狂暴','ฟื้นตัว':'再生','ท่าหลอก':'佯攻','กระดองหนา':'重甲','ท่าผสม':'连招'}};for(const l in A)I18N[l]=Object.assign(I18N[l]||{},A[l])}

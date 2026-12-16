@@ -188,6 +188,25 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
 .ht2p.in{border-width:2px;background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0f1a33) 0%,#070d1c 75%) padding-box,linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%) border-box;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px color-mix(in srgb,var(--pc) 35%,transparent),0 0 20px color-mix(in srgb,var(--pc) 35%,transparent),0 8px 22px rgba(0,0,0,.4)}
 .ht2p.sel{border:2px solid #ffd466;background:linear-gradient(165deg,rgba(255,212,102,.16),#070d1c 75%)}
+/* UI AAA (UI-08, TUM 15 Dec, Gemini v20261215zk): team cards back to the 45° cut, drawn the zero-clip way.
+   ::before = border colour, ::after = fill inset by --stroke with the inner bevel cut - stroke*0.586, so the diagonal edge
+   is as thick as the straight ones (the 14 Dec clip-path cut the border off; the rounded 14px box broke the sci-fi look). */
+.ht2s,.ht2c0,.ht2p{--cut:12px;--stroke:1.5px;--cut-in:calc(var(--cut) - var(--stroke) * .586);
+ --bd:linear-gradient(140deg,color-mix(in srgb,var(--pc,#38f2ff) 85%,#fff 15%) 0%,color-mix(in srgb,var(--pc,#38f2ff) 25%,transparent) 38%,rgba(255,255,255,.1) 62%,color-mix(in srgb,var(--pc,#38f2ff) 55%,transparent) 100%);
+ --fl:linear-gradient(165deg,color-mix(in srgb,var(--pc,#38f2ff) 12%,#0f1a33) 0%,#070d1c 70%);
+ border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;clip-path:none;isolation:isolate}
+.ht2p{--cut:10px;--stroke:1px}
+.ht2s::before,.ht2c0::before,.ht2p::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:var(--bd);
+ clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.ht2s::after,.ht2c0::after,.ht2p::after{content:'';position:absolute;inset:var(--stroke);z-index:-1;pointer-events:none;background:var(--fl);
+ clip-path:polygon(var(--cut-in) 0,100% 0,100% calc(100% - var(--cut-in)),calc(100% - var(--cut-in)) 100%,0 100%,0 var(--cut-in))}
+.ht2s.empty,.ht2c0.empty{--bd:rgba(127,243,255,.32);--fl:rgba(8,16,34,.78)}
+.ht2c0.empty{--bd:rgba(255,212,102,.45)}
+.ht2s.empty.pend{--bd:#ffd466}
+.ht2p.in{--stroke:2px;--bd:linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%);--fl:linear-gradient(165deg,color-mix(in srgb,var(--pc) 24%,#0f1a33) 0%,#070d1c 75%);
+ filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc) 40%,transparent))}
+.ht2p.sel{--stroke:2px;--bd:#ffd466;--fl:linear-gradient(165deg,rgba(255,212,102,.16),#070d1c 75%)}
+html.low .ht2p.in{filter:none}
 .ht2p:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 16px color-mix(in srgb,var(--pc) 30%,transparent),0 10px 24px rgba(0,0,0,.45)}
 .ht2im{border-radius:9px}
 .ht2p .ht2im{border-radius:8px}
@@ -275,4 +294,56 @@ body[data-view=hteam] #app{max-width:min(1440px,calc(100vw - 40px))!important;wi
  .ht2tab{grid-template-columns:repeat(5,minmax(0,1fr))}.ht2tab button{justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  .ht2s .htp{min-width:0}.ht2s .htp b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .ht2tab button .hemb{width:16px;height:16px}
+}
+/* UI-10 (Gemini REPORT, phase 4): team screen polish. Captain slot = gold frame + soft gold light (tells it from the 3 crew in
+   0.5 s), CHAIN pair / full unit glow through drop-shadow (box-shadow is cut by the frame), squad tabs + CHAIN summary as 45° slants
+   with no border (border + clip-path is banned). */
+.ht2c0:not(.lock):not(.empty){--stroke:2px;--bd:linear-gradient(140deg,#fff2be 0%,#ffd466 34%,rgba(255,174,43,.45) 62%,#ffd466 100%);
+ --fl:linear-gradient(165deg,rgba(60,40,10,.92) 0%,#0b0e1c 72%);filter:drop-shadow(0 0 10px rgba(255,212,102,.32))}
+.ht2c0.full{filter:drop-shadow(0 0 16px rgba(255,212,102,.6))}
+.ht2s.chn{--stroke:2px;--bd:linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc) 45%,transparent))}
+.ht2tab button{border:0!important;border-radius:0!important;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 18px;background:rgba(18,30,58,.92)}
+.ht2tab button:hover{background:rgba(32,52,92,.95);color:#fff}
+.ht2tab button.on{background:var(--pc,#38f2ff)}
+.ht2chs{border:0!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+ background:linear-gradient(90deg,var(--pc,#38f2ff) 0 3px,color-mix(in srgb,var(--pc) 22%,rgba(8,14,30,.92)) 3px,rgba(8,12,26,.94))}
+.ht2chs.none{background:linear-gradient(90deg,rgba(127,243,255,.5) 0 3px,rgba(8,16,34,.6) 3px)}
+html.low .ht2c0,html.low .ht2s.chn{filter:none!important}
+@media (max-width:699px),(max-aspect-ratio:1/1){.ht2tab button{padding:0 6px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}}
+/* UI-11 (Gemini REPORT, phase 4): win-chip page fills a PC screen: 1180px wide, 3 big 45° chip cards with key badges 1/2/3,
+   skip / reroll on the shared .k-btn frame. Phones keep the one-column list. */
+@media (min-width:900px){
+ body[data-view=hchip] #app{max-width:min(1240px,96vw)!important;width:100%}
+ body[data-view=hchip] main{max-width:min(1240px,96vw)}
+ .hchip{max-width:1180px;gap:20px}
+ .hchl{gap:22px}
+ .hchc{min-height:clamp(260px,30vh,340px);padding:40px 22px 26px;gap:12px;justify-content:center}
+ .hcsv{width:clamp(72px,6vw,96px);height:clamp(72px,6vw,96px)}
+ .hchc b{font-size:clamp(22px,1.6vw,30px);line-height:1.42}
+ .hchc p{font-size:clamp(15px,1vw,18px)}
+ .hchk{left:14px;top:12px;font-size:15px;padding:3px 10px}
+ .hchf{right:16px;top:14px;font-size:12.5px}
+ .hchh h2{font-size:clamp(28px,2vw,36px)}
+}
+.hchrow{display:flex;gap:12px;flex-wrap:wrap}
+.hchrow .k-btn{min-height:46px;padding:0 22px}
+.hchrow .k-btn small{opacity:.75;margin-left:4px}
+html.low .hchc:hover{box-shadow:none}
+/* UI-13 (Gemini REPORT, phase 4): sword & suit page uses the whole PC screen: big No.37 capsule on the left (full height),
+   upgrade rows spread down the right, 45° segmented level bars, readable "not enough" buttons, and Body Suit gets the same
+   "ถัดไป ▸" line as the sword rows. */
+.gbar{border:0!important;border-radius:0!important;height:12px;background:rgba(95,228,255,.16);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+ -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);mask-image:repeating-linear-gradient(90deg,#000 0 calc(20% - 3px),transparent calc(20% - 3px) 20%)}
+.gbar i{box-shadow:none}
+.gunpg .gbtn.poor,.gunpg .gbtn.poor[disabled]{opacity:1;--bd:rgba(255,138,154,.5);--fl:linear-gradient(180deg,rgba(60,14,28,.7),rgba(24,8,16,.8))}
+.gunpg .gbtn.poor span{color:#d9b8c2}
+@media (min-width:1100px) and (min-height:700px){
+ body[data-view=hsword] #app{max-width:min(1600px,94vw)!important;width:100%}
+ .gunpg{display:grid;grid-template-columns:minmax(380px,38%) 1fr;gap:clamp(24px,3vw,56px);min-height:calc(100dvh - 140px);align-items:stretch}
+ .gunpg .gtop{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+ .gunpg .gcap{flex:1;min-height:0;justify-content:flex-end}
+ .gunpg .gglass{width:72%;aspect-ratio:auto;height:clamp(380px,56vh,620px)}
+ .gunpg .glist{display:flex!important;flex-direction:column;justify-content:space-evenly;align-self:stretch}
+ .gunpg .gup{padding:clamp(18px,2.6vh,30px) 0}
+ .gunpg .gnode{width:68px;height:68px}
 }
