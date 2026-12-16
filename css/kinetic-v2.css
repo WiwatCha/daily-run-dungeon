@@ -819,3 +819,26 @@ html.low .msn-crew,html.low .msn-dif,html.low .heatg,html.low .msn-dock,html.low
 @media (pointer:coarse){.ttl-mi.main kbd{display:none}.ttl-mi.main{justify-content:center}}
 @media (orientation:portrait){.ttl-mi.main{min-height:52px;font-size:19px}}
 html.low .ttl-menu{filter:none}
+
+/* ===== Motion & Juice (Gemini task 6): tokens + view enter + buttons + PLANET CLEAR reveal ===== */
+:root{--k-press:65ms;--k-snap:130ms;--k-enter:240ms;--k-reveal:380ms;--k-ease:cubic-bezier(.2,.9,.25,1);--k-spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes kvin{from{opacity:0;transform:translateY(14px)}}
+#app.vin>*{animation:kvin var(--k-enter) var(--k-ease) backwards}
+#app.vin>*:nth-child(2){animation-delay:40ms}#app.vin>*:nth-child(3){animation-delay:80ms}#app.vin>*:nth-child(4){animation-delay:120ms}
+/* 3-tier buttons: hover lifts 2px (130ms), press squashes .96 (65ms) */
+:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:transform var(--k-snap) var(--k-ease),filter var(--k-snap) var(--k-ease)}
+@media (hover:hover){:is(.k-btn,button.k-chamfer,.mbtn,.heatc,.gbtn,.ttl-mi.main):not([disabled]):hover{transform:translateY(-2px)}}
+:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main):not([disabled]):active{transform:scale(.96);transition-duration:var(--k-press)}
+/* PLANET CLEAR / post-fight debrief: tiles stagger 60ms, rank slams 1.8 → 1 */
+@keyframes kslam{0%{opacity:0;transform:scale(1.8)}60%{opacity:1}100%{transform:scale(1)}}
+@keyframes ktile{from{opacity:0;transform:translateY(10px)}}
+.pcl-rank,.vs-rank{animation:kslam var(--k-enter) var(--k-spring) 260ms backwards}
+.pcl-t,.vs-st>div,.pcl-rw>*{animation:ktile var(--k-enter) var(--k-ease) backwards}
+.pcl-t:nth-child(1),.vs-st>div:nth-child(1),.pcl-rw>*:nth-child(1){animation-delay:60ms}
+.pcl-t:nth-child(2),.vs-st>div:nth-child(2),.pcl-rw>*:nth-child(2){animation-delay:120ms}
+.pcl-t:nth-child(3),.vs-st>div:nth-child(3),.pcl-rw>*:nth-child(3){animation-delay:180ms}
+.pcl-t:nth-child(4),.vs-st>div:nth-child(4){animation-delay:240ms}
+/* LOW: show at once, no slides, no glow */
+html.low #app.vin>*,html.low .pcl-rank,html.low .vs-rank,html.low .pcl-t,html.low .vs-st>div,html.low .pcl-rw>*{animation:none}
+html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:none}
+@media (prefers-reduced-motion:reduce){#app.vin>*,.pcl-rank,.vs-rank,.pcl-t,.vs-st>div,.pcl-rw>*{animation:none}}
