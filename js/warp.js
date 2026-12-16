@@ -295,8 +295,8 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
-function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=14;sfx(320,.45,'triangle',.12,1280);
- burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-54,'✦ NOVA PULSE!','#38f2ff',24);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:.6});s.stop=.05;
+function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;sfx(320,.45,'triangle',.12,1280);
+ burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-64,'✦ NOVA PULSE!','#38f2ff',38);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:1.1,a0:Math.random()*6.28,bolts:Array.from({length:12},(_,i)=>i/12*6.283+Math.random()*.3)});s.stop=.08;s.zp=1;s.zx=s.ship.x;s.zy=s.ship.y;if(!s.low)s.inv=performance.now()+80;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
 function hurt(){const s=A,p=s.ship;if(p.inv>0||p.od>0||s.state!=='playing')return;p.hull--;s.dmg++;p.inv=CFG.invuln;p.spread=Math.max(1,p.spread-2);
@@ -344,7 +344,7 @@ function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);cons
  if(play)update(dt,fin);
  const FX=s.FX.a;for(let i=FX.length-1;i>=0;i--){const q=FX[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.life<=0)s.FX.kill(i)}
  const PP=s.POP.a;for(let i=PP.length-1;i>=0;i--){const q=PP[i];q.y-=52*dt;q.life-=dt;if(q.life<=0)s.POP.kill(i)}
- if(s.JW&&!s.JWZ){for(let i=s.JW.length-1;i>=0;i--)if((s.JW[i].t+=raw)>=s.JW[i].T)s.JW.splice(i,1)}if(s.shake>0)s.shake*=.86;if(s.flash>0)s.flash=Math.max(0,s.flash-raw*2.4);
+ if(s.JW&&!s.JWZ){for(let i=s.JW.length-1;i>=0;i--)if((s.JW[i].t+=raw)>=s.JW[i].T)s.JW.splice(i,1)}if(s.zp>0)s.zp=Math.max(0,s.zp-raw/.3);if(s.shake>0)s.shake*=.86;if(s.flash>0)s.flash=Math.max(0,s.flash-raw*2.4);
  if(s.state==='done'||s.state==='warping'){s.gateY+=(H*.5-s.gateY)*raw*2}
  /* draw BEFORE HUD DOM writes so any ctx.font never triggers a forced style recalc/layout */
  draw();
@@ -438,12 +438,19 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
 /* ---------- render ---------- */
 function jzoom(c,s){const low=s.low,W=s.W,H=s.H;c.save();c.lineCap='round';
  for(const j of s.JW||[]){const p=j.t/j.T,e=1-(1-p)*(1-p),R=Math.hypot(W,H)*.75;
-  for(const [col,k,w] of [['#38f2ff',1,10],['#ffd466',.62,6]]){c.globalAlpha=(1-p)*.85;c.strokeStyle=col;c.lineWidth=w*(1-p*.6);c.beginPath();c.arc(j.x,j.y,30+R*e*k,0,6.283);c.stroke()}
-  if(!low){c.globalCompositeOperation='lighter';const n=26;for(let i=0;i<n;i++){const a=i/n*6.283+(i%2)*.11,r0=60+R*e*.55,r1=r0+(90+(i*37)%70)*(1-p);c.globalAlpha=(1-p)*.5;c.strokeStyle=i%3?'#9ff7ff':'#fff1b8';c.lineWidth=2.2;c.beginPath();c.moveTo(j.x+Math.cos(a)*r0,j.y+Math.sin(a)*r0);c.lineTo(j.x+Math.cos(a)*r1,j.y+Math.sin(a)*r1);c.stroke()}c.globalCompositeOperation='source-over'}}
+  /* TUM 16 Dec "อลังการ คลื่นพลังรุนแรงสุดๆ": god rays, 3 staggered plasma shock fronts (white core > cyan > violet), lightning bolts riding the front, zoom streaks, chromatic edge */
+  if(!low){c.globalCompositeOperation='lighter';
+   {const n=16,L=R*1.2*(.4+.6*Math.min(1,p*3)),rot=j.a0+p*.6;for(let i=0;i<n;i++){const an=rot+i/n*6.283,w=(i%2?.045:.085)*(1-p*.4),gr=c.createLinearGradient(j.x,j.y,j.x+Math.cos(an)*L,j.y+Math.sin(an)*L);gr.addColorStop(0,`rgba(210,255,255,${.5*(1-p)})`);gr.addColorStop(.5,`rgba(120,160,255,${.22*(1-p)})`);gr.addColorStop(1,'rgba(160,90,255,0)');c.fillStyle=gr;c.beginPath();c.moveTo(j.x,j.y);c.lineTo(j.x+Math.cos(an-w)*L,j.y+Math.sin(an-w)*L);c.lineTo(j.x+Math.cos(an+w)*L,j.y+Math.sin(an+w)*L);c.closePath();c.fill()}}
+   for(const [dl,col] of [[0,'56,242,255'],[.12,'185,117,255'],[.24,'255,212,102']]){const q=Math.max(0,(j.t-dl*j.T)/(j.T*(1-dl)));if(q<=0||q>=1)continue;const ee=1-Math.pow(1-q,3),r=40+R*ee,th=(70-40*q),gr=c.createRadialGradient(j.x,j.y,Math.max(0,r-th),j.x,j.y,r+th*.35);gr.addColorStop(0,`rgba(${col},0)`);gr.addColorStop(.7,`rgba(${col},${.55*(1-q)})`);gr.addColorStop(.86,`rgba(255,255,255,${.85*(1-q)})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.beginPath();c.arc(j.x,j.y,r+th*.35,0,6.283);c.fill()}
+   {const q=Math.min(1,p*1.15),r=40+R*(1-Math.pow(1-q,3));c.lineCap='round';for(const an of j.bolts){c.beginPath();let px=j.x+Math.cos(an)*r*.25,py=j.y+Math.sin(an)*r*.25;c.moveTo(px,py);for(let k2=1;k2<=6;k2++){const f=.25+.75*k2/6,jt=(Math.random()-.5)*34;px=j.x+Math.cos(an)*r*f-Math.sin(an)*jt;py=j.y+Math.sin(an)*r*f+Math.cos(an)*jt;c.lineTo(px,py)}c.globalAlpha=(1-p)*.9;c.strokeStyle='rgba(140,240,255,.6)';c.lineWidth=8;c.stroke();c.strokeStyle='#ffffff';c.lineWidth=2.4;c.stroke()}}
+   {const n=30;for(let i=0;i<n;i++){const a=i/n*6.283+(i%2)*.11,r0=60+R*e*.55,r1=r0+(140+(i*37)%90)*(1-p);c.globalAlpha=(1-p)*.55;c.strokeStyle=i%3?'#9ff7ff':'#fff1b8';c.lineWidth=2.6;c.beginPath();c.moveTo(j.x+Math.cos(a)*r0,j.y+Math.sin(a)*r0);c.lineTo(j.x+Math.cos(a)*r1,j.y+Math.sin(a)*r1);c.stroke()}}
+   if(p<.45){const k3=1-p/.45,ew=Math.min(W,H)*.14;for(const [x0,y0,x1,y1,col] of [[0,0,ew,0,'255,61,154'],[W,0,W-ew,0,'56,242,255']]){const gr=c.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,`rgba(${col},${.55*k3})`);gr.addColorStop(1,`rgba(${col},0)`);c.globalAlpha=1;c.fillStyle=gr;c.fillRect(Math.min(x0,x1),0,ew,H)}}
+   c.globalCompositeOperation='source-over'}
+  for(const [col,k,w] of [['#38f2ff',1,12],['#ffd466',.7,7]]){c.globalAlpha=(1-p)*.9;c.strokeStyle=col;c.lineWidth=w*(1-p*.6);c.beginPath();c.arc(j.x,j.y,30+R*e*k,0,6.283);c.stroke()}}
  if((s.state==='done'||s.state==='warping')&&!low){const cx=W/2,cy=s.gateY,n=34,R=Math.hypot(W,H)*.6;c.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const a=i/n*6.283+i*.37,ph=((s.t*1.7+i*.137)%1),r1=R*(1-ph),r0=r1*(.55+.2*(i%3)/2);c.globalAlpha=.42*ph;c.strokeStyle=i%2?'#b9f6ff':'#e6c8ff';c.lineWidth=1.5+2*ph;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.stroke()}c.globalCompositeOperation='source-over'}
  c.restore()}
 function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save();
- if(s.shake>.4)c.translate((Math.random()-.5)*s.shake,(Math.random()-.5)*s.shake);
+ if(s.shake>.4)c.translate((Math.random()-.5)*s.shake,(Math.random()-.5)*s.shake);if(s.zp>0){const z=1+.09*s.zp*s.zp;c.translate(s.zx,s.zy);c.scale(z,z);c.translate(-s.zx,-s.zy)}
  c.fillStyle='#040712';c.fillRect(0,0,W,H);
  const pr=Math.min(1,s.t/CFG.dur);cover(c,s.bgA,W,H,.34*(1-pr*.7));cover(c,s.bgB,W,H,.36*pr);
  const od=p.od>0,streak=(s.t>=CFG.p3||od||s.state==='done')?26:4;
@@ -521,6 +528,7 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
  /* particles + popups */
  for(const q of s.FX.a){c.globalAlpha=Math.max(0,q.life/q.max);c.fillStyle=q.c;c.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}c.globalAlpha=1;
  c.textAlign='center';for(const q of s.POP.a){c.globalAlpha=Math.max(0,q.life/q.max);c.font=`800 ${q.size}px Kanit,"Chakra Petch"`;c.lineJoin='round';c.lineWidth=Math.max(4,q.size*.2);c.strokeStyle='#04060e';c.strokeText(q.text,q.x,q.y);c.fillStyle=q.c;c.fillText(q.text,q.x,q.y)}c.lineWidth=1;c.globalAlpha=1;/* Intelfy: solid dark outline on field text */
+ if(s.inv>performance.now()){c.save();c.globalCompositeOperation='difference';c.fillStyle='#fff';c.fillRect(-50,-50,W+100,H+100);c.restore()}/* impact frame, real time so hit-stop can't stretch it */
  if(s.flash>0){c.fillStyle=`rgba(255,250,230,${s.flash})`;c.fillRect(0,0,W,H)}
  c.restore()}
 function cover(c,im,W,H,a){if(!im||!im.complete||!im.naturalWidth||a<=.01)return;const cv=bgCache(im,W,H);c.globalAlpha=a;if(cv)c.drawImage(cv,0,0,W,H);else{const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)}c.globalAlpha=1}
