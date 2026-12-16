@@ -55,7 +55,7 @@ const SCREENS={
  story2:`campStart(0);story(PLANETS[0].intro,()=>{});S.story.i=1;render()`,
  storys:`campStart(0);story(PLANETS[0].pre,()=>{});S.story.i=0;render()`,
  storyc:`campStart(0);story(PLANETS[0].pre,()=>{});S.story.i=2;render()`,
- defeat:`campStart(3);S.alive=false;S.done=true;S.screen='cend';S.growth=[];S.newCap=null;S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
+ defeat:`campStart(3);P.mat.scrap=45;S.run.loot.scrap=30;S.alive=false;S.done=true;S.screen='cend';S.growth=[];S.newCap=null;S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
  warp:`P.warpSeenR=P.warpSeenR||{};P.warpSeenR.ion=1;warpGo(2,3)`,
  warppulse:`P.warpSeenR=P.warpSeenR||{};P.warpSeenR.ion=1;warpGo(2,3);setTimeout(()=>{WARP._s().launched=1;WARP._pulse(0);setTimeout(()=>{WARP._s().pulse=100;WARP._pulse(110)},700)},300)`,
  reward:`campStart(3);S.alive=true;S.run.room=5;S.rrN=0;S.rewType='fight';P.own={};Object.keys(CARDS).forEach(id=>{if(CARDS[id].cap)P.own[id]=1});S.rew=rewardOpts('fight');P.own[S.rew[2]]=1;S.hres={T:38,st:{pf:3,nova:1,hits:1},hp:1,max:6,type:'fight'};S.screen='reward';render()`,
