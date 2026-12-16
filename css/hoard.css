@@ -295,3 +295,18 @@ html.low .ht2p.in{filter:none}
  .ht2s .htp{min-width:0}.ht2s .htp b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .ht2tab button .hemb{width:16px;height:16px}
 }
+/* UI-10 (Gemini REPORT, phase 4): team screen polish. Captain slot = gold frame + soft gold light (tells it from the 3 crew in
+   0.5 s), CHAIN pair / full unit glow through drop-shadow (box-shadow is cut by the frame), squad tabs + CHAIN summary as 45° slants
+   with no border (border + clip-path is banned). */
+.ht2c0:not(.lock):not(.empty){--stroke:2px;--bd:linear-gradient(140deg,#fff2be 0%,#ffd466 34%,rgba(255,174,43,.45) 62%,#ffd466 100%);
+ --fl:linear-gradient(165deg,rgba(60,40,10,.92) 0%,#0b0e1c 72%);filter:drop-shadow(0 0 10px rgba(255,212,102,.32))}
+.ht2c0.full{filter:drop-shadow(0 0 16px rgba(255,212,102,.6))}
+.ht2s.chn{--stroke:2px;--bd:linear-gradient(140deg,#fff 0%,var(--pc) 30%,var(--pc) 100%);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--pc) 45%,transparent))}
+.ht2tab button{border:0!important;border-radius:0!important;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding:0 18px;background:rgba(18,30,58,.92)}
+.ht2tab button:hover{background:rgba(32,52,92,.95);color:#fff}
+.ht2tab button.on{background:var(--pc,#38f2ff)}
+.ht2chs{border:0!important;border-radius:0!important;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+ background:linear-gradient(90deg,var(--pc,#38f2ff) 0 3px,color-mix(in srgb,var(--pc) 22%,rgba(8,14,30,.92)) 3px,rgba(8,12,26,.94))}
+.ht2chs.none{background:linear-gradient(90deg,rgba(127,243,255,.5) 0 3px,rgba(8,16,34,.6) 3px)}
+html.low .ht2c0,html.low .ht2s.chn{filter:none!important}
+@media (max-width:699px),(max-aspect-ratio:1/1){.ht2tab button{padding:0 6px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}}
