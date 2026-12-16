@@ -714,3 +714,11 @@ html.low .hs-holo.k-chamfer{filter:none}
 }
 @media (max-aspect-ratio:1/1) and (max-height:700px){.hs-holo.k-chamfer{top:2%;width:min(64vw,250px);padding:10px 12px 12px;gap:6px}.hs-hh{font-size:9px;letter-spacing:.08em}.hs-txt{font-size:15px;min-height:calc(2 * 1.52em)}.hs-acts .k-btn{min-height:44px}}
 @media (max-width:380px){.hs-acts .k-btn{font-size:14px;padding:6px 10px}}
+/* story blink (TUM 16 Dec): the closed-eye frame sits exactly on the art and shows for ~130 ms */
+.hs-act{position:absolute}
+.hs-act .hs-blink{position:absolute;left:0;bottom:0;opacity:0}
+.hs-act.bl .hs-blink{opacity:1}
+@media (max-aspect-ratio:1/1){.hs-act .hs-blink{left:50%;transform:translateX(-50%)}}
+/* TUM 16 Dec: story actors use transparent cut-outs only (c37_half had a dark box behind him); on wide screens the
+   figure is drawn larger and its legs run under the dialogue bar, like the half-body framing in the mockup */
+@media (min-aspect-ratio:1/1){.hs-act{height:138%;bottom:-38%}.hs-act img{-webkit-mask:linear-gradient(#000 70%,transparent 96%);mask:linear-gradient(#000 70%,transparent 96%)}}

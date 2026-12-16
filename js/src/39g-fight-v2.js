@@ -102,7 +102,7 @@ function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.datase
    (the mockup button has no count, but ✦ is a resource: 0-2). PC key C (D still works). */
 function v2Wild(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
  /* TUM 11 Dec (4A): "ดาวฟรี ×N" in big type + one plain line saying what a tap does; gold twinkle while it can be used */
- const sub=!n?TX('ปัด PERFECT เพื่อรับ'):ok?TX('กด = จุดดาวที่กระพริบทันที'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา');
+ const sub=!n?TX('ปัดป้อง PERFECT เพื่อรับ'):ok?TX('กด = จุดดาวที่กระพริบทันที'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา');
  return`<button class="k-cta k-cta--cyan wild-orb-btn wf ${n?'has':'nil'} ${ok&&n?'ok':''} ${need?'need':''}" data-a="wild" aria-label="${TX('ดาวฟรี')} ${n}/${ECHO_MAX}" title="${E(sub)}"><span class="wf-i">★</span><span class="wf-t"><span class="wf-n">${TX('ดาวฟรี')} <b>×${n}</b></span><small>${sub}</small></span>${pc?'<kbd class="k-kbd">C</kbd>':''}<i class="wf-s s1"></i><i class="wf-s s2"></i></button>`}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyC'||e.repeat||!WILD2||typeof S==='undefined'||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;wildUse()});
 /* ===== Part 2: bottom command dock (mockup 01 .bot-dock) =====

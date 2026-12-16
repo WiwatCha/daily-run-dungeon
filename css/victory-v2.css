@@ -372,3 +372,46 @@ html.low .crev2,html.low .crev2-art,html.low .crev2-info{animation:none}html.low
 /* phone landscape: two columns, compact */
 @media (min-aspect-ratio:1/1) and (max-height:500px){.pcl{grid-template-columns:30fr 70fr}.pcl-q{display:none}.pcl-info{padding:10px 14px 10px 6px;gap:6px}.pcl h1{font-size:30px}.pcl-sub{font-size:13px}.pcl-hd{padding-bottom:4px}.pcl-rank{width:auto;aspect-ratio:auto;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:8px;padding:4px 14px 4px 10px;--cut:10px}.pcl-rank::after{--cut:calc(10px - 2px * .586)}.pcl-rank small{display:none}.pcl-rank b{grid-row:1/3;font-size:32px}.pcl-rank i{font-size:11px}.pcl-h,.pcl-nx{display:none}.pcl-t{padding:4px 10px}.pcl-t b{font-size:20px}.pcl-t i{display:none}.pcl-rw{padding:6px 12px}.pcl-core>i{width:36px;font-size:18px}.pcl-m b{font-size:18px}.pcl-btns .k-btn{min-height:42px}.pcl-btns .k-keycap{display:none}}
 html.low .pcl-art>img,html.low .pcl-rank{filter:none}html.low .pcl-art::before{box-shadow:none}
+/* NEW CAPTAIN background (TUM 16 Dec "เรียบไป"): planet scene where she was rescued, dimmed + cyan-tinted, role-colour light rays behind
+   the art, holographic floor ring under her feet, outlined CAPTAIN watermark and a 45° hazard band. All static except a slow ray spin (off in html.low). */
+.crev2-bg>*{position:absolute;pointer-events:none}
+.crev2-env{inset:0;background:center/cover no-repeat;opacity:.85;filter:saturate(.85) brightness(.8)}
+.crev2-env::after{content:'';position:absolute;inset:0;background:radial-gradient(70% 80% at 30% 50%,transparent 30%,rgba(4,7,16,.6) 80%),linear-gradient(90deg,rgba(4,7,16,.1) 0%,rgba(4,7,16,.3) 45%,rgba(4,7,16,.82) 60%,rgba(4,7,16,.9) 100%),linear-gradient(180deg,rgba(4,7,16,.55),transparent 30%,transparent 70%,rgba(4,7,16,.9)),repeating-linear-gradient(180deg,rgba(56,242,255,.035) 0 1px,transparent 1px 4px)}
+.crev2-rays{left:30%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 22%,transparent) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 30%,transparent 62%);mask:radial-gradient(closest-side,#000 0%,rgba(0,0,0,.5) 30%,transparent 62%);animation:crevRay 90s linear infinite;opacity:.8}
+@keyframes crevRay{to{transform:rotate(360deg)}}
+.crev2-floor{left:30%;bottom:4%;width:min(46vw,760px);aspect-ratio:4/1;transform:translateX(-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 40%,transparent),transparent 70%),radial-gradient(closest-side,transparent 82%,color-mix(in srgb,var(--rc) 85%,transparent) 84%,transparent 87%),radial-gradient(closest-side,transparent 62%,rgba(56,242,255,.55) 63.5%,transparent 65.5%)}
+.crev2-wm{right:-1vw;top:4vh;font:700 clamp(90px,15vw,300px)/1 var(--k-tech);letter-spacing:.06em;color:transparent;-webkit-text-stroke:1.5px rgba(56,242,255,.13);white-space:nowrap}
+.crev2-hz{left:0;right:0;bottom:0;height:10px;background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--rc) 75%,transparent) 0 14px,transparent 14px 28px);opacity:.55}
+.crev2-hz::before{content:'';position:absolute;left:0;right:0;bottom:calc(100vh - 6px);height:6px;background:inherit;opacity:.6}
+@media (max-width:820px) and (orientation:portrait){
+ .crev2-rays{left:50%;top:22%}.crev2-floor{left:50%;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px + 34vh - 4vh);width:86vw}
+ .crev2-env::after{background:linear-gradient(180deg,rgba(4,7,16,.35) 0%,rgba(4,7,16,.45) 35%,rgba(4,7,16,.9) 50%,rgba(4,7,16,.94) 100%),repeating-linear-gradient(180deg,rgba(56,242,255,.035) 0 1px,transparent 1px 4px)}
+ .crev2-wm{right:auto;left:-2vw;top:auto;bottom:2vh;font-size:22vw}
+}
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){.crev2-floor{top:calc(12px + 30vh - 4vh)}}
+@media (orientation:landscape) and (max-height:600px){.crev2-rays{left:20%}.crev2-floor{left:20%;width:34vw}.crev2-wm{font-size:16vw;top:2vh}}
+html.low .crev2-rays{animation:none}html.low .crev2-env{filter:none;opacity:.35}
+@media (prefers-reduced-motion:reduce){.crev2-rays{animation:none}}
+/* TUM 16 Dec: aura around the captain on PLANET CLEAR: tight rim + wide glow in the planet colour (pulsing softly) and light rays behind her */
+.pcl-art>img{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--pc) 95%,#fff)) drop-shadow(0 0 18px color-mix(in srgb,var(--pc) 70%,transparent)) drop-shadow(0 0 60px color-mix(in srgb,var(--pc) 50%,transparent))}
+.pcl-art::before{animation:pclAura 2.6s ease-in-out infinite alternate}
+@keyframes pclAura{from{opacity:.45}to{opacity:1}}
+.pcl-art::after{content:'';position:absolute;left:50%;top:48%;width:min(130%,1100px);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);pointer-events:none;z-index:-1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--pc) 34%,transparent) 0 4deg,transparent 4deg 14deg),radial-gradient(closest-side,color-mix(in srgb,var(--pc) 36%,transparent),transparent 70%);-webkit-mask:radial-gradient(closest-side,#000 10%,rgba(0,0,0,.45) 40%,transparent 70%);mask:radial-gradient(closest-side,#000 10%,rgba(0,0,0,.45) 40%,transparent 70%);animation:pclRay 80s linear infinite}
+@keyframes pclRay{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (max-aspect-ratio:1/1){.pcl-art::after{display:none}}
+html.low .pcl-art::before{animation:none}html.low .pcl-art>img{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--pc) 60%,transparent))}html.low .pcl-art::after{animation:none}
+@media (prefers-reduced-motion:reduce){.pcl-art::before,.pcl-art::after{animation:none}}
+/* TUM 16 Dec: RANK / PERFECT label bigger and easier to read */
+.pcl-rank{width:clamp(150px,19vh,210px)}
+.pcl-rank small{font-size:clamp(15px,1.7vh,19px);font-weight:700;letter-spacing:.2em;opacity:1}
+.pcl-rank b{font-size:clamp(64px,9vh,104px)}
+.pcl-rank i{font-size:clamp(15px,1.7vh,19px);font-weight:700;letter-spacing:.14em}
+@media (max-aspect-ratio:1/1){.pcl-rank{width:auto}.pcl-rank b{font-size:40px}.pcl-rank i{font-size:15px}}
+@media (min-aspect-ratio:1/1) and (max-height:500px){.pcl-rank{width:auto}.pcl-rank b{font-size:34px}.pcl-rank i{font-size:13px}}
+/* TUM 16 Dec: SCORE number ~3x bigger (the reward bar has room) */
+.pcl-score b{font:700 clamp(44px,6vh,64px)/1.1 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 0 18px rgba(44,245,172,.35);padding-block:2px}
+.pcl-score small{font-size:clamp(13px,1.5vh,16px)}
+@media (max-aspect-ratio:1/1){.pcl-score b{font-size:40px}}
+@media (min-aspect-ratio:1/1) and (max-height:500px){.pcl-score b{font-size:40px;line-height:1}.pcl-score small{font-size:11px}}
+@media (max-width:820px) and (orientation:portrait){.crev2-floor{aspect-ratio:6/1;width:72vw;top:calc(env(safe-area-inset-top,0px) + 12px + 34vh - 12vw)}}
+@media (max-width:820px) and (orientation:portrait) and (max-height:700px){.crev2-floor{top:calc(12px + 30vh - 12vw)}}

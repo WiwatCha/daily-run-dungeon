@@ -9,7 +9,7 @@ function tutPick(cb){if(typeof document==='undefined'||!document.body||!document
  document.querySelectorAll('.lpk').forEach(n=>n.remove());const d=document.createElement('div');d.className='lpk';
  const kb=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
  d.innerHTML=`<div class="lpk-w"><div class="lpk-n"><img src="art/nova/friendly.webp" alt=""><div class="lpk-q"><small>NOVA</small><b>${TX('ก่อนออกเดินทาง กัปตันอยากให้ฉันสอนทีละขั้น หรือจะลุยเองเลย?')}</b></div></div>
- <div class="lpk-o"><button class="lpk-c a" data-m="guide"><span class="lpk-in"><span class="lpk-tag">${TX('แนะนำ · มือใหม่')}</span><i class="lpk-ic">📘</i><h2>${TX('สอนทีละขั้น')}</h2><p>${TX(HOARD?'Nova อธิบายสั้นๆ ทุกครั้งที่เจอของใหม่ครั้งแรก':'Nova หยุดเกมอธิบายระบบใหม่ทุกครั้งที่เจอครั้งแรก')}</p><ul>${HOARD?`<li>${TX('หน้าสอนสั้นๆ เมื่อเจอสิ่งใหม่ครั้งแรก')}</li><li>${TX('เก็บดาว, ปัดดาบ, O₂, บอส')}</li>`:`<li>${TX('การ์ดภาพสอนเมื่อปลดล็อกระบบใหม่')}</li><li>${TX('ดาว, LINK, ปัด, หลบ, บอส')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>ENTER</kbd> ':''}${TX('เริ่มเรียน')}</span></span></button>
+ <div class="lpk-o"><button class="lpk-c a" data-m="guide"><span class="lpk-in"><span class="lpk-tag">${TX('แนะนำ · มือใหม่')}</span><i class="lpk-ic">📘</i><h2>${TX('สอนทีละขั้น')}</h2><p>${TX(HOARD?'Nova อธิบายสั้นๆ ทุกครั้งที่เจอของใหม่ครั้งแรก':'Nova หยุดเกมอธิบายระบบใหม่ทุกครั้งที่เจอครั้งแรก')}</p><ul>${HOARD?`<li>${TX('หน้าสอนสั้นๆ เมื่อเจอสิ่งใหม่ครั้งแรก')}</li><li>${TX('เก็บดาว, ปัดป้องดาบ, O₂, บอส')}</li>`:`<li>${TX('การ์ดภาพสอนเมื่อปลดล็อกระบบใหม่')}</li><li>${TX('ดาว, LINK, ปัดป้อง, หลบ, บอส')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>ENTER</kbd> ':''}${TX('เริ่มเรียน')}</span></span></button>
  <button class="lpk-c b" data-m="self"><span class="lpk-in"><i class="lpk-ic">⚡</i><h2>${TX('ลองเรียนรู้เอง')}</h2><p>${TX(HOARD?'ข้ามหน้าสอนทั้งหมด เรียนรู้จากการเล่นเอง':'เกมไม่หยุด Nova คอยกระซิบ Hint สั้นๆ ที่มุมซ้ายล่างเมื่อดูเหมือนงง')}</p><ul>${HOARD?`<li>${TX('ยังมีคำแนะนำสั้นๆ บนจอก่อนไฟต์')}</li>`:`<li>${TX('ข้ามป๊อปอัปสอนทั้งหมด')}</li><li>${TX('ปิด Hint ได้ใน ตัวเลือก')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>S</kbd> ':''}${TX('ลุยเลย')}</span></span></button></div>
  <div class="lpk-f">💡 ${TX('เปลี่ยนใจได้ทุกเมื่อ')}: <b>⚙ ${TX('ตัวเลือก')} › 📖 ${TX('สอนเล่น')}</b> ${TX('เปิดบทเรียนทุกบทย้อนหลังได้')}</div></div>`;
  let done=0;const go=m=>{if(done)return;done=1;document.removeEventListener('keydown',kd,true);setTutMode(m);try{SFX.click&&SFX.click()}catch(e){}d.classList.add('out');setTimeout(()=>d.remove(),250);cb(m)};
@@ -22,15 +22,15 @@ const NTIP={start:'ฉันจะคอยกระซิบให้นะ ด
  ultfull:'เกจ Ultimate เต็ม! กด SPACE หรือแตะแถบ Ultimate ปล่อยท่าไม้ตาย',
  lowhp:'HP เหลือน้อย! ลงการ์ดโล่ ⛨ หรือฮีล ✚ ก่อนถึงตาศัตรู',
  zd1:'ดูสีดาวที่กะพริบ แล้วลงการ์ดบทบาทเดียวกัน ⚔ แดง · ⛨ ฟ้า · ✚ เขียว',
- ult:'ตอนใช้ Ultimate ปัดตามลูกศรตอนวงแดงชนวงทอง PERFECT ติดกัน = แรงขึ้น',
+ ult:'ตอนใช้ Ultimate ปัดป้องตามลูกศรตอนวงแดงชนวงทอง PERFECT ติดกัน = แรงขึ้น',
  echo:'ช่องเบิ้ลฟรี: ลงการ์ดใบแรก แล้วเกมจะร่ายใบนั้นซ้ำให้ฟรี 0⚡',
  con:'ศัตรูมึน! ลงการ์ดบทบาทตรงกับดาวบนตัวศัตรู ปิดครบ = ดาเมจก้อนใหญ่',
  fever:'เกจมึนเต็ม = ศัตรูมึน 4 วิ รับดาเมจ ×1.5 ใช้การ์ดแรงตอนนี้!',
  boss1:'แผงศัตรู: เกราะ 🛡 อยู่บนสุด ต้องตีให้แตกก่อน HP ถึงจะลด',
  zd5:'ดาวใหญ่ = จุดเซฟ ลงผิดดาวจะย้อนกลับไปดาวแรกของช่วงนั้น',
  zbf:'ดาวเสริมพลัง ★ ลงการ์ดใบไหนก็ต่อได้ ใช้การ์ดเสริม ★ = พลังเต็ม',
- flurry:'ศัตรูโจมตีรัว! ปัดตามลูกศรทีละลูก ให้ทันทุกฮิต'};
-const NMISS={zd1:'ลงผิดดาวอีกแล้ว ดูสีดาวที่กะพริบก่อนลงการ์ดนะ',parry:'ปัดพลาดบ่อย ลองปัดตามทิศลูกศรให้ตรงจังหวะ ✦'};
+ flurry:'ศัตรูโจมตีรัว! ปัดป้องตามลูกศรทีละลูก ให้ทันทุกฮิต'};
+const NMISS={zd1:'ลงผิดดาวอีกแล้ว ดูสีดาวที่กะพริบก่อนลงการ์ดนะ',parry:'ปัดป้องพลาดบ่อย ลองปัดป้องตามทิศลูกศรให้ตรงจังหวะ ✦'};
 const NURG={lowhp:1,lethal:1,flurry:1,parry:1};
 const nvTxt=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 // one hint at a time, 20 s apart (urgent ones 8 s), each hint at most 2 times ever; waits out QTEs and the ultimate
@@ -51,4 +51,4 @@ if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const nt=setIn
 // controls tip (TUM 12 Dec): once the gun is unlocked (2nd fight on), Nova names the inputs once, per platform. Waits out QTEs, the ultimate and tutorial popups.
 if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const ct=setInterval(()=>{if(window.__auto||typeof document==='undefined'||!document.body)return;if(HOARD){clearInterval(ct);return}/* Star Hoard: no gun, and its own controls card */const ck=gunPC()?'ctlTip2':'ctlTip3';/* phones: tap-to-shoot (12 Dec) is told again once */if(P[ck]){clearInterval(ct);return}
  const F=S.f;if(!F||S.screen!=='fight'||S.isTut||nvBusy()||S.paused||unlStage()<1)return;if(!F.ctlA){F.ctlA=Date.now();return}if(Date.now()-F.ctlA<9000)return;
- novaSay(TX(gunPC()?'คลิกซ้ายลาก = ฟันดาบ · คลิกขวาที่ศัตรู = ยิงปืน':'ปัด = ฟันดาบ · แตะที่ศัตรู = ยิงปืน'),7000);P[ck]=1;saveP()},500);if(ct&&ct.unref)ct.unref()}
+ novaSay(TX(gunPC()?'คลิกซ้ายลาก = ฟันดาบ · คลิกขวาที่ศัตรู = ยิงปืน':'ปัดป้อง = ฟันดาบ · แตะที่ศัตรู = ยิงปืน'),7000);P[ck]=1;saveP()},500);if(ct&&ct.unref)ct.unref()}

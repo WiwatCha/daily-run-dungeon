@@ -161,9 +161,12 @@ const capRevealOld=id=>{const src=heroImg(id,{full:1}),av=avSrc(id,'hype');retur
 /* UI AAA (UI-09 + open question 3 = A, TUM 15 Dec): NEW CAPTAIN reads the captain's real Star Hoard ult (HCPT/HCR, the same data
    as the fight's ult panel and the team screen), never the card-era CPTK text. Dark Kinetic 45° panel instead of the purple starburst. */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||(e.key!=='Enter'&&e.key!=='Escape'))return;const b=document.querySelector(`#app .crev2 [data-a="${e.key==='Enter'?'capset':'capclose'}"]`);if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.click()},true);/* NEW CAPTAIN: Enter = set as captain, Esc = later */
+/* TUM 16 Dec: NEW CAPTAIN background = the planet she was rescued on (story art), dimmed, + role-colour rays, holo floor, CAPTAIN watermark, 45° hazard band */
+const CREV_ENV={ignis:'ignis_core',terra:'terra_nest',voltis:'voltis_tower',zephyra:'zephyra_tower'};
+function crevEnv(id){const pl=PLANETS.find(p=>p.boss===id);return pl&&CREV_ENV[pl.id]||'ark_bridge'}
 const capReveal=id=>{if(!HOARD||typeof HCR==='undefined'||!HCR[id])return capRevealOld(id);
  const src=heroImg(id,{full:1}),av=avSrc(id,'hype'),r=HCR[id],ro=HCROLE[r[0]],u=HCPT[id]||['',''];
- return`<div class="crev2" style="--rc:${ro[0]}"><div class="crev2-bg" aria-hidden="true"></div>
+ return`<div class="crev2" style="--rc:${ro[0]}"><div class="crev2-bg" aria-hidden="true"><i class="crev2-env" style="background-image:url(art/bg/story/${crevEnv(id)}.webp)"></i><i class="crev2-rays"></i><i class="crev2-floor"></i><b class="crev2-wm">CAPTAIN</b><i class="crev2-hz"></i></div>
  <div class="crev2-in"><div class="crev2-art">${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}</div>
  <section class="crev2-info"><div class="crev2-kick"><i></i>NEW CAPTAIN<span>${TX('กัปตันเข้าร่วมทีม')}</span></div>
   <h1 class="crev2-nm">👑 ${E(CARDS[id].n)}</h1>

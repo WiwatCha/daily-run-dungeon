@@ -6,18 +6,18 @@ const SOFT={
  zds:{t:()=>'ดาว 1 ดวง = 1 สี · ใบที่ปิดช่วงได้ Mult ×2',k:'เก็บการ์ดแรงไว้ปิดช่วง',at:()=>sStar()},
  dark:{t:()=>'ดาวโดนล็อก! <b>แตะดาวสีเทา</b>เพื่อยิงปลด',k:'ใช้กระสุน 1 นัด',at:()=>sStar()},
  ewc:{t:()=>'✦ ดาวแทน: ลงผิดดาวได้ 1 ครั้ง ไม่เสียคอมโบ',k:'ได้จาก PERFECT',at:()=>sEl('#zdx .zew')||sStar()},
- parry:{t:()=>'อาวุธ<b>แดง</b> = ปัดตาม<b>เส้น</b> ตอนปลายอาวุธ<b>วิ้ง ✦</b>',k:'ปัดได้ = ลดดาเมจที่โดน',at:()=>sStage(.22)},
+ parry:{t:()=>'อาวุธ<b>แดง</b> = ปัดป้องตาม<b>เส้น</b> ตอนปลายอาวุธ<b>วิ้ง ✦</b>',k:'ปัดป้องได้ = ลดดาเมจที่โดน',at:()=>sStage(.22)},
  ltr:{t:()=>'ท่า<b>ตัวอักษร</b>! กดค้างที่ <b>①</b> ลากย้อนตามเส้น ผ่าน <b>✦ ทุกมุม</b>',k:'ศัตรูแต่ละตัวมีท่าประจำ',at:()=>sStage(.22)},
- slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
- echoI:{t:()=>'ปัด <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
+ slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดป้องดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
+ echoI:{t:()=>'ปัดป้อง <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
  swap:{t:()=>'⇄ แตะ<b>การ์ดถัดไป</b> แล้วแตะการ์ดในมือ = สลับ',k:'ใบที่สลับเข้า +1⚡ · ไฟต์ละ 2 ครั้ง',at:()=>sEl('[data-a="nxpeek"]')},
- lethal:{t:()=>'☠ ท่านี้<b>แรงพอจะล้มทีม</b> · ปัดให้ทัน หรือลงโล่ก่อน',k:'ตัวเลข = ดาเมจจริงถ้าปัดพลาด',at:()=>sEl('#app .bubble.lethal')||sStage(.2)},
+ lethal:{t:()=>'☠ ท่านี้<b>แรงพอจะล้มทีม</b> · ปัดป้องให้ทัน หรือลงโล่ก่อน',k:'ตัวเลข = ดาเมจจริงถ้าปัดป้องพลาด',at:()=>sEl('#app .bubble.lethal')||sStage(.2)},
  lstand:{t:()=>'รอดหวุดหวิด! เริ่มตาศัตรูด้วย HP ≥80% = <b>รอดที่ 1 HP</b>',k:'ตีอีกครั้งตายจริง · รีบฮีลหรือลงโล่',at:()=>sStage(.3)},
  ffc:{t:()=>'แตะการ์ดเพื่อลง ใช้ ⚡ ตามมุมการ์ด',k:'NOVA · ไฟต์แรก',at:()=>sUp('#app .v2hand')||sUp('section.me .hand')||sUp('#app .hand')},
  ffn:{t:()=>'ต่อครบรูป ดาวระเบิด! จบไฟต์นี้ได้เลย',k:'NOVA · ไฟต์แรก',at:()=>sStar()},
  ffe:{t:()=>'ไฟต์นี้ทีมกันให้ครึ่งหนึ่งเอง',k:'ตาศัตรู',at:()=>sStage(.3)},
  o2:{t:()=>'🫧 ก้าวละ −13 · ถึงบอสต้องเติม O₂ ระหว่างทาง',k:'O₂ หมด = เสีย HP แทน',at:()=>sEl('#app .o2bar')}};
-const SMISS={zd1:'ผิดดาว',parry:'ปัดพลาด'};
+const SMISS={zd1:'ผิดดาว',parry:'ปัดป้องพลาด'};
 const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return b.width?b:null};
 const sStar=()=>{const z=S.f&&S.f.zd;return z?sEl(`#zdx .zst[data-i="${z.i}"] .zcore`)||sEl(`#zdx .zst[data-i="${z.i}"]`)||sEl('#zdx'):null};
 const sUp=q=>{const b=sEl(q);return b?{left:b.left,top:b.top,width:b.width,height:b.height,right:b.right,bottom:b.bottom,up:1}:null};
@@ -62,6 +62,6 @@ function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).so
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.repeat){const c=document.querySelector('.stip');if(c){e.preventDefault();softFull(c.dataset.k)}}});
 
 // v65: lethal-move warning + last stand lessons (also listed in 📖)
-Object.assign(TUTX,{lethal:['☠ ท่าอันตราย','ป้ายแดงบนท่าต่อไปของศัตรู = ถ้าปัดพลาดทั้งหมด <b>ทีมจะล้ม</b><br>ตัวเลขคือดาเมจจริงที่โดนเมื่อปัดพลาด · ปัดให้ทัน หรือลงการ์ดโล่ก่อนตาศัตรู'],lstand:['💢 รอดหวุดหวิด','ถ้าเริ่มตาศัตรูด้วย HP ตั้งแต่ 80% ขึ้นไป แล้วโดนตีจนล้ม <b>ทีมจะรอดที่ 1 HP</b><br>ใช้ได้ตาละครั้ง · ตีอีกครั้งตายจริง รีบฮีลหรือลงโล่']});
+Object.assign(TUTX,{lethal:['☠ ท่าอันตราย','ป้ายแดงบนท่าต่อไปของศัตรู = ถ้าปัดป้องพลาดทั้งหมด <b>ทีมจะล้ม</b><br>ตัวเลขคือดาเมจจริงที่โดนเมื่อปัดป้องพลาด · ปัดป้องให้ทัน หรือลงการ์ดโล่ก่อนตาศัตรู'],lstand:['💢 รอดหวุดหวิด','ถ้าเริ่มตาศัตรูด้วย HP ตั้งแต่ 80% ขึ้นไป แล้วโดนตีจนล้ม <b>ทีมจะรอดที่ 1 HP</b><br>ใช้ได้ตาละครั้ง · ตีอีกครั้งตายจริง รีบฮีลหรือลงโล่']});
 // TUM 12 Dec (wording doc): first-fight tips, also listed for ⓘ
 Object.assign(TUTX,{ffc:['👆 ลงการ์ด','แตะการ์ดเพื่อลง ใช้ <b>⚡</b> ตามมุมการ์ด'],ffn:['★ ดาวระเบิด','ต่อครบรูป <b>ดาวระเบิด!</b> จบไฟต์นี้ได้เลย'],ffe:['🛡 ตาศัตรู','ไฟต์นี้ทีมกันให้ครึ่งหนึ่งเอง']});
