@@ -23,6 +23,8 @@ const CFG={
  vesper:{ph:'chest_mid',amp:.42,pts:[[.410,.235,.058],[.550,.235,.060]]},
 };
 // Rig Studio presets: [bounce, damp, weight, wind, swing] (0-100)
+// story dialogue bounces at half the Control Room strength (TUM 16 Dec 22:44)
+const STORY_GAIN=.5;
 const PRE={chest_low:[62,52,30,0,35],chest_mid:[52,40,42,0,55],chest_high:[44,30,55,0,75]};
 const off=()=>document.documentElement.classList.contains('low')||window.LOW||(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 if(off())return;
@@ -70,7 +72,7 @@ function kill(J){if(J.cv.parentNode)J.cv.remove();if(J.img){J.img.classList.remo
 // at 500px would shimmer). Redone only when the drawn size changes.
 function upload(J,W,H){const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(J.img,0,0,W,H);
  const gl=J.gl;gl.bindTexture(gl.TEXTURE_2D,J.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)}
-function kick(J,vx,vy){J.sp.forEach((s,i)=>{const r=J.cf.pts[i][2];s.vx+=vx*r*(1+Math.random()*.15);s.vy+=vy*r*(1+Math.random()*.15)})}
+function kick(J,vx,vy){const g=J.story?STORY_GAIN:1;vx*=g;vy*=g;J.sp.forEach((s,i)=>{const r=J.cf.pts[i][2];s.vx+=vx*r*(1+Math.random()*.15);s.vy+=vy*r*(1+Math.random()*.15)})}
 function step(J,dt,now){
  const img=J.img,cv=J.cv,st=img.parentNode;
  const bw=img.offsetWidth,bh=img.offsetHeight;if(!bw||!bh||img.style.display==='none'||!img.naturalWidth){if(J.css!=='none'){cv.style.cssText='display:none';J.css='none'}return}
@@ -97,7 +99,7 @@ function step(J,dt,now){
  const kk=J.k,c=J.c;
  J.sp.forEach((s,i)=>{const p=J.cf.pts[i],px=p[0],py=p[1]*asp,r=p[2];
   const X=px-ox,Y=py-oy,ax=a*X+cc*Y+ox+ex,ay=b*X+d*Y+oy+ey;
-  if(s.ax===null){s.ax=ax;s.ay=ay;s.x=ax;s.y=ay-r*.5;s.vy=0}
+  if(s.ax===null){s.ax=ax;s.ay=ay;s.x=ax;s.y=ay-r*.5*(J.story?STORY_GAIN:1);s.vy=0}
   const avx=(ax-s.ax)/dt,avy=(ay-s.ay)/dt;s.x+=(ax-s.ax)*J.carry;s.y+=(ay-s.ay)*J.carry;s.ax=ax;s.ay=ay;
   s.vx+=(-kk*(s.x-ax)-c*(s.vx-avx))*dt;s.vy+=(-kk*(s.y-ay)-c*(s.vy-avy))*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
   let dx=s.x-ax,dy=s.y-ay;const dd=Math.hypot(dx,dy),lim=r*J.cf.amp;
