@@ -683,7 +683,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='tutnext'){tutAdvance();render()}
  else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}
  else if(a==='lestry'){if(window.QX&&!QX.busy())QX.run('sigil',{n:2,slow:1.5,label:TX('ลองตัดผนึก!'),pos:stagePos()}).then(r=>{SFX[r]&&SFX[r]()})}
- else if(a==='enter')enterRoom(b.t);else if(a==='take'&&HOARD){hTake(b.id);nextRoom()}else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm&&!CARDS[b.id].bf){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
+ else if(a==='enter')enterRoom(b.t);else if(a==='rinfo'&&HOARD){hRwInfo(b)}else if(a==='take'&&HOARD){hTake(b.id);nextRoom()}else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm&&!CARDS[b.id].bf){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
  else if(a==='heal'){S.run.hp=Math.min(S.run.max,S.run.hp+Math.round(S.run.max*.3));SFX.heal();nextRoom()}
  else if(a==='remove'){S.run.deck.splice(+b.i,1);nextRoom()}else if(a==='home'){S={screen:'home'};saveP();render()}else if(a==='closehelp'){S.help=false;render()}
  if(['deck','gacha','shop'].includes(a))render();if(window.scrollTo&&['planet','ark','rift','cnode','opening','start','practice','random','tut','enter','home','take','skip','heal','remove','deck','gacha','shop'].includes(a))window.scrollTo({top:0})}
