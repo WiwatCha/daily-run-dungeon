@@ -873,3 +873,5 @@ html.low body[data-view=shop] :is(.shopi.deal,.shopg){filter:none}
 body[data-view=shop] .tile .tsq{position:absolute;left:8px;top:8px;z-index:4;width:30px;height:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 body[data-view=shop] .tile .tsqn{font-weight:600}
 body[data-view=shop] .tile .tsq0{display:none}
+/* Paw-Shop header: shop interior backdrop (Z-Image, 16 Dec), darkened on the left so Hewie's bubble stays readable */
+body[data-view=shop] .pawv{background:linear-gradient(90deg,rgba(8,12,28,.55),rgba(8,12,28,.15) 55%,rgba(8,12,28,.45)),linear-gradient(180deg,rgba(8,12,28,.25),rgba(8,12,28,.6)),url(../art/bg/shop.webp) 100% 30%/auto 128% no-repeat,#0b1024}
