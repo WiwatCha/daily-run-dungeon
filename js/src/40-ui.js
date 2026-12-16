@@ -607,7 +607,7 @@ function cendFail(run,pl,fl,tot){const C=P.camp,v=VER(),hpN=HOARD?hPmax():HX*(50
   <div class="k-glass k-glass--danger dx-prog"><div class="dx-ph"><span>${TX('ความคืบหน้าดาว')} <b>${E(String(pl.id).toUpperCase())} · ${E(TX(pl.sub))}</b></span><span class="dx-pct">${pct}% · ${TX('ชั้น')} ${fl}/${tot}</span></div>
   <div class="k-segs k-segs--cr dx-bar">${Array.from({length:10},(_,i)=>`<i class="${i<seg?'on':''}"></i>`).join('')}</div><div class="dx-tip">💡 ${TX('เคล็ดลับเอาคืน:')} ${tip}</div></div>
   <div class="dx-act"><button class="k-cta dx-go" data-a="camp" data-p="${run.pi}" data-d="${run.dif||0}" data-tr="${run.train||''}"><span>${TX('ล้างตาเดี๋ยวนี้! ลงสนามใหม่')} ▸▸</span><kbd class="k-kbd">ENTER</kbd></button>
-  ${HOARD?`<button class="k-cta k-cta--cyan" data-a="gun"><span>⚔ ${TX('อัปเกรดดาบ / Body Suit')}</span></button>`:`<button class="k-cta k-cta--cyan" data-a="ark"><span>◎ ${TX('อัปเกรดปืน / ยาน ARK')}</span></button>`}<button class="k-ghost" data-a="home">← ${TX('กลับแผนที่ดาว')}</button></div></section></main></div>`}
+  ${HOARD?`<button class="k-cta k-cta--cyan" data-a="gun"><span>⚔ ${TX('อัปเกรดดาบ / Body Suit')}</span></button>`:`<button class="k-cta k-cta--cyan" data-a="ark"><span>◎ ${TX('อัปเกรดปืน / ยาน ARK')}</span></button>`}<button class="k-chamfer dx-back" data-a="home">← ${TX('กลับแผนที่ดาว')}</button></div></section></main></div>`}
 // recommended pick: a heal card when team HP is under half, otherwise the highest rarity (first one on a tie)
 function rwRec(ids){if(!ids||!ids.length)return -1;const run=S.run,F=S.f,p=F&&F.p,fr=p?p.hp/p.max:run?run.hp/Math.max(1,run.max):1;
  if(fr<.5){const k=ids.findIndex(id=>{const e=cardVal(id,lvl(id))||{};return e.heal>0});if(k>=0)return k}
