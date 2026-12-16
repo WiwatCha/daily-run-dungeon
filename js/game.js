@@ -293,7 +293,7 @@ function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a|
    the moment the screen opens instead of after a short black gap. Keeps the last 80 Image objects so the decoded copy stays warm. */
 const IMW=new Map();function imWarm(src){if(!src||window.__auto||typeof Image==='undefined')return;src=String(src).split('#')[0];if(IMW.has(src))return;const i=new Image();i.decoding='async';i.src=src;IMW.set(src,i);try{i.decode&&i.decode().catch(()=>{})}catch(e){}if(IMW.size>80)IMW.delete(IMW.keys().next().value)}
 function crewWarm(id){if(!id||!CARDS[id])return;imWarm(heroImg(id));imWarm(heroImg(id,{full:1}))}
-function storyWarm(lines){(lines||[]).forEach(l=>{const w=l&&l[0];if(!w||typeof w!=='string')return;if(w==='c37'){imWarm('art/heroes/c37_full.webp');imWarm('art/heroes/c37_blink.webp')}else crewWarm(w);try{if(typeof AVM!=='undefined'&&AVM[w]&&l[2]&&typeof l[2]==='string')imWarm(avSrc(w,l[2]))}catch(e){}})}
+function storyWarm(lines){(lines||[]).forEach(l=>{const w=l&&l[0];if(!w||typeof w!=='string')return;if(w==='c37'){imWarm('art/heroes/c37_half.webp');imWarm('art/heroes/c37_half_blink.webp')}else crewWarm(w);try{if(typeof AVM!=='undefined'&&AVM[w]&&l[2]&&typeof l[2]==='string')imWarm(avSrc(w,l[2]))}catch(e){}})}
 function voPre(lines){try{storyWarm(lines)}catch(e){}if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
 function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
 function voEl(id,h){if(typeof Audio==='undefined'){h.ended=true;return voLog(id,false,'no Audio')}try{const el=h.el=new Audio(voUrl(id));el.volume=.95;el.onended=()=>{h.ended=true};el.onerror=()=>{h.ended=true;voLog(id,false,'file error')};const p=el.play();if(p&&p.then)p.then(()=>voLog(id,true,'audio'),e=>{h.ended=true;voLog(id,false,'blocked: '+(e&&e.name||e))});else voLog(id,true,'audio')}catch(e){h.ended=true;voLog(id,false,String(e))}}
@@ -2631,8 +2631,8 @@ const HS_ROLE={nova:'AI ประจำยาน ARK-0'};
 function hsChap(){const c=S.camp,pl=c&&PLANETS[c.pi];if(pl)return`CHAPTER ${String(c.pi+1).padStart(2,'0')} · ${pl.id.toUpperCase()}`;return S.isTut?'PROLOGUE':'ARK-0'}
 function hsName(who){return who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':who==='c37'?TX('หมายเลข 37'):who==='?'?TX('คำสั่งของคุณ'):CARDS[who]?CARDS[who].n:String(who)}
 /* TUM 16 Dec: story characters blink now and then. A character blinks when it has a closed-eye frame drawn on the same canvas as its art (HS_BLINK). */
-const HS_BLINK={c37:'art/heroes/c37_blink.webp'};
-function hsActSrc(id){if(id==='c37')return'art/heroes/c37_full.webp';const s=heroImg(id,{full:1});return s?String(s).split('#')[0]:null}
+const HS_BLINK={c37:'art/heroes/c37_half_blink.webp'};/* TUM 16 Dec 17:48: half-body No.37 + blink, the same art as the Control Room */
+function hsActSrc(id){if(id==='c37')return'art/heroes/c37_half.webp';const s=heroImg(id,{full:1});return s?String(s).split('#')[0]:null}
 function hsActor(id,cls){const src=hsActSrc(id);return`<div class="hs-act ${cls||''}" key="${id}">${src?`<img src="${src}" alt="" draggable="false">${HS_BLINK[id]?`<img class="hs-blink" src="${HS_BLINK[id]}" alt="" draggable="false">`:''}`:heroArt(id,{full:1})}</div>`}
 function hsHolo(m){return`<div class="hs-holo k-chamfer k-chamfer--all"><div class="hs-hh"><span>● INCOMING HOLOLINK</span><span>ARK-0 AI</span></div><div class="hs-ring">${novaAv(m)}<i class="hs-scan"></i></div><div class="hs-wave">${[8,18,24,12,22,16,24,10,18,14,20,8].map((h,k)=>`<i style="--h:${h}px;--d:${k*70}ms"></i>`).join('')}</div></div>`}
 function hsView(s,who,txt){const ln=s.lines[s.i],mood=ln[2],n=s.lines.length,ch=who==='?',last=s.i>=n-1;
