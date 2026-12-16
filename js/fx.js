@@ -359,7 +359,7 @@ window.FX=(function(){
    C.addChild(sn,sa,fs,gn,ga,gb,gb2,bl,m,ms,tt,bs);if(mp)C.addChild(mp);
    if(dmgFont()){const bw=new PIXI.BitmapText({text:'0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ กระสุนทองดาวแทนเหลือต้องการโล่สวนกลับจุดแล้ว ⚡★✦',style:{fontFamily:'DmgF',fontSize:24}});C.addChild(bw)}
    if(numFonts()){C.addChild(new PIXI.BitmapText({text:'123,456',style:{fontFamily:'DmgNorm',fontSize:34}}),new PIXI.BitmapText({text:'999,999',style:{fontFamily:'DmgCrit',fontSize:74}}))}
-   app.stage.addChild(C);try{app.render()}catch(e){}app.stage.removeChild(C);C.destroy({children:true})};
+   app.stage.addChild(C);try{app.render()}catch(e){}app.stage.removeChild(C);C.destroy({children:true});/* TUM 16 Dec: render the stage again without the warm-up set, or its glyphs (0123/ABC/999,999) stay on the canvas until the next effect */try{app.render()}catch(e){}};
   for(const w of [3,4,5,6,8,9,10])ringTex(w);diaTex();shardTex();bandTex();
   mk(ovApp,extraTex);mk(stageApp,null);
   // Pre-bake static big-word textures on ovApp once
