@@ -852,3 +852,20 @@ html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl
 .devdr h2{font-size:15px;line-height:1.42;padding-block:6px 2px;margin:4px 0}.devdr .row{display:flex;flex-wrap:wrap;gap:6px}.devdr .btn{min-height:36px}
 .devdr .sub{font-size:12.5px;line-height:1.42;opacity:.8}
 kbd{font:700 11px 'Chakra Petch',sans-serif;padding:2px 6px;background:rgba(255,255,255,.16);opacity:.9}
+
+/* ===== ไถ่ตัวลูกเรือ (shop): 45° frames on the existing layout (no layout change; a new layout needs a mockup first) =====
+   Element keeps its own background and is clipped to the chamfer; the stroke is a ring overlay (::after, evenodd) so no border is cut at the corners. */
+body[data-view=shop] :is(.glass,.btn,.tile,.chip,.pawtag,.rguide){--k:12px;--s:1px;border:0!important;border-radius:0!important;clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
+body[data-view=shop] .glass{--k:20px;--s:1.5px;--rk:var(--ln);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;background:linear-gradient(180deg,rgba(14,20,44,.94),rgba(8,12,28,.96))}
+body[data-view=shop] .pawv{background:radial-gradient(120% 90% at 80% 20%,rgba(255,61,154,.16),transparent 60%),linear-gradient(180deg,rgba(14,20,44,.94),rgba(8,12,28,.96))}
+body[data-view=shop] .btn{--k:10px;--rk:var(--ln);position:relative}
+body[data-view=shop] .tile{--k:16px;--s:2px;--rk:var(--rc)}
+body[data-view=shop] .chip{--k:7px;--rk:rgba(255,210,61,.6);position:relative}
+body[data-view=shop] :is(.glass,.btn,.tile,.chip,.pawtag,.rguide)::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--rk);--j:calc(var(--k) - var(--s)*.586);
+ clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,calc(var(--s) + var(--j)) var(--s),var(--s) calc(var(--s) + var(--j)),var(--s) calc(100% - var(--s)),calc(100% - var(--s) - var(--j)) calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s) - var(--j)),calc(100% - var(--s)) var(--s),calc(var(--s) + var(--j)) var(--s))}
+body[data-view=shop] .pawtag{--k:8px;--rk:#3de0ff;position:relative;box-shadow:none}
+body[data-view=shop] .rguide{--k:8px;--rk:rgba(120,150,255,.28);position:relative}
+body[data-view=shop] .shopi.deal{filter:drop-shadow(0 0 10px rgba(255,122,46,.55))}
+body[data-view=shop] .shopi.deal .tile{box-shadow:none;--rk:#ffb02e}
+body[data-view=shop] .shopg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+html.low body[data-view=shop] :is(.shopi.deal,.shopg){filter:none}
