@@ -92,11 +92,22 @@ function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])retu
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 // v53 missile intercept (v58: mboom cut to a 0.6 s blast that starts at sample 0): loud layered explosion (sample + sub-bass thump + crackle)
 SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
+/* TUM 16 Dec sound audit (iPhone): iPhone ignores <audio>.volume (always full), so the quiet crawl BGM (.14) drowned the voice-over
+   and the music deck's volume / mute did nothing. auLvl(el,v) sets the volume; on iPhone it routes the element once through a
+   Web Audio gain node, which iPhone does obey. Other devices keep the plain .volume. */
+const IOSAU=typeof navigator!=='undefined'&&(/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function auLvl(el,v){if(!el)return;v=Math.max(0,Math.min(1,+v||0));try{el.volume=v}catch(e){}if(!IOSAU)return;if(!el.__g){if(v>=.999)return;const a=ac();if(!a)return;try{const g=a.createGain();a.createMediaElementSource(el).connect(g).connect(a.destination);el.__g=g}catch(e){return}}el.__g.gain.value=v}
+const auGet=el=>el&&el.__g?el.__g.gain.value:el?el.volume:0;
+/* TUM 16 Dec (NEW GAME still played the old click): the samples only start loading on the first tap (the AudioContext needs one),
+   so on a fresh start the very first menu tap, usually NEW GAME, found no Success sample yet and fell back to the old title click.
+   The Success file is now preloaded as a plain <audio> when the page opens and plays from that until the sample is decoded. */
+const MOK=typeof Audio!=='undefined'?(()=>{try{const a=new Audio('audio/sfx/menuok.mp3?v='+SMPV.menuok);a.preload='auto';try{a.load()}catch(e){}return a}catch(e){return null}})():null;
+function mokEl(){if(!MOK||P.mute)return!!P.mute;try{MOK.volume=.9;MOK.currentTime=0;const p=MOK.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return false}return true}
 // v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
 SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
 {const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(typeof S==='undefined'||S.screen!=='fight')return;c0()}}
 // v57 (TUM): title-screen buttons use the main-menu click. v58 (TUM): every Control Room button (menu, Trial, Achievements, sortie, top-right tools) uses the Button Click sample (uclick). Skip/Next and Options stay silent
-SFX.ui=(a,b)=>{if(typeof S==='undefined')return;const t=S.screen==='title',h=S.screen==='home'&&a!=='mateshy'&&(a!=='locked'||(b&&b.k==='home'));if(!t&&!h)return;SFX.uiT=Date.now();if(t&&(a==='newgame'||a==='ttlcont'||a==='ttlopt'||a==='exitgame')&&smp('menuok',.9))return;if(!smp(t?'tclick':'uclick',t?.6:.7))tone(460,.05,'sine',.07)};
+SFX.ui=(a,b)=>{if(typeof S==='undefined')return;const t=S.screen==='title',h=S.screen==='home'&&a!=='mateshy'&&(a!=='locked'||(b&&b.k==='home'));if(!t&&!h)return;SFX.uiT=Date.now();if(t&&(a==='newgame'||a==='ttlcont'||a==='ttlopt'||a==='exitgame')&&(smp('menuok',.9)||mokEl()))return;if(!smp(t?'tclick':'uclick',t?.6:.7))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};

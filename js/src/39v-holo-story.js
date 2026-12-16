@@ -9,8 +9,8 @@ const HS_ROLE={nova:'AI ประจำยาน ARK-0'};
 function hsChap(){const c=S.camp,pl=c&&PLANETS[c.pi];if(pl)return`CHAPTER ${String(c.pi+1).padStart(2,'0')} · ${pl.id.toUpperCase()}`;return S.isTut?'PROLOGUE':'ARK-0'}
 function hsName(who){return who===SYS?TX('ระบบ'):who==='nex'?TX('เน็กซ์คอร์'):who===NOVA?'NOVA':who==='c37'?TX('หมายเลข 37'):who==='?'?TX('คำสั่งของคุณ'):CARDS[who]?CARDS[who].n:String(who)}
 /* TUM 16 Dec: story characters blink now and then. A character blinks when it has a closed-eye frame drawn on the same canvas as its art (HS_BLINK). */
-const HS_BLINK={c37:'art/heroes/c37_blink.webp'};
-function hsActSrc(id){if(id==='c37')return'art/heroes/c37_full.webp';const s=heroImg(id,{full:1});return s?String(s).split('#')[0]:null}
+const HS_BLINK={c37:'art/heroes/c37_half_blink.webp'};/* TUM 16 Dec 17:48: half-body No.37 + blink, the same art as the Control Room */
+function hsActSrc(id){if(id==='c37')return'art/heroes/c37_half.webp';const s=heroImg(id,{full:1});return s?String(s).split('#')[0]:null}
 function hsActor(id,cls){const src=hsActSrc(id);return`<div class="hs-act ${cls||''}" key="${id}">${src?`<img src="${src}" alt="" draggable="false">${HS_BLINK[id]?`<img class="hs-blink" src="${HS_BLINK[id]}" alt="" draggable="false">`:''}`:heroArt(id,{full:1})}</div>`}
 function hsHolo(m){return`<div class="hs-holo k-chamfer k-chamfer--all"><div class="hs-hh"><span>● INCOMING HOLOLINK</span><span>ARK-0 AI</span></div><div class="hs-ring">${novaAv(m)}<i class="hs-scan"></i></div><div class="hs-wave">${[8,18,24,12,22,16,24,10,18,14,20,8].map((h,k)=>`<i style="--h:${h}px;--d:${k*70}ms"></i>`).join('')}</div></div>`}
 function hsView(s,who,txt){const ln=s.lines[s.i],mood=ln[2],n=s.lines.length,ch=who==='?',last=s.i>=n-1;

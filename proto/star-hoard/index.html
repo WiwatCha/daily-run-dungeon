@@ -4,9 +4,12 @@
 <title>ต้นแบบ วงดาวสะสม</title>
 <meta name="claude:search" content="A playable concept prototype for a sci-fi action game idea: parry enemy bullets so they turn into stars orbiting your character, then release the whole ring at the enemy for a big combo. Dark space scene with a cyan hero, a crimson enemy, gold stars and danger beams. Similar to a bullet-hell shooter mixed with a parry duel and push-your-luck risk.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Kanit:wght@400;600&display=swap" rel="stylesheet">
-<script>/* embedded in the main game: hide the standalone demo start panel until the script has replaced it (TUM 14 Dec: it flashed for a moment) */if(/[?&]embed=1/.test(location.search))document.documentElement.className='emb'</script>
+<script>/* embedded in the main game: hide the standalone demo start panel until the script has replaced it (TUM 14 Dec: it flashed for a moment) */if(/[?&]embed=1/.test(location.search))document.documentElement.className='emb'+(/[?&]main=1/.test(location.search)&&!/[?&]bot=/.test(location.search)?' eiw':'')</script>
 <style>
 html.emb:not(.rdy) #ov>div{visibility:hidden}
+/* TUM 16 Dec (iPhone): before the scripts finish, the bare buttons (pause, gravity test switch, release) flashed over a black screen
+   for a moment on every fight start. Embedded: show only the canvas until ready; main game: the intro panel waits for eiBuild */
+html.emb:not(.rdy) body>*:not(canvas){visibility:hidden!important}html.eiw #ov>div{visibility:hidden}
 html,body{margin:0;height:100%;background:#050914;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
 #rel{position:fixed;right:18px;bottom:18px;min-width:132px;height:64px;border:0;color:#1a1200;font:700 18px 'Kanit',sans-serif;background:linear-gradient(135deg,#ffd76a,#ffab1f);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);cursor:pointer}
@@ -1054,11 +1057,14 @@ function eiBuild(){const box=ov.firstElementChild,ov0=box.dataset.ei0||(box.data
  const go=document.getElementById('go');if(window.__eiGo)go.onclick=window.__eiGo}
 addEventListener('keydown',e=>{if(ov.hidden||!ov.classList.contains('ei'))return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();const b=document.getElementById('go');if(b&&!e.repeat)b.click()}},true);
 addEventListener('resize',()=>{if(!ov.hidden&&ov.classList.contains('ei'))try{eiBuild()}catch(e){}});
-if(EMB&&MAIN&&BOT<0)setTimeout(()=>{try{eiBuild()}catch(e){console.error('eiBuild',e)}},0)
-document.getElementById('go').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}reset();lastSave=0;gWarm(1);ov.hidden=true;startMusic()};
+if(EMB&&MAIN&&BOT<0)setTimeout(()=>{try{eiBuild()}catch(e){console.error('eiBuild',e)}document.documentElement.classList.remove('eiw')},0)
+document.getElementById('go').onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}RUN0=performance.now();try{cv.focus&&cv.focus({preventScroll:true})}catch(e){}reset();lastSave=0;gWarm(1);ov.hidden=true;startMusic()};
 window.__eiGo=document.getElementById('go').onclick;
-function startMusic(){try{if(AUD){AUD.pause()}AUD=new Audio(MURL[SONG]);AUD.loop=true;AUD.volume=VOL;BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
-let VOL=OPT.m/100;document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{SONG=b.dataset.s;document.querySelectorAll('.song').forEach(x=>x.classList.toggle('on',x===b))});
+function startMusic(){try{if(AUD){AUD.pause()}AUD=new Audio(MURL[SONG]);AUD.loop=true;auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
+/* TUM 16 Dec sound audit: the main game's sound switches reach the fight (snd=0 all sound off, snd=m music off); they used to be
+   ignored, so fight music played with music switched off. iPhone ignores <audio>.volume, so 0 % also sets .muted (auV). */
+const SNDQ=QS.get('snd')||'';let VOL=SNDQ?0:OPT.m/100;const IOSAU=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const auV=()=>{if(!AUD)return;const v=Math.max(0,Math.min(1,VOL));AUD.volume=v;AUD.muted=v<=.001;if(IOSAU&&AC&&v<.999){try{if(!AUD.__g){const gn=AC.createGain();AC.createMediaElementSource(AUD).connect(gn).connect(AC.destination);AUD.__g=gn}AUD.__g.gain.value=v}catch(e){}}else if(AUD.__g)AUD.__g.gain.value=v};document.querySelectorAll('.song').forEach(b=>b.onclick=()=>{SONG=b.dataset.s;document.querySelectorAll('.song').forEach(x=>x.classList.toggle('on',x===b))});
 /* TUM 15 Dec: pause + options. PZ stops upd() (fight clock, time gate, QTE, beats), music and SFX; ESC toggles on PC */
 const pzEl=id=>document.getElementById(id),pzv=pzEl('pzv'),pzp=pzEl('pzp'),pzm=pzEl('pzm'),pzo=pzEl('pzo'),hb=pzEl('hb');
 if(TCH)document.querySelectorAll('.pk').forEach(k=>k.remove());
@@ -1082,7 +1088,7 @@ function pzCountDraw(){if(RSM<=0)return;const n=Math.ceil(RSM/(RSD/3)),f=(RSM%(R
  g.font=`700 ${Math.round(r*.9)}px 'Chakra Petch'`;g.textAlign='center';g.textBaseline='middle';g.globalAlpha=.55+.45*f;g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.7)';g.strokeText(n,x+r*1.25,y-r*.9);g.fillStyle='#ffffff';g.fillText(n,x+r*1.25,y-r*.9);g.restore()}
 function optSave(){try{localStorage.setItem('hopt',JSON.stringify(OPT))}catch(e){}}
 function optShow(){pzEl('ovm').value=OPT.m;pzEl('ovmv').textContent=OPT.m;pzEl('ovs').value=OPT.s;pzEl('ovsv').textContent=OPT.s;pzEl('osh1').classList.toggle('on',!!OPT.sh);pzEl('osh0').classList.toggle('on',!OPT.sh);pzEl('opf1').classList.toggle('on',!!OPT.pf);pzEl('opf0').classList.toggle('on',!OPT.pf)}
-pzEl('ovm').oninput=e=>{OPT.m=+e.target.value;VOL=OPT.m/100;if(AUD)AUD.volume=VOL;optShow();optSave()};
+pzEl('ovm').oninput=e=>{OPT.m=+e.target.value;VOL=OPT.m/100;auV();optShow();optSave()};
 pzEl('ovs').oninput=e=>{OPT.s=+e.target.value;SV=OPT.s/100;optShow();optSave()};
 pzEl('ovs').onchange=()=>{const a=PZ;if(a&&AC&&AC.resume)AC.resume();sfx('pf',.8)||tone(880,.08,'sine',.06);if(a&&AC&&AC.suspend)setTimeout(()=>{if(PZ)AC.suspend()},250)};
 pzEl('osh1').onclick=()=>{OPT.sh=1;SHK=1;optShow();optSave()};pzEl('osh0').onclick=()=>{OPT.sh=0;SHK=0;optShow();optSave()};pzEl('opf1').onclick=()=>{OPT.pf=1;optShow();optSave()};pzEl('opf0').onclick=()=>{OPT.pf=0;optShow();optSave()};/* TUM 16 Dec: PERFECT parry big effect on/off */
@@ -1100,10 +1106,15 @@ pzx.onclick=()=>{if(!pzx.classList.contains('ask')){pzx.classList.add('ask');pzx
  PZ=0;pzv.hidden=true;pzp.hidden=true;pzInfoShow(0);hb.style.visibility='';try{AC&&AC.resume&&AC.resume()}catch(e){}if(PZT0){PZOFF+=performance.now()-PZT0;PZT0=0}run=false;if(AUD)AUD.pause();if(EMB){try{parent.postMessage({t:'hoard-quit'},'*')}catch(e){}}else{ov.hidden=false}};
 addEventListener('resize',()=>{if(PZ&&!pzp.hidden){pzPlace();pzInfoShow(pzo.hidden)}});
 /* phone: leaving the app / tab pauses the fight */
-addEventListener('blur',()=>{if(run&&ov.hidden&&BOT<0&&!PZ)setPZ(1)});
+/* TUM 16 Dec (iPhone): a new fight often opened paused. On phones the frame's window gets a 'blur' when focus moves between the
+   main page and the fight frame (tap on "เข้าสู่การต่อสู้!", the start of the music), not only when the player leaves.
+   So: window blur pauses on PC only (TUM 15 Dec option C), and never in the first 1.5 s of a fight. Leaving the app or
+   switching tabs still pauses on every device (visibilitychange / pagehide below). */
+let RUN0=0;addEventListener('blur',()=>{if(TCH||performance.now()-RUN0<1500)return;if(run&&ov.hidden&&BOT<0&&!PZ)setPZ(1)});
+addEventListener('pagehide',()=>{if(run&&ov.hidden&&BOT<0&&!PZ)setPZ(1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&ov.hidden&&BOT<0)setPZ(1)});
 addEventListener('message',e=>{const d=e.data;if(d&&d.t==='hoard-pz'&&e.source===parent){if(PZ&&RSM<=0){if(!pzo.hidden)pzMenu(0);else setPZ(0)}else setPZ(1)}});
-SV=OPT.s/100;if(BOT>=0)hb.style.display='none';
+SV=SNDQ==='0'?0:OPT.s/100;if(BOT>=0)hb.style.display='none';
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){MSE.x=e.clientX;MSE.y=e.clientY;MSE.on=true;if(DR&&DR.mode==='abs'){addDraw((e.clientX-L.fx)/L.k,(e.clientY-L.fy)/L.k);return}P.tx=(e.clientX-L.fx)/L.k;P.ty=(e.clientY-L.fy)/L.k}});
 cv.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===2&&DR)finishDraw()});
 let stick=null,rt=null;

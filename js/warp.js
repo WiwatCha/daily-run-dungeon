@@ -210,7 +210,11 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   firstBell:true,rt:ROUTES[o.route]?o.route:'ember',wind:{t:WIND.every*.55,dir:1,warn:0,act:0},ion:ION.every*.5,LK:new Pool(),eid:0,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
  A=s;
  /* BGM (TUM 13 Dec): "Starlight Flight" loops for the whole minigame, every route. Streamed <audio>, not decoded to PCM. */
- try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;au.volume=s.muted?0:s.vol;bgmPlay()}catch(e){}
+ /* TUM 16 Dec (iPhone: no BGM in the minigame): iPhone only lets an <audio> start from a tap. The briefing's last tap reaches
+    here late, and the launch clip used to PAUSE the music, so after the clip play() ran with no tap and iPhone refused it for
+    the whole minigame. Now: play() again on the start tap, and the clip only MUTES the music (it keeps running underneath),
+    so it never has to be restarted without a tap. iPhone also ignores .volume, so mute = .muted. o.noMus = music switched off. */
+ s.noMus=!!o.noMus;try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;bgmVol();bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
  ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
@@ -231,11 +235,12 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.bgm){if(s.hid)s.bgm.pause();else bgmPlay()}});
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
  $(root,'.wp-skip').onclick=()=>{if(s.state==='playing'){s.coins=Math.max(s.coins,CFG.skipCoins);finish(false,true)}else if(s.state==='idle'){s.coins=CFG.skipCoins;finish(false,true)}};
- const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){s.bgm.volume=s.muted?0:s.vol;if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
+ const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){bgmVol();if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
  s.raf=requestAnimationFrame(loop);
  return s}
 
-function bgmPlay(){const s=A;if(!s||!s.bgm||s.muted)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
+function bgmPlay(){const s=A;if(!s||!s.bgm||s.muted||s.noMus)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
+function bgmVol(){const s=A;if(!s||!s.bgm)return;const off=s.muted||s.noMus||!!s.cine;s.bgm.volume=off?0:s.vol;s.bgm.muted=off}
 function resize(){const s=A;if(!s)return;s.W=innerWidth;s.H=innerHeight;s.DPR=s.low?1:Math.min(devicePixelRatio||1,2);
  s.cv.width=Math.floor(s.W*s.DPR);s.cv.height=Math.floor(s.H*s.DPR);s.ctx.setTransform(s.DPR,0,0,s.DPR,0,0);
  s.mob=s.W<=820;s.sc=Math.max(.72,Math.min(1,Math.min(s.W,s.H)/700))}/* sprite scale on small screens */
@@ -259,16 +264,16 @@ function bigR(){return Math.hypot(innerWidth,innerHeight)}
 function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
  const v=document.createElement('video'),wrap=document.createElement('div');wrap.className='wp-cine';v.src=CINE[key];v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
  v.muted=s.muted;v.volume=s.vol==null?.8:s.vol;wrap.appendChild(v);const tip=document.createElement('span');tip.className='wp-cine-skip';tip.textContent=s.T('แตะเพื่อข้าม');wrap.appendChild(tip);
- document.body.appendChild(wrap);/* outside the (clipped) minigame root */let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(guard);s.cine=null;wrap.classList.add('out');setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();wrap.remove()},260);cb()};
- s.cine=end;v.onended=end;v.onerror=end;wrap.onpointerdown=e=>{e.preventDefault();end()};
+ document.body.appendChild(wrap);/* outside the (clipped) minigame root */let ended=false;const end=()=>{if(ended)return;ended=true;clearTimeout(guard);s.cine=null;bgmVol();wrap.classList.add('out');setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();wrap.remove()},260);cb()};
+ s.cine=end;bgmVol();v.onended=end;v.onerror=end;wrap.onpointerdown=e=>{e.preventDefault();end()};
  /* open from a dot in the middle; close back to the middle just before the clip ends */
  const cx=innerWidth/2,cy=innerHeight/2;iris(wrap,cx,cy,0,bigR(),IRIS_MS);let closing=false;
  v.ontimeupdate=()=>{if(!closing&&v.duration&&v.currentTime>=v.duration-IRIS_MS/1000-.05){closing=true;iris(wrap,cx,cy,bigR(),0,IRIS_MS,end)}};
  const guard=setTimeout(end,9000);/* never strand the player if the clip stalls */
  const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;const p2=v.play();if(p2&&p2.catch)p2.catch(end)})}
-function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-start').classList.add('hide');
+function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;bgmPlay();$(s.root,'.wp-start').classList.add('hide');
   /* TUM 15 Dec: launch clip FIRST, then the circle transition opens the minigame (the minigame screen used to show for a moment before the clip) */s.root.style.clipPath='circle(0px at 50% 50%)';cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)});return}
- s.state='playing';bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
+ s.state='playing';bgmVol();bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
  s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
 
