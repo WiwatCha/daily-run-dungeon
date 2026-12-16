@@ -296,7 +296,7 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
 function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=14;sfx(320,.45,'triangle',.12,1280);
- burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-54,'✦ NOVA PULSE!','#38f2ff',24);
+ burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-54,'✦ NOVA PULSE!','#38f2ff',24);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:.6});s.stop=.05;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
 function hurt(){const s=A,p=s.ship;if(p.inv>0||p.od>0||s.state!=='playing')return;p.hull--;s.dmg++;p.inv=CFG.invuln;p.spread=Math.max(1,p.spread-2);
@@ -344,7 +344,7 @@ function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);cons
  if(play)update(dt,fin);
  const FX=s.FX.a;for(let i=FX.length-1;i>=0;i--){const q=FX[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.life<=0)s.FX.kill(i)}
  const PP=s.POP.a;for(let i=PP.length-1;i>=0;i--){const q=PP[i];q.y-=52*dt;q.life-=dt;if(q.life<=0)s.POP.kill(i)}
- if(s.shake>0)s.shake*=.86;if(s.flash>0)s.flash=Math.max(0,s.flash-raw*2.4);
+ if(s.JW&&!s.JWZ){for(let i=s.JW.length-1;i>=0;i--)if((s.JW[i].t+=raw)>=s.JW[i].T)s.JW.splice(i,1)}if(s.shake>0)s.shake*=.86;if(s.flash>0)s.flash=Math.max(0,s.flash-raw*2.4);
  if(s.state==='done'||s.state==='warping'){s.gateY+=(H*.5-s.gateY)*raw*2}
  /* draw BEFORE HUD DOM writes so any ctx.font never triggers a forced style recalc/layout */
  draw();
@@ -436,6 +436,12 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
   if(q.y>H+40)s.PK.kill(i)}}
 
 /* ---------- render ---------- */
+function jzoom(c,s){const low=s.low,W=s.W,H=s.H;c.save();c.lineCap='round';
+ for(const j of s.JW||[]){const p=j.t/j.T,e=1-(1-p)*(1-p),R=Math.hypot(W,H)*.75;
+  for(const [col,k,w] of [['#38f2ff',1,10],['#ffd466',.62,6]]){c.globalAlpha=(1-p)*.85;c.strokeStyle=col;c.lineWidth=w*(1-p*.6);c.beginPath();c.arc(j.x,j.y,30+R*e*k,0,6.283);c.stroke()}
+  if(!low){c.globalCompositeOperation='lighter';const n=26;for(let i=0;i<n;i++){const a=i/n*6.283+(i%2)*.11,r0=60+R*e*.55,r1=r0+(90+(i*37)%70)*(1-p);c.globalAlpha=(1-p)*.5;c.strokeStyle=i%3?'#9ff7ff':'#fff1b8';c.lineWidth=2.2;c.beginPath();c.moveTo(j.x+Math.cos(a)*r0,j.y+Math.sin(a)*r0);c.lineTo(j.x+Math.cos(a)*r1,j.y+Math.sin(a)*r1);c.stroke()}c.globalCompositeOperation='source-over'}}
+ if((s.state==='done'||s.state==='warping')&&!low){const cx=W/2,cy=s.gateY,n=34,R=Math.hypot(W,H)*.6;c.globalCompositeOperation='lighter';for(let i=0;i<n;i++){const a=i/n*6.283+i*.37,ph=((s.t*1.7+i*.137)%1),r1=R*(1-ph),r0=r1*(.55+.2*(i%3)/2);c.globalAlpha=.42*ph;c.strokeStyle=i%2?'#b9f6ff':'#e6c8ff';c.lineWidth=1.5+2*ph;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.stroke()}c.globalCompositeOperation='source-over'}
+ c.restore()}
 function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save();
  if(s.shake>.4)c.translate((Math.random()-.5)*s.shake,(Math.random()-.5)*s.shake);
  c.fillStyle='#040712';c.fillRect(0,0,W,H);
@@ -510,14 +516,16 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
   const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?WINGX:-WINGX;if(im)c.drawImage(im,wx-15,4+wy-15,30,30)});
   /* empty wingman slots draw nothing (TUM 15 Dec: no yellow dots when there is no captain) */
   c.restore()}
+ /* Intelfy juice (TUM 16 Dec): NOVA PULSE = double shockwave + zoom-blur streaks out of the ship; warp-gate entry = zoom streaks into the gate */
+ jzoom(c,s);
  /* particles + popups */
  for(const q of s.FX.a){c.globalAlpha=Math.max(0,q.life/q.max);c.fillStyle=q.c;c.fillRect(q.x-q.r,q.y-q.r,q.r*2,q.r*2)}c.globalAlpha=1;
- c.textAlign='center';for(const q of s.POP.a){c.globalAlpha=Math.max(0,q.life/q.max);c.font=`800 ${q.size}px Kanit,"Chakra Petch"`;c.fillStyle='rgba(0,0,0,.7)';c.fillText(q.text,q.x+1.5,q.y+2);c.fillStyle=q.c;c.fillText(q.text,q.x,q.y)}c.globalAlpha=1;
+ c.textAlign='center';for(const q of s.POP.a){c.globalAlpha=Math.max(0,q.life/q.max);c.font=`800 ${q.size}px Kanit,"Chakra Petch"`;c.lineJoin='round';c.lineWidth=Math.max(4,q.size*.2);c.strokeStyle='#04060e';c.strokeText(q.text,q.x,q.y);c.fillStyle=q.c;c.fillText(q.text,q.x,q.y)}c.lineWidth=1;c.globalAlpha=1;/* Intelfy: solid dark outline on field text */
  if(s.flash>0){c.fillStyle=`rgba(255,250,230,${s.flash})`;c.fillRect(0,0,W,H)}
  c.restore()}
 function cover(c,im,W,H,a){if(!im||!im.complete||!im.naturalWidth||a<=.01)return;const cv=bgCache(im,W,H);c.globalAlpha=a;if(cv)c.drawImage(cv,0,0,W,H);else{const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;c.drawImage(im,(W-w)/2,(H-h)/2,w,h)}c.globalAlpha=1}
 
 window.WARP={play,CFG,active:()=>!!A,
  /* dev/screenshot helpers */
- _s:()=>A,_skipTo:t=>{if(A&&A.state==='playing')A.t=t}};
+ _s:()=>A,_pulse:fz=>{if(!A)return;if(A.state==='idle'){A.launched=1;start()}A.pulse=100;pulse();if(fz)setTimeout(()=>{if(A)A.JWZ=1},fz)},_skipTo:t=>{if(A&&A.state==='playing')A.t=t}};
 })();
