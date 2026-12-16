@@ -5,7 +5,9 @@
    The spring anchors ride on whatever the <img> is doing (CSS breathe, the shy shake), so the body's
    own motion drives the bounce; a tap, a captain switch and a small idle weight shift add a kick.
    Off (plain <img>, as before) on the low graphics tier, reduced motion, no WebGL, ?jg=0, or when the
-   frame rate stays low for a few seconds. ?jgdbg=1 draws the marked circles. */
+   frame rate stays low for a few seconds. ?jgdbg=1 draws the marked circles.
+   TUM 16 Dec 2026: the same captains also bounce in the story dialogue (.hstory .hs-act), where the art is drawn
+   with object-fit:contain and a fade mask; the canvas covers the drawn picture only and takes over the mask and filter. */
 (()=>{
 const Q=new URLSearchParams(location.search);if(Q.get('jg')==='0')return;
 const DBG=Q.get('jgdbg')==='1',NOGUARD=Q.get('jgfps')==='0';
@@ -21,6 +23,8 @@ const CFG={
  vesper:{ph:'chest_mid',amp:.42,pts:[[.410,.235,.058],[.550,.235,.060]]},
 };
 // Rig Studio presets: [bounce, damp, weight, wind, swing] (0-100)
+// story dialogue bounces at half the Control Room strength (TUM 16 Dec 22:44)
+const STORY_GAIN=.5;
 const PRE={chest_low:[62,52,30,0,35],chest_mid:[52,40,42,0,55],chest_high:[44,30,55,0,75]};
 const off=()=>document.documentElement.classList.contains('low')||window.LOW||(matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 if(off())return;
@@ -58,34 +62,44 @@ function mk(id,img){
  const cf=CFG[id],P=PRE[cf.ph]||PRE.chest_mid,f={b:P[0]/100,d:P[1]/100,w:P[2]/100,sw:P[4]/100};
  const k=(60+1300*f.b*f.b)/(1+3*f.w),c=2*Math.sqrt(k)*(.05+.85*f.d),carry=.55-.4*f.w;
  const sp=cf.pts.map(()=>({x:0,y:0,vx:0,vy:0,ax:null,ay:null,ox:0,oy:0,roll:0}));
- const J={id,cv,gl,U,tx,cf,k,c,carry,sp,sz:'',bright:.82,img:null,next:performance.now()+2500+Math.random()*3000,born:performance.now()};
+ const J={key:null,id,cv,gl,U,tx,cf,k,c,carry,sp,sz:'',bright:.82,img:null,next:performance.now()+2500+Math.random()*3000,born:performance.now()};
  gl.uniform1i(U.t,0);gl.uniform1i(U.n,cf.pts.length);gl.uniform1f(U.dbg,DBG?1:0);
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();kill(J)});
  return J;
 }
-function kill(J){if(J.cv.parentNode)J.cv.remove();if(J.img){J.img.classList.remove('jg')}delete pool[J.id];J.gone=true}
+function kill(J){if(J.cv.parentNode)J.cv.remove();if(J.img){J.img.classList.remove('jg','hs-jgon')}delete pool[J.key];J.gone=true}
 // Upload the source pre-scaled to the canvas pixel size (no mipmaps in WebGL1, so a 1500px texture drawn
 // at 500px would shimmer). Redone only when the drawn size changes.
 function upload(J,W,H){const s=document.createElement('canvas');s.width=W;s.height=H;const x=s.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(J.img,0,0,W,H);
  const gl=J.gl;gl.bindTexture(gl.TEXTURE_2D,J.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)}
-function kick(J,vx,vy){J.sp.forEach((s,i)=>{const r=J.cf.pts[i][2];s.vx+=vx*r*(1+Math.random()*.15);s.vy+=vy*r*(1+Math.random()*.15)})}
+function kick(J,vx,vy){const g=J.story?STORY_GAIN:1;vx*=g;vy*=g;J.sp.forEach((s,i)=>{const r=J.cf.pts[i][2];s.vx+=vx*r*(1+Math.random()*.15);s.vy+=vy*r*(1+Math.random()*.15)})}
 function step(J,dt,now){
  const img=J.img,cv=J.cv,st=img.parentNode;
- const w=img.offsetWidth,h=img.offsetHeight;if(!w||!h||img.style.display==='none'||!img.naturalWidth){if(J.css!=='none'){cv.style.cssText='display:none';J.css='none'}return}
+ const bw=img.offsetWidth,bh=img.offsetHeight;if(!bw||!bh||img.style.display==='none'||!img.naturalWidth){if(J.css!=='none'){cv.style.cssText='display:none';J.css='none'}return}
+ const cs=getComputedStyle(img);let tf=cs.transform;
+ // story: the breath is driven here (not by CSS) so the picture and its springs move on the same frame
+ if(J.story){const u=(1-Math.cos((performance.now()-J.born)/5200*Math.PI*2))/2,sc=1+.006*u;tf=`matrix(${sc}, 0, 0, ${sc}, 0, ${-5*u})`}
+ // the drawn picture inside the <img> box (object-fit:contain in the story; the whole box on the bridge)
+ let w=bw,h=bh,dx0=0,dy0=0;
+ if(cs.objectFit==='contain'){const sc=Math.min(bw/img.naturalWidth,bh/img.naturalHeight);w=img.naturalWidth*sc;h=img.naturalHeight*sc;
+  const op=(cs.objectPosition||'50% 50%').split(' '),pp=(v,free)=>/%$/.test(v)?parseFloat(v)/100*free:parseFloat(v)||0;dx0=pp(op[0]||'50%',bw-w);dy0=pp(op[1]||'50%',bh-h)}
  const dpr=Math.min(window.devicePixelRatio||1,window.GFX==='high'?2:1.5),W=Math.round(w*dpr),H=Math.round(h*dpr),sz=W+'x'+H;
  if(J.sz!==sz){cv.width=W;cv.height=H;J.gl.viewport(0,0,W,H);upload(J,W,H);J.sz=sz}
- const cs=getComputedStyle(img),tf=cs.transform;
- const css=`display:block;left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${w}px;height:${h}px;transform:${tf==='none'?'':tf};transform-origin:${cs.transformOrigin}`;if(J.css!==css){cv.style.cssText=css;J.css=css}
+ // transform-origin is given in the <img> box: move it into the picture's own box
+ const to0=cs.transformOrigin.split(' ').map(parseFloat),tox=J.story?w/2:(to0[0]||0)-dx0,toy=J.story?h:(to0[1]||0)-dy0;
+ let css=`display:block;left:${img.offsetLeft+dx0}px;top:${img.offsetTop+dy0}px;width:${w}px;height:${h}px;transform:${tf==='none'?'':tf};transform-origin:${tox}px ${toy}px`;
+ if(J.story){const mk=cs.webkitMaskImage||cs.maskImage;css+=`;filter:${cs.filter}`+(mk&&mk!=='none'?`;-webkit-mask-image:${mk};mask-image:${mk};-webkit-mask-size:${bw}px ${bh}px;mask-size:${bw}px ${bh}px;-webkit-mask-position:${-dx0}px ${-dy0}px;mask-position:${-dx0}px ${-dy0}px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat`:'')}
+ if(J.css!==css){cv.style.cssText=css;J.css=css}
  // body matrix in image units (1 = image width)
  let a=1,b=0,cc=0,d=1,e=0,f=0;const m=tf&&tf!=='none'&&tf.match(/matrix\(([^)]+)\)/);
  if(m){const v=m[1].split(',').map(Number);[a,b,cc,d,e,f]=v}
- const to=cs.transformOrigin.split(' ').map(parseFloat),ox=(to[0]||0)/w,oy=(to[1]||0)/w,ex=e/w,ey=f/w,asp=h/w;
+ const ox=tox/w,oy=toy/w,ex=e/w,ey=f/w,asp=h/w;
  // idle weight shift and the welcome bounce on a fresh captain
  if(now>J.next){J.next=now+3500+Math.random()*4500;kick(J,(Math.random()-.5)*2.2,-2.6-Math.random()*1.6)}
  const kk=J.k,c=J.c;
  J.sp.forEach((s,i)=>{const p=J.cf.pts[i],px=p[0],py=p[1]*asp,r=p[2];
   const X=px-ox,Y=py-oy,ax=a*X+cc*Y+ox+ex,ay=b*X+d*Y+oy+ey;
-  if(s.ax===null){s.ax=ax;s.ay=ay;s.x=ax;s.y=ay-r*.5;s.vy=0}
+  if(s.ax===null){s.ax=ax;s.ay=ay;s.x=ax;s.y=ay-r*.5*(J.story?STORY_GAIN:1);s.vy=0}
   const avx=(ax-s.ax)/dt,avy=(ay-s.ay)/dt;s.x+=(ax-s.ax)*J.carry;s.y+=(ay-s.ay)*J.carry;s.ax=ax;s.ay=ay;
   s.vx+=(-kk*(s.x-ax)-c*(s.vx-avx))*dt;s.vy+=(-kk*(s.y-ay)-c*(s.vy-avy))*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
   let dx=s.x-ax,dy=s.y-ay;const dd=Math.hypot(dx,dy),lim=r*J.cf.amp;
@@ -93,11 +107,12 @@ function step(J,dt,now){
   // offset back into image space (inverse of the 2x2 part of the body matrix)
   const det=a*d-b*cc||1;s.ox=(d*dx-cc*dy)/det;s.oy=(-b*dx+a*dy)/det;
   const rt=Math.max(-.1,Math.min(.1,(s.vx-avx)*.9/(r*30)));s.roll+=(rt-s.roll)*Math.min(1,dt*12)});
- const tb=img.classList.contains('blush')?1.05:.82;J.bright+=(tb-J.bright)*Math.min(1,dt*6);
+ const tb=J.story?1:img.classList.contains('blush')?1.05:.82;J.bright+=(tb-J.bright)*Math.min(1,dt*6);
  const gl=J.gl,U=J.U,C=new Float32Array(12),O=new Float32Array(12);
  J.sp.forEach((s,i)=>{const p=J.cf.pts[i];C.set([p[0],p[1]*asp,p[2],0],i*4);O.set([s.ox,s.oy,s.roll,0],i*4)});
  gl.uniform2f(U.asp,1,asp);gl.uniform1f(U.br,J.bright);gl.uniform4fv(U.c,C);gl.uniform4fv(U.o,O);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(J.story&&!img.classList.contains('hs-jgon'))img.classList.add('hs-jgon');/* story: hide the still only once the canvas has drawn */
 }
 function frame(now){
  raf=0;if(dead)return;
@@ -105,23 +120,27 @@ function frame(now){
  const dt=Math.min(.05,Math.max(.001,(now-(last||now))/1000))||.016;last=now;
  // frame-rate guard: >45 ms average for 4 s in a row on the bridge = give the phone a rest
  slow=slow*.95+dt*.05;if(slow>.045&&!NOGUARD){slowT+=dt;if(slowT>4){stopAll();dead=true;console.info('jiggle: off (low fps)');return}}else slowT=0;
- const on=document.body&&document.body.dataset.view==='bridge'&&!document.hidden;
- const imgs=on?[...document.querySelectorAll('#app .br-stage .br-mate')].filter(e=>CFG[e.dataset.id]):[];
+ const vis=document.body&&!document.hidden,br=vis&&document.body.dataset.view==='bridge',sto=vis&&!!document.querySelector('#app .hstory'),on=br||sto;
+ const T=[];
+ if(br)document.querySelectorAll('#app .br-stage .br-mate').forEach(e=>{const id=e.dataset.id;if(CFG[id])T.push([e,id,'b:'+id,false])});
+ // story actors: the captain's <img> (not the blink frame) whose file is <id>_full.webp
+ if(sto)document.querySelectorAll('#app .hstory .hs-act>img:not(.hs-blink)').forEach(e=>{const m=/heroes\/([a-z0-9]+)_full\.webp/.exec(e.getAttribute('src')||''),id=m&&m[1];if(id&&CFG[id])T.push([e,id,'s:'+id,true])});
+ const imgs=T.map(t=>t[0]);
  const seen=new Set();
- imgs.forEach(img=>{const id=img.dataset.id;let J=pool[id];
-  if(!J){J=pool[id]=mk(id,img);if(!J){CFG[id]=null;delete pool[id];return}}
-  if(J.img!==img){J.img=img;J.sz='';J.css='';img.classList.add('jg');img.parentNode.insertBefore(J.cv,img.nextSibling);J.sp.forEach(s=>s.ax=null);if(!img.complete)return}
+ T.forEach(([img,id,key,story])=>{let J=pool[key];
+  if(!J){J=mk(id,img);if(!J){CFG[id]=null;return}J.key=key;J.story=story;if(story)J.cv.className='hs-jg';pool[key]=J}
+  if(J.img!==img){if(J.img)J.img.classList.remove('jg','hs-jgon');J.img=img;J.sz='';J.css='';if(!story)img.classList.add('jg');img.parentNode.insertBefore(J.cv,img.nextSibling);J.sp.forEach(s=>s.ax=null);if(!img.complete)return}
   else if(J.cv.parentNode!==img.parentNode)img.parentNode.insertBefore(J.cv,img.nextSibling);
-  seen.add(id);step(J,dt,now)});
- Object.values(pool).forEach(J=>{if(!seen.has(J.id)&&J.cv.parentNode){J.cv.remove();J.img=null}});
+  seen.add(key);step(J,dt,now)});
+ Object.values(pool).forEach(J=>{if(!seen.has(J.key)&&J.cv.parentNode){J.cv.remove();if(J.img&&J.story)J.img.classList.remove('hs-jgon');J.img=null}});
  if(imgs.length||on)raf=requestAnimationFrame(frame);else{last=0;setTimeout(wake,700)}
 }
 function stopAll(){Object.values(pool).forEach(kill)}
 function wake(){if(!raf&&!dead)raf=requestAnimationFrame(frame)}
 // tap on a captain: push the flesh away from the tap point
-addEventListener('pointerdown',ev=>{const img=ev.target&&ev.target.closest&&ev.target.closest('.br-mate.jg');if(!img)return;const J=pool[img.dataset.id];if(!J)return;
+addEventListener('pointerdown',ev=>{const img=ev.target&&ev.target.closest&&ev.target.closest('.br-mate.jg');if(!img)return;const J=pool['b:'+img.dataset.id];if(!J)return;
  const R=img.getBoundingClientRect(),u=(ev.clientX-R.left)/R.width;J.sp.forEach((s,i)=>{const p=J.cf.pts[i],dx=p[0]-u,sgn=dx>=0?1:-1;s.vx+=sgn*p[2]*3.2;s.vy+=-p[2]*(6+Math.random()*2)})},{passive:true});
 document.addEventListener('visibilitychange',wake);
-window.JIGGLE={cfg:CFG,pool,kick:(id,x,y)=>{const J=pool[id];J&&kick(J,x||0,y==null?-5:y)},off:()=>{dead=true;stopAll()}};
+window.JIGGLE={cfg:CFG,pool,kick:(id,x,y)=>{const J=pool['b:'+id]||pool['s:'+id];J&&kick(J,x||0,y==null?-5:y)},off:()=>{dead=true;stopAll()}};
 const go=()=>wake();if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go();
 })();

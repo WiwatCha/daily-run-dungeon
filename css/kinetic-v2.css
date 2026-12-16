@@ -879,3 +879,7 @@ body[data-view=shop] .pawv{background:linear-gradient(90deg,rgba(8,12,28,.55),rg
 /* TUM 16 Dec: Hewie's kiosk art had hard edges against the shop backdrop: feather all four sides into the scene */
 body[data-view=shop] .hwslot .hw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect}
 body[data-view=shop] .hwslot .hwbase{border-radius:0}
+/* TUM 16 Dec 2026: captains bounce in the story too (js/mate-jiggle.js). The canvas lies on the drawn picture and
+   copies its mask and filter; the still under it is hidden once the canvas has drawn. The canvas also breathes (driven in the script) so the body moves */
+.hs-act .hs-jg{position:absolute;pointer-events:none}
+.hs-act img.hs-jgon{opacity:0}
