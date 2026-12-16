@@ -738,7 +738,7 @@ html.low .hs-act{filter:none}
 .cmap.pbg::after{inset:var(--stroke);z-index:-1;clip-path:polygon(var(--cut-in) 0,100% 0,100% calc(100% - var(--cut-in)),calc(100% - var(--cut-in)) 100%,0 100%,0 var(--cut-in));
  background:linear-gradient(180deg,rgba(4,8,20,.58),rgba(4,8,20,.34) 40%,rgba(4,8,20,.66)),var(--pbg) center/cover no-repeat,var(--pfb,#0a0e1e)}
 .cmgrid{position:absolute;inset:var(--stroke,1.5px);z-index:0;pointer-events:none;clip-path:polygon(var(--cut-in) 0,100% 0,100% calc(100% - var(--cut-in)),calc(100% - var(--cut-in)) 100%,0 100%,0 var(--cut-in));
- background:repeating-radial-gradient(circle at 50% 100%,transparent 0 118px,rgba(56,242,255,.1) 118px 119.5px),linear-gradient(rgba(56,242,255,.07) 1px,transparent 1px) 0 0/100% 38px,linear-gradient(90deg,rgba(56,242,255,.07) 1px,transparent 1px) 0 0/38px 100%}
+ background:repeating-radial-gradient(circle at 50% 100%,transparent 0 118px,rgba(56,242,255,.1) 118px 119.5px)}/* TUM 16 Dec: square grid lines removed, only the radar arcs stay */
 .cmap.pbg svg{z-index:0}
 .cmap.pbg line{stroke:rgba(255,255,255,.34);stroke-width:2;stroke-dasharray:4 5}
 .cmap.pbg line.bs{stroke:rgba(255,56,88,.55)}
