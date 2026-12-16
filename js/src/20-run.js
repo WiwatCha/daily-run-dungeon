@@ -66,12 +66,14 @@ function foeFin(foe,type,run){if(!UNL().brk&&type!=='elite'&&type!=='boss')foe.b
    Re-entering the same room (retry / reload) reuses prev, so the seeded pick stays the same. */
 function foeNoRep(run,i){const L=run.lf||{};return(L.i===i?L.prev:L.cur)||[]}
 function foeNoRepSet(run,i,foes){const L=run.lf||{},prev=L.i===i?L.prev:L.cur;run.lf={i,prev:prev||[],cur:foes.map(f=>f.m&&f.m.id).filter(Boolean)}}
+/* normal-fight pool of a planet: the shared MOBS plus the planet's mobx (PLFOES or ELITES ids) */
+function plMobs(run){const p=S.camp&&run&&!run.train&&PLANETS[run.pi],x=(p&&p.mobx||[]).map(id=>PLFOES[id]||ELITES.find(e=>e.id===id)).filter(Boolean);return x.length?MOBS.concat(x):MOBS}
 function pickFresh(r,L,ex){const f=L.filter(m=>!ex.includes(m.id));return pick(r,f.length?f:L)}
 function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Math.min(8,Math.round(i*.65+(run.pi||0)*2)):i;run.path[i]=type;
  if(type==='rest'){S.rb=rbPick(-1);S.screen='rest';return render()}
  if(type==='chest'){S.rew=rewardOpts('chest');S.screen='reward';S.free=true;SFX.rare();return render()}
  const r=R(S.seed,200+i);let foe;
- if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:MOBS,ex)),sc,r)}
+ if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:plMobs(run),ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
   foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
  foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||HOARD||!UNL().el;foeFin(foe,type,run);
@@ -215,8 +217,8 @@ const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastH
 // v50 #7: team HP shown at the top of the Victory screen, same bar style as in battle
 const vicHP=()=>{const F=S.f,p=F&&F.p;if(!p)return'';const fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f';
  return`${astTag()}<div class="vhpbar"><span class="tp-lbl">HP <b>${TX('ทีมเรา')}</b></span><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(fr*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div><span class="tp-num">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>`};
-const rescueBox=id=>{const k=id+':'+(S.run&&S.run.room),t=performance.now();if(S._rsK!==k){S._rsK=k;S._rsT=t}return`<div class="rescue${t-S._rsT<400?' rs-in':''}">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(CARDS[id].n)} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}${rescueTalk(id)}</div></div>`};
-function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[id]?`<div class="rs-greet"><b>${E(CARDS[cp].n)}:</b> ${E(TX(GREET[id]))}</div>`:`<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div>`;
+const rescueBox=id=>{const k=id+':'+(S.run&&S.run.room),t=performance.now();if(S._rsK!==k){S._rsK=k;S._rsT=t}return`<div class="rescue${t-S._rsT<400?' rs-in':''}">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(rwName(id))} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}${rescueTalk(id)}</div></div>`};
+function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[id]?`<div class="rs-greet"><b>${E(rwName(cp))}:</b> ${E(TX(GREET[id]).split(CARDS[id].n).join(rwName(id)))}</div>`/* TUM 16 Dec: one spelling of each name on the victory page (the pick card/button use rwName) */:`<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div>`;
  if(!C||!cp||P.own[id]>1)return h;const i=syncLog().indexOf(id);if(i<0)return h;
  if(i<shOpen()){h+=`<div class="rs-shard"><small>◆ ${TX('เศษความจริง')} #${i+1}</small>"${E(TX(SHARDS[i]))}"</div>`;if(!C.shTut){C.shTut=1;S.shTut=id}if(S.shTut===id)h+=`<div class="rs-nova"><i></i>NOVA: ${TX('เศษความทรงจำของลูกเรือถูกบันทึกไว้แล้วค่ะ เปิดดูได้ที่ CREW LOG ในห้องควบคุม')}</div>`}
  else h+=`<div class="rs-shard dim">"${TX('...มีบางอย่างในหัว แต่ยังนึกไม่ออก')}"</div>`;

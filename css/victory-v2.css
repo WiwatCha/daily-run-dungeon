@@ -252,7 +252,8 @@ body[data-view=cend]:has(.dx) #app{position:fixed;inset:0;max-width:none!importa
 @media (max-height:600px) and (min-width:821px){
  body[data-view=cend]:has(.dx) #app{overflow-y:auto}
  .dx .dx-main{height:auto;align-items:start}
- .dx-clone{height:auto;min-height:100%}
+ /* TUM 16 Dec: min-height:100% let the capsule grow with the long right column, so No.37 blew up past the screen. Keep it one screen tall and pinned while the right side scrolls. */
+ .dx-clone{position:sticky;top:12px;align-self:start;height:calc(100dvh - 24px);min-height:0}
 }
 /* phones: the taunt pills keep their look but get a 36px tap height */
 @media (pointer:coarse){.dx-tp{min-height:36px;display:inline-flex;align-items:center}}

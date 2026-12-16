@@ -54,6 +54,8 @@ const SCREENS={
  defeat:`campStart(3);S.alive=false;S.done=true;S.screen='cend';S.growth=[];S.newCap=null;S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
  warp:`P.warpSeenR=P.warpSeenR||{};P.warpSeenR.ion=1;warpGo(2,3)`,
  warppulse:`P.warpSeenR=P.warpSeenR||{};P.warpSeenR.ion=1;warpGo(2,3);setTimeout(()=>{WARP._s().launched=1;WARP._pulse(0);setTimeout(()=>{WARP._s().pulse=100;WARP._pulse(110)},700)},300)`,
+ reward:`campStart(3);S.alive=true;S.run.room=5;S.rrN=0;S.rewType='fight';P.own={};Object.keys(CARDS).forEach(id=>{if(CARDS[id].cap)P.own[id]=1});S.rew=rewardOpts('fight');P.own[S.rew[2]]=1;S.hres={T:38,st:{pf:3,nova:1,hits:1},hp:1,max:6,type:'fight'};S.screen='reward';render()`,
+ rescue:`campStart(3);S.alive=true;S.run.room=5;S.rrN=0;S.rewType='fight';P.own.titania=1;S.rescued='titania';S.rew=[];S.loot={sc:25,cr:0,xp:0};S.hres={T:32,st:{pf:3,nova:1,hits:1},hp:4,max:6,type:'fight'};S.screen='reward';render()`,
  devdr:`S={screen:'settings'};render();devDrawer(true)`,
 };
 const SCR=(arg('--screens')||Object.keys(SCREENS).join(',')).split(',');
@@ -66,7 +68,7 @@ for(const sz of SIZES){if(only&&!only.split(',').includes(sz.k))continue;
   // a phone in portrait may run the game inside a rotated landscape frame: drive the frame if there is one
   const fr=page.frames().find(f=>f!==page.mainFrame()&&/index\.html/.test(f.url()))||page.mainFrame();
   await fr.waitForFunction(()=>window.__ev,null,{timeout:20000});
-  await fr.evaluate(s=>window.__ev(s),PROFILE);try{await fr.evaluate(s=>window.__ev(s),SCREENS[sc])}catch(e){fails.push(`${sz.k}/${sc}: script error ${String(e.message).split('\n')[0]}`);await page.close();continue}await page.waitForTimeout(sc==='bridgesay'?2400:1600);
+  await fr.evaluate(s=>window.__ev(s),PROFILE);try{await fr.evaluate(s=>window.__ev(s),SCREENS[sc])}catch(e){fails.push(`${sz.k}/${sc}: script error ${String(e.message).split('\n')[0]}`);await page.close();continue}await page.waitForTimeout(sc==='bridgesay'?2400:+(process.env.SHOTWAIT||1600));
   await fr.evaluate(()=>document.querySelectorAll('.stip,.softtip,.ftip').forEach(e=>e.remove()));
   const f=path.join(OUT,`${sz.k}-${sc}.png`);await page.screenshot({path:f});
   // audit: clip-path polygon + border/box-shadow on the same element, text spill
