@@ -859,7 +859,7 @@ body[data-view=shop] :is(.glass,.btn,.tile,.chip,.pawtag,.rguide){--k:12px;--s:1
 body[data-view=shop] .glass{--k:20px;--s:1.5px;--rk:var(--ln);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;background:linear-gradient(180deg,rgba(14,20,44,.94),rgba(8,12,28,.96))}
 body[data-view=shop] .pawv{background:radial-gradient(120% 90% at 80% 20%,rgba(255,61,154,.16),transparent 60%),linear-gradient(180deg,rgba(14,20,44,.94),rgba(8,12,28,.96))}
 body[data-view=shop] .btn{--k:10px;--rk:var(--ln);position:relative}
-body[data-view=shop] .tile{--k:16px;--s:2px;--rk:var(--rc)}
+body[data-view=shop] .tile{--k:16px;--s:2px;--rk:var(--sqc,var(--rc))}
 body[data-view=shop] .chip{--k:7px;--rk:rgba(255,210,61,.6);position:relative}
 body[data-view=shop] :is(.glass,.btn,.tile,.chip,.pawtag,.rguide)::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:var(--rk);--j:calc(var(--k) - var(--s)*.586);
  clip-path:polygon(evenodd,var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k),var(--k) 0,calc(var(--s) + var(--j)) var(--s),var(--s) calc(var(--s) + var(--j)),var(--s) calc(100% - var(--s)),calc(100% - var(--s) - var(--j)) calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s) - var(--j)),calc(100% - var(--s)) var(--s),calc(var(--s) + var(--j)) var(--s))}
@@ -869,3 +869,7 @@ body[data-view=shop] .shopi.deal{filter:drop-shadow(0 0 10px rgba(255,122,46,.55
 body[data-view=shop] .shopi.deal .tile{box-shadow:none;--rk:#ffb02e}
 body[data-view=shop] .shopg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 html.low body[data-view=shop] :is(.shopi.deal,.shopg){filter:none}
+/* shop: squad emblem (same hexagon as team setup) + squad name instead of the old Lv/role line */
+body[data-view=shop] .tile .tsq{position:absolute;left:8px;top:8px;z-index:4;width:30px;height:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+body[data-view=shop] .tile .tsqn{font-weight:600}
+body[data-view=shop] .tile .tsq0{display:none}
