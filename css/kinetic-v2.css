@@ -722,3 +722,9 @@ html.low .hs-holo.k-chamfer{filter:none}
 /* TUM 16 Dec: story actors use transparent cut-outs only (c37_half had a dark box behind him); on wide screens the
    figure is drawn larger and its legs run under the dialogue bar, like the half-body framing in the mockup */
 @media (min-aspect-ratio:1/1){.hs-act{height:138%;bottom:-38%}.hs-act img{-webkit-mask:linear-gradient(#000 70%,transparent 96%);mask:linear-gradient(#000 70%,transparent 96%)}}
+/* TUM 16 Dec 07:53: the actor's drop-shadow was cut off at the image box by its fade mask (a hard dark edge beside No.37).
+   Shadow now lives on the wrapper, so it fades out softly; the image itself only keeps its mask and the listener dim. */
+.hs-act{filter:drop-shadow(0 16px 30px rgba(0,0,0,.7))}
+.hs-act img{filter:none}
+.hs-act.listen img{filter:brightness(.76) saturate(.88)}
+html.low .hs-act{filter:none}
