@@ -415,3 +415,11 @@ html.low .pcl-art::before{animation:none}html.low .pcl-art>img{filter:drop-shado
 @media (min-aspect-ratio:1/1) and (max-height:500px){.pcl-score b{font-size:40px;line-height:1}.pcl-score small{font-size:11px}}
 @media (max-width:820px) and (orientation:portrait){.crev2-floor{aspect-ratio:6/1;width:72vw;top:calc(env(safe-area-inset-top,0px) + 12px + 34vh - 12vw)}}
 @media (max-width:820px) and (orientation:portrait) and (max-height:700px){.crev2-floor{top:calc(12px + 30vh - 12vw)}}
+
+/* TUM 16 Dec 07:48: no line rays (dated). Soft round glow behind the captain instead (NEW CAPTAIN and PLANET CLEAR). */
+.crev2-rays{background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 34%,transparent) 0%,color-mix(in srgb,var(--rc) 14%,transparent) 45%,transparent 75%);width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;-webkit-mask:none;mask:none;animation:crevGlow 3.2s ease-in-out infinite alternate;opacity:1}
+@keyframes crevGlow{from{opacity:.6}to{opacity:1}}
+.pcl-art::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--pc) 30%,transparent),color-mix(in srgb,var(--pc) 10%,transparent) 50%,transparent 72%);-webkit-mask:none;mask:none;width:min(95%,820px);animation:crevGlow 3.2s ease-in-out infinite alternate}
+html.low .crev2-rays,html.low .pcl-art::after{animation:none}
+/* TUM 16 Dec 07:48: no round ring behind the captain on PLANET CLEAR */
+.pcl-art::before{display:none}
