@@ -11,7 +11,8 @@
  const P=()=>window.__P||{},muted=()=>!!P().mute,el=()=>document.querySelector('#app .br-c37');
  let glowing=0,bubT=0,lastSay=0,lastIdle=0,seen=null,au=null;
  const rnd=(a,b)=>a+Math.random()*(b-a);
- function setSrc(k){const e=el();if(e&&!e.src.endsWith(IMG[k]))e.src=IMG[k]}
+ /* UI-18: the bridge now shows c37_half (other pose); blink/glow frames exist only for c37_full, so no swap while data-still is set */
+ function setSrc(k){const e=el();if(e&&!e.hasAttribute('data-still')&&!e.src.endsWith(IMG[k]))e.src=IMG[k]}
  // blink: 130ms closed-eye frame every 2.5-5.5s, sometimes a double blink
  (function blink(){setTimeout(()=>{if(el()&&!glowing&&!document.hidden){setSrc('blink');setTimeout(()=>{if(!glowing)setSrc('idle')},130);if(Math.random()<.2)setTimeout(()=>{if(!glowing){setSrc('blink');setTimeout(()=>{if(!glowing)setSrc('idle')},120)}},300)}blink()},rnd(2500,5500))})();
  function glow(ms){const e=el();if(!e)return;glowing++;setSrc('glow');e.classList.add('c37-glow');setTimeout(()=>{glowing=Math.max(0,glowing-1);if(!glowing){setSrc('idle');const x=el();if(x)x.classList.remove('c37-glow')}},ms||1600)}
