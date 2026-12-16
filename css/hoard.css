@@ -310,3 +310,22 @@ html.low .ht2p.in{filter:none}
 .ht2chs.none{background:linear-gradient(90deg,rgba(127,243,255,.5) 0 3px,rgba(8,16,34,.6) 3px)}
 html.low .ht2c0,html.low .ht2s.chn{filter:none!important}
 @media (max-width:699px),(max-aspect-ratio:1/1){.ht2tab button{padding:0 6px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}}
+/* UI-11 (Gemini REPORT, phase 4): win-chip page fills a PC screen: 1180px wide, 3 big 45° chip cards with key badges 1/2/3,
+   skip / reroll on the shared .k-btn frame. Phones keep the one-column list. */
+@media (min-width:900px){
+ body[data-view=hchip] #app{max-width:min(1240px,96vw)!important;width:100%}
+ body[data-view=hchip] main{max-width:min(1240px,96vw)}
+ .hchip{max-width:1180px;gap:20px}
+ .hchl{gap:22px}
+ .hchc{min-height:clamp(260px,30vh,340px);padding:40px 22px 26px;gap:12px;justify-content:center}
+ .hcsv{width:clamp(72px,6vw,96px);height:clamp(72px,6vw,96px)}
+ .hchc b{font-size:clamp(22px,1.6vw,30px);line-height:1.42}
+ .hchc p{font-size:clamp(15px,1vw,18px)}
+ .hchk{left:14px;top:12px;font-size:15px;padding:3px 10px}
+ .hchf{right:16px;top:14px;font-size:12.5px}
+ .hchh h2{font-size:clamp(28px,2vw,36px)}
+}
+.hchrow{display:flex;gap:12px;flex-wrap:wrap}
+.hchrow .k-btn{min-height:46px;padding:0 22px}
+.hchrow .k-btn small{opacity:.75;margin-left:4px}
+html.low .hchc:hover{box-shadow:none}
