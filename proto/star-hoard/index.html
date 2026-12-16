@@ -495,7 +495,8 @@ function sprSwing(g,fa,sp,hurtC){const s=P.sl,u=1-s.t/SLD,im=SPR['sw'+(swFr(u,s.
  {const nx0=P.x-Math.cos(s.a)*14*S,ny0=P.y-Math.sin(s.a)*14*S,fl=12*S*(.85+.3*Math.random());g.save();g.translate(nx0,ny0);g.rotate(s.a+Math.PI);g.fillStyle='rgba(94,240,255,.6)';g.shadowColor='#5ef0ff';g.shadowBlur=12;for(const sd of[-1,1]){g.beginPath();g.ellipse(fl*.5,sd*11*S,fl*.6,4*S,0,0,7);g.fill()}g.restore()}
  g.save();g.translate(P.x+Math.cos(s.a)*lu,P.y+Math.sin(s.a)*lu);g.rotate(s.a+Math.PI/2);if(hurtC)g.globalAlpha=.35;if(P.oh>0){g.shadowColor='#ff5a3d';g.shadowBlur=18}
  g.drawImage(im,-an[0]*w,-an[1]*h,w,h);g.restore();g.globalAlpha=1;g.shadowBlur=0}
-function drawHero(g){const E0=E;for(const E of (DUO?ES:[E0])){const cd=Math.hypot(P.x-E.x,P.y-E.y),inz=cd<MZ(),PC=DUO?(E.close||0):P.close;g.save();g.setLineDash([8,8]);g.lineDashOffset=-T*30;g.strokeStyle=inz?`rgba(255,120,200,${.55+.25*Math.sin(T*8)})`:'rgba(255,120,200,.18)';g.lineWidth=inz?3:1.5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),0,7);g.stroke();g.setLineDash([]);if(inz&&PC>.6&&!E.mel){g.strokeStyle=`rgba(255,60,90,${(PC-.6)/.7})`;g.lineWidth=5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),-Math.PI/2,-Math.PI/2+6.28*Math.min(1,(PC-.6)/.7));g.stroke()}g.restore()}const fa=Math.atan2(E.y-P.y,E.x-P.x),sp=Math.hypot(P.vx||0,P.vy||0),k=S*1.8,hurtC=P.inv>0&&Math.sin(T*40)>0;if(SPRON&&SPR.idle_a.complete&&SPR.idle_a.naturalWidth){sprHero(g,fa,sp,hurtC);drawSlash(g)}else{
+const MCS=QS.has('mcs')?Math.max(.5,Math.min(2.2,+QS.get('mcs')||1)):1.45;
+function drawHero(g){const E0=E;for(const E of (DUO?ES:[E0])){const cd=Math.hypot(P.x-E.x,P.y-E.y),inz=cd<MZ(),PC=DUO?(E.close||0):P.close;g.save();g.setLineDash([8,8]);g.lineDashOffset=-T*30;g.strokeStyle=inz?`rgba(255,120,200,${.55+.25*Math.sin(T*8)})`:'rgba(255,120,200,.18)';g.lineWidth=inz?3:1.5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),0,7);g.stroke();g.setLineDash([]);if(inz&&PC>.6&&!E.mel){g.strokeStyle=`rgba(255,60,90,${(PC-.6)/.7})`;g.lineWidth=5;g.beginPath();g.arc(E.x+E.ox,E.y+E.oy,MZ(),-Math.PI/2,-Math.PI/2+6.28*Math.min(1,(PC-.6)/.7));g.stroke()}g.restore()}const fa=Math.atan2(E.y-P.y,E.x-P.x),sp=Math.hypot(P.vx||0,P.vy||0),k=S*1.8,hurtC=P.inv>0&&Math.sin(T*40)>0;if(SPRON&&SPR.idle_a.complete&&SPR.idle_a.naturalWidth){/* TUM 16 Dec (UI-19 card): No.37 drawn ×1.45 (~22% of field width), hit point unchanged; ?mcs= overrides */g.save();g.translate(P.x,P.y);g.scale(MCS,MCS);g.translate(-P.x,-P.y);sprHero(g,fa,sp,hurtC);g.restore();drawSlash(g)}else{
 // jets: flame opposite to movement (idle = small backward flicker)
 const mvA=sp>25?Math.atan2(-(P.vy||0),-(P.vx||0)):fa+Math.PI,fl=(sp>25?10+Math.min(34,sp*.06):6)*k*(.85+.3*Math.random());
 for(const sd of[-1,1]){const nx=P.x+Math.cos(fa+Math.PI)*12*k+Math.cos(fa+Math.PI/2)*sd*6*k,ny=P.y+Math.sin(fa+Math.PI)*12*k+Math.sin(fa+Math.PI/2)*sd*6*k;
@@ -705,10 +706,12 @@ function para(x,y,w,h,sk){g.beginPath();g.moveTo(x+sk,y);g.lineTo(x+w,y);g.lineT
 /* plasma HP bar: thin rail, gold delayed-damage ghost, glowing core, 25/50/75% ticks, white tip spark */
 function plasma(x,y,w,h,f,gf,c0,c1,tc,prev){f=Math.max(0,Math.min(1,f));gf=Math.max(f,Math.min(1,gf));g.save();para(x,y,w,h,h*.62);g.fillStyle='rgba(255,255,255,.09)';g.fill();g.clip();
  if(gf>f){g.fillStyle='rgba(255,212,102,.55)';g.fillRect(x,y,w*gf,h)}
- if(f>0){g.fillStyle=lgrad(x,0,x+w*f,0,[[0,c0],[.78,c1],[1,'#ffffff']]);if(!LOWG()){g.shadowColor=tc;g.shadowBlur=14}g.fillRect(x,y,w*f,h);g.shadowBlur=0}
+ if(f>0){g.fillStyle=lgrad(x,0,x+w*f,0,[[0,c0],[.82,c1],[.97,'#ffffff'],[1,'#ffffff']]);if(!LOWG()){g.shadowColor=tc;g.shadowBlur=14}g.fillRect(x,y,w*f,h);g.shadowBlur=0}
  if(prev){const [a,b,c,p]=prev;g.globalAlpha=.55+.4*p;g.fillStyle=c;g.fillRect(x+w*a,y,w*(b-a),h);g.strokeStyle='#fff';g.lineWidth=2;for(let q=x+w*a-h;q<x+w*b;q+=7){g.beginPath();g.moveTo(q,y+h);g.lineTo(q+h,y);g.stroke()}g.globalAlpha=1}
- g.fillStyle='rgba(4,8,20,.82)';for(const t of[.25,.5,.75])g.fillRect(x+w*t-1,y,1.5,h);g.restore();
- if(f>0){const tx=x+w*f;g.save();if(!LOWG()){g.shadowColor='#fff';g.shadowBlur=10}g.fillStyle='#fff';g.fillRect(tx-2,y+h/2-h*.9,4,h*1.8);g.restore()}}
+ g.fillStyle='rgba(4,8,20,.38)';for(const t of[.25,.5,.75])if(t<f)g.fillRect(x+w*t-.5,y,1,h);g.restore();
+ /* TUM 16 Dec: tip = a slanted spark that follows the bar's 45° cut (no square line crossing the bar end); full HP = it sits inside the cut edge */
+ if(f>0){const sk=h*.62,tx=Math.min(x+w*f,x+w-sk*.5),ty=y-3,th=h+6,tk=th*.5;g.save();if(!LOWG()){const rg=g.createRadialGradient(tx,y+h/2,0,tx,y+h/2,h*2.2);rg.addColorStop(0,'rgba(255,255,255,.55)');rg.addColorStop(.4,tc+'55');rg.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='lighter';g.fillStyle=rg;g.fillRect(tx-h*2.2,y+h/2-h*2.2,h*4.4,h*4.4);g.globalCompositeOperation='source-over'}
+  g.beginPath();g.moveTo(tx-2+tk*.5,ty);g.lineTo(tx+2+tk*.5,ty);g.lineTo(tx+2-tk*.5,ty+th);g.lineTo(tx-2-tk*.5,ty+th);g.closePath();g.fillStyle='#fff';g.fill();g.restore()}}
 /* delayed-damage ghost: holds .45 s after a hit, then drains to the real HP */
 let GHT=0;function ghostHp(e,now){if(e.gh==null||e.hp>e.gh){e.gh=e.hp;e.gt=0;return e.gh}if(e.hp<e.gh){if(!e.gt)e.gt=now;if(now-e.gt>.45)e.gh=Math.max(e.hp,e.gh-e.max*.7*Math.min(.05,now-GHT))}else e.gt=0;return e.gh}
 function circImg(im,cx,cy,r,oy){g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle='#0d1528';g.fill();g.clip();if(im&&im.complete&&im.naturalWidth){const s=2*r/Math.min(im.naturalWidth,im.naturalHeight),iw=im.naturalWidth*s,ih=im.naturalHeight*s;g.drawImage(im,cx-iw/2,cy-r-(ih-2*r)*(oy||0),iw,ih)}g.restore()}
@@ -740,6 +743,13 @@ function ultCard(x,y,w,h,pulse,z){const cp=UC(),c=URC(),rd=uRdy(),nw=uNow();
   kFrame(tx,ty,aw,bh,9*z,rd?lgrad(tx,ty,tx,ty+bh,[[0,'#ffe58a'],[1,'#ffb52e']]):'rgba(20,28,48,.9)',rd?'#fff2be':'rgba(160,190,220,.35)',1.5);g.restore();
   g.font=`700 ${Math.round(13*z)}px 'Chakra Petch'`;const kx=tx+aw-38*z,kh=22*z;g.strokeStyle=rd?'rgba(22,13,0,.5)':'rgba(160,190,220,.5)';g.lineWidth=1.5;g.fillStyle=rd?'rgba(22,13,0,.22)':'rgba(160,190,220,.12)';g.fillRect(kx,ty+bh/2-kh/2,26*z,kh);g.strokeRect(kx,ty+bh/2-kh/2,26*z,kh);g.fillStyle=rd?'#1a1200':'#cfe3f7';g.textAlign='center';g.fillText('Q',kx+13*z,ty+bh/2+5*z);
   g.textAlign='left';g.font=`${rd?700:500} ${Math.round((rd?16:13)*z)}px Kanit`;g.fillStyle=rd?'#1a1200':'#cfe3f7';g.fillText(clipT(t,aw-58*z),tx+16*z,ty+bh/2+6*z)}}
+/* UI-19 astrolabe constellation (TUM 16 Dec: as big as the mockup): ARIES fills the dial, round stars, lit path cyan→gold, newest star white with a gold ring, next star cyan */
+function astro(cx,cy,R,k,full,pulse,z){const sc=Math.min(1.62*R/72,1.3*R/52),pp=i=>[cx+(ZP[i][0]-52)*sc,cy+(ZP[i][1]-46)*sc];g.save();g.lineCap='round';
+ for(const [i,j] of ZE){const a=pp(i),b=pp(j),on=i<k&&j<k;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);if(on){g.setLineDash([]);g.lineWidth=3.2*z;g.strokeStyle=lgrad(a[0],a[1],b[0],b[1],[[0,'#38f2ff'],[1,'#ffd466']]);if(!LOWG()){g.shadowColor='rgba(255,212,102,.6)';g.shadowBlur=8}}else{g.setLineDash([5*z,6*z]);g.lineWidth=2*z;g.strokeStyle='rgba(191,210,235,.32)';g.shadowBlur=0}g.stroke()}
+ g.setLineDash([]);g.shadowBlur=0;
+ for(let i=0;i<9;i++){const [x,y]=pp(i);if(i<k){const last=i===k-1;if(last){g.strokeStyle='#ffd466';g.lineWidth=2*z;g.beginPath();g.arc(x,y,(13+(full?2*pulse:0))*z,0,7);g.stroke()}g.save();if(!LOWG()){g.shadowColor=last?'#fff':'#ffd466';g.shadowBlur=12}g.fillStyle=last?'#ffffff':'#ffd466';g.beginPath();g.arc(x,y,(last?9:7.5)*z,0,7);g.fill();g.restore()}
+  else if(i===k){g.save();if(!LOWG()){g.shadowColor='#38f2ff';g.shadowBlur=10}g.fillStyle='#38f2ff';g.beginPath();g.arc(x,y,(6.5+1.5*pulse)*z,0,7);g.fill();g.restore()}
+  else{g.fillStyle='rgba(191,210,235,.38)';g.beginPath();g.arc(x,y,4.5*z,0,7);g.fill()}}g.restore()}
 function hudWide(pulse,mood){const z=Math.max(.7,Math.min(1,SH/1060)),pad=Math.round(Math.max(18,Math.min(34,L.fx*.06))),lw=L.fx-pad*2,rx=L.fx+L.fw+pad,rw=SW-rx-pad,hf=P.hp/PMAX,hc=P.inv>0||hf<=.25?'#ff3858':hf<=.5?'#ffae2b':'#2cf5ac',F=(w,s,f)=>`${w} ${Math.round(s*z)}px ${f||"'Chakra Petch',Kanit"}`,now=performance.now()/1000;
  /* LEFT WING · sector hairline (planet · floor · mode | gate seconds) */
  let y=pad;{const sy=y+18*z;g.textAlign='left';const pr=(STG_T||'').split(' · '),a=pr.shift()||'';g.font=F(700,15,'Kanit');g.fillStyle='#ffd466';const at=a?'✦ '+a:'';g.fillText(at,pad,sy);const aw0=g.measureText(at).width;g.font=F(600,15,'Kanit');g.fillStyle='#e8f2ff';if(pr.length)g.fillText(clipT(' · '+pr.join(' · '),lw-aw0-150*z),pad+aw0,sy);
@@ -799,7 +809,7 @@ function hudWide(pulse,mood){const z=Math.max(.7,Math.min(1,SH/1060)),pad=Math.r
   y+=mh+12*z});GHT=now;
  y+=10*z;
  /* STAR HOARD ASTROLABE */
- {const n=stars.length,k=Math.min(9,n),full=n>=SNN,sh=Math.round(214*z),dw=Math.min(184*z,rw*.4);
+ {const n=stars.length,k=Math.min(9,n),full=n>=SNN,sh=Math.round(214*z),dw=Math.min(200*z,rw*.42);
   if(full&&!LOWG()){g.save();g.globalAlpha=.25+.35*pulse;chP(rx-3,y-3,rw+6,sh+6,22*z);g.strokeStyle='#ffd466';g.lineWidth=2;g.stroke();g.restore()}
   kFrame(rx,y,rw,sh,20*z,lgrad(rx,y,rx+rw,y+sh,[[0,'rgba(16,26,56,.92)'],[1,'rgba(7,13,30,.96)']]),lgrad(rx,y,rx+rw,y+sh,[[0,'#fff2be'],[.42,'#ffd466'],[1,'#38f2ff']]),2);
   const lx=rx+20*z;g.textAlign='left';g.font=F(700,12);g.fillStyle='#ffd466';g.fillText('✦ STAR HOARD · ARIES',lx,y+44*z);
@@ -808,8 +818,8 @@ function hudWide(pulse,mood){const z=Math.max(.7,Math.min(1,SH/1060)),pad=Math.r
   g.font=F(600,16,'Kanit');g.fillStyle='#dce7ff';const dt='ปล่อยตอนนี้ ';g.fillText(dt,lx,y+150*z);const dtw=g.measureText(dt).width;g.font=F(700,24);g.fillStyle='#ffd466';g.fillText(dmgPrev()+' DMG',lx+dtw+4,y+152*z);
   g.font=F(500,13.5,'Kanit');g.fillStyle=full?'#ffd466':'#38f2ff';if(full)g.globalAlpha=.65+.35*pulse;g.fillText(clipT(full?'✦ ครบราศี! ปล่อย = SUPERNOVA ×1.5':'อีก '+(SNN-n)+' ดวง → SUPERNOVA ×1.5',rw-dw-40*z),lx,y+178*z);g.globalAlpha=1;
   const dcx=rx+rw-20*z-dw/2,dcy=y+sh/2;{const rg=g.createRadialGradient(dcx,dcy,0,dcx,dcy,dw/2);rg.addColorStop(0,'rgba(255,212,102,.14)');rg.addColorStop(.45,'rgba(56,242,255,.08)');rg.addColorStop(.72,'rgba(56,242,255,0)');g.fillStyle=rg;g.fillRect(dcx-dw/2,dcy-dw/2,dw,dw)}
-  g.save();g.setLineDash([3,5]);g.strokeStyle='rgba(56,242,255,.35)';g.lineWidth=1;g.beginPath();g.arc(dcx,dcy,dw*.46,0,7);g.stroke();g.setLineDash([]);g.strokeStyle='rgba(255,212,102,.18)';g.beginPath();g.arc(dcx,dcy,dw*.36,0,7);g.stroke();g.restore();
-  const zw=dw*.74,zh=zw*.62;zodiac(dcx-zw/2,dcy-zh/2,zw,zh,k,full,pulse,6*z);
+  g.save();g.setLineDash([5,7]);g.strokeStyle='rgba(255,212,102,.4)';g.lineWidth=1.2;g.beginPath();g.arc(dcx,dcy,dw*.49,0,7);g.stroke();g.setLineDash([]);g.strokeStyle='rgba(56,242,255,.45)';g.lineWidth=1;g.beginPath();g.arc(dcx,dcy,dw*.4,0,7);g.stroke();g.setLineDash([1.5,5]);g.strokeStyle='rgba(191,210,235,.25)';g.beginPath();g.arc(dcx,dcy,dw*.29,0,7);g.stroke();g.restore();
+  astro(dcx,dcy,dw/2,k,full,pulse,z);
   g.textAlign='right';g.font=F(700,11);g.fillStyle='rgba(255,212,102,.88)';g.fillText('ARIES · ราศีเมษ',rx+rw-24*z,y+sh-14*z);g.textAlign='left';
   y+=sh+26*z}
  /* captain ult (pop-out) + 2×2 key blades along the bottom */
