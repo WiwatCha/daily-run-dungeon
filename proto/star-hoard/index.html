@@ -346,7 +346,7 @@ const BPM=112;let GRAV=true,BL=60/112,AUD=null,BMc=null,bi=0,lastMs=0,SONG='volt
 const ringR=()=>(22+RING_K*stars.length)*S;
 const skMul=()=>(has('rail')?1.12:1)*(chn('lightfort')&&!(P.sgt>0)?1.15:1)*(has('lastlight')&&P.hp<=2?1.4:1)*(E.stun>0&&has('mark')?(chn('mark')?1.5:1.35):1)*(has('fear')&&E.hp<E.max*.3?1.25:1)*(chn('ignite')&&E.burn>0?1+.05*E.burn:1);
 const dmgPrev=()=>Math.round(stars.reduce((a,s,i)=>a+(i+1)*s.v,0)*(stars.length>=SNN?1.5:1)*skMul()*RDMG);
-/* Crew Call + Chain Burst */let CBL={},CBT={},SQC0=null;function cc(k,txt){const c=SK[k];if(!c)return;c.fl=1;if(T-c.lt>.5){c.lt=T;say(P.x,P.y-(PT()?135:150)*S,SKD[k][1]+' '+c.n+(txt?' · '+txt:''),SQC[c.q],17,.9);sfx('jump',.22,1.7)}
+/* Crew Call + Chain Burst */let CBL={},CBT={},SQC0=null,CALL=null;/* TUM 16 Dec: last crew skill that fired, shown on the HUD with its owner */function cc(k,txt){const c=SK[k];if(!c)return;c.fl=1;CALL={c,k,txt:txt||'',t:T};if(T-c.lt>.5){c.lt=T;say(P.x,P.y-(PT()?135:150)*S,SKD[k][1]+' '+c.n+(txt?' · '+txt:''),SQC[c.q],17,.9);sfx('jump',.22,1.7)}
  if(!c.ch)return;const L=CBL[c.q];if(L&&L.id!==c.id&&T-L.t<=3&&T-(CBT[c.q]||-99)>=8){CBT[c.q]=T;for(let q=0;q<2;q++)stars.push({v:2,a:Math.random()*6.28});if(CPS[CPID]&&P.ug<UGN){P.ug++;if(P.ug>=UGN)say(P.x,P.y-200*S,'ท่าไม้ตายพร้อม! (Q)','#ff9cf0',22,1.2)}say(P.x,P.y-(PT()?175:195)*S,'🔗 '+SQB[c.q]+' +2★','#ffd76a',30,1.5);rings.push({x:P.x,y:P.y,t:.5,T:.5,r0:20*S,r1:260*S,c:SQC[c.q],w:8*S});burst(P.x,P.y,SQC[c.q],40,460);flash=Math.max(flash,.15);shake=Math.max(shake,12);sfx('mboom',.6,1.2);sfx('crit',.6)}CBL[c.q]={id:c.id,t:T}}
 function addBurn(n,e){e=e||E;e.burn=Math.min(5,(e.burn||0)+n);e.bt=4}
 function catchSk(b,bv,gold,n0){if(b.k==='mis'&&has('missile')){cc('missile','★'+bv);if(chn('missile')&&CPS[CPID]&&P.ug<UGN)P.ug++}if(b.k==='shl'&&has('novaback')){RFL.push({x:P.x,y:P.y,v:3,dm:30,st:chn('novaback')?.8:0,c:'#4da3ff',tx:'ตีกลับ'});cc('novaback','สะท้อน 30')}if(has('overflow')&&n0>=7){for(let q=0;q<bv;q++)RFL.push({x:P.x,y:P.y,v:1,dm:chn('overflow')?12:8,c:'#7fdcff',tx:'แม็กล้น'});cc('overflow')}if(gold&&FULL&&P.ulk==='linda'&&P.ult>0){foeHit(Math.round(4*RDMG),'#ffe14d','⚡')}}
@@ -873,7 +873,7 @@ function hudPortrait(pulse){const pnow=performance.now()/1000,pad=10,tb=L.tb,hf=
  /* bottom panel */
  const by=L.fy+L.fh,bh=SH-by;g.fillStyle='rgba(4,9,20,.94)';g.fillRect(0,by,SW,bh);g.fillStyle='rgba(56,242,255,.38)';g.fillRect(0,by,SW,1);
  if(TIPT){g.textAlign='center';let fs=13;g.font=`600 ${fs}px Kanit`;while(fs>10&&g.measureText(TIPT).width>SW-2*pad){fs--;g.font=`600 ${fs}px Kanit`}g.fillStyle='#bff9ff';g.fillText(TIPT,SW/2,by+19)}
- const r1y=by+28,r1h=Math.round(Math.max(54,Math.min(96,(bh-46)*.42))),dy=r1y+r1h+8,dh=Math.max(64,SH-dy-10),cpw=CPR[CPID]?(SW-pad*3)/2:SW-pad*2;
+ const r1y=by+28,crh=CREWL.length?(bh>=250?40:28):0,r1h=Math.round(Math.max(crh?46:54,Math.min(96,(bh-46)*.42,crh?bh-28-8-crh-6-10-64:999))),dy=r1y+r1h+8+(crh?crh+6:0),dh=Math.max(64,SH-dy-10),cpw=CPR[CPID]?(SW-pad*3)/2:SW-pad*2;
  {const n=stars.length,k=Math.min(9,n),full=n>=SNN,x=pad,w=cpw,sm=r1h<72;kBox(x,r1y,w,r1h,full?'#ffd466':'rgba(56,242,255,.6)','rgba(6,14,28,.88)',12,full?2:1.4);
   if(full){g.save();g.globalAlpha=.25+.4*pulse;chP(x-2,r1y-2,w+4,r1h+4,13);g.strokeStyle='#ffd466';g.lineWidth=2;g.stroke();g.restore()}
   const zw=Math.min(w*.42,sm?72:96),zh=zw*.62;zodiac(x+w-zw-8,r1y+(r1h-zh)/2,zw,zh,k,full,pulse,sm?4:5);
@@ -881,11 +881,22 @@ function hudPortrait(pulse){const pnow=performance.now()/1000,pad=10,tb=L.tb,hf=
   const ny=sm?r1y+r1h*.56:r1y+r1h*.58;star4(x+(sm?20:24),ny-9,sm?10:13,'#ffd466');g.font=`italic 700 ${sm?24:32}px 'Chakra Petch'`;g.fillStyle=full?'#ffd466':'#fff';g.fillText(String(k),x+(sm?34:42),ny+(sm?0:2));const kw=g.measureText(String(k)).width;g.font="700 15px 'Chakra Petch'";g.fillStyle='rgba(232,246,255,.7)';g.fillText('/9',x+(sm?36:44)+kw,ny+(sm?0:2));
   g.font=`600 ${sm?11:13}px Kanit`;g.fillStyle=full?'#ffd466':'#7ff3ff';g.fillText(clipT(full?'ครบ! SUPERNOVA':'ปล่อย '+dmgPrev()+' DMG',w-zw-22),x+12,r1y+r1h-(sm?7:12))}
  UREC=CPR[CPID]?[pad*2+cpw,r1y,cpw,r1h]:null;
+ if(crh)crewRow(pad,r1y+r1h+6,SW-pad*2,crh,pulse);
  /* Touch Dock: left zone shows the move stick, middle = release button, right = parry button (DOM buttons are placed in dockDom) */
  const dw=(SW-pad*4)/3;kBox(pad,dy,dw,dh,'rgba(56,242,255,.42)','rgba(8,30,44,.6)',12,1.2);
  {const cx=pad+dw/2,cy=dy+dh*.44,r=Math.min(dw,dh)*.26;g.strokeStyle='rgba(56,242,255,.4)';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.setLineDash([]);const ox=stick?Math.max(-1,Math.min(1,(stick.cx-stick.x)/54))*r*.6:0,oy=stick?Math.max(-1,Math.min(1,(stick.cy-stick.y)/54))*r*.6:0;g.fillStyle='#38f2ff';g.shadowColor='#38f2ff';g.shadowBlur=BGFX?10:0;g.beginPath();g.arc(cx+ox,cy+oy,r*.34,0,7);g.fill();g.shadowBlur=0;
   g.textAlign='center';g.font='600 12px Kanit';g.fillStyle='rgba(191,249,255,.75)';g.fillText(TOUCH?'ลากซ้าย = ขยับ':'เมาส์ = ขยับ',cx,dy+dh-10)}
  dockDom([pad*2+dw,dy,dw,dh],[pad*3+dw*2,dy,dw,dh])}
+/* TUM 16 Dec (แบบ A): crew row in the phone bottom panel (field keeps its size). Portraits + skill icon; the one whose skill just fired grows and glows, and a pill says who did what */
+function crewRow(x,y,w,h,pulse){const n=CREWL.length,r=h/2-3,gp=r*2+8,on=CALL&&T-CALL.t<1.2?CALL:null;
+ CREWL.forEach((c,i)=>{const qc=SQC[c.q]||'#38f2ff',a=on&&on.c===c,rr=a?r+3:r,cx=x+r+3+i*gp,cy=y+h/2;g.save();if(on&&!a)g.globalAlpha=.6;
+  if(a&&!LOWG()){g.shadowColor=qc;g.shadowBlur=16}g.fillStyle=qc;g.beginPath();g.arc(cx,cy,rr+2,0,7);g.fill();g.shadowBlur=0;circImg(CRIM[c.id],cx,cy,rr,.1);
+  const br=Math.max(7,rr*.45),bx=cx+rr*.72,by2=cy+rr*.62;g.fillStyle='#070d1e';g.beginPath();g.arc(bx,by2,br,0,7);g.fill();g.strokeStyle=qc;g.lineWidth=1.5;g.stroke();g.fillStyle=qc;g.textAlign='center';g.font=`700 ${Math.round(br*1.2)}px Kanit`;g.fillText((SKD[c.k]||['',''])[1],bx,by2+br*.42);g.restore()});
+ const px=x+n*gp+6,pw=x+w-px;if(pw<80)return;
+ if(on){const qc=SQC[on.c.q]||'#38f2ff',f=Math.min(1,(1.2-(T-on.t))/.2);g.save();g.globalAlpha=f;if(!LOWG()){g.shadowColor=qc;g.shadowBlur=12}kBox(px,y+2,pw,h-4,qc,'rgba(40,28,12,.92)',9,2);g.shadowBlur=0;
+  g.textAlign='left';const fs=h>=40?15:13;g.font=`600 ${fs}px Kanit`;let tx=px+10;const ty=y+h/2+fs*.36,ic=(SKD[on.k]||['',''])[1]+' ';g.fillStyle=qc;g.fillText(ic,tx,ty);tx+=g.measureText(ic).width;g.fillText(on.c.n,tx,ty);tx+=g.measureText(on.c.n+' ').width;
+  g.fillStyle='#fff';const rest=(SKD[on.k]||[''])[0]+(on.txt?' '+on.txt:'');g.fillText(clipT(rest,px+pw-8-tx),tx,ty);g.restore()}
+ else if(CREWL.some(c=>c.ch)&&CPT[1]){g.textAlign='left';g.font="700 11px 'Chakra Petch',Kanit";g.fillStyle='rgba(255,212,102,.7)';g.fillText('✦ CHAIN '+CPT[1],px+4,y+h/2+4)}}
 function dockDom(rr,pr){const n=stars.length,key=rr.join(',')+'|'+pr.join(',')+'|'+Math.min(9,n)+'|'+dmgPrev();if(relB._dk===key)return;relB._dk=key;
  Object.assign(relB.style,{display:'',left:rr[0]+'px',top:rr[1]+'px',width:rr[2]+'px',height:rr[3]+'px',right:'auto',bottom:'auto',minWidth:'0'});relB.classList.add('dock');relB.innerHTML=(n?'ปล่อยดาว ★'+Math.min(9,n):'ปล่อยดาว')+'<small>'+(TOUCH?'ปัดขึ้น · ':'คลิกขวา · ')+dmgPrev()+' DMG</small>';
  Object.assign(parB.style,{left:pr[0]+'px',top:pr[1]+'px',width:pr[2]+'px',height:pr[3]+'px',right:'auto',bottom:'auto'});parB.classList.add('dock')}
