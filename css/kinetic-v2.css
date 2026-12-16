@@ -842,3 +842,4 @@ html.low .ttl-menu{filter:none}
 html.low #app.vin>*,html.low .pcl-rank,html.low .vs-rank,html.low .pcl-t,html.low .vs-st>div,html.low .pcl-rw>*{animation:none}
 html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:none}
 @media (prefers-reduced-motion:reduce){#app.vin>*,.pcl-rank,.vs-rank,.pcl-t,.vs-st>div,.pcl-rw>*{animation:none}}
+.msn-crew .msn-pt{width:100%;max-width:64px;height:auto;aspect-ratio:1}@media(max-width:760px){.msn-crew .msn-pt{max-width:56px}}
