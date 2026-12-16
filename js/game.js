@@ -2007,7 +2007,7 @@ const WARP_ON=true,WARP_ROUTES={'0>1':'ember','1>2':'cyclone','2>3':'ion'};/* va
 const warpOk=(a,b)=>WARP_ON&&!!WARP_ROUTES[a+'>'+b]&&!!window.WARP;
 /* TUM 16 Dec: the warp must be flown before the first visit of a star by EVERY way in (bridge LAUNCH, star map, planet screen,
    upgrade screen then menu...), not only from the PLANET CLEAR button. P.warpDone[route key] is set when a flight ends
-   (incl. hull 0 or the in-game ⏩). Old saves: a route whose briefing was seen counts as flown (migrated once).
+   (incl. hull 0; the in-game ⏩ skip was removed, TUM 16 Dec). Old saves: a route whose briefing was seen counts as flown (migrated once).
    DEV_STAR (devstar) and the playtest bot (window.__auto) are never blocked. */
 const warpDoneMap=()=>{if(!P.warpDone){P.warpDone={};if(P.warpSeen)P.warpDone['0>1']=1;const r=P.warpSeenR||{};for(const k in WARP_ROUTES)if(r[WARP_ROUTES[k]])P.warpDone[k]=1;saveP()}return P.warpDone};
 const warpNeed=to=>{if(!WARP_ON||!window.WARP||window.__auto||!P.camp)return null;const from=Object.keys(WARP_ROUTES).map(k=>k.split('>').map(Number)).find(([f,t])=>t===to);

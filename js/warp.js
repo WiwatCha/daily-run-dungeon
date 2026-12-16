@@ -161,7 +161,7 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <div class="k-glass wp-center"><div class="wp-route"><span class="wp-from">${o.from.ic} ${o.from.n}</span><span class="wp-mid">0% · ${CFG.dur}s</span><span class="wp-to">${o.to.ic} ${o.to.n}</span></div>
   <div class="wp-track"><div class="wp-fill"></div><div class="wp-dot">🚀</div></div></div>
  <div class="wp-right"><div class="k-glass wp-loot"><span class="wp-li wp-coin" style="color:var(--k-gold)"><img src="${coin}" alt=""><span>0</span></span><span class="wp-li wp-o2" style="color:var(--k-emerald)">+<span>0</span> O₂</span></div>
-  <button class="k-ghost wp-mini wp-mute" title="${T('เปิด/ปิดเสียง')}">🔊</button><button class="k-ghost wp-mini wp-skip" title="${T('ข้ามไปยังดาวถัดไป')}">⏩</button></div>
+  <button class="k-ghost wp-mini wp-mute" title="${T('เปิด/ปิดเสียง')}">🔊</button><!-- TUM 16 Dec: no skip button, everyone flies the warp (2 min) --></div>
 </header>
 <div class="k-glass wp-radio"><img alt="" src="art/nova/happy.webp"><div><div class="wp-who tech">NOVA · WARP COMMS</div><div class="wp-txt"></div></div></div>
 <button class="wp-pulse" title="${T('ระเบิดคลื่นแสงดาว')} (SPACE)"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5"/><circle class="wp-ring" cx="50" cy="50" r="46" fill="none" stroke="#38f2ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
@@ -237,7 +237,6 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  /* TUM 16 Dec: on phones the PULSE button must fire while another finger is still dragging the ship. iOS drops 'click' during
     multi-touch, so fire on pointerdown (own pointer id, never touches s.touch); the later click is a no-op (pulse is back to 0). */
  on($(root,'.wp-pulse'),'pointerdown',e=>{e.preventDefault();e.stopPropagation();pulse()});
- $(root,'.wp-skip').onclick=()=>{if(s.state==='playing'){s.coins=Math.max(s.coins,CFG.skipCoins);finish(false,true)}else if(s.state==='idle'){s.coins=CFG.skipCoins;finish(false,true)}};
  const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){bgmVol();if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
  s.raf=requestAnimationFrame(loop);
  return s}
