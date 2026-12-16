@@ -101,9 +101,12 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[
  if(tot)o.hp=String(Math.round(tot*share[0]));if(foes.length>1)o.wav=foes.slice(1).map((x,i)=>`${hoardImg(x)}|${Math.round((tot||800)*share[i+1])}|${(x.name||'').replace(/[|;]/g,' ')}`).join(';');
  const tm=hTeam(),chq=hChain(tm);if(tm.length)o.crew=tm.filter(id=>HSK[id]).map(id=>`${id}~${CARDS[id].n}~${HSK[id][0]}~${chq&&hSq(id)===chq?1:0}~${hSq(id)}`).join(',');
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}~${hFull(tm)?1:0}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';{const pl=PLANETS[run.pi||0];if(pl&&pl.el){o.bg=pl.el;if(F.bgv===undefined)F.bgv=hBgPick(pl.el,F.type);if(F.bgv)o.bgv=F.bgv}}/* TUM 14 Dec: backdrop follows the planet's theme; 15 Dec: several scenes per planet, never the same twice in a row */if(F.opt&&F.opt.gate)o.lim=String(HGATE);
+ /* TUM 16 Dec (2-Sec Retry): every enemy of this fight met before (win or lose) = short fight intro (?ei=s): enemy cards + this stage's rules + start button only */
+ const fk=bf?[o.img]:foes.map(hoardImg);if(!Array.isArray(P.hfs))P.hfs=[];if(fk.every(k=>P.hfs.includes(k)))o.ei='s';
  S.hres=null;{/* UI-01 (Gemini AAA): stage strip + O₂ chip in the fight HUD, real run data */const pl=PLANETS[run.pi||0];if(pl)o.stg=`${TX(pl.n)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:(run.room||0)+1}/${run.G?run.G.length:'?'} · ${F.type==='boss'?'BOSS':F.type==='elite'?'ELITE':'NORMAL'}`;if(run.o2!=null&&run.o2max)o.o2=String(Math.round(100*run.o2/run.o2max))}
  F.hd=1;S.screen='fight';render();hWarmAfter(F);
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
+  {let ch=0;for(const k of fk)if(!P.hfs.includes(k)){P.hfs.push(k);ch=1}if(ch)saveP()}
   F.hT=+d.T||0;/* fight stats (PERFECT parries, SUPERNOVAs, hits taken): Captain's Log totals + kept on the fight for the result screen */
   const st=d.st&&typeof d.st==='object'?d.st:null;F.hst=st;if(st){P.lg=P.lg||{};P.lg.perf=(P.lg.perf||0)+(st.pf|0);P.lg.nova=(P.lg.nova||0)+(st.nova|0)}
   if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;

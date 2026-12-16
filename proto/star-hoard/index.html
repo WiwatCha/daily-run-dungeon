@@ -1155,6 +1155,15 @@ function eiBuild(){const box=ov.firstElementChild,ov0=box.dataset.ei0||(box.data
  const goB=`<button id="go" class="ei-go">⚔ เข้าสู่การต่อสู้!${TCH?'':'<kbd>SPACE</kbd>'}</button>`,hid='<h1 id="ot" hidden></h1><p id="op" hidden></p>';
  const rulesH=(hint||rules||sig)?`<div class="ec ec-w" style="--c:#ff3858"><b class="ew-h">⚠ กฎสำคัญของด่านนี้</b><div class="ew-b">${hint}${sig}${rules}</div></div>`:'';
  ov.classList.add('ei');ov.classList.toggle('pt',!wide);
+ /* TUM 16 Dec (2-Sec Retry): main sends ei=s when every enemy here was met before = short intro: compact enemy cards + this stage's rules + start, no tactics/team */
+ const EIS=QS.get('ei')==='s';ov.classList.toggle('eis',EIS);
+ if(EIS){const k2=`<p class="ei-k"><i></i>THREAT INTEL · ${PTX('เคยเจอแล้ว')}</p>`;
+  if(wide){box.style.setProperty('--fx',L.fx+'px');box.style.setProperty('--fw',L.fw+'px');
+   box.innerHTML=`${hid}<section class="ei-l">${k2}<h2>${PTX('เจออีกแล้ว!')}</h2>${fo.map((f,i)=>card(f,i,1)).join('')}<div class="ei-fill"></div>${rulesH}</section>
+   <section class="ei-c">${STG_T?`<p class="ei-stg"><i>◆</i>${E2(STG_T)}</p>`:''}<div class="ei-vs">VS</div><p class="ei-rd">NO.37 · READY FOR DEPLOY</p></section>
+   <section class="ei-r"><p class="ei-k c"><i></i>REMATCH</p><h2>${PTX('ลุยอีกรอบ')}</h2>${gate}${pips}<div class="ei-fill"></div>${goB}</section>`}
+  else{box.innerHTML=`${hid}<section class="ei-s"><div class="ei-sc">${STG_T?`<p class="ei-stg"><i>◆</i>${E2(STG_T)}</p>`:''}${fo.map((f,i)=>card(f,i,1)).join('')}${rulesH}${gate}${pips}</div>${goB}</section>`;box.firstElementChild.nextElementSibling.nextElementSibling.style.maxHeight=Math.round(SH-(L.fy+L.fh*.45))+'px'}
+  const go=document.getElementById('go');if(window.__eiGo)go.onclick=window.__eiGo;return}
  if(wide){box.style.setProperty('--fx',L.fx+'px');box.style.setProperty('--fw',L.fw+'px');
   box.innerHTML=`${hid}<section class="ei-l"><p class="ei-k"><i></i>THREAT INTEL · ข้อมูลศัตรู</p><h2>${DUO&&fo.length>1?'พบกองกำลัง '+fo.length+' เป้าหมาย':LV.boss?'บอสของดาวนี้':LV.elite?'หัวหน้าหน่วยศัตรู':'พบศัตรู'}</h2><p class="ei-sub">อ่านรูปแบบโจมตีก่อนเริ่มไฟต์</p>${fo.map((f,i)=>card(f,i,L.land&&!wideOn())).join('')}<div class="ei-fill"></div>${rulesH}</section>
   <section class="ei-c">${STG_T?`<p class="ei-stg"><i>◆</i>${E2(STG_T)}</p>`:''}<div class="ei-vs">VS</div><p class="ei-rd">NO.37 · READY FOR DEPLOY</p></section>

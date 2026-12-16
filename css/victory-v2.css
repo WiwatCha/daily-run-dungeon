@@ -455,3 +455,10 @@ html.low .dx-alert{animation:none}
 .pcl.trl.fail .pcl-k{color:#ff5a6e}
 @media (max-aspect-ratio:1/1){.pcl.trl .pcl-tel{grid-template-columns:repeat(2,minmax(0,1fr))}.pcl.trl .pcl-log ul{max-height:30dvh}}
 @media (min-aspect-ratio:1/1) and (max-height:500px){.pcl.trl .pcl-log{padding:2px 12px}.pcl.trl .pcl-log ul{max-height:78px}.pcl.trl .pcl-log li{padding:3px 0}.pcl.trl .pcl-tel{gap:6px}}
+/* TUM 16 Dec Hangover Hook: closest real upgrade under the retry button (gold glass panel, reticle corners = never clipped) */
+.dx-act .dx-bait{grid-column:1/-1;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 16px;font-size:clamp(15px,1.05vw,20px);color:var(--k-ink)}
+.dx-bait b{color:var(--k-gold);font-weight:800}
+.dx-bait em{font-style:normal;color:var(--k-gold);font-weight:700}
+.dx-bait small{margin-left:auto;font-size:clamp(12px,.8vw,15px);color:var(--k-ink3)}
+.dx-bait svg{width:1.05em;height:1.05em;vertical-align:-.16em;fill:currentColor}
+@media (max-width:820px){.dx-act .dx-bait{padding:8px 12px;font-size:14px}}
