@@ -317,12 +317,14 @@ function foeFin(foe,type,run){if(!UNL().brk&&type!=='elite'&&type!=='boss')foe.b
    Re-entering the same room (retry / reload) reuses prev, so the seeded pick stays the same. */
 function foeNoRep(run,i){const L=run.lf||{};return(L.i===i?L.prev:L.cur)||[]}
 function foeNoRepSet(run,i,foes){const L=run.lf||{},prev=L.i===i?L.prev:L.cur;run.lf={i,prev:prev||[],cur:foes.map(f=>f.m&&f.m.id).filter(Boolean)}}
+/* normal-fight pool of a planet: the shared MOBS plus the planet's mobx (PLFOES or ELITES ids) */
+function plMobs(run){const p=S.camp&&run&&!run.train&&PLANETS[run.pi],x=(p&&p.mobx||[]).map(id=>PLFOES[id]||ELITES.find(e=>e.id===id)).filter(Boolean);return x.length?MOBS.concat(x):MOBS}
 function pickFresh(r,L,ex){const f=L.filter(m=>!ex.includes(m.id));return pick(r,f.length?f:L)}
 function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Math.min(8,Math.round(i*.65+(run.pi||0)*2)):i;run.path[i]=type;
  if(type==='rest'){S.rb=rbPick(-1);S.screen='rest';return render()}
  if(type==='chest'){S.rew=rewardOpts('chest');S.screen='reward';S.free=true;SFX.rare();return render()}
  const r=R(S.seed,200+i);let foe;
- if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:MOBS,ex)),sc,r)}
+ if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:plMobs(run),ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
   foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
  foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||HOARD||!UNL().el;foeFin(foe,type,run);
@@ -1471,7 +1473,7 @@ function sqCount(type,opt,run,r){if(S.isTut||!S.camp||run.train||opt.mob||opt.pr
  if(window.__forceSq)return window.__forceSq;if(pi<1)return 1;if(type==='fight')return pi>=2&&v<.15?3:v<(pi>=2?.5:.35)?2:1;if(type==='elite'&&pi>=2)return 2;return 1}
 const SQ_HP=1.15;/* v81 bot tuning (TUM 8 Dec): squads +15% total HP. Split 55/45 or 40/30/30 (elite 70 / minion 30), so fights do not get longer */
 function sqBuild(type,foe,opt,run,i,sc){rollAfx(type,foe,R(S.seed,900+i));const r=R(S.seed,950+i),n=sqCount(type,opt,run,r);if(n<2)return[foe];
- const L=[foe],used=[foe.m&&foe.m.id],ex=typeof foeNoRep==='function'&&!opt.mob?foeNoRep(run,i):[];for(let k=1;k<n;k++){const p0=MOBS.filter(m=>!used.includes(m.id)),p1=p0.filter(m=>!ex.includes(m.id)),pool=p1.length?p1:p0/* TUM 15 Dec: squad mates also avoid last fight's foes when they can */,m=pick(r,pool.length?pool:MOBS);used.push(m.id);const f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);rollAfx('fight',f,R(S.seed,960+i*4+k));L.push(f)}
+ const L=[foe],used=[foe.m&&foe.m.id],ex=typeof foeNoRep==='function'&&!opt.mob?foeNoRep(run,i):[];for(let k=1;k<n;k++){const PM=typeof plMobs==='function'?plMobs(run):MOBS,p0=PM.filter(m=>!used.includes(m.id)),p1=p0.filter(m=>!ex.includes(m.id)),pool=p1.length?p1:p0/* TUM 15 Dec: squad mates also avoid last fight's foes when they can */,m=pick(r,pool.length?pool:PM);used.push(m.id);const f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);rollAfx('fight',f,R(S.seed,960+i*4+k));L.push(f)}
  const tot=foe.max*SQ_HP,sh=type==='elite'?[.7,.3]:n===3?[.4,.3,.3]:[.55,.45];L.forEach((f,k)=>{f.hp=f.max=Math.max(1,Math.round(tot*sh[k]));f.sqi=k});return L}
 /* assault order: alive foes from a start index that moves by one each assault; hit k of the assault = order[k % alive] */
 function sqOrder(F){const al=F.foes.filter(f=>f.hp>0&&!f.stun);if(!al.length)return[];const s=(F.sqS||0)%al.length;return al.slice(s).concat(al.slice(0,s))}
