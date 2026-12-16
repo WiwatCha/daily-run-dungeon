@@ -828,15 +828,15 @@ function hudWide(pulse,mood){const z=Math.max(.7,Math.min(1,SH/1060)),pad=Math.r
  const n=stars.length;keyBlade(rx,ky,kw,kh,'LMB','ฟัน · เก็บดาว',run&&!(P.oh>0),z);keyBlade(rx+kw+kg,ky,kw,kh,'RMB',n?'ปล่อยดาว ★'+Math.min(9,n):'ปล่อยดาว',n>0,z);
  keyBlade(rx,ky+kh+kg,kw,kh,'SPACE',{mash:'รัว! ให้แถบเต็ม',hold:'ค้าง แล้วปล่อยตอนทอง',feint:'ท่าหลอก อย่ากด!'}[E.mel&&!E.mel.done&&E.mel.k]||'ปัดป้องศัตรูที่พุ่งมา',!!(E.mel&&!E.mel.done),z);keyBlade(rx+kw+kg,ky+kh+kg,kw,kh,'ค้าง RMB','วาดทางอ้อมโล่',n>0&&!!E.sh,z)}
 /* UI-02 portrait: 56px top bar (No.37 HP | foe HP rows | pause), tip line, star + ult row, Touch Dock (move | release | parry) */
-function hudPortrait(pulse){const pad=10,tb=L.tb,hf=P.hp/PMAX,hc=P.inv>0||hf<=.25?'#ff3858':hf<=.5?'#ffae2b':'#2cf5ac';
+function hudPortrait(pulse){const pnow=performance.now()/1000,pad=10,tb=L.tb,hf=P.hp/PMAX,hc=P.inv>0||hf<=.25?'#ff3858':hf<=.5?'#ffae2b':'#2cf5ac';
  g.fillStyle='rgba(4,9,20,.94)';g.fillRect(0,0,SW,tb);g.fillStyle='rgba(56,242,255,.38)';g.fillRect(0,tb-1,SW,1);
  const lw=Math.round(Math.min(124,SW*.3));g.textAlign='left';g.font="700 12px 'Chakra Petch'";g.fillStyle='#7ff3ff';g.fillText('NO.37',pad,22);g.textAlign='right';g.font="italic 700 22px 'Chakra Petch'";g.fillStyle=hc;g.fillText(P.hp+'/'+PMAX,pad+lw,24);g.textAlign='left';
  segBar(pad,33,lw,11,PMAX,P.hp,hc,'rgba(94,240,255,.14)');if(CPID==='solaris'&&uRdy()&&run&&P.hp<PMAX)ghostSeg(pad,33,lw,11,PMAX,P.hp,P.hp+1,URC(),pulse);
  if(hf<=.25&&run){g.save();g.globalAlpha=.35+.45*pulse;g.strokeStyle='#ff3858';g.lineWidth=2;g.strokeRect(pad-3,30,lw+6,17);g.restore()}
  {const ex=pad+lw+14,er=SW-(TOUCH?62:pad),es=DUO?ES.slice().sort((a,b)=>a.sni-b.sni):[E];
-  if(es.length>1||DUO){const rh=(tb-12)/es.length;es.forEach((e,q)=>{const yy=6+q*rh+rh*.68,tg=tgtE()===e&&es.length>1;g.font="700 12px 'Chakra Petch',Kanit";g.fillStyle=e.col;const nm=DSN[e.sni]+' '+dNm(e)+(tg?' ◎':'');const nw=Math.min(g.measureText(nm).width,(er-ex)*.46);g.fillText(clipT(nm,nw),ex,yy);const bx=ex+nw+8,bw=er-bx;g.fillStyle='rgba(255,255,255,.1)';g.fillRect(bx,yy-8,bw,7);g.fillStyle=e.col;g.fillRect(bx,yy-8,bw*Math.max(0,e.hp/e.max),7)})}
+  if(es.length>1||DUO){const rh=(tb-12)/es.length;es.forEach((e,q)=>{const yy=6+q*rh+rh*.68,tg=tgtE()===e&&es.length>1;g.font="700 12px 'Chakra Petch',Kanit";g.fillStyle=e.col;const nm=DSN[e.sni]+' '+dNm(e)+(tg?' ◎':'');const nw=Math.min(g.measureText(nm).width,(er-ex)*.46);g.fillText(clipT(nm,nw),ex,yy);const bx=ex+nw+8,bw=er-bx;/* UI-19 mobile: same slanted plasma bar + damage ghost as PC */plasma(bx,yy-9,bw,8,Math.max(0,e.hp)/e.max,ghostHp(e,pnow)/e.max,tg?'#2b8cff':'#ff1744',tg?'#6ce8ff':'#ff5c8d',tg?'#38f2ff':'#ff3858')});GHT=pnow}
   else{g.font="700 13px 'Chakra Petch',Kanit";g.fillStyle='#ff8a9a';g.fillText(clipT(LV.name+(E.p2?' · PHASE 2':''),(er-ex)*.62),ex,22);g.textAlign='right';g.font="700 12px 'Chakra Petch'";g.fillStyle='#ffd0d8';g.fillText(Math.ceil(Math.max(0,E.hp))+' / '+E.max,er,22);g.textAlign='left';
-   g.fillStyle='rgba(255,90,110,.15)';g.fillRect(ex,32,er-ex,12);g.fillStyle='#ff2e4d';g.fillRect(ex,32,(er-ex)*Math.max(0,E.hp/E.max),12);
+   plasma(ex,32,er-ex,12,Math.max(0,E.hp)/E.max,ghostHp(E,pnow)/E.max,'#ff1744','#ff5c8d','#ff3858');GHT=pnow;
    if(CPID==='riptide'&&uRdy()&&run){const hp=Math.max(0,E.hp),a=Math.max(0,hp-ripDmg())/E.max;g.save();g.globalAlpha=.6+.4*pulse;g.fillStyle=URC();g.fillRect(ex+(er-ex)*a,45,(er-ex)*(hp/E.max-a),4);g.restore()}}}
  /* bottom panel */
  const by=L.fy+L.fh,bh=SH-by;g.fillStyle='rgba(4,9,20,.94)';g.fillRect(0,by,SW,bh);g.fillStyle='rgba(56,242,255,.38)';g.fillRect(0,by,SW,1);
