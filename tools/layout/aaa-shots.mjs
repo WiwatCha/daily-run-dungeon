@@ -32,6 +32,7 @@ const PROFILE=`(()=>{const P=__P;P.tut=1;P.tutP=3;P.fw=9;P.skipTut=1;P.camp=P.ca
 const SCREENS={
  title:`S={screen:'title'};render()`,
  bridge:`S={screen:'home'};render()`,
+ disc:`S={screen:'home'};render();setTimeout(()=>{MPL.toggle();setTimeout(()=>{const b=document.querySelector('.dkd [data-m=pp]');b&&b.click()},200)},600)`,
  bridgesay:`S={screen:'home'};render();setTimeout(()=>brSay('scarlet','ผู้บัญชาการ... อย่าจ้องนานนักสิ เดี๋ยวฉันก็เขินหรอก',{force:1,ms:60000}),1200)`,
  hteam:`S={screen:'hteam'};hTeam();render()`,
  capjoin:`campStart(3);S.alive=true;S.done=true;S.screen='cend';S.newCap='granite';S.firstClear=true;S.capShown=false;S.capSfx=1;S.growth=[];S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
