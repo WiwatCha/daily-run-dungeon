@@ -93,11 +93,22 @@ function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])retu
 SFX.crit=()=>{if(!smp('crit',.85))SFX.impact()};
 // v53 missile intercept (v58: mboom cut to a 0.6 s blast that starts at sample 0): loud layered explosion (sample + sub-bass thump + crackle)
 SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',1,.9+Math.random()*.15);tone(70,.7,'sine',.45,28);noise(.55,ok?.25:.5);noise(.25,.2,.08);if(!ok)tone(140,.4,'sawtooth',.12,40)};
+/* TUM 16 Dec sound audit (iPhone): iPhone ignores <audio>.volume (always full), so the quiet crawl BGM (.14) drowned the voice-over
+   and the music deck's volume / mute did nothing. auLvl(el,v) sets the volume; on iPhone it routes the element once through a
+   Web Audio gain node, which iPhone does obey. Other devices keep the plain .volume. */
+const IOSAU=typeof navigator!=='undefined'&&(/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function auLvl(el,v){if(!el)return;v=Math.max(0,Math.min(1,+v||0));try{el.volume=v}catch(e){}if(!IOSAU)return;if(!el.__g){if(v>=.999)return;const a=ac();if(!a)return;try{const g=a.createGain();a.createMediaElementSource(el).connect(g).connect(a.destination);el.__g=g}catch(e){return}}el.__g.gain.value=v}
+const auGet=el=>el&&el.__g?el.__g.gain.value:el?el.volume:0;
+/* TUM 16 Dec (NEW GAME still played the old click): the samples only start loading on the first tap (the AudioContext needs one),
+   so on a fresh start the very first menu tap, usually NEW GAME, found no Success sample yet and fell back to the old title click.
+   The Success file is now preloaded as a plain <audio> when the page opens and plays from that until the sample is decoded. */
+const MOK=typeof Audio!=='undefined'?(()=>{try{const a=new Audio('audio/sfx/menuok.mp3?v='+SMPV.menuok);a.preload='auto';try{a.load()}catch(e){}return a}catch(e){return null}})():null;
+function mokEl(){if(!MOK||P.mute)return!!P.mute;try{MOK.volume=.9;MOK.currentTime=0;const p=MOK.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return false}return true}
 // v55 TUM sounds: sword hit on a successful parry, title-menu and in-game menu clicks
 SFX.sword=v=>{if(!smp('swordhit',v||.95))SFX.swish()};
 {const c0=SFX.click;SFX.click=()=>{if(Date.now()-(SFX.uiT||0)<200)return;if(typeof S==='undefined'||S.screen!=='fight')return;c0()}}
 // v57 (TUM): title-screen buttons use the main-menu click. v58 (TUM): every Control Room button (menu, Trial, Achievements, sortie, top-right tools) uses the Button Click sample (uclick). Skip/Next and Options stay silent
-SFX.ui=(a,b)=>{if(typeof S==='undefined')return;const t=S.screen==='title',h=S.screen==='home'&&a!=='mateshy'&&(a!=='locked'||(b&&b.k==='home'));if(!t&&!h)return;SFX.uiT=Date.now();if(t&&(a==='newgame'||a==='ttlcont'||a==='ttlopt'||a==='exitgame')&&smp('menuok',.9))return;if(!smp(t?'tclick':'uclick',t?.6:.7))tone(460,.05,'sine',.07)};
+SFX.ui=(a,b)=>{if(typeof S==='undefined')return;const t=S.screen==='title',h=S.screen==='home'&&a!=='mateshy'&&(a!=='locked'||(b&&b.k==='home'));if(!t&&!h)return;SFX.uiT=Date.now();if(t&&(a==='newgame'||a==='ttlcont'||a==='ttlopt'||a==='exitgame')&&(smp('menuok',.9)||mokEl()))return;if(!smp(t?'tclick':'uclick',t?.6:.7))tone(460,.05,'sine',.07)};
 // ----- battle music (synthesized loop, no audio files) -----
 const MUS=(()=>{let bus,bassF,leadF,timer=null,step=0,next=0,kind='battle',loop=0,nb=null;const mf=n=>440*Math.pow(2,(n-69)/12);
  const env=(t,d,v,dst)=>{const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);g.connect(dst);return g};
@@ -278,7 +289,12 @@ const voUrl=id=>'audio/vo/en/'+id+'.mp3?v='+VOV;
 function voLog(id,ok,why){const L=voPlay.log||(voPlay.log=[]);L.push({id,ok,why,t:Math.round(performance.now())});if(L.length>60)L.shift();if(!ok&&typeof console!=='undefined')console.warn('[VO] '+id+' not played: '+why)}
 function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a||typeof fetch!=='function')return Promise.reject(Error('no Web Audio'));
  return VOP[id]||(VOP[id]=fetch(voUrl(id)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[id]=buf)).catch(e=>{delete VOP[id];throw e}))}
-function voPre(lines){if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
+/* TUM 16 Dec (iPhone): pictures a screen is about to show are fetched + decoded ahead, so a new crew member / story actor appears
+   the moment the screen opens instead of after a short black gap. Keeps the last 80 Image objects so the decoded copy stays warm. */
+const IMW=new Map();function imWarm(src){if(!src||window.__auto||typeof Image==='undefined')return;src=String(src).split('#')[0];if(IMW.has(src))return;const i=new Image();i.decoding='async';i.src=src;IMW.set(src,i);try{i.decode&&i.decode().catch(()=>{})}catch(e){}if(IMW.size>80)IMW.delete(IMW.keys().next().value)}
+function crewWarm(id){if(!id||!CARDS[id])return;imWarm(heroImg(id));imWarm(heroImg(id,{full:1}))}
+function storyWarm(lines){(lines||[]).forEach(l=>{const w=l&&l[0];if(!w||typeof w!=='string')return;if(w==='c37'){imWarm('art/heroes/c37_full.webp');imWarm('art/heroes/c37_blink.webp')}else crewWarm(w);try{if(typeof AVM!=='undefined'&&AVM[w]&&l[2]&&typeof l[2]==='string')imWarm(avSrc(w,l[2]))}catch(e){}})}
+function voPre(lines){try{storyWarm(lines)}catch(e){}if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
 function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
 function voEl(id,h){if(typeof Audio==='undefined'){h.ended=true;return voLog(id,false,'no Audio')}try{const el=h.el=new Audio(voUrl(id));el.volume=.95;el.onended=()=>{h.ended=true};el.onerror=()=>{h.ended=true;voLog(id,false,'file error')};const p=el.play();if(p&&p.then)p.then(()=>voLog(id,true,'audio'),e=>{h.ended=true;voLog(id,false,'blocked: '+(e&&e.name||e))});else voLog(id,true,'audio')}catch(e){h.ended=true;voLog(id,false,String(e))}}
 function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto)return;const id=VO[txt],a=ac();
@@ -2009,7 +2025,7 @@ function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)r
  if(window.__auto)return fin(null);
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
-  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
  if(route==='ember'){if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go();return}
  const seen=P.warpSeenR||(P.warpSeenR={});if(!seen[route]||dev){seen[route]=1;saveP();story(WARP_STORY_R[route],go)}else go()}
 {const a0=act;act=function(a,b){
@@ -2300,7 +2316,7 @@ const HRULE={chain:'one',tri:'grav2',onesword:'blade',noshield:'noparry',free:'g
 if(HOARD){Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัดป้อง','ปัดป้องพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
 function hoardImg(foe){const a=foeArt(foe),s=a&&a[1];if(typeof s==='string'&&/^art\/.+\.webp$/.test(s))return s;const f=foe.face;return f?`art/heroes/${f}_full.webp`:'art/foes/hornet.webp'}
 function hLes(F){const fw=P.fw||0;return F.type==='fight'?Math.min(2,P.hles||0):9}
-function hFrame(q,done){try{MUS.stop(true)}catch(e){}window.__hoard=1;const fr=document.createElement('iframe');fr.id='hoardfr';fr.src='proto/star-hoard/?'+q;fr.allow='autoplay; fullscreen';fr.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#03060d');fr.addEventListener('load',()=>{try{fr.focus()}catch(e){}});document.body.appendChild(fr);
+function hFrame(q,done){try{MUS.stop(true)}catch(e){}/* TUM 16 Dec sound audit: the main game's sound / music switches reach the fight frame */try{if(P.mute)q.set('snd','0');else if(!P.music)q.set('snd','m')}catch(e){}window.__hoard=1;const fr=document.createElement('iframe');fr.id='hoardfr';fr.src='proto/star-hoard/?'+q;fr.allow='autoplay; fullscreen';fr.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#03060d');fr.addEventListener('load',()=>{try{fr.focus()}catch(e){}});document.body.appendChild(fr);
  /* TUM 15 Dec: the fight has its own pause (ESC); 'hoard-quit' = "ออกจากไฟต์" in that menu: same as the old pause menu's main-menu exit (fight not counted, quick save when it can) */
  const on=ev=>{const d=ev.data;if(!d||(d.t!=='hoard-end'&&d.t!=='hoard-quit')||ev.source!==fr.contentWindow)return;removeEventListener('message',on);fr.remove();window.__hoard=0;if(d.t==='hoard-quit'){S.paused=1;S.pzq=1;S.pzx=0;act('pzhome',{});return}done(d)};addEventListener('message',on)}
 // ESC pressed while the main page (not the fight frame) has focus: pass it to the fight
@@ -2315,12 +2331,16 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[
  const tm=hTeam(),chq=hChain(tm);if(tm.length)o.crew=tm.filter(id=>HSK[id]).map(id=>`${id}~${CARDS[id].n}~${HSK[id][0]}~${chq&&hSq(id)===chq?1:0}~${hSq(id)}`).join(',');
  const cp=hCap();if(cp)o.cpt=`${cp}~${CARDS[cp].n}~${hFull(tm)?1:0}`;if(run.chips&&run.chips.length)o.chips=run.chips.join(',');o.sw=hSw().join('.');if(rules.length)o.rule=rules.join(',');if(firstEl||firstBo)o.first='1';o.wide=WIDE2?'1':'0';{const pl=PLANETS[run.pi||0];if(pl&&pl.el){o.bg=pl.el;if(F.bgv===undefined)F.bgv=hBgPick(pl.el,F.type);if(F.bgv)o.bgv=F.bgv}}/* TUM 14 Dec: backdrop follows the planet's theme; 15 Dec: several scenes per planet, never the same twice in a row */if(F.opt&&F.opt.gate)o.lim=String(HGATE);
  S.hres=null;{/* UI-01 (Gemini AAA): stage strip + O₂ chip in the fight HUD, real run data */const pl=PLANETS[run.pi||0];if(pl)o.stg=`${TX(pl.n)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:(run.room||0)+1}/${run.G?run.G.length:'?'} · ${F.type==='boss'?'BOSS':F.type==='elite'?'ELITE':'NORMAL'}`;if(run.o2!=null&&run.o2max)o.o2=String(Math.round(100*run.o2/run.o2max))}
- F.hd=1;S.screen='fight';render();
+ F.hd=1;S.screen='fight';render();hWarmAfter(F);
  hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
   F.hT=+d.T||0;/* fight stats (PERFECT parries, SUPERNOVAs, hits taken): Captain's Log totals + kept on the fight for the result screen */
   const st=d.st&&typeof d.st==='object'?d.st:null;F.hst=st;if(st){P.lg=P.lg||{};P.lg.perf=(P.lg.perf||0)+(st.pf|0);P.lg.nova=(P.lg.nova||0)+(st.nova|0)}
   if(d.win){if(F.type==='fight')P.hles=Math.min(3,(P.hles||0)+1);if(F.type==='elite')P.hel=1;if(F.type==='boss')P.hbo=1;saveP();const ps=Math.max(1,Math.min(pm,d.hp|0));p.hp=Math.max(1,Math.min(p.max,ps));for(const x of foes)x.hp=0;F.foe.hp=0}else p.hp=0;
   hAfter(F)})}
+/* TUM 16 Dec (iPhone): art for the screens after this fight (crew reward picks, the rescued crew member, NEW CAPTAIN, its planet
+   backdrop) loads while the fight runs, so those portraits show at once instead of a black box for a moment */
+function hWarmAfter(F){try{const run=S.run||{},pl=PLANETS[run.pi||0];if(S.rescued)crewWarm(S.rescued);(rewardOpts(F.type)||[]).forEach(crewWarm);
+ if(pl&&pl.el)imWarm('art/bg/'+pl.el+'.webp');if(F.type==='boss'&&pl&&pl.boss&&!P.own[pl.boss]){crewWarm(pl.boss);try{imWarm(avSrc(pl.boss,'hype'))}catch(e){}}}catch(e){}}
 // after the Star Hoard fight: no card-mode FINISH scene (check() skips it when F.hd); a revive (dawn chip or 💠) re-opens the fight
 function hAfter(F){if(check())return;if(S.f===F&&F.p.hp>0&&!S.revAsk)return hoardFight();render()}
 function hFightView(){return`<section class="hwait">${S.revAsk?`<div class="pausebox revbox"><b>${TX('ทีมล้ม!')}</b><p>${TX('ชุบชีวิต HP 50%')} · ${TX('1 ครั้ง/รัน')}<br><small>${TX('มี')} ${GEM}${P.mat.cry}</small></p><button class="btn main big" data-a="revive">${GEM}${REVC} ${TX('ชุบชีวิต')}</button><button class="btn" data-a="giveup">${TX('ยอมแพ้')}</button></div>`:''}</section>`}
@@ -3060,14 +3080,14 @@ function introRun(){try{if(!P.mute&&!introRun.vo){introRun.vo=new Audio('audio/v
  v.muted=!!P.mute;v.onended=v.onerror=()=>act('introend');const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>act('introend'));const b=document.querySelector('#app .intro-snd');if(b&&!P.mute)b.hidden=false})}
 function introStop(){const v=document.querySelector&&document.querySelector('#introv');if(v){v.onended=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}}
 // ----- v15 opening crawl: size the scroll to the text, then hand over to the story -----
-function fadeAu(a,step){if(!a)return;let v=a.volume;const t=setInterval(()=>{v-=step||.05;if(v<=0){clearInterval(t);try{a.pause()}catch(e){}}else try{a.volume=v}catch(e){clearInterval(t)}},50)}
+function fadeAu(a,step){if(!a)return;let v=auGet(a);const t=setInterval(()=>{v-=step||.05;if(v<=0){clearInterval(t);try{a.pause()}catch(e){}}else try{auLvl(a,v)}catch(e){clearInterval(t)}},50)}
 function crawlStop(){clearTimeout(crawlRun.t);try{const au=crawlRun.au;if(au){crawlRun.au=null;au.onloadedmetadata=au.onerror=null;au.pause();au.removeAttribute('src');au.load()}const bg=crawlRun.bg;if(bg){crawlRun.bg=null;fadeAu(bg,.02)}}catch(e){}}
 function crawlRun(){crawlStop();crawlRun.on=1;const el=document.querySelector&&document.querySelector('#app .cr-text');if(!el||window.__auto){crawlRun.t=setTimeout(()=>act('crawlend'),window.__auto?10:0);return}
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,h=el.offsetHeight,vh=innerHeight,dist=h+vh*1.35,endD=h+vh*.45;
  // #1 tighter ending: cut to NOVA as soon as the last line reaches the upper screen; the English NOVA voiceover sets the pace when sound is on
  const go=voDur=>{const sp=voDur?endD/Math.max(20,voDur-5.4):34,dur=Math.max(30,dist/sp),endT=voDur?voDur+.8:5+endD/sp+1.2;el.style.setProperty('--cr-d',(-dist)+'px');el.style.animationDuration=dur+'s';clearTimeout(crawlRun.t);crawlRun.t=setTimeout(()=>{const c=document.querySelector('#app .crawl');if(c)c.classList.add('out');setTimeout(()=>act('crawlend'),600)},rm?60000:endT*1000)};
  if(rm){el.classList.add('still')}
- if(!P.mute&&P.music){try{const bg=crawlRun.bg=new Audio('audio/music/crawl_bgm.mp3');bg.volume=.14;const p=bg.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}if(P.mute||rm){go(0);return}try{const au=crawlRun.au=new Audio('audio/vo/crawl_en.mp3?v=20261207c');au.volume=.95;let done=0;const fb=setTimeout(()=>{if(!done){done=1;go(0)}},1500);au.onloadedmetadata=()=>{if(crawlRun.au!==au||S.screen!=='crawl')return;clearTimeout(fb);if(!done){done=1;go(au.duration)}else{/* voice arrived after the 1.5 s fallback (cold CDN after a deploy): keep the scroll where it is, re-time the rest to the voice instead of dropping it */let an=null;try{an=el.getAnimations&&el.getAnimations()[0]}catch(e){}const fr=an&&an.effect&&an.effect.getComputedTiming().progress||0;go(au.duration);try{const a2=el.getAnimations&&el.getAnimations()[0];if(a2&&a2.effect)a2.currentTime=fr*a2.effect.getComputedTiming().duration}catch(e){}}const p=au.play();if(p&&p.catch)p.catch(()=>{})};au.onerror=()=>{if(!done){done=1;clearTimeout(fb);go(0)}};au.load()}catch(e){go(0)}}
+ if(!P.mute&&P.music){try{const bg=crawlRun.bg=new Audio('audio/music/crawl_bgm.mp3');auLvl(bg,.14);const p=bg.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}if(P.mute||rm){go(0);return}try{const au=crawlRun.au=new Audio('audio/vo/crawl_en.mp3?v=20261207c');au.volume=.95;let done=0;const fb=setTimeout(()=>{if(!done){done=1;go(0)}},1500);au.onloadedmetadata=()=>{if(crawlRun.au!==au||S.screen!=='crawl')return;clearTimeout(fb);if(!done){done=1;go(au.duration)}else{/* voice arrived after the 1.5 s fallback (cold CDN after a deploy): keep the scroll where it is, re-time the rest to the voice instead of dropping it */let an=null;try{an=el.getAnimations&&el.getAnimations()[0]}catch(e){}const fr=an&&an.effect&&an.effect.getComputedTiming().progress||0;go(au.duration);try{const a2=el.getAnimations&&el.getAnimations()[0];if(a2&&a2.effect)a2.currentTime=fr*a2.effect.getComputedTiming().duration}catch(e){}}const p=au.play();if(p&&p.catch)p.catch(()=>{})};au.onerror=()=>{if(!done){done=1;clearTimeout(fb);go(0)}};au.load()}catch(e){go(0)}}
 // ----- v15 ambient space music for every screen outside battle (WebAudio synth, no files) -----
 const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0,ci=0;const mf=n=>440*Math.pow(2,(n-69)/12);
  const CH=[[38,[0,7,15,22,26]],[34,[0,7,16,21,26]],[36,[0,7,14,19,27]],[33,[0,7,15,22,24]]],BL=[74,77,79,81,84,86,89,91];
@@ -3193,7 +3213,7 @@ function vicJingle(){if(P.mute||!P.music||window.__auto)return;const view=S.help
  const viaWA=()=>{const a=ac();if(!a||a.state!=='running'||!VICB)return false;try{const g=a.createGain(),src=a.createBufferSource();g.gain.value=.75;src.buffer=VICB;src.connect(g).connect(a.destination);src.onended=done;src.start();
   h.stop=()=>{const n=a.currentTime;try{g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(g.gain.value,n);g.gain.linearRampToValueAtTime(0,n+.8);src.onended=null;setTimeout(()=>{try{src.stop()}catch(e){}},900)}catch(e){}};arm(VICB.duration*1000+800);return true}catch(e){return false}};
  if(viaWA())return;
- try{const au=new Audio('audio/music/victory.mp3');au.volume=.75;h.stop=()=>{au.onended=au.onpause=null;fadeAu(au,.04)};au.onended=au.onerror=done;au.onplaying=()=>arm(((au.duration||8)+1)*1000);
+ try{const au=new Audio('audio/music/victory.mp3');auLvl(au,.75);h.stop=()=>{au.onended=au.onpause=null;fadeAu(au,.04)};au.onended=au.onerror=done;au.onplaying=()=>arm(((au.duration||8)+1)*1000);
   const retry=()=>{document.removeEventListener('pointerdown',retry,true);if(fin||vicJingle.au!==h)return;if(!viaWA()){const p2=au.play();if(p2&&p2.catch)p2.catch(done)}};
   const p=au.play();if(p&&p.catch)p.catch(()=>{arm(15000);document.addEventListener('pointerdown',retry,true)})}catch(e){done()}}
 vicJingle.stop=()=>{const h=vicJingle.au;if(!h)return;vicJingle.au=null;clearTimeout(h.wd);try{h.stop&&h.stop()}catch(e){}window.__vicOn=0;setTimeout(()=>AMB.sync(),1000)};
@@ -3435,7 +3455,7 @@ window.MPL=(()=>{const sub=(e,b)=>{const el=ELEM[e],pl=PLANETS.find(x=>x.el===e)
  let au=null,cur=M.last||null,open=0,vol=0,showL=0,el=null,resume=0;
  const live=()=>!!(au&&!au.paused),mute=()=>P.mute||!M.vol;
  const setOn=()=>{const on=open||live();if(!!window.__mpOn!==on){window.__mpOn=on?1:0;if(on)AMB.stop();else AMB.sync()}const b=document.querySelector('.br-mus');if(b)b.classList.toggle('on',live())};
- function A(){if(!au){au=new Audio();au.preload='metadata';au.addEventListener('timeupdate',tick);au.addEventListener('loadedmetadata',tick);au.addEventListener('ended',()=>{if(M.rep==='one'){au.currentTime=0;au.play().catch(()=>{})}else step(1)});au.addEventListener('play',()=>{setOn();draw()});au.addEventListener('pause',()=>{setOn();draw()})}au.volume=P.mute?0:M.vol;return au}
+ function A(){if(!au){au=new Audio();au.preload='metadata';au.addEventListener('timeupdate',tick);au.addEventListener('loadedmetadata',tick);au.addEventListener('ended',()=>{if(M.rep==='one'){au.currentTime=0;au.play().catch(()=>{})}else step(1)});au.addEventListener('play',()=>{setOn();draw()});au.addEventListener('pause',()=>{setOn();draw()})}auLvl(au,P.mute?0:M.vol);return au}
  function play(k){const t=TR.find(x=>x.k===k);if(!t||!M.lib[k])return;const a=A();if(cur!==k||!a.src){cur=k;M.last=k;keep();a.src='audio/music/'+k+'.mp3?v=1'}window.__mpOn=1;AMB.stop();const p=a.play();if(p&&p.catch)p.catch(()=>{});draw()}
  function step(d){const L=list();if(!L.length)return;let i=L.findIndex(t=>t.k===cur);if(d<0&&au&&au.currentTime>3){au.currentTime=0;return}
   if(M.shf&&L.length>1&&d>0){let r;do{r=Math.floor(Math.random()*L.length)}while(r===i);i=r}else i=i<0?0:(i+d+L.length)%L.length;play(L[i].k)}
@@ -3469,9 +3489,9 @@ window.MPL=(()=>{const sub=(e,b)=>{const el=ELEM[e],pl=PLANETS.find(x=>x.el===e)
   if(m==='fav'&&cur){if(M.fav[cur])delete M.fav[cur];else M.fav[cur]=1;saveP()}
   if(m==='rep'){M.rep=M.rep==='one'?'all':'one';keep()}if(m==='shf'){M.shf=M.shf?0:1;keep()}if(m==='list')showL=!showL;if(m==='vol')vol=!vol;if(m==='fo'){M.fo=M.fo?0:1;saveP()}draw()}
  function onInput(e){const t=e.target;if(t.classList.contains('mp-bar')){t.dragging=1;t.style.setProperty('--p',(t.value/10)+'%');if(au&&au.duration)au.currentTime=t.value/1000*au.duration}
-  if(t.classList.contains('mp-vr')){M.vol=t.value/100;t.style.setProperty('--p',t.value+'%');const n=t.nextElementSibling;if(n)n.textContent=t.value+'%';if(au)au.volume=P.mute?0:M.vol;clearTimeout(onInput.s);onInput.s=setTimeout(keep,400)}}
+  if(t.classList.contains('mp-vr')){M.vol=t.value/100;t.style.setProperty('--p',t.value+'%');const n=t.nextElementSibling;if(n)n.textContent=t.value+'%';if(au)auLvl(au,P.mute?0:M.vol);clearTimeout(onInput.s);onInput.s=setTimeout(keep,400)}}
  // in fights, cutscenes and when the tab is hidden the player pauses; it keeps playing on other menu screens
- function sync(){const away=['fight','intro','crawl','story'].includes(S.screen)||window.__opOn;if(au){au.volume=P.mute?0:M.vol;if(away&&live())au.pause()}const br=document.body&&document.body.dataset.view==='bridge';if(open&&!br){open=0;el&&el.remove();el=null}setOn()}
+ function sync(){const away=['fight','intro','crawl','story'].includes(S.screen)||window.__opOn;if(au){auLvl(au,P.mute?0:M.vol);if(away&&live())au.pause()}const br=document.body&&document.body.dataset.view==='bridge';if(open&&!br){open=0;el&&el.remove();el=null}setOn()}
  document.addEventListener('visibilitychange',()=>{if(!au)return;if(document.hidden){resume=live();if(resume)au.pause()}else if(resume){resume=0;au.play().catch(()=>{})}});
  return{toggle(){open=!open;if(open)draw();else{el&&el.remove();el=null}setOn()},sync,on:live,info(){const L=lib(),t=TR.find(x=>x.k===cur&&M.lib[x.k])||L[0];return{n:L.length,N:TRV().length,t:t?t.t:'',on:live()}},
   won(){const k=MUS.cur&&MUS.cur();if(k&&TR.some(t=>t.k===k)&&!M.lib[k]){M.lib[k]=1;saveP()}}}})();

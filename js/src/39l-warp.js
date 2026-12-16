@@ -34,7 +34,7 @@ function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)r
  if(window.__auto)return fin(null);
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
-  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
  if(route==='ember'){if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go();return}
  const seen=P.warpSeenR||(P.warpSeenR={});if(!seen[route]||dev){seen[route]=1;saveP();story(WARP_STORY_R[route],go)}else go()}
 {const a0=act;act=function(a,b){
