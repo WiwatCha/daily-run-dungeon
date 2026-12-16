@@ -44,7 +44,7 @@ const SCREENS={
  trial:`S={screen:'riftv'};render()`,
  sword:`S={screen:'hsword'};render()`,
  planet:`S={screen:'planet',pi:3};render()`,
- cmap:`campStart(3);render()`,
+ cmap:`P.camp.seen=P.camp.seen||{};PLANETS.forEach(p=>P.camp.seen[p.id]=1);campStart(3);S.screen='cmap';render()`,
  pclear:`campStart(3);S.alive=true;S.done=true;S.screen='cend';S.newCap=null;S.capShown=true;S.firstClear=true;S.growth=[];S.run.loot={scrap:1250,cry:3};S.run.score=4820;S.run.bres={T:38,st:{pf:6,nova:2,hits:0},hp:5,max:6,type:'boss'};render()`,
  chip:`campStart(3);S.hres={T:52,st:{pf:3,nova:1,hits:1},hp:4,max:6,type:'fight'};S.loot={sc:24,cr:0,xp:8};S.gateOk=false;S.hch=hChipOpts();S.screen='hchip';render()`,
  story:`campStart(0);story(PLANETS[0].intro,()=>{});S.story.i=0;render()`,
