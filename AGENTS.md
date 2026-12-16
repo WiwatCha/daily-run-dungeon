@@ -76,6 +76,7 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
 | `?hud=4` | HUD4: minimal phone-portrait fight HUD (also turns HUD3 on). Field runs to the screen bottom and never resizes; the hand slides down during the enemy attack (`body[data-ph]`). `css/hud4.css`, `js/src/39n-hud4.js` |
 | `?perf=1` / `?perf=0` | Perf meter in the top-left corner: fps, p95 frame time, long frames, running animations, DOM nodes, graphics tier (`js/src/39m-perf-meter.js`) |
+| `?rcv=1` / `?rcv=0` | Star Hoard STAR RECOVERY prototype: hit with 3+ stars = 0.3 s slow-mo, ~70% of lost stars scatter as silver stars to pick back during invulnerability, all back = RECOVER! + ult gauge +1; purple eater swallows (`RC`/`rcvScatter` in `proto/star-hoard/index.html`) |
 | `?unl=0..6` / `?unl=x` | Force a stage of the unlock ladder for testing (`js/src/39p-unlock.js`); `x` = back to the real stage |
 
 Example: `http://localhost:8765/?hud=3&star=1&build=1`
