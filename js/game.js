@@ -2570,12 +2570,14 @@ if(typeof window!=='undefined'){window.brSay=brSay;window.brSayBusy=brSayBusy;
 function pgOcc(G,W,H){const cols=Math.ceil(W/G),rows=Math.ceil(H/G),o=new Uint8Array(cols*rows),app=document.getElementById('app');
  const mark=(r,p)=>{const a=Math.max(0,Math.floor((r.left-p)/G)),b=Math.max(0,Math.floor((r.top-p)/G)),c=Math.min(cols-1,Math.floor((r.right+p)/G)),d=Math.min(rows-1,Math.floor((r.bottom+p)/G));for(let y=b;y<=d;y++)if(a<=c)o.fill(1,y*cols+a,y*cols+c+1)};
  const paint=cs=>(cs.backgroundImage&&cs.backgroundImage!=='none')||(cs.backgroundColor&&!/rgba\(.*,\s*0\)|transparent/.test(cs.backgroundColor))||parseFloat(cs.borderTopWidth)+parseFloat(cs.borderLeftWidth)>0;
+ /* TUM 16 Dec (bubble over the planet panel's frame on the chip screen): chamfered frames are drawn by ::before/::after, so their box counts too */
+ const pseu=e=>{for(const k of ['::before','::after']){const p=getComputedStyle(e,k);if(p.content&&p.content!=='none'&&paint(p))return true}return false};
  const all=app?[app,...app.querySelectorAll('*')]:[],rg=document.createRange();for(const e of all){if(e===app)continue;const r=e.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>H||r.right<0||r.left>W)continue;
   if(r.width>=W*.92&&r.height>=H*.6)continue;/* full-page wrappers and backdrops */
   const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity<.05)continue;
   /* text: only where the glyphs are (a heading's box runs the full width, its words do not) */
   for(const n of e.childNodes)if(n.nodeType===3&&n.textContent.trim()){rg.selectNodeContents(n);for(const q of rg.getClientRects())mark(q,G)}
-  if(/^(IMG|SVG|CANVAS|BUTTON|INPUT|VIDEO|IFRAME|svg)$/.test(e.tagName)||e.matches('[data-box],.k-glass')||paint(cs))mark(r,G)}
+  if(/^(IMG|SVG|CANVAS|BUTTON|INPUT|VIDEO|IFRAME|svg)$/.test(e.tagName)||e.matches('[data-box],.k-glass')||paint(cs)||pseu(e))mark(r,G)}
  return{o,cols,rows}}
 function pgSayHide(){const b=pgSay.el;if(!b)return;clearTimeout(pgSay.t);pgSay.el=null;b.classList.add('out');setTimeout(()=>b.remove(),300)}
 function pgSay(av,name,text,ms,dark,view){pgSayHide();if(!text)return false;const W=innerWidth,H=innerHeight,G=W>=900?8:6,M=8,b=document.createElement('div');
@@ -2919,7 +2921,7 @@ settings(){const tog=`<label class="toggle"><input type="checkbox" data-a="assis
 cmap(){const run=S.run,G=run.G,RH=WIDE2&&innerWidth>=1200&&innerWidth>innerHeight*1.3?Math.max(52,Math.min(76,Math.floor((innerHeight-56)/G.length))):76/* P1 wide map: all 10 floors in one screen */,H=G.length*RH,a=run.at,tr=run.trail.map(x=>x.join(':'));const Y=k=>(G.length-1-k)*RH+RH/2;
  const lines=[];G.forEach((row,k)=>row.forEach((n,j)=>n.nx.forEach(m=>{const on=tr.includes(k+':'+j)&&tr.includes((k+1)+':'+m),go=a&&a[0]===k&&a[1]===j;lines.push(`<line x1="${n.x*100}" y1="${Y(k)}" x2="${G[k+1][m].x*100}" y2="${Y(k+1)}" class="${on?'on':go?'go':''} ${k+2===G.length?'bs':''}"/>`)})));
  return campHead()+`${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<p class="sub center">${run.train?TX('เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียร่าง'):TX('เลือกเส้นทางขึ้นไปหาบอส')+' · '+o2StepTxt(run)}</p>${run.train?'':o2Fore(run)}${WIDE2?hMapSide(run):''}
- <div class="cmap pbg" style="height:${H}px;--pbg:url(${['ignis','zephyra'].includes(PLANETS[run.pi].id)?'art/maps/'+PLANETS[run.pi].id:'art/bg/'+PLANETS[run.pi].el}.webp)" data-pl="${PLANETS[run.pi].id}"><i class="cmgrid" aria-hidden="true"></i><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${lines.join('')}</svg>${G.map((row,k)=>row.map((n,j)=>{const c=canGo(k,j),d=tr.includes(k+':'+j),cur=a&&a[0]===k&&a[1]===j,ic=NICO[n.t];
+ <div class="cmap pbg" style="height:${H}px;--pbg:url(${new URL((['ignis','zephyra'].includes(PLANETS[run.pi].id)?'art/maps/'+PLANETS[run.pi].id:'art/bg/'+PLANETS[run.pi].el)+'.webp',location.href).href})" data-pl="${PLANETS[run.pi].id}"><i class="cmgrid" aria-hidden="true"></i><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${lines.join('')}</svg>${G.map((row,k)=>row.map((n,j)=>{const c=canGo(k,j),d=tr.includes(k+':'+j),cur=a&&a[0]===k&&a[1]===j,ic=NICO[n.t];
   return`<button class="cn t-${n.t} ${c?'can':''} ${d?'done':''} ${cur?'cur':''}" style="left:${n.x*100}%;top:${Y(k)}px" data-a="${c?'cnode':'noop'}" data-k="${k}" data-j="${j}" ${c?'':'disabled'} title="${TX(ic[1])}${c&&!run.train?' · '+o2StepTxt(run):''}"><span>${n.t==='crew'&&!d?'?':ic[0]}</span><small>${TX(ic[1])}</small>${!d&&!run.train&&O2GAIN[n.t]&&o2Tier(run)!=='ok'?`<em class="o2tip">🫧+${O2GAIN[n.t]}</em>`:''}</button>`}).join('')).join('')}</div>
  <div class="row"><button class="btn sm" data-a="cquit">${run.train?TX('ออกจากเขตฝึก'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></div>`},
 cend(){const run=S.run,pl=PLANETS[run.pi],fl=Math.min(run.trail.length,run.G.length),tot=run.G.length||1,first=S.alive&&S.firstClear&&!run.train;
