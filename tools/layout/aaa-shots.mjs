@@ -53,6 +53,7 @@ const SCREENS={
  storyc:`campStart(0);story(PLANETS[0].pre,()=>{});S.story.i=2;render()`,
  defeat:`campStart(3);S.alive=false;S.done=true;S.screen='cend';S.growth=[];S.newCap=null;S.loot=S.loot||{sc:0,cr:0,xp:0};render()`,
  warp:`P.warpSeenR=P.warpSeenR||{};P.warpSeenR.ion=1;warpGo(2,3)`,
+ devdr:`S={screen:'settings'};render();devDrawer(true)`,
 };
 const SCR=(arg('--screens')||Object.keys(SCREENS).join(',')).split(',');
 const fails=[],warns=[];

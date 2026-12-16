@@ -843,3 +843,12 @@ html.low #app.vin>*,html.low .pcl-rank,html.low .vs-rank,html.low .pcl-t,html.lo
 html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:none}
 @media (prefers-reduced-motion:reduce){#app.vin>*,.pcl-rank,.vs-rank,.pcl-t,.vs-st>div,.pcl-rw>*{animation:none}}
 .msn-crew .msn-pt{width:100%;max-width:64px;height:auto;aspect-ratio:1}@media(max-width:760px){.msn-crew .msn-pt{max-width:56px}}
+
+/* ===== Developer Drawer (F9 / ?dev=1) ===== */
+.devdr{position:fixed;top:0;right:0;bottom:0;z-index:90;width:min(440px,92vw);padding:12px;display:flex;align-items:flex-start;pointer-events:none}
+.devdr-in{--cut:16px;--c-border:#a77bff;pointer-events:auto;width:100%;max-height:calc(100vh - 24px);overflow:auto;padding:14px 18px 18px;color:#e6dcff;font-family:Kanit,sans-serif}
+.devdr header{display:flex;align-items:center;gap:10px;margin-bottom:6px}.devdr header b{font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.16em;color:#c9b2ff}
+.devdr header small{font-size:12px;opacity:.7}.devdr-x{margin-left:auto;width:36px;height:36px;border:0;background:rgba(167,123,255,.18);color:#fff;font-size:16px;cursor:pointer}
+.devdr h2{font-size:15px;line-height:1.42;padding-block:6px 2px;margin:4px 0}.devdr .row{display:flex;flex-wrap:wrap;gap:6px}.devdr .btn{min-height:36px}
+.devdr .sub{font-size:12.5px;line-height:1.42;opacity:.8}
+kbd{font:700 11px 'Chakra Petch',sans-serif;padding:2px 6px;background:rgba(255,255,255,.16);opacity:.9}
