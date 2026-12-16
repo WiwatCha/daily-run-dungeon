@@ -875,3 +875,6 @@ body[data-view=shop] .tile .tsqn{font-weight:600}
 body[data-view=shop] .tile .tsq0{display:none}
 /* Paw-Shop header: shop interior backdrop (Z-Image, 16 Dec), darkened on the left so Hewie's bubble stays readable */
 body[data-view=shop] .pawv{background:linear-gradient(90deg,rgba(8,12,28,.55),rgba(8,12,28,.15) 55%,rgba(8,12,28,.45)),linear-gradient(180deg,rgba(8,12,28,.25),rgba(8,12,28,.6)),url(../art/bg/shop.webp) 100% 30%/auto 128% no-repeat,#0b1024}
+/* TUM 16 Dec: Hewie's kiosk art had hard edges against the shop backdrop: feather all four sides into the scene */
+body[data-view=shop] .hwslot .hw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect}
+body[data-view=shop] .hwslot .hwbase{border-radius:0}
