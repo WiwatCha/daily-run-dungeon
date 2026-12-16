@@ -329,3 +329,21 @@ html.low .ht2c0,html.low .ht2s.chn{filter:none!important}
 .hchrow .k-btn{min-height:46px;padding:0 22px}
 .hchrow .k-btn small{opacity:.75;margin-left:4px}
 html.low .hchc:hover{box-shadow:none}
+/* UI-13 (Gemini REPORT, phase 4): sword & suit page uses the whole PC screen: big No.37 capsule on the left (full height),
+   upgrade rows spread down the right, 45° segmented level bars, readable "not enough" buttons, and Body Suit gets the same
+   "ถัดไป ▸" line as the sword rows. */
+.gbar{border:0!important;border-radius:0!important;height:12px;background:rgba(95,228,255,.16);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+ -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);mask-image:repeating-linear-gradient(90deg,#000 0 calc(20% - 3px),transparent calc(20% - 3px) 20%)}
+.gbar i{box-shadow:none}
+.gunpg .gbtn.poor,.gunpg .gbtn.poor[disabled]{opacity:1;--bd:rgba(255,138,154,.5);--fl:linear-gradient(180deg,rgba(60,14,28,.7),rgba(24,8,16,.8))}
+.gunpg .gbtn.poor span{color:#d9b8c2}
+@media (min-width:1100px) and (min-height:700px){
+ body[data-view=hsword] #app{max-width:min(1600px,94vw)!important;width:100%}
+ .gunpg{display:grid;grid-template-columns:minmax(380px,38%) 1fr;gap:clamp(24px,3vw,56px);min-height:calc(100dvh - 140px);align-items:stretch}
+ .gunpg .gtop{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+ .gunpg .gcap{flex:1;min-height:0;justify-content:flex-end}
+ .gunpg .gglass{width:72%;aspect-ratio:auto;height:clamp(380px,56vh,620px)}
+ .gunpg .glist{display:flex!important;flex-direction:column;justify-content:space-evenly;align-self:stretch}
+ .gunpg .gup{padding:clamp(18px,2.6vh,30px) 0}
+ .gunpg .gnode{width:68px;height:68px}
+}
