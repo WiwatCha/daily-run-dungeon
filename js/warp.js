@@ -234,6 +234,9 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  const up=e=>{if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
  on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.bgm){if(s.hid)s.bgm.pause();else bgmPlay()}});
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
+ /* TUM 16 Dec: on phones the PULSE button must fire while another finger is still dragging the ship. iOS drops 'click' during
+    multi-touch, so fire on pointerdown (own pointer id, never touches s.touch); the later click is a no-op (pulse is back to 0). */
+ on($(root,'.wp-pulse'),'pointerdown',e=>{e.preventDefault();e.stopPropagation();pulse()});
  $(root,'.wp-skip').onclick=()=>{if(s.state==='playing'){s.coins=Math.max(s.coins,CFG.skipCoins);finish(false,true)}else if(s.state==='idle'){s.coins=CFG.skipCoins;finish(false,true)}};
  const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){bgmVol();if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
  s.raf=requestAnimationFrame(loop);
