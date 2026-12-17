@@ -20,7 +20,7 @@ const JR_COL={fight:['#ff3d7a','#ffb23a','#ff7ae0'],elite:['#ff2e3e','#ff9a3a','
 const jrPlanet=pi=>{const pl=PLANETS[pi];return HOARD&&JR_Q.get('jr')!=='0'&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
 const jrOn=run=>!!(run&&!run.train&&run.jr&&jrPlanet(run.pi));
 const JR_FL=()=>{const v=+JR_Q.get('fl');return v>=4&&v<=14?Math.round(v):10};
-const JR_DUR=()=>{const v=+JR_Q.get('jrd');return v>=3&&v<=60?v:20+Math.round(Math.random()*10)};/* TUM 17 Dec 20:32: 20-30 s, random each leg */
+const JR_DUR=()=>{const v=+JR_Q.get('jrd');return v>=3&&v<=60?v:15+Math.round(Math.random()*5)};/* TUM 17 Dec 21:50: 15-20 s, random each leg (was 20-30) */
 /* map: same shape rules as genMap (floor 1 = 2 fights, next-to-last = rest + fights, last = boss), no event nodes, any floor count */
 function jrGenMap(seed,pi){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss),pool=IDS.filter(id=>CARDS[id].r<=2&&!bossIds.includes(id)&&!STARTER.includes(id)),
  lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0;
@@ -67,14 +67,14 @@ const JRS={go(){try{noise(.5,.07);tone(180,.55,'sawtooth',.035,620);tone(360,.5,
 const JR_IMG={};const jrIm=src=>{let i=JR_IMG[src];if(!i){i=JR_IMG[src]=new Image();i.src=src}return i};
 let JF=null;const JR_BUB=1;/* O₂ per bubble (flight is 20-30 s now: ~15 bubbles) */
 function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(run);if(!opts.length)return;try{ac()}catch(e){}
- const L=jrPlanet(run.pi),from=run.at?run.G[run.at[0]][run.at[1]]:null,dur=JR_DUR(),pl=PLANETS[run.pi];
+ const L=jrPlanet(run.pi),from=run.at?run.G[run.at[0]][run.at[1]]:null,dur=JR_DUR(),pl=PLANETS[run.pi],t3on=tfxOk();/* 3D mode adds fire eruptions (39x-three.js) */
  const el=document.createElement('div');el.id='jrfly';el.className='jrfly';
  el.innerHTML=`<canvas></canvas><div class="jr-wing l"><div class="jr-pan"><div class="jr-prog"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b class="jr-sec">${dur} ${TX('วิ')}</b></div><div class="jr-bar"><i></i></div></div>
   <div class="jr-pan jr-kv"><span>🫧 O₂</span><b class="jr-o2">${run.o2}</b><em class="jr-o2g"></em></div><div class="jr-pan jr-kv"><span>HP</span><b class="jr-hp">${run.hp}/${run.max}</b></div>
   <div class="jr-pan jr-ctl"><div><kbd class="k-keycap">←</kbd><kbd class="k-keycap">→</kbd> / ${TX('เมาส์')} ${TX('บินซ้ายขวา')}</div><div><kbd class="k-keycap">SPACE</kbd> ${TX('พุ่งหลบ')}</div></div></div>
- <div class="jr-wing r"><div class="jr-pan jr-tip">${TX('บินเข้า')}<b>${TX('ประตู')}</b>${TX('ที่อยากไป')}<br>${TX('เก็บ')}<b class="g">${TX('ฟอง O₂')}</b> ${TX('ระหว่างทาง')}<br>${TX('ชน')}<b class="r">${TX('หินลาวา')}</b> = HP −1</div></div>
+ <div class="jr-wing r"><div class="jr-pan jr-tip">${TX('บินเข้า')}<b>${TX('ประตู')}</b>${TX('ที่อยากไป')}<br>${TX('เก็บ')}<b class="g">${TX('ฟอง O₂')}</b> ${TX('ระหว่างทาง')}<br>${TX('ชน')}<b class="r">${TX('หินลาวา')}</b> = HP −1${t3on?`<br>${TX('หลบ')}<b class="r">${TX('ไฟปะทุ')}</b> ${TX('จากพื้น')}`:''}</div></div>
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
- ${jrNova('friendly','หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
+ ${jrNova('friendly',t3on?'พื้นเรืองแดง = ไฟจะปะทุ! หลบด้วยนะคะ':'หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
  const T3=jr3d(el,opts);/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
@@ -84,9 +84,12 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  JF={el,st};jrMusOn();JRS.go();
  /* scripted spawns: rocks and bubbles across the lane, never inside the last 1.6 s (gate approach) */
  const rr=(()=>{let s=Math.floor(st.seed)||1;return()=>((s=(s*16807)%2147483647)/2147483647)})();
- let nw=5;for(let t=1;t<dur-2.2;){const p=t/dur;if(t>nw&&t<dur-3){const gap=.15+rr()*.7;[.1,.26,.42,.58,.74,.9].forEach(x=>{if(Math.abs(x-gap)>.15)st.rocks.push({t,x,s:.85,k:rr()<.5?0:1,r:rr()*6,hit:0,dx:0})});st.bubs.push({t,x:gap,got:0});nw=t+4+rr()*2;t+=1.1;continue}/* wall with one gap, a bubble in the gap */
+ let nw=5;const walls=[];for(let t=1;t<dur-2.2;){const p=t/dur;if(t>nw&&t<dur-3){const gap=.15+rr()*.7;walls.push(t);[.1,.26,.42,.58,.74,.9].forEach(x=>{if(Math.abs(x-gap)>.15)st.rocks.push({t,x,s:.85,k:rr()<.5?0:1,r:rr()*6,hit:0,dx:0})});st.bubs.push({t,x:gap,got:0});nw=t+4+rr()*2;t+=1.1;continue}/* wall with one gap, a bubble in the gap */
   st.rocks.push({t,x:.1+rr()*.8,s:.85+rr()*.4,k:rr()<.5?0:1,r:rr()*6,hit:0,dx:p>.4&&rr()<.4?(rr()-.5)*.3:0});t+=(.62-.3*p)+rr()*.3}
  for(let t=1.4;t<dur-2;t+=1.3+rr()*.5){const x=.12+rr()*.76;if(!st.bubs.some(b=>Math.abs(b.t-t)<.4))st.bubs.push({t,x,got:0})}
+ /* 3D only: lava eruptions from the tunnel floor (TUM 17 Dec 21:50 "ไฟปะทุตามจุดต่างๆ ให้เราต้องหลบ"). The floor glows red ~2 s ahead (warning), the fire column
+    stands ~1 s before you reach it; touching it = HP −1 like a rock. Never next to a rock wall, never in the gate approach. */
+ st.fires=[];if(t3on)for(let t=2.6;t<dur-2.6;t+=1.9+rr()*1.2){if(walls.some(w=>Math.abs(w-t)<.8))continue;st.fires.push({t,x:.14+rr()*.72,hit:0,ph:rr()*6})}
  for(let i=0;i<14;i++)st.streak.push({x:rr(),y:rr(),l:.05+rr()*.08,v:.9+rr()*.8});
  const sz=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cx.setTransform(d,0,0,d,0,0)};sz();addEventListener('resize',sz);
  const lane=()=>{const W=innerWidth,H=innerHeight,port=W<H*1.05,lw=port?W:Math.min(W,Math.round(H*.63));return{W,H,lw,lx:(W-lw)/2,port}};
@@ -98,7 +101,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  const hud=()=>{el.querySelectorAll('.jr-o2').forEach(n=>n.textContent=Math.min(run.o2max||100,run.o2+st.o2));el.querySelectorAll('.jr-o2g').forEach(n=>n.textContent=st.o2?'+'+st.o2:'');const h=el.querySelector('.jr-hp');if(h)h.textContent=`${Math.max(1,run.hp-st.hits)}/${run.max}`;
   const p=Math.min(1,st.t/dur);el.querySelectorAll('.jr-bar i').forEach(n=>n.style.width=(p*100)+'%');const s=el.querySelector('.jr-sec');if(s)s.textContent=Math.max(0,Math.ceil(dur-st.t))+' '+TX('วิ')};
  const end=g=>{if(st.done)return;st.done=true;jrMusOff(200);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',sz);
-  const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length};
+  const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length+(st.fires||[]).length};
   jrArrive(g.o);setTimeout(()=>{if(T3)T3.dispose();el.remove();JF=null},450)};
  const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);st._dt=dt;if(T3)jrDraw3(cx,st,lane(),dur,gates,{hero,ff},T3);else jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
   if(st.warp==null){const gi=jrGateHit(st,dur,gates);if(gi>=0){st.warp=0;st.wg=gates[gi];st.wx=st.x;el.classList.add('warping');JRS.warp();jrMusOff(1100)}}else if(st.warp>=1.25)return end(st.wg);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
@@ -108,6 +111,7 @@ function jrStep(st,dt,g,dur,gates){if(st.warp!=null){st.warp+=dt;st.streak.forEa
  if(st.dash>0){st.dash-=dt;st.x+=st.dir*2.6*dt}st.dcd=Math.max(0,st.dcd-dt);st.inv=Math.max(0,st.inv-dt);st.x=Math.max(.06,Math.min(.94,st.x+st.vx*dt));
  const hy=.8,fall=1.1;/* lane heights per second */
  st.rocks.forEach(o=>{const y=hy-(o.t-st.t)*fall;o.y=y;if(o.dx)o.x=Math.max(.06,Math.min(.94,o.x+o.dx*dt));if(!o.nm&&!o.hit&&y>hy+.05){o.nm=1;if(Math.abs(o.x-st.x)<.17)JRS.near()}if(!o.hit&&Math.abs(y-hy)<.045&&Math.abs(o.x-st.x)<.085*o.s&&st.inv<=0){o.hit=1;st.hits++;st.inv=.9;st.shake=.45;st.red=.35;st.combo=0;JRS.hit()}});
+ (st.fires||[]).forEach(o=>{const y=hy-(o.t-st.t)*fall;o.y=y;if(!o.nm&&!o.hit&&y>hy+.05){o.nm=1;if(Math.abs(o.x-st.x)<.16)JRS.near()}if(!o.hit&&Math.abs(y-hy)<.05&&Math.abs(o.x-st.x)<.075&&st.inv<=0){o.hit=1;st.hits++;st.inv=.9;st.shake=.5;st.red=.4;st.combo=0;JRS.hit()}});
  st.bubs.forEach(o=>{const y=hy-(o.t-st.t)*fall;o.y=y;if(!o.got&&Math.abs(y-hy)<.06&&Math.abs(o.x-st.x)<.09){o.got=1;st.o2+=JR_BUB;st.combo=(st.combo||0)+1;st.pop=(st.pop||[]).concat([{x:o.x,y:hy,t:0}]);JRS.pop(st.combo)}});st.red=Math.max(0,(st.red||0)-dt);
  st.streak.forEach(s=>{s.y+=s.v*1.6*dt;if(s.y>1.1){s.y=-.1;s.x=Math.random()}});st.shake=Math.max(0,(st.shake||0)-dt);(st.pop||[]).forEach(p=>p.t+=dt)}
 const jrGateY=(st,dur)=>{const a=Math.max(0,Math.min(1,(st.t-(dur-1.6))/1.6));return{y:.2+a*a*(.8-.2),s:1+a*a*.45,a}};

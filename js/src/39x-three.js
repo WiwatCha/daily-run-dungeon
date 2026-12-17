@@ -2,10 +2,10 @@
    (kept in sessionStorage, ?three=0 switches it off). html.low (weak phones) never loads it.
    lib/tfx.min.js (Three.js r187 + our scenes, source tools/three/tfx-src.js) is loaded only when the flag is on, so the normal game downloads nothing new.
    With it on:
-   - Planet journey flight (39w-journey.js): 3D lava tunnel, rocks rushing at the camera, O₂ bubbles, rift gates you can see into.
-     Gameplay maths (lane, times, hits) are unchanged; only the drawing moves to 3D. No.37, pops and gate labels stay 2D on top.
-   - Starlight Warp (js/warp.js): 3D nebula, star stream, the planet you leave and the one you fly to, warp tunnel for the gate sprint.
-   - Star map (stars screen): each painted planet gets a lit, rotating 3D globe on top (light side / dark side, atmosphere, lava glow).
+   - Planet journey flight (39w-journey.js): 3D lava tunnel (light + shadow, lava river), rocks rushing at the camera, O₂ bubbles, rift gates you can see into,
+     and fire eruptions from the floor to dodge (3D only: st.fires). No.37, pops and gate labels stay 2D on top.
+   - Starlight Warp (js/warp.js): 3D space themed by the destination planet (nebula, sun, embers / wind / lightning / asteroids / ice / motes), planets, warp tunnel.
+   (TUM 17 Dec 21:50: the star map went back to the painted picture; it gets a CSS aura instead, css in index.html .hpl::after)
    Check frame rate with ?perf=1 (39m-perf-meter.js). */
 window.TFX_ON=(()=>{try{const q=new URLSearchParams(location.search).get('three');if(q==='1')sessionStorage.setItem('drf-three','1');else if(q==='0')sessionStorage.removeItem('drf-three');
  return sessionStorage.getItem('drf-three')==='1'&&!window.LOW}catch(e){return false}})();
@@ -27,10 +27,3 @@ function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(
  if(st.red>0){cx.fillStyle=`rgba(255,40,40,${st.red*.5})`;cx.fillRect(0,0,W,H)}
  if(st.warp!=null&&st.warp>.45){const s2={...st,warp:(st.warp-.45)*1.25};jrWarpFx(cx,s2,g,A)}/* camera dives into the 3D rift first, then the 2D colour burst + flash */
  cx.restore()}
-/* --- star map globes --- */
-let TFX_GL=null;
-function tfxGlobes(){if(!tfxOk()||S.screen!=='stars')return;const host=document.querySelector('.hostage');if(!host||host.querySelector('.tfx-globes'))return;
- if(TFX_GL){try{TFX_GL.dispose()}catch(e){}TFX_GL=null}
- const list=[...host.querySelectorAll('.hpl')].map(b=>{const i=+b.dataset.p,pl=PLANETS[i];return{i,x:parseFloat(b.style.left),y:parseFloat(b.style.top),d:parseFloat(b.style.width),k:1.14,el:pl?pl.el:'fire',lock:b.classList.contains('lock')}}).sort((a,b)=>a.i-b.i);
- try{TFX_GL=TFX.globes(host,list);host.classList.add('tfx3')}catch(e){console.warn('tfx globes',e)}}
-{const r0=render;render=function(){const out=r0.apply(this,arguments);if(window.TFX_ON&&S.screen==='stars'){if(window.TFX)tfxGlobes();else{const p=tfxLoad();p&&p.then(()=>tfxGlobes())}}return out}}

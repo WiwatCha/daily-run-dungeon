@@ -788,6 +788,15 @@ body[data-view=crawl] #hdr,body[data-view=crawl] .note{visibility:hidden}
 .hpl.open:hover::before{border-color:color-mix(in srgb,var(--ec) 80%,#fff);box-shadow:0 0 18px var(--ec)}
 .hpl.next::before{border-color:color-mix(in srgb,var(--ec) 70%,#fff);animation:hopulse 1.6s ease-in-out infinite}
 @keyframes hopulse{0%,100%{box-shadow:0 0 8px var(--ec);transform:scale(1)}50%{box-shadow:0 0 30px var(--ec),0 0 60px color-mix(in srgb,var(--ec) 50%,transparent);transform:scale(1.08)}}
+.hpl::after{content:"";position:absolute;inset:-26%;border-radius:50%;pointer-events:none;z-index:-1;/* TUM 17 Dec 21:50: living planets: breathing aura + a soft light drifting round the atmosphere (multi-shade gradient, no rays) */
+ background:radial-gradient(circle at 50% 17%,color-mix(in srgb,var(--ec) 35%,#fff) 0,color-mix(in srgb,var(--ec) 60%,transparent) 6%,transparent 17%),
+  radial-gradient(circle closest-side,transparent 64%,color-mix(in srgb,var(--ec) 40%,#fff) 68.5%,color-mix(in srgb,var(--ec) 70%,transparent) 72%,color-mix(in srgb,var(--ec) 28%,transparent) 82%,color-mix(in srgb,var(--ec) 8%,transparent) 92%,transparent 100%);
+ animation:hpOrb 11s linear infinite,hpBreath 3.6s ease-in-out infinite;animation-delay:calc(var(--hd,0) * -1s)}
+.hpl.lock::after{filter:saturate(.35) brightness(.55);animation-duration:22s,6s}.hpl.next::after{animation-duration:7s,2.4s}
+@keyframes hpOrb{to{rotate:360deg}}@keyframes hpBreath{0%,100%{scale:1;opacity:.75}50%{scale:1.06;opacity:1}}
+.hpl:nth-of-type(2){--hd:3}.hpl:nth-of-type(3){--hd:7}.hpl:nth-of-type(4){--hd:1.5}.hpl:nth-of-type(5){--hd:5}.hpl:nth-of-type(6){--hd:9}.hpl:nth-of-type(7){--hd:4}
+@media (prefers-reduced-motion:reduce){.hpl::after{animation:none}}
+html.low .hpl::after{animation:hpBreath 4s ease-in-out infinite}
 .hpl.lock{cursor:default;background:radial-gradient(circle,#05060f66 55%,transparent 72%)}
 .hpl.lock::before{inset:-8%;border:1.5px solid rgba(166,185,224,.35);box-shadow:0 0 14px rgba(166,185,224,.18),inset 0 0 12px rgba(166,185,224,.12)}
 .hpl .hok,.hpl .hlk{position:absolute;right:-8%;top:-8%;font-style:normal;font-size:clamp(10px,1.1vw,16px);line-height:1;background:#05060fd0;border-radius:50%;padding:3px}

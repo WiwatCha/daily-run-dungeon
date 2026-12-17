@@ -16,13 +16,15 @@ const PROFILE=`(()=>{const P=__P;P.tut=1;P.tutP=3;P.fw=9;P.skipTut=1;P.camp=P.ca
  Object.keys(CARDS).forEach(id=>{if(!CARDS[id].bf)P.own[id]=1});P.cap='scarlet';P.warpDone=Object.assign(P.warpDone||{},{'0>1':1,'1>2':1,'2>3':1});0})()`;
 const FLY=`campStart(0);S.story=null;S.screen='cmap';render();setTimeout(()=>jrFly(null),300)`;
 const SC={stars:{js:`S={screen:'stars'};render()`,wait:2500},
- fly:{js:FLY,wait:2600,url:'&jrd=20',after:`JF&&(JF.st.t=Math.max(JF.st.t,4.2))`},
- flygate:{js:FLY,wait:2200,url:'&jrd=20',after:`JF&&(JF.st.t=18.7)`,wait2:900},
- warp:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(0,1)`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=48})()`,wait2:1500},
- warpgate:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(0,1)`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=110})()`,wait2:1600}};
+ fly:{js:FLY,wait:2600,url:'&jrd=18',after:`JF&&(JF.st.t=Math.max(JF.st.t,(JF.st.fires&&JF.st.fires[1]?JF.st.fires[1].t-.55:4.2)))`},
+ flywarn:{js:FLY,wait:2600,url:'&jrd=18',after:`JF&&(JF.st.t=(JF.st.fires&&JF.st.fires[0]?JF.st.fires[0].t-1.9:3))`},
+ flygate:{js:FLY,wait:2200,url:'&jrd=18',after:`JF&&(JF.st.t=16.7)`,wait2:900},
+ warp:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(+(new URLSearchParams(location.search).get('wf')||0),+(new URLSearchParams(location.search).get('wt')||1))`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=48})()`,wait2:1500},
+ warpgate:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(+(new URLSearchParams(location.search).get('wf')||0),+(new URLSearchParams(location.search).get('wt')||1))`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=110})()`,wait2:1600}};
+const WP=arg('--wp')||'0,1';for(const k of ['warp','warpgate'])SC[k].url='&wf='+WP.split(',')[0]+'&wt='+WP.split(',')[1];
 const only=arg('--only'),scs=(arg('--scenes')||Object.keys(SC).join(',')).split(',');const res=[];
 for(const sz of SIZES){if(only&&!only.split(',').includes(sz.k))continue;
- for(const mode of ['3d','2d']){const ctx=await browser.newContext({viewport:{width:sz.w,height:sz.h},deviceScaleFactor:sz.dpr,isMobile:!!sz.mobile,hasTouch:!!sz.mobile,locale:'th-TH'});
+ for(const mode of (A.includes('--3d')?['3d']:['3d','2d'])){const ctx=await browser.newContext({viewport:{width:sz.w,height:sz.h},deviceScaleFactor:sz.dpr,isMobile:!!sz.mobile,hasTouch:!!sz.mobile,locale:'th-TH'});
   for(const k of scs){const sc=SC[k];const page=await ctx.newPage();page.on('pageerror',e=>console.log('pageerror',sz.k,k,mode,e.message));
    await page.addInitScript(()=>{try{localStorage.clear();sessionStorage.clear();localStorage.setItem('drf-lang','th');localStorage.setItem('ddr3-gfx','high')}catch(e){}window.__noOpening=1});
    await page.goto(BASE+'?three='+(mode==='3d'?1:0)+'&dm=off'+(sc.url||''),{waitUntil:'load'});
@@ -31,7 +33,7 @@ for(const sz of SIZES){if(only&&!only.split(',').includes(sz.k))continue;
    await fr.evaluate(s=>window.__ev(s),PROFILE);await fr.evaluate(s=>window.__ev(s),sc.js);await page.waitForTimeout(sc.wait);
    if(sc.after){await fr.evaluate(s=>window.__ev(s),sc.after);await page.waitForTimeout(sc.wait2||400)}
    await fr.evaluate(()=>document.querySelectorAll('.stip,.softtip,.ftip').forEach(e=>e.remove()));
-   const f=path.join(OUT,`${sz.k}-${k}-${mode}.png`);await page.screenshot({path:f});
+   const f=path.join(OUT,`${sz.k}-${k}${k.startsWith('warp')?'-'+WP.replace(',','to'):''}-${mode}.png`);await page.screenshot({path:f});
    if(FPS){const r=await fr.evaluate(()=>new Promise(res=>{let n=0,t0=performance.now(),ts=[],l=t0;const f=t=>{n++;ts.push(t-l);l=t;if(t-t0<4000)requestAnimationFrame(f);else{ts.sort((a,b)=>a-b);res({fps:+(n/((t-t0)/1000)).toFixed(1),p95:+ts[Math.floor(ts.length*.95)].toFixed(1)})}};requestAnimationFrame(f)}));res.push([sz.k,k,mode,r.fps,r.p95]);console.log(sz.k,k,mode,JSON.stringify(r))}
    else console.log('shot',f);await page.close()}
   await ctx.close()}}
