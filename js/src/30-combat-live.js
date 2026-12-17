@@ -349,5 +349,5 @@ function habits(st){const a=st.atk+st.def?st.atk/(st.atk+st.def):.5,pl=st.atk+st
 function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.done)return;S.done=true;EL.cur=null;
  if(alive)addScore(TX('เลือดเหลือ ×3'),run.hp*3);if(run.st.link)addScore(`LINK ${run.st.link} ${TX("ครั้ง ×15")}`,run.st.link*15);if(run.st.perf)addScore(`PERFECT ${run.st.perf} ${TX("ครั้ง ×10")}`,run.st.perf*10);
  S.me=null;S.report=[];const cleared=S.prac?(alive?1:0):Math.min(run.room,7);S.crG=S.prac?[]:[[TX('ผ่านห้อง ')+cleared+TX(' ห้อง ×20'),cleared*20],...(alive?[[TX('เคลียร์ภารกิจ'),100]]:[])];P.mat.scrap=(P.mat.scrap||0)+S.crG.reduce((a,x)=>a+x[1],0);
- S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=WEEK+':'+S.trial;if(!P.trw[k]){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
+ S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=HOARD?S.trial:WEEK+':'+S.trial;if(HOARD?!trClr(k):!P.trw[k]){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
  S.alive=alive;story(S.rift||S.trial||S.prac?[]:alive?ep().win:ep().lose,()=>{S.screen='end';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
