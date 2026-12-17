@@ -29,7 +29,7 @@
  .jr-nova img{width:56px;height:56px}.jr-nova p{font-size:15px;padding:8px 12px}.cmap.jr .cn.cur::after{width:58px;height:58px}}
 /* flight */
 .jrfly{position:fixed;inset:0;z-index:9000;background:#120606;touch-action:none;animation:jrIn .35s ease-out}
-.jrfly.out{animation:jrOut .38s ease-in forwards}
+.jrfly .jr-wing,.jrfly .jr-mhud,.jrfly .jr-mtip,.jrfly .jr-nova{transition:opacity .35s}.jrfly.warping .jr-wing,.jrfly.warping .jr-mhud,.jrfly.warping .jr-mtip,.jrfly.warping .jr-nova{opacity:0}
 .jrfly canvas{position:absolute;inset:0;display:block}
 .jr-wing{position:absolute;top:0;bottom:0;width:calc((100vw - 63vh)/2 - 56px);max-width:520px;display:flex;flex-direction:column;justify-content:center;gap:18px;pointer-events:none}
 .jr-wing.l{left:28px}.jr-wing.r{right:28px}
