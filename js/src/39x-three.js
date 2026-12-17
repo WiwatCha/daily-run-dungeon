@@ -22,8 +22,8 @@ function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(
  /* gate labels once the rift is close enough to read */
  if(st.warp==null)r.gates.forEach((p,i)=>{if(p.vis&&p.ry>14)jrGateLabel(cx,g.lx+gates[i].fx*g.lw,p.y+8*U,gates[i],A.ff,U)});/* label x = the 2D lane spot, so two labels never overlap while the rifts are still far */
  (st.pop||[]).forEach(p=>{if(p.t>.6)return;const q=r.pop(p.x);cx.save();cx.globalAlpha=1-p.t/.6;cx.fillStyle='#bff3ff';cx.font=`700 ${Math.round(26*U)}px ${A.ff}`;cx.textAlign='center';cx.fillText('O₂ +'+JR_BUB,q.x,q.y-60*U-p.t*60*U);cx.restore()});
- const f=A.hero[Math.floor(st.t*12)%8],hs=150*U*(st.warp!=null?Math.max(0,1-st.warp*1.6):1);
- if(f.complete&&f.naturalWidth&&hs>1){cx.save();cx.translate(r.hero.x,r.hero.y-(st.warp!=null?st.warp*.25*H:0));cx.rotate(Math.max(-.35,Math.min(.35,st.vx*.35))+(st.dash>0?st.dir*.25:0));if(st.inv>0&&!st.dash&&Math.floor(st.t*20)%2)cx.globalAlpha=.45;cx.drawImage(f,-hs/2,-hs/2,hs,hs);cx.restore()}
+ (st.meds||[]).forEach(o=>{if(o.got)return;const q=r.at(o.x,o.t-st.t,.13);if(q&&q.s>3)jrMed(cx,q.x,q.y-q.s*.4+Math.sin(st.t*4)*3,q.s,st.t)});
+ jrHero(cx,st,A,r.hero.x,r.hero.y-(st.warp!=null?st.warp*.25*H:0),U,q=>r.rock(q.x,q.dtt));
  if(st.red>0){cx.fillStyle=`rgba(255,40,40,${st.red*.5})`;cx.fillRect(0,0,W,H)}
  if(st.warp!=null&&st.warp>.45){const s2={...st,warp:(st.warp-.45)*1.25};jrWarpFx(cx,s2,g,A)}/* camera dives into the 3D rift first, then the 2D colour burst + flash */
  cx.restore()}

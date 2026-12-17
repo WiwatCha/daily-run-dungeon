@@ -18,6 +18,8 @@ const FLY=`campStart(0);S.story=null;S.screen='cmap';render();setTimeout(()=>jrF
 const SC={stars:{js:`S={screen:'stars'};render()`,wait:2500},
  fly:{js:FLY,wait:2600,url:'&jrd=18',after:`JF&&(JF.st.t=Math.max(JF.st.t,(JF.st.fires&&JF.st.fires[1]?JF.st.fires[1].t-.55:4.2)))`},
  flywarn:{js:FLY,wait:2600,url:'&jrd=18',after:`JF&&(JF.st.t=(JF.st.fires&&JF.st.fires[0]?JF.st.fires[0].t-1.9:3))`},
+ flycut:{js:FLY,wait:2600,url:'&jrd=18',after:`(()=>{const st=JF.st;const o=st.rocks.find(r=>r.t>5);st.t=o.t-.12;st.x=o.x;st.sl=.3;st.scd=.35;return 0})()`,wait2:90},
+ flymed:{js:FLY,wait:2600,url:'&jrd=18',after:`(()=>{const st=JF.st;const m=st.meds[0];st.t=m.t-.55;st.x=m.x;st.chgOn=1;st.chg=.5;return 0})()`,wait2:120},
  flygate:{js:FLY,wait:2200,url:'&jrd=18',after:`JF&&(JF.st.t=16.7)`,wait2:900},
  warp:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(+(new URLSearchParams(location.search).get('wf')||0),+(new URLSearchParams(location.search).get('wt')||1))`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=48})()`,wait2:1500},
  warpgate:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(+(new URLSearchParams(location.search).get('wf')||0),+(new URLSearchParams(location.search).get('wt')||1))`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=110})()`,wait2:1600}};

@@ -240,7 +240,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
    if(li<NLT&&z>-40&&z<6){LP[li].set(x,floorY+1.6*er+.4,z);LC[li].setRGB(1.,.42,.1).multiplyScalar(warn*1.2+ek*7*fade);li++}});
   /* rocks: z from the time until they reach the hero row; visible ~2.6 s ahead instead of 0.9 s in 2D */
   st.rocks.forEach((r,i)=>{const dt=r.t-t,z=-dt*VZ;if(z<-46||z>3){const m=rocks.get(i);if(m)m.visible=false;return}let m=rocks.get(i);
-   if(!m){m=new Mesh(rG[i%3],rM);S.add(m);rocks.set(i,m)}m.visible=!(r.hit&&Math.floor(t*14)%2);const s=.054*(r.s||1)*2*L*1.25;m.scale.setScalar(s);m.position.set(X(r.x),s*.15,z);
+   if(!m){m=new Mesh(rG[i%3],rM);S.add(m);rocks.set(i,m)}m.visible=!r.brk&&!(r.hit&&Math.floor(t*14)%2);const s=.054*(r.s||1)*2*L*1.25;m.scale.setScalar(s);m.position.set(X(r.x),s*.15,z);
    m.rotation.set(r.r+t*1.1,r.r*1.7+t*.8,0)});
   st.bubs.forEach((b,i)=>{const dt=b.t-t,z=-dt*VZ;let m=bubs.get(i);if(b.got||z<-46||z>2){if(m)m.visible=false;return}
    if(!m){m=new Group();const s=new Mesh(bG,bM);const sp=new Sprite(new SpriteMaterial({map:oT,transparent:true,depthWrite:false}));sp.scale.setScalar(1.3);m.add(s,sp);S.add(m);bubs.set(i,m)}
@@ -256,7 +256,8 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
   pa.needsUpdate=true;emb.material.uniforms.uPx.value=R.getPixelRatio()*(H/800);emb.material.uniforms.uT.value=t;
   R.render(S,cam);
   const hp=proj(X(st.x),0,0);
-  return{hero:hp,gates:out,pop:x=>proj(X(x),0,0)}},
+  return{hero:hp,gates:out,pop:x=>proj(X(x),0,0),rock:(x,d)=>proj(X(x),.1,-d*VZ),
+   at:(x,d,w)=>{const z=-d*VZ;if(z<-46||z>3)return null;const a=proj(X(x),.35,z),b=proj(X(x)+w*2*L,.35,z);return{x:a.x,y:a.y,s:Math.abs(b.x-a.x)}}}},
   dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())});tunB.rt.dispose();{const t=endP.material.uniforms.uTex.value;t&&t.dispose()}R.dispose();cv.remove()}};
  return api}
 
