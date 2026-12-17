@@ -3042,7 +3042,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
  ${jrNova('friendly',t3on?'พื้นเรืองแดง = ไฟจะปะทุ! หลบด้วยนะคะ':'หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
- const T3=jr3d(el,opts);/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
+ const T3=jr3d(el,opts,jrImg(from&&from.bg||L.bg0));/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
  const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
  const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
@@ -3154,7 +3154,7 @@ function tfxLoad(){if(!window.TFX_ON)return null;if(window.TFX)return Promise.re
 if(window.TFX_ON&&typeof document!=='undefined')tfxLoad();
 const tfxOk=()=>!!(window.TFX_ON&&window.TFX&&TFX.ok);
 /* --- journey flight in 3D --- */
-function jr3d(el,opts){if(!tfxOk())return null;try{return TFX.flight(el,{gates:opts.map((o,i)=>({fx:(i+1)/(opts.length+1),src:jrImg(o.n.bg),c:JR_COL[o.n.t]||JR_COL.fight}))})}catch(e){console.warn('tfx flight',e);return null}}
+function jr3d(el,opts,bg){if(!tfxOk())return null;try{return TFX.flight(el,{bg,gates:opts.map((o,i)=>({fx:(i+1)/(opts.length+1),src:jrImg(o.n.bg),c:JR_COL[o.n.t]||JR_COL.fight}))})}catch(e){console.warn('tfx flight',e);return null}}
 function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(0,0,W,H);const r=T3.frame(st,g,dur,gates);if(!r){cx.restore();return}
  const U=Math.min(lw,H*.75)/680;
  /* gate labels once the rift is close enough to read */

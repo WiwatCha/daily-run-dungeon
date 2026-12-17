@@ -16,7 +16,7 @@ function tfxLoad(){if(!window.TFX_ON)return null;if(window.TFX)return Promise.re
 if(window.TFX_ON&&typeof document!=='undefined')tfxLoad();
 const tfxOk=()=>!!(window.TFX_ON&&window.TFX&&TFX.ok);
 /* --- journey flight in 3D --- */
-function jr3d(el,opts){if(!tfxOk())return null;try{return TFX.flight(el,{gates:opts.map((o,i)=>({fx:(i+1)/(opts.length+1),src:jrImg(o.n.bg),c:JR_COL[o.n.t]||JR_COL.fight}))})}catch(e){console.warn('tfx flight',e);return null}}
+function jr3d(el,opts,bg){if(!tfxOk())return null;try{return TFX.flight(el,{bg,gates:opts.map((o,i)=>({fx:(i+1)/(opts.length+1),src:jrImg(o.n.bg),c:JR_COL[o.n.t]||JR_COL.fight}))})}catch(e){console.warn('tfx flight',e);return null}}
 function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(0,0,W,H);const r=T3.frame(st,g,dur,gates);if(!r){cx.restore();return}
  const U=Math.min(lw,H*.75)/680;
  /* gate labels once the rift is close enough to read */

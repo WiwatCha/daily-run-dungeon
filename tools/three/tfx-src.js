@@ -54,16 +54,21 @@ function planetTex(R,el,seed){let PL_CACHE=PLC.get(R);if(!PL_CACHE)PLC.set(R,PL_
 function planetMat(el,seed,R){const L=LOOK[el]||LOOK.fire;return new ShaderMaterial({
  uniforms:{uT:{value:0},uTex:{value:planetTex(R,el,seed)},uSeed:{value:seed||0},uL:{value:new Vector3(-.55,.5,.67).normalize()},uDim:{value:1},em:{value:col(L.em)},em2:{value:col(L.em2)},emA:{value:L.emA},
   cl:{value:col(L.cl)},clA:{value:L.clA},vein:{value:L.vein},storm:{value:L.storm||0},ocean:{value:L.ocean||0},star:{value:L.star||0},uFlash:{value:0}},
- vertexShader:`varying vec3 vO;varying vec3 vN;varying vec3 vV;void main(){vO=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uT,uSeed,uDim,emA,clA,vein,storm,ocean,star,uFlash;uniform vec3 uL,em,em2,cl;uniform sampler2D uTex;varying vec3 vO;varying vec3 vN;varying vec3 vV;
+ vertexShader:`varying vec3 vO;varying vec3 vN;varying vec3 vV;varying vec3 vT;void main(){vO=position;vN=normalize(mat3(modelMatrix)*normal);vT=normalize(mat3(modelMatrix)*vec3(-position.z,0.,position.x)+1e-4);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:`uniform float uT,uSeed,uDim,emA,clA,vein,storm,ocean,star,uFlash;uniform vec3 uL,em,em2,cl;uniform sampler2D uTex;varying vec3 vO;varying vec3 vN;varying vec3 vV;varying vec3 vT;
+ float lum(vec2 q){vec3 t=texture2D(uTex,q).rgb;return dot(t,vec3(.3,.55,.15));}
  void main(){vec3 p=normalize(vO);vec2 uv=vec2(atan(p.z,p.x)/6.2832+.5,asin(clamp(p.y,-1.,1.))/3.1416+.5);vec4 k=texture2D(uTex,uv);vec3 c=k.rgb;
   vec3 E=vec3(0.);if(vein>.5){float v=k.a*(.75+.25*sin(uT*2.+uv.x*40.+uv.y*25.));E=mix(em2,em,v)*v*emA*1.6;}
   if(star>.5){float g=k.a*(.85+.15*sin(uT*1.5+uv.x*30.));E=mix(em2,em,g)*emA;}
   if(storm>.5){E+=mix(em2,em,.5)*uFlash*smoothstep(.55,.75,k.r+k.g*.5)*1.5;}
-  vec3 N=normalize(vN);float d=dot(N,uL);float lit=smoothstep(-.15,.6,d);/* soft terminator: light side / dark side */
-  vec3 sh=c*(.06+1.05*lit)+pow(max(dot(reflect(-uL,N),vV),0.),24.)*.25*lit*(ocean>.5?1.:.3);
+  vec3 N0=normalize(vN),T=normalize(vT-N0*dot(vT,N0)),B=cross(N0,T);float h0=lum(uv),hx=lum(uv+vec2(1./512.,0.)),hy=lum(uv+vec2(0.,1./256.));
+  vec3 N=normalize(N0-(T*(hx-h0)+B*(hy-h0))*(star>.5?0.:5.));/* surface relief from the baked map */
+  float d=dot(N,uL),d0=dot(N0,uL);float lit=clamp(d*1.05+.04,0.,1.)*smoothstep(-.12,.12,d0);float ndv=max(dot(N0,vV),0.);
+  vec3 sh=c*(.018+1.15*lit)*mix(.7,1.,pow(ndv,.35));/* night side near black, limb darkening */
+  sh+=c*vec3(1.,.45,.25)*exp(-d0*d0*28.)*.35;/* warm scattering along the terminator */
+  sh+=pow(max(dot(reflect(-uL,N),vV),0.),28.)*.3*lit*(ocean>.5?1.:.25);
   if(star>.5)sh=c*1.1;
-  float fr=pow(1.-max(dot(N,vV),0.),3.);sh+=fr*.35*lit*cl*(clA>0.?1.:.4);
+  float fr=pow(1.-ndv,3.);sh+=fr*.55*smoothstep(-.25,.5,d0)*mix(cl,vec3(.75,.85,1.),.35)*(clA>0.?1.:.5);
   gl_FragColor=vec4((sh+E)*uDim,1.);}`})}
 function atmoMat(el){const L=LOOK[el]||LOOK.fire;return new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,side:BackSide,
  uniforms:{a0:{value:col(L.at[0])},a1:{value:col(L.at[1])},uL:{value:new Vector3(-.55,.5,.67).normalize()},uDim:{value:1},uStar:{value:L.star?1:0}},
@@ -149,13 +154,13 @@ function tunnelMat(tex,LU){return new ShaderMaterial({side:BackSide,uniforms:Obj
   vec3 c=alb*(Lsum+under+.03);
   vec3 Lh=normalize(uLP[0]-vW);c+=pow(max(dot(reflect(-Lh,Np),V),0.),30.)*uLC[0]*.3*k.a;/* glassy obsidian glints from No.37's lamp */
   float flow=texture2D(uTex,uv*vec2(2.,1.3)-vec2(0.,uT*.04)).a;float cr=k.g*(.55+.7*flow)*(.85+.15*sin(uT*2.5+uv.y*60.));
-  c+=mix(vec3(.75,.08,.01),vec3(1.,.62,.18),cr)*cr*1.7;
+  c+=mix(vec3(.75,.08,.01),vec3(1.,.62,.18),cr)*cr*1.1;
   c+=vec3(.55,.09,.01)*k.b*(.35+.25*flow);
   /* molten river along the floor: bright flowing lava with dark crust plates */
-  float riv=smoothstep(.55,.85,N.y+(k.r-.5)*.45);vec4 f=texture2D(uTex,vec2(uv.x*2.3,uv.y*1.6-uT*.055));float heat=f.r*.55+f.a*.45;
-  float crust=smoothstep(.44,.6,heat);vec3 lava=mix(vec3(1.,.82,.42),vec3(1.,.36,.05),smoothstep(.2,.5,heat));lava=mix(lava,vec3(.07,.03,.02)+vec3(.6,.1,.01)*f.g,crust);
-  c=mix(c,lava*.95,riv);
-  vec3 fogC=mix(uFog,vec3(.3,.07,.015),floorK*.6);float fg=smoothstep(uFogN,uFogF,vFog);gl_FragColor=vec4(mix(c,fogC,fg),1.);}`})}
+  float riv=smoothstep(.55,.85,N.y+(k.r-.5)*.45);vec4 f=texture2D(uTex,vec2(uv.x*1.15,uv.y*.55-uT*.05),1.2);float heat=f.r*.55+f.a*.45;
+  float crust=smoothstep(.4,.62,heat);vec3 lava=mix(vec3(1.,.74,.36),vec3(.95,.3,.04),smoothstep(.2,.5,heat));lava=mix(lava,vec3(.16,.055,.03)+vec3(.35,.07,.01)*f.g,crust);
+  c=mix(c,lava*.82,riv);
+  vec3 fogC=mix(uFog,vec3(.3,.07,.015),floorK*.6);float fg=smoothstep(uFogN,uFogF,vFog);c=mix(c,fogC,fg);c=c*1.35/(1.+c*.75);gl_FragColor=vec4(c,1.);}`})}
 /* fire eruption: glowing vent on the floor (warning) + a flame column that bursts up */
 function ventMat(){return new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,uniforms:{uT:{value:0},uW:{value:0},uE:{value:0}},
  vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -192,6 +197,12 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
  const endG=new Mesh(new PlaneGeometry(1,1),new ShaderMaterial({depthWrite:false,transparent:true,blending:AdditiveBlending,uniforms:{uT:{value:0}},vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform float uT;varying vec2 vU;void main(){float r=length(vU);float a=exp(-r*r*5.)*(.9+.1*sin(uT*2.));vec3 c=mix(vec3(.55,.08,.02),vec3(1.,.55,.18),exp(-r*r*16.));c=mix(c,vec3(1.,.9,.7),exp(-r*r*60.)*.6);gl_FragColor=vec4(c*a*.8,a);}`}));
  endG.position.z=-100;S.add(endG);
+ /* the exit: the 2D fight painting of where you are heading, seen at the far end of the tunnel (TUM 17 Dec 22:14) */
+ const endP=new Mesh(new PlaneGeometry(1,1),new ShaderMaterial({depthWrite:false,transparent:true,uniforms:{uTex:{value:null},uK:{value:0},uT:{value:0}},vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D uTex;uniform float uK,uT;varying vec2 vU;void main(){vec2 d=vU*2.-1.;float r=length(d*vec2(1.,1.25));float m=1.-smoothstep(.55,1.,r);
+   vec3 c=texture2D(uTex,vec2(vU.x,.3+vU.y*.62)).rgb;c=mix(c,vec3(1.,.75,.45),.12+.08*sin(uT*1.5));gl_FragColor=vec4(c*1.1,m*uK);}`}));
+ endP.position.z=-101;endP.visible=false;S.add(endP);
+ if(o.bg)loader.load(o.bg,t=>{if(dead)return;t.colorSpace=SRGBColorSpace;endP.material.uniforms.uTex.value=t;endP.material.uniforms.uK.value=1;endP.visible=true});
  const rG=[0,1,2].map(rockGeo),rM=rockMat(LU),rocks=new Map();
  const bG=new SphereGeometry(1,24,16),bM=bubbleMat(),oT=o2Tex(),bubs=new Map();
  const small=innerWidth<700;const emb=emberPts(small?140:240,9,70);S.add(emb);
@@ -217,7 +228,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
   cam.updateMatrixWorld();cam.updateProjectionMatrix();
   /* lane half-width: lane edges at z=0 land on the 2D lane edges (pointer + collision maths stay the same) */
   const e0=proj(1,0,0),c0=proj(0,0,0);L=Math.max(.5,(g.lw/2)/Math.max(1,(e0.x-c0.x)));if(w!=null)L=api._L||L;else api._L=L;
-  const X=x=>(x-.5)*2*L,TR=Math.max(7,L*1.7),floorY=TR*.8*.35-TR*.8+.15;tun.scale.set(TR,1,TR*.8);tun.position.y=TR*.8*.35;endG.position.y=tun.position.y;endG.scale.setScalar(TR*2.2);endG.material.uniforms.uT.value=t;
+  const X=x=>(x-.5)*2*L,TR=Math.max(7,L*1.7),floorY=TR*.8*.35-TR*.8+.15;tun.scale.set(TR,1,TR*.8);tun.position.y=TR*.8*.35;endG.position.y=tun.position.y;endG.scale.setScalar(TR*2.2);endG.material.uniforms.uT.value=t;endP.position.y=tun.position.y;endP.scale.set(TR*1.45,TR*1.25,1);endP.material.uniforms.uT.value=t;
   tun.material.uniforms.uT.value=t;tun.material.uniforms.uS.value=t*VZ*(w!=null?1+w*3:1);rM.uniforms.uT.value=t;
   /* lights */const LP=LU.uLP.value,LC=LU.uLC.value;const hx=X(st.x);LP[0].set(hx,.7,.6);LC[0].setRGB(.55,.85,1.).multiplyScalar(2.2);
   LP[1].set(0,tun.position.y,-70);LC[1].setRGB(1.,.4,.1).multiplyScalar(60);for(let i=2;i<NLT;i++){LP[i].set(0,-99,0);LC[i].setRGB(0,0,0)}
@@ -246,7 +257,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
   R.render(S,cam);
   const hp=proj(X(st.x),0,0);
   return{hero:hp,gates:out,pop:x=>proj(X(x),0,0)}},
-  dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())});tunB.rt.dispose();R.dispose();cv.remove()}};
+  dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&(o.material.map&&o.material.map.dispose(),o.material.dispose())});tunB.rt.dispose();{const t=endP.material.uniforms.uTex.value;t&&t.dispose()}R.dispose();cv.remove()}};
  return api}
 
 /* =====================================================================================
@@ -300,15 +311,29 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
  const TA=WTH[o.from]||WTH.fire,TB=WTH[o.to]||WTH.wind,small=innerWidth<700;
  /* nebula: departure + destination themes baked once, cross-faded by progress; a nearer wisp layer for parallax */
  const nA=bake(R,nebBake(TA,1.3),1024,512,MirroredRepeatWrapping),nB=bake(R,nebBake(TB,7.7),1024,512,MirroredRepeatWrapping);nA.tex.wrapS=nB.tex.wrapS=MirroredRepeatWrapping;
- const neb=new Mesh(new PlaneGeometry(1,1),new ShaderMaterial({depthWrite:false,uniforms:{uT:{value:0},uK:{value:0},uA:{value:nA.tex},uB:{value:nB.tex},uFlash:{value:0},uFP:{value:new Vector3(.5,.5,0)},uFC:{value:col(TB.neb[1])}},
+ /* backdrop = the 2D version's painted planet art (art/bg/<el>.webp) put through a "deep space" filter (TUM 17 Dec 22:15):
+    darkened mid-tones, partly desaturated, cool shadows, vignette + fine stars; the baked nebula only adds a faint haze on top */
+ const ldr=new TextureLoader(),bgT=[null,null],bgK=[0,0];
+ const neb=new Mesh(new PlaneGeometry(1,1),new ShaderMaterial({depthWrite:false,uniforms:{uT:{value:0},uK:{value:0},uA:{value:nA.tex},uB:{value:nB.tex},uIA:{value:null},uIB:{value:null},uIK:{value:new Vector3(0,0,0)},uSc:{value:new Vector3(1,1,0)},uFlash:{value:0},uFP:{value:new Vector3(.5,.5,0)},uFC:{value:col(TB.neb[1])}},
   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform float uT,uK,uFlash;uniform vec3 uFP,uFC;uniform sampler2D uA,uB;varying vec2 vU;void main(){vec2 uv=vU*.9+vec2(.05,.05+uT*.0007);
-   vec3 c=mix(texture2D(uA,uv).rgb,texture2D(uB,uv).rgb,uK);float d=length((vU-uFP.xy)*vec2(1.6,1.));c+=uFC*uFlash*exp(-d*d*9.)*(.6+c*3.);gl_FragColor=vec4(c,1.);}`}));
+  fragmentShader:`uniform float uT,uK,uFlash;uniform vec3 uSc;uniform vec3 uFP,uFC,uIK;uniform sampler2D uA,uB,uIA,uIB;varying vec2 vU;
+   vec3 space(sampler2D t,vec2 q,vec3 n){q=vec2(q.x,.42+q.y*.58)+(n.rg-n.b)*.09;vec3 c=texture2D(t,q,3.2).rgb*.7+texture2D(t,q*1.03,1.).rgb*.3;/* sky part only, swirled by the nebula + soft-focused = painted gas clouds, not scenery */
+    float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,.8);c=pow(c,vec3(2.3))*.7;c/=1.+l*1.6;/* bright skies roll off into dark space */
+    c*=mix(vec3(1.),vec3(.8,.85,1.15),.35);c+=vec3(.003,.006,.016);return c;}
+   void main(){vec2 uv=vU*.9+vec2(.05,.05+uT*.0007);vec3 n=mix(texture2D(uA,uv).rgb,texture2D(uB,uv).rgb,uK);
+    float z=1.-uK*.06;vec2 q=(vU-.5)*z;q*=uSc.xy;q=q+.5+vec2(0.,uT*.0012);/* cover-fit the portrait art, slow drift + push-in */
+    vec3 ia=uIK.x>0.?space(uIA,q,n):n,ib=uIK.y>0.?space(uIB,q,n):n;vec3 c=mix(ia,ib,uK);
+    c+=n*.1;/* faint nebula haze only */
+    vec2 g=floor(vU*vec2(1400.,900.));float st=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);c+=pow(st,700.)*vec3(.9,.95,1.)*1.6;
+    vec2 vd=(vU-.5)*vec2(1.,1.2);c*=1.-smoothstep(.25,.75,length(vd))*.55;/* vignette */
+    float d=length((vU-uFP.xy)*vec2(1.6,1.));c+=uFC*uFlash*exp(-d*d*9.)*(.5+c*3.);gl_FragColor=vec4(c,1.);}`}));
+ [o.from,o.to].forEach((el,i)=>el&&ldr.load(`art/bg/${el}.webp`,t=>{if(dead){t.dispose();return}t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=MirroredRepeatWrapping;bgT[i]=t;
+  neb.material.uniforms[i?'uIB':'uIA'].value=t;const k=neb.material.uniforms.uIK.value;i?k.y=1:k.x=1}));
  neb.position.set(0,0,-600);S.add(neb);
  const wisp=new Mesh(new PlaneGeometry(1,1),new ShaderMaterial({depthWrite:false,transparent:true,blending:AdditiveBlending,uniforms:{uT:{value:0},uK:{value:0},uA:{value:nA.tex},uB:{value:nB.tex}},
   vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform float uT,uK;uniform sampler2D uA,uB;varying vec2 vU;void main(){vec2 uv=vU*1.7+vec2(.3,uT*.004);vec3 c=mix(texture2D(uA,uv).rgb,texture2D(uB,uv).rgb,uK);
-   float l=max(c.r,max(c.g,c.b));float a=smoothstep(.1,.45,l)*.5*smoothstep(0.,.2,vU.x)*(1.-smoothstep(.8,1.,vU.x))*smoothstep(0.,.25,vU.y)*(1.-smoothstep(.7,1.,vU.y));gl_FragColor=vec4(c*a,a);}`}));
+   float l=max(c.r,max(c.g,c.b));float a=smoothstep(.1,.45,l)*.16*smoothstep(0.,.2,vU.x)*(1.-smoothstep(.8,1.,vU.x))*smoothstep(0.,.25,vU.y)*(1.-smoothstep(.7,1.,vU.y));gl_FragColor=vec4(c*a,a);}`}));
  wisp.position.set(0,0,-260);S.add(wisp);
  /* star stream */
  const N=small?500:900,sg=new BufferGeometry(),sp=new Float32Array(N*3),ss=new Float32Array(N);const rs=i=>{const a=Math.random()*6.283,r=6+Math.random()*90;sp[i*3]=Math.cos(a)*r;sp[i*3+1]=Math.sin(a)*r*.8}
@@ -320,7 +345,7 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
  const stars=new Points(sg,sm);stars.frustumCulled=false;S.add(stars);
  /* themed sun: lights the planets and asteroids */
  const sun=new Mesh(new PlaneGeometry(1,1),sunMat(TB.sun));sun.position.set(-190,58,-560);sun.scale.setScalar(300);S.add(sun);
- const sunDir=new Vector3();
+ const sunDir=new Vector3(),tmpV=new Vector3();
  const mkPl=(el,seed)=>{const g=new Group(),m=new Mesh(new SphereGeometry(1,64,40),planetMat(el,seed,R)),a=new Mesh(new SphereGeometry(1.3,48,28),atmoMat(el));g.add(m,a);S.add(g);return{g,m,a}};
  const A=mkPl(o.from||'fire',3.1),B=mkPl(o.to||'wind',8.7);B.m.material.uniforms.uDim.value=.85;
  /* theme particles */
@@ -336,7 +361,7 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
  const rift=new Mesh(new PlaneGeometry(1,1),riftMat(TB.neb[0],TB.neb[1],'#ffffff'));rift.position.z=-260;rift.visible=false;S.add(rift);
  let W=1,H=1,dead=false;/* vanishing point at 22% from the top: forward = up the screen, like the 2D minigame */
  const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(DPR(W<700?1.5:1));R.setSize(W,H,false);cam.aspect=W/(H*1.56);cam.fov=W<H?78:62;cam.setViewOffset(W,H*1.56,0,H*.56,W,H);cam.updateProjectionMatrix();
-  const h=2*600*Math.tan(cam.fov*Math.PI/360);neb.scale.set(h*cam.aspect*1.25,h*1.15,1);neb.position.y=-h*.12;const h2=2*260*Math.tan(cam.fov*Math.PI/360);wisp.scale.set(h2*cam.aspect*1.4,h2*1.3,1);wisp.position.y=-h2*.12};size();addEventListener('resize',size);
+  const h=2*600*Math.tan(cam.fov*Math.PI/360);neb.scale.set(h*cam.aspect*1.25,h*1.15,1);{const pa=(h*cam.aspect*1.25)/(h*1.15),ia=.667;neb.material.uniforms.uSc.value.set(pa>ia?1:pa/ia,pa>ia?ia/pa:1,0)}neb.position.y=-h*.12;const h2=2*260*Math.tan(cam.fov*Math.PI/360);wisp.scale.set(h2*cam.aspect*1.4,h2*1.3,1);wisp.position.y=-h2*.12};size();addEventListener('resize',size);
  let last=0,nextBolt=2,boltT=0;const api={render(s,cfg){if(dead)return;const t=s.t,dt=Math.max(0,Math.min(.05,t-last));last=t;const pr=Math.min(1,t/cfg.dur),od=s.ship&&s.ship.od>0,sprint=t>=cfg.p3||s.state==='done'||s.state==='warping',run=s.state==='idle'?.25:1;
   const sx=s.ship&&s.W?(s.ship.x/s.W-.5):0;cam.position.set(sx*3,0,0);cam.rotation.set(0,0,-sx*.04);
   const k=Math.min(1,Math.max(0,(pr-.15)/.55));neb.material.uniforms.uK.value=k*k*(3-2*k);wisp.material.uniforms.uK.value=neb.material.uniforms.uK.value;neb.material.uniforms.uT.value=t;wisp.material.uniforms.uT.value=t;
@@ -349,7 +374,7 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
   /* the planet you leave slides out past the bottom-left; the destination rises from the vanishing point on the right and grows */
   const ea=Math.min(1,t/16);A.g.position.set(-38-ea*30,-30-ea*40,-90+ea*70);A.g.scale.setScalar(30);A.m.rotation.y=t*.05;A.m.material.uniforms.uT.value=t;A.g.visible=ea<1;
   const eb=pr*pr;B.g.position.set(40+eb*30,14+eb*8,-420+eb*230);B.g.scale.setScalar(14+eb*18);B.m.rotation.y=t*.06;B.m.material.uniforms.uT.value=t;
-  [A,B].forEach(P=>{sunDir.copy(sun.position).sub(P.g.position).normalize();P.m.material.uniforms.uL.value.copy(sunDir);P.a.material.uniforms.uL.value.copy(sunDir)});
+  [A,B].forEach(P=>{sunDir.copy(sun.position).sub(P.g.position).normalize().add(tmpV.copy(cam.position).sub(P.g.position).normalize().multiplyScalar(.85)).normalize();/* 3/4 lit from the viewer's side */P.m.material.uniforms.uL.value.copy(sunDir);P.a.material.uniforms.uL.value.copy(sunDir)});
   asts.forEach(m=>{const u=m.userData;u.z+=v*.55*dt;if(u.z>6){u.z-=420;u.y=(Math.random()-.5)*60}m.position.set(u.x,u.y,u.z);m.scale.setScalar(u.s);m.rotation.set(u.r+t*u.rv,u.r*1.3+t*u.rv*.7,0);
    sunDir.copy(sun.position).sub(m.position).normalize();m.material.uniforms.uL.value.copy(sunDir)});if(asts[0])asts[0].material.uniforms.uSun.value=col(TB.sun);
   if(ribbon){ribbon.material.uniforms.uT.value=t*(sprint?3:1);ribbon.material.uniforms.uA.value=.9*run}
@@ -359,7 +384,7 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
   const ta=sprint?Math.min(1,(t-cfg.p3)/3):0;tunnel.material.uniforms.uA.value=ta*1.3;tunnel.material.uniforms.uT.value=t*(1+ta);B.g.visible=ta<1;if(ribbon)ribbon.visible=ta<1;
   rift.visible=sprint;rift.material.uniforms.uT.value=t;const rk=(s.state==='done'||s.state==='warping'?1.9:1)*(.94+.05*Math.sin(t*8));rift.scale.setScalar(70*rk*Math.min(1,.4+ta));
   R.render(S,cam)},
-  dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});nA.rt.dispose();nB.rt.dispose();{const c=PLC.get(R)||{};for(const k in c)c[k].rt.dispose();PLC.delete(R)}R.dispose();cv.remove()}};
+  dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});nA.rt.dispose();nB.rt.dispose();bgT.forEach(t=>t&&t.dispose());{const c=PLC.get(R)||{};for(const k in c)c[k].rt.dispose();PLC.delete(R)}R.dispose();cv.remove()}};
  return api}
 
 window.TFX={flight,warpBg,LOOK,ok:(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};

@@ -76,7 +76,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
  ${jrNova('friendly',t3on?'พื้นเรืองแดง = ไฟจะปะทุ! หลบด้วยนะคะ':'หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
- const T3=jr3d(el,opts);/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
+ const T3=jr3d(el,opts,jrImg(from&&from.bg||L.bg0));/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
  const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
  const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
