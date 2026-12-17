@@ -206,6 +206,33 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
  const rG=[0,1,2].map(rockGeo),rM=rockMat(LU),rocks=new Map();
  const bG=new SphereGeometry(1,24,16),bM=bubbleMat(),oT=o2Tex(),bubs=new Map();
  const small=innerWidth<700;const emb=emberPts(small?140:240,9,70);S.add(emb);
+ /* rock shatter (TUM 17 Dec 22:43 "สมจริงสุดๆ"): real lit 3D chunks of the same basalt (lava veins) flying out with gravity + floor bounce,
+    a fireball that cools into dark smoke, a burst of sparks and a short orange point light */
+ const FR=[],PF=[],BL=[];const NB=small?120:220,bg=new BufferGeometry(),bp=new Float32Array(NB*3).fill(-999),bs=new Float32Array(NB),bv=new Float32Array(NB*3),bl=new Float32Array(NB);for(let i=0;i<NB;i++)bs[i]=.5+Math.random()*1.2;
+ bg.setAttribute('position',new BufferAttribute(bp,3));bg.setAttribute('sz',new BufferAttribute(bs,1));const bpt=new Points(bg,emberPts(1,1,1,'#fff1b0','#ff6a1a',70).material);bpt.frustumCulled=false;S.add(bpt);let bi=0;
+ const puffMat=()=>new ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uK:{value:0},uA:{value:1},uS:{value:Math.random()*9}},vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:NOISE+`uniform float uK,uA,uS;varying vec2 vU;void main(){float n=fbm(vec3(vU*2.2,uS+uK*1.5));float r=length(vU)+n*.35;float m=1.-smoothstep(.35,1.,r);
+   vec3 fire=mix(vec3(1.,.95,.75),vec3(1.,.42,.08),smoothstep(0.,.6,r+uK*.8));vec3 smoke=mix(vec3(.16,.12,.1),vec3(.06,.05,.05),n*.5+.5);float fk=smoothstep(.05,.45,uK);vec3 c=mix(fire*(1.6-uK),smoke,fk);
+   float a=m*uA*mix(1.,.75,fk);gl_FragColor=vec4(c*a,a*mix(.9,1.,fk));}`,blending:NormalBlending});
+ const v3=new Vector3();
+ function burst(x,y,z,sc,bat){/* x,y,z world, sc = rock world radius */const n=bat?0:(small?10:16);
+  for(let i=0;i<n;i++){let f=FR.find(o=>o.l<=0);if(!f){if(FR.length>=64)break;const m=new Mesh(rG[FR.length%3],rM);S.add(m);f={m,v:new Vector3(),w:new Vector3(),l:0};FR.push(f)}
+   const a=Math.random()*6.283,u=Math.random()*.9+.1,sp=(2.5+Math.random()*5)*Math.max(.6,sc);f.v.set(Math.cos(a)*sp*u,(1.5+Math.random()*4.5)*Math.max(.7,sc),Math.sin(a)*sp*.7+1.5);
+   f.w.set((Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14);const k=sc*(.16+Math.random()*.3);f.m.scale.set(k*(.7+Math.random()*.6),k*(.45+Math.random()*.4),k*(.6+Math.random()*.6));
+   f.m.position.set(x+(Math.random()-.5)*sc*.6,y+(Math.random()-.5)*sc*.6,z+(Math.random()-.5)*sc*.4);f.m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);f.s0=f.m.scale.clone();f.l=f.L=.9+Math.random()*.5;f.m.visible=true}
+  for(let i=0;i<(bat?2:3);i++){let p=PF.find(o=>o.l<=0);if(!p){if(PF.length>=18)break;const m=new Mesh(new PlaneGeometry(1,1),puffMat());S.add(m);p={m,l:0};PF.push(p)}
+   p.m.position.set(x+(Math.random()-.5)*sc*.5,y+sc*(.1+i*.25),z+.2*i);p.s=sc*(1.4+i*.5);p.l=p.L=.75+i*.25;p.vy=sc*(.8+i*.6);p.m.material.uniforms.uS.value=Math.random()*9;p.m.visible=true}
+  const ne=bat?26:40;for(let i=0;i<ne;i++){const j=bi=(bi+1)%NB;bp[j*3]=x;bp[j*3+1]=y;bp[j*3+2]=z;const a=Math.random()*6.283,sp=3+Math.random()*9;bv[j*3]=Math.cos(a)*sp;bv[j*3+1]=2+Math.random()*7;bv[j*3+2]=Math.sin(a)*sp*.6+2;bl[j]=.5+Math.random()*.6}
+  BL.push({x,y:y+sc*.4,z,l:.32})}
+ function fxStep(dt,floorY,LP,LC,li){const fz=VZ*dt;
+  FR.forEach(f=>{if(f.l<=0)return;f.l-=dt;const m=f.m;f.v.y-=18*dt;m.position.x+=f.v.x*dt;m.position.y+=f.v.y*dt;m.position.z+=f.v.z*dt+fz;
+   const lo=floorY+m.scale.y*.6;if(m.position.y<lo){m.position.y=lo;f.v.y*=-.32;f.v.x*=.6;f.v.z*=.6;f.w.multiplyScalar(.6)}m.rotation.x+=f.w.x*dt;m.rotation.y+=f.w.y*dt;m.rotation.z+=f.w.z*dt;
+   const k=f.l<.25?Math.max(0,f.l/.25):1;m.scale.copy(f.s0).multiplyScalar(k);if(f.l<=0||m.position.z>14)m.visible=false,f.l=0});
+  PF.forEach(p=>{if(p.l<=0)return;p.l-=dt;const k=1-p.l/p.L;p.m.position.z+=fz;p.m.position.y+=p.vy*dt;p.vy*=.96;p.m.scale.setScalar(p.s*(.55+1.3*k));p.m.lookAt(cam.position);
+   const u=p.m.material.uniforms;u.uK.value=k;u.uA.value=Math.min(1,k*8)*(1-k);if(p.l<=0)p.m.visible=false});
+  for(let i=0;i<NB;i++){if(bl[i]<=0){if(bp[i*3+1]>-900)bp[i*3+1]=-999;continue}bl[i]-=dt;bv[i*3+1]-=12*dt;bp[i*3]+=bv[i*3]*dt;bp[i*3+1]+=bv[i*3+1]*dt;bp[i*3+2]+=bv[i*3+2]*dt+fz;if(bp[i*3+1]<floorY){bp[i*3+1]=floorY;bv[i*3+1]*=-.3}if(bl[i]<=0)bp[i*3+1]=-999}
+  bg.attributes.position.needsUpdate=true;bpt.material.uniforms.uPx.value=R.getPixelRatio()*(H/800);bpt.material.uniforms.uT.value=performance.now()/1000;
+  for(let i=BL.length-1;i>=0;i--){const b=BL[i];b.l-=dt;b.z+=fz;if(b.l<=0){BL.splice(i,1);continue}if(li<NLT){LP[li].set(b.x,b.y,b.z);LC[li].setRGB(1.,.55,.2).multiplyScalar(14*b.l/.32);li++}}}
  /* fire eruptions: pool of vent + flame meshes */
  const fires=new Map(),vG=new PlaneGeometry(1,1),fG=new PlaneGeometry(1,1);fG.translate(0,.5,0);
  const getFire=i=>{let f=fires.get(i);if(!f){const vent=new Mesh(vG,ventMat());vent.rotation.x=-Math.PI/2;const fl=new Mesh(fG,flameMat(i*3.7+1.3));const fl2=new Mesh(fG,flameMat(i*5.1+9.2));S.add(vent,fl,fl2);f={vent,fl,fl2};fires.set(i,f)}return f};
@@ -238,6 +265,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
    const hgt=(0-floorY+1.7)*er,fw=.8*L*(1+.12*Math.sin(t*9+f.ph));[F.fl,F.fl2].forEach((m,j)=>{m.visible=vis&&er>.01;m.position.set(x+(j?.05:-.05),floorY,z+(j?.12:-.12));m.scale.set(fw*(j?.8:1.1),Math.max(.01,hgt*(j?1.05:.92)),1);
     m.rotation.set(0,Math.atan2(cam.position.x-m.position.x,cam.position.z-m.position.z),0);m.material.uniforms.uT.value=t+f.ph+j;m.material.uniforms.uE.value=fade*Math.min(1,ek*1.2)});
    if(li<NLT&&z>-40&&z<6){LP[li].set(x,floorY+1.6*er+.4,z);LC[li].setRGB(1.,.42,.1).multiplyScalar(warn*1.2+ek*7*fade);li++}});
+  /* breaks queued by the game (heavy slash) -> 3D shatter */(st.brk3||[]).splice(0).forEach(q=>{const s=.054*(q.s||1)*2*L*1.25;burst(X(q.x),q.bat?1.1:s*.15+s*.3,-q.dtt*VZ,q.bat?s*.7:s,q.bat)});fxStep(st._rdt||.016,floorY,LP,LC,li);
   /* rocks: z from the time until they reach the hero row; visible ~2.6 s ahead instead of 0.9 s in 2D */
   st.rocks.forEach((r,i)=>{const dt=r.t-t,z=-dt*VZ;if(z<-46||z>3){const m=rocks.get(i);if(m)m.visible=false;return}let m=rocks.get(i);
    if(!m){m=new Mesh(rG[i%3],rM);S.add(m);rocks.set(i,m)}m.visible=!r.brk&&!(r.hit&&Math.floor(t*14)%2);const s=.054*(r.s||1)*2*L*1.25;m.scale.setScalar(s);m.position.set(X(r.x),s*.15,z);
