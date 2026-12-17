@@ -2685,6 +2685,155 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 /* blink: closed-eye frame for 130 ms every 2.5-5.5 s, sometimes a double blink (same rhythm as No.37 on the bridge, js/c37.js) */
 if(typeof window!=='undefined'&&window.setTimeout&&typeof document!=='undefined')(function hsBlink(){setTimeout(()=>{const a=S.screen==='story'&&!document.hidden&&document.querySelectorAll('#app .hs-act .hs-blink');
  if(a&&a.length){const on=v=>a.forEach(e=>e.parentNode.classList.toggle('bl',v));on(true);setTimeout(()=>on(false),130);if(Math.random()<.2)setTimeout(()=>{on(true);setTimeout(()=>on(false),120)},300)}hsBlink()},2500+Math.random()*3000)})();
+/* PLANET JOURNEY prototype (TUM 17 Dec 2026, thread "Make planet runs feel like a journey"; mockup /mnt/project-files/journey/).
+   The run should feel like travelling across the planet, not "fight, next, fight". On planets listed in JR_PL (Star Hoard only, not Trial/training zones):
+   - Star map: every node is a named place (JR_PL names) with its own fight scene. Event nodes are cut (they were a one-way O₂ pump in Star Hoard);
+     O₂ now comes from flying well. Floors: 10 (TUM 17 Dec), ?fl=8 to try a shorter run.
+   - "🚀 ออกเดินทาง" (SPACE, or tap a lit node) = an 8 s flight (?jrd=seconds): steer No.37 (← → / A D / mouse / drag), SPACE = dash,
+     dodge lava rocks (HP −1, never below 1), catch O₂ bubbles (+2 each, no hit = +4 more), then fly into one of the rift gates
+     = the next places you can reach. Gate label says only what waits there (TUM 17 Dec: no reward text).
+   - Arrival card (place name + the enemy, large) for ~2 s, then the fight starts on that place's scene.
+   - ?jr=0 turns all of it off (old node map). window.__auto (playtest bot) never flies. 2-Sec Retry (campQuick) skips the first flight. */
+const JR_Q=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new URLSearchParams('')}})();
+const JR_PL={ignis:{bg0:'fire_crater',
+  fight:[['ทุ่งเถ้าถ่าน','fire_crater'],['สะพานลาวา','fire_crater'],['ปากปล่องลาวา','fire_crater'],['โรงหลอมร้าง','fire_forge'],['เหมืองร้าง','fire_forge'],['ถ้ำผลึกไฟ','fire_ruins'],['หุบควัน','fire_crater'],['ลานหินหลอม','fire_ruins'],['ลานอนุสรณ์','fire_ruins'],['ธารแมกมา','fire_crater'],['เตาหลอมใหญ่','fire_forge'],['หอเฝ้าไฟ','fire_ruins']],
+  elite:[['ป้อมยาม','fire_forge'],['ประตูเหล็ก','fire_forge'],['ค่ายทหารเพลิง','fire_ruins']],
+  gate:[['ซากวิหารเพลิง','fire_ruins'],['หอนาฬิกาทราย','fire_ruins'],['แท่นบูชาเวลา','fire_ruins']],
+  crew:[['ห้องขังใต้ดิน','fire_forge'],['ยานชูชีพตก','fire_crater']],
+  rest:[['ค่ายพักผู้รอด','fire_ruins'],['บ่อน้ำร้อน','fire_crater']],
+  boss:[['ป้อมสการ์เล็ต','fire_crater']]}};
+const JR_WHAT={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['★','ช่วยลูกเรือ'],rest:['✚','จุดพัก'],boss:['⬢','บอส']};
+const JR_COL={fight:['#ff3d7a','#ffb23a','#ff7ae0'],elite:['#ff2e3e','#ff9a3a','#ffd0a0'],gate:['#8a4dff','#5ad8ff','#d68bff'],crew:['#ffd23a','#fff3a0','#ff9a3a'],rest:['#2ee8a0','#bfffe0','#38f2ff'],boss:['#ff2e3e','#ffb23a','#a03cff']};
+const jrPlanet=pi=>{const pl=PLANETS[pi];return HOARD&&JR_Q.get('jr')!=='0'&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
+const jrOn=run=>!!(run&&!run.train&&run.jr&&jrPlanet(run.pi));
+const JR_FL=()=>{const v=+JR_Q.get('fl');return v>=4&&v<=14?Math.round(v):10};
+const JR_DUR=()=>{const v=+JR_Q.get('jrd');return v>=3&&v<=30?v:8};
+/* map: same shape rules as genMap (floor 1 = 2 fights, next-to-last = rest + fights, last = boss), no event nodes, any floor count */
+function jrGenMap(seed,pi){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss),pool=IDS.filter(id=>CARDS[id].r<=2&&!bossIds.includes(id)&&!STARTER.includes(id)),
+ lost=shuffle(r,pool.filter(id=>!P.own[id])).concat(shuffle(r,pool.filter(id=>P.own[id])));let ci=0;
+ const W=[['fight',40],['elite',14],['rest',9],['gate',10],['crew',7]],NL=JR_FL();
+ for(let k=0;k<NL;k++){const n=k===NL-1?1:k===0?2:2+Math.floor(r()*2),row=[];
+  for(let j=0;j<n;j++){let t;if(k===NL-1)t='boss';else if(k===0)t='fight';else if(k===NL-2)t=j===0?'rest':pick(r,['fight','fight','gate']);
+   else{const w=W.filter(([x])=>!(x==='elite'&&k<2)&&!(x==='rest'&&k<3)&&!(x==='crew'&&k<2));t=wpick(r,w,x=>x[1])[0]}
+   row.push({t,x:Math.max(.14,Math.min(.86,(j+1)/(n+1)+(n>1?.1:.16)*Math.sin(k*1.05))),nx:[]})}G.push(row)}/* TUM UI rule 2: winding path, not a grid */
+ const c0=Math.max(1,Math.round(NL*.3)),c1=Math.max(c0+1,Math.round(NL*.7));
+ if(!G.slice(c0,c1).some(row=>row.some(n=>n.t==='crew'))){const row=G[c0+Math.floor(r()*(c1-c0))];row[Math.floor(r()*row.length)].t='crew'}
+ for(let k=0;k<G.length-1;k++){const a=G[k],b=G[k+1];a.forEach((n,j)=>{const m=a.length>1?Math.round(j*(b.length-1)/(a.length-1)):0;n.nx.push(m);const o=m+(r()<.5?1:-1);if(r()<.5&&o>=0&&o<b.length&&!n.nx.includes(o))n.nx.push(o)});
+  b.forEach((_,m)=>{if(!a.some(n=>n.nx.includes(m))){let bj=0,bd=9;a.forEach((n,j)=>{const d=Math.abs(n.x-b[m].x);if(d<bd){bd=d;bj=j}});a[bj].nx.push(m)}})}
+ const L=jrPlanet(pi),used={};
+ G.forEach(row=>row.forEach(n=>{if(n.t==='crew')n.face=lost[ci++%lost.length];const l=L[n.t]||L.fight,u=used[n.t]=used[n.t]||shuffle(r,l.map((_,i)=>i)),p=l[u.length?u.shift():Math.floor(r()*l.length)];n.nm=p[0];n.bg=p[1]}));return G}
+{const g0=genMap;genMap=function(seed,pi,train){if(!train&&jrPlanet(pi)&&!window.__auto){const G=jrGenMap(seed,pi);G.jr=1;return G}return g0.apply(this,arguments)}}
+{const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run;if(run&&run.G&&run.G.jr&&run.pi===pi&&!run.train)run.jr=1;return out}}
+/* fight scene = the place you flew to */
+{const b0=hBgPick;hBgPick=function(el,type){const run=S.run;if(run&&run.jbg){const v=run.jbg;run.jbg=null;return run.bgl=v}return b0.apply(this,arguments)}}
+const jrNext=run=>{const a=run.at,k=a?a[0]+1:0;if(!run.G[k])return[];return run.G[k].map((n,j)=>({n,j,k})).filter(o=>canGo(o.k,o.j))};
+const jrNm=n=>TX(n.nm||(NICO[n.t]||['',''])[1]);
+const jrImg=bg=>`art/bg/fight/${bg}.webp`;
+/* star-map side card (left column on PC wide map, under the map on phones) */
+function jrSide(run){if(!jrOn(run))return'';const a=run.at,cur=a&&run.G[a[0]][a[1]],nx=jrNext(run),pl=PLANETS[run.pi];
+ const nl=nx.length?jrMapLine(run,nx):null,card=(o,i)=>{const w=JR_WHAT[o.n.t]||JR_WHAT.fight,c=JR_COL[o.n.t]||JR_COL.fight;return`<button class="jr-fk${i===0?' pick':''}" style="--c1:${c[0]};--c2:${c[1]}" data-a="jrgo" data-j="${o.j}"><i style="background-image:url(${jrImg(o.n.bg)})"></i><span><b>${w[0]} ${E(jrNm(o.n))}</b><small>${TX(w[1])}</small></span></button>`};
+ return`<section class="jr-side" data-box>${cur?`<div class="jr-here"><i style="background-image:url(${jrImg(cur.bg)})"></i><span><small>${TX('ตอนนี้อยู่ที่')}</small><b>${E(jrNm(cur))}</b></span></div>`:`<div class="jr-here"><i style="background-image:url(art/maps/${pl.id}.webp)"></i><span><small>${TX('จุดลงจอด')}</small><b>${E(TX(pl.n))}</b></span></div>`}
+ ${nx.length?`<h3>${TX('บินไปไหนดี?')}</h3><div class="jr-forks">${nx.map(card).join('')}</div>${jrNova(nl[0],nl[1])}<div class="jr-go"><button class="jr-gobtn" data-a="jrgo">🚀 ${TX('ออกเดินทาง')}<kbd class="k-keycap">SPACE</kbd></button></div>`:''}</section>`}
+/* NOVA host (TUM UI rule 5): short live line from the real run state, cream bubble bottom-left */
+const jrNova=(mood,txt,cls)=>`<div class="jr-nova ${cls||''}"><img src="art/nova/${mood}.webp" alt=""><p>${E(TX(txt))}</p></div>`;
+function jrMapLine(run,nx){const f=run.jfly,t=o2Tier(run);if(!run.at)return['happy','ลงจอดแล้วค่ะ! เลือกประตูแรก แล้วบินไปเลย'];if(nx.some(o=>o.n.t==='boss'))return['worried','ป้อมสการ์เล็ตอยู่ข้างหน้าแล้ว! เตรียมใจนะคะ'];
+ if(t==='low'||t==='crit'||t==='empty')return['panic',nx.some(o=>o.n.t==='rest')?'O₂ ใกล้หมด! แวะจุดพักข้างหน้าเถอะค่ะ':'O₂ ใกล้หมด! เก็บฟองฟ้าระหว่างบินเยอะๆ นะ'];
+ if(nx.some(o=>o.n.t==='elite'))return['thinking','ทางนั้นมีหัวหน้านะคะ แรงกว่าปกติ แต่รางวัลดีกว่า'];if(f&&!f.hits)return['thumbsup','รอบที่แล้วบินไม่โดนหินเลย สุดยอดค่ะ!'];return['friendly','หลบหินลาวา เก็บฟองฟ้า แล้วบินเข้าประตูนะคะ']}
+/* ---------------- flight ---------------- */
+const JR_IMG={};const jrIm=src=>{let i=JR_IMG[src];if(!i){i=JR_IMG[src]=new Image();i.src=src}return i};
+let JF=null;
+function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(run);if(!opts.length)return;try{ac()}catch(e){}
+ const L=jrPlanet(run.pi),from=run.at?run.G[run.at[0]][run.at[1]]:null,dur=JR_DUR(),pl=PLANETS[run.pi];
+ const el=document.createElement('div');el.id='jrfly';el.className='jrfly';
+ el.innerHTML=`<canvas></canvas><div class="jr-wing l"><div class="jr-pan"><div class="jr-prog"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b class="jr-sec">${dur} ${TX('วิ')}</b></div><div class="jr-bar"><i></i></div></div>
+  <div class="jr-pan jr-kv"><span>🫧 O₂</span><b class="jr-o2">${run.o2}</b><em class="jr-o2g"></em></div><div class="jr-pan jr-kv"><span>HP</span><b class="jr-hp">${run.hp}/${run.max}</b></div>
+  <div class="jr-pan jr-ctl"><div><kbd class="k-keycap">←</kbd><kbd class="k-keycap">→</kbd> / ${TX('เมาส์')} ${TX('บินซ้ายขวา')}</div><div><kbd class="k-keycap">SPACE</kbd> ${TX('พุ่งหลบ')}</div></div></div>
+ <div class="jr-wing r"><div class="jr-pan jr-tip">${TX('บินเข้า')}<b>${TX('ประตู')}</b>${TX('ที่อยากไป')}<br>${TX('เก็บ')}<b class="g">${TX('ฟอง O₂')}</b> ${TX('ระหว่างทาง')}<br>${TX('ชน')}<b class="r">${TX('หินลาวา')}</b> = HP −1</div></div>
+ <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
+ ${jrNova('friendly','หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
+ document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
+ const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
+ const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
+ const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
+ const st={t:0,x:.5,vx:0,tx:null,keys:{},dash:0,dcd:0,dir:0,inv:0,hits:0,o2:0,rocks:[],bubs:[],sparks:[],streak:[],sp:0,done:false,last:performance.now(),seed:Math.random()*1e4};
+ JF={el,st};
+ /* scripted spawns: rocks and bubbles across the lane, never inside the last 1.6 s (gate approach) */
+ const rr=(()=>{let s=Math.floor(st.seed)||1;return()=>((s=(s*16807)%2147483647)/2147483647)})();
+ for(let t=1;t<dur-1.8;t+=.55+rr()*.35){st.rocks.push({t,x:.12+rr()*.76,s:.85+rr()*.4,k:rr()<.5?0:1,r:rr()*6,hit:0})}
+ for(let t=1.25;t<dur-1.7;t+=1.05+rr()*.4){st.bubs.push({t,x:.12+rr()*.76,got:0})}
+ for(let i=0;i<14;i++)st.streak.push({x:rr(),y:rr(),l:.05+rr()*.08,v:.9+rr()*.8});
+ const sz=()=>{const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cx.setTransform(d,0,0,d,0,0)};sz();addEventListener('resize',sz);
+ const lane=()=>{const W=innerWidth,H=innerHeight,port=W<H*1.05,lw=port?W:Math.min(W,Math.round(H*.63));return{W,H,lw,lx:(W-lw)/2,port}};
+ const kd=e=>{if(!JF)return;const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')st.keys.l=1;else if(k==='ArrowRight'||k==='d'||k==='D')st.keys.r=1;else if(e.code==='Space'&&!e.repeat){jrDash(st)}else return;e.preventDefault();e.stopPropagation();st.tx=null},
+  ku=e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')st.keys.l=0;if(k==='ArrowRight'||k==='d'||k==='D')st.keys.r=0},
+  pm=e=>{const g=lane();st.tx=Math.max(.06,Math.min(.94,(e.clientX-g.lx)/g.lw))},
+  pd=e=>{pm(e);if(e.pointerType==='mouse'&&e.button===0)jrDash(st)};
+ addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);cv.addEventListener('pointermove',pm);cv.addEventListener('pointerdown',pd);
+ const hud=()=>{el.querySelectorAll('.jr-o2').forEach(n=>n.textContent=Math.min(run.o2max||100,run.o2+st.o2));el.querySelectorAll('.jr-o2g').forEach(n=>n.textContent=st.o2?'+'+st.o2:'');const h=el.querySelector('.jr-hp');if(h)h.textContent=`${Math.max(1,run.hp-st.hits)}/${run.max}`;
+  const p=Math.min(1,st.t/dur);el.querySelectorAll('.jr-bar i').forEach(n=>n.style.width=(p*100)+'%');const s=el.querySelector('.jr-sec');if(s)s.textContent=Math.max(0,Math.ceil(dur-st.t))+' '+TX('วิ')};
+ const end=g=>{if(st.done)return;st.done=true;removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',sz);
+  const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length};
+  try{tone(660,.08,'sine',.05,990);tone(990,.14,'sine',.05,1480,.08)}catch(e){}
+  el.classList.add('out');setTimeout(()=>{el.remove();JF=null;jrArrive(g.o)},380)};
+ const frame=now=>{if(!JF||st.done)return;const dt=Math.min(.05,(now-st.last)/1000);st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
+  const gi=jrGateHit(st,dur,gates);if(gi>=0)return end(gates[gi]);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.inv,.3);st.dir=st.keys.l?-1:st.keys.r?1:st.tx!=null?Math.sign(st.tx-st.x)||1:(st.vx<0?-1:1);try{tone(420,.06,'triangle',.04,760)}catch(e){}}
+function jrStep(st,dt,g,dur,gates){const sp=(st.keys.r?1:0)-(st.keys.l?1:0);
+ if(sp)st.vx+=sp*6*dt;else if(st.tx!=null)st.vx+=(st.tx-st.x)*28*dt-st.vx*6*dt;st.vx*=Math.pow(.02,dt);st.vx=Math.max(-1.3,Math.min(1.3,st.vx));
+ if(st.dash>0){st.dash-=dt;st.x+=st.dir*2.6*dt}st.dcd=Math.max(0,st.dcd-dt);st.inv=Math.max(0,st.inv-dt);st.x=Math.max(.06,Math.min(.94,st.x+st.vx*dt));
+ const hy=.8,fall=1.1;/* lane heights per second */
+ st.rocks.forEach(o=>{const y=hy-(o.t-st.t)*fall;o.y=y;if(!o.hit&&Math.abs(y-hy)<.045&&Math.abs(o.x-st.x)<.085*o.s&&st.inv<=0){o.hit=1;st.hits++;st.inv=.9;st.shake=.35;try{tone(140,.18,'sawtooth',.06,70)}catch(e){}}});
+ st.bubs.forEach(o=>{const y=hy-(o.t-st.t)*fall;o.y=y;if(!o.got&&Math.abs(y-hy)<.06&&Math.abs(o.x-st.x)<.09){o.got=1;st.o2+=2;st.pop=(st.pop||[]).concat([{x:o.x,y:hy,t:0}]);try{tone(880,.06,'sine',.05,1320)}catch(e){}}});
+ st.streak.forEach(s=>{s.y+=s.v*1.6*dt;if(s.y>1.1){s.y=-.1;s.x=Math.random()}});st.shake=Math.max(0,(st.shake||0)-dt);(st.pop||[]).forEach(p=>p.t+=dt)}
+const jrGateY=(st,dur)=>{const a=Math.max(0,Math.min(1,(st.t-(dur-1.6))/1.6));return{y:.2+a*a*(.8-.2),s:1+a*a*.45,a}};
+function jrGateHit(st,dur,gates){if(st.t<dur)return-1;let b=0,bd=9;gates.forEach((g,i)=>{const d=Math.abs(g.fx-st.x);if(d<bd){bd=d;b=i}});return b}
+function jrDraw(cx,st,g,dur,gates,A){const{W,H,lw,lx,port}=g;cx.save();cx.clearRect(0,0,W,H);cx.fillStyle='#120606';cx.fillRect(0,0,W,H);
+ if(st.shake>0)cx.translate((Math.random()-.5)*14*st.shake,(Math.random()-.5)*14*st.shake);
+ cx.save();cx.beginPath();cx.rect(lx,0,lw,H);cx.clip();
+ const im=A.bgI;if(im.complete&&im.naturalWidth){const s=Math.max(lw/im.naturalWidth,H/im.naturalHeight)*(1.04+st.t*.012),iw=im.naturalWidth*s,ih=im.naturalHeight*s;cx.drawImage(im,lx+(lw-iw)/2,(H-ih)*.35,iw,ih)}/* slow push-in = forward motion */
+ const vg=cx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(0,0,0,.35)');vg.addColorStop(.3,'rgba(0,0,0,0)');vg.addColorStop(.75,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.3)');cx.fillStyle=vg;cx.fillRect(lx,0,lw,H);
+ cx.strokeStyle='rgba(255,240,220,.55)';cx.lineWidth=2;st.streak.forEach(s=>{cx.beginPath();cx.moveTo(lx+s.x*lw,s.y*H);cx.lineTo(lx+s.x*lw,(s.y-s.l)*H);cx.stroke()});
+ const U=Math.min(lw,H*.75)/680;/* 1 = mockup scale */
+ /* gates */const gy=jrGateY(st,dur);const grx=Math.min(lw/(gates.length+1)*.42,150*U)*gy.s;gates.forEach(gt=>jrPortal(cx,lx+gt.fx*lw,gy.y*H,grx,Math.min(grx*1.12,H*.13*gy.s),gt,st.t,A.ff,U,gy.a));
+ /* bubbles */st.bubs.forEach(o=>{if(o.got||o.y<-.1||o.y>1.1)return;jrBubble(cx,lx+o.x*lw,o.y*H+Math.sin(st.t*4+o.x*9)*4,33*U,A.ff)});
+ /* rocks */st.rocks.forEach(o=>{if(o.y<-.15||o.y>1.15)return;const r=A.rockI[o.k],s=74*U*o.s;if(r.complete&&r.naturalWidth){cx.save();cx.translate(lx+o.x*lw,o.y*H);cx.rotate(o.r+st.t*1.2);cx.globalAlpha=o.hit?.45:1;cx.drawImage(r,-s/2,-s/2,s,s);cx.restore()}});
+ (st.pop||[]).forEach(p=>{if(p.t>.6)return;cx.save();cx.globalAlpha=1-p.t/.6;cx.fillStyle='#bff3ff';cx.font=`700 ${Math.round(26*U)}px ${A.ff}`;cx.textAlign='center';cx.fillText('O₂ +2',lx+p.x*lw,p.y*H-60*U-p.t*60*U);cx.restore()});
+ /* hero */const f=A.hero[Math.floor(st.t*12)%8],hs=150*U;if(f.complete&&f.naturalWidth){cx.save();cx.translate(lx+st.x*lw,.8*H);cx.rotate(Math.max(-.35,Math.min(.35,st.vx*.35))+(st.dash>0?st.dir*.25:0));if(st.inv>0&&!st.dash&&Math.floor(st.t*20)%2)cx.globalAlpha=.45;cx.drawImage(f,-hs/2,-hs/2,hs,hs);cx.restore()}
+ cx.restore();cx.strokeStyle='rgba(127,243,255,.35)';cx.lineWidth=2;if(!port){cx.beginPath();cx.moveTo(lx,0);cx.lineTo(lx,H);cx.moveTo(lx+lw,0);cx.lineTo(lx+lw,H);cx.stroke()}cx.restore()}
+function jrBubble(cx,x,y,r,ff){cx.save();const g=cx.createRadialGradient(x,y,r*.1,x,y,r);g.addColorStop(0,'rgba(125,215,255,.78)');g.addColorStop(.78,'rgba(90,195,255,.88)');g.addColorStop(.95,'rgba(225,248,255,.95)');g.addColorStop(1,'rgba(225,248,255,0)');
+ cx.shadowColor='rgba(120,215,255,.9)';cx.shadowBlur=r*.7;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle='rgba(220,246,255,.9)';cx.lineWidth=2;cx.stroke();
+ cx.fillStyle='rgba(255,255,255,.95)';cx.beginPath();cx.arc(x-r*.36,y-r*.42,r*.16,0,7);cx.fill();cx.beginPath();cx.arc(x+r*1.05,y-r*.75,r*.22,0,7);cx.fillStyle='rgba(200,240,255,.85)';cx.fill();
+ cx.fillStyle='#fff';cx.font=`700 ${Math.round(r*.62)}px ${ff}`;cx.textAlign='center';cx.textBaseline='middle';cx.shadowColor='#1d8fd6';cx.shadowBlur=6;cx.fillText('O₂',x,y+1);cx.restore()}
+/* rift gate: destination scene seen through a soft, flickering ring with wisps (TUM 17 Dec reference: no hard frame line) */
+function jrPortal(cx,x,y,rx,ry,gt,t,ff,U,a){const[c1,c2,c3]=gt.c,im=gt.img;cx.save();
+ cx.save();cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.clip();if(im.complete&&im.naturalWidth){const s=Math.max(rx*2/im.naturalWidth,ry*2/im.naturalHeight)*1.05,iw=im.naturalWidth*s,ih=im.naturalHeight*s;cx.drawImage(im,x-iw/2,y+ry-ih*.82,iw,ih)}
+ const ig=cx.createRadialGradient(x,y,Math.min(rx,ry)*.55,x,y,Math.max(rx,ry));ig.addColorStop(0,'rgba(20,0,40,0)');ig.addColorStop(1,'rgba(20,0,40,.6)');cx.fillStyle=ig;cx.fillRect(x-rx,y-ry,rx*2,ry*2);cx.restore();
+ cx.globalCompositeOperation='lighter';const N=90;for(let i=0;i<N;i++){const an=i/N*Math.PI*2,w=.5+.5*Math.sin(an*5+t*3+i),L=(.12+.22*w*Math.abs(Math.sin(i*12.9898+t*2.1)))*Math.min(rx,ry),c=[c1,c2,c3][i%3];
+  const ex=Math.cos(an),ey=Math.sin(an),x0=x+ex*rx*.96,y0=y+ey*ry*.96;cx.strokeStyle=c;cx.globalAlpha=.35+.35*w;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x0+ex*L,y0+ey*L);cx.stroke()}
+ cx.globalAlpha=1;[[1.02,c1,10],[.99,c3,6],[1,'rgba(255,255,255,.8)',2.5]].forEach(([k,c,w])=>{cx.strokeStyle=c;cx.lineWidth=w*U*1.4;cx.shadowColor=c;cx.shadowBlur=22*U;cx.beginPath();for(let i=0;i<=48;i++){const an=i/48*Math.PI*2,j=1+.035*Math.sin(an*7+t*6)+.025*Math.sin(an*11-t*4);const px=x+Math.cos(an)*rx*k*j,py=y+Math.sin(an)*ry*k*j;i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();cx.stroke()});
+ cx.globalCompositeOperation='source-over';cx.shadowBlur=0;
+ /* label: ink sticker (TUM UI rules 17 Dec: bold ink + hard shadow, warm, big Thai, slight tilt) */const fs=Math.round(26*U),fs2=Math.round(19*U),t1=`${gt.w[0]} ${jrNm(gt.o.n)}`,t2=TX(gt.w[1]);cx.textAlign='center';cx.font=`700 ${fs}px ${ff}`;
+ const bw=Math.max(cx.measureText(t1).width,(cx.font=`600 ${fs2}px ${ff}`,cx.measureText(t2).width))+32*U,bh=fs+fs2+22*U,ly=y+ry+14*U;cx.translate(x,ly+bh/2);cx.rotate((gt.fx<.5?-1:1)*.026);
+ cx.fillStyle='rgba(0,0,0,.9)';jrRR(cx,-bw/2+6*U,-bh/2+6*U,bw,bh,10*U);cx.fill();cx.fillStyle='#fff3d6';jrRR(cx,-bw/2,-bh/2,bw,bh,10*U);cx.fill();cx.strokeStyle='#120a10';cx.lineWidth=3.5*U;cx.stroke();
+ cx.fillStyle='#1a0f14';cx.font=`700 ${fs}px ${ff}`;cx.textBaseline='alphabetic';cx.fillText(t1,0,-bh/2+fs+6*U);cx.fillStyle=c1==='#8a4dff'?'#6a2fd6':'#c8243f';cx.font=`600 ${fs2}px ${ff}`;cx.fillText(t2,0,-bh/2+fs+fs2+12*U);cx.restore()}
+function jrRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+/* ---------------- arrival ---------------- */
+let JR_HOLD=null;
+function jrArrive(o){const run=S.run,n=o.n,pl=PLANETS[run.pi],w=JR_WHAT[n.t]||JR_WHAT.fight,f=run.jfly||{};run.jbg=n.bg;JR_HOLD=[];
+ const el=document.createElement('div');el.id='jrarr';el.className='jrarr';document.body.appendChild(el);
+ enterNode(o.k,o.j);/* builds the room; startFight waits in JR_HOLD until the card is gone */
+ const F=S.f,foe=F&&F.foe&&['fight','elite','gate','crew','boss'].includes(n.t)?F.foe:null,img=foe?hoardImg(foe):'';
+ const gain=`<div class="jr-gain"><h3>${TX('ระหว่างทางที่ผ่านมา')}</h3><div><span>${TX('ฟอง O₂ ระหว่างทาง')}</span><b class="g">+${f.o2|0}</b></div><div><span>${TX('หลบหินลาวา')}</span><b>${Math.max(0,(f.rocks|0)-(f.hits|0))}/${f.rocks|0}</b></div>${f.bonus?`<div><span>${TX('ไม่โดนเลย (โบนัส)')}</span><b class="g">O₂ +${f.bonus}</b></div>`:''}</div>`;
+ el.innerHTML=`<div class="jr-abg" style="background-image:url(${jrImg(n.bg)})"></div>${gain}<div class="jr-ttl"><small>📍 ${TX('ชั้น')} ${o.k+1} · ${E(TX(pl.n))}</small><h1>${E(jrNm(n))}</h1><i></i></div>
+ ${foe?`<div class="jr-foe"><em>${w[0]} ${TX(n.t==='boss'?'บอสรออยู่!':'ศัตรูขวางทาง!')}</em><div class="ph" style="background-image:url(${img})"></div><b>${E(foe.name||'')}</b></div>`:`<div class="jr-foe calm"><em>${w[0]} ${TX(w[1])}</em><b>${n.t==='rest'?TX('พักหายใจ · O₂ +15'):''}</b></div>`}`;
+ {const ln=!f.hits&&f.rocks?['thumbsup','ไม่โดนเลย! ได้ O₂ โบนัส +4 ค่ะ']:(f.o2|0)>=6?['happy','เก็บฟองได้เยอะมาก! O₂ +'+(f.o2|0)]:(f.hits|0)>=2?['worried','โดนหินไป '+f.hits+' ลูก... ระวังหน่อยนะคะ']:n.t==='rest'?['happy','พักหายใจกันก่อนค่ะ']:['friendly','ถึงแล้วค่ะ! สู้ๆ นะ'];el.insertAdjacentHTML('beforeend',jrNova(ln[0],ln[1],'arr'))}
+ requestAnimationFrame(()=>el.classList.add('in'));
+ const go=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>{el.remove();const h=JR_HOLD;JR_HOLD=null;(h||[]).forEach(f=>f())},350)};
+ setTimeout(go,foe?2300:1500);el.addEventListener('pointerdown',()=>setTimeout(go,200))}
+{const f0=startFight;startFight=function(){if(JR_HOLD){const a=arguments,t=this;JR_HOLD.push(()=>f0.apply(t,a));return}return f0.apply(this,arguments)}}
+/* hooks: tap a lit node / ออกเดินทาง / SPACE on the map = fly */
+{const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'&&!window.__auto){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||JF||S.screen!=='cmap'||!S.run||!jrOn(S.run)||document.getElementById('jrarr'))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();jrFly(null)});
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<image href="art/ui_gem.svg" x="-1" y="0" width="26" height="23.5"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
@@ -2974,8 +3123,8 @@ settings(){const tog=`<label class="toggle"><input type="checkbox" data-a="assis
 cmap(){const run=S.run,G=run.G,RH=WIDE2&&innerWidth>=1200&&innerWidth>innerHeight*1.3?Math.max(52,Math.min(76,Math.floor((innerHeight-56)/G.length))):76/* P1 wide map: all 10 floors in one screen */,H=G.length*RH,a=run.at,tr=run.trail.map(x=>x.join(':'));const Y=k=>(G.length-1-k)*RH+RH/2;
  const lines=[];G.forEach((row,k)=>row.forEach((n,j)=>n.nx.forEach(m=>{const on=tr.includes(k+':'+j)&&tr.includes((k+1)+':'+m),go=a&&a[0]===k&&a[1]===j;lines.push(`<line x1="${n.x*100}" y1="${Y(k)}" x2="${G[k+1][m].x*100}" y2="${Y(k+1)}" class="${on?'on':go?'go':''} ${k+2===G.length?'bs':''}"/>`)})));
  return campHead()+`${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<p class="sub center">${run.train?TX('เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียร่าง'):TX('เลือกเส้นทางขึ้นไปหาบอส')+' · '+o2StepTxt(run)}</p>${run.train?'':o2Fore(run)}${WIDE2?hMapSide(run):''}
- <div class="cmap pbg" style="height:${H}px;--pbg:url(${new URL((['ignis','zephyra'].includes(PLANETS[run.pi].id)?'art/maps/'+PLANETS[run.pi].id:'art/bg/'+PLANETS[run.pi].el)+'.webp',location.href).href})" data-pl="${PLANETS[run.pi].id}"><i class="cmgrid" aria-hidden="true"></i><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${lines.join('')}</svg>${G.map((row,k)=>row.map((n,j)=>{const c=canGo(k,j),d=tr.includes(k+':'+j),cur=a&&a[0]===k&&a[1]===j,ic=NICO[n.t];
-  return`<button class="cn t-${n.t} ${c?'can':''} ${d?'done':''} ${cur?'cur':''}" style="left:${n.x*100}%;top:${Y(k)}px" data-a="${c?'cnode':'noop'}" data-k="${k}" data-j="${j}" ${c?'':'disabled'} title="${TX(ic[1])}${c&&!run.train?' · '+o2StepTxt(run):''}"><span>${n.t==='crew'&&!d?'?':ic[0]}</span><small>${TX(ic[1])}</small>${!d&&!run.train&&O2GAIN[n.t]&&o2Tier(run)!=='ok'?`<em class="o2tip">🫧+${O2GAIN[n.t]}</em>`:''}</button>`}).join('')).join('')}</div>
+ <div class="cmap pbg${jrOn(run)?' jr':''}" style="height:${H}px;--pbg:url(${new URL((['ignis','zephyra'].includes(PLANETS[run.pi].id)?'art/maps/'+PLANETS[run.pi].id:'art/bg/'+PLANETS[run.pi].el)+'.webp',location.href).href})" data-pl="${PLANETS[run.pi].id}"><i class="cmgrid" aria-hidden="true"></i><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${lines.join('')}</svg>${G.map((row,k)=>row.map((n,j)=>{const c=canGo(k,j),d=tr.includes(k+':'+j),cur=a&&a[0]===k&&a[1]===j,ic=NICO[n.t];
+  return`<button class="cn t-${n.t} ${c?'can':''} ${d?'done':''} ${cur?'cur':''}" style="left:${n.x*100}%;top:${Y(k)}px" data-a="${c?'cnode':'noop'}" data-k="${k}" data-j="${j}" ${c?'':'disabled'} title="${TX(ic[1])}${c&&!run.train?' · '+o2StepTxt(run):''}"><span>${n.t==='crew'&&!d?'?':ic[0]}</span><small>${run.jr&&n.nm?E(TX(n.nm)):TX(ic[1])}</small>${!d&&!run.train&&O2GAIN[n.t]&&o2Tier(run)!=='ok'?`<em class="o2tip">🫧+${O2GAIN[n.t]}</em>`:''}</button>`}).join('')).join('')}</div>${jrSide(run)}
  <div class="row"><button class="btn sm" data-a="cquit">${run.train?TX('ออกจากเขตฝึก'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></div>`},
 cend(){const run=S.run,pl=PLANETS[run.pi],fl=Math.min(run.trail.length,run.G.length),tot=run.G.length||1,first=S.alive&&S.firstClear&&!run.train;
  if(!S.alive)return cendFail(run,pl,fl,tot);
