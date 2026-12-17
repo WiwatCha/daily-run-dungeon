@@ -497,7 +497,7 @@ function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[i
  else h+=`<div class="rs-shard dim">"${TX('...มีบางอย่างในหัว แต่ยังนึกไม่ออก')}"</div>`;
  return h}
 const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
-function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
+function nextRoom(){const run=S.run;run.room++;S.free=false;if(run.bd&&S.trial){S.screen='map';bdArrive();return render()}if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
 const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
 const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
 function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){sqStun(f);f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;conStart(S.f);S.log.push(TX('<b>ศัตรูมึน!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText(TX('ศัตรูมึน!'),'gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('เกจมึนเต็ม')+' · '+gunHow());if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
@@ -511,22 +511,165 @@ const TR=()=>(S&&S.trial)||null;
 // v56 Heat: the same rules can be switched on in campaign (S.run.heat); trOn() checks Trial and Heat alike
 const trOn=k=>!!(S&&(S.trial===k||(S.run&&S.run.heat&&S.run.heat.includes(k))));
 const trName=k=>TRULES[k]?`${TRULES[k][2]} ${TX(TRULES[k][0])}`:'';
-function trialStart(rule,prac,mob){newRun(WEEK*10+TRK.indexOf(rule)+(prac?Date.now()%9973:0),!!prac);S.trial=rule||null;S.rift=0;if(rule==='free'){S.run.max=S.run.hp=Math.ceil(S.run.max/2)}
+function trialStart(rule,prac,mob){newRun(WEEK*10+TRK.indexOf(rule)+(prac?Date.now()%9973:0),!!prac);S.trial=rule||null;S.rift=0;if(HOARD&&!prac)bdInit();/* TUM 17 Dec: Trial = dice board (25b-trial-board.js) */if(rule==='free'){S.run.max=S.run.hp=Math.ceil(S.run.max/2)}
  if(prac){S.prac=1;S.story=null;enterRoom(mob&&mob.elite?'elite':'fight',{mob:mob&&mob.m})}}
 // "สามสี": swap a duplicate-role card in hand for a missing role from the piles
 function triFix(p){if(!trOn('tri')||!p||!p.hand)return;for(const r of['atk','def','sup']){if(p.hand.some(id=>CARDS[id].role===r))continue;const pile=p.draw.some(id=>CARDS[id].role===r)?p.draw:p.disc,j=pile.findIndex(id=>CARDS[id].role===r);if(j<0)continue;const cnt=x=>p.hand.filter(id=>CARDS[id].role===x).length,k=p.hand.findIndex(id=>cnt(CARDS[id].role)>1);if(k<0)continue;const out=p.hand[k];p.hand[k]=pile[j];pile[j]=out;if(p.mod)delete p.mod[out];if(p.jam)delete p.jam[out]}}
 const trialView=()=>{const wk=weekRules(),clr=k=>P.trw&&P.trw[WEEK+':'+k],pr=S.prR||'',pf=S.prF||0,foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
- return`${backBar('TRIAL')}<section class="glass trial"><h2>⚑ TRIAL <small class="sub">${TX('สัปดาห์นี้')}</small></h2><p class="sub">${TX('ด่านสั้น 7 ห้อง มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้')} ${GEM}${TRCRY}</p>
+ return`${backBar('TRIAL')}<section class="glass trial"><h2>⚑ TRIAL <small class="sub">${TX('สัปดาห์นี้')}</small></h2><p class="sub">${HOARD?TX('กระดานทอยเต๋า ทอย 2 ลูกเลือกเดิน 1 ไปหาบอส มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้'):TX('ด่านสั้น 7 ห้อง มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้')} ${GEM}${TRCRY}</p>
  <div class="trg">${wk.map(k=>`<button class="trc ${clr(k)?'done':''}" data-a="trial" data-k="${k}"><i>${TRULES[k][2]}</i><b>${TX(TRULES[k][0])}</b><small>${TX(TRULES[k][1])}</small><em>${clr(k)?'✓ '+TX('ผ่านแล้ว'):GEM+TRCRY}</em></button>`).join('')}</div></section>
  <section class="glass trial"><h2>🎯 ${TX('ฝึกซ้อม')}</h2><p class="sub">${TX('สู้ไฟต์เดียว เลือกศัตรูและกฎเอง ไม่มีรางวัล ไว้ฝึก Quick Time Event (กดตามจังหวะ) และการต่อดาว')}</p>
  <div class="trchips"><button class="chip ${pr?'':'on'}" data-a="prsel" data-r="">${TX('ไม่มีกฎ')}</button>${TRK.map(k=>`<button class="chip ${pr===k?'on':''}" data-a="prsel" data-r="${k}">${trName(k)}</button>`).join('')}</div>
  <div class="trchips">${foes.map((f,i)=>`<button class="chip ${pf===i?'on':''}" data-a="prsel" data-f="${i}">${f.elite?'☠ ':''}${E(f.m.n.split(' ')[0])}</button>`).join('')}</div>
  <button class="btn main big" data-a="prgo">▶ ${TX('เริ่มฝึก')}</button></section>`};
-function trialAct(a,b){const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
+function trialAct(a,b){if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
  if(a==='trial'){trialStart(b.k,false);return true}
  if(a==='prsel'){if(b.r!=null)S.prR=b.r;if(b.f!=null)S.prF=+b.f;render();return true}
  if(a==='prgo'){trialStart(S.prR||null,true,foes[S.prF||0]);return true}
  return false}
+// ----- Trial dice board (TUM 17 Dec, mockup v4 /mnt/project-files/dice-board/mock4.html) -----
+// The Trial ("บททดสอบดาว") no longer walks 7 fixed rooms: it is a snake board of BD_N cells to the planet boss, every cell visible.
+// Each turn rolls 2 dice, the player moves by ONE of them (Q/E). PERFECT parries in fights give gold stars (3 PERFECT = ★1);
+// ★ buys a reroll (R) or ±1 on the chosen die (F). "?" cells turn over a card (ambush / lost crew / parry challenge / supply box).
+// Every 3rd move the planet's signature move hits the board (same move as in its fights), warned one move ahead.
+// Main-game map is untouched: run.bd exists only in a Trial (S.trial, not practice) under HOARD.
+const BD_N=(()=>{let v=0;try{v=+new URLSearchParams(location.search).get('bdn')}catch(e){}return v>=10&&v<=50?Math.round(v):25})();/* cells before the boss (25 ≈ 6 fights). TUM may want 35 (≈9): try ?bdn=35, then change the 25 here; layout and cell spread scale with it */
+const BD_STORM=3,BD_PF=3;
+/* planet signature on the board. k: mark = cells light up (shown while choosing), landing on one = HP −1; gust = blown back 2 after the move */
+const BD_SIG={ignis:{k:'mark',n:3,i:'🌋',t:'ลาวาปะทุ',d:'ช่องที่ลุกเป็นไฟ ถ้าเดินไปตก เสีย HP 1'},zephyra:{k:'gust',n:2,i:'🌪',t:'ลมกระโชก',d:'ลมพัด No.37 ถอยหลัง 2 ช่อง'},
+ voltis:{k:'mark',n:2,i:'⚡',t:'สายฟ้าล็อกเป้า',d:'ช่องที่โดนล็อกเป้า ถ้าเดินไปตก เสีย HP 1'},terra:{k:'mark',n:3,i:'🪨',t:'หินถล่ม',d:'ช่องที่มีเงาหิน ถ้าเดินไปตก เสีย HP 1'}};
+/* "?" cards (Trial has no crew and no O₂, so the lost crew member hands over a Power Up and the box heals) */
+const BD_CARDS={amb:{i:'☠',tag:'ซุ่มโจมตี',t:'ซุ่มโจมตี!',d:'หัวหน้าโผล่มา สู้เลย',rw:'ชนะ → เลือก Power Up',c:'var(--tb-rd)'},
+ lost:{i:'★',tag:'ลูกเรือหลงทาง',t:'ลูกเรือหลงทาง',d:'ลูกเรือฝาก Power Up ไว้ให้ 1 อัน',rw:'→ Power Up ฟรี',c:'#c79bff'},
+ chal:{i:'⚔',tag:'ชาเลนจ์',t:'ชาเลนจ์ปัดป้อง!',d:'สู้ไฟต์นี้ ปัดป้อง PERFECT ให้ครบ 5 ครั้ง',rw:'→ Power Up ฟรี',c:'var(--tb-cy)'},
+ box:{i:'🎁',tag:'กล่องเสบียง',t:'กล่องเสบียง',d:'ฟื้นเลือด 30% ทันที',rw:'→ ฟื้นเลือด',c:'var(--tb-gr)'}};
+const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
+const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
+/* Trial planet: rotates weekly over the planets already open */
+function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>{try{return planetOpen(i)}catch(e){return i===0}});return L.length?L[WEEK%L.length]:0}
+function bdInit(){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=bdPlanet(),c=Array(n).fill('fight');c[0]='start';
+ const at=f=>Math.max(1,Math.min(n-1,Math.round(n*f)));[.16,.4,.56,.72,.92].forEach(f=>c[at(f)]='luck');[.44,.76,.96].forEach(f=>c[at(f)]='rest');[.32,.52,.84].forEach(f=>c[at(f)]='elite');
+ /* each fight cell already knows its foe (shown on the dice card); never the same foe twice in a row along the path */
+ const mob=[];let last='';for(let i=0;i<n;i++){if(c[i]!=='fight'&&c[i]!=='elite')continue;const L=c[i]==='elite'?ELITES:MOBS,f=L.filter(m=>m.id!==last),m=pick(r,f.length?f:L);mob[i]=m.id;last=m.id}
+ run.pi=pi;run.bd={n,c,mob,pos:0,d:null,sel:0,gold:0,pfc:0,turn:0,mark:[],toast:null,card:null,adj:0,ch:0,mv:0,ban:null,rolls:0}}
+const bdMob=(bd,i)=>{const id=bd.mob[i];return MOBS.find(m=>m.id===id)||ELITES.find(m=>m.id===id)||null};
+const bdSig=()=>BD_SIG[(PLANETS[S.run.pi||0]||{}).id]||BD_SIG.ignis;
+const bdStormNow=bd=>bd.turn%BD_STORM===BD_STORM-1;/* this move is the storm move */
+const bdStormIn=bd=>BD_STORM-bd.turn%BD_STORM;
+function bdRoll(){const bd=S.run.bd,r=Math.random;bd.d=[1+Math.floor(r()*6),1+Math.floor(r()*6)];bd.sel=bd.d[0]>=bd.d[1]?0:1;bd.adj=0;bd.rolls++;bd.rollT=Date.now();
+ if(bdStormNow(bd)&&bdSig().k==='mark'&&!bd.mark.length){/* marks appear while choosing, among the cells the dice can reach */const L=[];for(let k=1;k<=6;k++){const j=bd.pos+k;if(j<bd.n&&bd.c[j]!=='start')L.push(j)}bd.mark=shuffle(r,L).slice(0,bdSig().n).sort((a,b)=>a-b)}}
+/* back on the board after a room (nextRoom): count PERFECT into gold stars, roll the next dice */
+function bdArrive(){const bd=S.run.bd;bd.card=null;bd.ch=0;if(!bd.d)bdRoll()}
+/* called from check() when a Trial board fight is won: gold stars + challenge result. true = this call already routed the screen */
+function bdWin(type){const run=S.run,bd=run.bd,F=S.f,pf=((F&&F.hst&&F.hst.pf)|0);
+ if(bd.ch){const ok=pf>=BD_CHAL,g=Math.min(BD_CHALMAX,pf);bd.gold+=g;if(bd.hp0!=null)run.hp=Math.max(run.hp,bd.hp0);/* challenge: no HP lost */
+  bd.toast=`${TX('ชาเลนจ์')} PERFECT <b>×${pf}</b>${g?` → ${TX('ได้')} <b>★ ${TX('ดาวทอง')} +${g}</b>`:''}${ok?'':` · ${TX('ไม่ครบ 5 ไม่ได้ Power Up')}`}`;bd.ch=0;bd.d=null;
+  if(!ok){nextRoom();return true}return false}
+ bd.pfc+=pf;const g=Math.floor(bd.pfc/BD_PF);bd.pfc%=BD_PF;bd.gold+=g;bd.d=null;
+ bd.toast=pf?`${TX('ไฟต์ที่แล้ว')} PERFECT <b>×${pf}</b> → ${g?`${TX('ได้')} <b>★ ${TX('ดาวทอง')} +${g}</b>`:`${TX('อีก')} ${BD_PF-bd.pfc} ${TX('ครั้งได้ ★')}`}`:null;return false}
+/* what landing on cell j gives (dice card + target line) */
+function bdCellInfo(bd,j){const t=j>=bd.n?'boss':bd.c[j],pl=PLANETS[S.run.pi||0];
+ if(t==='boss')return{t,ic:'⬢',cl:'c-boss',nm:`${TX('บอส')} ${TX(pl.bn).split(' ')[0]}`,rw:TX('ด่านสุดท้าย'),img:bdBossImg(pl)};
+ if(t==='fight'||t==='elite'){const m=bdMob(bd,j),nm=m?TX(m.n).split(' ')[0]:'';return{t,ic:t==='elite'?'☠':'⚔',cl:t==='elite'?'c-elite':'c-fight',nm:(t==='elite'?'☠ ':'⚔ ')+nm,rw:TX('เลือก Power Up'),img:m?`art/foes/${m.id}.webp`:''}}
+ if(t==='rest')return{t,ic:'✚',cl:'c-rest',nm:'✚ '+TX('จุดพัก'),rw:TX('ฟื้นเลือด')};
+ if(t==='luck')return{t,ic:'?',cl:'c-luck',nm:'❓ '+TX('ช่องลุ้น'),rw:TX('เปิดการ์ด!')};
+ return{t,ic:'🚀',cl:'c-gate',nm:TX('จุดเริ่ม'),rw:''}}
+const bdBossImg=pl=>pl&&pl.bfoe?`art/foes/${pl.bfoe}.webp`:`art/captains/${pl&&pl.boss||'scarlet'}/gotcha.webp`;
+const bdBg=pl=>['ignis','zephyra'].includes(pl.id)?`art/maps/${pl.id}.webp`:`art/bg/${pl.el}.webp`;
+/* cell centres in % of the board: snake of 5 per row from the bottom, boss on top */
+function bdPts(n){const rows=Math.ceil(n/5),xs=[12,31,50,69,88],P=[];for(let i=0;i<n;i++){const r=Math.floor(i/5),c=i%5,y=rows>1?93-r*(68/(rows-1)):60;P.push([r%2?xs[4-c]:xs[c],y])}P.push([50,9]);return P}
+const bdTo=(bd,k)=>Math.min(bd.n,bd.pos+k);/* overshoot stops at the boss */
+const bdDie=v=>`<div class="tb-face f${v}">${'<i></i>'.repeat(9)}</div>`;
+function bdHpSeg(run){const m=Math.max(1,run.max|0),n=m<=14?m:10,h=m<=14?Math.max(0,run.hp):Math.round(Math.max(0,run.hp)/m*10);let s='';for(let i=0;i<n;i++)s+=`<i class="${i<h?'':'x'}"></i>`;return s}
+function bdView(){hpPipFix(S.run);const run=S.run,bd=run.bd,pl=PLANETS[run.pi||0],sg=bdSig(),P=bdPts(bd.n),port=bdPort(),hk=s=>`<span class="tb-hk">${s}</span>`;
+ if(!bd.d&&!bd.card&&!bd.mv)bdRoll();
+ const dv=bd.d?bd.d.map(v=>Math.max(1,Math.min(6,v))):[0,0],adj=bd.adj||0,move=bd.d?bd.d[bd.sel]+adj:0,stNow=bdStormNow(bd);
+ const tgt=k=>{const j=bdTo(bd,k),gst=stNow&&sg.k==='gust'&&j<bd.n?Math.max(0,j-2):j,f=bdCellInfo(bd,gst),hit=bd.mark.includes(j);
+  return`<div class="tb-tgt"><div class="tb-ic ${f.cl}" ${f.img?`style="background-image:url(${f.img})"`:''}>${f.img?'':f.ic}</div><div class="tb-tx"><b class="${f.cl}">${E(f.nm)}</b><span>${gst!==j?`${sg.i} ${TX('ลมพัดถอย 2')} → `:''}${hit?`<em class="tb-warn">${sg.i} HP −1</em> · `:''}→ <span class="tb-rw">${E(f.rw)}</span></span></div></div>`};
+ /* status */
+ const stc=stNow?`${sg.i} ${TX(sg.t)} <b>${TX('ตานี้!')}</b>`:`${sg.i} ${TX('ดาวปั่นป่วนในอีก')} <b>${bdStormIn(bd)}</b> ${TX('ตา')}`;
+ const st=`<div class="tb-pan tb-st"><div class="tb-row1"><span class="tb-pl">${sg.i} ${E(TX(pl.n))}<small>${E(TX(pl.sub))}</small></span><span class="tb-v">TRIAL${S.trial?' · '+TRULES[S.trial][2]:''}</span></div>
+  <div class="tb-hp">HP ${Math.max(0,run.hp)}/${run.max} <span class="tb-seg">${bdHpSeg(run)}</span><span class="tb-fl">${TX('ช่อง')} ${bd.pos} / ${bd.n} → ${TX('บอส')}</span></div>
+  <div class="tb-chips"><span class="tb-storm ${stNow?'now':''}">${stc}</span><span class="tb-gold">★ ${TX('ดาวทอง')} <b>${bd.gold}</b></span><button class="tb-quit" data-a="bdquit">${S.bdq?TX('แตะอีกครั้ง'):TX('⏏ ถอย')}</button></div></div>`;
+ /* dice panel / card panel */
+ let mid='';
+ if(bd.card){const C=BD_CARDS[bd.card];mid=`<div class="tb-pan tb-res"><h2>❓ ${TX('ช่องลุ้น! เปิดได้')} ${C.i} ${E(TX(C.tag))}</h2>
+  <div class="tb-mg"><div class="tb-mic" style="--c:${C.c}">${C.i}</div><div><b>${E(TX(C.t))}</b><span>${E(TX(C.d))}</span></div></div>
+  ${bd.card==='chal'?`<ul class="tb-ul"><li><em>${TX('ครบ 5')}</em>${TX('Power Up ฟรี 1 อัน')}</li><li><em>PERFECT</em>${TX('ทุกครั้ง +★ ดาวทอง (สูงสุด 5)')}</li><li><em>${TX('พลาด')}</em>${TX('ไม่เสียเลือด แค่ไม่ได้รางวัล')}</li></ul>`:''}
+  <ul class="tb-dk only-pc"><li class="tb-dim">${TX('การ์ดที่อาจเจอในช่อง ?')}</li>${Object.values(BD_CARDS).map(c=>`<li><i>${c.i}</i>${E(TX(c.t))}: ${E(TX(c.d))}</li>`).join('')}</ul>
+  <div class="tb-rr"><button class="tb-btn go" data-a="bdgo">${TX(bd.card==='amb'||bd.card==='chal'?'เริ่มเลย!':'รับเลย!')} ${hk('SPACE')}</button></div></div>`}
+ else if(bd.d){mid=`<div class="tb-pan tb-dice"><h2>🎲 ${TX('ทอยได้')} ${dv[0]} ${TX('กับ')} ${dv[1]} · ${TX('เลือกเดิน 1 ลูก')}<em class="only-pc">${TX('ทอยที่')} ${bd.rolls}</em></h2>
+  ${bd.toast?`<div class="tb-toast">${bd.toast}</div>`:''}
+  <div class="tb-dc">${[0,1].map(i=>{const v=dv[i],on=bd.sel===i,k=v+(on?adj:0);return`<button class="tb-die ${on?'sel':''} ${Date.now()-(bd.rollT||0)<500?'roll':''}" data-a="bdsel" data-i="${i}"><span class="tb-dk1">${i?'E':'Q'}</span>
+   <div class="tb-top">${bdDie(v)}<div class="tb-go">${TX('เดิน')} ${k} ${TX('ช่อง')}${on&&adj?` <small>(${adj>0?'+1':'−1'} ★)</small>`:''}</div></div>${tgt(k)}</button>`}).join('')}</div>
+  ${bd.adj===9?`<div class="tb-rr"><button class="tb-btn gs" data-a="bdadj" data-v="-1" ${dv[bd.sel]<=1?'disabled':''}>−1 ${hk('←')}</button><button class="tb-btn gs" data-a="bdadj" data-v="1">+1 ${hk('→')}</button><button class="tb-btn" data-a="bdadj" data-v="0">${TX('ยกเลิก')} ${hk('F')}</button></div>`:
+  `<div class="tb-rr"><button class="tb-btn gs" data-a="bdrr" ${bd.gold<1||bd.mv?'disabled':''}>★ ${TX('ทอยใหม่')} ${hk('R')}</button><button class="tb-btn gs" data-a="bdpm" ${bd.gold<1||bd.adj||bd.mv?'disabled':''}>★ ±1 ${TX('แต้ม')} ${hk('F')}</button><button class="tb-btn go" data-a="bdmove" ${bd.mv?'disabled':''}>${TX('เดิน')} ${move} ${TX('ช่อง')} ${hk('SPACE')}</button></div>`}
+  <div class="tb-note">★ ${TX('ดาวทองได้จาก PERFECT ในไฟต์ (3 ครั้ง = 1 ดวง) · ใช้ทอยใหม่ หรือปรับแต้ม ±1 ให้ตกช่องที่อยากได้')}</div></div>`}
+ if(!mid)mid=`<div class="tb-pan tb-dice"><h2>🎲 ${TX('กำลังเดิน...')}</h2></div>`;
+ const lg=`<div class="tb-pan tb-lgp only-pc"><div class="tb-lg"><span class="c-fight"><b>⚔</b>${TX('ต่อสู้ → Power Up')}</span><span class="c-elite"><b>☠</b>${TX('หัวหน้า → Power Up')}</span><span class="c-rest"><b>✚</b>${TX('จุดพัก → ฟื้นเลือด')}</span><span class="c-luck"><b>?</b>${TX('ช่องลุ้น → เปิดการ์ด: ซุ่มโจมตี / ลูกเรือ / ชาเลนจ์ / เสบียง')}</span><span class="tb-lst"><b>${sg.i}</b>${TX('ทุก 3 ตา ดาวปั่นป่วน')}: ${E(TX(sg.t))} (${TX('ท่าประจำดาวแบบในไฟต์')})</span><span class="tb-lgd"><b>★</b>${TX('ดาวทอง ← PERFECT ในไฟต์')}</span></div></div>`;
+ /* board */
+ const pts=a=>a.map(p=>p.join(',')).join(' '),to=bd.d&&!bd.card?bdTo(bd,move):-1,alt=bd.d&&!bd.card?bdTo(bd,dv[1-bd.sel]):-1;
+ let svg=`<polyline points="${pts(P)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><polyline points="${pts(P.slice(0,bd.pos+1))}" fill="none" stroke="rgba(56,242,255,.55)" stroke-width="4" vector-effect="non-scaling-stroke"/>`;
+ if(to>bd.pos)svg+=`<polyline points="${pts(P.slice(bd.pos,to+1))}" fill="none" stroke="#ffd466" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+ let tiles='';for(let i=0;i<=bd.n;i++){const f=bdCellInfo(bd,i),b=i===bd.n,[x,y]=P[i];
+  tiles+=`<div class="tb-tile ${f.cl}${b?' boss':''}${i<bd.pos?' done':''}${i===to?' t5':''}${i===alt&&i!==to?' t2':''}${bd.mark.includes(i)?' hit':''}" style="left:${x}%;top:${y}%;${b?`background-image:url(${f.img})`:''}">${b?'':f.ic}<span class="tb-n">${b?'⬢ '+E(f.nm):i}</span>${bd.mark.includes(i)?`<span class="tb-mk">${sg.i}</span>`:''}</div>`}
+ if(bd.d&&!bd.card&&!bd.mv)[[1-bd.sel,0],[bd.sel,1]].forEach(([d,s])=>{const v=d===bd.sel?move:dv[d],j=bdTo(bd,v);if(j===to&&!s)return;const [x,y]=P[j];tiles+=`<div class="tb-dbadge${s?' sel':''}" style="left:${x}%;top:calc(${y}% - var(--tb-bo))">${v}</div>`});
+ if(bd.ghost!=null){const [x,y]=P[bd.ghost],[x2,y2]=P[Math.max(0,bd.ghost-1)];tiles+=`<div class="tb-ghost" style="left:${x}%;top:${y}%"></div><div class="tb-gust" style="left:${(x+x2)/2}%;top:${(y+y2)/2}%">‹‹‹</div>`}
+ const [tx,ty]=P[Math.min(bd.n,bd.pos)];tiles+=`<div class="tb-tok" style="left:${tx}%;top:${ty}%"></div>`;
+ let ov='';if(bd.card){const C=BD_CARDS[bd.card];ov=`<div class="tb-cov"><div class="tb-cst"><div class="tb-cbk" style="transform:rotate(-9deg) translate(-12%,2%)"><span>?</span></div><div class="tb-cbk" style="transform:rotate(8deg) translate(12%,2%)"><span>?</span></div>
+  <div class="tb-cfr"><span class="tb-tag">${C.i} ${E(TX(C.tag))}</span><div class="tb-art" style="--c:${C.c}">${C.i}</div><b>${E(TX(C.t))}</b><p>${E(TX(C.d))}</p><span class="tb-rw2">${E(TX(C.rw))}</span></div></div></div>`}
+ if(bd.ban)ov+=`<div class="tb-ban ${sg.k}"><b>${sg.i} ${E(TX(sg.t))}${TX('แห่ง')}${E(TX(pl.n).replace(/^ดาว/,''))}!</b><span>${E(bd.ban)}</span></div>`;
+ const tut=!(P_tips().tbd)?`<div class="tb-tut"><div class="tb-pan tb-tutb"><h2>🎲 ${TX('บททดสอบดาว: กระดานทอยเต๋า')}</h2><ul>
+  <li><b>🎲</b>${TX('ทอย 2 ลูก เลือกเดิน 1 ลูก (Q/E) ไปให้ถึงบอสที่ช่องบนสุด')}</li><li><b>⚔</b>${TX('ตกช่องไหนเจอสิ่งนั้น: ต่อสู้/หัวหน้า = เลือก Power Up · ✚ ฟื้นเลือด · ? เปิดการ์ด')}</li>
+  <li><b>★</b>${TX('ปัดป้อง PERFECT ในไฟต์ 3 ครั้ง = ดาวทอง 1 ดวง ใช้ทอยใหม่ (R) หรือปรับแต้ม ±1 (F)')}</li><li><b>${sg.i}</b>${TX('ทุก 3 ตา ดาวปั่นป่วน')}: ${E(TX(sg.d))}</li></ul>
+  <div class="tb-rr"><button class="tb-btn go" data-a="bdtut">${TX('เข้าใจแล้ว')} ${hk('SPACE')}</button></div></div></div>`:'';
+ return`<div class="tbd ${port?'m':''}" id="tbd"><div class="tb-app"><div class="tb-side">${st}${mid}${lg}</div>
+  <div class="tb-bwrap"><div class="tb-board" style="background-image:url(${bdBg(pl)})"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>${tiles}${ov}</div></div></div>${tut}</div>`}
+const P_tips=()=>(P.tips=P.tips||{});
+const bdPort=()=>typeof innerWidth!=='undefined'&&innerWidth<innerHeight;
+/* PC / phone-landscape: the mockup is drawn at a fixed design size and scaled to fit; portrait = the mockup's fluid phone layout */
+function bdFit(){const el=typeof document!=='undefined'&&document.getElementById&&document.getElementById('tbd');if(!el)return;const a=el.querySelector('.tb-app');if(!a)return;
+ const port=bdPort();el.classList.toggle('m',port);if(port){a.style.transform='';return}const land=innerHeight<560,W=land?900:1300,H=land?560:980,s=Math.min(innerWidth/W,innerHeight/H,land?1.2:1);el.classList.toggle('land',land);a.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(bdOn()&&S.screen==='map'){render()}});
+/* move the token one cell at a time, then the storm, then the cell */
+function bdMove(){const run=S.run,bd=run.bd;if(!bd.d||bd.mv)return;const k=Math.max(0,bd.d[bd.sel]+(bd.adj&&bd.adj!==9?bd.adj:0)),to=bdTo(bd,k),storm=bdStormNow(bd),sg=bdSig();
+ bd.mv=1;bd.toast=null;bd.ban=null;bd.ghost=null;S.bdq=0;const auto=window.__auto;
+ const step=()=>{if(S.run!==run)return;if(bd.pos<to){bd.pos++;try{SFX.click&&SFX.click()}catch(e){}render();return auto?step():setTimeout(step,140)}after()};
+ const after=()=>{bd.turn++;let land=bd.pos;
+  if(storm){if(sg.k==='gust'&&land<bd.n){bd.ghost=land;land=Math.max(0,land-2);bd.pos=land;bd.ban=TX('ลมพัด No.37 ถอยหลัง 2 ช่อง · ท่าเดียวกับในไฟต์ เตือนก่อน 1 ตา');try{SFX.deny&&SFX.deny()}catch(e){}}
+   else if(sg.k==='mark'){const hit=bd.mark.includes(land);if(hit){run.hp=Math.max(0,run.hp-1);try{SFX.deny&&SFX.deny()}catch(e){}}bd.ban=hit?`${TX('ตกช่องที่โดน')} · HP −1`:TX('หลบพ้น! ไม่เสียเลือด');bd.mark=[]}}
+  bd.d=null;bd.adj=0;render();if(run.hp<=0){bd.mv=0;return finish(false)}
+  setTimeout(()=>{if(S.run!==run)return;bd.mv=0;bdLand(land)},auto?0:storm?1300:350)};
+ step()}
+function bdLand(j){const run=S.run,bd=run.bd,pl=PLANETS[run.pi||0];S.rescued=null;
+ if(j>=bd.n){bd.ghost=null;return enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre})}
+ const t=bd.c[j];
+ if(t==='fight'||t==='elite'){const m=bdMob(bd,j);bd.ghost=null;return enterRoom(t,m?{mob:m}:{})}
+ if(t==='rest'){bd.ghost=null;return enterRoom('rest')}
+ if(t==='luck'){const r=R(S.seed,777+j+31*bd.turn),L=[];for(const k in BD_CW)for(let q=0;q<BD_CW[k];q++)L.push(k);bd.card=pick(r,L);try{SFX.rare&&SFX.rare()}catch(e){}return render()}
+ bdRoll();render()}
+function bdCardGo(){const run=S.run,bd=run.bd,k=bd.card;if(!k)return;bd.ghost=null;bd.ban=null;
+ if(k==='amb'){const r=R(S.seed,991+bd.turn);bd.card=null;return enterRoom('elite',{mob:pick(r,ELITES)})}
+ if(k==='chal'){const r=R(S.seed,993+bd.turn),m=pick(r,MOBS);bd.card=null;bd.ch=1;bd.hp0=run.hp;return enterRoom('fight',{mob:m})}
+ if(k==='lost'){bd.card=null;S.hres=null;S.gateOk=null;S.rrN=0;S.free=true;S.hch=hChipOpts();S.screen='hchip';try{SFX.rare()}catch(e){}return render()}
+ if(k==='box'){const h=Math.max(1,Math.round(run.max*.3));run.hp=Math.min(run.max,run.hp+h);bd.card=null;bd.toast=`🎁 ${TX('ฟื้นเลือด')} <b>+${h}</b>`;try{SFX.heal&&SFX.heal()}catch(e){}bdRoll();return render()}}
+function bdAct(a,b){if(!bdOn())return false;const bd=S.run.bd;
+ if(a==='bdtut'){P_tips().tbd=1;saveP();render();return true}
+ if(bd.mv&&a.startsWith('bd'))return true;
+ if(a==='bdsel'){if(bd.adj&&bd.adj!==9)bd.gold++;/* switching die refunds the ±1 */bd.adj=0;bd.sel=+b.i;render();return true}
+ if(a==='bdmove'){if(bd.adj===9)return true;bdMove();return true}
+ if(a==='bdrr'){if(bd.gold<1){SFX.deny();return true}bd.gold--;bd.d=null;bdRoll();bd.toast=`★ ${TX('ทอยใหม่')} · ${TX('เหลือ')} ${bd.gold}`;render();return true}
+ if(a==='bdpm'){if(bd.gold<1||bd.adj){SFX.deny();return true}bd.adj=9;render();return true}
+ if(a==='bdadj'){const v=+b.v;if(!v){bd.adj=0;render();return true}const nv=bd.d[bd.sel]+v;if(nv<1)return true;bd.gold--;bd.adj=v;render();return true}
+ if(a==='bdgo'){bdCardGo();return true}
+ if(a==='bdquit'){if(!S.bdq){S.bdq=1;render();return true}S.bdq=0;run_quit();return true}
+ return false}
+function run_quit(){const run=S.run;run.hp=0;finish(false)}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||!bdOn()||S.screen!=='map'||e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const bd=S.run.bd,c=e.code;
+ if(!P_tips().tbd){if(c==='Space'||c==='Enter'){e.preventDefault();act('bdtut',{})}return}
+ if(bd.card){if(c==='Space'||c==='Enter'){e.preventDefault();act('bdgo',{})}return}
+ if(bd.adj===9){if(c==='ArrowLeft'){e.preventDefault();act('bdadj',{v:'-1'})}else if(c==='ArrowRight'){e.preventDefault();act('bdadj',{v:'1'})}else if(c==='KeyF'||c==='Escape'){e.preventDefault();act('bdadj',{v:'0'})}return}
+ if(c==='KeyQ')act('bdsel',{i:'0'});else if(c==='KeyE')act('bdsel',{i:'1'});else if(c==='KeyR')act('bdrr',{});else if(c==='KeyF')act('bdpm',{});else if(c==='Space'){e.preventDefault();act('bdmove',{})}});
 const PARRY_GOOD=.18,PARRY_SYNC=[8,4];/* v78 parry rewards: GOOD damage share, Ultimate % for PERFECT / GOOD */
 function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go,#app .hand .v2c.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
  const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';if(window.LUMEN)LUMEN.fly(c,a,o);g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
@@ -867,7 +1010,7 @@ function check(){const {p,foe,type}=S.f,run=S.run;
  if(foe.hp<=0&&sqDown(S.f))return false;
  if(foe.hp<=0){if(!S.isTut&&!window.__auto)P.fw=(P.fw||0)+1;const tg=tGrade();gag('win');try{window.MPL&&window.MPL.won()}catch(e){}/* v83: FINISH! first, then the summary: total damage + shatters */const F0=S.f,tot=F0&&F0.foes&&F0.foes.length>1?F0.foes.reduce((a,x)=>a+(x.max||0),0):foe.max,lt=tg[0]?(tg[0]==='C'?TX('หมดเวลา'):`${TX("เหลือเวลา")} ${Math.ceil(S.f.lim-S.f.time)} ${TX("วิ")}`):'';sumFx=()=>{rq(tg[0]?'CLEAR '+tg[0]:'CLEAR!','gold');cue(`${TX('ดาเมจรวม')} <b>${fmtC(tot)}</b>${F0&&F0.conN?` · ✦ WEAKPOINT SHATTER ×${F0.conN}`:''}${F0&&F0.crk?` · ${GEM}+1`:''}${lt?' · '+lt:''}`,1600)},fin0=()=>{FX.finish();SFX.finish();setTimeout(()=>{FX.foeDie();SFX.win()},420);setTimeout(sumFx,1150)};if(window.__auto)FX.foeDie();const after=()=>{if(S.isTut){P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();S.screen='tutdone';render();return}
    merge(p);run.hp=p.hp;dprog('win');addScore(`${TX("ชนะ")} ${foe.name}`,{fight:100,elite:250,ghost:300,boss:600}[type]);if(tg[0]){if(tg[1])addScore(`${TX("เวลา")} ${tg[0]}`,tg[1]);S.log.push(`${TX("เคลียร์เกรด")} ${tg[0]}`)}
-   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(HOARD&&(type==='fight'||S.trial)&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
+   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(run.bd&&S.trial&&bdWin(type)){/* Trial board routed it (challenge missed) */}else if(HOARD&&(type==='fight'||S.trial)&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
   if(window.__auto||F0.hd)after();else{S.busy=true;render();endCrack(F0).then(()=>{fin0();setTimeout(()=>{S.busy=false;after()},1500)})}return true}return false}
 const merge=p=>{for(const k in p.st)S.run.st[k]=(S.run.st[k]||0)+p.st[k];for(const k in p.plays)S.run.plays[k]=(S.run.plays[k]||0)+p.plays[k]};
 function rewardOpts(type){const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[];
@@ -2400,9 +2543,9 @@ function hVStrip(){const r=S.hres;if(!r)return'';const [rk,rl]=hRank(r),st=r.st|
  <div class="vs-st"><div><small>${TX('เวลาที่ใช้')}</small><b>${hTm(r.T)}</b><i class="${ok?'ok':''}">${ok?'⏱ '+TX('ทันประตูเวลา'):TX('เกินประตู')+' '+HGATE+' '+TX('วิ')}</i></div><div><small>${TX('ปัดป้องสมบูรณ์')}</small><b>${st.pf|0}×</b><i>PERFECT</i></div><div><small>${TX('โดนตี')}</small><b>${st.hits|0}</b><i>${TX('เกราะเหลือ')} ${r.hp}/${r.max}</i></div></div>
  <div class="vs-rw">${L.sc?`<span class="c">${GCI}<b>+${L.sc}</b></span>`:''}${L.cr?`<span class="g">${GEM}<b>+${L.cr}</b></span>`:''}${S.gateOk!=null?`<span class="${S.gateOk?'ok':'late'}">O₂<b>+${S.gateOk?25:10}</b></span>`:''}</div></section>`}
 function hChipView(){const run=S.run,o=S.hch||[],have=run.chips||[];
- return track()+`<div class="hchip">${hVStrip()}<div class="hchh"><small>STARLIGHT CHIP</small><h2>${TX('เลือกชิปดาว 1 ชิ้น')}</h2><p class="sub">${TX('ติดตัวตลอดรันนี้')}</p>${S.gateOk!=null&&!S.hres?`<p class="hgate ${S.gateOk?'ok':'late'}">⏱ ${TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10')}</p>`:''}</div>
+ return track()+`<div class="hchip">${hVStrip()}<div class="hchh"><small>POWER UP</small><h2>${TX('เลือก Power Up 1 อัน')}</h2><p class="sub">${TX('ติดตัวตลอดรันนี้')}</p>${S.gateOk!=null&&!S.hres?`<p class="hgate ${S.gateOk?'ok':'late'}">⏱ ${TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10')}</p>`:''}</div>
  <div class="hchl">${o.map((k,i)=>`<button class="hchc k-glass" style="--fc:${HCFC[HCHF[k]][0]}" data-a="hcpk" data-k="${k}"><span class="hchf">${TX(HCFC[HCHF[k]][1])}</span><span class="hchi">${hChipIco(k)}</span><b>${E(TX(HCHIP[k][1]))}</b><p>${E(TX(HCHIP[k][2]))}</p><span class="hchk">${i+1}</span></button>`).join('')}</div>
- <section class="hchave k-glass"><small>${TX('ชิปที่ถืออยู่แล้วในรันนี้')} <i>${have.length}</i></small><div>${have.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)}${E(TX(HCHIP[k][1]))}</span>`).join('')||`<em>${TX('ยังไม่มี · ชิ้นแรกของรัน')}</em>`}</div></section>
+ <section class="hchave k-glass"><small>${TX('Power Up ที่ถืออยู่แล้วในรันนี้')} <i>${have.length}</i></small><div>${have.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)}${E(TX(HCHIP[k][1]))}</span>`).join('')||`<em>${TX('ยังไม่มี · ชิ้นแรกของรัน')}</em>`}</div></section>
  <div class="row hchrow"><button class="k-btn k-btn--secondary" data-a="skip">${TX('ข้าม')}</button><button class="k-btn k-btn--secondary" data-a="hcrr" ${(P.mat.cry||0)>=1?'':'disabled'}>🔄 ${TX('สุ่มใหม่')} ${GEM}1 <small>(${TX('มี')} ${P.mat.cry||0})</small></button></div></div>`}
 function hSwordView(){const sc=P.mat.scrap||0,sw=hSw();const NC=['#ff6a2e','#4fe6ff','#9be7ff'],NI=['⚔','🪐','❄'];
  const row=k=>{const [nm,ds,mx]=HSW[k],lv=sw[k],c=hSwCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${TX(nm)} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${hSwDs(k,lv)}</p>${c==null?'':`<small class="gnx">${TX('ถัดไป')} ▸ ${hSwDs(k,lv+1)}</small>`}</div><span class="gnode">${NI[k]}</span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
@@ -2416,7 +2559,7 @@ function hSwordView(){const sc=P.mat.scrap||0,sw=hSw();const NC=['#ff6a2e','#4fe
 // P1 wide map (?wide=1): left telemetry column = squad, captain and the run's star chips
 function hMapSide(run){const tm=hTeam(),cp=hCap(),ch=run.chips||[];
  return`<section class="hmside k-glass" data-box><h3>SQUAD</h3><div class="hmsq">${tm.map(id=>`<span class="hmc">${heroArt(id)}<b>${E(CARDS[id].n)}</b><small>${E(hKindTxt(id))}</small></span>`).join('')||`<p class="sub">${TX('ยังไม่มีลูกเรือติดตัว')}</p>`}${cp?`<span class="hmc cpt">${heroArt(cp)}<b>👑 ${E(CARDS[cp].n)}</b><small>${E(TX(HCPT[cp][0]))} · Q</small></span>`:''}</div>
- <h3>STAR CHIPS <i>${ch.length}</i></h3><div class="hmch">${ch.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)} ${E(TX(HCHIP[k][1]))}</span>`).join('')||`<p class="sub">${TX('ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น')}</p>`}</div></section>`}
+ <h3>POWER UP <i>${ch.length}</i></h3><div class="hmch">${ch.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)} ${E(TX(HCHIP[k][1]))}</span>`).join('')||`<p class="sub">${TX('ชนะไฟต์ทั่วไป = เลือก Power Up 1 อัน')}</p>`}</div></section>`}
 // returns true when the action was handled here
 function hChainTip(){const tm=hTeam(),q=hChain(tm);if(q&&!P.hchn){P.hchn=1;saveP();bigText('🔗 CHAIN!','gold',TX('ลูกเรือ')+TX(HSQ[q][1])+' 2 '+TX('คน เสริมพลังกัน · ใส่กัปตันหน่วยนั้นด้วย = 👑 หน่วยเต็ม'))}}
 function hoardAct(a,b){if(!HOARD)return false;
@@ -2518,12 +2661,12 @@ if(typeof I18N!=='undefined'){const T={
  'แตะช่องลูกเรือ (หรือกัปตัน) ที่อยากเปลี่ยน':['Tap the crew slot (or captain) to change','変更したい枠（またはキャプテン）をタップ','点击要更换的船员栏位（或队长）'],'แตะลูกเรือในคลังด้านล่าง เพื่อใส่แทน':['Tap a crew member below to put them in','下の乗組員をタップして入れ替え','点击下方船员进行替换'],'แตะลูกเรือในคลังด้านล่าง':['Tap a crew member below','下の乗組員をタップ','点击下方船员'],
  'คลังลูกเรือ (แตะเพื่อติดตัว)':['Crew roster (tap to equip)','乗組員一覧（タップで装備）','船员库（点击装备）'],'ติดตัวแล้ว':['Equipped','装備中','已装备'],'ติดตัวแล้ว: ':['Equipped: ','装備：','已装备：'],'ทีมเต็มแล้ว แตะช่องที่อยากเปลี่ยนก่อน':['Squad is full: tap the slot to change first','満員です。先に変更する枠をタップ','队伍已满，请先点击要更换的栏位'],
  'ยังไม่ได้เลือกกัปตัน':['No captain chosen yet','キャプテン未選択','尚未选择队长'],'👑 เปลี่ยนกัปตัน':['👑 Change captain','👑 キャプテン変更','👑 更换队长'],'ตั้งกัปตันแล้ว':['Captain set','キャプテンに設定','已设为队长'],
- 'เลือกชิปดาว 1 ชิ้น':['Pick 1 star chip','スターチップを1つ選択','选择1枚星芯片'],'ติดตัวตลอดรันนี้':['lasts for this run','このラン中ずっと有効','本局全程有效'],
+ 'เลือก Power Up 1 อัน':['Pick 1 Power Up','パワーアップを1つ選択','选择1个强化'],'ติดตัวตลอดรันนี้':['lasts for this run','このラン中ずっと有効','本局全程有效'],
  'ดาบลำแสง & Body Suit':['Light Blade & Body Suit','光の剣＆ボディスーツ','光剑与战斗服'],'ดาบลำแสง No.37':["No.37's Light Blade",'No.37の光の剣','No.37的光剑'],
  'ฟันตอนกระสุนเข้าใกล้ = เก็บดาว · Space / มือถือแตะจอขวา ตอนวงหดถึงวงทอง = ปัดป้อง · เข้าวงชมพูแล้วฟัน = ฟันประชิด':['Slash as a shot nears = catch a star · Space / Parry button when the ring hits gold = parry · slash inside the pink ring = melee','弾が近い時に斬る＝星を回収・輪が金に重なる時にSpace／「パリィ!」ボタン＝パリィ・ピンクの輪の中で斬る＝近接','子弹靠近时斩＝收星 · 圈缩到金圈时按 Space／“格挡!”按钮＝格挡 · 在粉圈内斩＝近战'],
  'ฟันประชิด':['Melee','近接','近战'],'ระยะเก็บ':['Catch range','回収範囲','收星范围'],'อัปเกรด Body Suit แล้ว!':['Body Suit upgraded!','ボディスーツ強化！','战斗服已升级！'],'อัปเกรดดาบแล้ว!':['Blade upgraded!','ブレード強化！','光剑已升级！'],
  'คมดาบ':['Blade Edge','刃の鋭さ','剑锋'],'วงเก็บดาว':['Star Catch','星の回収','收星圈'],'ระบายความร้อน':['Heat Vent','放熱','散热'],
- 'ถัดไป':['Next','次','下一级'],'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧':['<b>Time gate</b>: win within 45 s = +25 (slower: +10) · <b>Rest stop</b> +15<br>Watch the <b>"O₂ needed to reach boss"</b> bar under the header: red = take a path with 🫧','<b>タイムゲート</b>：45秒以内に勝利＝+25（遅いと+10）・<b>休憩所</b> +15<br>ヘッダー下の<b>「ボスまでのO₂」</b>を確認。赤＝🫧のある道を選ぶ','<b>时间之门</b>：45秒内获胜＝+25（较慢+10）· <b>休息点</b> +15<br>留意标题下方的<b>"到达Boss所需O₂"</b>，变红＝选择有🫧的路线'],'ผ่านประตูเวลา! O₂ +25':['Time gate cleared! O₂ +25','タイムゲート突破！O₂ +25','时间之门通过！O₂ +25'],'ไม่ทันเวลา · O₂ +10':['Too slow · O₂ +10','時間切れ・O₂ +10','超时 · O₂ +10'],'วงดาว':['Star Ring','星の輪','星环'],'ดาบประชิด':['Melee Blade','近接ブレード','近战剑'],'เอาตัวรอด':['Survival','生存','生存'],'ชิปที่ถืออยู่แล้วในรันนี้':['Chips already held this run','このランで所持中のチップ','本局已持有的芯片'],'ยังไม่มี · ชิ้นแรกของรัน':['None yet: first chip of the run','まだなし・ラン最初のチップ','暂无 · 本局第一枚'],'ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)':['Heals 1 HP pip on floor 5 and before the boss (Lv 3+: 2 pips)','5階とボス前にHPを1マス回復（Lv3以上は2マス）','到达第5层和Boss前恢复1格HP（3级以上恢复2格）'],'ห้องพยาบาลฟื้นเลือด':['Med Bay heal','医務室の回復','医疗舱治疗'],'ชนะไฟต์ทั่วไป = เลือกชิปดาว 1 ชิ้น':['Win a normal fight = pick 1 star chip','通常戦に勝つとスターチップを1つ選択','赢得普通战斗＝选择1枚星芯片'],'ขาดอีก':['Need','あと','还差'],'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
+ 'ถัดไป':['Next','次','下一级'],'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧':['<b>Time gate</b>: win within 45 s = +25 (slower: +10) · <b>Rest stop</b> +15<br>Watch the <b>"O₂ needed to reach boss"</b> bar under the header: red = take a path with 🫧','<b>タイムゲート</b>：45秒以内に勝利＝+25（遅いと+10）・<b>休憩所</b> +15<br>ヘッダー下の<b>「ボスまでのO₂」</b>を確認。赤＝🫧のある道を選ぶ','<b>时间之门</b>：45秒内获胜＝+25（较慢+10）· <b>休息点</b> +15<br>留意标题下方的<b>"到达Boss所需O₂"</b>，变红＝选择有🫧的路线'],'ผ่านประตูเวลา! O₂ +25':['Time gate cleared! O₂ +25','タイムゲート突破！O₂ +25','时间之门通过！O₂ +25'],'ไม่ทันเวลา · O₂ +10':['Too slow · O₂ +10','時間切れ・O₂ +10','超时 · O₂ +10'],'วงดาว':['Star Ring','星の輪','星环'],'ดาบประชิด':['Melee Blade','近接ブレード','近战剑'],'เอาตัวรอด':['Survival','生存','生存'],'Power Up ที่ถืออยู่แล้วในรันนี้':['Power Ups already held this run','このランで所持中のパワーアップ','本局已持有的强化'],'ยังไม่มี · ชิ้นแรกของรัน':['None yet: first chip of the run','まだなし・ラン最初のチップ','暂无 · 本局第一枚'],'ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)':['Heals 1 HP pip on floor 5 and before the boss (Lv 3+: 2 pips)','5階とボス前にHPを1マス回復（Lv3以上は2マス）','到达第5层和Boss前恢复1格HP（3级以上恢复2格）'],'ห้องพยาบาลฟื้นเลือด':['Med Bay heal','医務室の回復','医疗舱治疗'],'ชนะไฟต์ทั่วไป = เลือก Power Up 1 อัน':['Win a normal fight = pick 1 Power Up','通常戦に勝つとパワーアップを1つ選択','赢得普通战斗＝选择1个强化'],'ขาดอีก':['Need','あと','还差'],'ทีมล้ม!':['Team down!','チーム全滅！','队伍倒下！'],'ชุบชีวิต':['Revive','復活','复活'],'ยอมแพ้':['Give up','あきらめる','放弃'],'ฝึกเสร็จแล้ว!':['Training complete!','訓練完了！','训练完成！'],'ไปห้องควบคุม ▶':['To the Bridge ▶','ブリッジへ ▶','前往舰桥 ▶'],
  '⭐ <b>เก็บดาว</b>: ฟันตอนกระสุนเข้าใกล้ กระสุนจะกลายเป็นดาววนรอบตัว':['⭐ <b>Catch stars</b>: slash as a shot comes close and it becomes a star orbiting you','⭐ <b>星を回収</b>：弾が近づいた時に斬ると、周りを回る星になる','⭐ <b>收星</b>：子弹靠近时斩击，子弹会变成环绕你的星星'],
  '💥 <b>ปล่อยดาว</b>: ยิ่งถือเยอะยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น โดนแล้วดาวแตก รีบเก็บดาวเงินคืน':['💥 <b>Release stars</b>: more stars hit harder, but the ring grows and is easier to hit; a hit shatters them, grab the silver stars back fast','💥 <b>星を発射</b>：多いほど強いが輪が大きく当たりやすい。被弾すると星が砕ける。銀の星を急いで回収','💥 <b>释放星星</b>：越多越强，但星环变大更容易被击中，被击中星星会碎裂，快捡回银色星星'],
  '⚔ <b>ศัตรูพุ่งฟัน</b>: กด Space (มือถือ: แตะจอขวา) ตอนวงแดงหดถึงวงทอง = PERFECT ได้ดาวทอง · ระหว่างรอยังฟันเก็บดาวได้':['⚔ <b>Enemy lunge</b>: press Space (phone: tap the right side) when the red ring shrinks to gold = PERFECT, gold stars · you can still slash for stars while you wait','⚔ <b>敵の突進</b>：赤い輪が金に縮んだ時にSpace（スマホ：画面右側をタップ）＝PERFECTで金の星・待つ間も斬って星を集められる','⚔ <b>敌人突刺</b>：红圈缩到金圈时按 Space（手机：点击屏幕右侧）＝PERFECT，获得金星 · 等待时仍可斩击收星'],
@@ -2560,14 +2703,14 @@ function pclView(run,pl,fl,tot,first){const cp=CARDS[pl.boss]?pl.boss:null,src=c
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const w=document.querySelector('#app .pcl');if(!w||document.querySelector('#app .crev2'))return;const k=e.code==='Space'||e.key==='Enter'?0:e.key==='u'||e.key==='U'?1:e.key==='h'||e.key==='H'||e.key==='r'||e.key==='R'?2:-1;if(k<0)return;const b=w.querySelectorAll('.pcl-btns button')[k];if(!b)return;e.preventDefault();e.stopImmediatePropagation();b.click()},true);
 /* TUM 16 Dec: Trial / Practice result in the same dark debrief look as PLANET CLEAR (.pcl, UI-04). Real run data only, no rank
    (a Trial has no boss-gate time). Buttons follow the .pcl key map: SPACE = Control Room, U = sword/suit upgrade, R = Trial again. */
-function trialEndView(run){const ok=!!S.alive,prac=!!S.prac,cleared=prac?(ok?1:0):(ok?7:Math.min(7,run.room)),tot=prac?1:7,cp=hCap()||'c37',src=heroImg(cp,{full:1}),
+function trialEndView(run){const ok=!!S.alive,prac=!!S.prac,bd=run.bd,cleared=prac?(ok?1:0):bd?(ok?bd.n:Math.min(bd.n,bd.pos)):(ok?7:Math.min(7,run.room)),tot=prac?1:bd?bd.n:7,cp=hCap()||'c37',src=heroImg(cp,{full:1}),
  parts=run.parts||[],wins=parts.filter(([l])=>l.startsWith(TX('ชนะ'))).length,crT=(S.crG||[]).reduce((a,x)=>a+x[1],0),ch=(run.chips||[]).length,hpP=Math.round(100*Math.max(0,run.hp)/Math.max(1,run.max));
  const ico=l=>l.startsWith(TX('ชนะ'))?'⚔':l.startsWith(TX('เวลา'))?'⏱':l.startsWith(TX('เลือดเหลือ'))?'✚':'★';
- const tel=[[TX('ห้องที่ผ่าน'),`${cleared}/${tot}`,ok?TX('เคลียร์ภารกิจ'):`${TX('ถอยทัพที่ห้อง')} ${run.room+1}`,'c'],[TX('ชนะไฟต์'),String(wins),TX('รวมมินิบอส/บอส'),'g'],[TX('เกราะคงเหลือ'),hpP+'%',`${Math.max(0,run.hp)}/${run.max}`,'c'],[TX('ชิปดาว'),String(ch),TX('ติดตัวตลอดรันนี้'),'c']];
+ const tel=[[TX(bd?'ช่องที่เดิน':'ห้องที่ผ่าน'),`${cleared}/${tot}`,ok?TX('เคลียร์ภารกิจ'):bd?`${TX('ถอยทัพที่ช่อง')} ${bd.pos}`:`${TX('ถอยทัพที่ห้อง')} ${run.room+1}`,'c'],[TX('ชนะไฟต์'),String(wins),TX('รวมมินิบอส/บอส'),'g'],[TX('เกราะคงเหลือ'),hpP+'%',`${Math.max(0,run.hp)}/${run.max}`,'c'],[TX('Power Up'),String(ch),TX('ติดตัวตลอดรันนี้'),'c']];
  const btn=(cls,a,txt,k,extra='')=>`<button class="k-btn ${cls}" data-a="${a}" ${extra}>${txt}<kbd class="k-keycap">${k}</kbd></button>`;
  return`<div class="pcl trl ${ok?'':'fail'}" style="--pc:${ok?'#38f2ff':'#ff3858'}"><div class="pcl-bg" aria-hidden="true"></div>
  <section class="pcl-art">${src?`<img src="${src}" alt="" draggable="false">`:''}</section>
- <section class="pcl-info"><header class="pcl-hd"><div><p class="pcl-k">◆ ${prac?TX('ฝึกซ้อม'):'TRIAL'}${S.trial?' · '+E(trName(S.trial)):''}</p><h1>${ok?'MISSION CLEAR':'MISSION FAILED'}</h1><p class="pcl-sub">${ok?TX('ผ่านครบ')+` ${cleared}/${tot} `+TX('ห้อง'):`${TX('ถอยทัพที่ห้อง')} ${run.room+1} · ${TX('ผ่าน')} ${cleared}/${tot} ${TX('ห้อง')}`}</p></div></header>
+ <section class="pcl-info"><header class="pcl-hd"><div><p class="pcl-k">◆ ${prac?TX('ฝึกซ้อม'):'TRIAL'}${S.trial?' · '+E(trName(S.trial)):''}</p><h1>${ok?'MISSION CLEAR':'MISSION FAILED'}</h1><p class="pcl-sub">${bd?(ok?TX('ถึงบอสและชนะ')+` · ${TX('ดาวทองเหลือ')} ★${bd.gold}`:`${TX('ถอยทัพที่ช่อง')} ${bd.pos}/${bd.n}`):ok?TX('ผ่านครบ')+` ${cleared}/${tot} `+TX('ห้อง'):`${TX('ถอยทัพที่ห้อง')} ${run.room+1} · ${TX('ผ่าน')} ${cleared}/${tot} ${TX('ห้อง')}`}</p></div></header>
  <h3 class="pcl-h">MISSION TELEMETRY · <span>${TX('สรุปภารกิจ')}</span></h3><div class="pcl-tel">${tel.map(t=>`<div class="k-chamfer pcl-t ${t[3]}" data-cut><small>${t[0]}</small><b>${t[1]}</b><i>${t[2]}</i></div>`).join('')}</div>
  ${parts.length?`<h3 class="pcl-h">SCORE LOG · <span>${TX('การให้คะแนน')}</span></h3><div class="k-chamfer pcl-log" data-cut><ul>${parts.map(([l,v])=>`<li><i>${ico(l)}</i><span>${E(l)}</span><b>+${v.toLocaleString()}</b></li>`).join('')}</ul></div>`:''}
  <h3 class="pcl-h">REWARDS RECOVERED · <span>${TX('รางวัลที่ได้รับ')}</span></h3><div class="k-chamfer k-chamfer--gold pcl-rw" data-cut><div class="pcl-core pcl-score"><i>🏆</i><div><small>SCORE</small><b data-cu>${(run.score||0).toLocaleString()}</b></div></div><div class="pcl-m c"><i>${GCI}</i><b data-cu>+${crT.toLocaleString()}</b><small>Galaxy Coin</small></div><div class="pcl-m g"><i>${GEM}</i><b data-cu>+${(S.trCry||0).toLocaleString()}</b><small>${S.trCry?TX('ผ่าน Trial ครั้งแรกของสัปดาห์'):TX('คริสตัล')}</small></div></div>
@@ -2828,7 +2971,7 @@ const comboBox=F=>{if(!F||!F.p)return'';const p=F.p,rp=p.rp||{},rk=formRank(F),d
   return`<div class="cbrow ${d[k]?'done':''}" style="--rc:${I.c}" title="${E(I.n+': '+TX(I.t))}"><b>${k}</b>${R.map((r,j)=>`<i class="${j<n?'on':''} ${n>0&&j===n?'nx':''}" style="--c:${ROLE[r].h}">${ICO[r]}</i>`).join('')}${d[k]?'<em>✓</em>':''}</div>`}).join('')}${F.fc?`<div class="cbfc" title="${TX('กลุ่มดาวศัตรู: ปิดสูตรตามลำดับ = SUPERNOVA')}"><b>★</b>${F.fc.seq.map((k,j)=>`<i class="${j<F.fc.i?'on':j===F.fc.i?'nx':''}" style="--rc:${RCPI[k].c}">${RCPI[k].i}</i>`).join('<u>›</u>')}</div>`:''}${F.fc?`<div class="cbew" title="${TX('✦ ดาวแทน: เติมช่องสุดท้ายของสูตรที่ค้าง 2/3')}">✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}</div>`:''}${F.cons?'<div class="cbcons">✦ ×1.5</div>':''}</div>`};
 const habitBox=h=>`<div class="sub">${style(h)}</div>`+meter(TX('ชอบบุก'),h.aggr,Math.round(h.aggr*100)+'%')+meter(TX('ชอบต่อลิงก์'),h.linky,Math.round(h.linky*100)+'%');
 const NODE={fight:[TX('ปกติ'),'atk','n'],elite:[TX('หัวหน้า'),'skull','e'],rest:[TX('พัก'),'rest','r'],chest:[TX('ซองฟรี'),'chest','c'],ghost:[TX('มินิบอส'),'ghost','m'],boss:[TX('บอส'),'crown','b']};
-const track=mini=>{if(S.camp)return campHead();const run=S.run,cur=run.room,left=6-cur;return`<section class="miles ${mini?'mini':''}"><div class="mhead"><b>${E(ep().t)}</b><span class="sub">${TX("ภารกิจ:")} ${E(ep().goal||'')}</span><span class="sp"></span><span class="mprog">${TX("ห้อง")} ${Math.min(cur+1,7)}/7</span></div>
+const track=mini=>{if(S.camp)return campHead();if(S.run&&S.run.bd&&S.trial)return'';const run=S.run,cur=run.room,left=6-cur;return`<section class="miles ${mini?'mini':''}"><div class="mhead"><b>${E(ep().t)}</b><span class="sub">${TX("ภารกิจ:")} ${E(ep().goal||'')}</span><span class="sp"></span><span class="mprog">${TX("ห้อง")} ${Math.min(cur+1,7)}/7</span></div>
  <div class="mtrack"><div class="mline"><i style="width:${Math.min(1,cur/6)*100}%"></i></div>${run.path.map((t,i)=>{const fixed=i===0||i===3||i===6,n=t?NODE[t]:null,st=i<cur?'done':i===cur?'on':'next';
   const fe=run.field&&run.field[i];return`<div class="mn ${st} k-${n?n[2]:'q'}"><span class="mc">${n?ICO[n[1]]:'?'}</span>${fe?`<i class="mfe" style="--ec:${ELEM[fe].c}" title="${TX("สนาม")}${ELEM[fe].f}">${ELEM[fe].i}</i>`:''}<small>${n?(S.trial&&t==='chest'?'Power Up':n[0]):TX('เลือกทาง')}</small></div>`}).join('')}</div>
  <div class="mfoot">${left>0?`${TX("อีก")} <b>${left}</b> ${TX("ห้องถึง")} <b class="bossw">${TX("บอส")}</b>`:`<b class="bossw">${TX("ห้องบอส!")}</b> ${TX("สู้ให้สุด")}`} ${TX("· ห้อง 4 คือ")} <b class="minw">${TX("มินิบอส (เอคโค่)")}</b></div></section>`};
@@ -2911,7 +3054,7 @@ const CLGEM='<img class="gem clgem" src="art/ui_gem.svg" alt="" draggable="false
 const clogView=()=>{const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g),sum=rd.reduce((a,x)=>a+x[4],0);
  return`${backBar("Captain Achievements")}<section class="glass clog clog2"><div class="clhead"><h2>🏆 ${TX('ภารกิจกัปตัน')}</h2><div class="clhave2">${CLGEM}<b>${P.mat.cry||0}</b><small>${TX('มีอยู่')}</small></div></div>
  <div class="clhelp2"><p class="clrule">${TX('ทำภารกิจครบ')} <span class="clarr">→</span> ${TX('กดรับ')} ${CLGEM}<small>${TX('(รับได้ครั้งเดียว)')}</small></p>
- <div class="cluse"><span class="cluse-t">${CLGEM} ${TX('ใช้ทำอะไร?')}</span><span class="clu"><i>❤</i>${TX('ชุบชีวิตทีมตอนแพ้')}<b>${CLGEM}3</b></span><span class="clu">${HOARD?`<i>✦</i>${TX('สุ่มชิปดาวใหม่')}`:`<i>🎴</i>${TX('สุ่มการ์ดรางวัลใหม่')}`}<b>${CLGEM}1</b></span><span class="clu"><i>🏕</i>${TX('สุ่มของที่จุดพักใหม่')}<b>${CLGEM}1</b></span></div>
+ <div class="cluse"><span class="cluse-t">${CLGEM} ${TX('ใช้ทำอะไร?')}</span><span class="clu"><i>❤</i>${TX('ชุบชีวิตทีมตอนแพ้')}<b>${CLGEM}3</b></span><span class="clu">${HOARD?`<i>✦</i>${TX('สุ่ม Power Up ใหม่')}`:`<i>🎴</i>${TX('สุ่มการ์ดรางวัลใหม่')}`}<b>${CLGEM}1</b></span><span class="clu"><i>🏕</i>${TX('สุ่มของที่จุดพักใหม่')}<b>${CLGEM}1</b></span></div>
  <button class="btn gold clall" data-a="clogall" ${rd.length?'':'disabled'}>${rd.length?`${TX('รับทั้งหมด')} <b>+${CLGEM}${sum}</b>`:TX('ยังไม่มีรางวัลให้รับ')}</button></div>
  <div class="clg">${CLOG.map(([k,n,v,g,r])=>{const c=Math.min(g,v()),got=(P.clog||{})[k],ok=c>=g;return`<div class="clr ${got?'got':ok?'ok':''}"><div><b>${TX(n)}</b>${bar(c,g,'gold')}<small class="sub">${c} / ${g}</small></div>${got?`<span class="clgot">✓ ${TX('รับแล้ว')}</span>`:`<button class="btn ${ok?'gold':''} clbtn" data-a="clog" data-k="${k}" ${ok?'':'disabled'}>${ok?`<small>${TX('รับ')}</small>`:''}${CLGEM}<b>${r}</b></button>`}</div>`}).join('')}</div></section>`};
 const statLine=(id,a,b)=>{const x=cardVal(id,a),y=cardVal(id,b),t=[];for(const [k,n] of [['dmg',TX('ดาเมจ')],['blk',TX('โล่')],['heal',TX('ฟื้น')]])if(x[k]!==y[k])t.push(`${n} ${x[k]} → <b>${y[k]}</b>`);return t.join(' · ')};
@@ -3278,7 +3421,7 @@ function render(){if(window.__nr&&window.__auto&&S.screen==='fight'&&S.f&&!S.les
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
  if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();gunLoop(view==='fight');if(view==='reward')rwFit();zdUI();sqUI();swapUI();
- o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
+ if(view==='map')bdFit();o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // v86 reward screen: zoom the 3 cards to fill the right panel (PC/landscape), size the 1/2/3 bars to match, hotkeys 1/2/3, S, R
 function rwFit(){}/* UI v2: reward cards size with CSS container queries (css/victory-v2.css) */
 // UI v2 reward card texts (TUM 10 Dec): pill above the card + ★ line under the value, built from the card's own effects
@@ -3551,6 +3694,6 @@ window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.
 {const k='ddr3-lasterr';try{const prev=LS.get(k),cr=LS.get('ddr3-crumb');window.__lastCrash={err:prev,crumb:cr};if(cr&&cr.s&&cr.s!=='title')console.warn('last session ended on',cr.s,prev||'(no JS error: likely the browser reloaded the tab)')}catch(e){}
  addEventListener('error',e=>{LS.set(k,{m:String(e.message||e.error||'?').slice(0,300),s:S&&S.screen,t:Date.now()})});addEventListener('unhandledrejection',e=>{LS.set(k,{m:'promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,300),s:S&&S.screen,t:Date.now()})});
  const r1=render;render=function(){const out=r1.apply(this,arguments);try{localStorage.setItem('ddr3-crumb',JSON.stringify({s:S.screen,t:Date.now()}))}catch(e){}return out}}
-if(HOARD){VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone;const cf=VIEWS.fight;VIEWS.fight=()=>S.f&&S.f.hd?hFightView():cf()}/* Star Hoard screens (39s-hoard.js) */
+if(HOARD){{const cm=VIEWS.map;VIEWS.map=()=>S.run&&S.run.bd&&S.trial?bdView():cm()}/* Trial dice board */VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone;const cf=VIEWS.fight;VIEWS.fight=()=>S.f&&S.f.hd?hFightView():cf()}/* Star Hoard screens (39s-hoard.js) */
 pendBoot();render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }
