@@ -5,7 +5,8 @@
    Every scene is drawn with small custom shaders (no lights, no shadows maps, no post-processing) to stay cheap on phones.
    Art rules kept: glows/rims are multi-shade gradients, no radial light rays, O₂ = light-blue translucent bubbles,
    gates are soft glowing rifts (no door frame). */
-import {Vector2,WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,Mesh,Group,SphereGeometry,IcosahedronGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {TorusGeometry,Vector2,WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,Mesh,Group,SphereGeometry,IcosahedronGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,
  BufferGeometry,BufferAttribute,Points,ShaderMaterial,MeshBasicMaterial,TextureLoader,CanvasTexture,Color,Vector3,AdditiveBlending,NormalBlending,BackSide,DoubleSide,SRGBColorSpace,Sprite,SpriteMaterial,WebGLRenderTarget,RepeatWrapping,MirroredRepeatWrapping,LinearMipmapLinearFilter,LinearFilter} from 'three';
 
 /* ---------- shared GLSL: 3D simplex noise (Ashima / Stefan Gustavson, MIT) + fbm ---------- */
@@ -136,6 +137,27 @@ function rockMat(LU){return new ShaderMaterial({uniforms:Object.assign({uT:{valu
   vec3 Lh=normalize(uLP[0]-vW);c+=pow(max(dot(reflect(-Lh,N),V),0.),24.)*uLC[0]*.25*d;
   c+=mix(vec3(.9,.15,.02),vec3(1.,.72,.25),v)*v*(1.5+.5*sin(uT*4.+n*20.));
   float f=smoothstep(uFogN,uFogF,vFog);gl_FragColor=vec4(mix(c,uFog,f),1.);}`})}
+/* medic kit (TUM 22:56): real 3D case, glossy white plastic + embossed red cross + steel latch/handle, lit by the tunnel lights, soft green healing glow (multi-shade) */
+function kitMat(LU,base,gloss,heal){return new ShaderMaterial({uniforms:Object.assign({uB:{value:col(base)},uG:{value:gloss},uH:{value:heal},uT:{value:0},uFog:{value:col('#0c0302')},uFogN:{value:26},uFogF:{value:60}},LU),
+ vertexShader:FOGV+`varying vec3 vN;varying vec3 vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mv=viewMatrix*w;vFog=-mv.z;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:FOGF+LIGHT_GLSL+`uniform vec3 uB;uniform float uG,uH,uT;varying vec3 vN;varying vec3 vW;void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);
+  vec3 Lsum=lightAt(vW,N);vec3 hemi=mix(vec3(.75,.22,.06),vec3(.32,.3,.34),N.y*.5+.5)*.55;/* warm bounce from the lava below, cool from above */
+  vec3 key=vec3(.85,.88,.95)*(max(dot(N,normalize(vec3(-.4,.8,.5))),0.)*.7);
+  vec3 c=uB*(Lsum*.7+hemi+key+.06);
+  vec3 H=normalize(normalize(vec3(-.4,.8,.5))+V);c+=pow(max(dot(N,H),0.),12.+uG*90.)*uG*vec3(1.,.97,.9);/* glossy highlight */
+  vec3 Lh=normalize(uLP[0]-vW);c+=pow(max(dot(reflect(-Lh,N),V),0.),40.)*uLC[0]*.4*uG;
+  float fr=pow(1.-max(dot(N,V),0.),2.5);c+=mix(vec3(.15,.9,.5),vec3(.7,1.,.8),fr)*fr*uH*(.6+.25*sin(uT*5.));/* green healing rim */
+  float f=smoothstep(uFogN,uFogF,vFog);gl_FragColor=vec4(mix(c,uFog,f),1.);}`})}
+function kitGlowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,0,64,64,64);
+ r.addColorStop(0,'rgba(190,255,215,.8)');r.addColorStop(.3,'rgba(90,240,150,.5)');r.addColorStop(.6,'rgba(30,190,110,.2)');r.addColorStop(1,'rgba(10,120,70,0)');g.fillStyle=r;g.fillRect(0,0,128,128);const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t}
+function makeKit(LU,glT){const k=new Group();const W=kitMat(LU,'#d9dde2',.9,1),R=kitMat(LU,'#d4202a',.7,0),M=kitMat(LU,'#7d8590',1,0),D=kitMat(LU,'#2b2f36',.4,0);
+ const body=new Mesh(new RoundedBoxGeometry(1.3,.9,.56,4,.14),W);k.add(body);
+ const seam=new Mesh(new RoundedBoxGeometry(1.33,.07,.59,2,.03),D);seam.position.y=.12;k.add(seam);
+ [.29,-.29].forEach(zz=>{const a=new Mesh(new RoundedBoxGeometry(.5,.15,.06,2,.03),R),b=new Mesh(new RoundedBoxGeometry(.15,.5,.06,2,.03),R);a.position.z=b.position.z=zz;a.position.y=b.position.y=-.06;k.add(a,b)});
+ const h=new Mesh(new TorusGeometry(.2,.045,10,20,Math.PI),M);h.position.y=.45;k.add(h);
+ [-.42,.42].forEach(xx=>{const l=new Mesh(new RoundedBoxGeometry(.12,.16,.06,2,.02),M);l.position.set(xx,.12,.3);k.add(l)});
+ const gl=new Sprite(new SpriteMaterial({map:glT,transparent:true,depthWrite:false,blending:AdditiveBlending}));gl.scale.setScalar(2.6);gl.renderOrder=-1;k.add(gl);
+ k.userData.mats=[W,R,M,D];return k}
 const TUN_SPAN=12.;/* noise units baked along the tunnel (mirrored after that) */
 /* baked once: r = height, g = crack mask, b = lava-pool mask, a = fine detail */
 const TUN_BAKE=NOISE+`varying vec2 vU;void main(){float a=(vU.x-.5)*6.2832;vec3 p=vec3(cos(a)*2.,sin(a)*2.,vU.y*${TUN_SPAN.toFixed(1)});
@@ -210,7 +232,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
  endP.position.z=-101;endP.visible=false;S.add(endP);
  if(o.bg)loader.load(o.bg,t=>{if(dead)return;t.colorSpace=SRGBColorSpace;endP.material.uniforms.uTex.value=t;endP.material.uniforms.uK.value=1;endP.visible=true});
  const rG=[0,1,2].map(rockGeo),rM=rockMat(LU),rocks=new Map();
- const bG=new SphereGeometry(1,24,16),bM=bubbleMat(),oT=o2Tex(),bubs=new Map();
+ const bG=new SphereGeometry(1,24,16),bM=bubbleMat(),oT=o2Tex(),bubs=new Map();const kGT=kitGlowTex(),kits=new Map();
  const small=innerWidth<700;const emb=emberPts(small?140:240,9,70);S.add(emb);
  /* rock shatter (TUM 17 Dec 22:43 "สมจริงสุดๆ"): real lit 3D chunks of the same basalt (lava veins) flying out with gravity + floor bounce,
     a fireball that cools into dark smoke, a burst of sparks and a short orange point light */
@@ -278,6 +300,8 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
   st.rocks.forEach((r,i)=>{const dt=r.t-t,z=-dt*VZ;if(z<-46||z>3){const m=rocks.get(i);if(m)m.visible=false;return}let m=rocks.get(i);
    if(!m){m=new Mesh(rG[i%3],rM);S.add(m);rocks.set(i,m)}m.visible=!r.brk&&!(r.hit&&Math.floor(t*14)%2);const s=.054*(r.s||1)*2*L*1.25;m.scale.setScalar(s);m.position.set(X(r.x),s*.15,z);
    m.rotation.set(r.r+t*1.1,r.r*1.7+t*.8,0)});
+  (st.meds||[]).forEach((o,i)=>{const z=-(o.t-t)*VZ;let m=kits.get(i);if(o.got||z<-46||z>3){if(m)m.visible=false;return}
+   if(!m){m=makeKit(LU,kGT);S.add(m);kits.set(i,m)}m.visible=true;const s=.13*L*1.5;m.scale.setScalar(s);m.position.set(X(o.x),s*.75+Math.sin(t*3+i)*s*.12,z);m.rotation.set(.18,Math.sin(t*1.3+i)*.6+.25,Math.sin(t*2.1)*.06);m.userData.mats.forEach(q=>q.uniforms.uT.value=t)});
   st.bubs.forEach((b,i)=>{const dt=b.t-t,z=-dt*VZ;let m=bubs.get(i);if(b.got||z<-46||z>2){if(m)m.visible=false;return}
    if(!m){m=new Group();const s=new Mesh(bG,bM);const sp=new Sprite(new SpriteMaterial({map:oT,transparent:true,depthWrite:false}));sp.scale.setScalar(1.3);m.add(s,sp);S.add(m);bubs.set(i,m)}
    m.visible=true;const s=.0485*2*L;m.scale.setScalar(s);m.position.set(X(b.x),s*.4+Math.sin(t*4+b.x*9)*.06,z)});
