@@ -73,9 +73,9 @@ function planetMat(el,seed,R){const L=LOOK[el]||LOOK.fire;return new ShaderMater
 function atmoMat(el){const L=LOOK[el]||LOOK.fire;return new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,side:BackSide,
  uniforms:{a0:{value:col(L.at[0])},a1:{value:col(L.at[1])},uL:{value:new Vector3(-.55,.5,.67).normalize()},uDim:{value:1},uStar:{value:L.star?1:0}},
  vertexShader:`varying vec3 vN;varying vec3 vV;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform vec3 a0,a1,uL;uniform float uDim,uStar;varying vec3 vN;varying vec3 vV;void main(){vec3 N=-normalize(vN);float f=1.-abs(dot(N,vV));
-  float k=pow(smoothstep(0.,1.,f),1.6);float inner=pow(k,4.);/* two-shade halo: bright inner band -> outer colour -> fade (no hard line) */
-  float lit=mix(.25,1.,smoothstep(-.4,.7,dot(-N,uL)));lit=mix(lit,1.,uStar);vec3 c=mix(a1,a0,inner);float a=(k*.55+inner*.6)*(1.-smoothstep(.92,1.,f))*lit*uDim;gl_FragColor=vec4(c*a,a);}`})}
+ fragmentShader:`uniform vec3 a0,a1,uL;uniform float uDim,uStar;varying vec3 vN;varying vec3 vV;void main(){vec3 N=-normalize(vN);float cs=abs(dot(N,vV));float d=1.3*sqrt(max(0.,1.-cs*cs));/* closest distance of the view ray to the planet centre, in planet radii */
+  float h=max(d-1.,0.);float k=exp(-h*11.)*smoothstep(.97,1.01,d);float inner=exp(-h*30.);/* thin glow hugging the limb, fading outward (real atmosphere) */
+  float lit=mix(.12,1.,smoothstep(-.3,.6,dot(-N,uL)));lit=mix(lit,1.,uStar);vec3 c=mix(a1,a0,inner);float a=(k*.5+inner*.45)*lit*uDim;gl_FragColor=vec4(c*a,a);}`})}
 
 function mkRenderer(cv,alpha){const r=new WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,alpha:!!alpha,powerPreference:'high-performance',premultipliedAlpha:true});
  r.outputColorSpace=SRGBColorSpace;r.setClearColor(0,0);return r}
