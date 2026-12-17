@@ -17,7 +17,7 @@ const trialView=()=>{const wk=weekRules(),clr=k=>P.trw&&P.trw[WEEK+':'+k],pr=S.p
  <div class="trchips"><button class="chip ${pr?'':'on'}" data-a="prsel" data-r="">${TX('ไม่มีกฎ')}</button>${TRK.map(k=>`<button class="chip ${pr===k?'on':''}" data-a="prsel" data-r="${k}">${trName(k)}</button>`).join('')}</div>
  <div class="trchips">${foes.map((f,i)=>`<button class="chip ${pf===i?'on':''}" data-a="prsel" data-f="${i}">${f.elite?'☠ ':''}${E(f.m.n.split(' ')[0])}</button>`).join('')}</div>
  <button class="btn main big" data-a="prgo">▶ ${TX('เริ่มฝึก')}</button></section>`};
-function trialAct(a,b){if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
+function trialAct(a,b){if(a==='devtbd'&&HOARD){/* Developer drawer: Trial dice board on any planet, no unlock needed */trialStart(weekRules()[0],false);bdInit(+b.p);return true}if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
  if(a==='trial'){trialStart(b.k,false);return true}
  if(a==='prsel'){if(b.r!=null)S.prR=b.r;if(b.f!=null)S.prF=+b.f;render();return true}
  if(a==='prgo'){trialStart(S.prR||null,true,foes[S.prF||0]);return true}

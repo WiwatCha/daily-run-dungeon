@@ -522,7 +522,7 @@ const trialView=()=>{const wk=weekRules(),clr=k=>P.trw&&P.trw[WEEK+':'+k],pr=S.p
  <div class="trchips"><button class="chip ${pr?'':'on'}" data-a="prsel" data-r="">${TX('ไม่มีกฎ')}</button>${TRK.map(k=>`<button class="chip ${pr===k?'on':''}" data-a="prsel" data-r="${k}">${trName(k)}</button>`).join('')}</div>
  <div class="trchips">${foes.map((f,i)=>`<button class="chip ${pf===i?'on':''}" data-a="prsel" data-f="${i}">${f.elite?'☠ ':''}${E(f.m.n.split(' ')[0])}</button>`).join('')}</div>
  <button class="btn main big" data-a="prgo">▶ ${TX('เริ่มฝึก')}</button></section>`};
-function trialAct(a,b){if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
+function trialAct(a,b){if(a==='devtbd'&&HOARD){/* Developer drawer: Trial dice board on any planet, no unlock needed */trialStart(weekRules()[0],false);bdInit(+b.p);return true}if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
  if(a==='trial'){trialStart(b.k,false);return true}
  if(a==='prsel'){if(b.r!=null)S.prR=b.r;if(b.f!=null)S.prF=+b.f;render();return true}
  if(a==='prgo'){trialStart(S.prR||null,true,foes[S.prF||0]);return true}
@@ -547,7 +547,7 @@ const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
 const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
 /* Trial planet: rotates weekly over the planets already open */
 function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>{try{return planetOpen(i)}catch(e){return i===0}});return L.length?L[WEEK%L.length]:0}
-function bdInit(){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=bdPlanet(),c=Array(n).fill('fight');c[0]='start';
+function bdInit(pio){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=pio!=null&&PLANETS[pio]&&!PLANETS[pio].lock?pio:bdPlanet(),c=Array(n).fill('fight');c[0]='start';
  const at=f=>Math.max(1,Math.min(n-1,Math.round(n*f)));[.16,.4,.56,.72,.92].forEach(f=>c[at(f)]='luck');[.44,.76,.96].forEach(f=>c[at(f)]='rest');[.32,.52,.84].forEach(f=>c[at(f)]='elite');
  /* each fight cell already knows its foe (shown on the dice card); never the same foe twice in a row along the path */
  const mob=[];let last='';for(let i=0;i<n;i++){if(c[i]!=='fight'&&c[i]!=='elite')continue;const L=c[i]==='elite'?ELITES:MOBS,f=L.filter(m=>m.id!==last),m=pick(r,f.length?f:L);mob[i]=m.id;last=m.id}
@@ -2072,7 +2072,7 @@ const DEV_STAR=true;
 const devStarOk=pi=>DEV_STAR&&!!PLANETS[pi]&&!PLANETS[pi].lock;
 /* Developer Drawer (Gemini open-question Q / Intelfy 1.7, TUM 15 Dec "phase 4"): dev tools live in one drawer, opened with F9 or ?dev=1.
    Options keeps one button to open it. Steam demo build: DEV_STAR=false hides the button, F9 and ?dev=1. */
-function devStarBody(){return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p><div class="row">${['0>1','1>2','2>3'].map(k=>`<button class="btn gold" data-a="devwarp" data-p="${k}">🚀 WARP ${k.replace('>',' → ').replace(/\d/g,d=>+d+1)}</button>`).join('')}</div>`}
+function devStarBody(){return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p>${HOARD?`<h2>🎲 ${TX('ทดสอบ: กระดานทอยเต๋า (Trial)')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devtbd" data-p="${i}">🎲 ${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('เริ่ม Trial กระดานทอยเต๋าที่ดาวนั้นทันที ไม่ต้องปลด Trial ก่อน · ใช้กฎ Trial ข้อแรกของสัปดาห์')}</p>`:''}<div class="row">${['0>1','1>2','2>3'].map(k=>`<button class="btn gold" data-a="devwarp" data-p="${k}">🚀 WARP ${k.replace('>',' → ').replace(/\d/g,d=>+d+1)}</button>`).join('')}</div>`}
 function devStarRow(){if(!DEV_STAR)return'';return`<h2>🛠 Developer</h2><div class="row"><button class="k-btn k-btn--secondary" data-a="devdr">🛠 ${TX('เปิดแผงนักพัฒนา')} <kbd>F9</kbd></button></div>`}
 function devDrawer(on){if(!DEV_STAR)return;let d=document.getElementById('devdr');if(on===undefined)on=!d;if(!on){if(d)d.remove();return}
  if(!d){d=document.createElement('aside');d.id='devdr';d.className='devdr';document.body.appendChild(d);

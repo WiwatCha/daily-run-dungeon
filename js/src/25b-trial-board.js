@@ -18,7 +18,7 @@ const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
 const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
 /* Trial planet: rotates weekly over the planets already open */
 function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>{try{return planetOpen(i)}catch(e){return i===0}});return L.length?L[WEEK%L.length]:0}
-function bdInit(){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=bdPlanet(),c=Array(n).fill('fight');c[0]='start';
+function bdInit(pio){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=pio!=null&&PLANETS[pio]&&!PLANETS[pio].lock?pio:bdPlanet(),c=Array(n).fill('fight');c[0]='start';
  const at=f=>Math.max(1,Math.min(n-1,Math.round(n*f)));[.16,.4,.56,.72,.92].forEach(f=>c[at(f)]='luck');[.44,.76,.96].forEach(f=>c[at(f)]='rest');[.32,.52,.84].forEach(f=>c[at(f)]='elite');
  /* each fight cell already knows its foe (shown on the dice card); never the same foe twice in a row along the path */
  const mob=[];let last='';for(let i=0;i<n;i++){if(c[i]!=='fight'&&c[i]!=='elite')continue;const L=c[i]==='elite'?ELITES:MOBS,f=L.filter(m=>m.id!==last),m=pick(r,f.length?f:L);mob[i]=m.id;last=m.id}
