@@ -528,7 +528,9 @@ function gshMel(){if(!GSH)return 0;const ex=E.x+(E.ox||0),ey=E.y+(E.oy||0);if(!g
 /* TUM 17 Dec ref: sci-fi hex energy shield, colour sweeps blue → pink → peach across the arc, bright rim; hits light up the hex cells and throw sparks */
 function gshCol(u){const C=[[90,150,255],[150,120,255],[255,110,210],[255,170,130]],f=Math.max(0,Math.min(.999,u))*(C.length-1),i=Math.floor(f),k=f-i,a=C[i],b=C[i+1];return [0,1,2].map(j=>Math.round(a[j]+(b[j]-a[j])*k))}
 function gshDraw(){const s=GSH;if(!s)return;const R=GSR()*(.6+.4*s.ig),a0=s.a,lo=LOWG(),th=40*S,ri=R-th*.45,ro=R+th*.55,A=GSA,hf=s.hit/.18;g.save();g.translate(P.x,P.y);g.rotate(a0);
- const band=()=>{g.beginPath();g.arc(0,0,ro,-A,A);g.arc(0,0,ri,A,-A,true);g.closePath()};
+ /* TUM 17 Dec: angular faceted shield (half-hexagon facets, pointed hex ends), not a donut ring */const NF=3,fp=(r)=>{const o=[];for(let k=0;k<=NF;k++){const aa=-A+k*2*A/NF;o.push([Math.cos(aa)*r,Math.sin(aa)*r])}return o},rm=(ri+ro)/2,tip=sg=>[Math.cos(sg*(A+.1))*rm,Math.sin(sg*(A+.1))*rm],OP=fp(ro),IP=fp(ri);
+ const band=()=>{g.beginPath();g.moveTo(...OP[0]);for(const q of OP)g.lineTo(...q);g.lineTo(...tip(1));for(let k=IP.length-1;k>=0;k--)g.lineTo(...IP[k]);g.lineTo(...tip(-1));g.closePath()};
+ const edge=(L)=>{g.beginPath();g.moveTo(...L[0]);for(const q of L)g.lineTo(...q)};
  const grad=(al)=>{const q=g.createLinearGradient(0,-ro*Math.sin(A),0,ro*Math.sin(A));for(let k=0;k<=6;k++){const c=gshCol(k/6);q.addColorStop(k/6,'rgba('+c+','+al+')')}return q};
  /* soft inner fill */g.globalCompositeOperation='lighter';g.fillStyle=grad(.16+.12*hf);band();g.fill();
  /* hex lattice clipped to the band */g.save();band();g.clip();const hs=lo?15*S:12*S,hw=hs*Math.sqrt(3),fl=T*2;
@@ -537,8 +539,9 @@ function gshDraw(){const s=GSH;if(!s)return;const R=GSR()*(.6+.4*s.ig),a0=s.a,lo
   const tw=.5+.5*Math.sin(fl+cx*.07+cy*.11);g.beginPath();for(let k=0;k<6;k++){const aa=Math.PI/6+k*Math.PI/3,px=cx+Math.cos(aa)*hs*.92,py=cy+Math.sin(aa)*hs*.92;k?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();
   g.fillStyle='rgba('+c+','+(.05+.08*tw+.55*hb).toFixed(2)+')';g.fill();g.strokeStyle=hb>.05?'rgba(255,250,240,'+(.5+.5*hb).toFixed(2)+')':'rgba('+c+','+(.55+.25*tw).toFixed(2)+')';g.lineWidth=(1.6+2*hb)*S;g.stroke()}}
  g.restore();
- /* glowing rims */g.lineCap='round';for(const [rr,wide] of [[ro,1],[ri,.55]]){g.strokeStyle=grad((.3+.3*hf)*wide);g.lineWidth=(18+10*hf)*S*wide;g.beginPath();g.arc(0,0,rr,-A,A);g.stroke();g.strokeStyle=grad((.45+.3*hf)*wide);g.lineWidth=(8+6*hf)*S*wide;g.beginPath();g.arc(0,0,rr,-A,A);g.stroke();g.strokeStyle=grad(.95*wide);g.lineWidth=3.2*S*wide;g.stroke();g.strokeStyle='rgba(255,255,255,'+(.55*wide).toFixed(2)+')';g.lineWidth=1.2*S;g.stroke()}
- /* end caps */for(const sg of [-1,1]){const c=gshCol(sg<0?0:1);g.strokeStyle='rgba('+c+',.9)';g.lineWidth=3*S;g.beginPath();g.moveTo(Math.cos(sg*A)*ri,Math.sin(sg*A)*ri);g.lineTo(Math.cos(sg*A)*ro,Math.sin(sg*A)*ro);g.stroke()}
+ /* glowing rims */g.lineJoin='miter';g.lineCap='butt';const OL=[tip(-1),...OP,tip(1)],IL=[tip(-1),...IP,tip(1)];for(const [L,wide] of [[OL,1],[IL,.55]]){g.strokeStyle=grad((.3+.3*hf)*wide);g.lineWidth=(18+10*hf)*S*wide;edge(L);g.stroke();g.strokeStyle=grad((.45+.3*hf)*wide);g.lineWidth=(8+6*hf)*S*wide;g.stroke();g.strokeStyle=grad(.95*wide);g.lineWidth=3.2*S*wide;g.stroke();g.strokeStyle='rgba(255,255,255,'+(.55*wide).toFixed(2)+')';g.lineWidth=1.2*S;g.stroke()}
+ /* facet ribs */g.strokeStyle=grad(.8);g.lineWidth=3*S;for(let k=1;k<NF;k++){g.beginPath();g.moveTo(...IP[k]);g.lineTo(...OP[k]);g.stroke()}
+
  g.restore();
  /* sparks fly in world space */g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(const c of s.chips){const u=c.t/c.l,col=u<.3?'255,255,240':u<.6?'255,210,120':'255,140,80';g.strokeStyle='rgba('+col+','+(1-u).toFixed(2)+')';g.lineWidth=(c.r*(1-u*.6));g.beginPath();g.moveTo(c.x,c.y);g.lineTo(c.x-c.vx*.035,c.y-c.vy*.035);g.stroke()}g.restore();
  /* time + blocked count, under Granite */g.save();const tl=Math.max(0,s.T-s.t),bw=150*S,bh=10*S,bx=Math.max(6*S,Math.min(W-bw-6*S,P.x-bw/2)),by=P.y+(PT()?125:130)*S,f=tl/s.T;g.fillStyle='rgba(10,10,30,.8)';g.fillRect(bx-3*S,by-3*S,bw+6*S,bh+6*S);const bg2=g.createLinearGradient(bx,0,bx+bw,0);bg2.addColorStop(0,'#5a96ff');bg2.addColorStop(.6,'#ff6ed2');bg2.addColorStop(1,'#ffaa82');g.fillStyle=f<.3?'#ff6a6a':bg2;g.fillRect(bx,by,bw*f,bh);g.strokeStyle='rgba(230,220,255,.9)';g.lineWidth=2*S;g.strokeRect(bx-3*S,by-3*S,bw+6*S,bh+6*S);
