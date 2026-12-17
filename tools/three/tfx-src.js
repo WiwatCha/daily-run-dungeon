@@ -5,7 +5,7 @@
    Every scene is drawn with small custom shaders (no lights, no shadows maps, no post-processing) to stay cheap on phones.
    Art rules kept: glows/rims are multi-shade gradients, no radial light rays, O₂ = light-blue translucent bubbles,
    gates are soft glowing rifts (no door frame). */
-import {WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,Mesh,Group,SphereGeometry,IcosahedronGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,
+import {Vector2,WebGLRenderer,Scene,PerspectiveCamera,OrthographicCamera,Mesh,Group,SphereGeometry,IcosahedronGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,
  BufferGeometry,BufferAttribute,Points,ShaderMaterial,MeshBasicMaterial,TextureLoader,CanvasTexture,Color,Vector3,AdditiveBlending,NormalBlending,BackSide,DoubleSide,SRGBColorSpace,Sprite,SpriteMaterial,WebGLRenderTarget,RepeatWrapping,MirroredRepeatWrapping,LinearMipmapLinearFilter,LinearFilter} from 'three';
 
 /* ---------- shared GLSL: 3D simplex noise (Ashima / Stefan Gustavson, MIT) + fbm ---------- */
@@ -141,13 +141,16 @@ const TUN_SPAN=12.;/* noise units baked along the tunnel (mirrored after that) *
 const TUN_BAKE=NOISE+`varying vec2 vU;void main(){float a=(vU.x-.5)*6.2832;vec3 p=vec3(cos(a)*2.,sin(a)*2.,vU.y*${TUN_SPAN.toFixed(1)});
   float h=fbm(p*1.4)*.5+.5;float d=fbm(p*6.+3.)*.5+.5;float r=ridge(p*2.4);float crack=smoothstep(.94,.995,r)*smoothstep(.3,.6,h);
   float pool=smoothstep(.88,.99,ridge(p*1.1+7.));gl_FragColor=vec4(h,crack,pool,d);}`;
-function tunnelMat(tex,LU){return new ShaderMaterial({side:BackSide,uniforms:Object.assign({uT:{value:0},uS:{value:0},uTex:{value:tex},uFog:{value:col('#0c0302')},uFogN:{value:22},uFogF:{value:82}},LU),
+function tunnelMat(tex,LU){return new ShaderMaterial({side:BackSide,uniforms:Object.assign({uT:{value:0},uS:{value:0},uSp:{value:0},uRes:{value:[1,1]},uTex:{value:tex},uFog:{value:col('#0c0302')},uFogN:{value:22},uFogF:{value:82}},LU),
  vertexShader:FOGV+`varying vec3 vO;varying vec3 vW;varying vec3 vN;void main(){vO=position;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*vec3(-position.x,0.,-position.z));vec4 mv=viewMatrix*w;vFog=-mv.z;gl_Position=projectionMatrix*mv;}`,
- fragmentShader:FOGF+LIGHT_GLSL+`uniform float uT,uS;uniform sampler2D uTex;varying vec3 vO;varying vec3 vW;varying vec3 vN;
+ fragmentShader:FOGF+LIGHT_GLSL+`uniform float uT,uS,uSp;uniform vec2 uRes;uniform sampler2D uTex;varying vec3 vO;varying vec3 vW;varying vec3 vN;
  float H(vec2 uv){vec4 k=texture2D(uTex,uv);return k.r*.65+k.a*.35-k.g*.5;}
- void main(){float a=atan(vO.x,vO.z);vec2 uv=vec2(a/6.2832+.5,(vO.y*.12-uS*.12)/${TUN_SPAN.toFixed(1)});vec4 k=texture2D(uTex,uv);
+ void main(){float a=atan(vO.x,vO.z);vec2 uv=vec2(a/6.2832+.5,(vO.y*.12-uS*.12)/${TUN_SPAN.toFixed(1)});
+  /* racing-style speed blur (TUM 17 Dec): only the screen edges are smeared along the flight direction, the centre where the hero flies stays sharp */
+  vec2 sq=gl_FragCoord.xy/uRes-.5;float eK=smoothstep(.3,.66,length(sq*vec2(1.,.9)));float bl=eK*(.006+.016*uSp),mb=eK*2.2;
+  vec4 k=vec4(0.);for(int i=0;i<7;i++){float f=float(i)-2.;k+=texture2D(uTex,uv+vec2(0.,bl*f),mb)*(1./7.);}
   vec3 N=normalize(vN);vec3 B=vec3(0.,0.,1.);vec3 T=normalize(cross(B,N));
-  float h0=H(uv),hx=H(uv+vec2(1./1024.,0.)),hy=H(uv+vec2(0.,1./512.));vec3 Np=normalize(N-(T*(hx-h0)+B*(hy-h0))*26.);/* bumpy basalt from the baked height */
+  float h0=H(uv),hx=H(uv+vec2(1./1024.,0.)),hy=H(uv+vec2(0.,1./512.));vec3 Np=normalize(N-(T*(hx-h0)+B*(hy-h0))*26.*(1.-eK*.65));/* bumpy basalt from the baked height */
   float floorK=smoothstep(.5,.9,N.y);vec3 V=normalize(cameraPosition-vW);
   vec3 alb=mix(vec3(.03,.022,.02),vec3(.2,.13,.1),k.r)*(.7+.6*k.a);
   vec3 Lsum=lightAt(vW,Np);vec3 under=vec3(.9,.22,.04)*(1.-smoothstep(-.9,.1,Np.y))*.5;/* ceiling lit by the lava river */
@@ -160,6 +163,9 @@ function tunnelMat(tex,LU){return new ShaderMaterial({side:BackSide,uniforms:Obj
   float riv=smoothstep(.55,.85,N.y+(k.r-.5)*.45);vec4 f=texture2D(uTex,vec2(uv.x*1.15,uv.y*.55-uT*.05),1.2);float heat=f.r*.55+f.a*.45;
   float crust=smoothstep(.4,.62,heat);vec3 lava=mix(vec3(1.,.74,.36),vec3(.95,.3,.04),smoothstep(.2,.5,heat));lava=mix(lava,vec3(.16,.055,.03)+vec3(.35,.07,.01)*f.g,crust);
   c=mix(c,lava*.82,riv);
+  /* speed streaks: long soft warm lines rushing past on the walls, gradient (ember -> pale gold), edges only, stronger on dash */
+  float sk=texture2D(uTex,vec2(uv.x*2.,uv.y*.05-uS*.02)).g*.6+texture2D(uTex,vec2(uv.x*5.,uv.y*.09-uS*.035)).r*.4;
+  float sl=smoothstep(.5,.8,sk)*eK*(1.-floorK*.7)*(.5+.6*uSp);c+=mix(vec3(.7,.16,.03),vec3(1.,.78,.45),smoothstep(.6,.9,sk))*sl*.7;
   vec3 fogC=mix(uFog,vec3(.3,.07,.015),floorK*.6);float fg=smoothstep(uFogN,uFogF,vFog);c=mix(c,fogC,fg);c=c*1.35/(1.+c*.75);gl_FragColor=vec4(c,1.);}`})}
 /* fire eruption: glowing vent on the floor (warning) + a flame column that bursts up */
 function ventMat(){return new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,uniforms:{uT:{value:0},uW:{value:0},uE:{value:0}},
@@ -247,16 +253,18 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
  const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(DPR(W<700?1.5:1));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
  const proj=(x,y,z)=>{tmp.set(x,y,z).project(cam);return{x:(tmp.x+1)/2*W,y:(1-tmp.y)/2*H,z:tmp.z}};
  const easeBack=k=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
+ let spd=0,spLt=0;const DB=new Vector2();
  const api={frame(st,g,dur,gts){if(dead)return null;
   const port=g.port,t=st.t;cam.fov=port?52:40;const CZ=port?13:11;cam.position.set(Math.sin(t*.7)*.12,(port?4.2:3.4)+Math.sin(t*1.1)*.08,CZ);cam.lookAt(0,port?-.4:-.2,-16);
   if(st.shake>0){cam.position.x+=(Math.random()-.5)*.25*st.shake;cam.position.y+=(Math.random()-.5)*.25*st.shake}
   cam.rotation.z+=-Math.max(-.3,Math.min(.3,st.vx*.12))*(port?.5:1)*.25;
   const w=st.warp;if(w!=null){const k=Math.min(1,w/1.1),e=k*k,gw=st.wg;const gx=(gw.fx-.5)*2*L;cam.position.x+=(gx-cam.position.x)*e;cam.position.y+=(0-cam.position.y)*e;cam.position.z=CZ-e*(CZ+3)}
+  const spT=st.dash>0?1:Math.min(.6,(st.hvf||0)*1.4);spd+=(spT-spd)*Math.min(1,Math.max(0,t-spLt)*(spT>spd?14:4));spLt=t;cam.fov+=spd*5;/* racing FOV kick on dash */
   cam.updateMatrixWorld();cam.updateProjectionMatrix();
   /* lane half-width: lane edges at z=0 land on the 2D lane edges (pointer + collision maths stay the same) */
   const e0=proj(1,0,0),c0=proj(0,0,0);L=Math.max(.5,(g.lw/2)/Math.max(1,(e0.x-c0.x)));if(w!=null)L=api._L||L;else api._L=L;
   const X=x=>(x-.5)*2*L,TR=Math.max(7,L*1.7),floorY=TR*.8*.35-TR*.8+.15;tun.scale.set(TR,1,TR*.8);tun.position.y=TR*.8*.35;endG.position.y=tun.position.y;endG.scale.setScalar(TR*2.2);endG.material.uniforms.uT.value=t;endP.position.y=tun.position.y;endP.scale.set(TR*1.45,TR*1.25,1);endP.material.uniforms.uT.value=t;
-  tun.material.uniforms.uT.value=t;tun.material.uniforms.uS.value=t*VZ*(w!=null?1+w*3:1);rM.uniforms.uT.value=t;
+  tun.material.uniforms.uT.value=t;tun.material.uniforms.uS.value=t*VZ*(w!=null?1+w*3:1);tun.material.uniforms.uSp.value=Math.max(spd,w!=null?Math.min(1,w):0);R.getDrawingBufferSize(DB);tun.material.uniforms.uRes.value=[DB.x,DB.y];rM.uniforms.uT.value=t;
   /* lights */const LP=LU.uLP.value,LC=LU.uLC.value;const hx=X(st.x);LP[0].set(hx,.7,.6);LC[0].setRGB(.55,.85,1.).multiplyScalar(2.2);
   LP[1].set(0,tun.position.y,-70);LC[1].setRGB(1.,.4,.1).multiplyScalar(60);for(let i=2;i<NLT;i++){LP[i].set(0,-99,0);LC[i].setRGB(0,0,0)}
   /* fire eruptions */let li=2;(st.fires||[]).forEach((f,i)=>{const dt=f.t-t,z=-dt*VZ;const F=getFire(i);const vis=z>-48&&dt>-.5;F.vent.visible=F.fl.visible=F.fl2.visible=vis;if(!vis)return;
