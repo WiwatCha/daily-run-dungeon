@@ -2763,6 +2763,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
  ${jrNova('friendly','หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
+ const T3=jr3d(el,opts);/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
  const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
  const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
@@ -2785,8 +2786,8 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
   const p=Math.min(1,st.t/dur);el.querySelectorAll('.jr-bar i').forEach(n=>n.style.width=(p*100)+'%');const s=el.querySelector('.jr-sec');if(s)s.textContent=Math.max(0,Math.ceil(dur-st.t))+' '+TX('วิ')};
  const end=g=>{if(st.done)return;st.done=true;jrMusOff(200);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',sz);
   const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length};
-  jrArrive(g.o);setTimeout(()=>{el.remove();JF=null},450)};
- const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
+  jrArrive(g.o);setTimeout(()=>{if(T3)T3.dispose();el.remove();JF=null},450)};
+ const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);st._dt=dt;if(T3)jrDraw3(cx,st,lane(),dur,gates,{hero,ff},T3);else jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
   if(st.warp==null){const gi=jrGateHit(st,dur,gates);if(gi>=0){st.warp=0;st.wg=gates[gi];st.wx=st.x;el.classList.add('warping');JRS.warp();jrMusOff(1100)}}else if(st.warp>=1.25)return end(st.wg);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.inv,.3);st.dir=st.keys.l?-1:st.keys.r?1:st.tx!=null?Math.sign(st.tx-st.x)||1:(st.vx<0?-1:1);JRS.dash()}
 function jrStep(st,dt,g,dur,gates){if(st.warp!=null){st.warp+=dt;st.streak.forEach(s=>{s.y+=s.v*6*dt;if(s.y>1.1){s.y=-.1;s.x=Math.random()}});return}const sp=(st.keys.r?1:0)-(st.keys.l?1:0);
@@ -2828,11 +2829,12 @@ function jrPortal(cx,x,y,rx,ry,gt,t,ff,U,a){const[c1,c2,c3]=gt.c,im=gt.img;cx.sa
  cx.globalCompositeOperation='lighter';const N=90;for(let i=0;i<N;i++){const an=i/N*Math.PI*2,w=.5+.5*Math.sin(an*5+t*3+i),L=(.12+.22*w*Math.abs(Math.sin(i*12.9898+t*2.1)))*Math.min(rx,ry),c=[c1,c2,c3][i%3];
   const ex=Math.cos(an),ey=Math.sin(an),x0=x+ex*rx*.96,y0=y+ey*ry*.96;cx.strokeStyle=c;cx.globalAlpha=.35+.35*w;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x0+ex*L,y0+ey*L);cx.stroke()}
  cx.globalAlpha=1;[[1.02,c1,10],[.99,c3,6],[1,'rgba(255,255,255,.8)',2.5]].forEach(([k,c,w])=>{cx.strokeStyle=c;cx.lineWidth=w*U*1.4;cx.shadowColor=c;cx.shadowBlur=22*U;cx.beginPath();for(let i=0;i<=48;i++){const an=i/48*Math.PI*2,j=1+.035*Math.sin(an*7+t*6)+.025*Math.sin(an*11-t*4);const px=x+Math.cos(an)*rx*k*j,py=y+Math.sin(an)*ry*k*j;i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();cx.stroke()});
- cx.globalCompositeOperation='source-over';cx.shadowBlur=0;
- /* label: ink sticker (TUM UI rules 17 Dec: bold ink + hard shadow, warm, big Thai, slight tilt) */const fs=Math.round(26*U),fs2=Math.round(19*U),t1=`${gt.w[0]} ${jrNm(gt.o.n)}`,t2=TX(gt.w[1]);cx.textAlign='center';cx.font=`700 ${fs}px ${ff}`;
- const bw=Math.max(cx.measureText(t1).width,(cx.font=`600 ${fs2}px ${ff}`,cx.measureText(t2).width))+32*U,bh=fs+fs2+22*U,ly=y+ry+14*U;cx.translate(x,ly+bh/2);cx.rotate((gt.fx<.5?-1:1)*.026);
+ cx.globalCompositeOperation='source-over';cx.shadowBlur=0;cx.restore();jrGateLabel(cx,x,y+ry+14*U,gt,ff,U)}
+/* gate label: ink sticker (TUM UI rules 17 Dec: bold ink + hard shadow, warm, big Thai, slight tilt). ly = top edge */
+function jrGateLabel(cx,x,ly,gt,ff,U){cx.save();const fs=Math.round(26*U),fs2=Math.round(19*U),t1=`${gt.w[0]} ${jrNm(gt.o.n)}`,t2=TX(gt.w[1]);cx.textAlign='center';cx.font=`700 ${fs}px ${ff}`;
+ const bw=Math.max(cx.measureText(t1).width,(cx.font=`600 ${fs2}px ${ff}`,cx.measureText(t2).width))+32*U,bh=fs+fs2+22*U;cx.translate(x,ly+bh/2);cx.rotate((gt.fx<.5?-1:1)*.026);
  cx.fillStyle='rgba(0,0,0,.9)';jrRR(cx,-bw/2+6*U,-bh/2+6*U,bw,bh,10*U);cx.fill();cx.fillStyle='#fff3d6';jrRR(cx,-bw/2,-bh/2,bw,bh,10*U);cx.fill();cx.strokeStyle='#120a10';cx.lineWidth=3.5*U;cx.stroke();
- cx.fillStyle='#1a0f14';cx.font=`700 ${fs}px ${ff}`;cx.textBaseline='alphabetic';cx.fillText(t1,0,-bh/2+fs+6*U);cx.fillStyle=c1==='#8a4dff'?'#6a2fd6':'#c8243f';cx.font=`600 ${fs2}px ${ff}`;cx.fillText(t2,0,-bh/2+fs+fs2+12*U);cx.restore()}
+ cx.fillStyle='#1a0f14';cx.font=`700 ${fs}px ${ff}`;cx.textBaseline='alphabetic';cx.fillText(t1,0,-bh/2+fs+6*U);cx.fillStyle=gt.c[0]==='#8a4dff'?'#6a2fd6':'#c8243f';cx.font=`600 ${fs2}px ${ff}`;cx.fillText(t2,0,-bh/2+fs+fs2+12*U);cx.restore()}
 function jrRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 /* ---------------- arrival ---------------- */
 let JR_HOLD=null;
@@ -2851,6 +2853,42 @@ function jrArrive(o){const run=S.run,n=o.n,pl=PLANETS[run.pi],w=JR_WHAT[n.t]||JR
 /* hooks: tap a lit node / ออกเดินทาง / SPACE on the map = fly */
 {const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'&&!window.__auto){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||JF||S.screen!=='cmap'||!S.run||!jrOn(S.run)||document.getElementById('jrarr'))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();jrFly(null)});
+/* THREE.JS EXPERIMENT (TUM 17 Dec 2026, thread "Try Three.js for flight and map"). OFF by default; ?three=1 switches it on for the tab
+   (kept in sessionStorage, ?three=0 switches it off). html.low (weak phones) never loads it.
+   lib/tfx.min.js (Three.js r187 + our scenes, source tools/three/tfx-src.js) is loaded only when the flag is on, so the normal game downloads nothing new.
+   With it on:
+   - Planet journey flight (39w-journey.js): 3D lava tunnel, rocks rushing at the camera, O₂ bubbles, rift gates you can see into.
+     Gameplay maths (lane, times, hits) are unchanged; only the drawing moves to 3D. No.37, pops and gate labels stay 2D on top.
+   - Starlight Warp (js/warp.js): 3D nebula, star stream, the planet you leave and the one you fly to, warp tunnel for the gate sprint.
+   - Star map (stars screen): each painted planet gets a lit, rotating 3D globe on top (light side / dark side, atmosphere, lava glow).
+   Check frame rate with ?perf=1 (39m-perf-meter.js). */
+window.TFX_ON=(()=>{try{const q=new URLSearchParams(location.search).get('three');if(q==='1')sessionStorage.setItem('drf-three','1');else if(q==='0')sessionStorage.removeItem('drf-three');
+ return sessionStorage.getItem('drf-three')==='1'&&!window.LOW}catch(e){return false}})();
+let TFX_REQ=null;
+function tfxLoad(){if(!window.TFX_ON)return null;if(window.TFX)return Promise.resolve(window.TFX);if(TFX_REQ)return TFX_REQ;
+ TFX_REQ=new Promise(res=>{const s=document.createElement('script');const v=(document.querySelector('script[src*="js/game.js?v="]')||{}).src||'';s.src='lib/tfx.min.js'+(v.includes('?v=')?'?v='+v.split('?v=')[1]:'');
+  s.onload=()=>res(window.TFX||null);s.onerror=()=>res(null);document.head.appendChild(s)});return TFX_REQ}
+if(window.TFX_ON&&typeof document!=='undefined')tfxLoad();
+const tfxOk=()=>!!(window.TFX_ON&&window.TFX&&TFX.ok);
+/* --- journey flight in 3D --- */
+function jr3d(el,opts){if(!tfxOk())return null;try{return TFX.flight(el,{gates:opts.map((o,i)=>({fx:(i+1)/(opts.length+1),src:jrImg(o.n.bg),c:JR_COL[o.n.t]||JR_COL.fight}))})}catch(e){console.warn('tfx flight',e);return null}}
+function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(0,0,W,H);const r=T3.frame(st,g,dur,gates);if(!r){cx.restore();return}
+ const U=Math.min(lw,H*.75)/680;
+ /* gate labels once the rift is close enough to read */
+ if(st.warp==null)r.gates.forEach((p,i)=>{if(p.vis&&p.ry>14)jrGateLabel(cx,g.lx+gates[i].fx*g.lw,p.y+8*U,gates[i],A.ff,U)});/* label x = the 2D lane spot, so two labels never overlap while the rifts are still far */
+ (st.pop||[]).forEach(p=>{if(p.t>.6)return;const q=r.pop(p.x);cx.save();cx.globalAlpha=1-p.t/.6;cx.fillStyle='#bff3ff';cx.font=`700 ${Math.round(26*U)}px ${A.ff}`;cx.textAlign='center';cx.fillText('O₂ +'+JR_BUB,q.x,q.y-60*U-p.t*60*U);cx.restore()});
+ const f=A.hero[Math.floor(st.t*12)%8],hs=150*U*(st.warp!=null?Math.max(0,1-st.warp*1.6):1);
+ if(f.complete&&f.naturalWidth&&hs>1){cx.save();cx.translate(r.hero.x,r.hero.y-(st.warp!=null?st.warp*.25*H:0));cx.rotate(Math.max(-.35,Math.min(.35,st.vx*.35))+(st.dash>0?st.dir*.25:0));if(st.inv>0&&!st.dash&&Math.floor(st.t*20)%2)cx.globalAlpha=.45;cx.drawImage(f,-hs/2,-hs/2,hs,hs);cx.restore()}
+ if(st.red>0){cx.fillStyle=`rgba(255,40,40,${st.red*.5})`;cx.fillRect(0,0,W,H)}
+ if(st.warp!=null&&st.warp>.45){const s2={...st,warp:(st.warp-.45)*1.25};jrWarpFx(cx,s2,g,A)}/* camera dives into the 3D rift first, then the 2D colour burst + flash */
+ cx.restore()}
+/* --- star map globes --- */
+let TFX_GL=null;
+function tfxGlobes(){if(!tfxOk()||S.screen!=='stars')return;const host=document.querySelector('.hostage');if(!host||host.querySelector('.tfx-globes'))return;
+ if(TFX_GL){try{TFX_GL.dispose()}catch(e){}TFX_GL=null}
+ const list=[...host.querySelectorAll('.hpl')].map(b=>{const i=+b.dataset.p,pl=PLANETS[i];return{i,x:parseFloat(b.style.left),y:parseFloat(b.style.top),d:parseFloat(b.style.width),k:1.14,el:pl?pl.el:'fire',lock:b.classList.contains('lock')}}).sort((a,b)=>a.i-b.i);
+ try{TFX_GL=TFX.globes(host,list);host.classList.add('tfx3')}catch(e){console.warn('tfx globes',e)}}
+{const r0=render;render=function(){const out=r0.apply(this,arguments);if(window.TFX_ON&&S.screen==='stars'){if(window.TFX)tfxGlobes();else{const p=tfxLoad();p&&p.then(()=>tfxGlobes())}}return out}}
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<image href="art/ui_gem.svg" x="-1" y="0" width="26" height="23.5"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';

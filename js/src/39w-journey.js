@@ -76,6 +76,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
  ${jrNova('friendly','หลบหินลาวาให้ดีนะคะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบินเข้าประตูที่อยากไป')}</div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
+ const T3=jr3d(el,opts);/* Three.js experiment (?three=1): 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js) */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
  const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
  const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
@@ -98,8 +99,8 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
   const p=Math.min(1,st.t/dur);el.querySelectorAll('.jr-bar i').forEach(n=>n.style.width=(p*100)+'%');const s=el.querySelector('.jr-sec');if(s)s.textContent=Math.max(0,Math.ceil(dur-st.t))+' '+TX('วิ')};
  const end=g=>{if(st.done)return;st.done=true;jrMusOff(200);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',sz);
   const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length};
-  jrArrive(g.o);setTimeout(()=>{el.remove();JF=null},450)};
- const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
+  jrArrive(g.o);setTimeout(()=>{if(T3)T3.dispose();el.remove();JF=null},450)};
+ const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);st._dt=dt;if(T3)jrDraw3(cx,st,lane(),dur,gates,{hero,ff},T3);else jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
   if(st.warp==null){const gi=jrGateHit(st,dur,gates);if(gi>=0){st.warp=0;st.wg=gates[gi];st.wx=st.x;el.classList.add('warping');JRS.warp();jrMusOff(1100)}}else if(st.warp>=1.25)return end(st.wg);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.inv,.3);st.dir=st.keys.l?-1:st.keys.r?1:st.tx!=null?Math.sign(st.tx-st.x)||1:(st.vx<0?-1:1);JRS.dash()}
 function jrStep(st,dt,g,dur,gates){if(st.warp!=null){st.warp+=dt;st.streak.forEach(s=>{s.y+=s.v*6*dt;if(s.y>1.1){s.y=-.1;s.x=Math.random()}});return}const sp=(st.keys.r?1:0)-(st.keys.l?1:0);
@@ -141,11 +142,12 @@ function jrPortal(cx,x,y,rx,ry,gt,t,ff,U,a){const[c1,c2,c3]=gt.c,im=gt.img;cx.sa
  cx.globalCompositeOperation='lighter';const N=90;for(let i=0;i<N;i++){const an=i/N*Math.PI*2,w=.5+.5*Math.sin(an*5+t*3+i),L=(.12+.22*w*Math.abs(Math.sin(i*12.9898+t*2.1)))*Math.min(rx,ry),c=[c1,c2,c3][i%3];
   const ex=Math.cos(an),ey=Math.sin(an),x0=x+ex*rx*.96,y0=y+ey*ry*.96;cx.strokeStyle=c;cx.globalAlpha=.35+.35*w;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x0+ex*L,y0+ey*L);cx.stroke()}
  cx.globalAlpha=1;[[1.02,c1,10],[.99,c3,6],[1,'rgba(255,255,255,.8)',2.5]].forEach(([k,c,w])=>{cx.strokeStyle=c;cx.lineWidth=w*U*1.4;cx.shadowColor=c;cx.shadowBlur=22*U;cx.beginPath();for(let i=0;i<=48;i++){const an=i/48*Math.PI*2,j=1+.035*Math.sin(an*7+t*6)+.025*Math.sin(an*11-t*4);const px=x+Math.cos(an)*rx*k*j,py=y+Math.sin(an)*ry*k*j;i?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();cx.stroke()});
- cx.globalCompositeOperation='source-over';cx.shadowBlur=0;
- /* label: ink sticker (TUM UI rules 17 Dec: bold ink + hard shadow, warm, big Thai, slight tilt) */const fs=Math.round(26*U),fs2=Math.round(19*U),t1=`${gt.w[0]} ${jrNm(gt.o.n)}`,t2=TX(gt.w[1]);cx.textAlign='center';cx.font=`700 ${fs}px ${ff}`;
- const bw=Math.max(cx.measureText(t1).width,(cx.font=`600 ${fs2}px ${ff}`,cx.measureText(t2).width))+32*U,bh=fs+fs2+22*U,ly=y+ry+14*U;cx.translate(x,ly+bh/2);cx.rotate((gt.fx<.5?-1:1)*.026);
+ cx.globalCompositeOperation='source-over';cx.shadowBlur=0;cx.restore();jrGateLabel(cx,x,y+ry+14*U,gt,ff,U)}
+/* gate label: ink sticker (TUM UI rules 17 Dec: bold ink + hard shadow, warm, big Thai, slight tilt). ly = top edge */
+function jrGateLabel(cx,x,ly,gt,ff,U){cx.save();const fs=Math.round(26*U),fs2=Math.round(19*U),t1=`${gt.w[0]} ${jrNm(gt.o.n)}`,t2=TX(gt.w[1]);cx.textAlign='center';cx.font=`700 ${fs}px ${ff}`;
+ const bw=Math.max(cx.measureText(t1).width,(cx.font=`600 ${fs2}px ${ff}`,cx.measureText(t2).width))+32*U,bh=fs+fs2+22*U;cx.translate(x,ly+bh/2);cx.rotate((gt.fx<.5?-1:1)*.026);
  cx.fillStyle='rgba(0,0,0,.9)';jrRR(cx,-bw/2+6*U,-bh/2+6*U,bw,bh,10*U);cx.fill();cx.fillStyle='#fff3d6';jrRR(cx,-bw/2,-bh/2,bw,bh,10*U);cx.fill();cx.strokeStyle='#120a10';cx.lineWidth=3.5*U;cx.stroke();
- cx.fillStyle='#1a0f14';cx.font=`700 ${fs}px ${ff}`;cx.textBaseline='alphabetic';cx.fillText(t1,0,-bh/2+fs+6*U);cx.fillStyle=c1==='#8a4dff'?'#6a2fd6':'#c8243f';cx.font=`600 ${fs2}px ${ff}`;cx.fillText(t2,0,-bh/2+fs+fs2+12*U);cx.restore()}
+ cx.fillStyle='#1a0f14';cx.font=`700 ${fs}px ${ff}`;cx.textBaseline='alphabetic';cx.fillText(t1,0,-bh/2+fs+6*U);cx.fillStyle=gt.c[0]==='#8a4dff'?'#6a2fd6':'#c8243f';cx.font=`600 ${fs2}px ${ff}`;cx.fillText(t2,0,-bh/2+fs+fs2+12*U);cx.restore()}
 function jrRR(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 /* ---------------- arrival ---------------- */
 let JR_HOLD=null;

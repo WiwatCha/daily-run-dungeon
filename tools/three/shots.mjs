@@ -1,0 +1,39 @@
+// Three.js experiment: screenshots + frame-rate sample of the 3 scenes, 2D (?three=0) vs 3D (?three=1).
+//   node tools/three/shots.mjs [--only pc,iphone] [--scenes stars,fly,flygate,warp,warpgate] [--fps]
+// Writes tools/three/out/<size>-<scene>-<2d|3d>.png. --fps samples 4 s of requestAnimationFrame per scene (headless = software GPU,
+// so absolute numbers are far below a real phone; compare 2D vs 3D only).
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
+const req=createRequire(import.meta.url);let pw;try{pw=req('playwright')}catch(e){pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');const OUT=path.join(ROOT,'tools/three/out');fs.mkdirSync(OUT,{recursive:true});
+const A=process.argv.slice(2),arg=k=>{const i=A.indexOf(k);return i<0?null:A[i+1]};const FPS=A.includes('--fps');
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.mp4':'video/mp4'};
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);s.end();return}
+ let b=fs.readFileSync(f);if(u==='/js/game.js'){const t=b.toString(),i=t.lastIndexOf('}');b=Buffer.from(t.slice(0,i)+';window.__ev=s=>eval(s);'+t.slice(i))}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});s.end(b)});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://127.0.0.1:${srv.address().port}/index.html`;
+const browser=await pw.chromium.launch({headless:true,args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const SIZES=[{k:'pc',w:1920,h:1080,dpr:1},{k:'iphone',w:390,h:844,mobile:true,dpr:3},{k:'land',w:844,h:390,mobile:true,dpr:2}];
+const PROFILE=`(()=>{const P=__P;P.tut=1;P.tutP=3;P.fw=9;P.skipTut=1;P.camp=P.camp||{};P.camp.clear=PLANETS.slice(0,3).map(p=>p.id);P.camp.open=4;P.camp.clone=41;P.camp.seen=P.camp.seen||{};PLANETS.forEach(p=>P.camp.seen[p.id]=1);
+ Object.keys(CARDS).forEach(id=>{if(!CARDS[id].bf)P.own[id]=1});P.cap='scarlet';P.warpDone=Object.assign(P.warpDone||{},{'0>1':1,'1>2':1,'2>3':1});0})()`;
+const FLY=`campStart(0);S.story=null;S.screen='cmap';render();setTimeout(()=>jrFly(null),300)`;
+const SC={stars:{js:`S={screen:'stars'};render()`,wait:2500},
+ fly:{js:FLY,wait:2600,url:'&jrd=20',after:`JF&&(JF.st.t=Math.max(JF.st.t,4.2))`},
+ flygate:{js:FLY,wait:2200,url:'&jrd=20',after:`JF&&(JF.st.t=18.7)`,wait2:900},
+ warp:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(0,1)`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=48})()`,wait2:1500},
+ warpgate:{js:`P.warpSeen=1;P.warpSeenR={ember:1,cyclone:1,ion:1};warpGo(0,1)`,wait:1500,after:`(()=>{const s=WARP._s();s.launched=1;if(s.state==='idle'){s.state='playing';s.root.classList.remove('ui-open');document.querySelector('.wp-start')&&document.querySelector('.wp-start').classList.add('hide')}s.t=110})()`,wait2:1600}};
+const only=arg('--only'),scs=(arg('--scenes')||Object.keys(SC).join(',')).split(',');const res=[];
+for(const sz of SIZES){if(only&&!only.split(',').includes(sz.k))continue;
+ for(const mode of ['3d','2d']){const ctx=await browser.newContext({viewport:{width:sz.w,height:sz.h},deviceScaleFactor:sz.dpr,isMobile:!!sz.mobile,hasTouch:!!sz.mobile,locale:'th-TH'});
+  for(const k of scs){const sc=SC[k];const page=await ctx.newPage();page.on('pageerror',e=>console.log('pageerror',sz.k,k,mode,e.message));
+   await page.addInitScript(()=>{try{localStorage.clear();sessionStorage.clear();localStorage.setItem('drf-lang','th');localStorage.setItem('ddr3-gfx','high')}catch(e){}window.__noOpening=1});
+   await page.goto(BASE+'?three='+(mode==='3d'?1:0)+'&dm=off'+(sc.url||''),{waitUntil:'load'});
+   const fr=page.frames().find(f=>f!==page.mainFrame()&&/index\.html/.test(f.url()))||page.mainFrame();await fr.waitForFunction(()=>window.__ev,null,{timeout:30000});
+   if(mode==='3d')await fr.waitForFunction(()=>window.TFX,null,{timeout:30000}).catch(()=>console.log('no TFX',sz.k));
+   await fr.evaluate(s=>window.__ev(s),PROFILE);await fr.evaluate(s=>window.__ev(s),sc.js);await page.waitForTimeout(sc.wait);
+   if(sc.after){await fr.evaluate(s=>window.__ev(s),sc.after);await page.waitForTimeout(sc.wait2||400)}
+   await fr.evaluate(()=>document.querySelectorAll('.stip,.softtip,.ftip').forEach(e=>e.remove()));
+   const f=path.join(OUT,`${sz.k}-${k}-${mode}.png`);await page.screenshot({path:f});
+   if(FPS){const r=await fr.evaluate(()=>new Promise(res=>{let n=0,t0=performance.now(),ts=[],l=t0;const f=t=>{n++;ts.push(t-l);l=t;if(t-t0<4000)requestAnimationFrame(f);else{ts.sort((a,b)=>a-b);res({fps:+(n/((t-t0)/1000)).toFixed(1),p95:+ts[Math.floor(ts.length*.95)].toFixed(1)})}};requestAnimationFrame(f)}));res.push([sz.k,k,mode,r.fps,r.p95]);console.log(sz.k,k,mode,JSON.stringify(r))}
+   else console.log('shot',f);await page.close()}
+  await ctx.close()}}
+if(FPS)fs.writeFileSync(path.join(OUT,'fps.json'),JSON.stringify(res,null,1));
+await browser.close();srv.close();
