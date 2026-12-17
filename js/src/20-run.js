@@ -235,7 +235,7 @@ function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[i
  else h+=`<div class="rs-shard dim">"${TX('...มีบางอย่างในหัว แต่ยังนึกไม่ออก')}"</div>`;
  return h}
 const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
-function nextRoom(){const run=S.run;run.room++;S.free=false;if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
+function nextRoom(){const run=S.run;run.room++;S.free=false;if(run.bd&&S.trial){S.screen='map';bdArrive();return render()}if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
 const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
 const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
 function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){sqStun(f);f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;conStart(S.f);S.log.push(TX('<b>ศัตรูมึน!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText(TX('ศัตรูมึน!'),'gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('เกจมึนเต็ม')+' · '+gunHow());if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
