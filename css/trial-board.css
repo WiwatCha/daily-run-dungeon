@@ -172,3 +172,23 @@
 .tbd.m .tb-ban{padding:5px 10px;bottom:1%;width:92%}.tbd.m .tb-ban b{font-size:18px}.tbd.m .tb-ban span{font-size:13px}
 .tbd.m .tb-gust{font-size:36px;letter-spacing:-4px}
 .tbd.m .tb-tutb h2{font-size:18px}.tbd.m .tb-tutb ul{font-size:14px}
+
+/* ---------- PC (TUM 17 Dec comment on dice-pc.png): left column fills the empty space, everything in it 1.28x, premium sheen ---------- */
+.tbd:not(.m):not(.land) .tb-app{width:1360px;grid-template-columns:644px 660px}
+.tbd:not(.m):not(.land) .tb-side{zoom:1.24;gap:14px}
+.tb-pan{position:relative;background:linear-gradient(165deg,rgba(22,36,68,.94),rgba(7,13,30,.94) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 32px rgba(0,0,0,.38)}
+.tb-pan::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(127,243,255,.85),transparent);pointer-events:none}
+.tb-dice::before,.tb-res::before{background:linear-gradient(90deg,transparent,rgba(255,212,102,.95),transparent)}
+.tb-dice::after,.tb-res::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;box-shadow:0 0 22px rgba(255,212,102,.35),inset 0 0 18px rgba(255,212,102,.08);opacity:.4;animation:tbGlow 2.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes tbGlow{to{opacity:1}}
+/* light sweep across the main button and the chosen die */
+.tb-btn.go,.tb-die.sel{position:relative;overflow:hidden}
+.tb-btn.go::after,.tb-die.sel::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-18deg);animation:tbSweep 2.8s ease-in-out infinite;pointer-events:none}
+.tb-die.sel::after{background:linear-gradient(100deg,transparent,rgba(255,236,170,.22),transparent);animation-duration:3.6s}
+@keyframes tbSweep{0%,55%{transform:translateX(-160%) skewX(-18deg)}100%{transform:translateX(360%) skewX(-18deg)}}
+.tb-die.sel .tb-top,.tb-die.sel .tb-tgt{position:relative;z-index:1}.tb-die.sel .tb-dk1{z-index:2}
+/* gold star chip twinkles */
+.tb-gold{position:relative}
+.tb-gold::after{content:"✦";position:absolute;right:-5px;top:-8px;font-size:12px;color:#fff6c8;text-shadow:0 0 6px #ffd466;animation:tbTw 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes tbTw{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.1)}}
+.tb-face{box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.5)}

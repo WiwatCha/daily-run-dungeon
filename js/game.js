@@ -629,7 +629,7 @@ const P_tips=()=>(P.tips=P.tips||{});
 const bdPort=()=>typeof innerWidth!=='undefined'&&innerWidth<innerHeight;
 /* PC / phone-landscape: the mockup is drawn at a fixed design size and scaled to fit; portrait = the mockup's fluid phone layout */
 function bdFit(){const el=typeof document!=='undefined'&&document.getElementById&&document.getElementById('tbd');if(!el)return;const a=el.querySelector('.tb-app');if(!a)return;
- const port=bdPort();el.classList.toggle('m',port);if(port){a.style.transform='';return}const land=innerHeight<560,W=land?900:1300,H=land?560:980,s=Math.min(innerWidth/W,innerHeight/H,land?1.2:1);el.classList.toggle('land',land);a.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`}
+ const port=bdPort();el.classList.toggle('m',port);if(port){a.style.transform='';return}const land=innerHeight<560,W=land?900:1440,H=land?560:1000,s=Math.min(innerWidth/W,innerHeight/H,land?1.2:1.12);el.classList.toggle('land',land);a.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(bdOn()&&S.screen==='map'){render()}});
 /* move the token one cell at a time, then the storm, then the cell */
 function bdMove(){const run=S.run,bd=run.bd;if(!bd.d||bd.mv)return;const k=Math.max(0,bd.d[bd.sel]+(bd.adj&&bd.adj!==9?bd.adj:0)),to=bdTo(bd,k),storm=bdStormNow(bd),sg=bdSig();
