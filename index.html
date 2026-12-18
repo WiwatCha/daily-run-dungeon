@@ -788,6 +788,15 @@ body[data-view=crawl] #hdr,body[data-view=crawl] .note{visibility:hidden}
 .hpl.open:hover::before{border-color:color-mix(in srgb,var(--ec) 80%,#fff);box-shadow:0 0 18px var(--ec)}
 .hpl.next::before{border-color:color-mix(in srgb,var(--ec) 70%,#fff);animation:hopulse 1.6s ease-in-out infinite}
 @keyframes hopulse{0%,100%{box-shadow:0 0 8px var(--ec);transform:scale(1)}50%{box-shadow:0 0 30px var(--ec),0 0 60px color-mix(in srgb,var(--ec) 50%,transparent);transform:scale(1.08)}}
+.hpl::after{content:"";position:absolute;inset:-26%;border-radius:50%;pointer-events:none;z-index:-1;/* TUM 17 Dec 21:50: living planets: breathing aura + a soft light drifting round the atmosphere (multi-shade gradient, no rays) */
+ background:radial-gradient(circle at 50% 17%,color-mix(in srgb,var(--ec) 35%,#fff) 0,color-mix(in srgb,var(--ec) 60%,transparent) 6%,transparent 17%),
+  radial-gradient(circle closest-side,transparent 64%,color-mix(in srgb,var(--ec) 40%,#fff) 68.5%,color-mix(in srgb,var(--ec) 70%,transparent) 72%,color-mix(in srgb,var(--ec) 28%,transparent) 82%,color-mix(in srgb,var(--ec) 8%,transparent) 92%,transparent 100%);
+ animation:hpOrb 11s linear infinite,hpBreath 3.6s ease-in-out infinite;animation-delay:calc(var(--hd,0) * -1s)}
+.hpl.lock::after{filter:saturate(.35) brightness(.55);animation-duration:22s,6s}.hpl.next::after{animation-duration:7s,2.4s}
+@keyframes hpOrb{to{rotate:360deg}}@keyframes hpBreath{0%,100%{scale:1;opacity:.75}50%{scale:1.06;opacity:1}}
+.hpl:nth-of-type(2){--hd:3}.hpl:nth-of-type(3){--hd:7}.hpl:nth-of-type(4){--hd:1.5}.hpl:nth-of-type(5){--hd:5}.hpl:nth-of-type(6){--hd:9}.hpl:nth-of-type(7){--hd:4}
+@media (prefers-reduced-motion:reduce){.hpl::after{animation:none}}
+html.low .hpl::after{animation:hpBreath 4s ease-in-out infinite}
 .hpl.lock{cursor:default;background:radial-gradient(circle,#05060f66 55%,transparent 72%)}
 .hpl.lock::before{inset:-8%;border:1.5px solid rgba(166,185,224,.35);box-shadow:0 0 14px rgba(166,185,224,.18),inset 0 0 12px rgba(166,185,224,.12)}
 .hpl .hok,.hpl .hlk{position:absolute;right:-8%;top:-8%;font-style:normal;font-size:clamp(10px,1.1vw,16px);line-height:1;background:#05060fd0;border-radius:50%;padding:3px}
@@ -871,6 +880,9 @@ body[data-view=crawl] #hdr,body[data-view=crawl] .note{visibility:hidden}
 .trial h2 small{font-size:13px;margin-left:6px}.trg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
 .trc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(89,227,255,.45);background:linear-gradient(180deg,rgba(30,60,110,.6),rgba(12,22,50,.85));color:#eaf4ff;cursor:pointer;font:inherit}
 .trc i{font-style:normal;font-size:26px}.trc b{font-size:17px}.trc small{opacity:.8;font-size:12.5px;line-height:1.35}.trc em{font-style:normal;margin-top:4px;color:#ffd35a;font-weight:800}.trc.done{border-color:rgba(120,255,170,.5)}.trc.done em{color:#7dffa8}
+.trc.on{border:2px solid #ffd35a;box-shadow:0 0 0 3px rgba(255,211,90,.25),0 0 18px rgba(255,211,90,.35)}
+.trgo{display:block;width:100%;margin-top:14px;font-size:22px}
+.trgo small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:2px}
 .trchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.trchips .chip{cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(10,16,36,.7);color:#dfe8ff;font:inherit;font-size:13px}.trchips .chip.on{background:#ffd35a;color:#1a1530;border-color:#ffd35a}
 .revbox p{margin:6px 0 10px;opacity:.9}
 .clg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:10px}.clr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(10,16,36,.7);border:1px solid rgba(255,255,255,.12)}.clr>div{flex:1;min-width:0}.clr b{display:block;font-size:14px}.clr.ok{border-color:#ffd35a}.clr.got{opacity:.55}
@@ -2391,9 +2403,9 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 .vnscene.sbg .vnbg::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 65% at 50% 40%,transparent 45%,rgba(6,8,20,.5)),linear-gradient(180deg,rgba(6,8,20,.2),transparent 28%,transparent 55%,rgba(6,8,20,.72))}
 .vnscene.sbg .vnchar img.artimg{filter:drop-shadow(0 0 14px rgba(255,255,255,.2)) drop-shadow(0 8px 14px rgba(0,0,0,.7))}
 </style>
-<link rel="stylesheet" href="css/kinetic-v2.css?v=20261217a"><link rel="stylesheet" href="css/warp.css?v=20261217a"><link rel="stylesheet" href="css/control-room.css?v=20261217a"><link rel="stylesheet" href="css/ui-motion.css?v=20261217a"><link rel="stylesheet" href="css/battle-hud.css?v=20261217a">
-<link rel="stylesheet" href="css/mobile-portrait.css?v=20261217a"><link rel="stylesheet" href="css/fight-v83.css?v=20261217a"><link rel="stylesheet" href="css/victory-v2.css?v=20261217a"><link rel="stylesheet" href="css/fight-v2.css?v=20261217a"><link rel="stylesheet" href="css/parry-v2.css?v=20261217a">
-<link rel="stylesheet" href="css/hud4.css?v=20261217a"><link rel="stylesheet" href="css/mult.css?v=20261217a"><link rel="stylesheet" href="css/hoard.css?v=20261217a"><link rel="stylesheet" href="css/journey.css?v=20261217a"><link rel="stylesheet" href="css/trial-board.css?v=20261217a">
+<link rel="stylesheet" href="css/kinetic-v2.css?v=20261218a"><link rel="stylesheet" href="css/warp.css?v=20261218a"><link rel="stylesheet" href="css/control-room.css?v=20261218a"><link rel="stylesheet" href="css/ui-motion.css?v=20261218a"><link rel="stylesheet" href="css/battle-hud.css?v=20261218a">
+<link rel="stylesheet" href="css/mobile-portrait.css?v=20261218a"><link rel="stylesheet" href="css/fight-v83.css?v=20261218a"><link rel="stylesheet" href="css/victory-v2.css?v=20261218a"><link rel="stylesheet" href="css/fight-v2.css?v=20261218a"><link rel="stylesheet" href="css/parry-v2.css?v=20261218a">
+<link rel="stylesheet" href="css/hud4.css?v=20261218a"><link rel="stylesheet" href="css/mult.css?v=20261218a"><link rel="stylesheet" href="css/hoard.css?v=20261218a"><link rel="stylesheet" href="css/journey.css?v=20261218a"><link rel="stylesheet" href="css/explore.css?v=20261218a"><link rel="stylesheet" href="css/trial-board.css?v=20261218a">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
@@ -2414,20 +2426,20 @@ if(sa||/[?&]emb=1/.test(location.search)||!o||o==='auto')return;var W=innerWidth
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
 <div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261217a"></script>
-<script src="js/data.js?v=20261217a"></script>
-<script src="js/elem.js?v=20261217a"></script><script src="js/foes.js?v=20261217a"></script><script src="js/story.js?v=20261217a"></script><script src="lang/en.js?v=20261217a"></script><script src="lang/ja.js?v=20261217a"></script><script src="lang/zh.js?v=20261217a"></script><script src="js/i18n.js?v=20261217a"></script>
-<script src="js/art.js?v=20261217a"></script>
-<script src="js/rig.js?v=20261217a"></script>
-<script src="js/aianim.js?v=20261217a"></script>
-<script src="js/fx.js?v=20261217a"></script>
-<script src="js/qte.js?v=20261217a"></script>
-<script src="js/beats.js?v=20261217a"></script><script src="js/warp.js?v=20261217a"></script><script src="js/game.js?v=20261217a"></script><script src="js/lumen.js?v=20261217a"></script>
-<script src="js/hewie.js?v=20261217a"></script>
-<script src="js/c37.js?v=20261217a"></script>
-<script src="js/mate-jiggle.js?v=20261217a"></script>
-<script src="js/orient.js?v=20261217a"></script>
-<script src="js/opening.js?v=20261217a"></script>
+<script src="lib/pixi.min.js?v=20261218a"></script>
+<script src="js/data.js?v=20261218a"></script>
+<script src="js/elem.js?v=20261218a"></script><script src="js/foes.js?v=20261218a"></script><script src="js/story.js?v=20261218a"></script><script src="lang/en.js?v=20261218a"></script><script src="lang/ja.js?v=20261218a"></script><script src="lang/zh.js?v=20261218a"></script><script src="js/i18n.js?v=20261218a"></script>
+<script src="js/art.js?v=20261218a"></script>
+<script src="js/rig.js?v=20261218a"></script>
+<script src="js/aianim.js?v=20261218a"></script>
+<script src="js/fx.js?v=20261218a"></script>
+<script src="js/qte.js?v=20261218a"></script>
+<script src="js/beats.js?v=20261218a"></script><script src="js/warp.js?v=20261218a"></script><script src="js/game.js?v=20261218a"></script><script src="js/lumen.js?v=20261218a"></script>
+<script src="js/hewie.js?v=20261218a"></script>
+<script src="js/c37.js?v=20261218a"></script>
+<script src="js/mate-jiggle.js?v=20261218a"></script>
+<script src="js/orient.js?v=20261218a"></script>
+<script src="js/opening.js?v=20261218a"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>
