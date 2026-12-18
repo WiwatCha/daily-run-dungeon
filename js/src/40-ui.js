@@ -191,7 +191,7 @@ const CLOG=[['fw1','ชนะการต่อสู้ครั้งแรก
  ...(HOARD?[['sn20','ปล่อย SUPERNOVA 20 ครั้ง',()=>(P.lg||{}).nova||0,20,1],['sn200','ปล่อย SUPERNOVA 200 ครั้ง',()=>(P.lg||{}).nova||0,200,2]]/* UI AAA (UI-09): no LINK in Star Hoard */
   :[['lk20','ต่อ LINK 20 ครั้ง',()=>(P.lg||{}).link||0,20,1],['lk200','ต่อ LINK 200 ครั้ง',()=>(P.lg||{}).link||0,200,2]]),
  ['pl1','เคลียร์ดาวดวงแรก',()=>P.camp.clear.length,1,2],['pl3','เคลียร์ดาว 3 ดวง',()=>P.camp.clear.length,3,3],['pl7','เคลียร์ดาวครบ 7 ดวง',()=>P.camp.clear.length,7,5],
- ['tr1','ผ่าน Trial ครั้งแรก',()=>Object.keys(P.trw||{}).length,1,1],['tr5','ผ่าน Trial 5 กฎ',()=>Object.keys(P.trw||{}).length,5,2],
+ ['tr1','ผ่าน Trial ครั้งแรก',()=>HOARD?trClrN():Object.keys(P.trw||{}).length,1,1],['tr5','ผ่าน Trial 5 กฎ',()=>HOARD?trClrN():Object.keys(P.trw||{}).length,5,2],
  ['cr12','มีลูกเรือ 12 คน',()=>IDS.filter(id=>P.own[id]).length,12,2],['cr20','มีลูกเรือ 20 คน',()=>IDS.filter(id=>P.own[id]).length,20,3]];
 const clogReady=()=>CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g).length;
 function clogAll(){const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g);if(!rd.length)return SFX.deny&&SFX.deny();P.clog=P.clog||{};let n=0;rd.forEach(x=>{P.clog[x[0]]=1;n+=x[4]});P.mat.cry=(P.mat.cry||0)+n;saveP();SFX.rare();try{FX.bigNum(`+💎${n}`,'gold')}catch(e){}render()}
@@ -387,7 +387,7 @@ end(){const run=S.run;if(HOARD&&typeof trialEndView==='function')return trialEnd
  return`<div class="mcl-wrap ${S.alive?'':'fail'}"><div class="mc-top">${S.prac?TX('ฝึกซ้อม'):'TRIAL'}${S.trial?' · '+trName(S.trial):''}${S.prac?'':` · ${TX("ห้อง")} ${cleared}/7`}</div><h2 class="mc-title">${S.alive?'MISSION CLEAR!':`${TX("ถอยทัพที่ห้อง")} ${run.room+1}`}</h2><div class="mc-grid"><div class="mc-left">
  <section class="mcpan"><h3>${TX("การให้คะแนน")}</h3><ul class="mcrows">${run.parts.map(([l,v])=>`<li><span class="mi">${ico(l)}</span><span class="ml">${E(l)}</span><b>+${v.toLocaleString()}</b></li>`).join('')}</ul>
  <div class="mcprog"><i style="width:${cleared/7*100}%"></i><img src="art/nova/${S.alive?'happy':'crying'}.webp" alt="" style="left:${cleared/7*100}%"><span>${TX("ห้อง")} ${cleared}/7</span></div>
- <div class="mctot"><span>${TX("รวม")}</span><b>⭐ ${run.score.toLocaleString()}</b></div>${S.trCry?`<div class="mctot sm"><span>${TX('ผ่าน Trial ครั้งแรกของสัปดาห์')}</span><b>${GEM} +${S.trCry}</b></div>`:''}</section>
+ <div class="mctot"><span>${TX("รวม")}</span><b>⭐ ${run.score.toLocaleString()}</b></div>${S.trCry?`<div class="mctot sm"><span>${TX(HOARD?'ผ่านกฎนี้ครั้งแรก':'ผ่าน Trial ครั้งแรกของสัปดาห์')}</span><b>${GEM} +${S.trCry}</b></div>`:''}</section>
  <section class="mcpan"><h3>${TX("รางวัลภารกิจ")}</h3><ul class="mcrows sm">${S.crG.map(([l,v])=>`<li><span class="mi">${GCI}</span><span class="ml">${E(l)}</span><b>${GCI} +${v}</b></li>`).join('')}</ul><div class="mctot sm"><span>${TX("รวม")} <small>(${TX("มีอยู่")} ${(P.mat.scrap||0).toLocaleString()})</small></span><b>${GCI} +${crT.toLocaleString()}</b></div></section></div>
  <div class="mc-right">${S.growth.length?`<section class="mcpan"><h3>${TX("การเติบโตของหน่วย")}</h3><div class="mccards">${S.growth.map(mcCard).join('')}</div></section>`:''}
  <button class="mcnext" data-a="home">▶ ${TX("ภารกิจต่อไป")}</button></div></div>
@@ -591,7 +591,7 @@ function render(){if(window.__nr&&window.__auto&&S.screen==='fight'&&S.f&&!S.les
  if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
  tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
  if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();gunLoop(view==='fight');if(view==='reward')rwFit();zdUI();sqUI();swapUI();
- if(view==='map')bdFit();o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
+ if(view==='map')bdFit();if(view==='riftv'&&HOARD)tcFit();o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // v86 reward screen: zoom the 3 cards to fill the right panel (PC/landscape), size the 1/2/3 bars to match, hotkeys 1/2/3, S, R
 function rwFit(){}/* UI v2: reward cards size with CSS container queries (css/victory-v2.css) */
 // UI v2 reward card texts (TUM 10 Dec): pill above the card + ★ line under the value, built from the card's own effects

@@ -17,8 +17,8 @@ const BD_CARDS={amb:{i:'☠',tag:'ซุ่มโจมตี',t:'ซุ่ม�
 /* the "?" cell is called "Random Event" (TUM 17 Dec) */
 const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
 const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
-/* Trial planet: rotates weekly over the planets already open */
-function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>{try{return planetOpen(i)}catch(e){return i===0}});return L.length?L[WEEK%L.length]:0}
+/* Trial planet when none was picked: the furthest open planet that has a board look (TUM 17 Dec: nothing rotates weekly) */
+function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>i<4&&(()=>{try{return planetOpen(i)}catch(e){return i===0}})());return L.length?L[L.length-1]:0}
 function bdInit(pio){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=pio!=null&&PLANETS[pio]&&!PLANETS[pio].lock?pio:bdPlanet(),c=Array(n).fill('fight');c[0]='start';
  const at=f=>Math.max(1,Math.min(n-1,Math.round(n*f)));[.16,.4,.56,.72,.92].forEach(f=>c[at(f)]='luck');[.44,.76,.96].forEach(f=>c[at(f)]='rest');[.32,.52,.84].forEach(f=>c[at(f)]='elite');
  /* each fight cell already knows its foe (shown on the dice card); never the same foe twice in a row along the path */
