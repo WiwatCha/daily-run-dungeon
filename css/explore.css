@@ -109,3 +109,48 @@
  .ex-stat{padding:6px 8px;gap:4px}.ex-o2l b{font-size:18px}.ex-o2l small{display:none}.ex-bar{height:14px;border-width:3px}.ex-hpr{font-size:14px}.ex-pips i{width:8px;height:14px;border-width:2px}.ex-pur .n{font-size:20px}.ex-pur b{font-size:14px}.ex-crew img{width:24px;height:24px}
  .ex-nova img{width:40px;height:40px}.ex-nova p{font-size:12px;padding:4px 8px;border-width:3px}.ex-mini{width:90px}.ex-near:not(:empty)~.ex-mini{display:none}
  .ex-card{padding:6px 8px;gap:4px}.ex-card .top img{width:48px;height:48px}.ex-card b{font-size:16px}.ex-card .scene,.ex-card .tag{display:none}.ex-card>small{font-size:12px}.ex-gobtn{font-size:16px;padding:4px 8px}.ex-gobtn kbd{display:none}}
+/* boss seals + patrol (18 Dec 10:13) */
+.ex-o .sealb{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,211,77,.9));z-index:2}
+.ex-elite.seal img{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(255,190,60,.95))}
+.ex-elite.seal .ex-tg{background:linear-gradient(90deg,#6a3a08,#a8650c)}
+.ex-o .alrt{display:none;position:absolute;left:50%;top:-54px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:4px solid var(--ink,#120a10);background:linear-gradient(#ff8a5a,#ff3d4e);color:#fff3d6;font:900 30px/36px var(--k-ui,Kanit);text-align:center;z-index:3;animation:exPulse .6s ease-in-out infinite}
+.ex-o.al .alrt{display:block}
+.ex-o.al .ring{box-shadow:0 0 0 4px rgba(255,80,70,.8),0 0 30px 10px rgba(255,60,60,.5)}
+.ex-boss.lock .bico{background:linear-gradient(#5b5466,#2d2838);box-shadow:0 0 0 5px rgba(255,243,214,.35),0 0 30px 8px rgba(255,190,60,.45);animation:none}
+.ex-boss .ex-seal{font-size:22px!important;color:#ffd34d}
+.ex-gobtn.lock{background:linear-gradient(#5b5466,#3a3446)!important;color:#e9e2f2;cursor:not-allowed;transform:none}
+.ex-md.t-elite.seal{background:#ffd34d!important}
+/* lava walls between zones */
+.ex-wall{position:absolute;left:0;height:0;z-index:2;pointer-events:none}
+.ex-wall .ex-fire{position:absolute;left:0;top:-210px;height:260px;pointer-events:none}
+.ex-wall .lava{position:absolute;left:0;right:0;top:-22px;height:44px;border-radius:22px;opacity:.75;background:linear-gradient(180deg,rgba(255,80,40,0) 0%,#ff5a2a 22%,#ffb347 45%,#fff1b0 52%,#ffb347 60%,#ff4a2a 80%,rgba(255,60,30,0) 100%);box-shadow:0 0 34px 14px rgba(255,90,40,.55);filter:url(#exturb) saturate(1.2);animation:exLava 1.4s ease-in-out infinite alternate}
+.ex-wall .ex-tg{position:absolute;left:50%;top:0;z-index:2;transform:translate(-50%,-50%) rotate(-1.5deg);white-space:nowrap;font-size:26px;background:#5a1a08}
+.ex-wall.open .lava{opacity:.18;filter:blur(6px);animation:none;box-shadow:none}
+.ex-wall.open .ex-tg{background:#1c5a32;font-size:20px;opacity:.85}
+.ex-wall.opening .lava{animation:exWallOpen 1.6s ease-out both}
+@keyframes exLava{from{transform:scaleY(.85);opacity:.9}to{transform:scaleY(1.12);opacity:1}}
+@keyframes exWallOpen{0%{opacity:1;transform:scaleY(1.3);filter:brightness(2)}40%{opacity:1;transform:scaleY(.4);filter:brightness(2.4) blur(2px)}100%{opacity:.18;transform:scaleY(.2);filter:blur(6px)}}
+.ex-mw{position:absolute;left:0;right:0;height:4px;margin-top:-2px;background:linear-gradient(90deg,#ff5a2a,#ffd34d,#ff5a2a);box-shadow:0 0 6px #ff7a3a}
+.ex-mw.open{opacity:.25}
+/* fight transition */
+#exf.ex-zoom{transition:transform .5s cubic-bezier(.6,0,.9,.4),filter .5s;transform:scale(1.9);filter:brightness(1.4) saturate(1.3) blur(1.5px)}
+.ex-tr{position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden;--c1:#ff5a4e;--c2:#ffb347;--c3:#fff3d6}
+.ex-tr.fs{--c1:#ffb020;--c2:#ffe066;--c3:#fffbe8}
+.ex-tr.boss{--c1:#8a1f5a;--c2:#ff3d6e;--c3:#ffb0c8}
+.ex-tr .fl{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,240,210,.5) 55%,rgba(255,200,150,0));opacity:0;animation:exTrFl .22s .3s ease-out both}
+.ex-tr .bl{position:absolute;left:-20%;width:140%;height:34%;border-top:5px solid #120a10;border-bottom:5px solid #120a10;background:linear-gradient(90deg,var(--c1),var(--c2) 45%,var(--c3) 60%,var(--c2) 75%,var(--c1));box-shadow:0 10px 0 rgba(0,0,0,.45)}
+.ex-tr .b1{top:16%;transform:rotate(-12deg) translateX(-110%);animation:exTrB1 .34s .28s cubic-bezier(.2,.8,.3,1) both}
+.ex-tr .b2{top:52%;transform:rotate(-12deg) translateX(110%);animation:exTrB2 .34s .36s cubic-bezier(.2,.8,.3,1) both}
+.ex-tr .cv{position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,#1a0a1a,#3a1020 50%,#120610);opacity:0;animation:exTrCv .2s .5s linear both}
+.ex-tr .cd{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:22px;padding:16px 34px 16px 18px;background:linear-gradient(135deg,#fff3d6,#ffd98a);border:5px solid #120a10;border-radius:18px;box-shadow:8px 8px 0 #120a10;transform:translate(-50%,-50%) rotate(-2deg) scale(2.6);opacity:0;animation:exTrCd .3s .5s cubic-bezier(.2,1.4,.4,1) both}
+.ex-tr .cd img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 6px 0 rgba(0,0,0,.4))}
+.ex-tr .cd b{display:block;font:900 64px/1 var(--k-ui,Kanit),sans-serif;color:var(--c1);-webkit-text-stroke:3px #120a10;paint-order:stroke fill;text-shadow:4px 4px 0 #120a10}
+.ex-tr .cd small{display:block;margin-top:6px;font:700 28px var(--k-ui,Kanit),sans-serif;color:#120a10}
+.ex-tr.out{transition:opacity .45s;opacity:0}
+@keyframes exTrFl{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+@keyframes exTrB1{to{transform:rotate(-12deg) translateX(0)}}
+@keyframes exTrB2{to{transform:rotate(-12deg) translateX(0)}}
+@keyframes exTrCv{to{opacity:1}}
+@keyframes exTrCd{0%{opacity:0;transform:translate(-50%,-50%) rotate(-2deg) scale(2.6)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}}
+@media (max-aspect-ratio:21/20){.ex-tr .cd{gap:12px;padding:10px 18px 10px 10px}.ex-tr .cd img{width:110px;height:110px}.ex-tr .cd b{font-size:40px}.ex-tr .cd small{font-size:20px}.ex-wall .ex-tg{font-size:22px}}
+@media (prefers-reduced-motion:reduce){#exf.ex-zoom{transform:none}.ex-tr .bl,.ex-tr .cd{animation-duration:.01s}}
