@@ -8,7 +8,7 @@
 const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window)PQ=new URLSearchParams(parent.location.search)}catch(e){}
 const arg=k=>QS.has(k)?QS.get(k):PQ&&PQ.has(k)?PQ.get(k):null;
 let want=arg('pfx');try{if(want!=null)sessionStorage.setItem('drf-pfx',want);else want=sessionStorage.getItem('drf-pfx')}catch(e){}
-const P0={on:false,wave(){},hit(){},frame(){}};let G={L:{fx:0,fy:0,k:1},dpr:1,S:1,bg:'fire',opt:null};window.PFX=P0;
+const P0={on:false,wave(){},hit(){},frame(){},enable(){}};let G={L:{fx:0,fy:0,k:1},dpr:1,S:1,bg:'fire',opt:null};window.PFX=P0;
 /* TUM 18 Dec 09:49: ON by default in the main game; ?pfx=0 turns it off (kept for the tab) */
 const SHOWB=want!=null&&arg('pfx')!=null;if(want==='0')return;
 let low=document.documentElement.classList.contains('low');try{low=low||!!(parent&&parent.LOW)||parent.document.documentElement.classList.contains('low')}catch(e){}
@@ -86,12 +86,12 @@ function wave(x,y,str,big){if(!wavesOn())return;const now=NOW(),d=big?620:480;
 /* big moments (TUM 18 Dec "ให้ดู Wow"): kind pf = PERFECT parry (impact frame + 3x wave + colour split), heavy / heavypf = heavy slash (big wave + zoom punch + colour split), parry = plain wave.
    Impact frame follows the PERFECT light switch (OPT.pf) and reduced-motion; zoom and waves follow screen shake. */
 const IM={t0:-1e9,x:0,y:0},ZM={t0:-1e9,x:0,y:0,a:0},CA={t0:-1e9,a:0};
-function hit(x,y,kind){if(window.__pfxCap)try{window.__pfxCap(kind)}catch(e){}const now=NOW(),o=G.opt||{},pf=kind==='pf'||kind==='heavypf',hv=kind==='heavy'||kind==='heavypf';
+function hit(x,y,kind){if(!on)return;if(window.__pfxCap)try{window.__pfxCap(kind)}catch(e){}const now=NOW(),o=G.opt||{},pf=kind==='pf'||kind==='heavypf',hv=kind==='heavy'||kind==='heavypf';
  wave(x,y,pf||hv?1:.55,pf||hv);
  if(pf&&o.pf!==0&&!RM&&now-IM.t0>300){IM.t0=now;IM.x=x;IM.y=y}
  if(hv&&wavesOn()){ZM.t0=now;ZM.x=x;ZM.y=y;ZM.a=pf?.075:.06}
  if((pf||hv)&&wavesOn()){CA.t0=now;CA.a=pf?7:5}}
-let on=true,slow=0,fr=0,acc=0,t0=0;const GUARD=arg('pfxslow')!=='0';/* ?pfxslow=0 = keep on even when slow (tests) */
+let dead=false,on=(()=>{try{return JSON.parse(localStorage.getItem('hopt')||'{}').fx!==0}catch(e){return true}})(),slow=0,fr=0,acc=0,t0=0;const GUARD=arg('pfxslow')!=='0';/* ?pfxslow=0 = keep on even when slow (tests) */
 const WU=new Float32Array(16);
 function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  size();const now=NOW();
@@ -118,7 +118,9 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  pass(PR.out,null,sc,u=>{gl.uniform2f(u.res,cw,ch);gl.uniform4fv(u.w,WU);gl.uniform1f(u.bk,USE.bloom?.9:0);gl.uniform3f(u.zm,zp[0],zp[1],za);gl.uniform4f(u.imp,ip[0],ip[1],it<50?0:1,ia);gl.uniform1f(u.cab,cab);gl.uniform4f(u.fr,Lk.fx*dp,Lk.fy*dp,(Lk.fx+(Lk.fw||cw/dp))*dp,(Lk.fy+(Lk.fh||ch/dp))*dp);
   gl.uniform3fv(u.lift,gd?gd.lift:[0,0,0]);gl.uniform3fv(u.gain,gd?gd.gain:[1,1,1]);gl.uniform1f(u.sat,gd?gd.sat:1);gl.uniform1f(u.con,gd?gd.con:1);gl.uniform1f(u.amt,gd?gd.amt:0)});
 }catch(e){console.warn('pfx',e);P0.err=String(e&&e.message||e).slice(0,90);off('err')}}
-function off(why){on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error: '+(P0.err||''),lost:'WebGL หลุด'}[why]||why)}
+/* options menu switch (OPT.fx). Pictures loaded while it was off may taint the canvas: then it switches off with the badge reason */
+function enable(v){if(dead)return;on=!!v;P0.on=on;fx.style.display=on?'':'none';t0=0;fr=0;acc=0;slow=0}
+function off(why){dead=true;on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error: '+(P0.err||''),lost:'WebGL หลุด'}[why]||why)}
 fx.addEventListener('webglcontextlost',e=>{e.preventDefault();off('lost')});
-Object.assign(P0,{on:true,wave,hit,frame,use:USE,off,GR});
+Object.assign(P0,{on,wave,hit,frame,use:USE,off,enable,GR});fx.style.display=on?'':'none';
 })();
