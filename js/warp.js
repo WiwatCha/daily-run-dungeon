@@ -198,7 +198,9 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  /* pause background Pixi stage & hide #app behind fullscreen WARP so zero background style/paint/ticker runs */
  try{window.FX&&FX.sleep&&FX.sleep()}catch(e){}
  const mainEl=document.querySelector('main');const prevDisp=mainEl?mainEl.style.display:'';if(mainEl)mainEl.style.display='none';
- const cv=$(root,'canvas'),ctx=cv.getContext('2d',{alpha:false});
+ /* Three.js experiment (?three=1, TUM 17 Dec): 3D space behind the minigame (lib/tfx.min.js, tools/three/tfx-src.js); 2D canvas turns transparent above it */
+ const t3=!low&&window.TFX_ON&&window.TFX&&TFX.ok;
+ const cv=$(root,'canvas'),ctx=cv.getContext('2d',{alpha:!!t3});
  const dom={gems:[...root.querySelectorAll('.wp-gem')],coinEl:$(root,'.wp-coin'),coinVal:$(root,'.wp-coin span'),o2Val:$(root,'.wp-o2 span'),
   pulseBtn:$(root,'.wp-pulse'),pulsePct:$(root,'.wp-pulse-pct'),pulseRing:$(root,'.wp-ring'),
   fill:$(root,'.wp-fill'),dot:$(root,'.wp-dot'),mid:$(root,'.wp-mid'),center:$(root,'.wp-center'),buff:$(root,'.wp-buff'),
@@ -209,6 +211,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   stars:[],keys:{},touch:null,tid:null,raf:0,last:performance.now(),sp:{m:.5,pod:3.4,dr:7.2,las:18,fin:0},nt:{p2:0,p3:0},
   firstBell:true,rt:ROUTES[o.route]?o.route:'ember',wind:{t:WIND.every*.55,dir:1,warn:0,act:0},ion:ION.every*.5,LK:new Pool(),eid:0,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
  A=s;
+ if(t3){try{s.t3=TFX.warpBg(root,{from:o.from.el,to:o.to.el,route:s.rt})}catch(e){s.t3=null}}
  /* BGM (TUM 13 Dec): "Starlight Flight" loops for the whole minigame, every route. Streamed <audio>, not decoded to PCM. */
  /* TUM 16 Dec (iPhone: no BGM in the minigame): iPhone only lets an <audio> start from a tap. The briefing's last tap reaches
     here late, and the launch clip used to PAUSE the music, so after the clip play() ran with no tap and iPhone refused it for
@@ -324,7 +327,7 @@ function finish(emer,skip){const s=A;if(!s||s.state==='done')return;s.state='don
 
 function land(){const s=A;if(!s||s.state!=='done'||s.cine)return;if(!s.landed&&cineOk()){s.landed=1;if(s.bgm)s.bgm.pause();$(s.root,'.wp-end').classList.add('hide');iris(s.root,s.W/2,Math.max(60,Math.min(s.H-60,s.gateY)),bigR(),0,IRIS_MS,()=>{cine('land',land2)});return}/* the ship is inside the warp gate now: close on the gate */land2()}
 function land2(){const s=A;if(!s||s.state!=='done')return;const res=s.end,done=s.done;if(s.bgm){s.bgm.pause();s.bgm.removeAttribute('src');s.bgm.load()}cancelAnimationFrame(s.raf);clearTimeout(s.tid);
- s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;s.root.remove();s.irisBg.remove();A=null;if(done)done(res)}
+ s.on.forEach(([t,e,f,o])=>t.removeEventListener(e,f,o));if(s.mainEl)s.mainEl.style.display=s.prevDisp;if(s.t3)try{s.t3.dispose()}catch(e){}s.root.remove();s.irisBg.remove();A=null;if(done)done(res)}
 
 /* ---------- HUD (cached DOM refs; write only on change; zero forced reflow) ---------- */
 function hud(){const s=A,d=s.dom,p=s.ship;
@@ -458,15 +461,17 @@ function jzoom(c,s){const low=s.low,W=s.W,H=s.H;c.save();c.lineCap='round';
  c.restore()}
 function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save();
  if(s.shake>.4)c.translate((Math.random()-.5)*s.shake,(Math.random()-.5)*s.shake);if(s.zp>0){const z=1+.09*s.zp*s.zp;c.translate(s.zx,s.zy);c.scale(z,z);c.translate(-s.zx,-s.zy)}
- c.fillStyle='#040712';c.fillRect(0,0,W,H);
- const pr=Math.min(1,s.t/CFG.dur);cover(c,s.bgA,W,H,.34*(1-pr*.7));cover(c,s.bgB,W,H,.36*pr);
  const od=p.od>0,streak=(s.t>=CFG.p3||od||s.state==='done')?26:4;
+ if(s.t3){c.clearRect(-80,-80,W+160,H+160);s.t3.render(s,CFG)}/* 3D: nebula, stars, planets, warp tunnel + rift drawn by Three.js */
+ else{c.fillStyle='#040712';c.fillRect(0,0,W,H);
+ const pr=Math.min(1,s.t/CFG.dur);cover(c,s.bgA,W,H,.34*(1-pr*.7));cover(c,s.bgB,W,H,.36*pr);
  c.lineCap='round';
  if(od){for(const st of s.stars){c.strokeStyle=`hsla(${(st.x+s.t*300)%360},95%,75%,.7)`;c.lineWidth=st.z;c.beginPath();c.moveTo(st.x,st.y);c.lineTo(st.x,st.y-streak*st.z);c.stroke()}}
  else{c.strokeStyle='rgba(210,235,255,.55)';c.beginPath();for(const st of s.stars){c.moveTo(st.x,st.y);c.lineTo(st.x,st.y-streak*st.z)}c.lineWidth=1.3;c.stroke()}
  /* warp gate */
  if(s.t>=CFG.p3||s.state==='done'){const pu=1+Math.sin(s.t*8)*.06,R=220*pu*(s.state==='done'?1.8:1),g=c.createRadialGradient(W/2,s.gateY,20,W/2,s.gateY,R);
-  g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(56,242,255,.8)');g.addColorStop(.65,'rgba(185,117,255,.4)');g.addColorStop(1,'rgba(185,117,255,0)');c.fillStyle=g;c.beginPath();c.arc(W/2,s.gateY,R,0,6.283);c.fill()}
+  g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(56,242,255,.8)');g.addColorStop(.65,'rgba(185,117,255,.4)');g.addColorStop(1,'rgba(185,117,255,0)');c.fillStyle=g;c.beginPath();c.arc(W/2,s.gateY,R,0,6.283);c.fill()}}
+ c.lineCap='round';
  /* lasers */
  for(const l of s.L.a){if(l.warn>0){c.save();c.strokeStyle='rgba(255,56,88,.85)';c.lineWidth=2.5;c.setLineDash([10,8]);c.beginPath();c.moveTo(l.x,86);c.lineTo(l.x,H);c.stroke();
    c.fillStyle='#ff3858';c.font='800 22px Kanit';c.textAlign='center';c.fillText('⚠',l.x,s.mob?170:114);c.restore()}
