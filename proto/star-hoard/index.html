@@ -156,7 +156,11 @@ canvas{display:block;width:100vw;height:100vh;cursor:crosshair;-webkit-touch-cal
 <div id="sp" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="song" data-s="ignis">อิกนิส ไฟต์ (152)</button><button class="song on" data-s="voltage">Voltage Surge (172)</button><button class="song" data-s="final">The Last Final Movement (152)</button></div>
 <a id="camp" href="../ignis-run/" style="display:block;margin:12px auto 0;width:max-content;padding:12px 22px;background:linear-gradient(135deg,#ffd76a,#ffab1f);color:#1a1200;font:700 18px Kanit;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)">▶ ใหม่! เล่นดาวอิกนิสครบรอบ (เนื้อเรื่อง + Warp + บอส)</a><button id="go">เริ่มเล่น</button>
 </div></div>
-<script>window.PFX={on:false,wave(){},hit(){},frame(){}}/* pfx.js replaces this when ?pfx=1 */</script><script src="beats.js"></script><script>if(/main=1/.test(location.search))document.write('<script src="../../js/beats.js"><\/script>')</script>
+<script>window.PFX={on:false,wave(){},hit(){},frame(){}};/* pfx.js replaces this when ?pfx=1 */
+/* ?pfx=1 only: WebGL may only read the canvas if every picture on it is CORS-clean. raw.githack hands some pictures over from another host,
+   which "taints" the canvas (iPhone/PC: "The operation is insecure"), so pictures are asked for with crossOrigin=anonymous (GitHub raw sends ACAO *). */
+(function(){try{let q=location.search;try{if(parent!==window)q+='&'+parent.location.search.slice(1)}catch(e){}let on=/[?&]pfx=1/.test(q);if(!on&&!/[?&]pfx=0/.test(q))try{on=sessionStorage.getItem('drf-pfx')==='1'}catch(e){}
+ if(!on)return;const I=window.Image,N=function(w,h){const i=arguments.length?new I(w,h):new I();i.crossOrigin='anonymous';return i};N.prototype=I.prototype;window.Image=N}catch(e){}})()</script><script src="beats.js"></script><script>if(/main=1/.test(location.search))document.write('<script src="../../js/beats.js"><\/script>')</script>
 <script>
 {
 const cv=document.getElementById('c'),g=cv.getContext('2d'),ov=document.getElementById('ov'),relB=document.getElementById('rel'),parB=document.getElementById('par'),ultB=document.getElementById('ult');
