@@ -22,6 +22,8 @@ fx.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-e
 const gl=fx.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 if(!gl)return;
 src.after(fx);
+/* test badge (flag only): shows that the effects are on, or why they switched off */
+const bd=document.createElement('div');bd.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:3px 8px;font:600 12px Kanit,sans-serif;color:#1a1200;background:#ffd76a;border-radius:3px;pointer-events:none;opacity:.85';bd.textContent='PFX ON';document.body.appendChild(bd);
 
 /* per-planet grade: lift = colour added to the shadows, gain = highlight tint, sat, contrast, amt = how much */
 const GR={
@@ -114,7 +116,7 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  pass(PR.out,null,sc,u=>{gl.uniform2f(u.res,cw,ch);gl.uniform4fv(u.w,WU);gl.uniform1f(u.bk,USE.bloom?.9:0);gl.uniform3f(u.zm,zp[0],zp[1],za);gl.uniform4f(u.imp,ip[0],ip[1],it<50?0:1,ia);gl.uniform1f(u.cab,cab);gl.uniform4f(u.fr,Lk.fx*dp,Lk.fy*dp,(Lk.fx+(Lk.fw||cw/dp))*dp,(Lk.fy+(Lk.fh||ch/dp))*dp);
   gl.uniform3fv(u.lift,gd?gd.lift:[0,0,0]);gl.uniform3fv(u.gain,gd?gd.gain:[1,1,1]);gl.uniform1f(u.sat,gd?gd.sat:1);gl.uniform1f(u.con,gd?gd.con:1);gl.uniform1f(u.amt,gd?gd.amt:0)});
 }catch(e){console.warn('pfx',e);off('err')}}
-function off(why){on=false;P0.on=false;P0.why=why;fx.remove()}
+function off(why){on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error',lost:'WebGL หลุด'}[why]||why)}
 fx.addEventListener('webglcontextlost',e=>{e.preventDefault();off('lost')});
 Object.assign(P0,{on:true,wave,hit,frame,use:USE,off,GR});
 })();
