@@ -36,7 +36,8 @@ const GR={
  dark:   {lift:[.012,0,.026],gain:[.97,.94,1.03],sat:.94,con:1.07,amt:.85}};
 
 const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const H='precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 px;';
+const HP=(()=>{try{const f=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);return f&&f.precision>0}catch(e){return false}})();
+const H=(HP?'precision highp float;':'precision mediump float;')+'varying vec2 v;uniform sampler2D t;uniform vec2 px;';
 /* 4 bilinear taps = 4x4 source texels, so thin sword lines are not lost when shrinking 4x */
 const F_PRE=H+'uniform float th;vec3 b(vec2 o){vec3 c=texture2D(t,v+o*px).rgb;float m=max(c.r,max(c.g,c.b));return c*smoothstep(th,th+.18,m)*(.35+.65*smoothstep(.15,.6,m-min(c.r,min(c.g,c.b))));}'+
  'void main(){gl_FragColor=vec4((b(vec2(-1.,-1.))+b(vec2(1.,-1.))+b(vec2(-1.,1.))+b(vec2(1.,1.)))*.25,1.);}';
@@ -115,8 +116,8 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,C.t);gl.uniform1i(u.b2,2);
  pass(PR.out,null,sc,u=>{gl.uniform2f(u.res,cw,ch);gl.uniform4fv(u.w,WU);gl.uniform1f(u.bk,USE.bloom?.9:0);gl.uniform3f(u.zm,zp[0],zp[1],za);gl.uniform4f(u.imp,ip[0],ip[1],it<50?0:1,ia);gl.uniform1f(u.cab,cab);gl.uniform4f(u.fr,Lk.fx*dp,Lk.fy*dp,(Lk.fx+(Lk.fw||cw/dp))*dp,(Lk.fy+(Lk.fh||ch/dp))*dp);
   gl.uniform3fv(u.lift,gd?gd.lift:[0,0,0]);gl.uniform3fv(u.gain,gd?gd.gain:[1,1,1]);gl.uniform1f(u.sat,gd?gd.sat:1);gl.uniform1f(u.con,gd?gd.con:1);gl.uniform1f(u.amt,gd?gd.amt:0)});
-}catch(e){console.warn('pfx',e);off('err')}}
-function off(why){on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error',lost:'WebGL หลุด'}[why]||why)}
+}catch(e){console.warn('pfx',e);P0.err=String(e&&e.message||e).slice(0,90);off('err')}}
+function off(why){on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error: '+(P0.err||''),lost:'WebGL หลุด'}[why]||why)}
 fx.addEventListener('webglcontextlost',e=>{e.preventDefault();off('lost')});
 Object.assign(P0,{on:true,wave,hit,frame,use:USE,off,GR});
 })();
