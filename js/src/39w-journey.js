@@ -66,8 +66,9 @@ const JRS={go(){try{noise(.5,.07);tone(180,.55,'sawtooth',.035,620);tone(360,.5,
 /* ---------------- flight ---------------- */
 const JR_IMG={};const jrIm=src=>{let i=JR_IMG[src];if(!i){i=JR_IMG[src]=new Image();i.src=src}return i};
 let JF=null;const JR_BUB=1;/* O₂ per bubble (flight is 20-30 s now: ~15 bubbles) */
-function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(run);if(!opts.length)return;try{ac()}catch(e){}
- const L=jrPlanet(run.pi),from=run.at?run.G[run.at[0]][run.at[1]]:null,dur=JR_DUR(),pl=PLANETS[run.pi];
+/* cfg (planet explore, 18 Dec): {opts:[{n:{t,bg,nm}}], dur, done(gate,st)} = the same flight used as a shortcut minigame */
+function jrFly(pref,cfg){const run=S.run;if((!cfg&&!jrOn(run))||JF)return;const opts=cfg?cfg.opts:jrNext(run);if(!opts.length)return;try{ac()}catch(e){}
+ const L=jrPlanet(run.pi)||JR_PL.ignis,from=!cfg&&run.at?run.G[run.at[0]][run.at[1]]:null,dur=cfg&&cfg.dur||JR_DUR(),pl=PLANETS[run.pi];
  const el=document.createElement('div');el.id='jrfly';el.className='jrfly';
  el.innerHTML=`<canvas></canvas><div class="jr-wing l"><div class="jr-pan"><div class="jr-prog"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b class="jr-sec">${dur} ${TX('วิ')}</b></div><div class="jr-bar"><i></i></div></div>
   <div class="jr-pan jr-kv"><span>🫧 O₂</span><b class="jr-o2">${run.o2}</b><em class="jr-o2g"></em></div><div class="jr-pan jr-kv"><span>HP</span><b class="jr-hp">${run.hp}/${run.max}</b></div>
@@ -98,7 +99,7 @@ function jrFly(pref){const run=S.run;if(!jrOn(run)||JF)return;const opts=jrNext(
   const p=Math.min(1,st.t/dur);el.querySelectorAll('.jr-bar i').forEach(n=>n.style.width=(p*100)+'%');const s=el.querySelector('.jr-sec');if(s)s.textContent=Math.max(0,Math.ceil(dur-st.t))+' '+TX('วิ')};
  const end=g=>{if(st.done)return;st.done=true;jrMusOff(200);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);removeEventListener('resize',sz);
   const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=Math.max(1,run.hp-st.hits);run.jfly={o2:st.o2,bonus,hits:st.hits,rocks:st.rocks.length};
-  jrArrive(g.o);setTimeout(()=>{el.remove();JF=null},450)};
+  if(cfg)cfg.done(g,st);else jrArrive(g.o);setTimeout(()=>{el.remove();JF=null},450)};
  const frame=now=>{if(!JF||st.done)return;const dt=Math.max(0,Math.min(.05,(now-st.last)/1000));st.last=now;st.t+=dt;jrStep(st,dt,lane(),dur,gates);jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
   if(st.warp==null){const gi=jrGateHit(st,dur,gates);if(gi>=0){st.warp=0;st.wg=gates[gi];st.wx=st.x;el.classList.add('warping');JRS.warp();jrMusOff(1100)}}else if(st.warp>=1.25)return end(st.wg);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.inv,.3);st.dir=st.keys.l?-1:st.keys.r?1:st.tx!=null?Math.sign(st.tx-st.x)||1:(st.vx<0?-1:1);JRS.dash()}
