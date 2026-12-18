@@ -2,14 +2,15 @@
    1) Bloom only on bright things (sword, stars, bullet cores, PERFECT): bright-pass on the brightest channel, soft glow in 2 sizes.
    2) Colour grade per planet (BGK): warm orange Ignis, cool green wind, violet thunder ... strongest in the shadows, light on bright HUD colours.
    3) Shockwave: the picture bends in a ring on parry success and heavy slash (no drawn ring line).
-   Test flag: ?pfx=1 on (kept for the tab, also read from the main game's URL), ?pfx=0 off. Parts: ?bloom=0 ?grade=0 ?shock=0.
+   ON by default (TUM 18 Dec). ?pfx=0 off, ?pfx=1 on + small test badge (kept for the tab, also read from the main game's URL). Parts: ?bloom=0 ?grade=0 ?shock=0.
    Never on html.low / parent.LOW; turns itself off when frames run slow. Shockwave off with reduced-motion or screen shake off. */
 (function(){
 const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window)PQ=new URLSearchParams(parent.location.search)}catch(e){}
 const arg=k=>QS.has(k)?QS.get(k):PQ&&PQ.has(k)?PQ.get(k):null;
 let want=arg('pfx');try{if(want!=null)sessionStorage.setItem('drf-pfx',want);else want=sessionStorage.getItem('drf-pfx')}catch(e){}
 const P0={on:false,wave(){},hit(){},frame(){}};let G={L:{fx:0,fy:0,k:1},dpr:1,S:1,bg:'fire',opt:null};window.PFX=P0;
-if(want!=='1')return;
+/* TUM 18 Dec 09:49: ON by default in the main game; ?pfx=0 turns it off (kept for the tab) */
+const SHOWB=want!=null&&arg('pfx')!=null;if(want==='0')return;
 let low=document.documentElement.classList.contains('low');try{low=low||!!(parent&&parent.LOW)||parent.document.documentElement.classList.contains('low')}catch(e){}
 if(low)return;
 /* tests (tools/pfx shots): window.__pfxNow overrides the clock, window.__pfxCap(kind) is told about each big hit */
@@ -23,7 +24,7 @@ const gl=fx.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:
 if(!gl)return;
 src.after(fx);
 /* test badge (flag only): shows that the effects are on, or why they switched off */
-const bd=document.createElement('div');bd.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:3px 8px;font:600 12px Kanit,sans-serif;color:#1a1200;background:#ffd76a;border-radius:3px;pointer-events:none;opacity:.85';bd.textContent='PFX ON';document.body.appendChild(bd);
+const bd=document.createElement('div');bd.style.cssText='position:fixed;left:8px;bottom:8px;z-index:60;padding:3px 8px;font:600 12px Kanit,sans-serif;color:#1a1200;background:#ffd76a;border-radius:3px;pointer-events:none;opacity:.85';bd.textContent='PFX ON';if(SHOWB)document.body.appendChild(bd);
 
 /* per-planet grade: lift = colour added to the shadows, gain = highlight tint, sat, contrast, amt = how much */
 const GR={
