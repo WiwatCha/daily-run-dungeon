@@ -1,0 +1,203 @@
+/* UI Guideline B: อัปเกรดดาบ/ชุด (hsword) + ไถ่ตัวลูกเรือ (shop). TUM OK mockup 19 Dec 2026 22:52 (mock-g2/v2) */
+/* shared style-B dark navy header for out-of-fight pages (UI Guideline B, TUM OK 19 Dec 22:52) */
+:is(body[data-view=hsword],body[data-view=shop]){--tk:#0b0716;--td1:#22325f;--td2:#0c1228;--tplate:#1d3a78;--pu:min(calc(100vw / 1920),calc(100vh / 1080))}
+:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar{gap:calc(18*var(--pu))!important;margin-bottom:calc(16*var(--pu))!important}
+:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar b{font:800 max(26px,calc(48*var(--pu))) Kanit,sans-serif!important;color:#fff!important;font-style:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:3px 3px 0 var(--tk),-1px -1px 0 var(--tk),1px -1px 0 var(--tk),-1px 1px 0 var(--tk),5px 6px 0 var(--tplate)!important}
+:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar .btn{border:3px solid var(--tk)!important;border-radius:12px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;box-shadow:inset 0 0 0 2px #ffd466,5px 5px 0 var(--tplate)!important;clip-path:none!important;color:#eaf6ff!important;font-weight:700!important;min-height:40px}
+@media (orientation:portrait){:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar b{font-size:20px!important;line-height:1.15;flex:1;min-width:0}:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar .btn{font-size:13px!important;padding:0 10px!important;flex:none}}
+/* TUM 22:49: phone header title balanced, no odd wraps */
+@media (orientation:portrait){:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar{flex-wrap:nowrap!important;align-items:center!important}:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar b{font-size:clamp(16px,5vw,20px)!important;text-wrap:balance;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar .btn{white-space:nowrap}}
+@media (orientation:portrait){:is(body[data-view=hsword],body[data-view=shop]) #app .bkbar b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(16px,4.8vw,19px)!important;line-height:1.12!important;text-align:center;text-wrap:balance}}
+
+/* ---- hsword ---- */
+/* Mockup: ดาบลำแสง & Body Suit in UI Guideline style B, dark sci-fi navy */
+body[data-view=hsword] main{max-width:none!important}
+body[data-view=hsword] #app{max-width:none!important;width:auto!important;padding:0 calc(48*var(--pu))!important}
+.gunpg{display:grid!important;grid-template-columns:minmax(0,40%) 1fr!important;gap:calc(40*var(--pu))!important;align-items:start}
+.gunpg .gtop{display:flex!important;flex-direction:column!important;gap:calc(14*var(--pu))!important;margin:0!important}
+.gunpg .gcap{height:calc(600*var(--pu))!important;min-height:0!important}
+.gunpg .ginfo{padding:calc(20*var(--pu)) calc(24*var(--pu))!important;border:4px solid var(--tk);border-radius:18px;background:linear-gradient(180deg,#1a2650,#0b1126);box-shadow:inset 0 0 0 2px rgba(127,233,255,.28),8px 9px 0 var(--tplate)}
+.gunpg .ginfo h2{font:800 calc(40*var(--pu)) Kanit!important;color:#fff!important;text-shadow:3px 3px 0 var(--tk)!important;margin:0 0 6px!important}
+.gunpg .ginfo .sub{font:500 calc(19*var(--pu))/1.45 Kanit!important;color:#c6d6f2!important}
+.gunpg .gstats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:calc(14*var(--pu))!important;margin-top:calc(14*var(--pu))!important}
+.gunpg .gst{border:3px solid var(--tk)!important;border-radius:14px!important;clip-path:none!important;background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 22%,#16224a),#0a1024)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sc) 70%,transparent),5px 5px 0 var(--tplate)!important;padding:calc(12*var(--pu))!important}
+.gunpg .gst::before,.gunpg .gst::after{display:none!important}
+.gunpg .gst b{font:700 calc(20*var(--pu)) Kanit!important;color:#dbe7fb!important}
+.gunpg .gst span{font:800 calc(34*var(--pu)) Kanit!important;color:var(--sc)!important;text-shadow:2px 2px 0 var(--tk)}
+/* upgrade rows */
+.gunpg .glist{display:flex!important;flex-direction:column!important;gap:calc(18*var(--pu))!important;padding:0!important;border:0!important;background:none!important}
+.gunpg .gup{display:grid!important;grid-template-columns:calc(96*var(--pu)) 1fr calc(240*var(--pu))!important;grid-template-areas:"nd tx bt" "nd bar bt"!important;align-items:center!important;column-gap:calc(22*var(--pu))!important;row-gap:calc(10*var(--pu))!important;
+ padding:calc(18*var(--pu)) calc(22*var(--pu))!important;border:4px solid var(--tk)!important;border-radius:18px!important;background:linear-gradient(180deg,#1d2a56,#0a1024)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 40px color-mix(in srgb,var(--nc) 12%,transparent),7px 8px 0 var(--tplate)!important;min-height:0!important}
+.gunpg .gup::before,.gunpg .gup::after{display:none!important}
+.gunpg .gnode{grid-area:nd;width:calc(96*var(--pu))!important;height:calc(96*var(--pu))!important;transform:none!important;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)!important;border-radius:0!important;border:0!important;
+ background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--nc) 70%,#fff),var(--nc) 45%,color-mix(in srgb,var(--nc) 40%,#0b0716))!important;display:grid!important;place-items:center!important;font-size:calc(42*var(--pu))!important;color:#fff!important;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--nc) 70%,transparent))}
+.gunpg .gnode>*{transform:none!important}
+.gunpg .gi{grid-area:tx}
+.gunpg .gi b{font:800 calc(30*var(--pu)) Kanit!important;color:#fff!important;text-shadow:2px 2px 0 var(--tk)}
+.gunpg .gi b .glv{font:700 calc(17*var(--pu)) 'Chakra Petch'!important;color:var(--nc)!important;margin-left:8px}
+.gunpg .gi .sub{font:500 calc(20*var(--pu))/1.4 Kanit!important;color:#dbe7fb!important;margin:4px 0 0!important}
+.gunpg .gnx{display:block;font:600 calc(17*var(--pu)) Kanit!important;color:#ffcf7a!important;margin-top:4px}
+.gunpg .gbarw{grid-area:bar;display:flex!important;align-items:center!important;gap:12px}
+.gunpg .gbarw .glv{display:none!important}
+.gunpg .gbar{flex:1;height:calc(16*var(--pu))!important;min-height:8px;border-radius:99px!important;background:#0a1024!important;border:2px solid var(--tk)!important;box-shadow:inset 0 0 0 1px #2a3656;overflow:hidden;clip-path:none!important}
+.gunpg .gbar>i{background:linear-gradient(90deg,color-mix(in srgb,var(--nc) 50%,#fff),var(--nc))!important;box-shadow:0 0 10px var(--nc);border-radius:99px}
+.gunpg .gbtn{grid-area:bt;height:calc(96*var(--pu))!important;width:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px;border:4px solid var(--tk)!important;border-radius:14px!important;clip-path:none!important;
+ background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14)!important;box-shadow:6px 6px 0 #9a5a10!important;color:#141022!important;cursor:pointer}
+.gunpg .gbtn::before,.gunpg .gbtn::after{display:none!important}
+.gunpg .gbtn b{font:800 calc(26*var(--pu)) Kanit!important;color:#141022!important}
+.gunpg .gbtn span{font:800 calc(22*var(--pu)) Kanit!important;color:#3a2000!important}
+.gunpg .gbtn.poor,.gunpg .gbtn:disabled{background:linear-gradient(180deg,#2a3656,#141c38)!important;box-shadow:5px 5px 0 #141a33!important;color:#8fa3c8!important}
+.gunpg .gbtn.poor b,.gunpg .gbtn.poor span,.gunpg .gbtn:disabled b,.gunpg .gbtn:disabled span{color:#8fa3c8!important}
+.gunpg .gbtn.max{background:linear-gradient(180deg,#1d2a56,#0a1024)!important;box-shadow:inset 0 0 0 2px #2cf5ac,5px 5px 0 var(--tplate)!important;color:#2cf5ac!important;font:800 calc(28*var(--pu)) Kanit!important}
+@media (orientation:portrait){
+ body[data-view=hsword] #app{padding:0 10px!important}
+ .gunpg{grid-template-columns:1fr!important;gap:14px!important}
+ .gunpg .gcap{height:300px!important}
+ .gunpg .ginfo h2{font-size:22px!important}.gunpg .ginfo .sub{font-size:13px!important}.gunpg .gst b{font-size:12px!important}.gunpg .gst span{font-size:18px!important}
+ .gunpg .gup{grid-template-columns:52px 1fr 96px!important;padding:10px 12px!important;column-gap:10px!important}
+ .gunpg .gnode{width:52px!important;height:52px!important;font-size:24px!important}
+ .gunpg .gi b{font-size:17px!important}.gunpg .gi b .glv{font-size:11px!important}.gunpg .gi .sub{font-size:13px!important}.gunpg .gnx{font-size:11.5px!important}
+ .gunpg .gbtn{height:60px!important}.gunpg .gbtn b{font-size:15px!important}.gunpg .gbtn span{font-size:14px!important}
+}
+@media (orientation:landscape) and (max-height:600px){
+ .gunpg{grid-template-columns:36% 1fr!important;gap:14px!important}.gunpg .gcap{height:220px!important}
+ .gunpg .ginfo h2{font-size:18px!important}.gunpg .ginfo .sub{font-size:11px!important}.gunpg .gst b{font-size:10px!important}.gunpg .gst span{font-size:15px!important}
+ .gunpg .gup{grid-template-columns:44px 1fr 90px!important;padding:8px 10px!important}.gunpg .gnode{width:44px!important;height:44px!important;font-size:20px!important}
+ .gunpg .gi b{font-size:15px!important}.gunpg .gi .sub{font-size:12px!important}.gunpg .gnx{font-size:10.5px!important}.gunpg .gbtn{height:52px!important}.gunpg .gbtn b{font-size:14px!important}.gunpg .gbtn span{font-size:13px!important}
+}
+body.wide2[data-view=hsword] #app,body[data-view=hsword] #app{max-width:none!important;width:auto!important}
+.gunpg .glist{height:auto!important;justify-content:flex-start!important}
+.gunpg .gup{margin:0!important;height:auto!important}
+.gunpg .gbar{display:block!important;position:relative}
+.gunpg .gbar>i{display:block!important;position:absolute;left:0;top:0;bottom:0}
+.gunpg .gcap{height:calc(520*var(--pu))!important}
+.gunpg .gi .sub{font-size:calc(21*var(--pu))!important}
+.gunpg .gbar{width:100%!important;flex:1 1 auto!important;height:calc(18*var(--pu))!important;min-height:10px!important}
+.gunpg .gcap{height:calc(430*var(--pu))!important}
+.gunpg .ginfo{margin-top:calc(6*var(--pu))}
+.gunpg .ginfo h2{font-size:calc(34*var(--pu))!important}
+.gunpg .gst{padding:calc(8*var(--pu))!important}.gunpg .gst span{font-size:calc(30*var(--pu))!important}
+/* PC: capsule = whole left column, info card under the upgrade list */
+@media (orientation:landscape) and (min-height:601px){
+ .gunpg{grid-template-columns:minmax(0,36%) 1fr!important;grid-template-rows:auto auto;row-gap:calc(18*var(--pu))!important}
+ .gunpg .gtop{display:contents!important}
+ .gunpg .gcap{grid-column:1;grid-row:1/3;height:calc(900*var(--pu))!important;align-self:start}
+ .gunpg .glist{grid-column:2;grid-row:1}
+ .gunpg .ginfo{grid-column:2;grid-row:2;display:grid!important;grid-template-columns:1fr calc(560*var(--pu));column-gap:calc(20*var(--pu));align-items:center;margin:0!important}
+ .gunpg .ginfo .gstats{margin:0!important;grid-column:2;grid-row:1/3}
+ .gunpg .ginfo h2{font-size:calc(30*var(--pu))!important}
+ .gunpg .ginfo .sub{font-size:calc(17*var(--pu))!important}
+}
+@media (orientation:landscape) and (min-height:601px){.gunpg .glist{gap:calc(14*var(--pu))!important}.gunpg .gup{padding:calc(14*var(--pu)) calc(22*var(--pu))!important}.gunpg .gcap{align-self:center}}
+@media (orientation:portrait){
+ .gunpg .gcap{height:280px!important;overflow:hidden;position:relative}
+ .gunpg .ginfo{margin-top:0!important}
+ .gunpg .gi .sub{font-size:13px!important}.gunpg .gi b .glv{display:inline-block}
+ .gunpg .gup{grid-template-columns:48px 1fr 92px!important;grid-template-areas:"nd tx bt" "bar bar bar"!important}
+ .gunpg .gnode{width:48px!important;height:48px!important}
+ .gunpg .gbtn{height:56px!important}
+ .gunpg .gst{padding:6px!important}.gunpg .gst span{font-size:18px!important}
+}
+@media (orientation:portrait),(max-height:600px){body[data-view=hsword] #app .bkbar b{font-size:22px!important}}
+@media (orientation:landscape) and (max-height:600px){.gunpg .gcap{height:220px!important;overflow:hidden}.gunpg .gi .sub{font-size:12px!important}.gunpg .gup{grid-template-areas:"nd tx bt" "bar bar bar"!important}}
+@media (orientation:portrait){.gunpg .gcap{height:210px!important}.gunpg .ginfo h2{font-size:18px!important}.gunpg .ginfo{padding:10px 12px!important}}
+body[data-view=hsword] #app .bkbar .btn{white-space:nowrap}
+.gunpg .gi b .glv{font-size:max(11px,calc(17*var(--pu)))!important}
+/* TUM 19 Dec 22:45: pink buttons so the gold coin stands out + bigger text */
+.gunpg .gbtn:not(.poor):not(:disabled):not(.max){background:linear-gradient(180deg,#ff8fcf,#ff5fb0 55%,#e0408f)!important;box-shadow:6px 6px 0 #7a1f55!important}
+.gunpg .gbtn:not(.poor):not(:disabled):not(.max) b{color:#fff!important;text-shadow:2px 2px 0 var(--tk)}
+.gunpg .gbtn:not(.poor):not(:disabled):not(.max) span{color:#fff!important;text-shadow:2px 2px 0 var(--tk)}
+.gunpg .gbtn b{font-size:calc(32*var(--pu))!important}
+.gunpg .gbtn span{font-size:calc(30*var(--pu))!important;display:inline-flex;align-items:center;gap:6px}
+.gunpg .gbtn span img,.gunpg .gbtn span svg{width:calc(34*var(--pu))!important;height:calc(34*var(--pu))!important;min-width:18px;min-height:18px}
+.gunpg .gbtn{height:calc(108*var(--pu))!important}
+@media (orientation:portrait){.gunpg .gbtn b{font-size:17px!important}.gunpg .gbtn span{font-size:16px!important}.gunpg .gbtn span img,.gunpg .gbtn span svg{width:18px!important;height:18px!important}.gunpg .gbtn{height:62px!important}}
+@media (orientation:landscape) and (max-height:600px){.gunpg .gbtn b{font-size:15px!important}.gunpg .gbtn span{font-size:14px!important}.gunpg .gbtn{height:54px!important}}
+/* TUM 22:46: No.37 stands ON the pedestal (was painted behind it) */
+.gunpg .gcap{position:relative}
+.gunpg .gglass{position:relative;z-index:2}
+.gunpg .msn-ped{z-index:1}
+.gunpg .ggun img{position:relative;transform:translateY(calc(-62*var(--pu)))}
+/* TUM 22:47: landscape button stayed inside the card */
+.gunpg .gbtn{min-width:0!important;box-sizing:border-box!important;padding:0 6px!important;max-width:100%!important}
+@media (orientation:landscape) and (max-height:600px){.gunpg .gup{grid-template-columns:44px minmax(0,1fr) 96px!important;padding:8px 14px 8px 10px!important;overflow:visible}.gunpg .gbtn{width:96px!important;justify-self:end}.gunpg .gbtn b{font-size:14px!important}.gunpg .gbtn span{font-size:13px!important}.gunpg .gbtn span img,.gunpg .gbtn span svg{width:16px!important;height:16px!important;min-width:0;min-height:0}}
+@media (orientation:portrait){.gunpg .ggun img{transform:translateY(-18px)}}
+
+/* ---- shop ---- */
+/* Mockup: ไถ่ตัวลูกเรือ (Paw-Shop) in UI Guideline style B, dark navy; PC = Hewie panel left + crew grid right */
+body[data-view=shop] main{max-width:none!important}
+body[data-view=shop] #app,body.wide2[data-view=shop] #app{max-width:none!important;width:auto!important;padding:0 calc(48*var(--pu))!important}
+body[data-view=shop] #app .pawtop{border:4px solid var(--tk)!important;border-radius:18px!important;clip-path:none!important;box-shadow:inset 0 0 0 2px #ff5fb0,8px 9px 0 #5a1d4a!important;overflow:hidden;padding:0!important;margin:0 0 16px!important}
+body[data-view=shop] #app .pawtop::before,body[data-view=shop] #app .pawtop::after{display:none!important}
+body[data-view=shop] #app .shopv{border:4px solid var(--tk)!important;border-radius:18px!important;clip-path:none!important;background:linear-gradient(180deg,#1a2650,#0b1126)!important;box-shadow:inset 0 0 0 2px rgba(127,233,255,.28),8px 9px 0 var(--tplate)!important;padding:calc(22*var(--pu))!important}
+body[data-view=shop] #app .shopv::before,body[data-view=shop] #app .shopv::after{display:none!important}
+body[data-view=shop] #app .shopv>.row h2{font:800 calc(36*var(--pu)) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk)}
+body[data-view=shop] #app .shopv>.row .chip.gold{font:800 calc(26*var(--pu)) Kanit!important;padding:4px 16px!important;border:3px solid var(--tk)!important;border-radius:99px!important;background:linear-gradient(180deg,#3a2e10,#1a1206)!important;color:#ffd466!important;box-shadow:inset 0 0 0 2px #ffd466,4px 4px 0 #9a5a10!important;clip-path:none!important}
+body[data-view=shop] #app .shopv>.sub{font:500 calc(19*var(--pu))/1.5 Kanit!important;color:#c6d6f2!important}
+body[data-view=shop] #app .sfil .btn{border:3px solid var(--tk)!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;color:#dbe7fb!important;box-shadow:4px 4px 0 var(--tplate)!important;font:700 calc(20*var(--pu)) Kanit!important;min-height:40px;padding:0 18px!important}
+body[data-view=shop] #app .sfil .btn.on{outline:4px solid #fff;outline-offset:2px;transform:translateY(-2px);color:#fff!important}
+/* crew cards */
+body[data-view=shop] #app .shopg{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(230*var(--pu)),1fr))!important;gap:calc(18*var(--pu))!important}
+body[data-view=shop] #app .shopi{display:flex!important;flex-direction:column!important;gap:0!important;border:4px solid var(--tk);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#1d2a56,#0a1024);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sqc,#7fe9ff) 50%,transparent),6px 7px 0 var(--tplate);position:relative}
+body[data-view=shop] #app .shopi .tile{width:100%!important;aspect-ratio:4/5;border:0!important;border-radius:0!important;clip-path:none!important;box-shadow:none!important;margin:0!important;filter:none!important}
+body[data-view=shop] #app .shopi .tile::before,body[data-view=shop] #app .shopi .tile::after{display:none!important}
+body[data-view=shop] #app .shopi .tile img,body[data-view=shop] #app .shopi .tile .art{filter:none!important;opacity:1!important}
+body[data-view=shop] #app .shopi .tile .tn{font:800 calc(24*var(--pu)) Kanit!important;text-shadow:2px 2px 0 var(--tk)!important}
+body[data-view=shop] #app .shopi .tile .tsqn{font:700 calc(15*var(--pu)) Kanit!important}
+body[data-view=shop] #app .shopi .tile .tsq0{display:none!important}
+body[data-view=shop] #app .shopi .rguide{margin:0!important;padding:calc(10*var(--pu)) calc(12*var(--pu)) 0!important;border:0!important;background:none!important;clip-path:none!important;min-height:calc(110*var(--pu))}
+body[data-view=shop] #app .shopi .rguide::before,body[data-view=shop] #app .shopi .rguide::after{display:none!important}
+body[data-view=shop] #app .shopi .rguide .htp b{font:800 calc(21*var(--pu)) Kanit!important;color:var(--pc)!important}
+body[data-view=shop] #app .shopi .rguide small{display:block!important;font:500 calc(17*var(--pu))/1.4 Kanit!important;color:#dbe7fb!important;margin-top:4px}
+body[data-view=shop] #app .shopi>.btn{margin:calc(10*var(--pu)) calc(12*var(--pu)) calc(12*var(--pu))!important;height:calc(64*var(--pu))!important;min-height:44px;border:4px solid var(--tk)!important;border-radius:12px!important;clip-path:none!important;
+ background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14)!important;box-shadow:5px 5px 0 #9a5a10!important;color:#141022!important;font:800 calc(22*var(--pu)) Kanit!important;white-space:nowrap}
+body[data-view=shop] #app .shopi>.btn::before,body[data-view=shop] #app .shopi>.btn::after{display:none!important}
+body[data-view=shop] #app .shopi>.btn:disabled,body[data-view=shop] #app .shopi>.btn.poor{background:linear-gradient(180deg,#2a3656,#141c38)!important;box-shadow:4px 4px 0 #141a33!important;color:#8fa3c8!important}
+body[data-view=shop] #app .shopi.deal{box-shadow:inset 0 0 0 3px #ff5fb0,0 0 18px rgba(255,95,176,.45),6px 7px 0 #5a1d4a}
+body[data-view=shop] #app .shopi .dribbon{z-index:3;border:3px solid var(--tk);border-radius:10px;background:linear-gradient(180deg,#ff7ac0,#e0408f);color:#fff;font:800 calc(18*var(--pu)) Kanit;box-shadow:3px 3px 0 #5a1d4a;clip-path:none!important;top:8px!important;left:8px!important}
+@media (orientation:portrait){
+ body[data-view=shop] #app{padding:0 10px!important}
+ body[data-view=shop] #app .shopg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ body[data-view=shop] #app .shopi .tile .tn{font-size:16px!important}body[data-view=shop] #app .shopi .tile .tsqn{font-size:11px!important}
+ body[data-view=shop] #app .shopi .rguide{min-height:0;padding:8px 8px 0!important}body[data-view=shop] #app .shopi .rguide .htp b{font-size:14px!important}body[data-view=shop] #app .shopi .rguide small{font-size:12px!important}
+ body[data-view=shop] #app .shopi>.btn{font-size:15px!important;margin:8px!important}
+ body[data-view=shop] #app .shopv>.row h2{font-size:22px!important}body[data-view=shop] #app .shopv>.sub{font-size:12.5px!important}body[data-view=shop] #app .shopv>.row .chip.gold{font-size:15px!important}body[data-view=shop] #app .sfil .btn{font-size:14px!important}
+}
+@media (orientation:landscape) and (max-height:600px){
+ body[data-view=shop] #app .shopg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ body[data-view=shop] #app .shopi .tile .tn{font-size:14px!important}body[data-view=shop] #app .shopi .rguide .htp b{font-size:12px!important}body[data-view=shop] #app .shopi .rguide small{font-size:11px!important}body[data-view=shop] #app .shopi>.btn{font-size:13px!important;margin:6px!important}
+ body[data-view=shop] #app .shopv>.row h2{font-size:20px!important}body[data-view=shop] #app .shopv>.sub{font-size:11px!important}
+}
+
+body[data-view=shop] #app .shopi .tile{aspect-ratio:auto!important;height:auto!important;display:flex!important;flex-direction:column!important;padding:0 0 calc(6*var(--pu))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--sqc) 22%,#16224a),#0a1024)!important}
+body[data-view=shop] #app .shopi .tile img{width:100%!important;height:calc(270*var(--pu))!important;min-height:150px;object-fit:cover!important;object-position:50% 12%!important;position:static!important}
+body[data-view=shop] #app .shopi .tile .tn{position:static!important;padding:calc(8*var(--pu)) calc(12*var(--pu)) 0!important;color:#fff!important;background:none!important}
+body[data-view=shop] #app .shopi .tile .tsqn{position:static!important;padding:0 calc(12*var(--pu))!important;background:none!important}
+body[data-view=shop] #app .shopi .tile .tsq{position:absolute!important;top:8px;right:8px;left:auto!important;width:calc(40*var(--pu))!important;height:calc(40*var(--pu))!important;min-width:24px;min-height:24px}
+body[data-view=shop] #app .shopi>.btn{width:auto!important}
+body[data-view=shop] #app .shopi.deal .tile{padding:0!important;border:0!important}
+body[data-view=shop] #app .pawtop{max-height:calc(330*var(--pu));min-height:200px}
+/* PC: Hewie banner left + title/coins/story/filter right, crew grid full width below */
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=shop] #app{display:grid!important;grid-template-columns:calc(720*var(--pu)) 1fr;column-gap:calc(30*var(--pu));align-items:stretch}
+ body[data-view=shop] #app>.bkbar{grid-column:1/-1}
+ body[data-view=shop] #app>.pawtop{grid-column:1;grid-row:2/5;max-height:none;height:calc(380*var(--pu));margin:0 0 calc(22*var(--pu))!important}
+ body[data-view=shop] #app>.shopv{display:contents!important}
+ body[data-view=shop] #app>.shopv>.row{grid-column:2;grid-row:2;align-self:end}
+ body[data-view=shop] #app>.shopv>.sub{grid-column:2;grid-row:3;margin:calc(8*var(--pu)) 0!important;padding:calc(14*var(--pu)) calc(18*var(--pu));border:3px solid var(--tk);border-radius:14px;background:linear-gradient(180deg,#1a2650,#0b1126);box-shadow:inset 0 0 0 1.5px rgba(127,233,255,.3),5px 5px 0 var(--tplate)}
+ body[data-view=shop] #app>.shopv>.sfil{grid-column:2;grid-row:4;align-self:start}
+ body[data-view=shop] #app>.shopv>.shopg{grid-column:1/-1;grid-row:5;padding-bottom:24px}
+ body[data-view=shop] #app .shopv>.row h2{font-size:calc(44*var(--pu))!important}
+}
+body[data-view=shop] #app .shopi,body[data-view=shop] #app .shopi.deal{padding:0!important;margin:0!important}
+body[data-view=shop] #app .shopi.deal .tile{width:100%!important;margin:0!important}
+body[data-view=shop] #app .shopi>.btn{align-self:stretch!important;max-width:none!important}
+body[data-view=shop] #app .pawtop .pawh{padding:10px 16px!important}
+@media (orientation:landscape) and (max-height:600px){body[data-view=shop] #app .pawtop{max-height:none!important}}
+/* TUM 22:47: heads never cut */
+body[data-view=shop] #app .shopi .tile img{object-position:50% 0!important;height:calc(300*var(--pu))!important}
+@media (orientation:portrait){body[data-view=shop] #app .shopi .tile img{height:190px!important}}
+/* TUM 22:50: no grey square ring (old 45° ::after overlay) inside the rounded style-B frames */
+body[data-view=shop] #app :is(.chip,.btn,.glass,.rguide,.tile)::after{display:none!important}
+/* TUM 22:48: phone Hewie banner tall enough to show the whole dog */
+@media (orientation:portrait){body[data-view=shop] #app .pawtop{max-height:none!important;min-height:0!important;height:auto!important}body[data-view=shop] #app .pawtop .pawv{min-height:290px!important}}
