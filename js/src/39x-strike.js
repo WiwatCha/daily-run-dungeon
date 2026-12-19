@@ -11,7 +11,7 @@ const EXSKK=Object.keys(EXSK),EX_REACH=175;
 const exSkOn=o=>['fight','gate'].includes(o.t);
 const exSlKey=()=>exPhoneUI()?'แตะจอครึ่งขวา':'กด F / J / คลิก';
 function exSkHtml(o){if(!exSkOn(o))return'';if(!o.sk)o.sk=EXSKK[Math.floor(Math.random()*EXSKK.length)];const k=EXSK[o.sk];
- return`<span class="xbub">${k.i} ${E(TX('เผลอ'))}: ${E(TX(k.nm))}</span><span class="xprop">${o.sk==='noodle'?'🍜':o.sk==='duck'?'🐤':''}</span><span class="xfx"></span>`}
+ return`<span class="xbub" title="${E(TX('เผลอ'))}: ${E(TX(k.nm))}">${k.i}</span><span class="xprop">${o.sk==='noodle'?'🍜':o.sk==='duck'?'🐤':''}</span><span class="xfx"></span>`}
 /* SFX in code: snore / slurp / squeak (slacking), boing etc. Local synth with an optional filter; the game's tone()/noise() for the rest */
 function exSyn(f,d,ty,v,f2,at,o){const a=ac();if(!a||P.mute)return;o=o||{};const t=a.currentTime+(at||0),s=a.createOscillator(),g=a.createGain();s.type=ty||'sine';s.frequency.setValueAtTime(f,t);if(f2)s.frequency.exponentialRampToValueAtTime(f2,t+d);
  if(o.rate){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.rate;lg.gain.value=o.depth||8;l.connect(lg).connect(s.frequency);l.start(t);l.stop(t+d+.05)}
