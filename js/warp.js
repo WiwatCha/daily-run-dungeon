@@ -99,7 +99,14 @@ function ultSynth(C,out,t0,low){
    env(g,t,.004,.12,.38);o.connect(g);o2.connect(g);g.connect(bus);g.connect(dl);o.start(t);o2.start(t);o.stop(t+.45);o2.stop(t+.45)})}
  if(!low){const n=nz(1.5),f=C.createBiquadFilter(),g=C.createGain();f.type='highpass';f.frequency.setValueAtTime(2500,T);f.frequency.exponentialRampToValueAtTime(7000,T+1.4);/* airy tail */
   env(g,T+.05,.08,.12,1.3);n.connect(f);f.connect(g);g.connect(bus);n.start(T);n.stop(T+1.5)}}
-function ultSfx(){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createGain();o.gain.value=.5;o.connect(AC.destination);ultSynth(AC,o,AC.currentTime+.005,!!A.low)}catch(e){}}
+/* TUM 19 Dec 17:40: use TUM's own file audio/sfx/nova_ult.mp3 (0.84 s, mastered hot, so played at .45). ultSynth stays only as the
+   fallback while the file is still loading or if it fails. */
+let ultBuf=null,ultReq=0;
+function ultLoad(){if(ultReq)return;ultReq=1;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ fetch('audio/sfx/nova_ult.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{ultBuf=d}).catch(()=>{})}catch(e){}}
+function ultSfx(){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createGain();o.connect(AC.destination);
+ if(ultBuf){const src=AC.createBufferSource();src.buffer=ultBuf;o.gain.value=.45;src.connect(o);src.start(AC.currentTime);return}
+ ultLoad();o.gain.value=.5;ultSynth(AC,o,AC.currentTime+.005,!!A.low)}catch(e){}}
 
 /* "กริ๊งๆ" bell ring (TUM 15 Dec): two quick strikes of a small metal bell. Inharmonic bell partials (1, 2.76, 5.4, 8.9)
    with a fast attack and long decay, plus a ~16 Hz shimmer so it sounds like the bell is shaking. Pitch climbs with the hit count. */
@@ -242,7 +249,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
     so it never has to be restarted without a tap. iPhone also ignores .volume, so mute = .muted. o.noMus = music switched off. */
  s.noMus=!!o.noMus;try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;bgmVol();bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
- ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();
+ ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
