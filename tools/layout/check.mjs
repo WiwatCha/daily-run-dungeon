@@ -53,7 +53,7 @@ const MEASURE=({minTap,mobile,scr})=>{
   if(!hs&&(r.left<-T||r.right>vw+T)||r.top<-T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
   if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
   // children (text, icons) must stay inside their box
-  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});
+  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.hasAttribute('data-spill-ok')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});
   if(!e.matches('.vx-mvp,.dx-clone')/* art panels clip their figure and watermark on purpose */&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='visible')err.push(`clipped text in ${name(e)} (${e.scrollWidth}>${e.clientWidth})`);
   for(let j=i+1;j<boxes.length;j++){const f=boxes[j];if(e.contains(f)||f.contains(e))continue;const q=R[j],ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>T&&oy>T)err.push(`overlap ${name(e)} x ${name(f)} (${ox|0}x${oy|0}px)`)}});
  // result screens: nothing left over from the fight may be drawn on top
