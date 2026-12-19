@@ -70,8 +70,9 @@
 .bridge.bb .bb-go{margin-left:auto;flex:none;display:flex;align-items:center;gap:10px;height:calc(72*var(--u));padding:0 calc(24*var(--u));border:4px solid #0b0716;border-radius:14px;background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14);color:#141022;font:800 calc(28*var(--u)) Kanit,sans-serif;box-shadow:6px 6px 0 #9a5a10;white-space:nowrap;transition:transform 130ms}
 .bridge.bb .bb-go:hover,.bridge.bb .bb-go:focus-visible{transform:translateY(-3px);outline:none}
 .bb-go kbd{font:700 calc(12*var(--u)) 'Chakra Petch',sans-serif;padding:2px 6px;border-radius:5px;background:#141022;color:#fff}
-.bb-mis.first .bb-go{animation:bbpulse 1.6s ease-in-out infinite}
-@keyframes bbpulse{50%{box-shadow:6px 6px 0 #9a5a10,0 0 0 6px rgba(255,174,43,.35)}}
+/* css-lint: glow pulses run on a pseudo-element's opacity (GPU), never on box-shadow */
+.bb-mis.first .bb-go{position:relative}.bb-mis.first .bb-go::after{content:'';position:absolute;inset:-4px;border-radius:14px;pointer-events:none;box-shadow:0 0 0 6px rgba(255,174,43,.35);opacity:0;animation:bbpulse 1.6s ease-in-out infinite}
+@keyframes bbpulse{50%{opacity:1}}
 
 /* bottom left: original NOVA + COMMANDER panels, ink outline + stacked plate */
 .bridge.bb .bb-bl{position:absolute;z-index:6;left:calc(28*var(--u));bottom:calc(28*var(--u));width:calc(600*var(--u));display:flex;flex-direction:column;gap:calc(22*var(--u))}
@@ -114,8 +115,8 @@
  .bridge.bb .bb-bl .br-nova{position:absolute;left:14px;right:14px;bottom:calc(14px + var(--sab,0px));padding:8px 12px;gap:10px}
  .bridge.bb .bb-bl .br-av{width:42px;height:42px}.bridge.bb .bb-bl .br-nova small{font-size:11px}.bridge.bb .bb-bl .br-nova b{font-size:13.5px;line-height:1.35}
 }
-@media (prefers-reduced-motion:reduce){.bb-b,.bb-b::before,.bb-b::after,.bb-mis.first .bb-go{animation:none!important;transition:none}}
-html.low .bb-b::before,html.low .bb-b::after,html.low .bb-mis.first .bb-go{animation:none!important}
+@media (prefers-reduced-motion:reduce){.bb-b,.bb-b::before,.bb-b::after,.bb-mis.first .bb-go::after{animation:none!important;transition:none}}
+html.low .bb-b::before,html.low .bb-b::after,html.low .bb-mis.first .bb-go::after{animation:none!important}
 /* fixes after first in-game shots */
 .bridge.bb .bb-mt .k{letter-spacing:0;font-family:Kanit,sans-serif;white-space:nowrap}
 .bridge.bb .bb-go kbd{display:none}

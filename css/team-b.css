@@ -53,9 +53,11 @@ body[data-view=hteam] #app,#app:has(.ht2){max-width:none!important;width:auto!im
 @media (orientation:landscape) and (max-height:600px){.ht2p .ht2d{font-size:13px!important}.ht2s .ht2d{font-size:13px!important}.ht2grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 /* TUM 19 Dec 21:51: in-team crew = gold frame + soft gradient aura */
 .ht2p.in{outline:none!important;transform:translateY(-4px);border-color:#ffd466!important;position:relative;z-index:1;
- box-shadow:inset 0 0 0 3px #ffd466,inset 0 0 0 5px rgba(154,90,16,.9),0 0 0 2px #ffe9a8,0 0 14px 5px rgba(255,212,102,.75),0 0 34px 12px rgba(255,150,60,.38),6px 8px 0 #9a5a10!important;animation:gPulse 2.4s ease-in-out infinite}
-@keyframes gPulse{50%{box-shadow:inset 0 0 0 3px #ffd466,inset 0 0 0 5px rgba(154,90,16,.9),0 0 0 2px #fff3c4,0 0 20px 8px rgba(255,212,102,.9),0 0 46px 16px rgba(255,150,60,.48),6px 8px 0 #9a5a10}}
-html.low .ht2p.in{animation:none}@media (prefers-reduced-motion:reduce){.ht2p.in{animation:none}}
+ box-shadow:inset 0 0 0 3px #ffd466,inset 0 0 0 5px rgba(154,90,16,.9),0 0 0 2px #ffe9a8,0 0 14px 5px rgba(255,212,102,.75),0 0 34px 12px rgba(255,150,60,.38),6px 8px 0 #9a5a10!important}
+/* css-lint: glow pulses run on a pseudo-element's opacity (GPU), never on box-shadow */
+.ht2p.in::after{display:block!important;content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;background:none;pointer-events:none;box-shadow:0 0 0 2px #fff3c4,0 0 20px 8px rgba(255,212,102,.55),0 0 46px 16px rgba(255,150,60,.3);opacity:0;animation:gPulse 2.4s ease-in-out infinite}
+@keyframes gPulse{50%{opacity:1}}
+html.low .ht2p.in::after{animation:none}@media (prefers-reduced-motion:reduce){.ht2p.in::after{animation:none}}
 /* captain slot text bigger */
 .ht2c0 .ht2cb{font-size:calc(22*var(--tu))!important}
 .ht2c0.empty small,.ht2c0 > small{font-size:calc(22*var(--tu))!important;color:#ffe9b8!important;font-weight:700}
@@ -64,8 +66,7 @@ html.low .ht2p.in{animation:none}@media (prefers-reduced-motion:reduce){.ht2p.in
 @media (orientation:portrait){.ht2c0 .ht2cb{font-size:13px!important}.ht2c0.empty small,.ht2c0>small{font-size:13px!important}}
 @media (orientation:landscape) and (max-height:600px){.ht2c0 .ht2cb,.ht2c0>small{font-size:13px!important}}
 /* ===== CHAIN LINK panel (TUM 19 Dec 21:52: easier + very sci-fi) ===== */
-@keyframes cxFlow{to{background-position:200% 0}}
-@keyframes cxScan{to{background-position:0 8px}}
+@keyframes cxFlow{to{transform:translateX(50%)}}
 .cxl{--u2:var(--tu);position:relative;margin-top:calc(16*var(--tu));padding:calc(16*var(--tu)) calc(20*var(--tu)) calc(18*var(--tu));border:3px solid var(--tk);border-radius:16px;
  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--q) 16%,transparent),transparent 60%),repeating-linear-gradient(0deg,rgba(127,233,255,.035) 0 1px,transparent 1px 4px),linear-gradient(180deg,#16224a,#070c1e);
  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--q) 55%,transparent),inset 0 0 28px color-mix(in srgb,var(--q) 14%,transparent),5px 6px 0 var(--tplate);color:#e8f2ff;font-family:Kanit,sans-serif}
@@ -87,7 +88,9 @@ html.low .ht2p.in{animation:none}@media (prefers-reduced-motion:reduce){.ht2p.in
 .cx-nd.cap .cx-hx{opacity:.8}.cx-nd.cap i{position:absolute;top:-2px;font-style:normal;font-size:calc(16*var(--tu))}
 .cx-nd.cap.lit .cx-hx{filter:drop-shadow(0 0 8px #ffd466) drop-shadow(0 0 20px rgba(255,174,43,.7))}
 .cx-bm{flex:1;height:calc(6*var(--tu));min-height:4px;margin-top:calc(30*var(--tu));border-radius:6px;background:repeating-linear-gradient(90deg,#2a3656 0 8px,transparent 8px 14px)}
-.cx-bm.lit{background:linear-gradient(90deg,color-mix(in srgb,var(--q) 40%,transparent),var(--q),#fff,var(--q),color-mix(in srgb,var(--q) 40%,transparent));background-size:200% 100%;animation:cxFlow 1.4s linear infinite;box-shadow:0 0 10px var(--q)}
+.cx-bm.lit{background:linear-gradient(90deg,color-mix(in srgb,var(--q) 40%,transparent),var(--q),#fff,var(--q),color-mix(in srgb,var(--q) 40%,transparent));background-size:200% 100%;box-shadow:0 0 10px var(--q);position:relative;overflow:hidden}
+/* flow = a 4x-wide copy of the same gradient sliding one tile (transform only, css-lint) */
+.cx-bm.lit::after{content:'';position:absolute;top:0;bottom:0;left:-200%;width:400%;background-image:inherit;background-size:50% 100%;background-repeat:repeat-x;animation:cxFlow 1.4s linear infinite}
 .cx-bm.cap.lit{background-image:linear-gradient(90deg,#ffae2b,#ffd466,#fff3c4,#ffd466,#ffae2b);box-shadow:0 0 10px #ffd466}
 .cx-steps{display:flex;align-items:center;gap:calc(8*var(--tu))}
 .cx-s{flex:1;display:flex;align-items:center;gap:calc(10*var(--tu));padding:calc(8*var(--tu)) calc(12*var(--tu));border-radius:12px;border:2px solid #2a3656;background:rgba(8,12,30,.7)}
@@ -101,7 +104,7 @@ html.low .ht2p.in{animation:none}@media (prefers-reduced-motion:reduce){.ht2p.in
 .cx-bn{margin:calc(14*var(--tu)) 0 0;font:600 calc(17*var(--tu))/1.4 Kanit;color:#dbe7fb}.cx-bn b{color:var(--q)}
 .full .cx-bn b{color:#ffd466}
 .cx-nx{margin:calc(10*var(--tu)) 0 0;font:600 calc(17*var(--tu))/1.4 Kanit;color:#9fb6dc}.cx-nx b{color:#fff}
-html.low .cx-bm.lit{animation:none}@media (prefers-reduced-motion:reduce){.cx-bm.lit{animation:none}}
+html.low .cx-bm.lit::after{animation:none}@media (prefers-reduced-motion:reduce){.cx-bm.lit::after{animation:none}}
 @media (orientation:portrait){.cxl{padding:10px 12px}.cx-t{font-size:13px}.cx-st{font-size:12px}.cx-nd{width:58px}.cx-hx{width:44px;height:44px}.cx-nd span{font-size:11px}.cx-bm{margin-top:20px}.cx-s{padding:5px 7px;gap:6px}.cx-s b{font-size:12px}.cx-s small{font-size:11px}.cx-s em{width:20px;height:20px;font-size:11px}.cx-p{display:none}.cx-bn,.cx-nx{font-size:12px}}
 @media (orientation:landscape) and (max-height:600px){.cx-t{font-size:12px}.cx-st{font-size:11px}.cx-nd{width:52px}.cx-hx{width:38px;height:38px}.cx-nd span{font-size:10px}.cx-bm{margin-top:17px}.cx-s b{font-size:11px}.cx-s small{font-size:10px}.cx-p{display:none}.cx-bn,.cx-nx{font-size:11px}}
 .cx-nd.lit .cx-hx{filter:none}.cx-nd.lit{filter:drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 16px color-mix(in srgb,var(--c) 55%,transparent))}

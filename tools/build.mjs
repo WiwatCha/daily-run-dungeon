@@ -15,9 +15,15 @@ const chk=process.argv.includes('--check');let bad=0;
 // The title screen reads this stamp back from the loaded game.js tag, so the number on screen is the build the browser really runs.
 //   node tools/build.mjs --no-bump  -> rebuild without a new stamp
 const IDX=path.join(root,'index.html');
-if(!chk&&!process.argv.includes('--no-bump')&&fs.existsSync(IDX)){let h=fs.readFileSync(IDX,'utf8');const m=h.match(/js\/game\.js\?v=(\d{8})([a-z]*)/);
+// Batch merges join branches that each bumped (or not) their own stamp, so index.html can hold two stamps at once (19 Dec batch: 22 links on
+// 19e, 24 on 19f = half the CSS stuck in old caches). The bump therefore starts from the HIGHEST stamp in the file and rewrites EVERY
+// ?v=YYYYMMDD<letters>" to the new one; --check fails while more than one stamp is present.
+const STRE=/\?v=(\d{8})([a-z]*)"/g,stKey=(d,l)=>d+String(l.length).padStart(2,'0')+l;
+const stamps=h=>[...new Set([...h.matchAll(STRE)].map(m=>m[1]+'|'+m[2]))].map(x=>x.split('|'));
+if(fs.existsSync(IDX)){const ss=stamps(fs.readFileSync(IDX,'utf8'));if(chk&&ss.length>1){console.error('index.html has '+ss.length+' build stamps ('+ss.map(x=>x.join('')).join(', ')+'): run node tools/build.mjs');bad=1}}
+if(!chk&&!process.argv.includes('--no-bump')&&fs.existsSync(IDX)){let h=fs.readFileSync(IDX,'utf8');const ss=stamps(h).sort((a,b)=>stKey(...a)<stKey(...b)?-1:1),m=ss.length?['',...ss[ss.length-1]]:null;
  if(m){const d=new Date(Date.now()+7*3600e3).toISOString().slice(0,10).replace(/-/g,'');/* Bangkok date */
   const nx=l=>!l?'a':l.endsWith('z')?l+'a':l.slice(0,-1)+String.fromCharCode(l.charCodeAt(l.length-1)+1);
-  const old=m[1]+m[2],nw=d===m[1]?d+nx(m[2]):d+'a';h=h.split('?v='+old+'"').join('?v='+nw+'"');fs.writeFileSync(IDX,h);console.log('stamp '+old+' -> '+nw)}}
+  const old=m[1]+m[2],nw=d===m[1]?d+nx(m[2]):d+'a';h=h.replace(STRE,'?v='+nw+'"');fs.writeFileSync(IDX,h);console.log('stamp '+old+' -> '+nw+(ss.length>1?' (joined '+ss.length+' stamps)':''))}}
 for(const [o,t] of outs){const rel=path.relative(root,o);if(chk){if((fs.existsSync(o)?fs.readFileSync(o,'utf8'):'')!==t){console.error(rel+' is out of date: run node tools/build.mjs');bad=1}else console.log(rel+' up to date')}else{fs.writeFileSync(o,t);console.log('built '+rel)}}
 if(bad)process.exit(1);
