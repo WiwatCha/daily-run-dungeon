@@ -21,6 +21,30 @@ window.GFX=g;window.LITE=g!=='high';window.LOW=g==='low';var c=document.document
 .ttl-mi.dim{border-left-color:#8a98b8;color:#b8c3da}
 .ttl-mi:hover,.ttl-mi:focus-visible{background:linear-gradient(90deg,rgba(80,230,255,.28),rgba(80,230,255,0));transform:translateX(.4cqw);outline:none}
 @media (prefers-reduced-motion:reduce){.ttl-logo{animation:none}}
+/* UI Guideline 19 Dec (TUM OK 20:43): title logo = original letters + gold outline, navy inner line, dark backdrop, counter-slash behind the name. Landscape only: phone portrait keeps the old title. */
+@media (orientation:landscape){
+.ttl-logo{isolation:isolate}
+.ttl-logo::after{content:'';position:absolute;z-index:-2;left:-12%;right:-12%;top:-14%;bottom:-18%;background:radial-gradient(ellipse at 50% 50%,rgba(6,8,24,.82) 0%,rgba(6,8,24,.6) 45%,rgba(6,8,24,0) 72%);pointer-events:none}
+.ttl-logo .tl-a,.ttl-logo .tl-b{position:relative;-webkit-text-stroke:.16cqw #0f2556;filter:drop-shadow(.22cqw 0 0 #e0a020) drop-shadow(-.22cqw 0 0 #e0a020) drop-shadow(0 .22cqw 0 #e0a020) drop-shadow(0 -.22cqw 0 #e0a020) drop-shadow(0 0 1.1cqw rgba(79,227,255,.6)) drop-shadow(0 .4cqw 0 #031423);animation:tlsplit 3.6s 1.6s cubic-bezier(.2,.9,.25,1) infinite}
+.ttl-logo .tl-of{-webkit-text-stroke:.08cqw #3a2400;text-shadow:0 .12cqw 0 #061328,0 0 .8cqw rgba(255,190,60,.7)}
+.ttl-logo .tl-cut{display:block;position:absolute;z-index:-1;left:-14%;right:-14%;top:42%;height:1.8cqw;background:linear-gradient(90deg,transparent,rgba(127,246,255,.5) 20%,#fff 50%,rgba(255,207,90,.6) 80%,transparent);border-radius:50%;transform:rotate(-14deg) scaleX(0);transform-origin:0 50%;filter:drop-shadow(0 0 .8cqw #7ff6ff);animation:tlcut 3.6s 1.6s cubic-bezier(.2,.9,.25,1) infinite}
+.ttl-logo .tl-sp{display:block;position:absolute;width:.7cqw;height:.7cqw;border-radius:50%;background:#ffcf5a;box-shadow:0 0 .8cqw #ffcf5a;opacity:0;animation:tlsp 3.6s 1.6s infinite}
+.ttl-logo .tl-sp.s1{left:92%;top:14%}.ttl-logo .tl-sp.s2{left:100%;top:6%;width:.45cqw;height:.45cqw}.ttl-logo .tl-sp.s3{left:96%;top:26%;width:.5cqw;height:.5cqw}
+}
+.tl-cut,.tl-sp{display:none}
+.ttl-nova{display:none}
+@media (orientation:landscape){.ttl-nova{position:absolute;left:3%;bottom:10%;display:flex;align-items:center;gap:1.1cqw;max-width:32%;pointer-events:none;animation:tlin 1s 1s ease both}
+.ttl-nova img{width:5.2cqw;height:5.2cqw;flex:none;border-radius:50%;border:.22cqw solid #0b0716;background:radial-gradient(circle at 50% 40%,#7fe9ff,#2a7f9a);box-shadow:.3cqw .3cqw 0 #2a7f9a;object-fit:cover;object-position:top}
+.ttl-bub{position:relative;background:#fff4dc;color:#141022;border:.22cqw solid #0b0716;border-radius:.8cqw;box-shadow:.35cqw .35cqw 0 #2a7f9a;padding:.55cqw .95cqw;font:600 max(12px,1.15cqw)/1.3 Kanit,sans-serif;transform:rotate(.8deg)}
+.ttl-bub small{display:block;font:700 max(10px,.75cqw) 'Chakra Petch',sans-serif;color:#1a8fb0;letter-spacing:.06em}
+.ttl-bub::before{content:'';position:absolute;left:-1cqw;top:50%;margin-top:-.55cqw;border:.55cqw solid transparent;border-right:.8cqw solid #0b0716;border-left:0}
+.ttl-bub::after{content:'';position:absolute;left:-.55cqw;top:50%;margin-top:-.4cqw;border:.4cqw solid transparent;border-right:.5cqw solid #fff4dc;border-left:0}}
+@media (orientation:landscape) and (max-height:520px){.ttl-nova{display:none}}
+@keyframes tlcut{0%,55%{transform:rotate(-14deg) scaleX(0);opacity:1}63%{transform:rotate(-14deg) scaleX(1);opacity:1}80%,100%{transform:rotate(-14deg) scaleX(1);opacity:0}}
+@keyframes tlsplit{0%,58%,85%,100%{transform:skewX(-8deg)}62%,75%{transform:skewX(-8deg) translate(.3cqw,-.3cqw)}}
+@keyframes tlsp{0%,58%,100%{transform:scale(.3);opacity:0}66%{transform:scale(1) translate(.6cqw,-.4cqw);opacity:1}82%{transform:scale(.6) translate(1.2cqw,-.9cqw);opacity:0}}
+html.low .ttl-logo .tl-a,html.low .ttl-logo .tl-b,html.low .ttl-logo .tl-cut,html.low .ttl-logo .tl-sp{animation:none}html.low .ttl-logo .tl-cut{transform:rotate(-14deg) scaleX(1);opacity:.7}
+@media (prefers-reduced-motion:reduce){.ttl-logo .tl-a,.ttl-logo .tl-b,.ttl-logo .tl-cut,.ttl-logo .tl-sp{animation:none}.ttl-logo .tl-cut{transform:rotate(-14deg) scaleX(1);opacity:.7}}
 @media (orientation:portrait){.ttl-box{margin-bottom:min(240px,40vh)}.ttl-menu{top:calc(100% + 20px);bottom:auto;right:auto;left:50%;transform:translateX(-50%);min-width:min(72vw,320px);gap:6px;padding:14px 18px;background:rgba(4,12,26,.82);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}.ttl-mi{min-height:42px;font-size:16px}.ttl-mi.main{font-size:19px}.ttl-logo .tl-sub{letter-spacing:.2em}}
 /* v69 crew log */
 body[data-view=crewv] main{max-width:1320px}body[data-view=crewv] #app{max-width:none!important;width:100%}
