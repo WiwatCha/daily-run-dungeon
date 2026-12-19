@@ -20,9 +20,9 @@
 .mf-act{margin-top:auto;display:flex;flex-direction:column;gap:calc(14*var(--u))}
 .mf .mf-go{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;height:calc(96*var(--u));border:5px solid var(--ink);border-radius:18px;background:linear-gradient(180deg,#ffc04f,#f59a14);box-shadow:8px 8px 0 #9a5a10;font:800 calc(34*var(--u)) Kanit,sans-serif;color:#1a0f02;cursor:pointer;transition:transform .12s,box-shadow .12s}
 .mf .mf-go:hover{transform:translate(-2px,-2px);box-shadow:10px 10px 0 #9a5a10}.mf .mf-go:active{transform:translate(4px,4px);box-shadow:4px 4px 0 #9a5a10}
-.mf-go kbd{font:700 calc(15*var(--u)) 'Chakra Petch',sans-serif;background:rgba(26,15,2,.15);border:2px solid #1a0f02;border-radius:8px;padding:2px 8px;color:#1a0f02}
+.mf-go kbd{height:auto;line-height:1.25;/* global kbd{height:22px} (victory-v2.css) cut ENTER in half at this size */font:700 calc(15*var(--u)) 'Chakra Petch',sans-serif;background:rgba(26,15,2,.15);border:2px solid #1a0f02;border-radius:8px;padding:2px 8px;color:#1a0f02}
 .mf-row{display:flex;gap:calc(14*var(--u))}
-.mf .mf-sec{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:calc(58*var(--u));border:4px solid var(--ink);border-radius:14px;background:linear-gradient(180deg,#3a5aa8,#1b2c5e);box-shadow:5px 5px 0 #1d3a78;font:700 calc(19*var(--u)) Kanit,sans-serif;color:#fff4dc;cursor:pointer;transition:transform .12s}
+.mf .mf-sec{flex:1;min-height:36px/* phone landscape tap target */;display:flex;align-items:center;justify-content:center;gap:8px;height:calc(58*var(--u));border:4px solid var(--ink);border-radius:14px;background:linear-gradient(180deg,#3a5aa8,#1b2c5e);box-shadow:5px 5px 0 #1d3a78;font:700 calc(19*var(--u)) Kanit,sans-serif;color:#fff4dc;cursor:pointer;transition:transform .12s}
 .mf .mf-sec:hover{transform:translateY(-2px)}
 .mf-sec em{font-style:normal;font-size:.85em;color:#ffd466}
 .mf .mf-sec.ghost{flex:.6;background:linear-gradient(180deg,#26254a,#14132c)}

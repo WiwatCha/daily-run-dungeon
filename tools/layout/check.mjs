@@ -19,7 +19,7 @@ import http from 'node:http';import fs from 'node:fs';import path from 'node:pat
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out');
-const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,fight':A[i+1]).split(',')})();
+const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,mf,fight':A[i+1]).split(',')})();
 export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
@@ -40,12 +40,12 @@ fs.mkdirSync(OUT,{recursive:true});
 
 // Runs in the page: list problems on the current Control Room.
 const MEASURE=({minTap,mobile,scr})=>{
- const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],cend:['#app .dx'],fight:['#app']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
+ const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],cend:['#app .dx'],mf:['#app .mf'],fight:['#app']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
  const scroll=ui.closest('#app')||ui,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
  const vw=innerWidth,vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05};
  const name=e=>(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())+(e.dataset.k?`[${e.dataset.k}]`:e.dataset.a?`[${e.dataset.a}]`:'');
  const err0=[];if(scr==='reward'&&mobile&&vh>vw&&sy)err0.push(`reward screen scrolls (${scroll.scrollHeight}>${scroll.clientHeight}): must fit one phone screen`);
- const BOX=scr==='bridge'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo,.v2bot .gun-ult>*,.v2bot .vitals>*,.v2bot .k-card,.v2bot .v2dbl,.v2bot .end-cta,.v2bot .next-turn>*,.fx-l .wild-orb-btn':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
+ const BOX=scr==='bridge'||scr==='mf'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo,.v2bot .gun-ult>*,.v2bot .vitals>*,.v2bot .k-card,.v2bot .v2dbl,.v2bot .end-cta,.v2bot .next-turn>*,.fx-l .wild-orb-btn':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
  const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
  const err=err0,R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
@@ -53,7 +53,10 @@ const MEASURE=({minTap,mobile,scr})=>{
   if(!hs&&(r.left<-T||r.right>vw+T)||r.top<-T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
   if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
   // children (text, icons) must stay inside their box
-  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.hasAttribute('data-spill-ok')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});
+  e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.hasAttribute('data-spill-ok')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)
+   /* 19 Dec: a key cap with a fixed height (global kbd{height:22px}) under a bigger font drew "ENTER" cut in half on Mission Failed:
+      a key cap whose own text is taller than its fixed box counts as clipped too */
+   if(c.tagName==='KBD'&&!c.children.length&&c.textContent.trim()&&c.clientHeight>0&&c.scrollHeight>c.clientHeight+3&&getComputedStyle(c).overflowY==='visible')err.push(`text taller than its box ${name(c)} (${c.scrollHeight}>${c.clientHeight}) in ${name(e)}`)});
   if(!e.matches('.vx-mvp,.dx-clone')/* art panels clip their figure and watermark on purpose */&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).overflowX!=='visible')err.push(`clipped text in ${name(e)} (${e.scrollWidth}>${e.clientWidth})`);
   for(let j=i+1;j<boxes.length;j++){const f=boxes[j];if(e.contains(f)||f.contains(e))continue;const q=R[j],ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>T&&oy>T)err.push(`overlap ${name(e)} x ${name(f)} (${ox|0}x${oy|0}px)`)}});
  // result screens: nothing left over from the fight may be drawn on top
@@ -84,6 +87,16 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0
    if(SCREENS.includes('reward')){report(S,'reward',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}),errs);await shot(page,'reward')}
    if(SCREENS.includes('cend')){await toDefeat(page,false);report(S,'cend',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'cend'}),errs);await shot(page,'cend')}
   }catch(e){report(S,'result',{err:['could not reach the result screens: '+e.message]},errs)}
+  await ctx.close()}
+ // Star Hoard Mission Failed (style B, css/mission-failed-b.css): the page players really see after dying in a run.
+ // The old cend check above only reaches the card-era defeat page, which is why a clipped ENTER key cap here went unseen (19 Dec).
+ if(SCREENS.includes('mf')){const{ctx,page,errs}=await mk();
+  try{await page.addInitScript(p=>{try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify(p));localStorage.setItem('ddr3-orient','auto')}catch(e){}window.__noOpening=1},{tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}});
+   await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
+   await page.evaluate(()=>{window.__P.camp.open=1;window.__act('camp',{p:'0',d:'0'})});await page.waitForTimeout(1200);
+   await page.evaluate(()=>{const S=window.__S();S.alive=false;S.done=true;S.screen='cend';window.__render()});await page.waitForTimeout(1200);
+   report(S,'mf',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'mf'}),errs);await shot(page,'mf')}
+  catch(e){report(S,'mf',{err:['could not reach Mission Failed: '+e.message]},errs)}
   await ctx.close()}
 }
 await browser.close();srv.close();
