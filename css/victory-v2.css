@@ -462,3 +462,96 @@ html.low .dx-alert{animation:none}
 .dx-bait small{margin-left:auto;font-size:clamp(12px,.8vw,15px);color:var(--k-ink3)}
 .dx-bait svg{width:1.05em;height:1.05em;vertical-align:-.16em;fill:currentColor}
 @media (max-width:820px){.dx-act .dx-bait{padding:8px 12px;font-size:14px}}
+/* TUM 19 Dec: Mission Failed must fit one screen in a PC browser (no scrolling): every size that eats height is capped by vh too */
+.dx-sub{display:block;font-style:normal;font-size:clamp(12px,.85vw,16px);color:var(--k-ink3);font-weight:600;margin-top:2px}
+@media (min-width:821px) and (min-height:601px){
+ .dx .dx-main{padding:clamp(12px,min(2.6vw,2.6vh),38px) clamp(18px,3vw,48px);gap:clamp(18px,2.6vw,46px)}
+ .dx-clone{max-height:calc(100dvh - 2*clamp(12px,min(2.6vw,2.6vh),38px))}
+ .dx-deb{gap:clamp(8px,1.5vh,22px);justify-content:center;max-height:100%}
+ .dx-title{font-size:clamp(40px,min(4.8vw,7.6vh),92px);line-height:1.12;margin-top:2px}
+ .dx-taunt{grid-template-columns:clamp(64px,min(6.5vw,10.5vh),124px) 1fr;padding:clamp(12px,min(1.4vw,2vh),26px) clamp(18px,1.6vw,30px)}
+ .dx-av{width:clamp(64px,min(6.5vw,10.5vh),124px);height:clamp(64px,min(6.5vw,10.5vh),124px)}
+ .dx-q{font-size:clamp(16px,min(1.55vw,2.7vh),30px);line-height:1.32}
+ .dx-pills{margin-top:clamp(4px,.8vh,8px)}
+ .dx-tile{padding:clamp(10px,min(1.2vw,1.7vh),22px) clamp(16px,1.4vw,26px)}
+ .dx-tile b{font-size:clamp(28px,min(2.9vw,4.8vh),56px);line-height:1.1}
+ .dx-prog{padding:clamp(10px,min(1.2vw,1.7vh),24px) clamp(18px,1.5vw,28px);gap:clamp(6px,1vh,12px)}
+ .dx-act .k-cta,.dx-act .k-cta--cyan,.dx-act .dx-back{min-height:clamp(48px,min(5vw,7vh),86px)}
+ .dx-act .dx-bait{padding:clamp(5px,.8vh,8px) 16px}
+}
+/* phone portrait: the whole page in one screen (TUM 19 Dec). #app keeps overflow-y:auto only as a fallback for very short phones */
+@media (max-width:820px) and (min-height:601px){
+ .dx .dx-main{padding:10px 12px 12px;gap:8px;min-height:100dvh;align-content:start}
+ .dx-clone{height:clamp(104px,15dvh,150px);padding:8px 10px;justify-content:flex-end}
+ .dx-clone::after{font-size:40px;top:6%}
+ .dx-ck{position:absolute;left:10px;top:8px;font-size:10px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 20px)}
+ .dx-art{left:24%;height:100%}
+ .dx-pill{margin-left:auto;width:60%;padding:6px 10px;gap:6px}
+ .dx-pill small{font-size:10px}.dx-pill b{font-size:17px}.dx-pill span{font-size:11px;white-space:nowrap}
+ .dx-deb{gap:8px}
+ .dx-kick{font-size:11px;letter-spacing:.12em}
+ .dx-title{font-size:30px;line-height:1.15;margin:0}
+ .dx-act .k-cta,.dx-act .k-cta--cyan,.dx-act .dx-back{min-height:46px}
+ .dx-act .k-cta--cyan,.dx-act .dx-back{font-size:14px;padding:0 8px;white-space:nowrap}
+ .dx-act .dx-bait{padding:6px 10px;font-size:13px}
+ .dx-taunt{grid-template-columns:46px 1fr;padding:10px 12px;gap:10px}
+ .dx-av{width:46px;height:46px}
+ .dx-who{font-size:11px;letter-spacing:.06em}
+ .dx-tt{margin-bottom:2px}
+ .dx-q{font-size:14px;line-height:1.35}
+ .dx-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:6px;gap:5px}
+ .dx-pills::-webkit-scrollbar{display:none}
+ .dx-tp{flex:none;font-size:11.5px;white-space:nowrap}
+ @media (pointer:coarse){.dx-tp{min-height:30px}}
+ .dx-sum{gap:6px}
+ .dx-tile{padding:8px 10px}
+ .dx-tile small{font-size:11.5px;line-height:1.25}
+ .dx-tile b{font-size:21px}
+ .dx-sub{font-size:10.5px}
+ .dx-prog{padding:8px 12px;gap:6px}
+ .dx-ph{font-size:12.5px}
+ .dx-bar{height:10px}
+ .dx-tip{font-size:12.5px;line-height:1.35}
+}
+/* phone landscape / very short windows: two columns, compact, still one screen */
+@media (max-height:600px) and (min-width:821px){
+ .dx .dx-main{height:100dvh;grid-template-columns:28% 1fr;padding:10px 14px;gap:14px;align-items:stretch}
+ .dx-clone{position:relative;top:auto;height:auto;max-height:calc(100dvh - 20px);padding:10px}
+ .dx-clone::after{font-size:44px}
+ .dx-ck{font-size:10px;letter-spacing:.06em}
+ .dx-pill{padding:6px 8px;flex-wrap:wrap}.dx-pill small{font-size:9px}.dx-pill b{font-size:15px}.dx-pill span{font-size:10px}
+ .dx-deb{gap:6px;justify-content:center}
+ .dx-kick{font-size:10px;letter-spacing:.1em}
+ .dx-title{font-size:26px;line-height:1.15;margin:0}
+ .dx-taunt{grid-template-columns:40px 1fr;padding:7px 10px;gap:10px}
+ .dx-av{width:40px;height:40px}
+ .dx-who{font-size:10px}.dx-tt{margin-bottom:1px}
+ .dx-q{font-size:12.5px;line-height:1.3}
+ .dx-pills{display:none}
+ .dx-sum{gap:6px}
+ .dx-tile{padding:5px 10px;gap:0}
+ .dx-tile small{font-size:11px}.dx-tile b{font-size:18px;line-height:1.15}.dx-sub{font-size:9.5px;margin:0}
+ .dx-prog{padding:6px 10px;gap:4px}.dx-ph{font-size:11.5px}.dx-bar{height:8px}.dx-tip{font-size:11px}
+ .dx-act{gap:6px}
+ .dx-act .k-cta,.dx-act .k-cta--cyan,.dx-act .dx-back{min-height:38px}
+ .dx-act .k-cta{font-size:15px}.dx-act .k-cta--cyan,.dx-act .dx-back{font-size:13px}
+ .dx-act .dx-bait{padding:4px 10px;font-size:11.5px}
+}
+@media (max-height:600px) and (min-width:821px){body[data-view=cend]:has(.dx) #app{overflow-y:auto}}
+.dx .dx-main{box-sizing:border-box}
+@media (max-width:820px) and (max-height:700px){.dx-clone{height:96px}.dx-tip{display:none}.dx-title{font-size:26px}}
+@media (max-height:600px) and (min-width:821px){.dx-tip{display:none}.dx-ph{font-size:11px}}
+@media (max-width:820px) and (min-height:760px){
+ .dx-clone{height:clamp(150px,21dvh,200px)}
+ .dx-title{font-size:34px}
+ .dx-q{font-size:15px}
+ .dx-pills{flex-wrap:wrap;overflow:visible}
+ .dx-tp{font-size:12.5px}
+ .dx-tile b{font-size:24px}
+ .dx-tile small{font-size:12.5px}
+ .dx-tip{font-size:13.5px}
+ .dx-act .k-cta,.dx-act .k-cta--cyan,.dx-act .dx-back{min-height:50px}
+}
+@media (max-width:820px){.dx-pill{width:auto;max-width:72%}.dx-pill b{white-space:nowrap}}
+@media (max-height:600px) and (min-width:821px){.dx-clone{height:calc(100dvh - 20px);align-self:stretch}.dx-ck{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:820px){.dx-pill{gap:12px}}
