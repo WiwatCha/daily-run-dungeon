@@ -365,3 +365,6 @@
 @media (orientation:landscape) and (max-height:520px){.exd .xqd{--cw:34vh;--cy:50%}.exd.xqte .xttl{display:none}.exd .xqd .xhp{top:3%}.exd .xqd .xnx{display:none}.exd .xqd .xhow{bottom:3%;font-size:16px}.exd .xqd .xtb{top:calc(50% + var(--cw)/2 + 12px)}}
 
 .exd.xqte .xqd{display:block}
+/* playtest 19 Dec: heal spots say "❤ HP +n" on the map (player HP = emerald, coloured hard shadow, not black) */
+.ex-o .ex-hp{display:block;margin-top:4px;font:700 18px/1.15 var(--k-ui,Kanit);color:#8dffd6;background:linear-gradient(180deg,#145c45,#0b3a2c);border:3px solid var(--ink);border-radius:9px;padding:0 9px;white-space:nowrap;box-shadow:3px 3px 0 #1f6b50;text-align:center}
+.ex-o.done .ex-hp{display:none}
