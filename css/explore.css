@@ -174,7 +174,7 @@
 .ex-wall.open .ex-tg{background:#1c5a32;font-size:20px;opacity:.85}
 .ex-wall.opening .lava{animation:exWallOpen 1.6s ease-out both}
 @keyframes exLava{from{transform:scaleY(.85);opacity:.9}to{transform:scaleY(1.12);opacity:1}}
-@keyframes exWallOpen{0%{opacity:1;transform:scaleY(1.3);filter:brightness(2)}40%{opacity:1;transform:scaleY(.4);filter:brightness(2.4) blur(2px)}100%{opacity:.18;transform:scaleY(.2);filter:blur(6px)}}
+@keyframes exWallOpen{0%{opacity:1;transform:scaleY(1.3)}40%{opacity:.85;transform:scaleY(.4)}100%{opacity:.18;transform:scaleY(.2)}}/* css-lint: transform/opacity only (was filter brightness+blur) */
 .ex-mw{position:absolute;left:0;right:0;height:4px;margin-top:-2px;background:linear-gradient(90deg,#ff5a2a,#ffd34d,#ff5a2a);box-shadow:0 0 6px #ff7a3a}
 .ex-mw.open{opacity:.25}
 /* fight transition */
