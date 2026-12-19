@@ -91,7 +91,7 @@ const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||'
 function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' gone':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px">O₂</i>`;
  const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
  const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
- if(foe)return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span><img src="${exImg(o)}" alt="">${lab}</div>`;
+ if(foe)return`<div class="${cls}${o.sk?' sk-'+o.sk:''}${o.sl?' xsl':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span>${exSkHtml(o)}<img src="${exImg(o)}" alt="">${lab}</div>`;
  if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico${PLANETS[S.run.pi].bfoe?' mon':''}"><img src="${exBossFace()}" alt="">${exLock(x)?'<i class="lk">🔒</i>':''}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
  return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${lab}</div>`}
 const exPips=(hp,mx)=>`<span class="ex-pips">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`;
@@ -105,22 +105,22 @@ const exMeHtml=x=>`<div class="ex-me" id="exme" style="left:${x.p[0]}px;top:${x.
 function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b>🫧 O₂ <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด 1 ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
- const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
+ const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>F</kbd><kbd>J</kbd>/${TX('คลิก')} ${TX('ฟัน')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
  const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%${o.t==='boss'?`;background-image:url(${exBossFace()})`:''}"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw th-${W.th||'fire'}${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
  return`<div class="exv" id="exv"><aside class="ex-wing l"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}<small>${TX('บินสำรวจ · หาทางไปป้อม')}</small></div>${st}<div class="ex-h">${TX('เป้าหมาย')}</div>${exGoals(x)}<div class="ex-novaw"></div></aside>
  <div class="ex-field" id="exf"><div class="ex-world${EXST.tfx===x?'':' boot'}" id="exw" style="width:${W.w}px;height:${W.h}px;background-image:url(${W.img})${EXST.tfx===x?';transform:'+EXST.tf:''}">${x.o.map(o=>exObjHtml(x,o)).join('')}${exMeHtml(x)}<canvas class="ex-hz" id="exhz" width="${W.w}" height="${W.h}"></canvas><canvas class="ex-fog" id="exfog"></canvas>${exWallsHtml(x,W)}</div>
   <div class="ex-ptop ex-ink"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}</div><div class="ex-po2">🫧 <span class="ex-o2">${Math.round(run.o2)}</span><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div></div><button class="ex-pq" data-a="cquit">⏏</button>
    <div class="ex-phb">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}<span class="pu">⚡${(run.chips||[]).length}</span><span class="cr">${exCrew()}</span></div></div>
-  <div class="ex-gust" id="exgust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ex-stick" id="exstick"><i></i><span>${TX('ลากนิ้วเพื่อบิน')}</span></div><div class="ex-pnova"></div><div class="ex-psheet" id="exps"></div></div>
+  <div class="ex-gust" id="exgust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ex-stick" id="exstick"><i></i><span>${TX('ลากนิ้วเพื่อบิน')}</span></div><div class="ex-slh">${TX('แตะครึ่งขวา = ฟัน')} ⚔</div><div class="ex-pnova"></div><div class="ex-psheet" id="exps"></div></div>
  <aside class="ex-wing r"><div class="ex-near" id="exnear"></div><div class="ex-h">${TX('แผนที่')}</div>${mini}${keys}<button class="ex-quit" data-a="cquit">⏏ ${TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></aside></div>`}
 /* ---------------- live loop ---------------- */
 const EXK={};let EXP=null/* pointer steer */,EXL=0,EXD={t:0,cd:0},EXBUSY=0,EXNV='',EXNEAR=-1,EXST={};
 function exNova(x,run){{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`${W.nm.wall}ปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}{const hn=exHzNova(x,run);if(hn)return hn}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
  if(t==='empty')return['panic','O₂ หมดแล้ว! เลือดลดเรื่อยๆ รีบหาค่ายพักหรือฟองค่ะ'];if(t==='low'||t==='crit')return['worried','O₂ เหลือน้อย! หาฟองฟ้าหรือค่ายพัก ✚ นะคะ'];
- if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];if(['fight','gate'].includes(o.t))return['thinking','ชนเข้าไปเลยค่ะ! สู้ในสถานที่นั้นเลย']}
- if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n)return['friendly','ลงจอดแล้วค่ะ! บินสำรวจได้เลย ศัตรูยืนเฝ้าตามสถานที่'];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
+ if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
+ if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n)return['friendly',`ลงจอดแล้วค่ะ! ศัตรูที่มีฟองทองกำลังเผลอ บินไป${exSlKey()}ฟัน = ได้ตีก่อน`];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
 function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?exBossImg():'';
- const what={fight:'ชนเพื่อเข้าไฟต์ · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:'พักหายใจ · O₂ +15 แล้วเลือกฟื้นตัว',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
+ const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:'พักหายใจ · O₂ +15 แล้วเลือกฟื้นตัว',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
  const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','rest','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):o.t==='rest'?'✚ '+TX('พัก'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
  if(ph)return`<div class="ex-ps ex-ink">${img?`<img src="${img}" alt="">`:`<span class="pi">${ic[0]}</span>`}<div><b>${ic[0]} ${E(TX(o.nm||ic[1]))}</b><small>${TX(what2)}</small></div>${btn}</div>`;
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2)}</small>${btn}</div>`}
@@ -141,8 +141,8 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  if(dt>0&&exReveal(x))EXST.fv=-1;
  /* patrol & chase: plain foes wander round home, see you within 300 (outside the fog) and chase at 60% of your speed, leash 460 from home; seal keepers and elites hold their ground */
  if(dt>0)x.gr=Math.max(0,(x.gr||0)-dt);if(dt>0)for(const o of x.o){if(o.done||!['fight','gate'].includes(o.t)||o.hx==null)continue;const d=Math.hypot(o.x-x.p[0],o.y-x.p[1]),hd=Math.hypot(x.p[0]-o.hx,x.p[1]-o.hy);
-  const was=o.al;o.al=x.gr>0?0:d<250&&hd<460&&exSeen(x,o)?1:(o.al&&d<360&&hd<520?1:0);let tx,ty,sp;
-  if(o.al){tx=x.p[0];ty=x.p[1];sp=EX_SP*.6}else{o.ph+=dt*.7;tx=o.hx+Math.cos(o.ph)*70;ty=o.hy+Math.sin(o.ph*1.3)*45;sp=EX_SP*.25}
+  const sl=exSkTick(o,dt,d,wd,exSeen(x,o)),was=o.al;o.al=x.gr>0||sl?0:d<250&&hd<460&&exSeen(x,o)?1:(o.al&&d<360&&hd<520?1:0);let tx,ty,sp;
+  if(o.al){tx=x.p[0];ty=x.p[1];sp=EX_SP*.6}else if(sl){tx=o.x;ty=o.y;sp=0}else{o.ph+=dt*.7;tx=o.hx+Math.cos(o.ph)*70;ty=o.hy+Math.sin(o.ph*1.3)*45;sp=EX_SP*.25}
   const dx=tx-o.x,dy=ty-o.y,dl=Math.hypot(dx,dy);if(dl>2){const st=Math.min(dl,sp*dt);o.x+=dx/dl*st;o.y+=dy/dl*st}
   {const L=W.walls||[],z=exZoneW(W,o.hy),top=z<L.length?L[z]+30:60,bot=z>0?L[z-1]-30:W.h-40;o.y=Math.max(top,Math.min(bot,o.y))}
   const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.style.left=o.x+'px';el.style.top=o.y+'px';el.classList.toggle('al',!!o.al);el.classList.toggle('fl',dx<0)}
@@ -153,8 +153,12 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   if(d<nd){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)){
    /* dash in, or reach it before it notices you = first strike (foe −20% HP); caught while it chases you = ambush (HP −1) */
    /* TUM 19 Dec: the short cut scene (exCut) now says who got the jump, with its own SFX (no bigText on top of it) */
-   if(EXD.t>0||!o.al){x.fs=1;x.cut='fs'}
-   else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}
+   /* TUM 19 Dec (slack + slash): first strike now comes from the slash (exSlash / exStrike in 39x-strike.js). A dash into a foe counts as a slash;
+      touching a slacking foe wakes it up (it jumps back); touching an awake foe that is not chasing = a plain fight */
+   if(o.al){x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0;x.cutTip=''}
+   else if(EXD.t>0){EXD.t=0;return exStrike(o)}
+   else if(o.sl){o.sl=0;o.slT=3;o.x+=(o.x-x.p[0])/(d||1)*70;o.y+=(o.y-x.p[1])/(d||1)*70;try{JRS.dash()}catch(e){}exPop(wd,o.x,o.y-100,TX('ตกใจตื่น!'),'#ff8a7a');continue}
+   else x.cut='';
    return exEnter(o)}
   if(dt>0&&d<EX_TOUCH&&o.t==='chest'){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+10);run.hp=Math.min(run.max,run.hp+1);try{SFX.heal()}catch(e){}exPop(wd,o.x,o.y,'O₂ +10 · HP +1','#4dff9a');const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('done');
    const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md)md.classList.add('done')}
@@ -222,14 +226,14 @@ function exTrans(o,x,cut){const F=document.getElementById('exf'),me=document.get
 const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').matches;
 function exCut(o,x,k){const fs=k==='fs',img=exImg(o),nm=o.nm||'',seen=(P.exCut=P.exCut||{}),first=!seen[k];seen[k]=1;try{saveP()}catch(e){}
  const face=fs?'art/captains/c37/cut/stoic.webp':'art/captains/c37/cut/panic.webp',hp=fs?TX('ศัตรู HP −20%'):x.ambHp?'HP −1':TX('รอดหวุดหวิด!');
- const tip=!first?'':fs?TX('ชนศัตรูก่อนมันเห็นเรา = ได้ตีก่อน'):exPhoneUI()?TX('มันเห็นเราก่อน (มี ! เหนือหัว) เลยโดนซุ่ม'):TX('มันเห็นเราก่อน (มี !) · ครั้งหน้ากด SPACE พุ่งชนก่อน');
+ const tip=x.cutTip?(x.cutTip):!first?'':fs?TX('ชนศัตรูก่อนมันเห็นเรา = ได้ตีก่อน'):exPhoneUI()?TX('มันเห็นเราก่อน (มี ! เหนือหัว) เลยโดนซุ่ม'):TX('มันเห็นเราก่อน (มี !) · ครั้งหน้ากด SPACE พุ่งชนก่อน');
  const d=document.createElement('div');d.className=`ex-tr ex-cut ${fs?'fs':'amb'}`;
  d.innerHTML=`<i class="cv"></i><i class="fl"></i>${fs?'':'<i class="hz t"></i><i class="hz b"></i>'}
   <div class="band"><span class="eye"><img src="${face}" alt=""></span><div class="w"><b>${E(fs?TX('โจมตีก่อน!'):TX('โดนซุ่ม!'))}</b><small>${fs?'FIRST STRIKE':'AMBUSH'}</small></div></div>
   <div class="foe"><img src="${img}" alt=""><small>${E(TX(nm))}</small>${fs?'<i class="sl s1"></i><i class="sl s2"></i>':''}</div>
   ${fs?'':'<div class="claw"><i></i><i></i><i></i></div>'}
   <div class="stamp"><b>${fs?'⚔':'💔'} ${E(hp)}</b>${tip?`<small>${E(tip)}</small>`:''}</div>`;
- document.body.appendChild(d);exCutSfx(k);
+ document.body.appendChild(d);exCutSfx(k);x.cutTip='';
  setTimeout(()=>d.classList.add('out'),EXCUT_MS+120);setTimeout(()=>d.remove(),EXCUT_MS+600)}
 /* SFX made in code (no ImagineArt credits): layers of the game's own samples + synth.
    fs : rising whoosh -> two blade swings -> metal hit + crit -> bright 4-note chime -> stamp thud
@@ -251,9 +255,9 @@ if(typeof document!=='undefined'&&document.addEventListener){
   if(e.code==='Space'&&!e.repeat){e.preventDefault();const x=S.run.ex,o=EXNEAR>=0?x.o[EXNEAR]:null;if(o&&!o.done&&['boss','rift','rest','crew'].includes(o.t)&&!(o.t==='boss'&&exLock(x)))return exEnter(o);if(EXD.cd<=0){EXD.t=.25;EXD.cd=.9;try{JRS.dash()}catch(e){}}}});
  addEventListener('keyup',e=>{const k=KM[e.code];if(k)EXK[k]=0});addEventListener('blur',()=>{for(const k in EXK)EXK[k]=0;EXP=null});
  document.addEventListener('pointerdown',e=>{if(!live())return;const f=document.getElementById('exf');if(!f||!f.contains(e.target)||e.target.closest('button,.ex-ps,.ex-ptop'))return;
-  const ph=innerWidth<innerHeight*1.05||e.pointerType==='touch';EXP={id:e.pointerId,stick:ph,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,dx:0,dy:0};const s=document.getElementById('exstick');if(s&&ph){s.classList.add('on');s.style.left=(e.clientX-48)+'px';s.style.top=(e.clientY-48)+'px'}});
+  const ph=innerWidth<innerHeight*1.05||e.pointerType==='touch';if(e.pointerType!=='mouse'){const r=f.getBoundingClientRect();if(e.clientX>r.left+r.width/2){exSlash();return}}EXP={id:e.pointerId,stick:ph,t0:performance.now(),sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,dx:0,dy:0};const s=document.getElementById('exstick');if(s&&ph){s.classList.add('on');s.style.left=(e.clientX-48)+'px';s.style.top=(e.clientY-48)+'px'}});
  document.addEventListener('pointermove',e=>{if(!EXP||e.pointerId!==EXP.id)return;EXP.cx=e.clientX;EXP.cy=e.clientY;if(EXP.stick){const dx=e.clientX-EXP.sx,dy=e.clientY-EXP.sy,d=Math.hypot(dx,dy);EXP.dx=d>8?dx/Math.max(d,44):0;EXP.dy=d>8?dy/Math.max(d,44):0;const k=document.querySelector('#exstick i');if(k){const m=Math.min(30,d);k.style.transform=`translate(${d?dx/d*m:0}px,${d?dy/d*m:0}px)`}}});
- const up=e=>{if(!EXP||e.pointerId!==EXP.id)return;EXP=null;const s=document.getElementById('exstick');if(s){s.classList.remove('on');s.style.left='';s.style.top='';const k=s.querySelector('i');if(k)k.style.transform=''}};
+ const up=e=>{if(!EXP||e.pointerId!==EXP.id)return;const qk=!EXP.stick&&performance.now()-EXP.t0<220&&Math.hypot(e.clientX-EXP.sx,e.clientY-EXP.sy)<14;EXP=null;if(qk)exSlash();const s=document.getElementById('exstick');if(s){s.classList.remove('on');s.style.left='';s.style.top='';const k=s.querySelector('i');if(k)k.style.transform=''}};
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);requestAnimationFrame(exFrame)}
 /* ---------------- planets 2-4 (TUM 19 Dec 2026 "ทำทั้ง 3 ดาว") ---------------- */
 /* named places per planet (same shape as JR_PL.ignis in 39w-journey.js; scenes = art/bg/fight/<key>.webp) */
