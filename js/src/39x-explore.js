@@ -4,21 +4,47 @@
    Things on the map: fights, 2 elites (one guards the boss weak point), a time gate fight, a crew cell, 2 rest camps, 2 supply chests,
    O₂ bubbles, 2 rift shortcuts (the 17 Dec flight minigame, one use each) and the boss fortress (open any time).
    Weak point: break the fortress crystal (after beating its guard) = the boss fight runs without its beam attack (?weak=beam in the frame).
-   ?ex=0 = old journey map. ?exo=N = seconds per 1 O₂ (default 1.5). Only on planets with an EXW entry (Ignis for now). */
+   ?ex=0 = old journey map. ?exo=N = seconds per 1 O₂ (default 1.5). Only on planets with an EXW entry.
+   TUM 19 Dec 2026 ("ทำทั้ง 3 ดาว"): Zephyra, Voltis and Terra get the same system. Each planet keeps the Ignis rules and adds its own look:
+   names (EXW[id].nm), its own zone wall (th: fire / wind / volt / rock) and one planet hazard on the map that mirrors the planet's fight move
+   (Zephyra gusts push you, Voltis lightning locks on you, Terra rocks fall on 3 shadows). A hazard hit costs O₂ (never HP). Ignis has none, like its fights. */
 const EX_Q=JR_Q;
-const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,start:[540,1830],boss:[540,430],core:[930,880],guard:[800,990],
+const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,1650],bg:{guard:'fire_ruins',rift:'fire_crater'},
+ nm:{boss:'ป้อมสการ์เล็ต',bs:'สการ์เล็ต',core:'ผลึกพลังป้อม',coreOff:'ผลึกแตกแล้ว',guard:'ผู้เฝ้าผลึก',wall:'กำแพงไฟ',wallOff:'กำแพงไฟดับแล้ว',wi:'🔥'},
+ start:[540,1830],boss:[540,430],core:[930,880],guard:[800,990],
  /* lava walls (y): zone 1 below walls[0], zone 2 between, zone 3 (boss) above walls[1]; wall k opens once k+1 seals are broken; going down is always allowed so no softlock */
  walls:[1260,790],
  rifts:[{p:[125,860],to:[640,620]},{p:[150,1470],to:[600,1150]}],
  /* walkable spots on the painting (rock plates, not lava) */
  spots:[[300,1560],[560,1560],[820,1600],[230,1760],[760,1760],[300,1330],[560,1320],[800,1380],[420,1180],[300,1050],[570,1000],[760,1120],[680,880],[380,720],[820,600],[230,640]],
- bubs:[[440,1690],[660,1660],[540,1420],[380,1440],[700,1250],[500,1100],[620,1100],[400,900],[300,860],[860,1000],[480,560],[700,520],[930,1240],[200,1250]]}};
+ bubs:[[440,1690],[660,1660],[540,1420],[380,1440],[700,1250],[500,1100],[620,1100],[400,900],[300,860],[860,1000],[480,560],[700,520],[930,1240],[200,1250]]},
+ /* Zephyra (TUM 19 Dec): floating islands under a storm, Tempest's windmill tower on the top island. Coordinates read off art/maps/zephyra.webp. */
+ zephyra:{img:'art/maps/zephyra.webp',w:1080,h:1935,th:'wind',hz:'gust',seal0:[1300,1650],bg:{guard:'wind_towers',rift:'wind_canyon'},
+ nm:{boss:'หอกังหันเทมเพสต์',bs:'เทมเพสต์',core:'แกนกังหันพายุ',coreOff:'แกนกังหันพังแล้ว',guard:'ผู้เฝ้ากังหัน',wall:'กำแพงพายุ',wallOff:'พายุสงบแล้ว',wi:'🌪'},
+ start:[440,1790],boss:[540,470],core:[280,640],guard:[390,735],walls:[1215,790],
+ rifts:[{p:[100,1480],to:[520,1060]},{p:[960,1000],to:[700,600]}],
+ spots:[[330,1700],[600,1720],[800,1380],[980,1420],[700,1590],[920,1580],[520,1265],[400,1450],[170,1060],[380,1110],[560,1060],[680,920],[870,850],[470,900],[700,600],[400,580]],
+ bubs:[[450,1600],[640,1480],[300,1480],[860,1250],[560,1350],[150,1300],[420,950],[640,820],[850,1060],[150,880],[480,880],[300,520],[800,480],[960,700]]},
+ /* Voltis (TUM 19 Dec): neon ruins on a yellow-lit plain, Dr. Linda's tesla tower at the top. Map made with Z-Image on the M1 (planet_maps/voltis_s601). */
+ voltis:{img:'art/maps/voltis.webp',w:1080,h:1935,th:'volt',hz:'bolt',seal0:[1450,1750],bg:{guard:'thunder_spires',rift:'thunder_plain'},
+ nm:{boss:'หอส่งไฟฟ้า',bs:'ดร.ลินดา',core:'ผลึกประจุยักษ์',coreOff:'ผลึกประจุแตกแล้ว',guard:'ผู้เฝ้าผลึกประจุ',wall:'รั้วสายฟ้า',wallOff:'รั้วสายฟ้าดับแล้ว',wi:'⚡'},
+ start:[540,1820],boss:[540,780],core:[960,940],guard:[820,990],walls:[1420,1110],
+ rifts:[{p:[90,1560],to:[600,1120]},{p:[1000,1250],to:[300,900]}],
+ spots:[[250,1500],[540,1480],[800,1500],[200,1700],[860,1700],[400,1620],[700,1640],[180,1190],[420,1240],[680,1250],[900,1180],[300,1330],[800,1340],[280,960],[690,870]],
+ bubs:[[420,1760],[680,1760],[300,1600],[760,1580],[540,1560],[150,1450],[950,1420],[380,1180],[640,1330],[820,1300],[150,1250],[420,1000],[620,980],[860,1040]]},
+ /* Terra (TUM 19 Dec): a cliff plateau path lined with grave markers up to the crab king's nest. Map made with Z-Image on the M1 (planet_maps/terra_s601). */
+ terra:{img:'art/maps/terra.webp',w:1080,h:1935,th:'rock',hz:'rock',seal0:[1450,1750],bg:{guard:'earth_coast',rift:'earth_chasm'},
+ nm:{boss:'รังราชาปู',bs:'แครบเดรดนอต',core:'ผลึกอำพันรัง',coreOff:'ผลึกอำพันแตกแล้ว',guard:'ทหารปูเฝ้าผลึก',wall:'ม่านหินถล่ม',wallOff:'หินหยุดถล่มแล้ว',wi:'🪨'},
+ start:[520,1840],boss:[560,570],core:[1010,1070],guard:[870,1010],walls:[1380,900],
+ rifts:[{p:[80,1650],to:[520,1050]},{p:[1000,1250],to:[560,770]}],
+ spots:[[260,1500],[560,1480],[800,1520],[160,1620],[880,1620],[420,1640],[680,1650],[300,1000],[620,990],[420,1150],[760,1150],[300,1280],[640,1280],[340,780],[760,790]],
+ bubs:[[400,1780],[660,1800],[300,1580],[760,1600],[520,1560],[150,1420],[900,1420],[400,1250],[640,1180],[820,1300],[250,1100],[500,920],[720,950],[300,650]]}};
 const EX_SP=320,EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_NEAR=250,EX_FC=30/* fog cell px */;
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
 const exO2s=()=>{const v=+EX_Q.get('exo');return v>=.3&&v<=10?v:1.5};
 function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+101,17),nodes=G.slice(0,-1).flat();
- const by=t=>shuffle(r,nodes.filter(n=>n.t===t)),L=jrPlanet(run.pi)||JR_PL.ignis,fill=(t,k)=>{const a=by(t);while(a.length<k){const p=pick(r,L[t]||L.fight);a.push({t,nm:p[0],bg:p[1]})}return a.slice(0,k)};
- let spots=shuffle(r,W.spots.slice());const O=[];const sealSp=[0,1,2].map(z=>{const c=spots.filter(p=>exZoneW(W,p[1])===z&&(z>0||p[1]>=1370&&p[1]<1650));const p=c.length?pick(r,c):spots[0];spots=spots.filter(q=>q!==p);return p});let id=0;const put=(n,p)=>O.push({id:id++,t:n.t,nm:n.nm,bg:n.bg,face:n.face,x:p[0],y:p[1],hx:p[0],hy:p[1],ph:r()*6.28,done:0});
+ const by=t=>shuffle(r,nodes.filter(n=>n.t===t)),L=JR_PL[PLANETS[run.pi].id]||JR_PL.ignis,fill=(t,k)=>{const a=by(t);while(a.length<k){const src=L[t]||L.fight,fr=src.filter(q=>!a.some(n=>n.nm===q[0])),p=pick(r,fr.length?fr:src);a.push({t,nm:p[0],bg:p[1]})}return a.slice(0,k)};
+ let spots=shuffle(r,W.spots.slice());const O=[];const sealSp=[0,1,2].map(z=>{const c=spots.filter(p=>exZoneW(W,p[1])===z&&(z>0||!W.seal0||p[1]>=W.seal0[0]&&p[1]<W.seal0[1]));const p=c.length?pick(r,c):spots[0];spots=spots.filter(q=>q!==p);return p});let id=0;const put=(n,p)=>O.push({id:id++,t:n.t,nm:n.nm,bg:n.bg,face:n.face,x:p[0],y:p[1],hx:p[0],hy:p[1],ph:r()*6.28,done:0});
  const fights=fill('fight',6),el=fill('elite',3).map(n=>({...n,seal:1})),gate=fill('gate',1),crew=by('crew').slice(0,1),rest=fill('rest',2);
  /* order: low spots get fights first so the start area is never empty */
  spots.sort((a,b)=>b[1]-a[1]);const low=spots.slice(0,5),hi=spots.slice(5);
@@ -28,10 +54,10 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  el.forEach((n,i)=>{put(n,sealSp[i]);O[O.length-1].seal=1;O[O.length-1].z=i});
  fights.slice(3).forEach(n=>put(n,rest2[q++]));gate.forEach(n=>put(n,rest2[q++]));crew.forEach(n=>put(n,rest2[q++]));put(rest[1],rest2[q++]);
  for(let k=0;k<2&&q<rest2.length;k++)O.push({id:id++,t:'chest',nm:'หีบเสบียง',x:rest2[q][0],y:rest2[q++][1],done:0});
- O.push({id:id++,t:'elite',nm:'ผู้เฝ้าผลึก',bg:'fire_ruins',guard:1,x:W.guard[0],y:W.guard[1],done:0});
- O.push({id:id++,t:'core',nm:'ผลึกพลังป้อม',x:W.core[0],y:W.core[1],done:0});
+ O.push({id:id++,t:'elite',nm:W.nm.guard,bg:W.bg.guard,guard:1,x:W.guard[0],y:W.guard[1],done:0});
+ O.push({id:id++,t:'core',nm:W.nm.core,x:W.core[0],y:W.core[1],done:0});
  W.rifts.forEach((f,i)=>O.push({id:id++,t:'rift',nm:'ทางลัด',x:f.p[0],y:f.p[1],to:f.to,done:0}));
- O.push({id:id++,t:'boss',nm:'ป้อมสการ์เล็ต',x:W.boss[0],y:W.boss[1],done:0});
+ O.push({id:id++,t:'boss',nm:W.nm.boss,x:W.boss[0],y:W.boss[1],done:0});
  /* no foe right next to the landing spot: swap it with a camp/chest/crew spot further away */
  {const sd=o=>Math.hypot(o.x-W.start[0],o.y-W.start[1]);for(const o of O){if(!['fight','gate','elite'].includes(o.t)||sd(o)>=300)continue;const sw=O.filter(q=>['rest','chest','crew'].includes(q.t)&&sd(q)>=300&&!q.sw).sort((a,b)=>sd(a)-sd(b))[0];if(sw){sw.sw=1;[o.x,o.y,sw.x,sw.y]=[sw.x,sw.y,o.x,o.y];o.hx=o.x;o.hy=o.y;sw.hx=sw.x;sw.hy=sw.y}}}
  /* the enemy drawn on the map is the enemy you fight (opt.mob) */
@@ -49,55 +75,58 @@ const exZoneW=(W,y)=>{const L=W.walls||[];let z=0;for(const w of L)if(y<w)z++;re
 const exWallOpen=(x,i)=>exSeals(x)>=i+1;
 /* boss weakens: every fight won on the planet (not the boss) = boss −5% HP, max −30% */
 const exBw=x=>Math.min(30,5*x.o.filter(o=>o.done&&['fight','elite','gate'].includes(o.t)).length);
-function exWallsHtml(x,W){return'<svg width="0" height="0" style="position:absolute"><filter id="exturb" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>'+(W.walls||[]).map((w,i)=>{const op=exWallOpen(x,i),fresh=op&&(x.wsh||0)<i+1;return`<div class="ex-wall${op?' open':''}${fresh?' opening':''}" data-w="${i}" style="top:${w}px;width:${W.w}px"><span class="lava"></span><canvas class="ex-fire" width="${W.w}" height="260"></canvas><b class="ex-tg">${op?'✓ '+TX('กำแพงไฟดับแล้ว'):'🔥 '+TX('กำแพงไฟ')+` · ${TX('ทำลายผนึก')} ${exSeals(x)}/${i+1} ${TX('ดวง')}`}</b></div>`}).join('')}
+/* this planet's EXW entry, its names, and the boss picture (Terra's boss is the crab, not the captain: PLANETS[].bfoe) */
+const exWx=()=>EXW[PLANETS[S.run.pi].id]||EXW.ignis,exNm=k=>exWx().nm[k];
+const exBossImg=()=>{const pl=PLANETS[S.run.pi];return pl.bfoe?`art/foes/${pl.bfoe}.webp`:`art/heroes/${pl.boss}_full.webp`};
+function exWallsHtml(x,W){return'<svg width="0" height="0" style="position:absolute"><filter id="exturb" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>'+(W.walls||[]).map((w,i)=>{const op=exWallOpen(x,i),fresh=op&&(x.wsh||0)<i+1;return`<div class="ex-wall th-${W.th||'fire'}${op?' open':''}${fresh?' opening':''}" data-w="${i}" style="top:${w}px;width:${W.w}px"><span class="lava"></span><canvas class="ex-fire" width="${W.w}" height="260"></canvas><b class="ex-tg">${op?'✓ '+TX(W.nm.wallOff):W.nm.wi+' '+TX(W.nm.wall)+` · ${TX('ทำลายผนึก')} ${exSeals(x)}/${i+1} ${TX('ดวง')}`}</b></div>`}).join('')}
 const EXI={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['?','ห้องขังลูกเรือ'],rest:['✚','ค่ายพัก'],chest:['🎁','หีบเสบียง'],rift:['⇪','ทางลัด'],core:['✦','จุดอ่อนบอส'],boss:['☠','บอส']};
 function exReveal(x){const fw=x.fw,f=x.fog.split(''),cx=x.p[0]/EX_FC,cy=x.p[1]/EX_FC,rr=EX_R/EX_FC;let ch=0;
  for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(x.fh-1,Math.ceil(cy+rr));j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(fw-1,Math.ceil(cx+rr));i++){if(f[j*fw+i]==='0'&&Math.hypot(i+.5-cx,j+.5-cy)<=rr){f[j*fw+i]='1';ch=1}}
  if(ch){x.fog=f.join('');x.fogv=(x.fogv||0)+1}return ch}
 const exSeen=(x,o)=>{const i=Math.floor(o.x/EX_FC),j=Math.floor(o.y/EX_FC);return x.fog[Math.max(0,Math.min(x.fh-1,j))*x.fw+Math.max(0,Math.min(x.fw-1,i))]==='1'};
 const exMob=o=>o.mid?(o.t==='elite'?ELITES:plMobs(S.run)).find(m=>m.id===o.mid):null;
-const exImg=o=>o.t==='boss'?'art/heroes/scarlet_full.webp':o.t==='crew'?(o.face&&heroImg(o.face)||''):o.img||'art/foes/hornet.webp';
+const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||''):o.img||'art/foes/hornet.webp';
 function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' gone':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px">O₂</i>`;
  const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
- const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?'ผลึกแตกแล้ว':o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
+ const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
  if(foe)return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span><img src="${exImg(o)}" alt="">${lab}</div>`;
  if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico">${exLock(x)?'🔒':'⬢'}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
  return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${lab}</div>`}
 const exPips=(hp,mx)=>`<span class="ex-pips">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`;
 function exCrew(){try{return hTeam().map(id=>{const s=heroImg(id);return s?`<img src="${s}" alt="">`:''}).join('')}catch(e){return''}}
-function exGoals(x){const rl=x.o.filter(o=>o.t==='rift'&&!o.done).length;return`<div class="ex-goal ex-ink"><div>☠ <span>${exLock(x)?`${TX('ทำลายผนึก')} <em>${exSeals(x)}/3</em> ${TX('(ชนะผู้ถือผนึก)')}`:`${TX('ประตูเปิด! ไปป้อม')}<em>${TX('สการ์เล็ต')}</em>`}</span></div><div>▼ <span>${TX('บอสอ่อนลง')} <em>−${exBw(x)}%</em> ${TX('(ชนะ 1 ไฟต์ = −5%)')}</span></div><div>✦ <span>${x.weak?`<em>${TX('ผลึกพลังป้อม แตกแล้ว ✓')}</em>`:`${TX('ทำลาย')}<em>${TX('ผลึกพลังป้อม')}</em> = ${TX('บอสยิงลำแสงไม่ได้')}`}</span></div><div>⇪ <span>${TX('ทางลัดบินข้าม เหลือ')} <em>${rl}</em> ${TX('ครั้ง')}</span></div></div>`}
+function exGoals(x){const rl=x.o.filter(o=>o.t==='rift'&&!o.done).length;return`<div class="ex-goal ex-ink"><div>☠ <span>${exLock(x)?`${TX('ทำลายผนึก')} <em>${exSeals(x)}/3</em> ${TX('(ชนะผู้ถือผนึก)')}`:`${TX('ประตูเปิด! ไป')}<em>${TX(exNm('boss'))}</em>`}</span></div><div>▼ <span>${TX('บอสอ่อนลง')} <em>−${exBw(x)}%</em> ${TX('(ชนะ 1 ไฟต์ = −5%)')}</span></div><div>✦ <span>${x.weak?`<em>${TX(exNm('coreOff'))} ✓</em>`:`${TX('ทำลาย')}<em>${TX(exNm('core'))}</em> = ${TX('บอสยิงลำแสงไม่ได้')}`}</span></div><div>⇪ <span>${TX('ทางลัดบินข้าม เหลือ')} <em>${rl}</em> ${TX('ครั้ง')}</span></div>${exHzGoal()}</div>`}
 function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b>🫧 O₂ <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด 1 ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
  const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
- const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
+ const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw th-${W.th||'fire'}${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
  return`<div class="exv" id="exv"><aside class="ex-wing l"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}<small>${TX('บินสำรวจ · หาทางไปป้อม')}</small></div>${st}<div class="ex-h">${TX('เป้าหมาย')}</div>${exGoals(x)}<div class="ex-novaw"></div></aside>
- <div class="ex-field" id="exf"><div class="ex-world" id="exw" style="width:${W.w}px;height:${W.h}px;background-image:url(${W.img})">${x.o.map(o=>exObjHtml(x,o)).join('')}<div class="ex-me" id="exme"><span class="trail"></span><img src="art/heroes/c37_top/fl0.webp" alt=""></div><canvas class="ex-fog" id="exfog"></canvas>${exWallsHtml(x,W)}</div>
+ <div class="ex-field" id="exf"><div class="ex-world" id="exw" style="width:${W.w}px;height:${W.h}px;background-image:url(${W.img})">${x.o.map(o=>exObjHtml(x,o)).join('')}<div class="ex-me" id="exme"><span class="trail"></span><img src="art/heroes/c37_top/fl0.webp" alt=""></div><canvas class="ex-hz" id="exhz" width="${W.w}" height="${W.h}"></canvas><canvas class="ex-fog" id="exfog"></canvas>${exWallsHtml(x,W)}</div>
   <div class="ex-ptop ex-ink"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}</div><div class="ex-po2">🫧 <span class="ex-o2">${Math.round(run.o2)}</span><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div></div><button class="ex-pq" data-a="cquit">⏏</button>
    <div class="ex-phb">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}<span class="pu">⚡${(run.chips||[]).length}</span><span class="cr">${exCrew()}</span></div></div>
-  <div class="ex-stick" id="exstick"><i></i><span>${TX('ลากนิ้วเพื่อบิน')}</span></div><div class="ex-pnova"></div><div class="ex-psheet" id="exps"></div></div>
+  <div class="ex-gust" id="exgust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ex-stick" id="exstick"><i></i><span>${TX('ลากนิ้วเพื่อบิน')}</span></div><div class="ex-pnova"></div><div class="ex-psheet" id="exps"></div></div>
  <aside class="ex-wing r"><div class="ex-near" id="exnear"></div><div class="ex-h">${TX('แผนที่')}</div>${mini}${keys}<button class="ex-quit" data-a="cquit">⏏ ${TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></aside></div>`}
 /* ---------------- live loop ---------------- */
 const EXK={};let EXP=null/* pointer steer */,EXL=0,EXD={t:0,cd:0},EXBUSY=0,EXNV='',EXNEAR=-1,EXST={};
-function exNova(x,run){{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`กำแพงไฟปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
+function exNova(x,run){{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`${W.nm.wall}ปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}{const hn=exHzNova(x,run);if(hn)return hn}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
  if(t==='empty')return['panic','O₂ หมดแล้ว! เลือดลดเรื่อยๆ รีบหาค่ายพักหรือฟองค่ะ'];if(t==='low'||t==='crit')return['worried','O₂ เหลือน้อย! หาฟองฟ้าหรือค่ายพัก ✚ นะคะ'];
- if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?'ผลึกแตกแล้ว สการ์เล็ตยิงลำแสงไม่ได้! ลุยเลยค่ะ':'บอสอยู่ข้างใน... ทำลายผลึกก่อนก็ได้นะคะ'];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?'ผลึกมีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ':'แตะผลึกเลยค่ะ!'];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];if(['fight','gate'].includes(o.t))return['thinking','ชนเข้าไปเลยค่ะ! สู้ในสถานที่นั้นเลย']}
+ if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];if(['fight','gate'].includes(o.t))return['thinking','ชนเข้าไปเลยค่ะ! สู้ในสถานที่นั้นเลย']}
  if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n)return['friendly','ลงจอดแล้วค่ะ! บินสำรวจได้เลย ศัตรูยืนเฝ้าตามสถานที่'];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
-function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?'art/heroes/scarlet_full.webp':'';
- const what={fight:'ชนเพื่อเข้าไฟต์ · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:'พักหายใจ · O₂ +15 แล้วเลือกฟื้นตัว',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?'ต้องชนะผู้เฝ้าผลึกก่อน':'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
+function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?exBossImg():'';
+ const what={fight:'ชนเพื่อเข้าไฟต์ · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:'พักหายใจ · O₂ +15 แล้วเลือกฟื้นตัว',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
  const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','rest','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):o.t==='rest'?'✚ '+TX('พัก'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
  if(ph)return`<div class="ex-ps ex-ink">${img?`<img src="${img}" alt="">`:`<span class="pi">${ic[0]}</span>`}<div><b>${ic[0]} ${E(TX(o.nm||ic[1]))}</b><small>${TX(what2)}</small></div>${btn}</div>`;
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2)}</small>${btn}</div>`}
 function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElementById('exv'),run=S.run;if(!v||!run||!exOn(run)||S.screen!=='cmap'){EXL=now;return}
  const x=run.ex,W=EXW[PLANETS[run.pi].id],F=document.getElementById('exf'),wd=document.getElementById('exw'),me=document.getElementById('exme');if(!F||!wd||!me)return;
- if(EXST.root!==v){EXST.root=v;EXNEAR=-2;EXNV='';EXST.o2=null;EXST.fv=-1;x.gr=2.5/* no chasing for 2.5 s after landing or coming back from a fight */;
-  /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไปป้อมสการ์เล็ตได้เลย'):sn<=L?TX('กำแพงไฟดับแล้ว ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
+ if(EXST.root!==v){EXST.root=v;EXNEAR=-2;EXNV='';EXST.o2=null;EXST.fv=-1;EXHZ.root=1;x.gr=2.5/* no chasing for 2.5 s after landing or coming back from a fight */;
+  /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไป')+TX(W.nm.boss)+TX('ได้เลย'):sn<=L?TX(W.nm.wallOff)+' '+TX('ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
  let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const busy=EXBUSY||JF||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
  /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?.62:F.clientWidth/W.w;
  if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),tx=(EXP.cx-r.left+EXST.cx)/sc,ty=(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
  if(ml>.05){const oy=x.p[1];x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+mx*spd*dt));x.p[1]=Math.max(60,Math.min(W.h-40,x.p[1]+my*spd*dt));EXST.ang=Math.atan2(mx,-my);
-  /* closed lava wall: can't cross upward */(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&oy>=wy+30&&x.p[1]<wy+30){x.p[1]=wy+30;if(now-(EXST.wb||0)>1600){EXST.wb=now;try{JRS.hit()}catch(e){}exPop(wd,x.p[0],wy-20,TX('กำแพงไฟ! ต้องทำลายผนึกก่อน'),'#ffb14d')}}})}
+  /* closed lava wall: can't cross upward */(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&oy>=wy+30&&x.p[1]<wy+30){x.p[1]=wy+30;if(now-(EXST.wb||0)>1600){EXST.wb=now;try{JRS.hit()}catch(e){}exPop(wd,x.p[0],wy-20,TX(W.nm.wall)+'! '+TX('ต้องทำลายผนึกก่อน'),'#ffb14d')}}})}
  /* O₂ drain by time */if(dt>0){x.t+=dt;const a=Math.floor(x.t/exO2s());if(a>(x.ta||0)){x.ta=a;if(run.o2>0){run.o2=Math.max(0,run.o2-1);if(run.o2===0)SFX.deny&&SFX.deny()}else{x.dmg=(x.dmg||0)+exO2s();if(x.dmg>=4){x.dmg=0;run.hp--;try{JRS.hit()}catch(e){}if(run.hp<=0){run.hp=0;EXBUSY=1;S.done=false;campFinish(false);return}}}}}
  if(dt>0&&exReveal(x))EXST.fv=-1;
  /* patrol & chase: plain foes wander round home, see you within 300 (outside the fog) and chase at 60% of your speed, leash 460 from home; seal keepers and elites hold their ground */
@@ -121,18 +150,18 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   if(dt>0&&d<EX_TOUCH&&o.t==='core'&&!x.weak&&!x.o.some(q=>q.guard&&!q.done)){exBreak(o);return}}
  if(nd>EX_NEAR)near=-1;if(near!==EXNEAR||EXST.nw!==x.weak){EXNEAR=near;EXST.nw=x.weak;const o=near>=0?x.o[near]:null,n=document.getElementById('exnear'),ps=document.getElementById('exps');if(n)n.innerHTML=exNearHtml(x,o,0);if(ps){ps.innerHTML=exNearHtml(x,o,1);ps.classList.toggle('on',!!o)}v.classList.toggle('near',!!o)}
  /* camera */const fw=F.clientWidth,fh=F.clientHeight;let cx=x.p[0]*sc-fw/2,cy=x.p[1]*sc-fh*(ph?.5:.56);cx=Math.max(Math.min(0,(W.w*sc-fw)/2),Math.min(W.w*sc-fw,cx));cy=Math.max(0,Math.min(W.h*sc-fh,cy));if(W.w*sc<=fw)cx=(W.w*sc-fw)/2;
- EXST.cx=cx;EXST.cy=cy;wd.style.transform=`translate(${-cx}px,${-cy}px) scale(${sc})`;me.style.left=x.p[0]+'px';me.style.top=x.p[1]+'px';me.style.setProperty('--a',(EXST.ang||0)+'rad');me.classList.toggle('mv',ml>.05);me.classList.toggle('dash',EXD.t>0);
+ EXST.cx=cx;EXST.cy=cy;/* wall labels follow the camera so they never hang off a phone screen */{const lx=Math.round(Math.max(250,Math.min(W.w-250,(cx+fw/2)/sc)));if(EXST.lx!==lx||EXST.lxe!==wd.firstChild){EXST.lx=lx;EXST.lxe=wd.firstChild;wd.querySelectorAll('.ex-wall .ex-tg').forEach(b=>b.style.left=lx+'px')}}wd.style.transform=`translate(${-cx}px,${-cy}px) scale(${sc})`;me.style.left=x.p[0]+'px';me.style.top=x.p[1]+'px';me.style.setProperty('--a',(EXST.ang||0)+'rad');me.classList.toggle('mv',ml>.05);me.classList.toggle('dash',EXD.t>0);
  /* HUD */if(EXST.o2!==run.o2||EXST.hp!==run.hp){EXST.o2=run.o2;EXST.hp=run.hp;const t=o2Tier(run);v.querySelectorAll('.ex-o2').forEach(n=>n.textContent=Math.round(run.o2));v.querySelectorAll('.ex-o2b').forEach(n=>n.style.width=Math.min(100,run.o2/(run.o2max||100)*100)+'%');v.dataset.o2=t;
   v.querySelectorAll('.ex-hpn').forEach(n=>n.textContent=`${run.hp}/${run.max}`);v.querySelectorAll('.ex-pips').forEach(n=>n.outerHTML=exPips(run.hp,run.max))}
  const nv=exNova(x,run),key=nv.join('|');if(key!==EXNV){EXNV=key;const h=`<div class="ex-nova"><img src="art/nova/${nv[0]}.webp" alt=""><p>${E(TX(nv[1]))}</p></div>`;v.querySelectorAll('.ex-novaw,.ex-pnova').forEach(n=>n.innerHTML=h)}
- exFireWalls(x,W,busy?1/60:dt,now);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
+ exFireWalls(x,W,busy?1/60:dt,now);exHz(x,W,run,dt,now,wd,v);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
  if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o))});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}}
 function exFog(x,c,m){for(const cv of [c,m]){if(!cv)continue;if(cv.width!==x.fw){cv.width=x.fw;cv.height=x.fh}const g=cv.getContext('2d');g.clearRect(0,0,x.fw,x.fh);g.fillStyle=cv===m?'rgba(8,3,8,.82)':'rgba(10,4,10,.86)';for(let j=0;j<x.fh;j++)for(let i=0;i<x.fw;i++)if(x.fog[j*x.fw+i]!=='1')g.fillRect(i,j,1,1)}}
 function exPop(wd,x,y,t,c){const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${x}px;top:${y}px;color:${c}`;d.textContent=t;wd.appendChild(d);setTimeout(()=>d.remove(),1100)}
-function exBreak(o){const run=S.run,x=run.ex;o.done=1;x.weak=1;try{SFX.brk?SFX.brk():JRS.warp()}catch(e){}try{bigText(TX('ผลึกแตก! ✦'),'gold',TX('สการ์เล็ตยิงลำแสงไม่ได้ในไฟต์บอส'))}catch(e){}render()}
+function exBreak(o){const run=S.run,x=run.ex;o.done=1;x.weak=1;try{SFX.brk?SFX.brk():JRS.warp()}catch(e){}try{bigText(TX(exNm('coreOff'))+'! ✦','gold',TX(exNm('bs'))+' '+TX('ยิงลำแสงไม่ได้ในไฟต์บอส'))}catch(e){}render()}
 /* touch an enemy / press a button: start the room the old enterNode would have built, in this place's scene */
 function exEnter(o){const run=S.run,x=run.ex,pl=PLANETS[run.pi];if(EXBUSY)return;if(o.t==='boss'&&exLock(x)){try{SFX.deny&&SFX.deny();bigText('🔒 '+TX('ประตูถูกผนึก'),'red',TX('ชนะผู้ถือผนึกให้ครบ 3 ตัวก่อน'))}catch(e){}return}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
- if(o.t==='rift'){o.done=1;const opts=[{n:{t:'rift',bg:'fire_crater',nm:'ทางลัด'}}];
+ if(o.t==='rift'){o.done=1;const opts=[{n:{t:'rift',bg:exWx().bg.rift,nm:'ทางลัด'}}];
   jrFly(null,{opts,dur:15+Math.round(Math.random()*5),done:(g,st)=>{x.p=o.to.slice();exReveal(x);EXBUSY=0;S.msg=null;render();try{bigText('⇪ '+TX('บินลัดสำเร็จ!'),'gold',`O₂ +${(st.o2|0)+(st.hits?0:4)}`)}catch(e){}}});return}
  o.done=1;x.n++;run.room=Math.min(9,x.n-1);S.msg=null;S.rescued=null;S.armDrop=null;run.jbg=o.bg||null;run.exl=o.id;try{JRS.warp()}catch(e){}
  const mob=exMob(o)||undefined,foe=['fight','elite','gate','boss'].includes(o.t);if(foe)exTrans(o,x);setTimeout(()=>{EXBUSY=0;if(o.t==='fight')enterRoom('fight',{mob});else if(o.t==='elite')enterRoom('elite',{mob});else if(o.t==='gate')enterRoom('fight',{lim:35,gate:1,mob});
@@ -142,7 +171,7 @@ function exEnter(o){const run=S.run,x=run.ex,pl=PLANETS[run.pi];if(EXBUSY)return
 /* fire walls (TUM 18 Dec 10:21: like the fire that burns foes in the fight): the same flame sprites as burning foes / burning Trial cells (bdSpr().fire),
    tongues rising along the whole wall; when the wall opens the fire dies down to embers */
 const EXFW=[];
-function exFireWalls(x,W,dt,now){const L=W.walls||[];if(!L.length||typeof bdSpr!=='function')return;const SP=bdSpr().fire,lo=typeof LOWG==='function'&&LOWG(),T=now/1000;
+function exFireWalls(x,W,dt,now){if((W.th||'fire')!=='fire')return exThWalls(x,W,dt,now);const L=W.walls||[];if(!L.length||typeof bdSpr!=='function')return;const SP=bdSpr().fire,lo=typeof LOWG==='function'&&LOWG(),T=now/1000;
  L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),st=EXFW[i]||(EXFW[i]={bp:[],acc:0,pw:exWallOpen(x,i)?0:1}),B=210,ww=cv.width;
   const tg=exWallOpen(x,i)?0:1;st.pw+=(tg-st.pw)*Math.min(1,dt*(tg?3:.9));g.clearRect(0,0,ww,cv.height);
   /* base glow */g.globalCompositeOperation='lighter';g.globalAlpha=.55*st.pw;for(let xs=0;xs<ww;xs+=110)g.drawImage(SP.cool,xs-80,B-55,190,100);
@@ -160,7 +189,7 @@ function exFireWalls(x,W,dt,now){const L=W.walls||[];if(!L.length||typeof bdSpr!
 /* fight transition (TUM 18 Dec 10:16): freeze + zoom into the foe, two gradient blade wipes cross the screen, foe card slams in with the encounter word, then the fight fades up from under it. No radial rays. */
 function exTrans(o,x){const F=document.getElementById('exf'),me=document.getElementById('exme');
  try{if(F&&me){const r=F.getBoundingClientRect(),el=F.querySelector(`.ex-o[data-o="${o.id}"]`),b=(el||me).getBoundingClientRect();F.style.transformOrigin=`${b.left+b.width/2-r.left}px ${b.top+b.height/2-r.top}px`;F.classList.add('ex-zoom')}}catch(e){}
- const fs=x.fs,boss=o.t==='boss',word=boss?'บอส!':fs?'โจมตีก่อน!':o.seal?'ผู้ถือผนึก!':o.t==='elite'?'หัวหน้า!':'ต่อสู้!',img=boss?'art/heroes/scarlet_full.webp':exImg(o),nm=boss?'สการ์เล็ต':o.nm||'';
+ const fs=x.fs,boss=o.t==='boss',word=boss?'บอส!':fs?'โจมตีก่อน!':o.seal?'ผู้ถือผนึก!':o.t==='elite'?'หัวหน้า!':'ต่อสู้!',img=boss?exBossImg():exImg(o),nm=boss?exNm('bs'):o.nm||'';
  const d=document.createElement('div');d.className=`ex-tr${boss?' boss':''}${fs?' fs':''}`;d.innerHTML=`<i class="fl"></i><i class="bl b1"></i><i class="bl b2"></i><i class="sp"></i><div class="cd"><img src="${img}" alt=""><div><b>${E(TX(word))}</b><small>${E(TX(nm))}</small></div></div><i class="cv"></i>`;document.body.appendChild(d);
  try{SFX.sword&&SFX.sword();setTimeout(()=>{try{SFX.boom&&SFX.boom()}catch(e){}},380)}catch(e){}
  setTimeout(()=>d.classList.add('out'),1250);setTimeout(()=>d.remove(),1700)}
@@ -179,3 +208,93 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('pointermove',e=>{if(!EXP||e.pointerId!==EXP.id)return;EXP.cx=e.clientX;EXP.cy=e.clientY;if(EXP.stick){const dx=e.clientX-EXP.sx,dy=e.clientY-EXP.sy,d=Math.hypot(dx,dy);EXP.dx=d>8?dx/Math.max(d,44):0;EXP.dy=d>8?dy/Math.max(d,44):0;const k=document.querySelector('#exstick i');if(k){const m=Math.min(30,d);k.style.transform=`translate(${d?dx/d*m:0}px,${d?dy/d*m:0}px)`}}});
  const up=e=>{if(!EXP||e.pointerId!==EXP.id)return;EXP=null;const s=document.getElementById('exstick');if(s){s.classList.remove('on');s.style.left='';s.style.top='';const k=s.querySelector('i');if(k)k.style.transform=''}};
  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);requestAnimationFrame(exFrame)}
+/* ---------------- planets 2-4 (TUM 19 Dec 2026 "ทำทั้ง 3 ดาว") ---------------- */
+/* named places per planet (same shape as JR_PL.ignis in 39w-journey.js; scenes = art/bg/fight/<key>.webp) */
+Object.assign(JR_PL,{
+ zephyra:{bg0:'wind_canyon',
+  fight:[['หมู่บ้านกังหัน','wind_village'],['สะพานเชือก','wind_village'],['ทุ่งหญ้าลมแรง','wind_village'],['ลานธงมนตร์','wind_village'],['หุบเขาลม','wind_canyon'],['ซุ้มหินโค้ง','wind_canyon'],['ผาลมหวน','wind_canyon'],['เกาะลอยฟ้า','wind_towers'],['เสาลมคู่','wind_towers'],['ซากวิหารลม','wind_towers']],
+  elite:[['โรงประกอบโดรน','wind_towers'],['ค่ายนักรบเผ่าลม','wind_village'],['ด่านหอลม','wind_towers']],
+  gate:[['วิหารนาฬิกาลม','wind_towers'],['แท่นพายุหมุน','wind_canyon']],
+  crew:[['กรงบนหน้าผา','wind_canyon'],['ยานชูชีพตก','wind_village']],
+  rest:[['ถ้ำหลบลม','wind_canyon'],['บ้านพักชาวเผ่า','wind_village']],
+  boss:[['หอกังหันเทมเพสต์','wind_towers']]},
+ voltis:{bg0:'thunder_plain',
+  fight:[['เมืองนีออนร้าง','thunder_city'],['ถนนสายเคเบิล','thunder_city'],['จานเรดาร์ยักษ์','thunder_city'],['สถานีไฟฟ้าย่อย','thunder_city'],['ทุ่งผลึกม่วง','thunder_plain'],['หินลอยประจุ','thunder_plain'],['ลานแสงเหนือ','thunder_plain'],['หุบผลึก','thunder_plain'],['ป่าเสาเทสลา','thunder_spires'],['ลานสายฟ้า','thunder_spires']],
+  elite:[['ห้องควบคุมกลาง','thunder_city'],['ป้อมเสาฟ้า','thunder_spires'],['ฐานทัพโดรน','thunder_city']],
+  gate:[['หอนาฬิกาประจุ','thunder_spires'],['วงผลึกเวลา','thunder_plain']],
+  crew:[['ห้องแล็บลับ','thunder_city'],['ยานชูชีพตก','thunder_plain']],
+  rest:[['บังเกอร์ฉุกเฉิน','thunder_city'],['ถ้ำผลึกเงียบ','thunder_plain']],
+  boss:[['หอส่งไฟฟ้า','thunder_spires']]},
+ terra:{bg0:'earth_chasm',
+  fight:[['หุบเหวแผ่นดินเลื่อน','earth_chasm'],['ผาหินเอียง','earth_chasm'],['ลานหินไหว','earth_chasm'],['ทางเดินเจ้าสาว','earth_chasm'],['ป่าหินมอส','earth_jungle'],['น้ำตกเกาะลอย','earth_jungle'],['รากไม้ยักษ์','earth_jungle'],['ชายฝั่งเปลือกหอย','earth_coast'],['แอ่งผลึกอำพัน','earth_coast'],['เสาหินทะเล','earth_coast']],
+  elite:[['ค่ายทหารปู','earth_coast'],['ด่านก้ามเหล็ก','earth_chasm'],['ประตูรังปู','earth_jungle']],
+  gate:[['ซากวิหารหิน','earth_jungle'],['นาฬิกาแดดหิน','earth_coast']],
+  crew:[['กรงเจ้าสาว','earth_jungle'],['ยานชูชีพตก','earth_chasm']],
+  rest:[['ถ้ำหลังน้ำตก','earth_jungle'],['แอ่งน้ำอุ่น','earth_coast']],
+  boss:[['รังราชาปู','earth_chasm']]}});
+/* zone walls for the other planets, drawn on the same canvas as the fire wall (base line y=210 of a 260 px strip). Never one flat colour:
+   every stroke/fill is a gradient or layered glow (TUM 17 Dec rule). When the wall opens its power (pw) fades to a faint trace. */
+const EXTW=[];
+function exThWalls(x,W,dt,now){const L=W.walls||[],lo=typeof LOWG==='function'&&LOWG(),T=now/1000;
+ L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),ww=cv.width,B=210,st=EXTW[i]||(EXTW[i]={p:[],acc:0,pw:exWallOpen(x,i)?0:1,arc:null,at:0});
+  const tg=exWallOpen(x,i)?0:1;st.pw+=(tg-st.pw)*Math.min(1,dt*(tg?3:.9));g.clearRect(0,0,ww,cv.height);if(st.pw<.02&&!st.p.length)return;const pw=st.pw;
+  if(W.th==='wind'){/* storm wall: layered wind ribbons sweeping sideways + leaves */
+   g.globalCompositeOperation='lighter';const n=lo?4:7;
+   for(let k=0;k<n;k++){const y0=B-20-k*24,amp=10+k*3,ph=T*(1.6+k*.23)+k*1.7,gr=g.createLinearGradient(0,0,ww,0);
+    gr.addColorStop(0,'rgba(120,230,255,0)');gr.addColorStop(.2,`rgba(150,240,255,${.35*pw})`);gr.addColorStop(.5,`rgba(240,255,255,${.7*pw})`);gr.addColorStop(.8,`rgba(110,220,210,${.35*pw})`);gr.addColorStop(1,'rgba(120,230,255,0)');
+    for(const [lw,a] of [[14,.25],[6,.55],[2,1]]){g.globalAlpha=a;g.strokeStyle=gr;g.lineWidth=lw*(1-k*.06);g.beginPath();for(let xs=-20;xs<=ww+20;xs+=24){const yy=y0+Math.sin(xs*.012+ph)*amp+Math.sin(xs*.031-ph*1.3)*amp*.4;xs<0?g.moveTo(xs,yy):g.lineTo(xs,yy)}g.stroke()}}
+   st.acc+=dt*(lo?14:30)*pw;while(st.acc>=1&&st.p.length<(lo?30:70)){st.acc--;{const d=Math.random()<.5?1:-1;st.p.push({x:d>0?-10:ww+10,y:B-10-Math.random()*170,v:d*(260+Math.random()*220),t:0,l:6,r:Math.random()*6,s:4+Math.random()*4})}}
+   g.globalCompositeOperation='source-over';for(let j=st.p.length-1;j>=0;j--){const p=st.p[j];p.t+=dt;p.x+=p.v*dt;if(p.x<-20&&p.v<0||p.x>ww+20&&p.v>0||p.t>p.l){st.p.splice(j,1);continue}p.y+=Math.sin(T*6+p.r)*40*dt;
+    g.save();g.translate(p.x,p.y);g.rotate(T*5+p.r);g.globalAlpha=.85*pw;const lg=g.createLinearGradient(-p.s,0,p.s,0);lg.addColorStop(0,'#2f9a6a');lg.addColorStop(.5,'#b8f5a0');lg.addColorStop(1,'#3fbf8a');g.fillStyle=lg;g.beginPath();g.ellipse(0,0,p.s,p.s*.45,0,0,7);g.fill();g.restore()}}
+  else if(W.th==='volt'){/* lightning fence: pylons along the line, live arcs between them (purple glow > pink > white-yellow core) */
+   const sp=180,np=Math.floor(ww/sp)+1;
+   for(let k=0;k<np;k++){const px=k*sp+sp/2;if(px>ww)break;const gr=g.createLinearGradient(px,B-70,px,B+10);gr.addColorStop(0,'#cbb8ff');gr.addColorStop(.5,'#5a3a9a');gr.addColorStop(1,'#1a1030');g.globalAlpha=1;g.fillStyle=gr;g.fillRect(px-6,B-70,12,80);
+    const rg=g.createRadialGradient(px,B-74,1,px,B-74,22);rg.addColorStop(0,`rgba(255,250,200,${pw})`);rg.addColorStop(.4,`rgba(200,120,255,${.7*pw})`);rg.addColorStop(1,'rgba(120,60,255,0)');g.fillStyle=rg;g.beginPath();g.arc(px,B-74,22,0,7);g.fill()}
+   st.at-=dt;if(st.at<=0||!st.arc){st.at=.07;st.arc=[];for(let k=0;k<np-1;k++){const a=k*sp+sp/2,b=a+sp;if(b>ww)break;for(let m=0;m<(lo?1:2);m++){const pts=[];for(let q=0;q<=8;q++)pts.push([a+(b-a)*q/8,B-74+(q&&q<8?(Math.random()-.5)*46:0)+Math.sin(q/8*Math.PI)*18*(m?-1:1)]);st.arc.push(pts)}}}
+   g.globalCompositeOperation='lighter';if(pw>.05)for(const pts of st.arc)for(const [lw,c] of [[12,`rgba(120,50,255,${.28*pw})`],[5,`rgba(230,110,255,${.6*pw})`],[1.8,`rgba(255,250,210,${pw})`]]){g.globalAlpha=1;g.strokeStyle=c;g.lineWidth=lw;g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
+   st.acc+=dt*(lo?20:45)*pw;while(st.acc>=1&&st.p.length<(lo?40:90)){st.acc--;st.p.push({x:Math.random()*ww,y:B-74+(Math.random()-.5)*30,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,t:0,l:.4+Math.random()*.4})}
+   for(let j=st.p.length-1;j>=0;j--){const p=st.p[j];p.t+=dt;if(p.t>p.l){st.p.splice(j,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;const a=1-p.t/p.l,rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,6);rg.addColorStop(0,`rgba(255,255,220,${a})`);rg.addColorStop(.5,`rgba(220,140,255,${.6*a})`);rg.addColorStop(1,'rgba(140,80,255,0)');g.fillStyle=rg;g.fillRect(p.x-6,p.y-6,12,12)}
+   g.globalCompositeOperation='source-over'}
+  else if(W.th==='rock'){/* rockfall curtain: boulders keep dropping onto the line and burst into dust */
+   st.acc+=dt*(lo?9:18)*pw;while(st.acc>=1&&st.p.length<(lo?50:110)){st.acc--;const r=12+Math.random()*18,pts=[];for(let q=0;q<7;q++){const an=q/7*6.283;pts.push([Math.cos(an)*r*(.7+Math.random()*.4),Math.sin(an)*r*(.7+Math.random()*.4)])}st.p.push({k:0,x:Math.random()*ww,y:-30,vy:120+Math.random()*140,r,pts,rot:Math.random()*6,vr:(Math.random()-.5)*4})}
+   const dg=g.createLinearGradient(0,B-60,0,B+30);dg.addColorStop(0,'rgba(200,160,90,0)');dg.addColorStop(.5,`rgba(190,150,90,${.45*pw})`);dg.addColorStop(1,`rgba(120,90,50,${.6*pw})`);g.fillStyle=dg;g.fillRect(0,B-60,ww,90);
+   for(let j=st.p.length-1;j>=0;j--){const p=st.p[j];p.t=(p.t||0)+dt;if(p.k===0){p.vy+=900*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;if(p.y>=B-p.r*.4){st.p.splice(j,1);for(let q=0;q<(lo?3:6);q++)st.p.push({k:1,x:p.x+(Math.random()-.5)*p.r,y:B-6,vx:(Math.random()-.5)*120,vy:-40-Math.random()*60,t:0,l:.7+Math.random()*.5,r:12+Math.random()*16});continue}
+     g.save();g.translate(p.x,p.y);g.rotate(p.rot);const rg=g.createLinearGradient(-p.r,-p.r,p.r,p.r);rg.addColorStop(0,'#c9a56a');rg.addColorStop(.45,'#7a5a3a');rg.addColorStop(1,'#2e2014');g.fillStyle=rg;g.globalAlpha=1;g.beginPath();p.pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();g.lineWidth=2.5;g.strokeStyle='rgba(20,12,6,.9)';g.stroke();g.restore()}
+    else{if(p.t>p.l){st.p.splice(j,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy*=.96;const a=1-p.t/p.l,r=p.r*(1+p.t*1.4),rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r);rg.addColorStop(0,`rgba(225,195,140,${.55*a})`);rg.addColorStop(.6,`rgba(170,130,80,${.3*a})`);rg.addColorStop(1,'rgba(120,90,50,0)');g.fillStyle=rg;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill()}}}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over'})}
+/* planet hazard on the explore map (mirrors the planet's fight move, 01-gdd "ท่าประจำดาว"). Never during the 2.5 s grace after landing / a fight.
+   gust  (Zephyra): arrows warn 1.2 s, then the wind pushes No.37 sideways for 1.8 s (a SPACE dash is not pushed). Every 8 s.
+   bolt  (Voltis):  a purple target follows you 1.5 s, holds 0.5 s, then lightning strikes (radius 88): O₂ −6. Every 7 s.
+   rock  (Terra):   3 shadows (one under you) grow 1.3 s, then rocks land (radius 72): O₂ −6. Every 6.5 s.
+   The first warning on a planet also shows a big banner that says what to do. */
+const EXHZ={root:0},EXHZ_DEF={gust:{every:8,ti:'💨 ลมกระโชก!',sub:'ลมจะผลักไปด้านข้าง · บินสวนลม หรือกด SPACE พุ่งฝ่าลม',goal:'ลมกระโชก ผลักตัวไปด้านข้าง (พุ่งฝ่าได้)',nv:'ลมกระโชกมาแล้ว! บินสวนลมไว้ค่ะ'},
+ bolt:{every:7,ti:'⚡ สายฟ้าล็อกเป้า!',sub:'วงม่วงตามตัวเรา หยุดแล้วฟ้าผ่า · บินออกจากวง ไม่งั้น O₂ −6',goal:'สายฟ้าล็อกเป้า หลบออกจากวงม่วง (โดน O₂ −6)',nv:'วงม่วงล็อกเราอยู่! บินออกก่อนฟ้าผ่าค่ะ'},
+ rock:{every:6.5,ti:'🪨 หินถล่ม!',sub:'เงาดำบนพื้น = หินกำลังตก · บินออกจากเงา ไม่งั้น O₂ −6',goal:'หินถล่ม หลบออกจากเงาบนพื้น (โดน O₂ −6)',nv:'เงาหินอยู่ใต้ตัว! บินหนีเร็วค่ะ'}};
+const exHzK=W=>W&&W.hz||(W&&W.th==='volt'?'bolt':W&&W.th==='rock'?'rock':null);
+function exHzGoal(){const k=exHzK(exWx());return k?`<div class="ex-hzg">⚠ <span>${TX('ภัยดาว:')} <em>${TX(EXHZ_DEF[k].goal)}</em></span></div>`:''}
+function exHzNova(x){const h=x.hz;if(!h||h.ph==='idle')return null;const k=exHzK(exWx());return k?['worried',EXHZ_DEF[k].nv]:null}
+function exHz(x,W,run,dt,now,wd,v){const k=exHzK(W),cv=document.getElementById('exhz');if(!k||!cv)return;const D=EXHZ_DEF[k],T=now/1000;
+ if(EXHZ.root){EXHZ.root=0;x.hz={ph:'idle',t:+EX_Q.get('exhz')||Math.max(4.5,D.every*.7)}/* ?exhz=N: first hazard after N s (testing) */;EXHZ.dirty=1}const h=x.hz||(x.hz={ph:'idle',t:D.every});
+ if(dt>0){h.t-=dt;
+  if(h.ph==='idle'){if(h.t<=0&&!(x.gr>0)){h.ph='warn';h.e=0;if(k==='gust'){h.dir=Math.random()<.5?-1:1;h.t=1.2}else if(k==='bolt'){h.t=1.5;h.x=x.p[0];h.y=x.p[1]}else{h.t=1.3;const a=Math.random()*6.283,sp=[[x.p[0],x.p[1]],[x.p[0]+Math.cos(a)*170,x.p[1]+Math.sin(a)*130],[x.p[0]-Math.cos(a)*150,x.p[1]-Math.sin(a)*140]];h.sp=sp.map(p=>({x:Math.max(40,Math.min(W.w-40,p[0])),y:Math.max(60,Math.min(W.h-40,p[1]))}))}
+    try{JRS.near?JRS.near():SFX.deny&&SFX.deny()}catch(e){}if(!(x.hzs||0)){x.hzs=1;try{bigText(TX(D.ti),'red',TX(D.sub))}catch(e){}}}}
+  else if(k==='gust'){if(h.ph==='warn'&&h.t<=0){h.ph='act';h.t=1.8;try{JRS.dash()}catch(e){}}else if(h.ph==='act'){if(EXD.t<=0)x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+h.dir*EX_SP*.75*dt));if(h.t<=0){h.ph='idle';h.t=D.every}}}
+  else if(k==='bolt'){if(h.ph==='warn'){const f=Math.min(1,dt*5);h.x+=(x.p[0]-h.x)*f;h.y+=(x.p[1]-h.y)*f;if(h.t<=0){h.ph='lock';h.t=.5}}else if(h.ph==='lock'&&h.t<=0){h.ph='act';h.t=.35;exHzHit(x,run,wd,Math.hypot(x.p[0]-h.x,x.p[1]-h.y)<88,h.x,h.y)}else if(h.ph==='act'&&h.t<=0){h.ph='idle';h.t=D.every}}
+  else{if(h.ph==='warn'&&h.t<=0){h.ph='act';h.t=.5;exHzHit(x,run,wd,h.sp.some(p=>Math.hypot(x.p[0]-p.x,x.p[1]-p.y)<72),x.p[0],x.p[1])}else if(h.ph==='act'&&h.t<=0){h.ph='idle';h.t=D.every}}}
+ /* gust overlay lives in the field (screen space) */const gu=document.getElementById('exgust');if(gu){const on=k==='gust'&&h.ph!=='idle';gu.className=`ex-gust${on?' on '+h.ph+(h.dir<0?' l':' r'):''}`}
+ if(k==='gust')return;
+ if(h.ph==='idle'){if(EXHZ.dirty){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);EXHZ.dirty=0}return}
+ EXHZ.dirty=1;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over';
+ if(k==='bolt'){const lock=h.ph==='lock',bl=lock?(Math.sin(T*40)>0?1:.55):1,r=88;
+  if(h.ph!=='act'){const rg=g.createRadialGradient(h.x,h.y,r*.2,h.x,h.y,r);rg.addColorStop(0,`rgba(255,240,160,${.18*bl})`);rg.addColorStop(.7,`rgba(170,80,255,${.28*bl})`);rg.addColorStop(1,'rgba(120,40,255,0)');g.fillStyle=rg;g.beginPath();g.arc(h.x,h.y,r,0,7);g.fill();
+   for(const [lw,c] of [[10,`rgba(130,60,255,${.35*bl})`],[4,`rgba(225,120,255,${.8*bl})`],[1.5,`rgba(255,250,210,${bl})`]]){g.strokeStyle=c;g.lineWidth=lw;g.setLineDash([22,12]);g.lineDashOffset=-T*60;g.beginPath();g.arc(h.x,h.y,r-4,0,7);g.stroke()}g.setLineDash([]);
+   const cr=g.createLinearGradient(h.x-30,h.y,h.x+30,h.y);cr.addColorStop(0,'rgba(220,130,255,0)');cr.addColorStop(.5,`rgba(255,245,200,${bl})`);cr.addColorStop(1,'rgba(220,130,255,0)');g.strokeStyle=cr;g.lineWidth=3;g.beginPath();g.moveTo(h.x-30,h.y);g.lineTo(h.x+30,h.y);g.moveTo(h.x,h.y-30);g.lineTo(h.x,h.y+30);g.stroke()}
+  else{const a=Math.max(0,h.t/.35);if(!h.pts||Math.random()<.5){h.pts=[];for(let q=0;q<=10;q++)h.pts.push([h.x+(q&&q<10?(Math.random()-.5)*70:0),h.y-560+56*q])}g.globalCompositeOperation='lighter';
+   for(const [lw,c] of [[26,`rgba(120,50,255,${.3*a})`],[10,`rgba(230,120,255,${.7*a})`],[3.5,`rgba(255,252,220,${a})`]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();h.pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}
+   const rg=g.createRadialGradient(h.x,h.y,0,h.x,h.y,130*(1.2-a*.4));rg.addColorStop(0,`rgba(255,250,220,${.9*a})`);rg.addColorStop(.4,`rgba(210,120,255,${.5*a})`);rg.addColorStop(1,'rgba(120,50,255,0)');g.fillStyle=rg;g.beginPath();g.arc(h.x,h.y,130,0,7);g.fill();g.globalCompositeOperation='source-over'}}
+ else{/* rock */const r=72;for(const p of h.sp){if(h.ph==='warn'){const f=1-h.t/1.3,rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r*(.6+.4*f));rg.addColorStop(0,`rgba(20,10,4,${.65+.25*f})`);rg.addColorStop(.75,`rgba(40,22,10,${.4*f+.2})`);rg.addColorStop(1,'rgba(40,22,10,0)');g.fillStyle=rg;g.beginPath();g.ellipse(p.x,p.y,r*(.6+.4*f),r*(.45+.3*f),0,0,7);g.fill();
+    const ring=g.createLinearGradient(p.x-r,p.y,p.x+r,p.y);ring.addColorStop(0,'rgba(255,170,80,.1)');ring.addColorStop(.5,`rgba(255,220,140,${.5+.4*Math.sin(T*18)})`);ring.addColorStop(1,'rgba(255,140,60,.1)');g.strokeStyle=ring;g.lineWidth=5;g.beginPath();g.ellipse(p.x,p.y,r,r*.75,0,0,7);g.stroke();
+    /* the rock itself drops in during the last 0.45 s */if(h.t<.45){const d=h.t/.45,ry=p.y-d*420,rr=30+12*(1-d),gr=g.createLinearGradient(p.x-rr,ry-rr,p.x+rr,ry+rr);gr.addColorStop(0,'#d8b47a');gr.addColorStop(.5,'#7a5a3a');gr.addColorStop(1,'#2a1c10');g.fillStyle=gr;g.beginPath();for(let q=0;q<8;q++){const an=q/8*6.283,k2=.8+.2*Math.sin(q*2.3);q?g.lineTo(p.x+Math.cos(an)*rr*k2,ry+Math.sin(an)*rr*k2):g.moveTo(p.x+Math.cos(an)*rr*k2,ry+Math.sin(an)*rr*k2)}g.closePath();g.fill();g.lineWidth=3;g.strokeStyle='#140c06';g.stroke()}}
+   else{const a=Math.max(0,h.t/.5),rr=r*(1.6-a*.6),rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr);rg.addColorStop(0,`rgba(235,205,150,${.7*a})`);rg.addColorStop(.6,`rgba(170,130,80,${.45*a})`);rg.addColorStop(1,'rgba(120,90,50,0)');g.fillStyle=rg;g.beginPath();g.arc(p.x,p.y,rr,0,7);g.fill()}}}}
+function exHzHit(x,run,wd,hit,px,py){try{SFX.boom?SFX.boom():JRS.hit()}catch(e){}if(!hit){exPop(wd,px,py-80,TX('หลบได้!'),'#8ff0ff');return}
+ run.o2=Math.max(0,run.o2-6);try{JRS.hit()}catch(e){}exPop(wd,x.p[0],x.p[1]-90,'O₂ −6','#ff6a5a');const me=document.getElementById('exme');if(me){me.classList.remove('hurt');void me.offsetWidth;me.classList.add('hurt')}}
