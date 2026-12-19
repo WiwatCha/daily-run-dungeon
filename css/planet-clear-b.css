@@ -1,0 +1,59 @@
+/* PLANET CLEAR, UI Guideline 19 Dec 2026 style B (TUM OK 20:49). Mockup: /mnt/project-files/ui-guideline-v2/mock-4/v2/clear-*.jpg
+   --ta/--tb/--tc = captain aura colours (planet element colour mixes). Shadows by meaning: player #3d4a8f, primary #9a5a10. */
+.pcb{--u:min(calc(100vw / 1920),calc(100vh / 1080));--ink:#0b0716;--cream:#fff4dc;position:fixed;inset:0;z-index:40;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,#2b1747,#1d1236 55%,#170e2c);color:#141022;font-family:Kanit,sans-serif}
+@property --pca{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes pcaura{to{--pca:360deg}}
+.pcb-glow{position:absolute;left:-10vw;bottom:-10vh;width:60vw;height:110vh;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--ta) 55%,transparent) 0%,color-mix(in srgb,var(--tc) 30%,transparent) 32%,color-mix(in srgb,var(--tb) 14%,transparent) 50%,transparent 66%)}
+.pcb-glow::before{content:'';position:absolute;left:18%;right:18%;top:14%;bottom:10%;border-radius:50%;background:conic-gradient(from var(--pca),var(--ta),var(--tb),var(--tc),var(--ta));filter:blur(60px);opacity:.62;animation:pcaura 7s linear infinite}
+.pcb-hero{position:absolute;left:0;bottom:0;height:96vh;max-width:44vw;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ta) 70%,transparent)) drop-shadow(8px 0 0 var(--ink))}
+.pcb-mvp{position:absolute;left:3vw;bottom:5vh;width:38vw;display:flex;align-items:center;gap:calc(14*var(--u));z-index:2}
+.pcb-mvp>img{width:calc(92*var(--u));height:calc(92*var(--u));border-radius:50%;border:4px solid var(--ink);object-fit:cover;object-position:50% 8%;background:#3a2a20;box-shadow:5px 5px 0 #3d4a8f;flex:none}
+.pcb-bub{position:relative;background:var(--cream);border:4px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 #3d4a8f;padding:calc(10*var(--u)) calc(16*var(--u));font:600 calc(20*var(--u))/1.3 Kanit,sans-serif;transform:rotate(.8deg)}
+.pcb-bub small{display:block;font:700 calc(13*var(--u)) 'Chakra Petch',Kanit,sans-serif;color:#b0700a;letter-spacing:.04em}
+.pcb-bub::before{content:'';position:absolute;left:-18px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.pcb-bub::after{content:'';position:absolute;left:-10px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:9px solid var(--cream);border-left:0}
+.pcb-in{position:absolute;left:44vw;right:3vw;top:5vh;bottom:5vh;display:flex;flex-direction:column;justify-content:space-between;gap:calc(24*var(--u));z-index:3}
+.pcb-top{display:flex;align-items:flex-start;gap:calc(24*var(--u))}
+.pcb-tag{display:inline-block;padding:calc(6*var(--u)) calc(18*var(--u));border:4px solid var(--ink);border-radius:12px;background:#ffd466;font:800 calc(22*var(--u)) Kanit,sans-serif;box-shadow:5px 5px 0 #9a5a10;transform:rotate(-1.5deg)}
+.pcb-h1{margin:calc(12*var(--u)) 0 calc(4*var(--u));font:800 calc(76*var(--u))/1.1 Kanit,sans-serif;color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),5px 6px 0 #3d4a8f}
+.pcb-sub{margin:0;font:600 calc(24*var(--u)) Kanit,sans-serif;color:#e6ddff}
+.pcb-rank{margin-left:auto;flex:none;width:calc(200*var(--u));height:calc(200*var(--u));display:grid;place-content:center;text-align:center;background:linear-gradient(170deg,#ffe58a,#ffc93c 55%,#ffad2e);border:5px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 #9a5a10;transform:rotate(3deg)}
+.pcb-rank b{display:block;font:800 calc(120*var(--u))/.9 'Chakra Petch',sans-serif}.pcb-rank small{font:800 calc(22*var(--u)) Kanit,sans-serif}
+.pcb-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(20*var(--u));position:relative;z-index:2}
+.pcb-card{background:var(--cream);border:4px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 #3d4a8f;padding:calc(24*var(--u)) calc(22*var(--u));min-width:0}
+.pcb-card:nth-child(odd){transform:rotate(-1deg)}.pcb-card:nth-child(even){transform:rotate(1deg)}
+.pcb-card small{display:block;font:700 calc(21*var(--u)) Kanit,sans-serif;color:#5a5068}
+.pcb-card b{display:block;font:700 calc(70*var(--u))/1.1 'Chakra Petch',sans-serif;white-space:nowrap}.pcb-card b.hp{color:#0f9a6a}
+.pcb-card span{font:600 calc(18*var(--u)) Kanit,sans-serif;color:#5a5068}
+.pcb-rwa{position:relative;isolation:isolate}
+.pcb-rwa::before{content:'';position:absolute;inset:calc(-26*var(--u)) calc(-30*var(--u));z-index:-1;border-radius:40px;background:conic-gradient(from var(--pca),#ffd466,#ffae2b,#ff7a59,#b975ff,#4fe3ff,#2cf5ac,#ffd466);filter:blur(26px);opacity:.85;animation:pcaura 4s linear infinite}
+.pcb-rwa::after{content:'';position:absolute;inset:-6px;z-index:-1;border-radius:14px;background:radial-gradient(ellipse at 30% 50%,rgba(255,212,102,.55),rgba(255,174,43,.15) 55%,transparent 75%);filter:blur(10px)}
+.pcb-rw{position:relative;display:flex;align-items:center;gap:calc(26*var(--u));padding:calc(28*var(--u)) calc(30*var(--u));background:linear-gradient(165deg,#28306a,#1b2150);color:#fff;border:4px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 #3d4a8f;transform:rotate(-.5deg)}
+.pcb-tro{flex:none;width:calc(110*var(--u));height:calc(110*var(--u));border-radius:18px;border:4px solid var(--ink);background:#ffd466;display:grid;place-items:center;font-size:calc(44*var(--u));box-shadow:4px 4px 0 #9a5a10}
+.pcb-sc small{display:block;font:700 calc(20*var(--u)) Kanit,sans-serif;color:#c7cdf2}.pcb-sc b{font:700 calc(90*var(--u))/1 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 0 18px rgba(255,212,102,.8),0 0 4px rgba(255,212,102,.6)}
+.pcb-got{margin-left:auto;display:flex;gap:calc(14*var(--u))}
+.pcb-chip{display:inline-flex;align-items:center;gap:8px;padding:calc(12*var(--u)) calc(24*var(--u));border:3px solid var(--ink);border-radius:99px;background:var(--cream);color:#141022;font:700 calc(36*var(--u)) 'Chakra Petch',Kanit,sans-serif;box-shadow:4px 4px 0 #3d4a8f;white-space:nowrap}
+.pcb-chip i{font-style:normal;display:inline-grid;place-items:center;width:1.1em;height:1.1em}.pcb-chip i img,.pcb-chip i svg{width:100%;height:100%}
+.pcb .pcb-acts{margin-top:0;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:calc(20*var(--u));position:relative;z-index:2}
+.pcb .pcb-b{display:flex;align-items:center;justify-content:center;gap:12px;height:calc(96*var(--u));padding:0 12px;border:4px solid var(--ink);border-radius:14px;background:var(--cream);color:#141022;font:700 calc(24*var(--u)) Kanit,sans-serif;box-shadow:6px 6px 0 #3d4a8f;cursor:pointer;transition:transform 130ms;white-space:nowrap}
+.pcb .pcb-b.main{background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14);font:800 calc(30*var(--u)) Kanit,sans-serif;box-shadow:7px 7px 0 #9a5a10}.pcb .pcb-b kbd{flex:none}
+.pcb .pcb-b:hover,.pcb .pcb-b:focus-visible{transform:translateY(-4px);outline:none}
+.pcb-b kbd{font:700 calc(13*var(--u)) 'Chakra Petch',sans-serif;padding:2px 7px;border-radius:5px;background:#141022;color:#fff}
+@media (orientation:landscape) and (max-height:600px){.pcb{--u:min(calc(100vw / 1600),calc(100vh / 880))}.pcb-in{top:3vh;bottom:3vh;gap:calc(14*var(--u))}.pcb-h1{font-size:calc(64*var(--u));white-space:nowrap}.pcb-rank{width:calc(160*var(--u));height:calc(160*var(--u))}.pcb-rank b{font-size:calc(96*var(--u))}.pcb-rw{padding:calc(16*var(--u)) calc(24*var(--u))}.pcb .pcb-b{height:calc(84*var(--u));font-size:calc(28*var(--u))}.pcb .pcb-b.main{font-size:calc(32*var(--u))}.pcb-b kbd{display:none}.pcb-mvp{display:none}.pcb-card span{display:none}.pcb-card{padding:calc(16*var(--u)) calc(14*var(--u))}.pcb-card b{font-size:calc(60*var(--u))}}
+@media (orientation:portrait){
+ .pcb{--u:1px;overflow-y:auto}
+ .pcb-glow{width:100vw;height:55vh;left:-10vw;bottom:auto;top:0}
+ .pcb-hero{height:36vh;left:-6vw;bottom:auto;top:15vh;max-width:none}
+ .pcb-mvp{display:none}
+ .pcb-in{left:14px;right:14px;top:16px;bottom:14px;gap:12px;justify-content:flex-end}
+ .pcb-top{position:absolute;top:0;right:0;left:0;flex-direction:column;gap:0;align-items:flex-end;text-align:right}
+ .pcb-tag{font-size:15px;padding:3px 10px}.pcb-h1{font-size:34px;margin:8px 0 2px}.pcb-sub{font-size:14px}
+ .pcb-rank{position:absolute;right:0;top:140px;width:104px;height:104px;margin:0}.pcb-rank b{font-size:60px}.pcb-rank small{font-size:13px}
+ .pcb-stats{grid-template-columns:1fr 1fr;gap:12px}.pcb-card{padding:8px 12px}.pcb-card small{font-size:14px}.pcb-card b{font-size:32px}.pcb-card span{font-size:12px}
+ .pcb-rwa{margin-top:6px}.pcb-rwa::before{inset:-8px -10px;filter:blur(10px);opacity:.75}.pcb-rwa::after{inset:-3px;filter:blur(5px)}
+ .pcb-rw{padding:10px 12px;gap:10px;flex-wrap:wrap}.pcb-tro{width:52px;height:52px;font-size:26px}.pcb-sc b{font-size:38px}.pcb-sc small{font-size:14px}.pcb-got{margin-left:0;width:100%}.pcb-chip{font-size:20px;flex:1;padding:6px 12px}
+ .pcb .pcb-acts{grid-template-columns:1fr 1fr;gap:12px;margin-top:0}.pcb .pcb-b{height:56px;font-size:16px}.pcb .pcb-b.main{grid-column:1/-1;height:64px;font-size:22px}.pcb-b kbd{display:none}
+}
+@media (orientation:portrait) and (max-height:700px){.pcb-hero{height:30vh;top:13vh}.pcb-rank{top:112px;width:54px;height:54px;border-radius:12px}.pcb-rank b{font-size:30px}.pcb-rank small{font-size:10px}.pcb-stats,.pcb .pcb-acts{gap:9px}.pcb-in{gap:9px}.pcb-card b{font-size:26px}.pcb-card span{display:none}.pcb-sc b{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.pcb-glow::before,.pcb-rwa::before{animation:none}}
+html.low .pcb-glow::before,html.low .pcb-rwa::before{animation:none}

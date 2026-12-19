@@ -84,7 +84,7 @@
 .bridge.bb .bb-bl .br-cap .k{display:block;font-size:calc(14*var(--u))}
 .bridge.bb .bb-bl .br-cap .n{display:block;font-size:calc(46*var(--u))}
 .bridge.bb .bb-bl .br-load{display:flex;gap:12px;margin:0}
-.bridge.bb .bb-bl .br-gun,.bridge.bb .bb-bl .br-capt{min-height:calc(52*var(--u));font-size:calc(18*var(--u));padding:0 calc(16*var(--u))}
+.bridge.bb .bb-bl .br-gun,.bridge.bb .bb-bl .br-capt{min-height:max(36px,calc(52*var(--u)));font-size:calc(18*var(--u));padding:0 calc(16*var(--u))}
 .bridge.bb .br-nova[data-who=cap]{--c-border:linear-gradient(135deg,#ffd0a8 0%,#ff8a3d 45%,rgba(255,138,61,.4) 100%);--c-fill:linear-gradient(160deg,rgba(48,20,12,.95) 0%,rgba(8,8,20,.97) 100%)}
 .bridge.bb .br-nova[data-who=c37]{--c-border:linear-gradient(135deg,#e5d4ff 0%,#b975ff 45%,rgba(185,117,255,.4) 100%);--c-fill:linear-gradient(160deg,rgba(30,16,56,.95) 0%,rgba(8,8,22,.97) 100%)}
 
@@ -96,7 +96,7 @@
  .bridge.bb{--u:1px}
  .bb-hd{left:14px;top:calc(12px + var(--sat,0px));gap:10px}.bb-h1{font-size:28px}.bb-st{font-size:12px;padding:3px 8px}
  .bb-tools{right:14px;left:14px;top:calc(56px + var(--sat,0px));justify-content:flex-end;gap:8px}
- .bridge.bb .bb-chip{font-size:15px;padding:3px 10px;min-height:34px}.bridge.bb .bb-sq{width:36px}.bb-ic{width:22px;height:22px;font-size:12px}
+ .bridge.bb .bb-chip{font-size:15px;padding:3px 10px;min-height:36px}.bridge.bb .bb-sq{width:36px}.bb-ic{width:22px;height:22px;font-size:12px}
  .bb-say{display:none}
  .bridge.bb .br-stage{inset:auto 0 auto 0;top:calc(96px + var(--sat,0px));height:calc(100% - 96px - var(--sat,0px) - 430px - var(--sab,0px))}
  .bb-nav{left:14px;right:14px;width:auto;top:auto;bottom:calc(206px + var(--sab,0px));grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -134,3 +134,5 @@ html.low .bb-b::before,html.low .bb-b::after,html.low .bb-mis.first .bb-go{anima
  .bridge.bb .br-stage{height:calc(100% - 96px - 390px)}
 }
 @media (orientation:portrait){.bb-mt b{font-size:20px}.bridge.bb .bb-go{padding:0 10px}}
+/* phone sideways: every tap target at least 36px (tools/layout/check.mjs) */
+@media (orientation:landscape) and (max-height:600px){.bridge.bb .bb-tools .br-mus,.bridge.bb .bb-chip.bb-sq{min-height:36px;min-width:36px}.bridge.bb .bb-bl .br-gun,.bridge.bb .bb-bl .br-capt{min-height:36px}}
