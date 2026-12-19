@@ -346,7 +346,8 @@ function hudTick(){const s=A,d=s.dom,p=s.ship,pct=Math.min(100,s.t/CFG.dur*100),
  if(s.hudCls!==cls){s.hudCls=cls;d.buff.className=cls}if(s.hudTxt!==txt){s.hudTxt=txt;d.buff.textContent=txt}hud()}
 
 /* ---------- main loop ---------- */
-function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);const raw=Math.min(.04,(now-s.last)/1000);s.last=now;if(s.hid)return;
+function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);const raw0=(now-s.last)/1000,raw=Math.min(.04,raw0);s.last=now;
+ if(s.t3){s.t3m=s.t3m||(window.tfxMeter&&window.tfxMeter());if(s.t3m&&s.t3m(raw0)){try{s.t3.dispose()}catch(e){}s.t3=null}}/* 3D too slow on this device: 2D space from here on (39x-three.js) */if(s.hid)return;
  if(s.stop>0){s.stop-=raw;draw();return}
  const play=s.state==='playing',dt=play?raw:raw*.35,p=s.ship,W=s.W,H=s.H,fin=s.t>=CFG.p3,spd=fin?1.85:p.od>0?1.55:1;
  const wx=s.wind&&s.wind.act>0?s.wind.dir*(260+0)*dt:0;

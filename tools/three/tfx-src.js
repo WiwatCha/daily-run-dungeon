@@ -266,7 +266,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
  const getFire=i=>{let f=fires.get(i);if(!f){const vent=new Mesh(vG,ventMat());vent.rotation.x=-Math.PI/2;const fl=new Mesh(fG,flameMat(i*3.7+1.3));const fl2=new Mesh(fG,flameMat(i*5.1+9.2));S.add(vent,fl,fl2);f={vent,fl,fl2};fires.set(i,f)}return f};
  const gates=o.gates.map(g=>{const grp=new Group(),tex=loader.load(g.src);tex.colorSpace=SRGBColorSpace;
   const tube=new Mesh(new CylinderGeometry(1,.55,3.2,40,1,true),swirlMat(g.c[0],g.c[2]));tube.rotation.x=Math.PI/2;tube.position.z=-1.6;/* depth: the rift is a tunnel you can see into */
-  const disc=new Mesh(new CircleGeometry(.56,40),new MeshBasicMaterial({map:tex,fog:false}));disc.position.z=-3.15;
+  const disc=new Mesh(new CircleGeometry(.56,40),new MeshBasicMaterial({map:tex,fog:false,transparent:true}));disc.position.z=-3.15;
   const rim=new Mesh(new PlaneGeometry(2.9,2.9),riftMat(g.c[0],g.c[1],g.c[2]));rim.position.z=.02;
   const mouth=new Mesh(new CircleGeometry(.98,40),new ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:1}},vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`uniform float uA;varying vec2 vU;void main(){float r=length(vU);gl_FragColor=vec4(0.04,0.,.08,smoothstep(.2,1.,r)*.55*uA);}`}));
@@ -308,7 +308,7 @@ function flight(host,o){/* o:{gates:[{fx,src,c:[c1,c2,c3]}]} */
   /* gates: arrive at the hero row exactly when the flight ends (jrGateHit at t=dur) */
   const gz=-(dur-t)*VZ,rx=Math.min(2*L/(gts.length+1)*.42,L*.36);const out=[];
   gates.forEach((G,i)=>{G.grp.visible=gz>-70;G.grp.position.set(X(gts[i].fx),rx*.55,Math.min(gz,1));G.grp.scale.setScalar(rx);
-   const fa=Math.min(1,Math.max(0,(gz+70)/16));G.rim.material.uniforms.uT.value=t+i;G.rim.material.uniforms.uA.value=fa;G.tube.material.uniforms.uT.value=t;G.tube.material.uniforms.uA.value=fa;G.mouth.material.uniforms.uA.value=fa;
+   const fa=Math.min(1,Math.max(0,(gz+70)/16));G.rim.material.uniforms.uT.value=t+i;G.rim.material.uniforms.uA.value=fa*(w!=null?Math.max(0,1-w/.5):1);/* TUM 19 Dec: rings melt away in the warp (blur + flash take over) */const fo=w==null?1:gts[i]!==st.wg?Math.max(0,1-w/.4):Math.max(0,1-Math.max(0,w-.3)/.3);/* in the warp the other gates fade at once, the chosen one hands over to the soft 2D opening + blur (jrWarpFx) */G.disc.material.opacity=fo;if(fo<=0)G.grp.visible=false;G.tube.material.uniforms.uT.value=t;G.tube.material.uniforms.uA.value=fa*fo;G.mouth.material.uniforms.uA.value=fa*fo;
    G.rim.lookAt(cam.position.x,G.grp.position.y,cam.position.z+10);
    const b=proj(G.grp.position.x,G.grp.position.y-rx*1.02,G.grp.position.z),tp=proj(G.grp.position.x,G.grp.position.y+rx,G.grp.position.z);out.push({x:b.x,y:b.y,ry:Math.abs(b.y-tp.y)/2,vis:gz>-40&&b.z<1})});
   /* embers stream past and rise */const pa=emb.geometry.attributes.position,arr=pa.array,dt=(st._dt||.016),adv=(VZ*.9)*dt*(w!=null?3:1);
