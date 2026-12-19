@@ -220,7 +220,7 @@ const hPips=(hp,mx)=>`<i class="hpips ${hp<=Math.max(1,mx*.25)?'low':''}">${Arra
 // TUM 14 Dec: event choices with no effect in Star Hoard (clone data +1, team gauge +40, team attack +1) are cut.
 // An event left with no choice is never picked for new maps (ev.off); an old saved map that still points at it gets one plain "walk on".
 if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
-if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'ข้อมูลโคลนบางส่วนถูกส่งต่อ: ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)',DEATH[2][2]];
+if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ',DEATH[2][2]];/* TUM 19 Dec: no "data carried over" talk on death (Star Hoard has no per-death carry-over; only +1 HP pip every 5 bodies) */
 // TUM 14 Dec: Med Bay (ARK) no longer equals Body Suit. Lv1+: heal 1 HP pip on reaching floor 5 and on stepping onto the boss (Lv3+: 2 pips)
 const hMedHeal=()=>{const lv=(P.ship&&P.ship.med)||0;return lv<1?0:lv>=3?2:1};
 function hMedStep(run,k,n){if(!HOARD||!run||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
@@ -267,8 +267,10 @@ if(typeof I18N!=='undefined'){const T={
  'ช่อง':['pips','マス','格'],'ช่องเลือด':['HP pips','HPマス','HP格'],'ช่องเลือดในไฟต์':['HP pips in fights','戦闘中のHPマス','战斗中的HP格'],
  'HP -1 ช่อง':['HP -1 pip','HP-1マス','HP-1格'],'เดินผ่านไป':['Walk on','通り過ぎる','直接走过'],'ไปต่อ':['Move on','先へ進む','继续前进'],'❤ ข้อมูลโคลน +1 แต่ HP -1 ช่อง':['❤ Clone Data +1 but HP -1 pip','記憶の欠片+1、ただしHP-1マス','记忆碎片+1，但HP-1格'],'❤ ข้อมูลโคลน +1':['❤ Clone Data +1','記憶の欠片+1','记忆碎片+1'],
  'HP -1 ช่อง แต่เกจทีม +40':['HP -1 pip but team gauge +40','HP-1マス、ただしチームゲージ+40','HP-1格，但队伍槽+40'],'ได้Galaxy Coin +40 แต่ HP -1 ช่อง':['Galaxy Coins +40, but HP -1 pip','ギャラクシーコイン+40、ただしHP-1マス','银河币+40，但HP-1格'],
- 'ข้อมูลโคลนบางส่วนถูกส่งต่อ: ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)':['Some clone data was carried over: +1 HP pip every 5 bodies (max +2).','クローンデータの一部を引き継ぎました：5体ごとにHP+1マス（最大+2）','部分克隆数据已继承：每5具身体HP+1格（最多+2）'],
- 'ชุบชีวิต HP 50%':['Revive at 50% HP','HP50%で復活','以50% HP复活'],'1 ครั้ง/รัน':['once per run','1ラン1回','每局1次'],'หุ่นฝึกซ้อม':['Training Dummy','訓練用ダミー','训练假人'],
+ 'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ':['Every Galaxy Coin you picked up is still here. Upgrade your blade before you drop in again!','集めたGalaxy Coinはそのまま残っています。次の出撃の前にブレードを強化しましょう！','收集到的Galaxy Coin都还在哦。再次出击前先去升级光剑吧！'],
+ 'ช่องเลือดโบนัส':['Bonus HP pips','ボーナスHPマス','额外HP格'],'อีก {n} ร่าง → +1 ช่อง':['{n} more bodies → +1 pip','あと{n}体 → +1マス','再{n}具身体 → +1格'],'เต็มแล้ว (สูงสุด +2)':['Maxed (+2)','最大（+2）','已满（+2）'],'ได้ +1 ช่องร่างนี้!':['+1 pip this body!','この体で+1マス！','本具身体+1格！'],
+ '· ตายแล้วจะกลับมาเป็น Version ถัดไป ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)':['· Die and you return as the next Version. Every 5 bodies: +1 HP pip (max +2)','· 倒れると次のVersionで復活。5体ごとにHP+1マス（最大+2）','· 阵亡后以下一个Version回归。每5具身体HP+1格（最多+2）'],'เลือดโบนัส':['Bonus HP','ボーナスHP','额外HP'],
+'ชุบชีวิต HP 50%':['Revive at 50% HP','HP50%で復活','以50% HP复活'],'1 ครั้ง/รัน':['once per run','1ラン1回','每局1次'],'หุ่นฝึกซ้อม':['Training Dummy','訓練用ダミー','训练假人'],
  'ติดได้ 3 คน':['3 slots','3人まで','最多3人'],'ทีมติดตัว':['Active Squad','出撃メンバー','出战队伍'],'ลูกเรือแต่ละคนให้พลังพิเศษกับวงดาว 1 อย่าง':['Each crew member gives your star ring 1 special power','乗組員はそれぞれ星の輪に特殊能力を1つ与える','每名船员为星环提供1种特殊能力'],
  'ยังไม่มีลูกเรือติดตัว':['No crew equipped yet','乗組員が未設定','尚未装备船员'],'ท่าไม้ตายวงดาว':['Star Ring Ultimate','星の輪の必殺技','星环必杀技'],'PERFECT ครบ 6 ครั้ง แล้วกด Q หรือปุ่มท่าไม้ตาย':['After 6 PERFECTs, press Q or the Ultimate button','PERFECT6回でQか必殺技ボタン','6次PERFECT后按Q或必杀技按钮'],
  'แตะกัปตันด้านล่างเพื่อเลือก':['Tap a captain below to choose','下のキャプテンをタップして選択','点击下方队长进行选择'],'กัปตันปลดล็อกเมื่อเคลียร์ดาวอิกนิส':['Captains unlock after clearing Ignis','キャプテンはイグニスクリアで解放','通关伊格尼斯后解锁队长'],
