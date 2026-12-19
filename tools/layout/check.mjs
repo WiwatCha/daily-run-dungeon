@@ -49,7 +49,8 @@ const MEASURE=({minTap,mobile,scr})=>{
  const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
  const err=err0,R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
-  if(r.left<-T||r.top<-T||r.right>vw+T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
+  const hs=e.parentElement&&getComputedStyle(e.parentElement).overflowX==='auto';/* items in a sideways-swipe row may sit past the edge */
+  if(!hs&&(r.left<-T||r.right>vw+T)||r.top<-T||r.bottom>(sy?scroll.scrollHeight:vh)+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
   if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
   // children (text, icons) must stay inside their box
   e.querySelectorAll('*').forEach(c=>{if(!vis(c)||c.closest('[aria-hidden=true]')||c.tagName==='IMG'||getComputedStyle(c).position==='fixed'||c.closest(BOX)!==e&&c!==e)return;const q=c.getBoundingClientRect();if(q.left<r.left-2||q.right>r.right+2||q.top<r.top-2||q.bottom>r.bottom+2)err.push(`spills ${name(c)} out of ${name(e)}`)});

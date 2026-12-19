@@ -1,6 +1,6 @@
 # Three.js experiment (TUM 17 Dec 2026)
 
-Off by default. `?three=1` turns it on for the browser tab (`?three=0` off). `html.low` (weak phones) never loads it.
+On by default (TUM 19 Dec). `?three=0` = 2D for the tab, `?three=1` = 3D with no auto fallback. `html.low` (weak phones) never loads it. Under 30 fps for ~2.4 s the scene drops to 2D and the device is remembered (localStorage `drf-3dslow`, cleared by `?three=1`).
 
 - `tools/three/tfx-src.js`: the three scenes (star-map globes, journey flight, warp background). Source of truth.
 - `lib/tfx.min.js`: built bundle (Three.js r187, only the parts used, ~560 KB / ~145 KB gzip). Loaded lazily by `js/src/39x-three.js` only when the flag is on.

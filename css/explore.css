@@ -154,3 +154,29 @@
 @keyframes exTrCd{0%{opacity:0;transform:translate(-50%,-50%) rotate(-2deg) scale(2.6)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}}
 @media (max-aspect-ratio:21/20){.ex-tr .cd{gap:12px;padding:10px 18px 10px 10px}.ex-tr .cd img{width:110px;height:110px}.ex-tr .cd b{font-size:40px}.ex-tr .cd small{font-size:20px}.ex-wall .ex-tg{font-size:22px}}
 @media (prefers-reduced-motion:reduce){#exf.ex-zoom{transform:none}.ex-tr .bl,.ex-tr .cd{animation-duration:.01s}}
+/* planets 2-4 (TUM 19 Dec): zone wall looks per planet (fire = default above) */
+.ex-wall.th-wind .lava{background:linear-gradient(180deg,rgba(150,240,255,0) 0%,rgba(150,240,255,.55) 25%,#e8ffff 50%,rgba(120,225,205,.6) 72%,rgba(120,225,205,0) 100%);box-shadow:0 0 30px 12px rgba(140,235,255,.35)}
+.ex-wall.th-volt .lava{background:linear-gradient(180deg,rgba(140,70,255,0) 0%,#7a3cff 22%,#e07aff 42%,#fff6c0 52%,#e07aff 62%,#6a2cff 80%,rgba(140,70,255,0) 100%);box-shadow:0 0 34px 14px rgba(160,80,255,.5)}
+.ex-wall.th-rock .lava{background:linear-gradient(180deg,rgba(150,110,60,0) 0%,#6a4a2a 22%,#c9a060 46%,#f0d79a 52%,#a07840 64%,#4a3018 82%,rgba(80,50,25,0) 100%);box-shadow:0 0 26px 10px rgba(200,150,80,.35)}
+.ex-wall.th-wind .ex-tg{background:#0f4a5a}.ex-wall.th-volt .ex-tg{background:#3a1466}.ex-wall.th-rock .ex-tg{background:#4a2e12}
+.ex-wall.open .ex-tg{background:#1c5a32}
+.ex-mw.th-wind{background:linear-gradient(90deg,#8ff0ff,#ffffff,#6fe0c8);box-shadow:0 0 6px #8ff0ff}
+.ex-mw.th-volt{background:linear-gradient(90deg,#7a3cff,#fff6c0,#e07aff);box-shadow:0 0 6px #b070ff}
+.ex-mw.th-rock{background:linear-gradient(90deg,#6a4a2a,#f0d79a,#a07840);box-shadow:0 0 6px #c9a060}
+/* planet hazards: world canvas under the fog; gust arrows over the field */
+.ex-hz{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
+.ex-hzg{display:flex;gap:10px;color:#ffb0a0}.ex-hzg em{font-style:normal;color:#fff3d6}
+.ex-gust{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden}
+.ex-gust.on{opacity:1}
+.ex-gust i{position:absolute;left:0;width:30%;height:7px;border-radius:50%;background:linear-gradient(90deg,rgba(150,240,255,0),rgba(190,250,255,.35) 35%,rgba(255,255,255,.85) 75%,rgba(140,230,220,0));filter:blur(.6px) drop-shadow(0 0 8px rgba(150,240,255,.7))}
+.ex-gust i::after{content:'›››';position:absolute;right:6%;top:50%;transform:translateY(-52%);font:900 30px/1 var(--k-ui,Kanit),sans-serif;background:linear-gradient(90deg,#bff6ff,#ffffff,#7fe8d0);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px rgba(15,74,90,.8);filter:drop-shadow(0 0 6px rgba(150,240,255,.9))}
+.ex-gust i:nth-child(1){top:9%;width:26%}.ex-gust i:nth-child(2){top:24%;width:34%}.ex-gust i:nth-child(3){top:41%;width:22%}.ex-gust i:nth-child(4){top:55%;width:30%}.ex-gust i:nth-child(5){top:71%;width:24%}.ex-gust i:nth-child(6){top:86%;width:32%}
+.ex-gust.on i{animation:exGustR 1s linear infinite}.ex-gust.on i:nth-child(2){animation-delay:-.55s}.ex-gust.on i:nth-child(3){animation-delay:-.2s}.ex-gust.on i:nth-child(4){animation-delay:-.75s}.ex-gust.on i:nth-child(5){animation-delay:-.4s}.ex-gust.on i:nth-child(6){animation-delay:-.9s}
+.ex-gust.on.l i{animation-name:exGustL}.ex-gust.l i{transform:scaleX(-1)}
+.ex-gust.warn i{opacity:.55;animation-duration:1.6s}
+.ex-gust.act i{opacity:1;height:10px}
+@keyframes exGustR{from{transform:translateX(-110%) translateY(0)}50%{transform:translateX(160%) translateY(-10px)}to{transform:translateX(340%) translateY(4px)}}
+@keyframes exGustL{from{transform:translateX(340%) translateY(0) scaleX(-1)}50%{transform:translateX(120%) translateY(-10px) scaleX(-1)}to{transform:translateX(-110%) translateY(4px) scaleX(-1)}}
+.ex-me.hurt{animation:exHurt .45s}
+@keyframes exHurt{0%,100%{translate:0 0}20%{translate:-10px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}}
+@media (prefers-reduced-motion:reduce){.ex-gust.on i{animation-duration:3s}}
