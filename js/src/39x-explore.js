@@ -78,6 +78,8 @@ const exBw=x=>Math.min(30,5*x.o.filter(o=>o.done&&['fight','elite','gate'].inclu
 /* this planet's EXW entry, its names, and the boss picture (Terra's boss is the crab, not the captain: PLANETS[].bfoe) */
 const exWx=()=>EXW[PLANETS[S.run.pi].id]||EXW.ignis,exNm=k=>exWx().nm[k];
 const exBossImg=()=>{const pl=PLANETS[S.run.pi];return pl.bfoe?`art/foes/${pl.bfoe}.webp`:`art/heroes/${pl.boss}_full.webp`};
+/* TUM 19 Dec: the boss point shows the boss's face (captain portrait "ready", or the monster for Terra) so you know who waits there */
+const exBossFace=()=>{const pl=PLANETS[S.run.pi];return pl.bfoe?`art/foes/${pl.bfoe}.webp`:`art/captains/${pl.boss}/ready.webp`};
 function exWallsHtml(x,W){return'<svg width="0" height="0" style="position:absolute"><filter id="exturb" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>'+(W.walls||[]).map((w,i)=>{const op=exWallOpen(x,i),fresh=op&&(x.wsh||0)<i+1;return`<div class="ex-wall th-${W.th||'fire'}${op?' open':''}${fresh?' opening':''}" data-w="${i}" style="top:${w}px;width:${W.w}px"><span class="lava"></span><canvas class="ex-fire" width="${W.w}" height="260"></canvas><b class="ex-tg">${op?'✓ '+TX(W.nm.wallOff):W.nm.wi+' '+TX(W.nm.wall)+` · ${TX('ทำลายผนึก')} ${exSeals(x)}/${i+1} ${TX('ดวง')}`}</b></div>`}).join('')}
 const EXI={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['?','ห้องขังลูกเรือ'],rest:['✚','ค่ายพัก'],chest:['🎁','หีบเสบียง'],rift:['⇪','ทางลัด'],core:['✦','จุดอ่อนบอส'],boss:['☠','บอส']};
 function exReveal(x){const fw=x.fw,f=x.fog.split(''),cx=x.p[0]/EX_FC,cy=x.p[1]/EX_FC,rr=EX_R/EX_FC;let ch=0;
@@ -90,7 +92,7 @@ function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' go
  const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
  const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
  if(foe)return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span><img src="${exImg(o)}" alt="">${lab}</div>`;
- if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico">${exLock(x)?'🔒':'⬢'}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
+ if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico${PLANETS[S.run.pi].bfoe?' mon':''}"><img src="${exBossFace()}" alt="">${exLock(x)?'<i class="lk">🔒</i>':''}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
  return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${lab}</div>`}
 const exPips=(hp,mx)=>`<span class="ex-pips">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`;
 function exCrew(){try{return hTeam().map(id=>{const s=heroImg(id);return s?`<img src="${s}" alt="">`:''}).join('')}catch(e){return''}}
@@ -104,7 +106,7 @@ function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPip
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b>🫧 O₂ <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด 1 ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
  const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
- const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw th-${W.th||'fire'}${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
+ const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%${o.t==='boss'?`;background-image:url(${exBossFace()})`:''}"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw th-${W.th||'fire'}${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
  return`<div class="exv" id="exv"><aside class="ex-wing l"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}<small>${TX('บินสำรวจ · หาทางไปป้อม')}</small></div>${st}<div class="ex-h">${TX('เป้าหมาย')}</div>${exGoals(x)}<div class="ex-novaw"></div></aside>
  <div class="ex-field" id="exf"><div class="ex-world${EXST.tfx===x?'':' boot'}" id="exw" style="width:${W.w}px;height:${W.h}px;background-image:url(${W.img})${EXST.tfx===x?';transform:'+EXST.tf:''}">${x.o.map(o=>exObjHtml(x,o)).join('')}${exMeHtml(x)}<canvas class="ex-hz" id="exhz" width="${W.w}" height="${W.h}"></canvas><canvas class="ex-fog" id="exfog"></canvas>${exWallsHtml(x,W)}</div>
   <div class="ex-ptop ex-ink"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}</div><div class="ex-po2">🫧 <span class="ex-o2">${Math.round(run.o2)}</span><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div></div><button class="ex-pq" data-a="cquit">⏏</button>
@@ -150,8 +152,9 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   if(o.t==='bub'){if(d<60){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+5);try{JRS.pop()}catch(e){}const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('gone');exPop(wd,o.x,o.y,'O₂ +5','#8ff0ff')}continue}
   if(d<nd){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)){
    /* dash in, or reach it before it notices you = first strike (foe −20% HP); caught while it chases you = ambush (HP −1) */
-   if(EXD.t>0||!o.al){x.fs=1;exPop(wd,o.x,o.y-90,TX('โจมตีก่อน!'),'#ffd34d');try{bigText('⚡ '+TX('โจมตีก่อน!'),'gold',TX('ศัตรูเริ่มไฟต์ด้วย HP −20%'))}catch(e){}}
-   else if(run.hp>1){run.hp--;exPop(wd,x.p[0],x.p[1]-90,TX('โดนซุ่ม! HP −1'),'#ff6a5a');try{JRS.hit();bigText('💥 '+TX('โดนซุ่มโจมตี!'),'red',TX('HP −1 · พุ่ง (SPACE) ชนก่อนจะได้โจมตีก่อน'))}catch(e){}}
+   /* TUM 19 Dec: the short cut scene (exCut) now says who got the jump, with its own SFX (no bigText on top of it) */
+   if(EXD.t>0||!o.al){x.fs=1;x.cut='fs'}
+   else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}
    return exEnter(o)}
   if(dt>0&&d<EX_TOUCH&&o.t==='chest'){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+10);run.hp=Math.min(run.max,run.hp+1);try{SFX.heal()}catch(e){}exPop(wd,o.x,o.y,'O₂ +10 · HP +1','#4dff9a');const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('done');
    const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md)md.classList.add('done')}
@@ -167,7 +170,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   v.querySelectorAll('.ex-hpn').forEach(n=>n.textContent=`${run.hp}/${run.max}`);v.querySelectorAll('.ex-pips').forEach(n=>n.outerHTML=exPips(run.hp,run.max))}
  const nv=exNova(x,run),key=nv.join('|');if(key!==EXNV){EXNV=key;const h=`<div class="ex-nova"><img src="art/nova/${nv[0]}.webp" alt=""><p>${E(TX(nv[1]))}</p></div>`;v.querySelectorAll('.ex-novaw,.ex-pnova').forEach(n=>n.innerHTML=h)}
  exFireWalls(x,W,busy?1/60:dt,now);exHz(x,W,run,dt,now,wd,v);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
- if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o))});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}}
+ if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}}
 /* phone free band [top,bottom] in field px: under the top strip, above the bottom sheet (when something is near) or the NOVA line */
 function exSafe(v,fh){const k=fh+'|'+EXNEAR;if(EXST.sk===k)return EXST.sa;const pt=v.querySelector('.ex-ptop'),ps=document.getElementById('exps'),nv=v.querySelector('.ex-pnova');
  const t0=pt&&pt.offsetHeight?pt.offsetTop+pt.offsetHeight+6:0;let t1=fh;if(ps&&ps.classList.contains('on')&&ps.offsetHeight)t1=ps.offsetTop-6;else if(nv&&nv.offsetHeight)t1=nv.offsetTop-6;
@@ -180,10 +183,10 @@ function exEnter(o){const run=S.run,x=run.ex,pl=PLANETS[run.pi];if(EXBUSY)return
  if(o.t==='rift'){o.done=1;const opts=[{n:{t:'rift',bg:exWx().bg.rift,nm:'ทางลัด'}}];
   jrFly(null,{opts,dur:15+Math.round(Math.random()*5),done:(g,st)=>{x.p=o.to.slice();exReveal(x);EXBUSY=0;S.msg=null;render();try{bigText('⇪ '+TX('บินลัดสำเร็จ!'),'gold',`O₂ +${(st.o2|0)+(st.hits?0:4)}`)}catch(e){}}});return}
  o.done=1;x.n++;run.room=Math.min(9,x.n-1);S.msg=null;S.rescued=null;S.armDrop=null;run.jbg=o.bg||null;run.exl=o.id;try{JRS.warp()}catch(e){}
- const mob=exMob(o)||undefined,foe=['fight','elite','gate','boss'].includes(o.t);if(foe)exTrans(o,x);setTimeout(()=>{EXBUSY=0;if(o.t==='fight')enterRoom('fight',{mob});else if(o.t==='elite')enterRoom('elite',{mob});else if(o.t==='gate')enterRoom('fight',{lim:35,gate:1,mob});
+ const mob=exMob(o)||undefined,foe=['fight','elite','gate','boss'].includes(o.t),cut=foe&&o.t!=='boss'?x.cut:'';x.cut='';if(foe)exTrans(o,x,cut);setTimeout(()=>{EXBUSY=0;if(o.t==='fight')enterRoom('fight',{mob});else if(o.t==='elite')enterRoom('elite',{mob});else if(o.t==='gate')enterRoom('fight',{lim:35,gate:1,mob});
   else if(o.t==='crew')enterRoom('ghost',{face:o.face,name:TX('ลูกเรือถูกควบคุม · ')+CARDS[o.face].n,crew:1});
   else if(o.t==='rest'){run.o2=Math.min(run.o2max||100,run.o2+15);enterRoom('rest')}
-  else if(o.t==='boss'){run.room=9;enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre})}},o.t==='rest'?0:foe?820:280)}
+  else if(o.t==='boss'){run.room=9;enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre})}},o.t==='rest'?0:cut?EXCUT_MS:foe?820:280)}
 /* fire walls (TUM 18 Dec 10:21: like the fire that burns foes in the fight): the same flame sprites as burning foes / burning Trial cells (bdSpr().fire),
    tongues rising along the whole wall; when the wall opens the fire dies down to embers */
 const EXFW=[];
@@ -202,13 +205,41 @@ function exFireWalls(x,W,dt,now){if((W.th||'fire')!=='fire')return exThWalls(x,W
    if(p.k===1){g.globalAlpha=(1-a)*(.6+.4*Math.sin(T*40+p.ph));g.fillStyle=a<.4?SP.sp[0]:SP.sp[1];g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();continue}
    const gw=p.r*(a<.2?.6+2*a:1-.7*(a-.2)/.8),gh=gw*(2.6+2.2*a),sw=Math.sin(T*9+p.ph)*.25+p.vx/240;g.globalAlpha=.85*(a<.1?a/.1:1)*Math.pow(1-a,1.25);g.save();g.translate(p.x,p.y);g.rotate(sw);g.drawImage(a<.4?SP.th:SP.tc,-gw,-gh*.82,2*gw,gh);g.restore()}
   g.globalAlpha=1;g.globalCompositeOperation='source-over'})}
-/* fight transition (TUM 18 Dec 10:16): freeze + zoom into the foe, two gradient blade wipes cross the screen, foe card slams in with the encounter word, then the fight fades up from under it. No radial rays. */
-function exTrans(o,x){const F=document.getElementById('exf'),me=document.getElementById('exme');
+/* fight transition (TUM 18 Dec 10:16): freeze + zoom into the foe, two gradient blade wipes cross the screen, foe card slams in with the encounter word, then the fight fades up from under it. No radial rays.
+   TUM 19 Dec ("I can't tell when I struck first and when I got hit"): first strike and ambush now get their own short cut scene (exCut, ~1.5 s) with SFX,
+   so the player sees at once who got the jump. Plain encounters (no one got the jump: only the boss now) keep the old card. */
+const EXCUT_MS=1380;
+function exTrans(o,x,cut){const F=document.getElementById('exf'),me=document.getElementById('exme');
  try{if(F&&me){const r=F.getBoundingClientRect(),el=F.querySelector(`.ex-o[data-o="${o.id}"]`),b=(el||me).getBoundingClientRect();F.style.transformOrigin=`${b.left+b.width/2-r.left}px ${b.top+b.height/2-r.top}px`;F.classList.add('ex-zoom')}}catch(e){}
- const fs=x.fs,boss=o.t==='boss',word=boss?'บอส!':fs?'โจมตีก่อน!':o.seal?'ผู้ถือผนึก!':o.t==='elite'?'หัวหน้า!':'ต่อสู้!',img=boss?exBossImg():exImg(o),nm=boss?exNm('bs'):o.nm||'';
- const d=document.createElement('div');d.className=`ex-tr${boss?' boss':''}${fs?' fs':''}`;d.innerHTML=`<i class="fl"></i><i class="bl b1"></i><i class="bl b2"></i><i class="sp"></i><div class="cd"><img src="${img}" alt=""><div><b>${E(TX(word))}</b><small>${E(TX(nm))}</small></div></div><i class="cv"></i>`;document.body.appendChild(d);
+ if(cut)return exCut(o,x,cut);
+ const boss=o.t==='boss',word=boss?'บอส!':o.seal?'ผู้ถือผนึก!':o.t==='elite'?'หัวหน้า!':'ต่อสู้!',img=boss?exBossImg():exImg(o),nm=boss?exNm('bs'):o.nm||'';
+ const d=document.createElement('div');d.className=`ex-tr${boss?' boss':''}`;d.innerHTML=`<i class="fl"></i><i class="bl b1"></i><i class="bl b2"></i><i class="sp"></i><div class="cd"><img src="${img}" alt=""><div><b>${E(TX(word))}</b><small>${E(TX(nm))}</small></div></div><i class="cv"></i>`;document.body.appendChild(d);
  try{SFX.sword&&SFX.sword();setTimeout(()=>{try{SFX.boom&&SFX.boom()}catch(e){}},380)}catch(e){}
  setTimeout(()=>d.classList.add('out'),1250);setTimeout(()=>d.remove(),1700)}
+/* the two cut scenes. fs = we got the jump: gold band with No.37's eyes slides in from the left, our blade cuts the foe twice, stamp "foe HP −20%".
+   amb = the foe got the jump: crimson hazard frame, the foe lunges at the camera, claw marks across No.37's shocked face, stamp "HP −1".
+   The first time each one plays on a save, a line under the stamp says how it happened / how to get the jump next time. */
+const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').matches;
+function exCut(o,x,k){const fs=k==='fs',img=exImg(o),nm=o.nm||'',seen=(P.exCut=P.exCut||{}),first=!seen[k];seen[k]=1;try{saveP()}catch(e){}
+ const face=fs?'art/captains/c37/cut/stoic.webp':'art/captains/c37/cut/panic.webp',hp=fs?TX('ศัตรู HP −20%'):x.ambHp?'HP −1':TX('รอดหวุดหวิด!');
+ const tip=!first?'':fs?TX('ชนศัตรูก่อนมันเห็นเรา = ได้ตีก่อน'):exPhoneUI()?TX('มันเห็นเราก่อน (มี ! เหนือหัว) เลยโดนซุ่ม'):TX('มันเห็นเราก่อน (มี !) · ครั้งหน้ากด SPACE พุ่งชนก่อน');
+ const d=document.createElement('div');d.className=`ex-tr ex-cut ${fs?'fs':'amb'}`;
+ d.innerHTML=`<i class="cv"></i><i class="fl"></i>${fs?'':'<i class="hz t"></i><i class="hz b"></i>'}
+  <div class="band"><span class="eye"><img src="${face}" alt=""></span><div class="w"><b>${E(fs?TX('โจมตีก่อน!'):TX('โดนซุ่ม!'))}</b><small>${fs?'FIRST STRIKE':'AMBUSH'}</small></div></div>
+  <div class="foe"><img src="${img}" alt=""><small>${E(TX(nm))}</small>${fs?'<i class="sl s1"></i><i class="sl s2"></i>':''}</div>
+  ${fs?'':'<div class="claw"><i></i><i></i><i></i></div>'}
+  <div class="stamp"><b>${fs?'⚔':'💔'} ${E(hp)}</b>${tip?`<small>${E(tip)}</small>`:''}</div>`;
+ document.body.appendChild(d);exCutSfx(k);
+ setTimeout(()=>d.classList.add('out'),EXCUT_MS+120);setTimeout(()=>d.remove(),EXCUT_MS+600)}
+/* SFX made in code (no ImagineArt credits): layers of the game's own samples + synth.
+   fs : rising whoosh -> two blade swings -> metal hit + crit -> bright 4-note chime -> stamp thud
+   amb: two-tone alarm -> heavy hit on us -> low boom -> glass-crack -> falling "womp" */
+function exCutSfx(k){try{if(k==='fs'){noise(.32,.1);tone(260,.34,'sawtooth',.045,1500);
+  smp('eswish',.8,1.15,.34)||noise(.1,.2,.34);smp('eswish',.8,1.3,.5)||noise(.1,.2,.5);smp('swordhit',.95,1,.4)||tone(1600,.2,'square',.06,600,.4);smp('crit',.8,1.05,.56)||noise(.2,.3,.56);
+  [1047,1319,1568,2093].forEach((f,i)=>tone(f,.22,'triangle',.07,null,.62+i*.06));tone(95,.32,'sine',.4,42,.86);noise(.14,.22,.86)}
+ else{tone(880,.13,'square',.06,null,0);tone(932,.13,'square',.05,null,0);tone(622,.16,'square',.06,null,.14);tone(659,.16,'square',.05,null,.14);
+  smp('sfdmg',1,.92,.3)||noise(.25,.35,.3);smp('hurt',.8,.95,.36)||tone(150,.22,'square',.09,60,.36);tone(68,.55,'sine',.5,28,.32);smp('mboom',.6,1.1,.34);
+  smp('chainbrk',.7,1.2,.6)||noise(.07,.35,.6);tone(2600,.06,'square',.035,700,.6);tone(420,.55,'sawtooth',.06,80,.72)}}catch(e){}}
 /* boss frame: weak point broken = no beam */
 {const h0=hFrame;hFrame=function(q,done){try{const run=S.run;if(run&&run.ex&&run.ex.weak&&S.f&&S.f.type==='boss')q.set('weak','beam');if(run&&run.ex&&run.ex.fs){q.set('fs','1');run.ex.fs=0}if(run&&run.ex&&S.f&&S.f.type==='boss'&&exBw(run.ex))q.set('bw',exBw(run.ex))}catch(e){}return h0.apply(this,arguments)}}
 /* actions + input */
