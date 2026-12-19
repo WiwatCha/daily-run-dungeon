@@ -44,7 +44,7 @@ void main(){vec2 q=v*asp;vec2 d=vec2(0.);float ring=0.;
  if(dbg>0.)col=mix(col,vec4(0.,1.,1.,1.),ring);
  gl_FragColor=col;}`;
 
-const pool={};let raf=0,last=0,slow=0,slowT=0,dead=false;
+const pool={};let raf=0,last=0,slow=0,slowT=0,dead=false,lineup='';
 function mk(id,img){
  const cv=document.createElement('canvas');cv.className='br-jg';cv.setAttribute('aria-hidden','true');
  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:false});
@@ -88,6 +88,9 @@ function step(J,dt,now){
  // transform-origin is given in the <img> box: move it into the picture's own box
  const to0=cs.transformOrigin.split(' ').map(parseFloat),tox=J.story?w/2:(to0[0]||0)-dx0,toy=J.story?h:(to0[1]||0)-dy0;
  let css=`display:block;left:${img.offsetLeft+dx0}px;top:${img.offsetTop+dy0}px;width:${w}px;height:${h}px;transform:${tf==='none'?'':tf};transform-origin:${tox}px ${toy}px`;
+ // bridge: the line-up gives the captain in front an inline z-index (2) above the second captain (1);
+ // the canvas must take the same one, or it sits behind its own <img> and the bounce is never seen (TUM 19 Dec)
+ if(!J.story&&cs.zIndex!=='auto')css+=`;z-index:${cs.zIndex}`;
  if(J.story){const mk=cs.webkitMaskImage||cs.maskImage;css+=`;filter:${cs.filter}`+(mk&&mk!=='none'?`;-webkit-mask-image:${mk};mask-image:${mk};-webkit-mask-size:${bw}px ${bh}px;mask-size:${bw}px ${bh}px;-webkit-mask-position:${-dx0}px ${-dy0}px;mask-position:${-dx0}px ${-dy0}px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat`:'')}
  if(J.css!==css){cv.style.cssText=css;J.css=css}
  // body matrix in image units (1 = image width)
@@ -132,7 +135,13 @@ function frame(now){
   if(J.img!==img){if(J.img)J.img.classList.remove('jg','hs-jgon');J.img=img;J.sz='';J.css='';if(!story)img.classList.add('jg');img.parentNode.insertBefore(J.cv,img.nextSibling);J.sp.forEach(s=>s.ax=null);if(!img.complete)return}
   else if(J.cv.parentNode!==img.parentNode)img.parentNode.insertBefore(J.cv,img.nextSibling);
   seen.add(key);step(J,dt,now)});
- Object.values(pool).forEach(J=>{if(!seen.has(J.key)&&J.cv.parentNode){J.cv.remove();if(J.img&&J.story)J.img.classList.remove('hs-jgon');J.img=null}});
+ Object.values(pool).forEach(J=>{if(seen.has(J.key)){J.seen=now;return}
+  if(J.cv.parentNode){J.cv.remove();if(J.img&&J.story)J.img.classList.remove('hs-jgon');J.img=null}
+  // a captain off screen for 10 s gives its WebGL context back (browsers keep only 8-16 alive and drop the oldest,
+  // which could be the one on screen); it is made again the next time she shows up
+  if(now-(J.seen||J.born)>1e4){const x=J.gl.getExtension('WEBGL_lose_context');delete pool[J.key];J.gone=true;x&&x.loseContext()}});
+ // a new line-up (captain switch, view change) loads and uploads a new picture: do not count that hitch as low fps
+ const lk=T.map(t=>t[2]).join();if(lk!==lineup){lineup=lk;slow=0;slowT=0}
  if(imgs.length||on)raf=requestAnimationFrame(frame);else{last=0;setTimeout(wake,700)}
 }
 function stopAll(){Object.values(pool).forEach(kill)}
