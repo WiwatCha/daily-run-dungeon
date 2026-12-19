@@ -40,6 +40,7 @@
 .jr-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}.jr-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38f2ff,#ffd466);border-radius:99px}
 .jr-kv{display:flex;align-items:center;gap:14px}.jr-kv b{font:700 38px var(--k-tech);color:#7ff3ff}.jr-kv em{font:700 26px var(--k-tech);color:#3dffa8;font-style:normal}
 .jr-ctl{display:flex;flex-direction:column;gap:10px;font-size:21px}.jr-ctl .k-keycap{margin-right:6px}
+.jr-ctl .tc{display:none}@media (max-width:768px),(pointer:coarse){.jr-ctl .pc{display:none}.jr-ctl .tc{display:block}}/* touch: the keyboard lines make no sense */
 .jr-tip{font-size:28px;line-height:1.6}.jr-tip b{color:#ffd466;margin:0 4px}.jr-tip b.g{color:#7fe3ff}.jr-tip b.r{color:#ff8a5c}
 .jr-mhud,.jr-mtip{display:none}
 @media (max-aspect-ratio:21/20){.jr-wing{display:none}
