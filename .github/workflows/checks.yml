@@ -1,0 +1,20 @@
+# Same quick checks as tools/hooks/pre-push, run by GitHub on every PR and push to main.
+# Root cause of the 19 Dec batch bugs: branches were pushed with --no-verify (main already failed css-lint),
+# so a broken stamp mix / new paint keyframes reached the batch unseen. This check cannot be skipped locally.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/build.mjs --check
+      - run: node tools/perf/css-lint.mjs
+      - run: node tools/playtest/vo-audit.mjs > /tmp/vo.txt || { grep FAIL /tmp/vo.txt; exit 1; }
+      - run: python3 tools/anim/check-strips.py

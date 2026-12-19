@@ -1,0 +1,7 @@
+VFX textures (prototype ?vfx=1, 19 Dec 2026)
+Source: Brackeys VFX Bundle, licence CC0 (file "LICENSE & CREDITS.txt" in the bundle).
+Original authors credited by the bundle:
+- Particle textures: Picster (github.com/RPicster/Godot-particle-and-vfx-textures), Kenney (kenney.nl/assets/particle-pack)
+- Pre-drawn sprite sheets (explosion, impact_white): CodeManu (codemanu.itch.io/vfx-free-pack)
+Changes: resized, converted to WebP, greyscale textures turned white-on-alpha, explosion reduced to 13 frames.
+Files: glow (spotlight_04), star (star_07), trace (trace_01), ring (circle_02), smoke (smoke_08), shard (dirt_02), impact (impact_white_6x4), boom (explosion_6x5)

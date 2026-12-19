@@ -512,12 +512,19 @@ html.low .bridge .br-nav button.sh:hover{filter:none}
 /* vinyl + tonearm */
 .dk-disc{position:relative;flex:none;height:clamp(170px,23.7vh,256px);display:grid;place-items:center;
  background:radial-gradient(circle 165px at 50% 48%,color-mix(in srgb,var(--da) 22%,transparent),transparent 72%),radial-gradient(ellipse 220px 26px at 50% 93%,rgba(0,0,0,.72),transparent 72%)}
-.dk-ring{position:absolute;width:calc(var(--vs) + 30px);height:calc(var(--vs) + 30px);border-radius:50%;border:1px dashed rgba(56,242,255,.28)}
+.dk-ring{position:absolute;z-index:0;width:calc(var(--vs) + 30px);height:calc(var(--vs) + 30px);border-radius:50%;border:1px dashed rgba(56,242,255,.28)}
 .dk-disc{--vs:clamp(150px,22.6vh,244px)}
 .dk-vinyl{position:relative;width:var(--vs);height:var(--vs);border-radius:50%;display:grid;place-items:center;
  background:repeating-radial-gradient(circle at 50% 50%,#111520 0,#111520 2px,#1c2233 2.5px,#0c101a 4px);box-shadow:0 14px 32px rgba(0,0,0,.85),0 0 0 2px rgba(255,255,255,.1),inset 0 0 24px rgba(0,0,0,.85)}
 .dk-vinyl::before{content:'';position:absolute;inset:4px;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,rgba(255,255,255,.14) 0deg 28deg,transparent 48deg 165deg,rgba(56,242,255,.14) 185deg 215deg,transparent 235deg 360deg)}
 .dk-disc.on .dk-vinyl{animation:dkspin 9s linear infinite}
+/* TUM 19 Dec: soft rainbow gradient aura around the record, so it reads as playing. Dim when paused, brighter + turning when on. */
+@property --dka{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes dkaura{to{--dka:360deg}}
+.dk-ring::before{content:'';position:absolute;inset:-24px;border-radius:50%;z-index:-1;pointer-events:none;background:conic-gradient(from var(--dka),#ffd466,#ff9a5c,#ff6fa8,#b975ff,#5aa8ff,#4fe3ff,#2cf5ac,#ffd466);-webkit-mask:radial-gradient(circle closest-side,transparent 70%,#000 81%,#000 90%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 70%,#000 81%,#000 90%,transparent 100%);filter:blur(10px);opacity:.28;transition:opacity .5s}
+.dk-disc.on .dk-ring::before{opacity:.62;animation:dkaura 6s linear infinite}
+html.low .dk-disc.on .dk-ring::before{animation:none}
+@media (prefers-reduced-motion:reduce){.dk-disc.on .dk-ring::before{animation:none}}
 @keyframes dkspin{to{transform:rotate(360deg)}}
 .dk-lbl{position:relative;z-index:2;width:39%;height:39%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14%;
  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--da) 60%,#fff),var(--da) 72%,color-mix(in srgb,var(--da) 45%,#000) 100%);box-shadow:0 0 0 3px rgba(6,10,20,.9),inset 0 0 12px rgba(0,0,0,.35)}
