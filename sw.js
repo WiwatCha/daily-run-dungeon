@@ -3,7 +3,7 @@
  Here a picture or sound that was loaded once is answered from Cache Storage at once, and refreshed in the background when the
  copy is older than 10 minutes, so a changed file still arrives (on the next view). Range requests (video) and other origins
  pass through untouched. Turn off for one tab with ?sw=0. */
-const CACHE='lumen-media-v1',FRESH=10*60*1000;
+const CACHE='lumen-media-v2'/* v2 (19 Dec): drops every old cached copy once, e.g. round-1 Tempest strips kept since 15 Dec */,FRESH=10*60*1000;
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k.startsWith('lumen-media-'))await caches.delete(k);await self.clients.claim()})()));
 const media=u=>/\/(art|audio)\//.test(u.pathname)&&/\.(webp|png|jpe?g|mp3|json)$/i.test(u.pathname);
