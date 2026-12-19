@@ -502,7 +502,7 @@ html.low .dx-alert{animation:none}
  .dx-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:6px;gap:5px}
  .dx-pills::-webkit-scrollbar{display:none}
  .dx-tp{flex:none;font-size:11.5px;white-space:nowrap}
- @media (pointer:coarse){.dx-tp{min-height:30px}}
+ @media (pointer:coarse){.dx-tp{min-height:36px}}
  .dx-sum{gap:6px}
  .dx-tile{padding:8px 10px}
  .dx-tile small{font-size:11.5px;line-height:1.25}

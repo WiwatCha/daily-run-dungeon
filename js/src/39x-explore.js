@@ -172,7 +172,7 @@ function exEnter(o){const run=S.run,x=run.ex,pl=PLANETS[run.pi];if(EXBUSY)return
    tongues rising along the whole wall; when the wall opens the fire dies down to embers */
 const EXFW=[];
 function exFireWalls(x,W,dt,now){if((W.th||'fire')!=='fire')return exThWalls(x,W,dt,now);const L=W.walls||[];if(!L.length||typeof bdSpr!=='function')return;const SP=bdSpr().fire,lo=typeof LOWG==='function'&&LOWG(),T=now/1000;
- L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),st=EXFW[i]||(EXFW[i]={bp:[],acc:0,pw:exWallOpen(x,i)?0:1}),B=210,ww=cv.width;
+ L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),st=EXFW[i]&&EXFW[i].ex===x?EXFW[i]:(EXFW[i]={ex:x,bp:[],acc:0,pw:exWallOpen(x,i)?0:1}),B=210,ww=cv.width;
   const tg=exWallOpen(x,i)?0:1;st.pw+=(tg-st.pw)*Math.min(1,dt*(tg?3:.9));g.clearRect(0,0,ww,cv.height);
   /* base glow */g.globalCompositeOperation='lighter';g.globalAlpha=.55*st.pw;for(let xs=0;xs<ww;xs+=110)g.drawImage(SP.cool,xs-80,B-55,190,100);
   st.acc+=dt*(lo?150:300)*(.04+st.pw);const bp=st.bp;
@@ -236,7 +236,7 @@ Object.assign(JR_PL,{
    every stroke/fill is a gradient or layered glow (TUM 17 Dec rule). When the wall opens its power (pw) fades to a faint trace. */
 const EXTW=[];
 function exThWalls(x,W,dt,now){const L=W.walls||[],lo=typeof LOWG==='function'&&LOWG(),T=now/1000;
- L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),ww=cv.width,B=210,st=EXTW[i]||(EXTW[i]={p:[],acc:0,pw:exWallOpen(x,i)?0:1,arc:null,at:0});
+ L.forEach((wy,i)=>{const cv=document.querySelector(`.ex-wall[data-w="${i}"] .ex-fire`);if(!cv)return;const g=cv.getContext('2d'),ww=cv.width,B=210,st=EXTW[i]&&EXTW[i].ex===x?EXTW[i]:(EXTW[i]={ex:x,p:[],acc:0,pw:exWallOpen(x,i)?0:1,arc:null,at:0});/* fresh per run: wind/volt/rock particles have different fields (a Zephyra leaf on Voltis = NaN gradient error every frame) */
   const tg=exWallOpen(x,i)?0:1;st.pw+=(tg-st.pw)*Math.min(1,dt*(tg?3:.9));g.clearRect(0,0,ww,cv.height);if(st.pw<.02&&!st.p.length)return;const pw=st.pw;
   if(W.th==='wind'){/* storm wall: layered wind ribbons sweeping sideways + leaves */
    g.globalCompositeOperation='lighter';const n=lo?4:7;
