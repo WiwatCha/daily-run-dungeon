@@ -78,6 +78,36 @@ function coinSfx(){if(!A||A.muted)return;if(!coinBuf){coinLoad();sfx(1046,.06,'s
  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=coinBuf;src.playbackRate.value=.96+Math.random()*.08;g.gain.value=.32;
  src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 
+/* NOVA PULSE ultimate hit (TUM 19 Dec "SFX ที่สะใจตอนกด Ultimate"): ~1.6 s, all synthesized, no file.
+   suck-in riser → sub boom + gritty blast sweeping down → detuned power chord → bright rising chime with echo → airy tail.
+   ultSynth(ctx, out, t0, low) is pure Web Audio so it can also be rendered offline for a preview file. low = fewer layers. */
+function ultSynth(C,out,t0,low){
+ const nz=d=>{const b=C.createBuffer(1,Math.floor(C.sampleRate*d),C.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=C.createBufferSource();s.buffer=b;return s};
+ const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ const sh=C.createWaveShaper(),cu=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cu[i]=Math.tanh(x*3.2)}sh.curve=cu;
+ const bus=C.createGain();bus.gain.value=.55;const comp=C.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.002;comp.release.value=.25;bus.connect(comp);comp.connect(out);
+ const T=t0+.14;/* impact time */
+ {const n=nz(.16),f=C.createBiquadFilter(),g=C.createGain();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(500,t0);f.frequency.exponentialRampToValueAtTime(5200,T);/* suck-in riser */
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.45,T-.01);g.gain.exponentialRampToValueAtTime(.0001,T+.02);n.connect(f);f.connect(g);g.connect(bus);n.start(t0);n.stop(T+.05)}
+ {const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.setValueAtTime(160,T);o.frequency.exponentialRampToValueAtTime(34,T+.55);env(g,T,.004,.95,.75);o.connect(g);g.connect(bus);o.start(T);o.stop(T+.85)}/* sub boom */
+ {const n=nz(.9),f=C.createBiquadFilter(),g=C.createGain();f.type='lowpass';f.Q.value=1.2;f.frequency.setValueAtTime(9000,T);f.frequency.exponentialRampToValueAtTime(220,T+.8);/* blast */
+  env(g,T,.003,.55,.8);n.connect(f);f.connect(sh);sh.connect(g);g.connect(bus);n.start(T);n.stop(T+.9)}
+ if(!low){[[110,-9],[110,9],[164.8,-6],[220,7]].forEach(([fq,ct])=>{const o=C.createOscillator(),f=C.createBiquadFilter(),g=C.createGain();o.type='sawtooth';o.frequency.value=fq;o.detune.value=ct;/* power chord */
+  f.type='lowpass';f.frequency.setValueAtTime(3800,T);f.frequency.exponentialRampToValueAtTime(400,T+1.1);env(g,T,.01,.09,1.1);o.connect(f);f.connect(g);g.connect(bus);o.start(T);o.stop(T+1.2)})}
+ {const dl=C.createDelay(.5),fb=C.createGain(),wet=C.createGain();dl.delayTime.value=.11;fb.gain.value=.38;wet.gain.value=.5;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(bus);/* chime + echo */
+  const notes=low?[880,1319,1760]:[880,1109,1319,1760,2217,2637];notes.forEach((fq,i)=>{const t=T+.05+i*.045,o=C.createOscillator(),o2=C.createOscillator(),g=C.createGain();o.type='triangle';o.frequency.value=fq;o2.type='sine';o2.frequency.value=fq*2.01;
+   env(g,t,.004,.12,.38);o.connect(g);o2.connect(g);g.connect(bus);g.connect(dl);o.start(t);o2.start(t);o.stop(t+.45);o2.stop(t+.45)})}
+ if(!low){const n=nz(1.5),f=C.createBiquadFilter(),g=C.createGain();f.type='highpass';f.frequency.setValueAtTime(2500,T);f.frequency.exponentialRampToValueAtTime(7000,T+1.4);/* airy tail */
+  env(g,T+.05,.08,.12,1.3);n.connect(f);f.connect(g);g.connect(bus);n.start(T);n.stop(T+1.5)}}
+/* TUM 19 Dec 17:40: use TUM's own file audio/sfx/nova_ult.mp3 (0.84 s, mastered hot, so played at .45). ultSynth stays only as the
+   fallback while the file is still loading or if it fails. */
+let ultBuf=null,ultReq=0;
+function ultLoad(){if(ultReq)return;ultReq=1;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ fetch('audio/sfx/nova_ult.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{ultBuf=d}).catch(()=>{})}catch(e){}}
+function ultSfx(){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createGain();o.connect(AC.destination);
+ if(ultBuf){const src=AC.createBufferSource();src.buffer=ultBuf;o.gain.value=.45;src.connect(o);src.start(AC.currentTime);return}
+ ultLoad();o.gain.value=.5;ultSynth(AC,o,AC.currentTime+.005,!!A.low)}catch(e){}}
+
 /* "กริ๊งๆ" bell ring (TUM 15 Dec): two quick strikes of a small metal bell. Inharmonic bell partials (1, 2.76, 5.4, 8.9)
    with a fast attack and long decay, plus a ~16 Hz shimmer so it sounds like the bell is shaking. Pitch climbs with the hit count. */
 function bellRing(f){if(!A||A.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
@@ -219,7 +249,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
     so it never has to be restarted without a tap. iPhone also ignores .volume, so mute = .muted. o.noMus = music switched off. */
  s.noMus=!!o.noMus;try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;bgmVol();bgmPlay()}catch(e){}
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
- ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();
+ ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
@@ -305,7 +335,7 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
-function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;sfx(320,.45,'triangle',.12,1280);
+function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
  burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-64,'✦ NOVA PULSE!','#38f2ff',38);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:1.1,a0:Math.random()*6.28,bolts:Array.from({length:12},(_,i)=>i/12*6.283+Math.random()*.3)});s.stop=.08;s.zp=1;s.zx=s.ship.x;s.zy=s.ship.y;if(!s.low)s.inv=performance.now()+80;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
