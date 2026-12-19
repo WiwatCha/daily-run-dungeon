@@ -2699,8 +2699,19 @@ function hTeamView(){const tm=hTeam(),cid=hCap(),capOn=UNL().cap,pend=S.hpend,f=
  const cs=cid&&heroImg(cid,{full:1});
  const capCard=!capOn?`<div class="ht2c0 lock"><span class="ht2cb">👑 ${TX('กัปตัน')}</span><p>🔒 ${TX('ปลดล็อกเมื่อเคลียร์ดาวอิกนิส')}</p></div>`
   :`<button class="ht2c0 ${cid?'':'empty'} ${full?'full':''}" data-a="hf" data-k="cap" ${cid?`style="--pc:${HCROLE[HCR[cid][0]][0]}"`:''}><span class="ht2cb">👑 ${TX('กัปตัน')}<em> · ${TX('ท่าไม้ตาย')} <kbd>Q</kbd></em></span>${cid?`<span class="ht2im">${cs?`<img src="${cs}" alt="" draggable="false">`:heroArt(cid)}</span><span class="ht2tx"><b class="ht2nm">${hEmb(cid)}${E(CARDS[cid].n)}</b><b class="ht2ult" style="color:${HCROLE[HCR[cid][0]][0]}">${hcIco(HCR[cid][0],14)} ${E(TX(HCPT[cid][0]))}</b><b class="ht2big" style="color:${HCROLE[HCR[cid][0]][0]}">${E(TX(HCR[cid][1]))}</b>${full?`<span class="ht2full">👑 ${TX('หน่วยเต็ม!')}</span><small class="ht2fu">${E(TX(HSQ[cid][3]))}</small>`:`<small class="ht2d">${TX('ใช้ตอน')} ${E(TX(HCR[cid][3]))}</small><small class="ht2q">${TX('ใส่ลูกเรือ')}${E(TX(HSQ[cid][1]))} 2 ${TX('คน = 👑 หน่วยเต็ม')}</small>`}</span>`:`<i class="ht2plus">+</i><small>${TX('แตะเพื่อเลือกกัปตัน')}</small>`}</button>`;
- // 🔗 chain strip: which squad chains, every member's extra line, and the 👑 squad ult
- const chs=chq?`<div class="ht2chs" style="--pc:${HSQ[chq][0]}"><b>${hEmb(chq)} 🔗 CHAIN ${E(TX(HSQ[chq][1]))}</b>${tm.filter(id=>hSq(id)===chq).map(id=>`<span>${E(CARDS[id].n)}: ${E(hPow(id).ch)}</span>`).join('')}${full?`<span class="fu">👑 ${E(TX(HCPT[cid][0]))}: ${E(TX(HSQ[chq][3]))}</span>`:capOn&&P.own[chq]?`<span class="dim">👑 ${TX('ตั้ง')} ${E(CARDS[chq].n)} ${TX('เป็นกัปตัน = หน่วยเต็ม')}</span>`:''}</div>`:`<p class="ht2chs none">🔗 ${TX('ลูกเรือตราเดียวกัน 2 คน = CHAIN เสริมพลังกัน')}</p>`;
+ // 🔗 CHAIN LINK panel (TUM 19 Dec 2026, UI Guideline B): hex node per slot + captain, lit beams between same-squad crew, 2 steps, status chip
+ const chs=w=>{const col=chq?HSQ[chq][0]:'#7fa0d8',ord=tm.slice().sort((a,b)=>(hSq(b)===chq)-(hSq(a)===chq)),cnt={};
+  tm.forEach(id=>{const q=hSq(id);if(q!=='ark')cnt[q]=(cnt[q]||0)+1});
+  const capIn=!!(cid&&chq&&cid===chq),lit=id=>!!(id&&chq&&hSq(id)===chq);
+  const nd=(id,cap)=>{const q=id?(cap?(HSQ[id]?id:'ark'):hSq(id)):null;return`<div class="cx-nd ${cap?(capIn?'lit':''):lit(id)?'lit':''} ${cap?'cap':''}" style="--c:${q?HSQ[q][0]:'#5a6a8a'}"><div class="cx-hx">${q?hEmb(q):'<b>+</b>'}${cap?'<i>👑</i>':''}</div><span>${id?E(CARDS[id].n):TX(cap?'กัปตัน':'ว่าง')}</span></div>`};
+  const bm=(a,b)=>`<div class="cx-bm ${lit(a)&&lit(b)?'lit':''}"></div>`;
+  let row='';for(let i=0;i<HTEAM_N;i++){row+=nd(ord[i]);if(i<HTEAM_N-1)row+=bm(ord[i],ord[i+1])}
+  if(capOn)row+=`<div class="cx-bm cap ${capIn?'lit':''}"></div>`+nd(cid,1);
+  const st=full?`<span class="cx-st full">👑 ${TX('หน่วยเต็ม!')}</span>`:chq?`<span class="cx-st on">🔗 ${TX('CHAIN ติดแล้ว')}</span>`:`<span class="cx-st off">${TX('ยังไม่ติด')}</span>`;
+  const bn=full?`<p class="cx-bn"><b>👑 ${E(TX(HCPT[cid][0]))} ${TX('แรงขึ้น')}:</b> ${E(TX(HSQ[chq][3]))}</p>`
+   :chq?`<p class="cx-bn"><b>🔗 ${E(TX(HSQ[chq][1]))} ${TX('เสริมพลัง')}:</b> ${tm.filter(id=>hSq(id)===chq).map(id=>`${E(CARDS[id].n)} ${E(hPow(id).ch)}`).join(' · ')}</p>${capOn&&P.own[chq]?`<p class="cx-nx">👑 ${TX('ตั้ง')} ${E(CARDS[chq].n)} ${TX('เป็นกัปตัน = หน่วยเต็ม')}</p>`:''}`
+   :`<p class="cx-nx">${TX('ใส่ลูกเรือ')} <b>${TX('ตราเดียวกัน 2 คน')}</b> ${TX('เพื่อเปิด CHAIN · ลูกเรือทั่วไปไม่มี Chain')}</p>`;
+  return`<div class="cxl ${w?'wide':'side'} ${chq?'on':''} ${full?'full':''}" style="--q:${col}"><div class="cx-h"><span class="cx-t">CHAIN LINK</span>${st}</div><div class="cx-body"><div class="cx-row">${row}</div><div class="cx-col2"><div class="cx-steps"><div class="cx-s ${chq?'ok':''}"><em>1</em><div><b>${TX('ตราเดียวกัน 2 คน')}</b><small>→ 🔗 CHAIN</small></div></div><div class="cx-ar"></div><div class="cx-s ${full?'ok':''}"><em>2</em><div><b>${TX('+ กัปตันหน่วยนั้น')}</b><small>→ 👑 ${TX('หน่วยเต็ม')}</small></div></div></div>${bn}</div></div></div>`};
  const hint=pend?`<b>⇄ ${TX('แตะคนในทีมที่จะสลับออก')}</b> · ${E(CARDS[pend].n)} <button class="btn sm" data-a="hpc">✕ ${TX('ยกเลิก')}</button>`:f==='cap'?TX('แตะกัปตันด้านล่าง เพื่อตั้งเป็นกัปตัน'):tm.length<HTEAM_N?TX('แตะลูกเรือด้านล่าง เพื่อใส่ทีม · ตราเดียวกัน 2 คน = 🔗 CHAIN'):TX('แตะลูกเรือเพื่อสลับเข้าทีม · ตราเดียวกัน 2 คน = 🔗 CHAIN · ใส่กัปตันหน่วยนั้นด้วย = 👑 หน่วยเต็ม');
  const tabs=[['all','ทั้งหมด']].concat(HSQO.filter(q=>ALLIDS.some(id=>isCrew(id)&&hSq(id)===q)).map(q=>[q,q==='ark'?'ทั่วไป':CARDS[q]?CARDS[q].n:q])).concat(capOn?[['cap','👑 กัปตัน']]:[]);
  const pool=(f==='cap'?ALLIDS.filter(id=>CARDS[id].cpt&&HCPT[id]):ALLIDS.filter(id=>isCrew(id)&&HSK[id]&&(f==='all'||hSq(id)===f))).slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||HSQO.indexOf(hSq(a))-HSQO.indexOf(hSq(b)));
@@ -2712,8 +2723,8 @@ function hTeamView(){const tm=hTeam(),cid=hCap(),capOn=UNL().cap,pend=S.hpend,f=
  const capPool=()=>`<div class="hcpw">${['atk','gat','sur','ctl'].map(k=>{const ids=pool.filter(id=>HCR[id]&&HCR[id][0]===k);return ids.length?`<div class="hcpg" style="--c:${HCROLE[k][0]}"><h3 class="hcpgh">${hcIco(k,18)} ${TX(HCROLE[k][1])}</h3><div class="hcpcs">${ids.map(capCardB).join('')}</div></div>`:''}).join('')}</div>`;
  return`${backBar(TX('จัดทีม'))}<div class="ht2">
  <section class="ht2team k-glass" data-box><header><h2>${TX('ทีมของคุณ')} <i>${tm.length}/${HTEAM_N}</i></h2><p>${TX('ลูกเรือ 1 คน = สกิล 1 อย่างในไฟต์')}</p></header>
- <div class="ht2sl">${[0,1,2].map(slot).join('')}${capCard}</div>${chs}</section>
- <section class="ht2pool"><p class="ht2hint ${pend?'pend':''}">${hint}</p>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}
+ <div class="ht2sl">${[0,1,2].map(slot).join('')}${capCard}</div>${chs(0)}</section>
+ <section class="ht2pool">${chs(1)}<p class="ht2hint ${pend?'pend':''} ${pend||f==='cap'||tm.length<HTEAM_N?'':'opt'}">${hint}</p>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}
  <nav class="ht2tab">${tabs.map(([k,n])=>`<button class="${f===k?'on':''}" style="${HSQ[k]?`--pc:${HSQ[k][0]}`:k==='cap'?'--pc:#ffb547':''}" data-a="hf" data-k="${k}">${HSQ[k]?hEmb(k):''}${TX(n)}</button>`).join('')}</nav>
  ${f==='cap'?capPool():`<div class="ht2grid">${pool.map(card).join('')}</div>`}</section></div>`}
 /* UI-04 (TUM 15 Dec): rank from real stats only = fight time vs the 45 s time gate + hits taken.
@@ -4004,6 +4015,7 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  <div class="br-sortie bb-mis ${C.clear.length?'':'first'}" data-box><span class="bb-orb"></span><span class="bb-mt"><span class="k">${TX('ภารกิจต่อไป')}</span><b>${E(TX(pl.n))}</b><small>${E(TX(pl.sub))}</small></span><button class="go bb-go" data-a="planet" data-p="${ni}">${TX('ออกเดินทาง!')}<kbd>ENTER</kbd></button></div>
  </div>`}
 // UI v2: Enter launches the Next Mission from the Control Room (badge on the button). Ignored while typing or when a button has focus.
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key!=='Enter'&&e.key!=='Escape')||e.repeat||S.screen!=='stars'||window.__opOn||window.__mpOn)return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(a.tagName))return;const b=document.querySelector(e.key==='Escape'?'#app .smb-back':'#app .smb-go');if(b){e.preventDefault();b.click()}});
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||S.screen!=='home'||!document.body||document.body.dataset.view!=='bridge')return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(a.tagName))return;const b=document.querySelector('#app .br-sortie .go');if(b){e.preventDefault();b.click()}});
 // defeat screen: Enter = retry ("ล้างตาเดี๋ยวนี้!")
 /* UI-16 title: Enter / Space = the gold primary (CONTINUE or NEW GAME) */
@@ -4182,15 +4194,27 @@ home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift
  <div class="row cta"><button class="btn main big" data-a="opening">${TX("▶ เริ่มการเดินทาง")}</button>${P.tut?'':`<button class="btn" data-a="tut">${TX("บทเรียน Part 1 (1 นาที)")}</button>`}</div>${tog}</div></section>`;
  return bridge()},
 stars(){const C=P.camp;
+ // Star map in UI Guideline style B (TUM OK 19 Dec 2026): full-bleed map, UI only top-left + bottom-right, dark sci-fi navy panels.
+ // Tap a planet = select it (card bottom-right), ออกเดินทาง! = the old data-a="planet" route (warp check etc. unchanged).
  // [planet x,y,diameter, label x,y] in % of art/maps/starmap.webp (2000x1055)
  const SPOS=[[23.5,60.9,7,23.9,71.4],[36.9,45.3,6.6,37.1,55.1],[52.3,40.8,7,53.3,51.5],[57.9,20.7,5.3,57.4,10.2],[66.7,32.2,6,67.8,41.7],[73.3,17.8,4.9,73.6,25.2],[79.4,7,5.3,80.6,15.2]];
- const btn=(xy,i)=>{const pl=PLANETS[i];if(!pl)return'';const open=planetOpen(i),ok=C.clear.includes(pl.id),ec=ELEM[pl.el],cls=`${ok?'done':''} ${open?'open':'lock'} ${open&&!ok?'next':''}`;
-  return`<button class="hpl ${cls}" style="left:${xy[0]}%;top:${xy[1]}%;width:${xy[2]}%;--ec:${ec.c}" data-a="${open?'planet':'noop'}" data-p="${i}" ${open?'':'disabled'} aria-label="${E(TX(pl.n))}">${ok?'<i class="hok">✓</i>':open?'':'<i class="hlk">🔒</i>'}</button>
-  <div class="hlb ${cls}" style="left:${xy[3]}%;top:${xy[4]}%;--ec:${ec.c}"><b>${E(TX(pl.n))}</b><small>${ok?TX('เคลียร์แล้ว ✓'):open?E(TX(pl.sub)):pl.lock?TX('เร็วๆ นี้'):TX('เคลียร์ดาวก่อนหน้าก่อน')}</small></div>`};
- return`${backBar(TX('แผนที่ดวงดาว'))}${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<section class="glass hohead"><div class="row"><h2>${TX("แผนที่ดวงดาว")}</h2><span class="sp"></span><span class="chip">${TX("หมายเลข 37")} · Version ${VER()}</span><span class="chip gold">${HOARD?`${TX('เลือดโบนัส')} +${Math.min(2,Math.floor(Math.max(0,VER()-1)/5))}`:`${TX("ข้อมูลโคลน")} ${C.frag}`}</span></div>
- <p class="sub">${TX("ลูกเรือที่ช่วยแล้ว")} <b>${ALLIDS.filter(id=>P.own[id]).length}/37</b> ${HOARD?TX('· ตายแล้วจะกลับมาเป็น Version ถัดไป ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)'):TX("· ตายแล้วจะกลับมาเป็นหมายเลขถัดไป HP สูงสุดเพิ่มตามข้อมูลโคลน")}</p></section>
- <section class="holo"><div class="hostage">${SPOS.map(btn).join('')}</div></section><p class="sub center hoswipe">${TX('← ปัดซ้าย-ขวาเพื่อดูดาวทั้งหมด →')}</p>
-`},
+ const nxt=(()=>{let n=-1;PLANETS.forEach((pl,i)=>{if(n<0&&planetOpen(i)&&!C.clear.includes(pl.id))n=i});if(n<0)PLANETS.forEach((pl,i)=>{if(planetOpen(i))n=i});return Math.max(0,n)})();
+ if(S.sel==null||!PLANETS[S.sel]||!planetOpen(S.sel))S.sel=nxt;const si=S.sel;
+ const st=i=>{const pl=PLANETS[i],open=planetOpen(i),ok=C.clear.includes(pl.id);return{pl,open,ok,cls:`${ok?'done':''} ${open?'open':'lock'} ${open&&!ok&&i===nxt?'next':''} ${i===si?'sel':''}`}};
+ const btn=(xy,i)=>{if(!PLANETS[i])return'';const{pl,open,ok,cls}=st(i),prv=PLANETS[i-1];
+  return`<button class="smb-pl ${cls}" style="left:${xy[0]}%;top:${xy[1]}%;width:${xy[2]}%" data-a="${open?'smsel':'noop'}" data-p="${i}" ${open?'':'disabled'} aria-label="${E(TX(pl.n))}"></button>
+  <span class="smb-tag ${cls}" style="left:${xy[3]}%;top:${xy[4]}%;--r:${[-1.5,1.2,-1,1,-1.5,1.4,-1][i]||0}deg"><b>${E(TX(pl.n))}</b><small>${ok?'✓ '+TX('เคลียร์แล้ว'):open?E(TX(pl.sub)):'🔒 '+(pl.lock?TX('เร็วๆ นี้'):prv?TX('เคลียร์')+E(TX(prv.n)).replace(TX('ดาว'),'')+TX('ก่อน'):'')}</small>${ok?'<i class="st">✓</i>':open&&i===nxt?`<i class="st">${TX('ถัดไป!')}</i>`:''}</span>`};
+ const{pl,ok}=st(si),ec=ELEM[pl.el]||{n:'',i:'',c:'#7fe9ff'},bs=CARDS[pl.boss],bimg=bs&&heroImg(pl.boss),bon=HOARD?Math.min(2,Math.floor(Math.max(0,VER()-1)/5)):0;
+ const mis=typeof EXW!=='undefined'&&EXW[pl.id]?TX('สำรวจดาว ปลดผนึก 3 จุด แล้วบุกบอส'):TX('เลือกเส้นทางขึ้นไปหาบอส');
+ if(S.smScroll!==si){S.smScroll=si;setTimeout(()=>{const m=document.querySelector('#app .smb-map');if(m&&m.scrollWidth>m.clientWidth+4)m.scrollLeft=m.scrollWidth*SPOS[si][0]/100-m.clientWidth/2},0)}
+ return`<section class="smb">${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<div class="smb-map"><div class="smb-in">${SPOS.map(btn).join('')}</div></div>
+ <div class="smb-tl"><div class="r1"><button class="smb-back dk" data-a="${S.from==='title'?'title':'home'}">${S.from==='title'?TX('← กลับ'):TX('← ห้องควบคุม')} <kbd>ESC</kbd></button><h1>${TX('แผนที่ดวงดาว')}</h1></div>
+ <div class="r2"><span class="pill dk">${TX('หมายเลข 37')} · Version <b>${VER()}</b></span><span class="pill dk">${HOARD?`❤ ${TX('เลือดโบนัส')} <b>+${bon}</b>`:`${TX('ข้อมูลโคลน')} <b>${C.frag}</b>`}</span></div>
+ <div class="nv"><img src="art/nova/friendly.webp" alt="" draggable="false"><p class="bx dk"><small>NOVA</small>${TX('ช่วยลูกเรือแล้ว')} ${ALLIDS.filter(id=>P.own[id]).length}/37 ${TX('คน')} · ${HOARD?TX('ตายแล้วกลับมาเป็น Version ถัดไป ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)'):TX('ตายแล้วจะกลับมาเป็นหมายเลขถัดไป')}</p></div></div>
+ <aside class="smb-br dk" style="--ec:${ec.c};${(()=>{const[x,y,d]=SPOS[si],dy=d*2000/1055;return`--ob:url(${new URL("art/maps/starmap.webp",location.href).href}) ${((x-d/2)/(100-d)*100).toFixed(2)}% ${((y-dy/2)/(100-dy)*100).toFixed(2)}%/${(10000/d).toFixed(1)}% ${(10000/dy).toFixed(1)}%`})()}"><span class="tag2">★ ${TX('ดาวที่')} ${si+1} · ${TX('ธาตุ')}${E(TX(ec.n))} ${ec.i||''}</span>
+ <div class="top2"><i class="orb"></i><div><h2>${E(TX(pl.n))}</h2><p>${ok?'✓ '+TX('เคลียร์แล้ว · เล่นซ้ำได้'):E(TX(pl.sub))}</p></div></div>
+ <div class="rws">${bs?`<div class="rw2">${bimg?`<img src="${bimg}" alt="" draggable="false">`:'<span class="ic">☠</span>'}<div><small>${TX('บอสของดาว')}</small>${E(TX(bs.n))}</div></div>`:''}${typeof PLMAP!=='undefined'&&PLMAP[pl.id]?`<div class="rw2"><span class="ic">🎵</span><div><small>${TX('ผ่านแล้วได้')}</small>${TX('แผ่นเพลงใหม่')}</div></div>`:''}<div class="rw2 w"><span class="ic">🗺</span><div><small>${TX('ภารกิจ')}</small>${mis}</div></div></div>
+ <button class="btn main smb-go" data-a="planet" data-p="${si}">${TX('ออกเดินทาง!')} <kbd>ENTER</kbd></button></aside></section>`},
 riftv(){return trialView()},
 clogv(){return clogView()},
 crewv(){return crewView()},
@@ -4590,7 +4614,7 @@ async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b
  else if(a==='wipeno'){S.wipeAsk=0;return render()}
  else if(a==='setgfx'){try{localStorage.setItem('ddr3-gfx',b.o);localStorage.removeItem('ddr3-lite');if(b.o==='auto')localStorage.removeItem('ddr3-gfx-auto')}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}else if(a==='setori'){try{localStorage.setItem('ddr3-orient',b.o)}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}
  else if(a==='mplayer'){window.MPL&&window.MPL.toggle()}
- else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'||a==='crewv'){S={screen:a};render()}
+ else if(a==='smsel'){S.sel=+b.p;render()}else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'||a==='crewv'){S={screen:a};render()}
  else if(a==='crewtab'){S.ctab=b.t;render()}
  else if(a==='gunup'){const k=b.k,g=gunP(),c=gunCost(k);if(c==null||(P.mat.scrap||0)<c)return;P.mat.scrap-=c;g[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดปืนแล้ว!'),'gold',GUNUP[k][0]()+' LV '+g[k]);return}
  else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}

@@ -131,8 +131,19 @@ function hTeamView(){const tm=hTeam(),cid=hCap(),capOn=UNL().cap,pend=S.hpend,f=
  const cs=cid&&heroImg(cid,{full:1});
  const capCard=!capOn?`<div class="ht2c0 lock"><span class="ht2cb">👑 ${TX('กัปตัน')}</span><p>🔒 ${TX('ปลดล็อกเมื่อเคลียร์ดาวอิกนิส')}</p></div>`
   :`<button class="ht2c0 ${cid?'':'empty'} ${full?'full':''}" data-a="hf" data-k="cap" ${cid?`style="--pc:${HCROLE[HCR[cid][0]][0]}"`:''}><span class="ht2cb">👑 ${TX('กัปตัน')}<em> · ${TX('ท่าไม้ตาย')} <kbd>Q</kbd></em></span>${cid?`<span class="ht2im">${cs?`<img src="${cs}" alt="" draggable="false">`:heroArt(cid)}</span><span class="ht2tx"><b class="ht2nm">${hEmb(cid)}${E(CARDS[cid].n)}</b><b class="ht2ult" style="color:${HCROLE[HCR[cid][0]][0]}">${hcIco(HCR[cid][0],14)} ${E(TX(HCPT[cid][0]))}</b><b class="ht2big" style="color:${HCROLE[HCR[cid][0]][0]}">${E(TX(HCR[cid][1]))}</b>${full?`<span class="ht2full">👑 ${TX('หน่วยเต็ม!')}</span><small class="ht2fu">${E(TX(HSQ[cid][3]))}</small>`:`<small class="ht2d">${TX('ใช้ตอน')} ${E(TX(HCR[cid][3]))}</small><small class="ht2q">${TX('ใส่ลูกเรือ')}${E(TX(HSQ[cid][1]))} 2 ${TX('คน = 👑 หน่วยเต็ม')}</small>`}</span>`:`<i class="ht2plus">+</i><small>${TX('แตะเพื่อเลือกกัปตัน')}</small>`}</button>`;
- // 🔗 chain strip: which squad chains, every member's extra line, and the 👑 squad ult
- const chs=chq?`<div class="ht2chs" style="--pc:${HSQ[chq][0]}"><b>${hEmb(chq)} 🔗 CHAIN ${E(TX(HSQ[chq][1]))}</b>${tm.filter(id=>hSq(id)===chq).map(id=>`<span>${E(CARDS[id].n)}: ${E(hPow(id).ch)}</span>`).join('')}${full?`<span class="fu">👑 ${E(TX(HCPT[cid][0]))}: ${E(TX(HSQ[chq][3]))}</span>`:capOn&&P.own[chq]?`<span class="dim">👑 ${TX('ตั้ง')} ${E(CARDS[chq].n)} ${TX('เป็นกัปตัน = หน่วยเต็ม')}</span>`:''}</div>`:`<p class="ht2chs none">🔗 ${TX('ลูกเรือตราเดียวกัน 2 คน = CHAIN เสริมพลังกัน')}</p>`;
+ // 🔗 CHAIN LINK panel (TUM 19 Dec 2026, UI Guideline B): hex node per slot + captain, lit beams between same-squad crew, 2 steps, status chip
+ const chs=w=>{const col=chq?HSQ[chq][0]:'#7fa0d8',ord=tm.slice().sort((a,b)=>(hSq(b)===chq)-(hSq(a)===chq)),cnt={};
+  tm.forEach(id=>{const q=hSq(id);if(q!=='ark')cnt[q]=(cnt[q]||0)+1});
+  const capIn=!!(cid&&chq&&cid===chq),lit=id=>!!(id&&chq&&hSq(id)===chq);
+  const nd=(id,cap)=>{const q=id?(cap?(HSQ[id]?id:'ark'):hSq(id)):null;return`<div class="cx-nd ${cap?(capIn?'lit':''):lit(id)?'lit':''} ${cap?'cap':''}" style="--c:${q?HSQ[q][0]:'#5a6a8a'}"><div class="cx-hx">${q?hEmb(q):'<b>+</b>'}${cap?'<i>👑</i>':''}</div><span>${id?E(CARDS[id].n):TX(cap?'กัปตัน':'ว่าง')}</span></div>`};
+  const bm=(a,b)=>`<div class="cx-bm ${lit(a)&&lit(b)?'lit':''}"></div>`;
+  let row='';for(let i=0;i<HTEAM_N;i++){row+=nd(ord[i]);if(i<HTEAM_N-1)row+=bm(ord[i],ord[i+1])}
+  if(capOn)row+=`<div class="cx-bm cap ${capIn?'lit':''}"></div>`+nd(cid,1);
+  const st=full?`<span class="cx-st full">👑 ${TX('หน่วยเต็ม!')}</span>`:chq?`<span class="cx-st on">🔗 ${TX('CHAIN ติดแล้ว')}</span>`:`<span class="cx-st off">${TX('ยังไม่ติด')}</span>`;
+  const bn=full?`<p class="cx-bn"><b>👑 ${E(TX(HCPT[cid][0]))} ${TX('แรงขึ้น')}:</b> ${E(TX(HSQ[chq][3]))}</p>`
+   :chq?`<p class="cx-bn"><b>🔗 ${E(TX(HSQ[chq][1]))} ${TX('เสริมพลัง')}:</b> ${tm.filter(id=>hSq(id)===chq).map(id=>`${E(CARDS[id].n)} ${E(hPow(id).ch)}`).join(' · ')}</p>${capOn&&P.own[chq]?`<p class="cx-nx">👑 ${TX('ตั้ง')} ${E(CARDS[chq].n)} ${TX('เป็นกัปตัน = หน่วยเต็ม')}</p>`:''}`
+   :`<p class="cx-nx">${TX('ใส่ลูกเรือ')} <b>${TX('ตราเดียวกัน 2 คน')}</b> ${TX('เพื่อเปิด CHAIN · ลูกเรือทั่วไปไม่มี Chain')}</p>`;
+  return`<div class="cxl ${w?'wide':'side'} ${chq?'on':''} ${full?'full':''}" style="--q:${col}"><div class="cx-h"><span class="cx-t">CHAIN LINK</span>${st}</div><div class="cx-body"><div class="cx-row">${row}</div><div class="cx-col2"><div class="cx-steps"><div class="cx-s ${chq?'ok':''}"><em>1</em><div><b>${TX('ตราเดียวกัน 2 คน')}</b><small>→ 🔗 CHAIN</small></div></div><div class="cx-ar"></div><div class="cx-s ${full?'ok':''}"><em>2</em><div><b>${TX('+ กัปตันหน่วยนั้น')}</b><small>→ 👑 ${TX('หน่วยเต็ม')}</small></div></div></div>${bn}</div></div></div>`};
  const hint=pend?`<b>⇄ ${TX('แตะคนในทีมที่จะสลับออก')}</b> · ${E(CARDS[pend].n)} <button class="btn sm" data-a="hpc">✕ ${TX('ยกเลิก')}</button>`:f==='cap'?TX('แตะกัปตันด้านล่าง เพื่อตั้งเป็นกัปตัน'):tm.length<HTEAM_N?TX('แตะลูกเรือด้านล่าง เพื่อใส่ทีม · ตราเดียวกัน 2 คน = 🔗 CHAIN'):TX('แตะลูกเรือเพื่อสลับเข้าทีม · ตราเดียวกัน 2 คน = 🔗 CHAIN · ใส่กัปตันหน่วยนั้นด้วย = 👑 หน่วยเต็ม');
  const tabs=[['all','ทั้งหมด']].concat(HSQO.filter(q=>ALLIDS.some(id=>isCrew(id)&&hSq(id)===q)).map(q=>[q,q==='ark'?'ทั่วไป':CARDS[q]?CARDS[q].n:q])).concat(capOn?[['cap','👑 กัปตัน']]:[]);
  const pool=(f==='cap'?ALLIDS.filter(id=>CARDS[id].cpt&&HCPT[id]):ALLIDS.filter(id=>isCrew(id)&&HSK[id]&&(f==='all'||hSq(id)===f))).slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||HSQO.indexOf(hSq(a))-HSQO.indexOf(hSq(b)));
@@ -144,8 +155,8 @@ function hTeamView(){const tm=hTeam(),cid=hCap(),capOn=UNL().cap,pend=S.hpend,f=
  const capPool=()=>`<div class="hcpw">${['atk','gat','sur','ctl'].map(k=>{const ids=pool.filter(id=>HCR[id]&&HCR[id][0]===k);return ids.length?`<div class="hcpg" style="--c:${HCROLE[k][0]}"><h3 class="hcpgh">${hcIco(k,18)} ${TX(HCROLE[k][1])}</h3><div class="hcpcs">${ids.map(capCardB).join('')}</div></div>`:''}).join('')}</div>`;
  return`${backBar(TX('จัดทีม'))}<div class="ht2">
  <section class="ht2team k-glass" data-box><header><h2>${TX('ทีมของคุณ')} <i>${tm.length}/${HTEAM_N}</i></h2><p>${TX('ลูกเรือ 1 คน = สกิล 1 อย่างในไฟต์')}</p></header>
- <div class="ht2sl">${[0,1,2].map(slot).join('')}${capCard}</div>${chs}</section>
- <section class="ht2pool"><p class="ht2hint ${pend?'pend':''}">${hint}</p>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}
+ <div class="ht2sl">${[0,1,2].map(slot).join('')}${capCard}</div>${chs(0)}</section>
+ <section class="ht2pool">${chs(1)}<p class="ht2hint ${pend?'pend':''} ${pend||f==='cap'||tm.length<HTEAM_N?'':'opt'}">${hint}</p>${S.msg?`<p class="toastm">${E(S.msg)}</p>`:''}
  <nav class="ht2tab">${tabs.map(([k,n])=>`<button class="${f===k?'on':''}" style="${HSQ[k]?`--pc:${HSQ[k][0]}`:k==='cap'?'--pc:#ffb547':''}" data-a="hf" data-k="${k}">${HSQ[k]?hEmb(k):''}${TX(n)}</button>`).join('')}</nav>
  ${f==='cap'?capPool():`<div class="ht2grid">${pool.map(card).join('')}</div>`}</section></div>`}
 /* UI-04 (TUM 15 Dec): rank from real stats only = fight time vs the 45 s time gate + hits taken.
