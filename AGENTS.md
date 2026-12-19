@@ -55,6 +55,9 @@ After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/p
 takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
 **Battle animation strips** (`art/foes/anim/<id>/`, `art/heroes/anim/<id>/`, `art/heroes/c37_anim/`): after adding or changing any strip, run
 `python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
+The script also writes each strip's content hash into `anim.json` (`a.<anim>.h`); the fight asks for strips with `?h=<hash>` and for `anim.json` with `?v=<build>`,
+so a replaced strip is a new URL and no cache (browser, `sw.js`) can show old art. Pre-push runs `python3 tools/anim/check-strips.py`: it fails if a strip changed
+without its hash, an `m/` copy is missing, or rejected art (the `BAD` list, e.g. round-1 Tempest idle) comes back. Never copy strips from an older Gemini output over newer ones.
 After any change to the Star Hoard fight (`proto/star-hoard/`), also run `node tools/playtest/path-release-audit.mjs` (fails if releasing stars along a drawn path
 produces NaN or an error, or if one draw error stops the fight loop: that froze the game on 15 Dec).
 **Voice-over** (`VO` map in `js/story.js` -> `audio/vo/en/<ID>.mp3`): pre-push runs `node tools/playtest/vo-audit.mjs` (fails if a VO key no longer matches its story line
