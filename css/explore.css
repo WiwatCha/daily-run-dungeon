@@ -360,6 +360,7 @@
 .exd .xgag.xon{transform:rotate(3deg) scale(1)}
 @media (max-aspect-ratio:21/20){
  .exd .xttl{display:none}.exd .xsp{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.exd .xface{width:min(60vw,46vh)}.exd .xfoe{width:min(70vw,38vh)}.exd .xttl{top:46%;transform:translate(-50%,-50%) rotate(-4deg)}.exd .xgag{top:auto;bottom:40%;right:3%;max-width:70vw}.exd .xqd{--cy:50%}.exd .xqd .xhp{top:calc(50% - var(--cw)/2 - 60px)}.exd .xqd .xcb{left:50%;top:calc(50% - var(--cw)/2 - 110px);transform:translateX(-50%) rotate(-4deg)}.exd .xqd .xhow{bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:18px}
+ .exd .xqd{--cw:clamp(104px,28vw,150px);--cy:46%}.exd .xqd .xcur{border-width:5px;border-radius:22px;box-shadow:5px 5px 0 var(--ink)}.exd .xqd .xnx{top:calc(var(--cy) + var(--cw)/2 + 48px)}.exd .xqd .xhp{top:calc(var(--cy) - var(--cw)/2 - 60px)}.exd .xqd .xnx b{width:34px;border-width:3px;border-radius:9px}.exd .xfoe{width:min(60vw,30vh);margin:13vh 0 0}.exd .xgag{bottom:auto;top:calc(46% + 172px)}
 }
 @media (orientation:landscape) and (max-height:520px){.exd .xqd{--cw:34vh;--cy:50%}.exd.xqte .xttl{display:none}.exd .xqd .xhp{top:3%}.exd .xqd .xnx{display:none}.exd .xqd .xhow{bottom:3%;font-size:16px}.exd .xqd .xtb{top:calc(50% + var(--cw)/2 + 12px)}}
 
