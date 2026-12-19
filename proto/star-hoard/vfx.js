@@ -57,7 +57,7 @@ const V={on:true,
    const sz=2*r/.5625;g.globalAlpha=(1-p)*.95;g.drawImage(t,o.x-sz/2,o.y-sz/2,sz,sz)}
   g.restore();g.globalAlpha=1},
  /* hit spark at (x,y); ang = direction from the enemy to the hero (spark leans that way) */
- hit(x,y,k,S,ang){if(FX.length>40)FX.shift();const big=k==='pf'||k==='heavypf';FX.push({k:'hit',x,y,t0:NOW(),T:big?.34:.26,c:HITC[k]||'#7ff3ff',sz:(k==='pf'||k==='heavypf'?260:k==='heavy'?240:k==='parry'?200:190)*(S||1),rot:(ang||0)+(Math.random()-.5)*.9,big,S:S||1})},
+ hit(x,y,k,S,ang,sw){if(FX.length>40)FX.shift();const big=k==='pf'||k==='heavypf',m=sw?1.4:1;/* sw = sword slash on the enemy (TUM 19 Dec 22:05: 0.4 s, x1.4, replaces the old white line) */FX.push({k:'hit',x,y,t0:NOW(),T:sw?.4:big?.34:.26,c:HITC[k]||'#7ff3ff',sz:(k==='pf'||k==='heavypf'?260:k==='heavy'?240:k==='parry'?200:190)*(S||1)*m,rot:(ang||0)+(Math.random()-.5)*.9,big,S:S||1})},
  /* enemy death */
  boom(x,y,S,bg,lo,sc){S=S||1;sc=sc||1;FX.push({k:'boom',x,y,t0:NOW(),T:.75,S,bg,lo,sc});
   if(!lo){for(let i=0;i<5;i++){const a=Math.random()*6.283,v=(260+Math.random()*320)*S*sc;FX.push({k:'shard',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120*S,t0:NOW(),T:.9,rot:Math.random()*6,vr:(Math.random()-.5)*14,sz:(26+Math.random()*24)*S*sc})}}
