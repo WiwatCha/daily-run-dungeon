@@ -177,6 +177,6 @@
 .ex-gust.act i{opacity:1;height:10px}
 @keyframes exGustR{from{transform:translateX(-110%) translateY(0)}50%{transform:translateX(160%) translateY(-10px)}to{transform:translateX(340%) translateY(4px)}}
 @keyframes exGustL{from{transform:translateX(340%) translateY(0) scaleX(-1)}50%{transform:translateX(120%) translateY(-10px) scaleX(-1)}to{transform:translateX(-110%) translateY(4px) scaleX(-1)}}
-.ex-me.hurt img{animation:exHurt .5s}
-@keyframes exHurt{0%,100%{filter:drop-shadow(4px 6px 0 rgba(0,0,0,.5))}30%{filter:drop-shadow(4px 6px 0 rgba(0,0,0,.5)) brightness(2.2) sepia(1) hue-rotate(-40deg) saturate(4)}}
+.ex-me.hurt{animation:exHurt .45s}
+@keyframes exHurt{0%,100%{translate:0 0}20%{translate:-10px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}}
 @media (prefers-reduced-motion:reduce){.ex-gust.on i{animation-duration:3s}}
