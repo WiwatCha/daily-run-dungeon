@@ -123,9 +123,12 @@ function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.
    Lava rocks caught by it shatter (no damage). Fire columns can't be cut. */
 /* TUM 19 Dec: same feel as the fight (proto/star-hoard swing/chgTick): press = quick slash at once, holding past JR_CHD starts the gauge, full after JR_CHT more */
 const JR_CHD=.15,JR_CHT=.45,JR_CH=JR_CHD+JR_CHT,JR_LCD=.3;
+/* fight swing timing (proto/star-hoard SLF/SWK/SWA, forehand dir -1): blade angle over the swing, the crescent is cut at the blade */
+const JR_SLF=.2,JR_SWK=[0,.14,.2,.26,.33,.45],JR_SWA=[102,44,-3,-35,-74,-135];
+const jrSwDeg=u=>{u=Math.max(0,Math.min(JR_SWK[5],u));for(let i=0;i<5;i++)if(u<=JR_SWK[i+1]){const f=(u-JR_SWK[i])/(JR_SWK[i+1]-JR_SWK[i]);return JR_SWA[i]+(JR_SWA[i+1]-JR_SWA[i])*f}return JR_SWA[5]};
 const jrChgK=st=>st.chgOn?Math.max(0,Math.min(1,(st.chg-JR_CHD)/JR_CHT)):0;
-/* quick slash: small cyan crescent, breaks the ONE nearest lava rock right ahead (narrow reach). Set pieces (boulder, curtain, meteors) and fire need the heavy slash or a dodge. */
-function jrSwing(st){if(st.warp!=null||st.lcd>0)return;st.ls=.12;st.lsf=.22;st.lcd=JR_LCD;st.lsa=(Math.random()-.5)*.5;JRS.swish()}
+/* quick slash: the fight's plain slash look (cyan crescent), breaks the ONE nearest lava rock right ahead (narrow reach). Set pieces (boulder, curtain, meteors) and fire need the heavy slash or a dodge. */
+function jrSwing(st){if(st.warp!=null||st.lcd>0)return;st.ls=.12;st.lsf=JR_SLF;st.lcd=JR_LCD;JRS.swish()}
 const jrHp=(run,st)=>Math.max(1,Math.min(run.max,run.hp-st.hits+st.heal));
 function jrCutDown(st){if(st.warp!=null||st.chgOn)return;st.chgOn=1;st.chg=0;st.chgFull=0;jrSwing(st)}
 function jrCutUp(st){if(!st.chgOn)return;const c=st.chg;st.chgOn=0;st.chg=0;if(c>=JR_CH&&st.scd<=0&&st.warp==null){st.sl=.3;st.hvf=.42;st.scd=.35;st.hs=Math.max(st.hs,.08);st.shake=Math.max(st.shake||0,.25);st.pop=(st.pop||[]).concat([{x:st.x,y:.8,t:0,txt:'ฟันหนัก!'}]);JRS.cut()}}
@@ -246,10 +249,15 @@ function jrHero(cx,st,A,x,y,U,toScr,in3d){const f=A.hero[Math.floor(st.t*12)%8],
   cx.shadowColor=full?'rgba(255,214,102,.95)':'rgba(150,240,255,.9)';cx.shadowBlur=16*U;cx.drawImage(f,-hs/2,-hs/2,hs,hs);cx.shadowColor='rgba(255,255,255,.55)';cx.shadowBlur=5*U;cx.drawImage(f,-hs/2,-hs/2,hs,hs);cx.restore()}
  /* heavy-slash crescent = the fight's heavy slash (proto/star-hoard chgDraw, TUM 17 Dec 22:42 "ใช้แบบใน Battle"): gold half-moon facing forward,
     needle tips, white core, layered echo slivers; opens in ~2 frames, holds, then thins away over 0.42 s */
- /* quick-slash crescent: the heavy one's shape, smaller and cyan (several shades, white core), tilted a little each swing */
- if(st.lsf>0){const S=U,k=1-st.lsf/.22,thin=k<.25?1:Math.max(0,1-(k-.25)/.75),R=(96+14*Math.min(1,k/.1))*S,W=26*S*Math.pow(thin,1.2),sp=1.6,hs2=sp/2,a=-Math.PI/2+st.lsa,ccx=x,ccy=y+R*.1-hs*.12;
-  cx.save();for(const[da,rk,wk,sk,o,c]of[[.1,1.1,.34,.7,.4,'#1a7fa8'],[-.08,.86,.36,.62,.42,'#1a7fa8'],[.26,.96,.1,.4,.85,'#d9fbff'],[.34,.9,.09,.32,.8,'#5ee6ff']]){cx.globalAlpha=o*Math.min(1,thin*1.5);jrCres(cx,ccx,ccy,a+da,R*rk,W*wk,sp*sk,-hs2*sk,hs2*sk,c)}
-  cx.globalAlpha=Math.min(1,thin*1.6);cx.shadowColor='#38d8ff';cx.shadowBlur=14*S;jrCres(cx,ccx,ccy,a,R,W,sp,-hs2,hs2,'#7ff3ff');cx.shadowBlur=0;const rim=5*S;if(W>rim*1.8)jrCres(cx,ccx,ccy,a,R-rim,W-rim*1.7,sp*.96,-hs2*.96,hs2*.96,'#ffffff');cx.restore()}
+ /* quick slash = the fight's plain slash, copied 1:1 (proto/star-hoard drawSlash, SWON branch; TUM 19 Dec "ให้เหมือนใน Battle ผู้เล่นจะได้ไม่งง"):
+    cyan half-moon facing forward, drawn up to where the blade is (sweeps right -> left), white core, thin orange echo outside, then thins away. 0.20 s (SLF). */
+ if(st.lsf>0){const u=1-st.lsf/JR_SLF,u0=JR_SWK[1];if(u>=u0){const S=U,k=(u-u0)/(1-u0),R=118*S,W0=42*S,span=Math.PI*1.02,rim=4.5*S,col='#3fe6ff',ecol='#ff9a3d',a=-Math.PI/2;
+  const lu=Math.sin(Math.PI*Math.min(1,u*1.4))*12*S,ccx=x+Math.cos(a)*lu-Math.cos(a)*R*.1,ccy=y-hs*.12+Math.sin(a)*lu-Math.sin(a)*R*.1;
+  const h2=span/2,bd=Math.max(-h2,Math.min(h2,jrSwDeg(u)*Math.PI/180)),th0=bd,th1=h2;
+  const thin=k<.35?1:Math.max(0,1-(k-.35)/.65),W=W0*Math.pow(thin,1.3),sc=.92+.08*Math.min(1,k/.12);
+  if(th1-th0>=.05&&W>=.6*S){cx.save();cx.globalAlpha=Math.min(1,thin*1.6);cx.shadowColor=col;cx.shadowBlur=10*S;jrCres(cx,ccx,ccy,a,R*sc,W,span,th0,th1,col);cx.shadowBlur=0;
+   if(W>rim*1.8)jrCres(cx,ccx,ccy,a,R*sc-rim,W-rim*1.7,span*.97,th0*.97,th1*.97,'#ffffff');
+   if(k>.18&&k<.85){const ek=(k-.18)/.67;cx.globalAlpha=(1-ek)*.9;jrCres(cx,ccx,ccy,a-.08,R*1.14,7*S*(1-ek*.6),span*.8,-span*.4,span*.4,ecol)}cx.restore()}}}
  if(st.hvf>0){const S=U,k=1-st.hvf/.42,op=Math.min(1,k/.08),thin=k<.3?1:Math.max(0,1-(k-.3)/.7),R=(150+22*op)*S,W=46*S*Math.pow(thin,1.2),sp=2.05,hs2=sp/2,a=-Math.PI/2,ccx=x,ccy=y+R*.22-hs*.1;
   cx.save();for(const[da,rk,wk,sk,o,c]of[[.1,1.13,.34,.74,.42,'#c98a00'],[-.08,.84,.36,.66,.45,'#c98a00'],[.16,.72,.24,.46,.35,'#a87000'],[.3,.97,.09,.42,.9,'#fff1b0'],[.36,.9,.08,.34,.85,'#ffd23d'],[.42,1.04,.07,.3,.8,'#ffe28a']]){cx.globalAlpha=o*Math.min(1,thin*1.5);jrCres(cx,ccx,ccy,a+da,R*rk,W*wk,sp*sk,-hs2*sk,hs2*sk,c)}
   cx.globalAlpha=Math.min(1,thin*1.6);cx.shadowColor='#ffb000';cx.shadowBlur=18*S;jrCres(cx,ccx,ccy,a,R,W,sp,-hs2,hs2,'#ffd23d');cx.shadowBlur=0;const rim=7*S;if(W>rim*1.8)jrCres(cx,ccx,ccy,a,R-rim,W-rim*1.7,sp*.96,-hs2*.96,hs2*.96,'#ffffff');cx.restore()}
