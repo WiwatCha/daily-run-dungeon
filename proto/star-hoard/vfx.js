@@ -1,5 +1,5 @@
 /* VFX prototype (TUM 19 Dec 2026): texture effects from the Brackeys VFX Bundle (CC0: Picster, Kenney, Thomas Iché, CodeManu).
-   Behind ?vfx=1 (kept for the tab in sessionStorage drf-vfx, also read from the main game's URL). ?vfx=0 turns it off again.
+   ON by default (TUM 19 Dec 22:12). ?vfx=0 turns it off (kept for the tab in sessionStorage drf-vfx, also read from the main game's URL).
    1) Particles: soft glow dots, 4-point stars and streaks instead of flat 4 px squares. Each keeps its game colour
       (red = enemy, gold = power, cyan = player) as a multi-step gradient: deep colour -> colour -> light -> white core.
    2) Rings: soft gradient ring texture instead of a solid one-colour stroke.
@@ -13,7 +13,7 @@ const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window
 const arg=k=>QS.has(k)?QS.get(k):PQ&&PQ.has(k)?PQ.get(k):null;
 let want=arg('vfx');try{if(want!=null)sessionStorage.setItem('drf-vfx',want);else want=sessionStorage.getItem('drf-vfx')}catch(e){}
 const OFF={on:false,parts(){},rings(){},hit(){},boom(){},draw(){}};window.VFX=OFF;
-if(want!=='1')return;
+/* TUM 19 Dec 22:12: ON by default in the main game; ?vfx=0 turns it off (kept for the tab) */if(want==='0')return;
 const GH=/\/proto\//.test(location.pathname),ROOT=GH?'../../art/fx/vfx/':'vfx/';
 const IMG={};for(const n of['glow','star','trace','ring','smoke','shard','impact','boom']){const i=new Image();i.decoding='async';i.src=ROOT+n+'.webp';IMG[n]=i}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
