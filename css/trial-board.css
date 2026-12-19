@@ -274,3 +274,23 @@
 .tc-m .tc-prp{padding:14px 14px 16px;border-width:3px;box-shadow:4px 4px 0 var(--ink);margin-top:10px}
 .tc-m .tc-prp h3{font-size:24px}.tc-m .tc-prp p{font-size:14px}.tcz.tc-m .tc-ch{font-size:14px;border-width:2px}
 .tc-m .tc-prp+.tc-prb{margin-top:14px}
+
+/* ===== UI Guideline #6 (TUM 19 Dec, board decision-6-v3): one colour meaning across the game.
+   Primary button = amber #ffae2b (red is for enemies only) · the chosen card = thick white outline + lift (gold is for stars/rewards only)
+   · our HP = emerald · dice cards on a LIGHT pastel ground (left pink, right lavender), the other card slightly dimmed
+   · B card shadows are muted colour by meaning, never black (player/general #3d4a8f, primary button #9a5a10) */
+.tbd{--sh:6px 6px 0 #3d4a8f}
+.tb-hearts i{background:linear-gradient(180deg,#5cffc6,#2cf5ac)}
+.tb-die{color:var(--ink);background:linear-gradient(170deg,#ecebff,#bfc2f7);opacity:.84;filter:saturate(.85);transition:transform .13s cubic-bezier(.34,1.56,.64,1),opacity .13s,filter .13s}
+.tb-die:first-child{background:linear-gradient(170deg,#ffe8f0,#f3b4ca)}
+.tb-die.sel,.tb-die:first-child.sel{opacity:1;filter:none;outline:6px solid #fff;outline-offset:0;transform:translateY(-8px) rotate(-1.5deg);box-shadow:8px 10px 0 #3d4a8f}
+.tb-die.sel:not(:first-child){transform:translateY(-8px) rotate(1.5deg)}
+.tb-die.sel:first-child{background:linear-gradient(170deg,#ffe8f0,#f3b4ca)}.tb-die.sel:not(:first-child){background:linear-gradient(170deg,#ecebff,#bfc2f7)}
+.tb-die.warn{box-shadow:0 0 0 5px #ff7a2e,0 0 30px 8px rgba(255,110,40,.6),var(--sh)}
+.tb-die .tb-key{background:#fff;color:var(--ink)}.tb-die.sel .tb-key{background:var(--ink);color:#fff}
+.tb-die .tb-tg,.tb-die.sel .tb-tg{background:#fff4dc}
+.tb-die .tb-tg b,.tb-die:not(.sel) .tb-tg b,.tb-die.sel .tb-tg b{color:#d4123a}.tb-die .tb-tg span,.tb-die.sel .tb-tg span{color:var(--ink)}
+.tb-die .tb-tg b.rev,.tb-die:not(.sel) .tb-tg b.rev{color:#6a2fd0}
+.tb-btn.go{background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14);color:var(--ink);box-shadow:7px 7px 0 #9a5a10}
+.tb-btn.go .tb-hk{background:var(--ink);color:#fff}
+.tcz .tc-rc.sel{background:var(--navy);color:#fff;outline:6px solid #fff;transform:translateY(-8px);box-shadow:8px 10px 0 #3d4a8f}
