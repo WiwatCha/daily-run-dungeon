@@ -2400,6 +2400,8 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 /* TUM 15 Dec: story scene backgrounds (js/src/39t-story-bg.js) */
 .vnscene.sbg .vnbg{background:#0d1430 center/cover no-repeat}
 .vnscene.sbg .vnbg::before{content:none;animation:none}
+/* TUM 19 Dec: depth parallax canvas over the flat picture (js/depthbg.js); fades in on its first frame */
+.vnbg>.dpbg{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s}.vnbg>.dpbg.on{opacity:1}
 .vnscene.sbg .vnbg::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 65% at 50% 40%,transparent 45%,rgba(6,8,20,.5)),linear-gradient(180deg,rgba(6,8,20,.2),transparent 28%,transparent 55%,rgba(6,8,20,.72))}
 .vnscene.sbg .vnchar img.artimg{filter:drop-shadow(0 0 14px rgba(255,255,255,.2)) drop-shadow(0 8px 14px rgba(0,0,0,.7))}
 </style>
@@ -2432,7 +2434,7 @@ if(sa||/[?&]emb=1/.test(location.search)||!o||o==='auto')return;var W=innerWidth
 <script src="js/art.js?v=20261218a"></script>
 <script src="js/rig.js?v=20261218a"></script>
 <script src="js/aianim.js?v=20261218a"></script>
-<script src="js/fx.js?v=20261218a"></script>
+<script src="js/fx.js?v=20261218a"></script><script src="js/depthbg.js?v=20261218a"></script>
 <script src="js/qte.js?v=20261218a"></script>
 <script src="js/beats.js?v=20261218a"></script><script src="js/warp.js?v=20261218a"></script><script src="js/game.js?v=20261218a"></script><script src="js/lumen.js?v=20261218a"></script>
 <script src="js/hewie.js?v=20261218a"></script>
