@@ -306,10 +306,15 @@ const GAON=QS.get('gani')!=='0',GA={},HSC=1/.86;/* c37 frames are drawn 0.86x sm
    Now each strip is decoded off-thread (img.decode) and then warmed with a 1 px draw (gWarm, one per frame, under the start panel; the rest on the start click),
    and a strip only plays once it is warm-ready (until then the old still is shown). Phones (coarse pointer, or ?gmob=1) load art/.../anim/<id>/m/*.webp, the 0.6x strips
    from tools/anim/mobile-strips.py (falls back to the full strip if missing); draw code scales the source rect by naturalWidth/(n*fw) and naturalHeight/fh, so any strip scale works. */
+/* TUM 19 Dec (Tempest round-1 art came back): strips are replaced in place under the same file name, and sw.js answers art from its cache first,
+   so an old strip (or an old anim.json next to a new strip) could show once per device after every art change. Now anim.json is asked for with the
+   build stamp (?v=, passed in by the main game) and every strip with its content hash from anim.json (a.h, ?h=), so a changed strip is a new URL.
+   tools/anim/mobile-strips.py writes the hashes; tools/anim/check-strips.py (pre-push) fails if a strip changed without them. */
+const GAV=QS.get('v')||String(Date.now());
 const GMOB=QS.has('gmob')?QS.get('gmob')==='1':matchMedia('(pointer:coarse)').matches,GWQ=[];
-function gaImg(root,n,a){const i=new Image(),full=root+n+'.webp';let fb=0;i.decoding='async';i.onerror=()=>{if(!fb&&GMOB&&n!=='ultimate_cutin'){fb=1;i.src=full}else i.__err=1};i.onload=()=>{/* a phone strip that no longer matches anim.json (strips redrawn, m/ not rebuilt) = use the full strip */if(!fb&&GMOB&&n!=='ultimate_cutin'&&a&&Math.abs(i.naturalWidth/(a.n*a.fw)-i.naturalHeight/a.fh)>.02){fb=1;i.src=full;return}const ok=()=>{i.__ok=1;GWQ.push(i)};i.decode?i.decode().then(ok,ok):ok()};i.src=GMOB&&n!=='ultimate_cutin'?root+'m/'+n+'.webp':full;return i}
+function gaImg(root,n,a){const hq=a&&a.h?'?h='+a.h:'',i=new Image(),full=root+n+'.webp'+hq;let fb=0;i.decoding='async';i.onerror=()=>{if(!fb&&GMOB&&n!=='ultimate_cutin'){fb=1;i.src=full}else i.__err=1};i.onload=()=>{/* a phone strip that no longer matches anim.json (strips redrawn, m/ not rebuilt) = use the full strip */if(!fb&&GMOB&&n!=='ultimate_cutin'&&a&&Math.abs(i.naturalWidth/(a.n*a.fw)-i.naturalHeight/a.fh)>.02){fb=1;i.src=full;return}const ok=()=>{i.__ok=1;GWQ.push(i)};i.decode?i.decode().then(ok,ok):ok()};i.src=GMOB&&n!=='ultimate_cutin'?root+'m/'+n+'.webp'+hq:full;return i}
 function gWarm(all){while(GWQ.length){const i=GWQ.shift();try{if(i.naturalWidth)g.drawImage(i,0,0,1,1)}catch(e){}if(!all)break}}
-function gaLoad(id,root){if(!GAON||!id||GA[id]||id==='crab')return;/* crab = layered rig, no strips */const o=GA[id]={ok:0,im:{}};fetch(root+'anim.json').then(r=>r.ok?r.json():null).then(j=>{if(!j){o.fail=1;return}o.j=j;for(const n in j.a)o.im[n]=gaImg(root,n,j.a[n]);o.ok=1}).catch(()=>{o.fail=1})}
+function gaLoad(id,root){if(!GAON||!id||GA[id]||id==='crab')return;/* crab = layered rig, no strips */const o=GA[id]={ok:0,im:{}};fetch(root+'anim.json?v='+GAV).then(r=>r.ok?r.json():null).then(j=>{if(!j){o.fail=1;return}o.j=j;for(const n in j.a)o.im[n]=gaImg(root,n,j.a[n]);o.ok=1}).catch(()=>{o.fail=1})}
 /* TUM 17 Dec: the fight showed the old code-drawn prototype hero (and a red dot for the foe) for a moment before the art loaded.
    AREADY() = every No.37 sprite and the foe's art/strips have finished loading (or failed); until then neither is drawn and the fight
    does not start (go waits, max 8 s). The code-drawn hero is only for ?spr=0 now. */
