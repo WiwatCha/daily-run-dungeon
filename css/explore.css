@@ -122,7 +122,7 @@
 @media (max-aspect-ratio:21/20){
  .exv{display:block}.ex-field{position:absolute;inset:0;border:0;box-shadow:none}.ex-wing{display:none}
  .ex-tg{font-size:15px;border-width:2px;padding:0 6px;box-shadow:2px 2px 0 var(--ink)}
- .ex-ptop{display:grid;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9;padding:7px 10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pl o2 q" "hp hp hp";gap:5px 8px;align-items:center;border-width:3px!important;box-shadow:4px 4px 0 var(--ink)!important}
+ .ex-ptop{display:grid;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9;padding:7px 10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pl o2 q" "hp hp hp" "gl gl gl";gap:5px 8px;align-items:center;border-width:3px!important;box-shadow:4px 4px 0 var(--ink)!important}
  .ex-ptop .ex-pl{grid-area:pl;font-size:18px;padding:0 8px 2px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
  .ex-po2{grid-area:o2;display:flex;align-items:center;gap:6px;font:800 17px var(--k-ui,Kanit);color:var(--o2);white-space:nowrap}.ex-po2 .ex-bar{flex:1;height:16px;border-width:3px}
  .ex-pq{grid-area:q;font:700 15px var(--k-ui,Kanit);color:var(--cream);background:transparent;border:2px solid rgba(255,243,214,.4);border-radius:8px;padding:0 7px}
@@ -365,3 +365,7 @@
 @media (orientation:landscape) and (max-height:520px){.exd .xqd{--cw:34vh;--cy:50%}.exd.xqte .xttl{display:none}.exd .xqd .xhp{top:3%}.exd .xqd .xnx{display:none}.exd .xqd .xhow{bottom:3%;font-size:16px}.exd .xqd .xtb{top:calc(50% + var(--cw)/2 + 12px)}}
 
 .exd.xqte .xqd{display:block}
+/* playtest 19 Dec: phone goal row in the top bar (only the seal holders are required) */
+.ex-pgl{display:none}
+@media (max-aspect-ratio:21/20){.ex-pgl{display:block;grid-area:gl;font:700 15px/1.25 var(--k-ui,Kanit);color:#fff3d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ex-pgl b{color:var(--gold,#ffd34d)}.ex-pgl small{font-size:12px;color:#c9b9a8;margin-left:4px}}
+.ex-gnote{display:block;font-size:.8em;color:#c9b9a8}
