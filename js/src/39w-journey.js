@@ -66,6 +66,9 @@ const JRS={go(){try{noise(.5,.07);tone(180,.55,'sawtooth',.035,620);tone(360,.5,
  cut(){try{noise(.2,.1);tone(1100,.18,'sawtooth',.05,180);tone(520,.22,'triangle',.06,120,.02)}catch(e){}},
  crack(){try{noise(.32,.16);tone(200,.22,'square',.06,55);tone(1500,.12,'triangle',.05,600,.02)}catch(e){}},
  chg(){try{tone(300,.12,'sine',.04,900)}catch(e){}},
+ /* 3-2-1 countdown before a flight (TUM 19 Dec): short bright beep, pitch up on 1, GO = rising chord + the launch whoosh */
+ tick(n){const f=n<=1?880:660;try{tone(f,.16,'square',.035,f);tone(f*2,.12,'sine',.03,f*2,.005);tone(f/2,.2,'sine',.05,f/2.2)}catch(e){}},
+ gogo(){try{[1175,1480,1760].forEach((f,i)=>tone(f,.5-i*.08,'triangle',.05,f*1.02,i*.04));tone(110,.45,'sine',.12,55);noise(.35,.06)}catch(e){}JRS.go()},
  swish(){try{noise(.09,.05);tone(1500,.08,'triangle',.035,700)}catch(e){}},
  warp(){try{tone(120,1.1,'sawtooth',.05,1900);tone(240,1.05,'sine',.05,3200,.06);tone(480,.9,'triangle',.03,2600,.15);noise(1,.06);tone(90,.6,'sine',.14,38,1.05);noise(.5,.1,1.05)}catch(e){}}};
 /* ---------------- flight ---------------- */
@@ -80,14 +83,14 @@ function jrFly(pref,cfg){const run=S.run;if((!cfg&&!jrOn(run))||JF)return;const 
   <div class="jr-pan jr-ctl"><div class="tc">${TX('ลากนิ้ว = บินซ้ายขวา')}</div><div class="tc">${TX('แตะปุ่ม')} <b>${TX('ฟัน!')}</b> = ${TX('ฟัน')}</div><div class="tc">${TX('ค้างแล้วปล่อย')} = <b>${TX('ฟันหนัก')}</b></div><div class="pc"><kbd class="k-keycap">←</kbd><kbd class="k-keycap">→</kbd> / ${TX('เมาส์')} ${TX('บินซ้ายขวา')}</div><div class="pc"><kbd class="k-keycap">SPACE</kbd> ${TX('พุ่งหลบ')}</div><div class="pc"><kbd class="k-keycap">LMB</kbd> / <kbd class="k-keycap">F</kbd> = <b>${TX('ฟัน')}</b></div><div class="pc">${TX('ค้างแล้วปล่อย')} = <b>${TX('ฟันหนัก')}</b></div></div></div>
  <div class="jr-wing r"><div class="jr-pan jr-tip">${TX('บินเข้า')}<b>${TX('ประตู')}</b>${TX('ที่อยากไป')}<br>${TX('เก็บ')}<b class="g">${TX('ฟอง O₂')}</b> ${TX('ระหว่างทาง')}<br>${TX('เก็บ')}<b class="g">${TX('กล่องพยาบาล')}</b> = HP +1<br>${TX('ชน')}<b class="r">${TX('หินลาวา')}</b> = HP −1<br><b class="g">${TX('ฟัน')}</b> ${TX('ผ่าหินตรงหน้า 1 ก้อน')}<br><b class="g">${TX('ฟันหนัก')}</b> ${TX('ผ่ากว้าง หินแตกหมด')}${t3on?`<br>${TX('หลบ')}<b class="r">${TX('ไฟปะทุ')}</b> ${TX('จากพื้น')}`:''}</div></div>
  <div class="jr-mhud"><span>${E(from?jrNm(from):TX(pl.n))} → ${TX('ทางแยก')}</span><b>🫧 <span class="jr-o2">${run.o2}</span> <em class="jr-o2g"></em></b><div class="jr-bar"><i></i></div></div>
- ${jrNova('friendly',t3on?'พื้นเรืองแดง = ไฟจะปะทุ! หินลาวาฟันหนักผ่าได้นะคะ':'คลิกซ้ายฟันหินตรงหน้า ค้างไว้แล้วปล่อย = ฟันหนักค่ะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบิน · แตะปุ่มฟัน · ค้างแล้วปล่อย = ฟันหนัก')}</div><button class="jr-cut" type="button"><b>${TX('ฟัน!')}</b></button>`;
+ ${jrNova('friendly',t3on?'พื้นเรืองแดง = ไฟจะปะทุ! หินลาวาฟันหนักผ่าได้นะคะ':'คลิกซ้ายฟันหินตรงหน้า ค้างไว้แล้วปล่อย = ฟันหนักค่ะ!','fly')}<div class="jr-mtip">${TX('ลากนิ้วบิน · แตะปุ่มฟัน · ค้างแล้วปล่อย = ฟันหนัก')}</div><button class="jr-cut" type="button"><b>${TX('ฟัน!')}</b></button><div class="jr-cd" aria-live="polite"></div>`;
  document.body.appendChild(el);const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
  let T3=jr3d(el,opts,jrImg(from&&from.bg||L.bg0));const t3m=T3&&window.tfxMeter();/* 3D tunnel/rocks/bubbles/gates under the 2D canvas (39x-three.js), default on; drops to 2D if slow */
  const ff=getComputedStyle(document.body).getPropertyValue('--k-ui')||'Kanit,sans-serif';
  const bgI=jrIm(jrImg(from&&from.bg||L.bg0)),hero=[0,1,2,3,4,5,6,7].map(i=>jrIm(`art/heroes/c37_top/fl${i}.webp`)),rockI=[jrIm('art/warp/lava_1.webp'),jrIm('art/warp/lava_2.webp')];
  const gates=opts.map((o,i)=>({o,img:jrIm(jrImg(o.n.bg)),c:JR_COL[o.n.t]||JR_COL.fight,w:JR_WHAT[o.n.t]||JR_WHAT.fight,fx:(i+1)/(opts.length+1),pref:o.j===pref}));
- const st={t:0,x:.5,vx:0,tx:null,keys:{},dash:0,dcd:0,dir:0,inv:0,hits:0,o2:0,rocks:[],bubs:[],sparks:[],chg:0,chgOn:0,sl:0,scd:0,ls:0,lsf:0,lcd:0,lsa:0,hs:0,shards:[],brkq:[],cut:0,meds:[],heal:0,streak:[],sp:0,done:false,last:performance.now(),seed:Math.random()*1e4};
- JF={el,st};jrMusOn();JRS.go();
+ const st={t:0,cd:JR_CD(),cdn:0,x:.5,vx:0,tx:null,keys:{},dash:0,dcd:0,dir:0,inv:0,hits:0,o2:0,rocks:[],bubs:[],sparks:[],chg:0,chgOn:0,sl:0,scd:0,ls:0,lsf:0,lcd:0,lsa:0,hs:0,shards:[],brkq:[],cut:0,meds:[],heal:0,streak:[],sp:0,done:false,last:performance.now(),seed:Math.random()*1e4};
+ JF={el,st};jrMusOn();if(!(st.cd>0))JRS.go();
  /* scripted spawns: rocks and bubbles across the lane, never inside the last 1.6 s (gate approach) */
  const rr=(()=>{let s=Math.floor(st.seed)||1;return()=>((s=(s*16807)%2147483647)/2147483647)})();
  const SPW=jrPlan(st,dur,rr,run);const inW=(t,pad)=>SPW.some(w=>t>w[0]-(pad||.35)&&t<w[1]+(pad||.35));
@@ -116,8 +119,14 @@ function jrFly(pref,cfg){const run=S.run;if((!cfg&&!jrOn(run))||JF)return;const 
   const bonus=st.hits?0:4,gain=st.o2+bonus;run.o2=Math.min(run.o2max||100,run.o2+gain);run.hp=jrHp(run,st);run.jfly={o2:st.o2,bonus,hits:st.hits,heal:st.heal,cut:st.cut,rocks:st.rocks.length+(st.fires||[]).length};
   if(cfg)cfg.done(g,st);else jrArrive(g.o);setTimeout(()=>{if(T3)T3.dispose();el.remove();JF=null},450)};
  const frame=now=>{if(!JF||st.done)return;const raw=(now-st.last)/1000,dt=Math.max(0,Math.min(.05,raw));st.last=now;
-  if(T3&&st.warp==null&&t3m(raw)){T3.dispose();T3=null;st.fires=(st.fires||[]).filter(o=>o.t<st.t)}/* too slow: same flight in 2D from here on (fire eruptions exist only in 3D, so the ones ahead go) */const hk=st.hs>0?.18:1;st.hs=Math.max(0,st.hs-dt);st.t+=dt*hk;jrStep(st,dt*hk,lane(),dur,gates);st._dt=dt;st._rdt=dt;if(T3){if(st.warp!=null){const k=Math.sin(Math.min(1,st.warp/1.15)*Math.PI*.5),c3=T3.cv||(T3.cv=[...el.querySelectorAll('canvas')].find(n=>n!==cv));if(c3)c3.style.filter=`blur(${(k*7).toFixed(1)}px) brightness(${(1+k*.5).toFixed(2)}) saturate(${(1+k*.4).toFixed(2)})`}jrDraw3(cx,st,lane(),dur,gates,{hero,ff},T3)}else jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
+  if(T3&&st.warp==null&&t3m(raw)){T3.dispose();T3=null;st.fires=(st.fires||[]).filter(o=>o.t<st.t)}/* too slow: same flight in 2D from here on (fire eruptions exist only in 3D, so the ones ahead go) */const hk=st.hs>0?.18:1;st.hs=Math.max(0,st.hs-dt);if(st.cd>0)jrCount(el,st,Math.max(0,Math.min(.25,raw)));/* real seconds, so a slow phone doesn't stretch it */else st.t+=dt*hk;jrStep(st,dt*hk,lane(),dur,gates);st._dt=dt;st._rdt=dt;if(T3){if(st.warp!=null){const k=Math.sin(Math.min(1,st.warp/1.15)*Math.PI*.5),c3=T3.cv||(T3.cv=[...el.querySelectorAll('canvas')].find(n=>n!==cv));if(c3)c3.style.filter=`blur(${(k*7).toFixed(1)}px) brightness(${(1+k*.5).toFixed(2)}) saturate(${(1+k*.4).toFixed(2)})`}jrDraw3(cx,st,lane(),dur,gates,{hero,ff},T3)}else jrDraw(cx,st,lane(),dur,gates,{bgI,hero,rockI,ff});hud();
   if(st.warp==null){const gi=jrGateHit(st,dur,gates);if(gi>=0){st.warp=0;st.wg=gates[gi];st.wx=st.x;el.classList.add('warping');JRS.warp();jrMusOff(1100)}}else if(st.warp>=1.25)return end(st.wg);requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+/* 3-2-1 before every flight/shortcut (TUM 19 Dec "ตั้งตัวไม่ทัน"): the leg clock (st.t) is frozen, so no rock, fire or set piece moves;
+   the player can already steer. Big number sits in the upper middle, well above No.37 (y .8). ?jrcd=0 skips (tests), ?jrcd=N sets seconds. */
+const JR_CD=()=>{const v=JR_Q.get('jrcd');return v!=null&&v!==''&&+v>=0&&+v<=5?+v:3};
+function jrCount(el,st,dt){st.cd-=dt;const n=st.cd>0?Math.ceil(st.cd):0;if(n===st.cdn)return;st.cdn=n;const box=el.querySelector('.jr-cd');
+ if(box){box.innerHTML=n?`<b class="n">${n}</b><span>${TX('เตรียมตัว!')}</span>`:'<b class="go">GO!</b>';if(!n)setTimeout(()=>{box.innerHTML=''},650)}
+ if(n)JRS.tick(n);else{st.cd=0;JRS.gogo()}}
 function jrDash(st){if(st.dcd>0)return;st.dash=.22;st.dcd=.9;st.inv=Math.max(st.inv,.3);st.dir=st.keys.l?-1:st.keys.r?1:st.tx!=null?Math.sign(st.tx-st.x)||1:(st.vx<0?-1:1);JRS.dash()}
 /* heavy slash (TUM 17 Dec 22:25): hold F / J / left mouse (phone: ฟัน! button) to charge, release when full = gold crescent ahead of No.37.
    Lava rocks caught by it shatter (no damage). Fire columns can't be cut. */

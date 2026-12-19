@@ -75,3 +75,16 @@
  .jrfly .jr-cut.on{background:radial-gradient(circle at 35% 30%,#fff3c0,var(--jr-gold) 55%,#e09a1a);color:var(--jr-ink);text-shadow:none;transform:translate(2px,2px);box-shadow:3px 3px 0 rgba(0,0,0,.85)}
  .jrfly.warping .jr-cut{opacity:0;pointer-events:none}
  .jrfly .jr-mtip{left:16px;transform:none;max-width:calc(100vw - 130px);white-space:normal}}
+/* 3-2-1 before a flight / shortcut (TUM 19 Dec): big gradient number in the upper middle, far above No.37 (lane y .8). transform/opacity only. */
+.jrfly .jr-cd{position:absolute;left:0;right:0;top:41%;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:4}
+.jrfly .jr-cd b{display:block;font:900 clamp(80px,24vmin,230px)/1 var(--k-ui);letter-spacing:.02em;
+ background:linear-gradient(180deg,#ffffff 0%,#d8f6ff 30%,#7fe3ff 55%,#ffd36b 82%,#ff9a3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ -webkit-text-stroke:5px var(--jr-ink);paint-order:stroke fill;filter:drop-shadow(6px 6px 0 rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(120,220,255,.45));animation:jrCdIn .5s cubic-bezier(.2,1.6,.4,1) both}
+.jrfly .jr-cd b.go{background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 35%,#ffb13b 65%,#ff6a3c 100%);-webkit-background-clip:text;background-clip:text;
+ filter:drop-shadow(6px 6px 0 rgba(0,0,0,.85)) drop-shadow(0 0 30px rgba(255,190,80,.55));animation:jrCdGo .65s cubic-bezier(.2,1.4,.4,1) both}
+.jrfly .jr-cd span{margin-top:6px;padding:6px 18px;border-radius:99px;background:rgba(10,6,24,.62);color:#fff;font:700 clamp(16px,2.6vmin,24px) var(--k-ui);animation:jrCdSub .3s ease both}
+@keyframes jrCdIn{0%{transform:scale(2.1);opacity:0}25%{transform:scale(.92);opacity:1}45%,100%{transform:scale(1);opacity:1}}
+@keyframes jrCdGo{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.12);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes jrCdSub{0%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jrfly .jr-cd b,.jrfly .jr-cd b.go{animation:none}}
+@media (max-height:500px){.jrfly .jr-cd{top:34%}.jrfly .jr-cd span{display:none}}
