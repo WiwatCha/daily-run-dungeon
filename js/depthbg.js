@@ -44,7 +44,7 @@
  const dpath=src=>{const m=String(src).match(/^(.*?\/?bg\/)(.+\.webp)(\?.*)?$/);return m?m[1]+'depth/'+m[2]:null};
  /* strength test (TUM 19 Dec "ไม่รู้สึกถึงความแตกต่าง"): ?dps=1|2|3, kept in sessionStorage drf-dps. far < 0 = the far scene moves the other way, so near and far split more */
  if(/^[123]$/.test(Q.get('dps')||'')){try{sessionStorage.setItem('drf-dps',Q.get('dps'))}catch(e){}}
- const lv=()=>{let v=null;try{v=sessionStorage.getItem('drf-dps')||(par&&par.sessionStorage.getItem('drf-dps'))}catch(e){}return /^[123]$/.test(v||'')?+v:1};
+ const lv=()=>{let v=null;try{v=sessionStorage.getItem('drf-dps')||(par&&par.sessionStorage.getItem('drf-dps'))}catch(e){}return /^[123]$/.test(v||'')?+v:2};
  const LV={fight:[null,{far:.55,near:1.3,zoom:1.12},{far:-.3,near:1.5,zoom:1.14},{far:-.6,near:1.9,zoom:1.18}],story:[null,{far:.15,near:1,zoom:1.07},{far:-.3,near:1.4,zoom:1.1},{far:-.5,near:1.8,zoom:1.14}]};
  window.DEPTHBG={make,dpath,off:()=>isLow()||userOff(),lv,set:k=>LV[k][lv()]};
 
