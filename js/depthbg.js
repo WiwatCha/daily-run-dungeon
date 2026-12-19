@@ -42,7 +42,11 @@
   return R}
  /* depth map path for a backdrop path: art/bg/fight/x.webp -> art/bg/depth/fight/x.webp */
  const dpath=src=>{const m=String(src).match(/^(.*?\/?bg\/)(.+\.webp)(\?.*)?$/);return m?m[1]+'depth/'+m[2]:null};
- window.DEPTHBG={make,dpath,off:()=>isLow()||userOff()};
+ /* strength test (TUM 19 Dec "ไม่รู้สึกถึงความแตกต่าง"): ?dps=1|2|3, kept in sessionStorage drf-dps. far < 0 = the far scene moves the other way, so near and far split more */
+ if(/^[123]$/.test(Q.get('dps')||'')){try{sessionStorage.setItem('drf-dps',Q.get('dps'))}catch(e){}}
+ const lv=()=>{let v=null;try{v=sessionStorage.getItem('drf-dps')||(par&&par.sessionStorage.getItem('drf-dps'))}catch(e){}return /^[123]$/.test(v||'')?+v:1};
+ const LV={fight:[null,{far:.55,near:1.3,zoom:1.12},{far:-.3,near:1.5,zoom:1.14},{far:-.6,near:1.9,zoom:1.18}],story:[null,{far:.15,near:1,zoom:1.07},{far:-.3,near:1.4,zoom:1.1},{far:-.5,near:1.8,zoom:1.14}]};
+ window.DEPTHBG={make,dpath,off:()=>isLow()||userOff(),lv,set:k=>LV[k][lv()]};
 
  /* ---- story scenes (main game): the scene div is rebuilt on every line, so one canvas is moved into the new div each time.
     Camera: slow drift in a loop + follows the mouse a little on PC. The flat CSS picture stays underneath until the first frame. */
@@ -55,7 +59,7 @@
   if(!document.hidden&&R.ready){const t=(now-t0)/1000,r=host.getBoundingClientRect(),dp=Math.min(window.devicePixelRatio||1,1,1280/Math.max(1,r.width));/* never more pixels than the painting (1344 wide) */
    sx+=(mx-sx)*.04;sy+=(my-sy)*.04;/* drift: a slow figure-8, ~22 s per loop; mouse adds up to the same again */
    const cx=Math.sin(t*.28)*.012+sx*.022,cy=Math.sin(t*.19+1)*.006+sy*.012;
-   if(R.render(r.width*dp,r.height*dp,{cx,cy,far:.15,near:1,zoom:1.07,cover:1}))R.canvas.classList.add('on')}
+   if(R.render(r.width*dp,r.height*dp,Object.assign({cx,cy,cover:1},window.DEPTHBG.set('story'))))R.canvas.classList.add('on')}
   raf=requestAnimationFrame(loop)}
  function attach(){if(gone||RM||window.DEPTHBG.off())return;const bg=document.querySelector('#app .vnscene.sbg .vnbg');if(!bg){host=null;return}
   const m=(bg.style.backgroundImage||'').match(/url\(["']?([^"')]+)["']?\)/);if(!m)return;const src=m[1],ds=dpath(src);if(!ds)return;
