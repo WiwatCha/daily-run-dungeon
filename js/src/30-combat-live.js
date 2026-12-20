@@ -1,282 +1,117 @@
-const PARRY_GOOD=.18,PARRY_SYNC=[8,4];/* v78 parry rewards: GOOD damage share, Ultimate % for PERFECT / GOOD */
-function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go,#app .hand .v2c.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
- const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';if(window.LUMEN)LUMEN.fly(c,a,o);g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
- Object.assign(g.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:0,zIndex:80,pointerEvents:'none'});
- const stp=document.createElement('b');stp.className='cstamp';stp.textContent=TX('ใช้แล้ว!');g.appendChild(stp);document.body.appendChild(g);
- const dx=b.left+b.width/2-(a.left+a.width/2),dy=(c.role==='atk'?b.top+b.height*.45:b.top+b.height/2)-(a.top+a.height/2);
- g.animate([{transform:'translate(0,0) scale(1)',filter:'brightness(1)',opacity:1},{transform:'translate(0,-34px) scale(1.18)',filter:'brightness(1.6)',opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.2) rotate(${c.role==='atk'?14:-10}deg)`,filter:'brightness(3)',opacity:.1}],{duration:700,easing:'cubic-bezier(.55,0,.7,.2)'}).onfinish=()=>{g.remove();if(c.role!=='atk')meHit(c.role,o)}}catch(e){}}
-function meHit(role,o){const el=document.querySelector('#app .php');if(!el)return;const r=el.getBoundingClientRect(),def=role==='def',col=def?'#3db9ff':(o.heal?'#4fe08f':'#ffd166');
- const ov=document.createElement('div');ov.className='mefx '+(def?'def':'sup');Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px','--mc':col});
- ov.innerHTML=`<i class="mering"></i><b class="metx">${def?`🛡 +${o.blk||0} ${TX('โล่ทีมเรา!')}`:o.heal?`✚ +${o.heal} HP ${TX('ทีมเรา!')}`:o.aux==='buff'?TX('⬆ ทีมเราแรงขึ้น!'):TX('✦ ทีมเราได้บัฟ!')}</b>`+Array.from({length:10},(_,k)=>`<i class="mep" style="--x:${Math.random()*100}%;--d:${k*45}ms">${def?'◆':'✚'}</i>`).join('');
- document.body.appendChild(ov);setTimeout(()=>ov.remove(),1300)}
-const dScroll=()=>setTimeout(()=>{const h=document.getElementById('dcoll');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start',behavior:'smooth'})},60),dTop=()=>setTimeout(()=>{const t=document.querySelector('#app .tteam');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'})},60);
-function discardCard(idx){const F=S.f;if(!F||S.isTut||S.busy||S.screen!=='fight')return;const {p}=F,id=p.hand[idx];if(!id)return;if((F.dcd||0)>F.time){SFX.deny();return}F.dcd=F.time+3;handOut(p,idx);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.disc.push(id);enAdd(.5);F.refill=Math.max(F.refill,.25);SFX.click();if(!window.__auto)FX.bigNum('DISCARD +0.5⚡','blue');render()}
+/* v78 parry rewards: GOOD damage share, Ultimate % for PERFECT / GOOD */
+
+
+
+
 // v50 LINK recipe effects (A Starfall / B Echo Guard / C Lumen Surge) + Constellation when all 3 are done in one fight
 const RCPI={A:{n:'Starfall',f:'ระเบิดดาเมจ!',i:'🔺',c:'#ff5a6e',t:'ระเบิดดาเมจเพิ่ม 50% ของดาเมจการ์ดรอบนี้'},B:{n:'Star Guard',f:'สร้างโล่!',i:'🔷',c:'#3db9ff',t:'ได้โล่ + ช่วง PERFECT กว้างขึ้น 3 ครั้งถัดไป'},C:{n:'Lumen Surge',f:'เร่งพลังงาน!',i:'🟢',c:'#4fe08f',t:'Energy +1 รอบหน้า + เกจท่าไม้ตาย +20% + การ์ดใบถัดไป −1⚡'}};
-function formAdd(F,v){if(!F||S.isTut)return;F.form=Math.max(0,Math.min(100,(F.form==null?50:F.form)+v))}
+
 const formRank=F=>{const v=F&&F.form!=null?F.form:50;return v>=85?'S':v>=65?'A':v>=40?'B':'C'};
-function armHit(F,n){const foe=F&&F.foe;if(!foe||!(foe.arm>0)||foe.hp<=0)return;foe.arm=Math.max(0,foe.arm-n);if(foe.arm===0){addBreak(Math.ceil((foe.bmax||0)/2));S.log.push(`<b>${TX('เกราะแตก!')}</b> ${TX('เกราะแตก · ดาเมจเต็ม')}`);if(!window.__auto){bigText(TX('เกราะแตก!'),'gold',TX('ดาเมจเต็ม + เกจมึน'));SFX.crit&&SFX.crit()}}else if(!window.__auto)FX.bigNum&&FX.bigNum(`🛡 -${n} · ${TX('เหลือ')} ${foe.arm}`,'blue')}
-function rcpFire(F,k){const {p,foe}=F,I=RCPI[k],cx=F.tri?1.5:1,zm=F.rcpMul||1;F.rcpMul=null;if(!I||foe.hp<=0)return;window.__dk='rcp';let sub='';
- const rp0=(RCP_PCT[F.type]||.06)*foe.max*zm;let rd=0;if(k==='A'){const d=hit(p,foe,Math.round(Math.max(rp0*1.6,(F.phD||0))*cx));rd=d;addBreak(1);sub=dDmg(d);if(!window.__auto)setTimeout(()=>{FX.hitFoe(d,'p','atk',{crit:1});SFX.crit()},150)}
- else if(k==='B'){const b=Math.round((5+p.max*.08)*cx);p.blk+=b;F.eg=3;rd=hit(p,foe,Math.round(rp0*cx));sub=`${dDmg(rd)} · 🛡 +${b} · PERFECT ${TX('กว้างขึ้น')}`;S.wallT=Date.now();if(!window.__auto)SFX.shield()}
- else{F.carry=(F.carry||0)+(cx>1?2:1);F.cdisc=1;addSync(Math.round(20*cx));rd=hit(p,foe,Math.round(rp0*cx));sub=`${dDmg(rd)} · ⚡ +${cx>1?2:1} ${TX('รอบหน้า')} · ULT +${Math.round(20*cx)}% · ${TX('ใบถัดไป')} −1⚡`;if(!window.__auto)SFX.magic()}
- if(k!=='A'&&rd&&!window.__auto)setTimeout(()=>{if(S.f===F){FX.hitFoe(rd,'p','atk',{});SFX.big&&SFX.big()}},150);F.rcpD=(F.rcpD||0)+rd;if(k!=='C')addSync(Math.round(15*cx));armHit(F,k==='A'?2:1);F.rdone=F.rdone||{};F.rdone[k]=(F.rdone[k]||0)+1;F.rN=(F.rN||0)+1;formAdd(F,15);S.log.push(`<b>${TX(I.f)}</b> ${sub}`);
- if(!window.__auto){bigText(TX(I.f),k==='A'?'red':k==='B'?'blue':'gold',sub);FX.flash(I.c,.3);SFX.link&&SFX.link()}
- if(!F.tri&&F.rdone.A&&F.rdone.B&&F.rdone.C){F.tri=1;formAdd(F,20);S.log.push(`<b>${TX('✦ ครบ 3 พลัง!')}</b>`);if(!window.__auto)setTimeout(()=>{if(S.f!==F)return;bigText(TX('✦ ครบ 3 พลัง!'),'gold',TX('ระเบิด · โล่ · พลังงาน ครบ! แรงขึ้น ×1.5 จนจบไฟต์'));FX.flash('#ffffff',.5);SFX.big&&SFX.big()},900)}
- window.__dk=null;
- if(S.f===F&&!S.busy){if(foe.hp<=0){foe.hp=0;check()||render()}else render()}}/* fix: delayed LINK recipe hit can kill the foe */
-async function playCard(idx){if(MULT&&!S.isTut)return mcPlay(idx);const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep();if(!id)return;const c=CARDS[id];
- if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}if(!inCounter(F)||(p.en||0)<ecost(p,id)||(trOn('noshield')&&c.role==='def')){SFX.deny();if(trOn('noshield')&&c.role==='def'&&!window.__auto)FX.bigNum(TX('กฎ: ไม่มีโล่'),'red');return}const md=pmod(p)[id],en0=p.en||0,zpk=F.echoFree!==id?zdPeek(F,id):null;p.zm=zdMul(zpk);if(p.zm===ZD_CARD&&c.role==='atk'&&bldOf(F)==='blitz')p.zm=BLD.atkM;p.zL=zpk?!!zpk.lk:null;p.zR=zpk?(zpk.cp&&zdKey(F)?[zdKey(F)]:[]):null;const brk=zpk?!!(zpk.off&&zpk.lost&&!zpk.fev):!S.isTut&&F.echoFree!==id&&!foe.stun&&rcpBrk(p,id),ec=ecost(p,id);p.en-=ec;enDrain(p,en0,ec);if(!S.isTut)softDone('ffc');if(F.cdisc&&F.echoFree!==id&&!trOn('free'))F.cdisc=0;if(1){const add=c.role==='atk'?(CAMMO.atk+(CK().ammo||0)):0,m0=GUN.ammo;GUN.ammo=Math.min(gunMag(),GUN.ammo+add);GUN.gold=Math.min(GUN.ammo,(GUN.gold||0)+add);if(!window.__auto&&add)setTimeout(()=>S.f===F&&FX.bigNum(`+${add} ${TX('กระสุนทอง · การ์ดโจมตี')}`,'gold'),120)}
- S.busy=true;S.playing=idx;render();if(c.r>=1&&!c.bf&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
- const res=md==='over'?'perfect':'good',m=md==='over'?1.5:1;// v42: no QTE on card play (Counter phase); OVERCHARGED = x1.5 + perfect crit
- if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;if(F.bcr&&F.bcr.n>0&&c.e.dmg){p.critC+=F.bcr.cc;p.critD+=F.bcr.cd;F.bcr.n--}window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());if(c.role==='atk')afxThorns(p,foe,o.dealt||0);window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ${TX('ดาวแทน')}</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทนทำงาน!')}`,'gold'),200)}if(c.bf)bfApply(F,c,!!(zpk&&zpk.bfp));if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);bldCard(F,c);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('เบิ้ลฟรี พร้อม!'),'gold'),700)}}
- if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'));if(CK().ovc){F.ovc=(F.ovc||0)+1;if(F.ovc>=3){F.ovc=0;enAdd(1);S.log.push('<b>OVERCLOCK!</b> Energy +1');if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('OVERCLOCK!','gold'),300)}}F.ctrN=(F.ctrN||0)+1;F.phD=(F.phD||0)+(o.dealt||0);if(o.link||o.em>1)armHit(F,1);
- if(c.role==='atk'&&o.link&&!S.isTut){const was=F.exp>0;F.exp=3.5;if(!was&&!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('จุดอ่อนเปิด! ×2.5'),'gold'),550)}// v51: EXPOSED only from a LINKed attack
- if(o.rcp&&o.rcp.length&&o.em>1&&!S.isTut){armHit(F,1);enAdd(1);F.rupN=(F.rupN||0)+1;S.log.push(`<b>ELEMENTAL RUPTURE!</b> 🛡 -1 · +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('RUPTURE! 🛡-1 +1⚡','gold'),300)}/* v51 */
- if(brk&&!F.ccN&&foe.hp>0){F.ccN=(F.ccN||0)+1;F.nextN=(F.nextN||1)+1;F.brkN=(F.brkN||0)+1;S.log.push(`<b>${TX('ผิดดาว! ตาศัตรูหน้า +1 ฮิต')}</b>`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ผิดดาว! ศัตรู +1 ฮิต'),'red'),250)}/* v51 */if(o.link){F.chain=(F.chain||0)+1;F.maxCh=Math.max(F.maxCh||0,F.chain);addSync(Math.round((4+4*(F.chain-1))*(1+cs.lnk)));dprog('link');formAdd(F,8)}else if(!zpk||zpk.off){F.chain=0;formAdd(F,-4)}if(o.rcp&&o.rcp.length&&!S.isTut)o.rcp.forEach((k,i)=>setTimeout(()=>S.f===F&&rcpFire(F,k),500+i*700));
- if(foe.stun&&F.con&&!F.con.done&&foe.hp>0)conClose(F,'card',c.role);const boost=(o.link&&c.lk.e.en||0);if(boost)enAdd(boost);
- if(foe.hp>0)addBreak((c.role==='atk'?(o.link?2:1)+(CK().brk||0)+(res==='perfect'?1:0):o.link?1:0));
- S.log.push(`<b>${c.n}</b>${res==='perfect'?' PERFECT':''}${o.link?` LINK ×${F.chain}!`:''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}${o.heal?` ${TX("ฟื้น")} ${o.heal}`:''}${boost?TX(' เร่งชาร์จทีม'):''}${c.e.buff?TX(' ทีมแรงขึ้น'):''}`);
- cardFly(c,o);if(o.heal)healFx(o.heal);if(o.blk)S.wallT=Date.now();const hits=(c.e.hits||1)+(o.link&&c.lk.e.hits?c.lk.e.hits:0);FX.roleFx(c.role,{dealt:o.dealt,blk:o.blk,heal:o.heal,hits,list:o.hl,adv:o.em>1,perfect:res==='perfect',aux:c.e.buff?'buff':c.e.en?'en':c.e.draw?'draw':null});
- if(c.role==='atk'){SFX.swish();o.hl.forEach((h,i)=>setTimeout(h[1]?SFX.crit:i===o.hl.length-1&&res==='perfect'?SFX.impact:SFX.big,110+i*110))}if(o.crits)S.log.push(`CRITICAL ×${o.crits}!`);else if(c.role==='def'){SFX.shield();if(o.dealt)setTimeout(SFX.big,300)}else{SFX.magic();if(o.heal)SFX.heal()}
- if(o.link){setTimeout(SFX.link,90);S.linkPop=F.chain}if(o.em>1){S.elPop=EL.adv(c.el,foe.el);S.log.push(`${ELEM[c.el].i} ${TX("ธาตุชนะทาง! ดาเมจ")} ${S.elPop}`)}if(res==='perfect'&&Math.random()<.35)bark(id,c.q);
- F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
-async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();ULT.open();
- /* v83b (TUM 9 Dec): the Rhythm Ultimate + OVERDRIVE CHAIN (effects, sound, FINISH/GO ask) stay as in v58c; only: QTE first, the captain video after; OD round 3 is faster; the ask says each round = more risk, more reward */
- if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0,upf=null;
- const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดป้องตามจังหวะ'),color:'#ffd166',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
- if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;let uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
- {const od=await odChain(F,{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,res,uh,pf:upf});uq*=od.m;if(od.m>1)S.log.push(`<b>${TX('ท่าไม้ตายต่อเนื่อง')}</b> ×${od.m.toFixed(2)}${od.burst?' · CAPTAIN BURST':''}`)}
- if(window.__auto);/* v85: the bot skips the ult cut-in (it waited ~2.6 s of real time per SYNC) */else if(window.AIA&&AIA.hasUlt(id))await AIA.ult(id,c.n);else await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
- FX.ultimate&&FX.ultimate();ULT.finish()||SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
- window.__dk='ult';for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
- window.__dk=null;if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
+
+/* fix: delayed LINK recipe hit can kill the foe */
+
+
 /* v87 perf: a hit used to replace the whole HP bar (outerHTML) per hit; now only its style vars change unless the bar's markup really differs */
-const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.ehp'),n=fi.querySelector('.hpn');if(i){const h=ehp(F.foe,F.type);if(i.__h!==h){const t=document.createElement('template');t.innerHTML=h;const ne=t.content.firstElementChild;const cl=e=>e.className.replace(/\b(shk|zhit)\b/g,'').trim().replace(/\s+/g,' ');if(ne&&i.__in!=null&&cl(ne)===cl(i)&&ne.innerHTML===i.__in){const st=ne.getAttribute('style')||'';if(i.getAttribute('style')!==st)i.setAttribute('style',st)}else if(ne){ne.__in=ne.innerHTML;i.replaceWith(ne);ne.__h=h}if(ne&&i.isConnected){i.__h=h}}}ehpLag();v2SegsUpd(fi,F);if(n)n.textContent=dHP(F.foe.hp)+' / '+dHP(F.foe.max);if(sqOn(F))sqUI()};
+
 // ---- v43 clarity: phase banner, phase strip, energy drain ghost, shield wall, heal FX ----
-function phaseBanner(k,sub){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;document.querySelectorAll('.phban').forEach(x=>x.remove());const d=document.createElement('div');d.className='phban '+k;
- const fl=k.includes('fl');d.innerHTML=`<div class="pbb"><i class="pbi">${k==='ctr'?'⚔':fl?'⏩':'⚠'}</i><b>${k==='ctr'?TX('ตาเราบุก!'):fl?'⚔ '+TX('โจมตีรัว!'):TX('ศัตรูบุก!')}</b><small>${E(sub||'')}</small></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);try{k==='ctr'?SFX.banner&&SFX.banner():tone(220,.18,'sawtooth',.06)}catch(e){}}
-function phStrip(F){if(!F)return'';const st=F.foe.stun,as=!st&&F.ph==='assault';return`<div class="phstrip ${st?'fev':as?'asl':'ctr'}" id="phs"><i class="phi" aria-hidden="true"></i><b class="phh" data-c="${TX('ตาเรา')}" data-a="${TX('ตาศัตรู')}" data-f="${TX('ศัตรูมึน!')}"><small>PHASE</small></b><b id="phl">${phLabel(F)}</b><div class="phw"><i id="phb"></i></div><span id="pht"></span></div>`}
-const phLabel=F=>V2()?(F.foe.stun?'● '+TX('ศัตรูมึน!'):F.ph==='assault'?`● ${TX('ตาศัตรู')} ×${F.aN||1}`:'● '+TX('ตาฝ่ายเรา')):F.foe.stun?(F.con&&!F.con.done&&F.con.ro?`✦ ${TX('ดาวถัดไป')}: ${({atk:'⚔',def:'⛨',sup:'✚'})[F.con.ro[F.con.i]]} ${ROLE[F.con.ro[F.con.i]].n} (${F.con.i}/${F.con.pts.length})`:TX('💥 ศัตรูมึน! ลงการ์ดได้ + แตะรัวๆ')):F.ph==='assault'?`⛔ ${TX('ตาศัตรู')} ×${F.aN||1} · ${TX('ยังลงการ์ดไม่ได้')}`:`✅ ${TX('ตาเราบุก · ลงการ์ดได้!')}`;
-const enGhost=p=>{const g=p.enG;if(!g)return p.en||0;const k=(Date.now()-g.t)/1000;if(k>1.1){p.enG=null;return p.en||0}return k<.45?g.v:Math.max(p.en||0,g.v-(g.v-(p.en||0))*((k-.45)/.65))};
+
+
+
+
 // v46 Plasma Core Cells: 5 slanted cells; full = plasma, partial = liquid fill from the bottom, spent cells shatter
-const enCells=p=>{const e=p.en||0;return `<div class="enbar pcc" id="enb">${[0,1,2,3,4].map(k=>{const f=Math.max(0,Math.min(1,e-k));return `<b class="pc${f>=1?' on':f>0?' chg':''}" style="--f:${f.toFixed(3)}"><i></i></b>`}).join('')}</div>`};
-function enCellsUpd(eb,e){const c=eb.children;for(let k=0;k<c.length;k++){const f=Math.max(0,Math.min(1,e-k)),on=f>=1,cg=!on&&f>0,fv=f.toFixed(3);if(c[k]._f!==fv){c[k]._f=fv;c[k].style.setProperty('--f',fv)}if(c[k].classList.contains('on')!==on){c[k].classList.toggle('on',on);if(on&&c[k].animate)c[k].animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:380})}if(c[k]._cg!==cg){c[k]._cg=cg;c[k].classList.toggle('chg',cg)}}}
-function enShatter(eb,from,to){const c=eb.children,rs=[];for(let k=0;k<c.length;k++)rs[k]=from-k>=.999&&to-k<.999?c[k].getBoundingClientRect():null;/* v88 perf: read every pip first, then write (was read-write-read: one layout per pip) */for(let k=0;k<c.length;k++){const r=rs[k];if(!r)continue;if(c[k].animate)c[k].animate([{transform:'skewX(-28deg) scale(1.15,1.2)',filter:'brightness(2.5)'},{transform:'skewX(-28deg) scale(.9,.55)',filter:'brightness(.6)'},{transform:'skewX(-28deg) scale(1)',filter:'none'}],{duration:420,easing:'ease-out'});
- for(let j=0;j<12;j++){const d=document.createElement('i');d.className='pcshard';d.style.left=(r.left+Math.random()*r.width)+'px';d.style.top=(r.top+Math.random()*r.height)+'px';document.body.appendChild(d);const a=Math.random()*6.28,v=30+Math.random()*60;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-25}px) rotate(${Math.random()*360}deg) scale(.2)`,opacity:0}],{duration:520+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}}}
-function enDrain(p,from,cost){if(!cost)return;p.enG={v:from,t:Date.now()};if(window.__auto||typeof document==='undefined')return;/* v88 perf: the shatter + '-N⚡' pop run at the top of the next frame, where reading the bar's position costs one layout that the frame needs anyway (it forced 2-3 extra layouts of the whole HUD inside every card play) */const go=()=>{const eb=document.getElementById('enb');if(!eb||!eb.getBoundingClientRect)return;const r=eb.getBoundingClientRect();try{enShatter(eb,from,from-cost)}catch(e){}const d=document.createElement('div');d.className='enpop';d.textContent=`-${cost}⚡`;d.style.left=Math.round(r.left+r.width*Math.min(1,from/EN_MAX))+'px';d.style.top=Math.round(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)};if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}
-const shWall=b=>{const t=S.wallT?Date.now()-S.wallT:9999,F=S.f;if(F)F.blkMax=Math.max(F.blkMax||0,b,10);const mx=F?F.blkMax:Math.max(b,10),N=16,on=Math.max(1,Math.ceil(b/mx*N));
- const seg=Array.from({length:N},(_,i)=>{const a0=(i/N)*360-90+2.5,a1=((i+1)/N)*360-90-2.5,r=46,R2=58,P=(a,rr)=>{const q=a*Math.PI/180;return(50+rr*Math.cos(q)).toFixed(2)+' '+(50+rr*Math.sin(q)).toFixed(2)};return`<path class="${i<on?'on':''}" d="M${P(a0,R2)} A${R2} ${R2} 0 0 1 ${P(a1,R2)} L${P(a1,r)} A${r} ${r} 0 0 0 ${P(a0,r)}Z"/>`}).join('');
- return`<div class="shwall ${t<900?'up':''}" style="animation-delay:-${Math.min(t,900)}ms"><i class="shh"></i></div><div class="shgauge ${t<900?'up':''}" style="animation-delay:-${Math.min(t,900)}ms" title="${TX('โล่ของทีมเรา')}"><svg viewBox="-12 -12 124 124" aria-hidden="true"><circle class="sg-glow" cx="50" cy="50" r="58"/><circle class="sg-rim" cx="50" cy="50" r="62"/><g class="sg-seg">${seg}</g><g class="sg-bolt"><path d="M-4 34 L8 40 L2 48 L14 56"/><path d="M104 30 L92 38 L99 44 L88 54"/><path d="M30 104 L38 92 L44 99 L54 88"/><path d="M70 -4 L64 8 L72 12 L62 22"/></g><path class="sg-sh" d="M50 18 L76 28 Q76 62 50 80 Q24 62 24 28 Z"/><path class="sg-sh2" d="M50 24 L70 32 Q70 59 50 74 Q30 59 30 32 Z"/><text x="50" y="58" text-anchor="middle">${b}</text></svg><small>${TX('โล่')}</small></div>`};
-function healFx(n){S.healT=Date.now();if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;const v=document.createElement('div');v.className='healvig';document.body.appendChild(v);setTimeout(()=>v.remove(),1200);
- setTimeout(()=>{const el=document.querySelector('#app .php');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='healpop';d.style.left=Math.round(r.left+r.width/2)+'px';d.style.top=Math.round(r.top)+'px';d.innerHTML=`<b>+${n} HP</b>${Array.from({length:10},(_,i)=>`<i style="--x:${Math.round((Math.random()-.5)*r.width*.9)}px;--d:${i*60}ms">+</i>`).join('')}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)},80)}
-function bigText(t,cls,sub){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;/* v83: in a fight the title goes to the result slot over the foe, the sub line to the instruction line */if(S.screen==='fight'&&S.f){rq(t,cls);if(sub)cue(E(sub),1800);return}const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=`<i class="bsl"></i><b>${t}</b>${sub?`<small>${E(sub)}</small>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
+
+
+
+
+
+
+function bigText(t,cls,sub){if((typeof document==='undefined')||!document.body.appendChild)return;/* v83: in a fight the title goes to the result slot over the foe, the sub line to the instruction line */if(S.screen==='fight'&&S.f){rq(t,cls);if(sub)cue(E(sub),1800);return}const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=`<i class="bsl"></i><b>${t}</b>${sub?`<small>${E(sub)}</small>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
  if(cls!=='blue'){const a=document.getElementById('app');if(a&&a.classList){reAnim(a,'shk')}}}
-function bark(id,txt,mood){if(window.__auto||!id||!(CARDS[id]||AVM[id])||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;if((novaSay.until||0)>Date.now())return;el.classList.remove('nv');const av=mood&&avSrc(id,mood);el.innerHTML=`<i class="bav ${av?'avm':''}">${av?`<img class="artimg" src="${av}" alt="" draggable="false">`:heroArt(id)}</i><div class="bb"><b>${id==='c37'?(V2()?'COMMANDER NO.37':TX('หมายเลข 37')):CARDS[id].n}</b><span>${E(TX(txt))}</span></div>`;barkShow(el,window.HUD2&&HUD2()?4500:3800)}
+function bark(id,txt,mood){if((!id)||!(CARDS[id]||AVM[id])||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;if((novaSay.until||0)>Date.now())return;el.classList.remove('nv');const av=mood&&avSrc(id,mood);el.innerHTML=`<i class="bav ${av?'avm':''}">${av?`<img class="artimg" src="${av}" alt="" draggable="false">`:heroArt(id)}</i><div class="bb"><b>${id==='c37'?(V2()?'COMMANDER NO.37':TX('หมายเลข 37')):CARDS[id].n}</b><span>${E(TX(txt))}</span></div>`;barkShow(el,window.HUD2&&HUD2()?4500:3800)}
 // v72: shared show/position for the dialogue box (crew barks and Nova hints). Portrait: full-width strip on the stage's bottom edge.
 function barkShow(el,ms){const h2=window.HUD2&&HUD2();el.classList.add('subt');if(h2)['left','right','margin','max-width','top','width'].forEach(k=>el.style.removeProperty(k));else{const sg=document.querySelector('#app .stagewrap'),r=sg&&sg.getBoundingClientRect();if(r&&r.width>10){el.style.setProperty('left',Math.round(r.left+6)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('margin','0','important');el.style.setProperty('width',Math.round(r.width-12)+'px','important');el.style.setProperty('max-width',Math.round(r.width-12)+'px','important');el.style.setProperty('top',Math.round(r.bottom-el.offsetHeight-6)+'px','important')}}v2Callout(el);reAnim(el,'on');el.until=Date.now()+ms;clearTimeout(bark.t);bark.t=setTimeout(()=>el.classList.remove('on'),ms);if(S.screen!=='fight'&&typeof barkHandoff==='function')setTimeout(()=>barkHandoff(S.screen),120)}
 // v21 comedy barks with expression avatars: No.37 or the active captain heroine, picked by event, throttled
-function gag(ev,ch){const F=S.f;if(!F||S.isTut||window.__auto)return;const now=Date.now();if(ev!=='low'&&ev!=='win'&&now-(gag.t||0)<7000)return;if(Math.random()>(ch??1))return;const c=capId(),cap=c&&AVM[c]&&c!=='c37'?c:null,who=cap&&Math.random()<.6?cap:'c37',L=GAG[who==='c37'?'c37':'cap'][ev];if(!L)return;gag.t=now;const [m,t]=pickL(L);setTimeout(()=>bark(who,t,m),ev==='win'?300:0)}
-const deckHero=()=>{if(!S.f||!S.f.p)return 'mercury';const d=S.f.p.deck.filter((v,i,a)=>a.indexOf(v)===i);return d[Math.floor(Math.random()*d.length)]};
+function gag(ev,ch){const F=S.f;if(!F||S.isTut)return;const now=Date.now();if(ev!=='low'&&ev!=='win'&&now-(gag.t||0)<7000)return;if(Math.random()>(ch??1))return;const c=capId(),cap=c&&AVM[c]&&c!=='c37'?c:null,who=cap&&Math.random()<.6?cap:'c37',L=GAG[who==='c37'?'c37':'cap'][ev];if(!L)return;gag.t=now;const [m,t]=pickL(L);setTimeout(()=>bark(who,t,m),ev==='win'?300:0)}
+
 const pickL=a=>a[Math.floor(Math.random()*a.length)];
-function barkCheck(){const F=S.f;if(!F||S.isTut)return;const {p,foe}=F;if(!F.bh&&foe.hp>0&&foe.hp<foe.max*.5){F.bh=1;bark(deckHero(),pickL(BARK.half))}else if(!F.bl&&p.hp>0&&p.hp<p.max*.3){F.bl=1;if(Math.random()<.6)gag('low');else bark(deckHero(),pickL(BARK.low))}}
+
 // ----- real-time clock: energy refills, enemy acts when its bar fills -----
-const heavyNext=F=>{const f=F.foe;if(S.isTut||f.stun||!willAttack(f))return false;if(f.charged)return true;if(f.mvs)return!!curMv(f).hv;const ev=F.type==='boss'&&f.hp<f.max*.5?2:3;return((F.atkN||0)%ev)===ev-1};
+
 const tGrade=()=>{const F=S.f;if(!F||!isFinite(F.lim))return['',0];if(F.od)return['C',0];const q=(F.lim-F.time)/F.lim;return q>.5?['S',150]:q>.25?['A',75]:['B',25]};
-const nextT=foe=>{const b=foe.base||6;if(foe.pat){const x=curMv(foe);return x.a?b:x.d?b*.75:b*.65}return b};
-function initClock(){const F=S.f;if(!F||F.clock)return;F.clock=1;F.time=0;F.rage=55;F.sty=S.isTut||S.trial?null:BUILDS&&bldOpen()?bldSty():styRun();F.bN=0;if(F.sty&&F.sty.b&&!window.__auto)setTimeout(()=>S.f===F&&tutShow('bld_'+F.sty.k),1500);F.lim=S.isTut?Infinity:F.opt&&F.opt.lim||TLIM[F.type]||60;F.mom=0;F.cc=0;F.atkN=0;F.od=0;F.idle=0;F.refill=0;F.foeLock=0;F.foe.t=0;F.foe.T=WIND;F.phN=0;F.p.mod={};F.p.jam={};F.ew=0;F.qpi=0;window.__ds={};F.zd=null;if(!S.isTut)zdNew(F);startCounter(F)}
-const aNum=F=>(F.type==='fight'?1:2)+(Math.random()<.5?1:0);// enemy combo length for the next ASSAULT (shown as intent during COUNTER)
-function startCounter(F){if(!F)return;if(MULT&&!S.isTut)mcTurnStart(F);if(F.ph==='assault')tsAslEnd(F);sqBack(F);{const fo=F.foe;if(F.ph==='assault'&&!S.isTut&&fo.arm>0&&fo.arm<fo.armMax&&fo.hp>0){fo.arm++;S.log.push(`🛡 ${TX('เกราะฟื้น')} +1 (${fo.arm}/${fo.armMax})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`🛡 +1 · ${fo.arm}/${fo.armMax}`,'blue'),500)}}F.ccN=0;F.gArm=0;/* v51 armor regen */if(F.ctrS&&!F.ctrN&&F.p.rp){F.p.rp=null;zdReset(F);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ไม่ได้ลงการ์ด · เส้นดาวรีเซ็ต'),'red'),400)}F.ctrS=1;F.ctrN=0;F.phD=0;F.echo=(!F.echX&&(F.aT||0)>=2&&(F.ech||0)>=F.aT)||(F.flNM&&!P.assist)?{id:null}:null;const flE=F.flNM&&!(F.ech>=F.aT);F.flNM=0;F.ech=0;F.echX=0;if(F.echo){tutShow('echo');if(!window.__auto)setTimeout(()=>S.f===F&&bigText(TX('เบิ้ลฟรี!'),'gold',flE?TX('ปัดป้องไม่พลาดเลย · การ์ดใบแรกที่ลงทำงานซ้ำฟรี'):TX('ปัดป้อง PERFECT ครบทุกฮิต · การ์ดใบแรกที่ลงทำงานซ้ำฟรี')),900)}F.ph='counter';F.ctr0=tsFoeHp(F);F.phNo=(F.phNo||0)+1;if(!S.isTut){tutShow(firstFight(F)&&!(P.tips&&P.tips.n_ffc)?'ffc':'zd1').then(()=>F.zd&&F.type==='boss'&&tutShow('boss1')).then(()=>zHint(F,'next'))}F.phT=S.isTut&&S.tut!=null?Infinity:trOn('hourglass')?3:CTR_T+(CK().ctrT||0);F.nextN=S.isTut?1:aNum(F);F.fl=flRoll(F);/* v90 (TUM 12 Dec): energy is earned by the parry: base EN_BASE + 1 per PERFECT in the attack just blocked (max EN_PF); the tutorial keeps the flat CTR_EN */const g=(S.isTut?CTR_EN:EN_BASE+Math.min(EN_PF,F.pfE||0))+(F.carry||0)+(trOn('hourglass')?2:0);F.carry=0;F.pfE=0;enAdd(g);
- const n0=F.phN++;if(!window.__auto&&!(S.isTut&&S.tut!=null))setTimeout(()=>S.f===F&&phaseBanner('ctr',`+${g}⚡ · ${TX('ลงการ์ด โจมตี/ป้องกัน/ฮีล ได้เลย')}`),n0?0:700);F.dirty=1}
-function startAssault(F,n){if(!F)return;if(MULT&&!S.isTut&&F.ph!=='assault'&&mcRelease(F,'end')&&F.foe.hp<=0){F.foe.hp=0;check()||render();return}if(F.ph!=='assault')tsCtrEnd(F);F.asR=F.asOK=F.asPF=0;F.ph='assault';if(!S.isTut&&!window.__auto&&firstFight(F))tutShow('ffe');F.asHp=F.p.hp;F.asBlk=F.p.blk||0;F.asId=(F.asId||0)+1;F.aN=n||F.nextN||1;F.flGo=0;if(F.fl&&!n){F.aN=Math.min(6,Math.max(F.fl.n,F.aN));F.flGo=1;F.flN0=F.aN}if(!S.isTut&&F.aN>=2&&S.run&&(S.run.room||0)>=2&&!echoOn())tutShow('echoI');F.aT=F.aN;F.ech=0;F.echX=0;F.echo=null;F.p.jam={};F.foe.t=0;F.foe.T=WIND;F.dirty=1;if(!window.__auto)F.flGo?flRibbon(F.aN,!(!(S.run||S).flSeen||P.slowAll)):phaseBanner('asl',`×${F.aN} · ${TX('ลงการ์ดไม่ได้ · แตะ/ปัดป้องตอนวงแดงชนวงขาว')}`)}
-function deckFx(F,res){const p=F.p;if(!res||res==='good'||!p.hand.length||S.isTut&&res==='miss')return;const md=pmod(p),jm=pjam(p);
- if(res==='perfect')return;/* v53: PERFECT -> ✦ Echo (echoAdd), no card buff */
- else{if(F.zd&&zdDark(F))return;const c=p.hand.filter(id=>!jm[id]);if(!c.length)return;const id=pick(Math.random,c);jm[id]=1;S.log.push(`<b>JAMMED</b> ${E(CARDS[id].n)} +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('JAMMED +1⚡','red'),450)}}
-function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||tutBusy()||S.les||S.done||S.help||S.revAsk||!F.clock)return;/* v86 (TUM fb): while the team-down box is up the fight stops; before this the 100 ms clock re-rendered the box every tick (hp<=0 -> check() -> render()), so a tap that took longer than one tick never became a click */if(S.cHold)dt*=.5;const {p,foe}=F;if(p.hp<=0||foe.hp<=0){if(foe.hp<0)foe.hp=0;check()||render();return}/* failsafe: anything that zeroed HP without calling check() */
- if(F.tipH&&F.ph!=='assault'&&!foe.stun&&p.hand.length>=HAND&&!p.hand.some(id=>(p.en||0)>=ecost(p,id)))F.tipH=null;/* first-fight tip hold (39-soft-tips) never strands the player */const ts=tutStep(),frz=ts&&ts.freeze||!!F.tipH;F.idle+=dt;if(ts&&ts.need==='shoot'&&GUN.ammo<=0){tutAdvance();F.dirty=1}if(ts&&ts.need==='fever'&&!foe.stun){tutAdvance();F.dirty=1}if(S.isTut&&S.tut!=null&&foe.hp<5)foe.hp=5;
- {if(!frz&&(S.isTut||foe.stun))enAdd(dt/enT()*(foe.stun?2:1)*(1+(CK().allChg||0)+capFx('atk')*.5));const ic=inCounter(F);for(let k=0;k<p.hand.length;k++){const v=p.ch[k]||0,cc=ecost(p,p.hand[k]),nv=!ic?0:cc?Math.min(1,(p.en||0)/cc):1;if(v<1&&nv>=1)tone(880+k*90,.07,'sine',.05);p.ch[k]=nv}}
- if(p.hand.length<HAND){F.refill-=dt;if(F.refill<=0){drawN(p,1,F.r);triFix(p);F.refill=.4;F.dirty=1}}if(trOn('gunner'))GUN.ammo=gunMag();
- if(!frz){F.time+=dt;
-  if(foe.stun){foe.stunT-=dt;if(foe.stunT<=0){foe.stun=0;foe.inc=1;FX.setStun(false);conEnd(F);startCounter(F)}}// FEVER skips the next ASSAULT
-  else if(F.ph==='assault'){foe.t+=dt*(trOn('onesword')?2:1);if(foe.t>=foe.T){foe.t=0;foeAction();return}}
-  else{if(!isFinite(F.phT)&&S.tut==null)F.phT=CTR_T;F.phT-=dt*(S.cHold?2:1);if(F.phT<=0)startAssault(F)}
-  if(!F.od&&F.time>=F.lim){F.od=1;foe.base*=.55;foe.T=Math.min(foe.T,nextT(foe));S.log.push(`<b>${TX('ศัตรูคลั่ง!')}</b> ${TX("หมดเวลา")} ${E(foe.name)} ${TX("คลั่ง ตีแรง ×1.5 และถี่ขึ้น")}`);bigText(TX('ศัตรูคลั่ง!'),'red',TX('หมดเวลา! ตีแรง ×1.5 และถี่ขึ้น'));F.dirty=1}
-  if(window.__auto&&F.echo&&F.echo.id&&inCounter(F)&&!S.busy)echoPlay();
-  if(window.__auto&&WILD2&&!S.busy&&wildNeed(F)&&(F.wdT=(F.wdT||0)+dt)>.5){F.wdT=0;wildUse()}
-  if(window.__auto&&F.zd&&F.zd.dark>0&&inCounter(F)&&!S.busy&&(F.dkT=(F.dkT||0)+dt)>.6){F.dkT=0;zdShoot()}
-  if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9*(BOT('gun')??1);while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<(BOT('wk')??.25);{const gd=gunBase(F)*(foe.stun?2*({perfect:1.4,mix:1.15}[window.__auto]||1):w?3:1)*m*(foe.inc||1);/* v83: the bot's share of beat hits (×1.5 on-beat) by skill */foe.hp-=gd;dsAdd('gun',gd)}if(w)enAdd(.2);if(w&&GUN.gold>0&&!F.gArm&&foe.arm>0&&m===1){GUN.gold--;F.gArm=1;armHit(F,1)}}if(foe.hp<=0){foe.hp=0;check()||render();return}}
-  if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*(BOT('tap')??6);while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
- if(F.dirty){F.dirty=0;render()}else tickUI()}
+
+
+// enemy combo length for the next ASSAULT (shown as intent during COUNTER)
+
+
+
+
 // ===== v16 commander gun: hold to fire, weak points, core interrupt, overcharge =====
 /* TUM 12 Dec: PC fires with the RIGHT mouse button on the enemy (hold = keep firing). Phones: one tap on the enemy = one shot (TUM 12 Dec, mobile fb: touch-and-hold missed and wasted ammo). Each platform is taught its own way. */
-const gunPC=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gunHow=()=>TX(gunPC()?'คลิกขวาที่ศัตรูเพื่อยิง':'แตะที่ศัตรูเพื่อยิง');
-const GUN={hold:false,pid:null,x:0,y:0,acc:0,ammo:10,rl:0,idle:0,n:0,touch:false,t:0};
-const GUNUP={pw:[()=>TX('ความแรง'),lv=>TX('ดาเมจกระสุน +18% ต่อเลเวล')+` (+${lv*18}%)`,10],mg:[()=>TX('แม็กกาซีน'),lv=>TX('เก็บกระสุนได้มากขึ้น +2 ต่อเลเวล')+` (${8+2*lv})`,5],
- sp:[()=>TX('กระสุนพิเศษ'),lv=>[TX('ถัดไป: กระสุนเจาะเกราะ ยิงจุดอ่อนเติมเกจมึนมากขึ้น'),TX('มี: เจาะเกราะ · ถัดไป: กระสุนพลาสมา ดาเมจ +30%'),TX('มี: เจาะเกราะ + พลาสมา · ถัดไป: กระสุนระเบิด ทุกนัดที่ 6 แรง ×3'),TX('มีครบ: เจาะเกราะ + พลาสมา + ระเบิด')][lv],3]};
-const gunCost=k=>{const lv=gunP()[k];if(lv>=GUNUP[k][2])return null;return k==='pw'?Math.round(30*Math.pow(lv+1,1.45)):k==='mg'?50*(lv+1):[120,260,450][lv]};
-const gunP=()=>P.gun||(P.gun={pw:0,mg:0,sp:0}),gunMag=()=>8+2*gunP().mg,CAMMO={atk:3,def:0,sup:0},AUTOCAP=2,AUTORL=2.2,gunLv=()=>{const g=gunP();return Math.min(4,(g.pw+g.mg*1.4+g.sp*2.2)/4)},gunTot=()=>{const g=gunP();return 1+g.pw+g.mg+g.sp};
-const gunTF=F=>({fight:1,elite:.8,ghost:.8,boss:.6}[F.type]||1),gunBase=F=>F.foe.max*.0009*gunTF(F)*(F.exp>0?2.5:1)*(1+.18*gunP().pw)*(gunP().sp>=2?1.3:1)*(1+(CK().gun||0));
-const gunOK=()=>{const F=S.f;if(!F||S.screen!=='fight'||(S.isTut&&!['shoot','fever',undefined].includes((tutStep()||{}).need)&&S.tut!=null)||S.paused||tutBusy()||S.done||S.help||qteOn||!F.clock||F.p.hp<=0||F.foe.hp<=0)return false;if(!F.core&&!inCounter(F))return false;return !S.busy||!!F.core};
-const gunPos=ev=>{GUN.x=ev.clientX;GUN.y=ev.clientY};// v50: shot lands exactly where the finger touches (old 46px lift removed)
-function gunDown(ev){GUN.hold=true;GUN.pid=ev.pointerId;GUN.touch=ev.pointerType==='touch';gunPos(ev);GUN.acc=1;if(ev.cancelable)ev.preventDefault()}
-function hintAmmo(){gag('dry');if(!(P.tips&&P.tips.am)){P.tips=P.tips||{};P.tips.am=1;saveP()}bigText(TX('กระสุนหมด!'),'blue',TX('การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด'))}
-function gunUp(){if(!GUN.hold)return;GUN.hold=false;GUN.pid=null;FX.aim(0,0,false)}
-function gunReset(){GUN.ammo=0;GUN.gold=0;GUN.rl=0;GUN.acc=0;GUN.cd=0;GUN.idle=0;gunUp();const F=S.f;if(F){const h=hsh(String(F.foe.name||'x'));F.spot={nx:((h%7)-3)*.035,ny:-.2+((h>>>3)%5)*.05};F.wp=null;F.wpPh=-.6;F.oc=0;F.core=null;F.wpK='';F.con=null}FX.wp(false);FX.con(null);ammoUI(GUN.ammo,gunMag(),0,false)}
-const rnx=()=>(Math.random()-.5)*.5,rny=()=>-.3+Math.random()*.55;
-function gunStep(dt){const F=S.f;beatRing(F);if(!F||S.screen!=='fight'){if(GUN.hold)gunUp();return}const foe=F.foe,mag=gunMag();
- if(!gunOK()){FX.aim(0,0,false);if(S.isTut)ammoUI(foe.stun?mag:GUN.ammo,mag,0,!!foe.stun);if(F.wpK&&(S.done||foe.hp<=0)){F.wpK='';FX.wp(false)}return}
- if(F.oc>0)F.oc-=dt;if(F.exp>0)F.exp-=dt;
- const free=F.oc>0,sp=F.spot||{nx:0,ny:-.1};F.wpPh=(F.wpPh||0)+dt;if(F.wpPh>2.6)F.wpPh-=2.6;F.wp=F.exp>0||(F.wpPh>=0&&F.wpPh<1.1);
- if(F.okT>0){F.okT-=dt}else{const want=F.core?[!free&&GUN.ammo<=0?'coreoff':'core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}}
- GUN.cd=Math.max(-.01,(GUN.cd||0)-dt);GUN.rl=0;if(!free&&GUN.ammo<Math.min(mag,AUTOCAP)&&!S.isTut){GUN.rel=(GUN.rel||0)+dt;if(GUN.rel>=AUTORL){GUN.rel=0;GUN.ammo++}}else GUN.rel=0;
- if(GUN.hold){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
-  if(GUN.cd<=0&&S.f===F&&foe.hp>0)gunFire(F,free)}
- ammoUI(free?mag:GUN.ammo,mag,0,free)}
+
+
+
+
+const gunP=()=>P.gun||(P.gun={pw:0,mg:0,sp:0}),gunTot=()=>{const g=gunP();return 1+g.pw+g.mg+g.sp};
+
+
+// v50: shot lands exactly where the finger touches (old 46px lift removed)
+
+
+
+
+
+
 /* one trigger pull: the hold loop above (PC right button) and a phone tap both come here */
-function gunFire(F,free){const foe=F.foe;if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}
+
 /* phone tap = exactly one shot where the finger landed; taps closer than 90 ms are one tap (no double fire) */
-function gunTap(x,y){const F=S.f;if(!F||!gunOK()||F.foe.hp<=0)return;const n=performance.now();if(n-(GUN.tapT||0)<90)return;GUN.tapT=n;GUN.x=x;GUN.y=y;GUN.idle=0;const free=F.oc>0;gunFire(F,free);if(S.f===F)ammoUI(free?gunMag():GUN.ammo,gunMag(),0,free)}
-function gunShot(){const F=S.f,{p,foe}=F,sl=document.getElementById('slot');if(!sl)return;const r=sl.getBoundingClientRect(),px=GUN.x-r.left,py=GUN.y-r.top,g=gunP(),oc=F.oc>0;
- const res=FX.shoot(px,py,gunLv(),oc);if(F.core){if(res==='core'){SFX.impact&&SFX.impact();tone(90,.12,'sawtooth',.06)}else{FX.gunNum(px,py,'MISS','core');tone(180,.08,'square',.05)}}if(foe.stun&&F.con&&!F.con.done&&FX.conHit(px,py))conClose(F,'gun');GUN.lr=res;GUN.n++;if(!smp('pew',res==='weak'||res==='core'?.5:.32,res==='weak'||res==='core'?1.12:1))tone(res==='weak'||res==='core'?1500:res==='body'?880:520,.035,res?'square':'triangle',res==='body'?.025:.04);if(!res)return;
- let a=gunBase(F),kind=res;if(res!=='body'||oc||foe.stun){a*=3;if(res==='body')kind='oc'}if(GUN.gold>0&&!oc){a*=2;if(kind==='body')kind='oc';addBreak(.12)}if(F.exp>0&&kind==='body')kind='oc';
- if(foe.stun)a*=beatHit(F);/* v83 beat hits */if(g.sp>=3&&GUN.n%6===0){a*=3;kind=kind==='body'?'oc':kind;FX.flash('#ffd166',.08)}a*=foe.inc||1;
- const st0=foe.stun,b0=Math.floor(foe.brk||0);foe.hp-=a;F.gunD=(F.gunD||0)+a;
- if(res==='weak'){addSync(.5+(CK().wsync||0));addBreak(g.sp>=1?.35:.25);enAdd(.1);if(GUN.gold>0&&!oc&&!F.gArm&&foe.arm>0){F.gArm=1;armHit(F,1)}}else if(res==='core'&&F.core){F.core.h++;addBreak(.15)}
- if(foe.stun&&st0)feverTap(true);
- FX.gunNum(px,py,dDmg(a),kind);if(res==='core'&&F.core)FX.gunNum(px,py-30,`${F.core.h}/${F.core.need}`,'core');
- if(foe.hp<=0){foe.hp=0;gunUp();if(!S.busy)check()||render();return}hpUI();if((!st0&&foe.stun)||Math.floor(foe.brk||0)!==b0){if(S.busy)brkUI();else F.dirty=1}}
-function brkUI(){const F=S.f,b=document.querySelector&&document.querySelector('#app .brk,#app .v2brk');if(!F||!b)return;const foe=F.foe;const n0=+(b.dataset.n||0);if(b.classList.contains('v2brk')){b.className='v2brk break-row '+brkCls(foe);b.innerHTML=v2BrkIn(foe)}else{b.className='brk hxbrk '+brkCls(foe);b.innerHTML=brkIn(foe,foe.brk>n0)};b.dataset.n=foe.brk||0}
+
+
+
 // v59 HUD (TUM): Core-Overload bar = 8 slanted cells filling cyan to pink, glowing cracks on filled cells, shakes near full
-const brkCls=foe=>(foe.stun?'on ':'')+(!foe.stun&&foe.bmax&&foe.brk/foe.bmax>=.75?'hot':'');
-function brkIn(foe,nw){const m=foe.bmax||0,b=Math.floor((foe.brk||0)+1e-6);/* v87 (TUM fb: 6.8100000000000005/8): part-cell Break shows as whole cells */return`<span>${TX('มึน')}</span>${foe.stun?TX('<b>มึนงง!</b>'):Array.from({length:m},(_,k)=>`<i class="${k<b?'f':''} ${nw&&k===b-1?'nw':''}" style="--k:${m>1?(k/(m-1)).toFixed(3):0}"></i>`).join('')}<em class="brn"><small>${TX('เกจมึน')}</small>${foe.stun?TX('ศัตรูมึน!'):`${b}/${m}`}</em>`}
+
+
 // ----- v16d: DANGER alarm + HP bar cracks -----
-window.__danger=(s)=>danger(s);window.__GUN=GUN;
-function danger(sub){if(window.__auto)return;FX.flash('#ff1a40',.35);try{const a=ac();if(a&&!P.mute){for(let i=0;i<3;i++){tone(1046,.17,'sawtooth',.07,980,i*.38);tone(698,.17,'sawtooth',.07,660,i*.38+.19)}tone(62,.9,'sine',.22,36)}}catch(e){}
- const o=document.createElement('div');o.className='danger';o.innerHTML=`<i class="dz t"></i><i class="dz b"></i><div class="dgc"><b data-t="DANGER">⚠ DANGER</b></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1900);if(sub)cue(sub,1900)}
-const CRK=['M50 50 L22 18 L12 30 M50 50 L78 12 M50 50 L88 62 L96 54 M50 50 L60 92 M50 50 L8 70 L4 86 M30 26 L36 6','M50 50 L18 40 L4 20 M50 50 L70 6 M50 50 L94 44 M50 50 L72 90 L80 98 M50 50 L26 88 M74 30 L90 22','M50 50 L36 8 M50 50 L6 46 L14 62 M50 50 L92 26 L98 10 M50 50 L84 82 M50 50 L44 94 L30 98'];
-function crackBar(el,big){if(!el||!el.getBoundingClientRect||window.__auto)return;const r=el.getBoundingClientRect();if(r.width<10)return;const d=document.createElement('div'),x=Math.round(20+Math.random()*60);d.className='crk'+(big?' big':'');
- const hh=r.height+14,cx=r.left+r.width*x/100;d.style.cssText=`left:${cx-hh*1.3}px;top:${r.top-7}px;width:${hh*2.6}px;height:${hh}px`;d.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${CRK[Math.floor(Math.random()*CRK.length)]}"/></svg><i style="left:50%"></i>`;document.body.appendChild(d);
- reAnim(el,'shk');setTimeout(()=>d.remove(),760)}
+
+
+
+
 /* v87 perf: restart a CSS animation class without forcing a synchronous layout (was: remove, read offsetWidth, add) */
 function reAnim(el,c){if(!el)return;el.classList.remove(c);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(c)))}
-const crkW={f:null,p:null,t:0};if(!window.__auto){const ct=setInterval(()=>{const F=S.f;if(!F||S.screen!=='fight'){crkW.f=crkW.p=null;return}const now=Date.now(),fh=F.foe.hp,ph=F.p.hp;
- if(crkW.f!=null&&crkW.f-fh>F.foe.max*.012&&now-(crkW.tf||0)>160){crkW.tf=now;crackBar(document.querySelector('#app .foeinfo .ehp'),crkW.f-fh>F.foe.max*.06)}
- if(crkW.p!=null&&ph<crkW.p&&now-(crkW.tp||0)>160){crkW.tp=now;crackBar(document.querySelector('#app .ehp.me'),crkW.p-ph>F.p.max*.12)}crkW.f=fh;crkW.p=ph},90);if(ct&&ct.unref)ct.unref()}
+
 // v45: cute Nova hint when an enemy move can be shot down (full bubble the first 3 times per stage, then a small icon)
-const ICPT=()=>({0:2000,1:1000}[(S.run&&S.run.dif)||0]||0);
-function novaHint(){if(window.__auto)return;const R=S.run||S;R.novaN=(R.novaN||0)+1;const full=R.novaN<=3;document.querySelectorAll('.novah').forEach(e=>e.remove());
- const o=document.createElement('div');o.className='novah subt'+(full?'':' mini');o.innerHTML=`<img src="art/nova/happy.webp" alt="Nova"><span class="nvb"><small>Nova</small>${TX('ยิงสกัดการโจมตี!')} <i>🎯</i></span>`;document.body.appendChild(o);subPos(o);setTimeout(()=>o.classList.add('out'),full?2600:1600);setTimeout(()=>o.remove(),full?3000:2000)}
+
+
 // v47: glowing target ring + short timer on the foe while it can be shot
-function tgRing(ms){if(window.__auto)return;const sg=document.querySelector('#app .stagewrap');if(!sg)return;sg.querySelectorAll('.tgring,.tgban').forEach(e=>e.remove());const o=document.createElement('div');o.className='tgban';o.style.setProperty('--d',ms+'ms');o.innerHTML=`<b>🎯 ${TX('ยิงจุดอ่อนศัตรู เพื่อสกัดกั้น')}</b><u><s></s></u>`;sg.appendChild(o);setTimeout(()=>o.remove(),ms+150)}
+
 // v47: place a subtitle-style strip at the bottom-left of the battle stage (above the log line), never over the foe's middle
-function subPos(el){const sg=document.querySelector('#app .stagewrap');if(!sg||!el)return;const r=sg.getBoundingClientRect();if(r.width<10)return;el.style.setProperty('left',Math.round(r.left+6)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('margin','0','important');el.style.setProperty('max-width',Math.round(Math.max(200,r.width-118))+'px','important');el.style.setProperty('top',Math.round(r.bottom-el.offsetHeight-30)+'px','important')}
-async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;
- if(window.__auto){const ok=Math.random()<(BOT('core')??(window.__auto==='miss'?.1:.35));if(ok)coreWin(F);return ok}
- F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อสกัดกั้น!')}`);novaHint();
- const T0=Date.now(),dur=(F.type==='boss'?2700:3000)+ICPT();tgRing(dur);while(Date.now()-T0<dur&&F.core.h<need&&foe.hp>0&&S.screen==='fight'&&S.f===F)await sleep(50);
- const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';if(ok){const sp=F.spot||{nx:0,ny:-.1};FX.wp(true,sp.nx,sp.ny,'coreok');F.okT=.6}else FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
-function coreWin(F){addBreak(2);echoAdd(F,1);S.log.push(`<b>${TX('สกัดกั้นสำเร็จ!')}</b> ${TX('ขัดจังหวะท่าหนัก')} · ✦ ${TX('ดาวแทน')} +1`);
- if(!window.__auto){bigText('✓ '+TX('สกัดกั้นสำเร็จ!'),'gold',`${TX('ไม่โดนท่าหนัก')} · ✦ ${TX('ดาวแทน')} +1`);SFX.crit();SFX.big&&setTimeout(SFX.big,120);FX.flash('#7dffa8',.45);FX.mood('dazed',1500)}}
-const dodgeNext=F=>{if(window.__forceUB){window.__forceUB=0;F.lastUb=1;return true}if(!S.isTut&&(curMv(F.foe)||{}).ub){F.lastUb=1;return true}/* v80 combo: parry → dodge */if(S.isTut||(F.atkN||0)<2||F.lastUb){F.lastUb=0;return false}const ok=Math.random()<({fight:.22,elite:.3,ghost:.28,boss:.32}[F.type]||.22);F.lastUb=ok?1:0;return ok};
+
+
+
+
 // v60 Flurry Barrage (spec: plans/flurry-riposte-spec.md): elite/crew 4 hits, boss Phase 2 5 hits, in ONE multi-arrow QTE on the
 // music grid (~700 ms apart). Rolled when the counter phase starts so Next Move can warn; never twice in a row; no slow-mo except the
 // first Flurry of a run (onboarding) or the slow-mo setting. No MISS in the set = ENCORE (not with assist).
-const FL_P={elite:.3,ghost:.3,boss:.45};
-function flRoll(F){const f=F&&F.foe;if(!f||S.isTut||f.hp<=0||qteOff(F)||!(F.phN>=1))return null;if(F.flLast){F.flLast=0;return null}let pr=FL_P[F.type]||0;if(F.type==='boss'&&f.hp>=f.max*.5)pr=0;if(pr)pr+=.05*((S.run&&S.run.heat)||[]).length;if(window.__forceFL){window.__forceFL=0;pr=1}if(!pr||Math.random()>=pr)return null;F.flLast=1;return{n:F.type==='boss'?5:4}}
+
+
 // v60 (TUM mockup) Tactical Cyber-Ribbon: dark glass strip with slanted neon-red edges across the stage at eye level, chevrons + hit
 // count on the left, warning in the middle, [full speed] tag only when there is no slow-mo. Slides in 0.15s, edge flash + siren, slides out.
-function flRibbon(n,fast){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;document.querySelectorAll('.phban,.flrib').forEach(x=>x.remove());
- const sg=document.querySelector('#app .stagewrap'),r=sg&&sg.getBoundingClientRect(),d=document.createElement('div');d.className='flrib';
- if(r&&r.width>10){d.style.left=r.left+'px';d.style.width=r.width+'px';d.style.top=Math.round(r.top+r.height*.36)+'px'}
- d.innerHTML=`<div class="frb"><span class="frc" aria-hidden="true"><i></i><i></i><i></i></span><b class="frn">${n} HITS</b><b class="frt">⚠ ${TX('โจมตีต่อเนื่อง!')}</b>${fast?`<em class="frf">[${TX('ความเร็วเต็มพิกัด')}]</em>`:''}<span class="frc r" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
- document.body.appendChild(d);const e=document.createElement('div');e.className='fledge';document.body.appendChild(e);setTimeout(()=>e.remove(),700);setTimeout(()=>d.classList.add('out'),1150);setTimeout(()=>d.remove(),1500);
- try{const a=ac();if(a&&!P.mute){tone(740,.22,'sawtooth',.07,1180);tone(1180,.22,'sawtooth',.06,740,.22)}}catch(e){}}
+
 // v60 (TUM mockup) Visual comic-strip tutorial: 3 panels (signal -> action -> reward), one big button, Space on PC. Freezes the fight like tutCards.
-function flTut(n,slow){P.tips=P.tips||{};if(nvSelf()){novaTip('flurry');return Promise.resolve()}if(window.__auto||P.skipTut||P.tips.n_flurry||typeof document==='undefined'||!document.body.appendChild)return Promise.resolve();P.tips.n_flurry=1;saveP();
- return new Promise(ok=>{const go=()=>{if(TUTQ.n>0)return tutIdle().then(go);tutOpen();const d=document.createElement('div');d.className='fltut';
-  d.innerHTML=`<div class="flth">TUTORIAL: <b>⚔ ${TX('โจมตีรัว!')}</b></div><div class="flts">
-   <div class="fltp"><div class="flti a"><span class="frc" aria-hidden="true"><i></i><i></i><i></i></span><b>${n} HITS</b></div><p>1. ${TX('ศัตรูบุกรัว 4–5 ครั้ง!')}</p></div><i class="flta">➔</i>
-   <div class="fltp"><div class="flti b"><span class="sw">↶</span><span class="hd">👆</span><span class="sw">↷</span></div><p>2. <b class="blu">${TX('ปัดป้องให้ครบทุกจังหวะ')}</b>${slow?`<small>${TX('รอบแรกนี้เปิด Slow-mo ช่วยเล็งให้แล้ว')}</small>`:''}</p></div><i class="flta">➔</i>
-   <div class="fltp"><div class="flti c"><span class="crd"></span><b>${TX('เบิ้ลฟรี!')}</b></div><p>3. ${TX('ไม่พลาดเลย = การ์ดใบแรกทำงาน 2 รอบฟรี!')}</p></div></div>
-   <div class="fltb"><button class="btn gold fltok">[ ${TX('เข้าใจแล้ว · ลุยเลย!')} ]</button><kbd>Space</kbd></div>`;
-  const close=()=>{removeEventListener('keydown',kd,true);d.remove();tutClose();SFX.click&&SFX.click();ok()},kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close()}};
-  d.querySelector('.fltok').onclick=close;addEventListener('keydown',kd,true);document.body.appendChild(d)};go()})}
-async function flurryRun(F,at,log){const {p,foe}=F,n=F.flN0||F.aN,R=S.run||S,first=!R.flSeen;R.flSeen=1;F.flX=1;F.flC=(F.flC||0)+1;let rs=[];
- if(window.__auto||P.assist||!window.QX){const a=window.__auto;const bq=BOT('q');for(let k=0;k<n;k++)rs.push(!a?'good':bq?(u=>u<bq[0]?'perfect':u>1-bq[1]?'miss':'good')(Math.random()):a==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):a)}
- else{await flTut(n,first||P.slowAll);FX.mood('angry');FX.flash('#ff1a40',.3);try{tone(988,.12,'sawtooth',.07,1318);tone(1318,.16,'sawtooth',.07,1760,.14)}catch(e){}
-  /* TUM 12 Dec (fb 2): from the 2nd Flurry of a run the set mixes red arrows (swipe the other way), TAP ×3 and a last HOLD. The first mixed set of a save explains the signs and runs in slow-mo */
-  const mix=!first,mx1=mix&&!(P.tips&&P.tips.flmix);if(mx1){P.tips=P.tips||{};P.tips.flmix=1;saveP();cue(TX('โจมตีรัวแบบผสม: ลูกศรแดง = ปัดป้องสวนทิศ · ✦×3 = แตะรัว · ◉ = กดค้าง ปล่อยตอนทอง'),4200)}
-  const sl=first||mx1||P.slowAll?1.6:1,per=MUS.beatPer?MUS.beatPer(700):700,ld=(mx1?1900:1100)+(MUS.beatIn?MUS.beatIn(1100):0);if(sl>1)setSlow(true);
-  await doQTE('ultimate',{flurry:1,mix,n,per,lead:ld,slow:sl,color:'#ff4d6d',label:`⚔ ${TX('โจมตีรัว')} ×${n}`+(sl>1?' · 🐢':' · ⏩'),onHit:()=>{},onTick:k=>SFX.tick&&SFX.tick(k+(k>=2?0:0)),
-   onJudge:(i,r,d,last)=>{FX.clash&&FX.clash(d,r,i,last);if(r==='miss'){(at==='ranged'?SFX.laser:SFX.swish)();FX.flash('#ff1a40',.25)}else{if(!smp('swordhit',r==='perfect'?1:.8,Math.pow(2,i*2/12)))SFX.swish();if(last&&r==='perfect')setTimeout(()=>SFX.crit&&SFX.crit(),40)}},
-   onCount:(h,pf,m,r)=>{if(r)rs=r.slice()}});if(sl>1)setSlow(false)}
- while(rs.length<n)rs.push('miss');const mN=rs.filter(r=>r==='miss').length,pN=rs.filter(r=>r==='perfect').length;F.flNM=mN===0;F.flPF=pN===n;F.flS=(F.flS||0)+(mN===0?1:0);
- /* hits 1..n-1 reuse the opening attack's damage (no extra moves consumed); the last hit runs the normal enemy turn */const xa=foe.pat?curMv(foe):{h:1},fa=foe.pat?(xa&&xa.a?Math.round(xa.a*(xa.hv?.5:1)):0):Math.round(((foe.intent&&foe.intent.dmg)||0)*.25),src=foe.pat?foe:{str:0};
- for(let k=0;k<n-1&&foe.hp>0&&p.hp>0;k++){const r=rs[k];p.inc=(r==='perfect'?0:r==='good'?.5:1)*incM();if(fa){let dm=0;const cm=k===0&&foe.charged?2:1;if(cm>1)foe.charged=false;for(let j=0;j<(xa.h||1);j++)dm+=hit(src,p,fa*cm);log(`${foe.name} FLURRY ${k+1}/${n} ${dm}`)}deckFx(F,r);echoHit(F,r);
-  if(r==='perfect'){p.st.perf++;dprog('perf');echoAdd(F,1);addBreak(1);formAdd(F,6)}else if(r==='good')formAdd(F,2);else{FX.mood('sneer',900)}}
- const res=rs[n-1];F.aN=1;F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM();
- S.log.push(`<b>FLURRY ×${n}</b> PERFECT ${pN} · MISS ${mN}`);
- if(!window.__auto)setTimeout(()=>S.f===F&&bigText(pN===n?'ALL PERFECT!':mN===0?'NO MISS!':`${TX('ปัดป้องได้')} ${n-mN}/${n}`,mN===0?'gold':'red',mN===0?(P.assist?TX('โหมดช่วยกด: ไม่ได้เบิ้ลฟรี'):TX('ปัดป้องได้ครบทั้งชุด · ได้เบิ้ลฟรี!')):`${TX('พลาด')} ${mN} ${TX('ครั้ง')}`),250);
- return res}
+
+
 /* v70: first time a move is met (per move name and per kind p=parry d=dodge), its QTE runs in slow-mo with a ghost hand. Saved, never repeats */
 /* v72 blade parry prototype: band width / timing per difficulty (Normal wide, Hard, Expert thin). ?blade=0 = old arrow parry, ?bwl=0|1|2 forces a level for testing */
-/* v73c: a QTE shot uses our real gun: same tracer, same sound */function qteShot(x,y){try{const sl=document.getElementById('slot'),r=sl.getBoundingClientRect();FX.shoot(x-r.left,y-r.top,gunLv(),false)}catch(e){}try{if(!smp('pew',.4,1))tone(880,.035,'square',.03)}catch(e){}}
-function qteSwing(){try{smp('eswish',.55,1)}catch(e){}}
-/* v75 per-hit feedback: every parried slash / shot / missile plays the parry sound at once; every hit that gets through = miss tone + MC hurt voice (+ red flash in the QTE) */let qmT=0;function qteParry(pf,i){/* Phase 4: pitch climbs per blow of a combo */const R=[1,1.26,1.5,2][Math.min(i|0,3)];try{if(!smp('sparry',pf?.9:.72,(pf?1.04:1)*R))SFX.parry()}catch(e){}}/* v75b warning: two alarm beeps while the incoming attack is announced */function qteWarn(ms){try{tone(880,.09,'square',.05,660);setTimeout(()=>tone(880,.09,'square',.05,660),Math.min(380,ms*.4))}catch(e){}}function qteMiss(){try{SFX.miss();if(Date.now()-qmT>450){qmT=Date.now();SFX.hurt()}if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
-/* v75 (TUM): the gun + ammo panel hugs the left side of the leftmost hand card on every landscape size (cards keep a minimum size on small screens, so CSS alone cannot place it) */setInterval(()=>{try{if(typeof document==='undefined'||S.screen!=='fight'||!(window.HUD2&&HUD2())||HUD3)return;const a=document.getElementById('ammoui'),c=document.querySelector('section.me .hand .card'),sg=document.querySelector('#app .stagewrap');if(!a||!c||!sg||!a.offsetWidth)return;const cr=c.getBoundingClientRect(),ar=a.getBoundingClientRect(),cur=parseFloat(getComputedStyle(a).left)||0,L=Math.round(Math.max(4,cur+(cr.left-Math.max(8,cr.width*.1))-ar.right));if(Math.abs(L-cur)<2)return;if(a._L!==L){a._L=L;a.style.setProperty('left',L+'px','important')}}catch(e){}},250);
-if(window.QX){QX.swing=qteSwing;QX.gunLive=()=>{try{return gunOK()}catch(e){return false}};QX.gunStop=()=>{try{gunUp()}catch(e){}}}
-function bladeOpt(){let q={};try{q=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}if(q.blade==='0')return{};if(q.wave!=='0'){/* v75: the slash-wave parry is the default; ?wave=0 = the older blade parry */const L=q.bwl!=null?Math.max(0,Math.min(2,+q.bwl||0)):((S.run&&S.run.dif)||0);return{wave:1,blade:1,lv:L,n:q.wn?Math.max(1,Math.min(8,+q.wn||1)):0,pred:q.pred==='0'?0:1/* v78: Nova Predict counter-slash is the default; ?pred=0 = the v76 cut-across lines */,bt:q.bt==='0'?0:1,onScar:()=>smp('sfdmg',.95)/* v78: TUM's SW-SLASH-DAMAGE when STARFIRE lands */}}/* v73 prototype: ?wave=1 = slash-wave parry (&bwl=0|1|2 level, &wn=1..3 waves) */const L=q.bwl!=null?Math.max(0,Math.min(2,+q.bwl||0)):((S.run&&S.run.dif)||0);return{blade:1,bw:[96,72,52][L],gw:[230,190,155][L],pw:[100,88,75][L],strict:L>0}}
+/* v73c: a QTE shot uses our real gun: same tracer, same sound */
+
+/* v75 per-hit feedback: every parried slash / shot / missile plays the parry sound at once; every hit that gets through = miss tone + MC hurt voice (+ red flash in the QTE) *//* v75b warning: two alarm beeps while the incoming attack is announced */
+/* v75 (TUM): the gun + ammo panel hugs the left side of the leftmost hand card on every landscape size (cards keep a minimum size on small screens, so CSS alone cannot place it) */
+
+
 /* v85 (TUM 11 Dec): ranged volleys come in 4 shot types (plasma / missile / needle / heavy shell; QX SHOT in js/qte.js), each with its own speed and 3-7 shots.
    A bullet deflected or shot back along a line that reaches the foe hurts it: share of the attack's damage per bullet (PERFECT 100%, GOOD 50%). First sight of a type = slow-mo + caption. ?shot=plasma|missile|needle|heavy forces a type */
-function shotOpt(F,at){F.shT=0;F.rfx=0;F.rfn=0;if(at!=='ranged')return{};let q={};try{q=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}const K=['plasma','missile','needle','heavy'],k=K.includes(q.shot)?q.shot:pick(Math.random,K);P.tips=P.tips||{};const m=P.tips.sh=P.tips.sh||{};if(!m[k]&&!window.__auto){m[k]=1;saveP();F.shT=1}
- return{shot:k,shotTut:F.shT,onReflect:(pf,n)=>{const foe=F.foe,x=foe.pat?curMv(foe)||{}:{},A=foe.pat?(x.a||0)*(x.h||1)*(foe.charged?2:1):((foe.intent&&foe.intent.dmg)||0),d=Math.max(1,Math.round(A/Math.max(1,n)*(pf?1:.5)*MCK()));F.rfx+=d;F.rfn++;try{FX.hitFoe(d,'d','def');SFX.impact()}catch(e){}return d}}}
-function mvTut(nm,k){if(window.__auto||S.isTut||!nm)return 0;P.tips=P.tips||{};const m=P.tips.mv=P.tips.mv||{},key=k+':'+nm;if(m[key])return 0;const full=!m[k];m[key]=1;m[k]=1;saveP();return full?2:1}/* 2 = first of its colour: hand + caption; 1 = new move, same colour: slow-mo + hand only */
-async function foeAction(){if(sqAtk(S.f)&&!window.__auto){S.busy=true;render();await sleep(560)}const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p.hp;S.busy=true;F.nsh=0;F.psh=0;F.swd=0;
- if(!S.isTut&&!foe.ph2&&(foe.mvs&&foe.mvs.p2||F.type==='boss')&&foe.hp<foe.max*.5){foe.ph2=1;if(foe.mvs)foe.q=[];S.log.push(`<b>PHASE 2</b> ${E(foe.name)} ${TX("เปลี่ยนรูปแบบการโจมตี!")}`);bigText('PHASE 2','red',`${foe.name} ${TX("เอาจริงแล้ว!")}`);FX.flash('#ff1a40',.4);await sleep(900)}
- render();let res=null;
- if(willAttack(foe)&&qteOff(F)){/* TUM 11 Dec (planet 1 floor 1: "some attacks show no counter-slash, I just take damage"): on the cards-only floor the team guards by itself.
-   That used to be said once per fight, so every later hit looked like a missing parry cue. Now EVERY such attack shows the guard cue before it lands. */
-  FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();let q1=0;if(!window.__auto){cue('🛡 '+TX('ชั้นแรก: ทีมกันให้อัตโนมัติ (ดาเมจครึ่งเดียว) · ปัดป้อง/ฟันสวนเองได้ตั้งแต่ชั้น 2'),1800);if(!F.qoT){F.qoT=1;q1=1;FX.bigNum(TX('ทีมกันให้อัตโนมัติ · ชั้นนี้โฟกัสที่ต่อดาว'),'blue')}}await sleep(window.__auto?0:520);res='good';FX.parryResult('good','melee');SFX.guard();p.inc=.5*incM();if(!window.__auto&&!q1)FX.bigNum('🛡 GUARD','blue')}
- else if(willAttack(foe)){const at=foe.pat?(foe.m.at||ATKTYPE[foe.m.k]||'melee'):'melee';scrollStage();FX.foeWindup(at,!!bladeOpt().wave);FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();await sleep(320);
-  if(F.flGo){F.flGo=0;F.atkN=(F.atkN||0)+1;F.hv=0;F.ub=0;res=await flurryRun(F,at,log);if(S.f!==F)return}else{
-  const hv=window.__forceHV?(window.__forceHV=0,1):heavyNext(F);F.atkN=(F.atkN||0)+1;F.hv=hv?1:0;const ub=!hv&&dodgeNext(F);F.ub=ub?1:0;
-  if(hv&&await coreCut(F)){res=null;F.hv=0;p.inc=0}
-  else if(ub){const first=!(P.tips&&P.tips.dg);let n={fight:1,elite:2,ghost:2,boss:3}[F.type]||1;let hh=0;FX.mood('angry');danger(TX('บล็อกไม่ได้! เตรียมปัดหลบตามลูกศรสีเขียว'));
-   if(!window.__auto){await sleep(first?1500:650)/* TUM 12 Dec: the dodge QTE puts its own strike on the beat (js/qte.js BA) */}const tu=mvTut((curMv(foe)||{}).nm||'','d');
-   /* TUM 12 Dec (fb 5): elite / crew / boss = DODGE CHAIN, the whole run shown up front (→ → → ← ←), 3 / 4 / 5 steps on planet 1 / 2 / 3+, each step on the beat. Damage stays per missed step (same formula) */
-   const dch=!first&&!tu&&F.type!=='fight'&&!!window.QX&&!S.isTut;if(dch){n=Math.min(5,3+((S.run&&S.run.pi)||0));const d1=!(P.tips&&P.tips.dgc);if(d1){P.tips=P.tips||{};P.tips.dgc=1;saveP();cue(TX('หลบต่อเนื่อง! ลูกศรทั้งชุดขึ้นก่อน · ปัดหลบทีละขั้นตามบีต'),3600)}
-    setSlow(true);res=await doQTE('ultimate',{dchain:1,n,lv:bladeOpt().lv,per:MUS.beatPer?MUS.beatPer(700):700,lead:d1?1900:1200,slow:d1||P.slowAll?1.45:1,color:'#2ee59d',label:`➜ ${TX('หลบต่อเนื่อง!')} ×${n}`,onJump:()=>{try{smp('jump',.6,1)}catch(e){}},onTick:k=>SFX.tick&&SFX.tick(k),onCount:a=>{hh=a}})}
-   else{setSlow(true);res=await doQTE('dodge',{df:afx(foe,'swift')?1.2:1,wp:FX.wpn,tut:tu,wave:bladeOpt().wave,lv:bladeOpt().lv,bt:bladeOpt().bt,onBTend:()=>{try{smp('eswish',.55,.75)}catch(e){}},onJump:()=>{try{smp('jump',.6,1)}catch(e){}},el:stageEl(),n,label:TX('หลบ!'),slow:tu?1.5:first?1.45:1,T:Math.round((F.type==='boss'?700:760)*qSpd(F)),onCount:a=>{hh=a}})}setSlow(false);let mc=0;if(tu&&res==='miss'){mc=1;res='good';hh=Math.max(hh,Math.ceil(n/2))}/* first time seeing this move: no damage, but it is NOT a dodge (TUM: standing still must not say 'dodged') */
-   if(window.__auto||P.assist||!window.QX)hh=res==='miss'?0:n;if(first){P.tips=P.tips||{};P.tips.dg=1;saveP()}
-   F.ubh=hh;F.ubn=n;F.ubm=mc;p.blk=0;p.inc=(hh>=n?0:((n-hh)/n)*1.5)*incM();if(res==='miss')FX.mood('sneer',1200)}
-  else if(hv){let n={fight:3,elite:4,ghost:4,boss:5}[F.type]+(F.type==='boss'&&foe.hp<foe.max*.5?1:0);let h=0;FX.mood('angry');setSlow(true);const sig=F.type==='boss'&&!!window.QX;if(sig)n=Math.max(2,n-2);danger(sig?TX('ท่าพิเศษบอส! ลากตัดผนึกในวงแดงตามรูป ก่อนวงทองหมด'):TX('ฟันสวนตามเส้นให้ครบ ลดดาเมจครั้งละ 20%'));FX.flash('#ff1a40',.3);if(window.__auto)await sleep(600);else{await FX.foeCharge(foe.mvs&&foe.mvs.c);await FX.foeLunge(foe.mvs&&foe.mvs.c)}
-   res=await doQTE(sig?'sigil':'slashes',{n,per:sig?[4600,3600,2600][(S.run&&S.run.dif)||0]:MUS.beatPer?MUS.beatPer(1150):undefined,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onSwing:qteSwing,onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
-   FX.lungeEnd(h>=n?'perfect':h>=n/2?'good':'miss');FX.mood(h>=n?'dazed':h<n/2?'sneer':'',1300);F.hvh=h;F.hvn=n;p.inc=(h>=n?0:Math.max(0,1-(sig?.8/n:.2)*h))*(foe.charged?1:F.type==='boss'&&S.camp?2:1.4)*incM()}
-  else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะที่ตัวมิสไซล์ทีละลูก'));novaHint();if(!window.__auto)await sleep(450);
-   res=await doQTE('shoot',{tut:mvTut('__shoot','s'),n,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,wave:bladeOpt().wave,label:TX('ยิงสกัด!'),onHit:()=>{SFX.boom();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}},T:S.isTut?2300:1700+ICPT(),onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
-  else{const qk=S.isTut?'n':qPat(F),pT=S.isTut?1100:Math.round(900*({f:.72,s:1.35,b:1.6}[qk]||1)*qSpd(F)),bi=MUS.beatIn||(()=>0);/* v55: fixed rhythm per enemy (qPat): fast / slow / breathe / feint; strike still lands on the music beat */const fe=!S.isTut&&!window.__auto&&qk==='h';let hold=0;
-   /* v46: arrow shows first (lead), slow-mo by difficulty, 2 count-in ticks on the beat, Echo widens the PERFECT window */
-   if(!S.isTut){await tutShow('parry');if((S.run&&S.run.dif||0)===0||P.slowAll)await tutShow('slow')}
-   const sl=slowQ(),LD=window.__auto?0:Math.round((S.run&&S.run.dif===2?360:520)*(sl>1?1.25:1)),gm=(MUS.grid&&MUS.grid())*1000||0,TK=gm?Math.round(gm):Math.round(420*sl),eN=F.ech||0;
-   if(!bladeOpt().wave){if(fe){hold=300+bi(LD+pT*sl+300,.5)}else{const w=bi(LD+pT*sl);if(w>40)await sleep(w)}}else if(fe)hold=300/* TUM 12 Dec: the slash parry puts each blow on the beat itself (js/qte.js BA/BQ) */
-   const mvN=(curMv(foe)||{}).nm||'',tu=mvTut(mvN,'p');
-   if(sl>1||tu){setSlow(true)}
-   const BO=bladeOpt(),LT=BO.pred&&!fe&&!tu&&at!=='ranged'?foeLtr(F):'';if(LT)await tutShow('ltr');res=await doQTE('parry',{ltr:LT,pfSub:TX('ดาบชนกันพอดี · ไม่โดนดาเมจ')+' · SYNC +'+PARRY_SYNC[0]+'%',gdSub:TX('ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · SYNC +'+PARRY_SYNC[1]+'%',pfCue:TX('ปัดป้องสำเร็จ! <b>ดาบชนกันที่ ✦</b> · ไม่โดนดาเมจ')+' · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[0]+'%',gdCue:TX('ปัดป้องได้! ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[1]+'%',df:S.isTut?1:qDf(F,qk)*(LT?LTR_DF:1),wp:FX.wpn,tut:tu,...BO,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,onWarn:qteWarn,onFire:()=>{try{if(!smp('pulse',.5,1))SFX.laser&&SFX.laser()}catch(e){}},br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'&&!BO.blade?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดป้องกระสุน!'):TX('ปัดป้องดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',...shotOpt(F,at),T:pT,hold,slow:(tu?sl*1.5:sl)*(F.shT?1.3:1),lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;if(tu&&res==='miss')res='good';/* v70: the slow-mo teaching run never punishes */
-   if(sl>1||tu){setSlow(false)}
-  {const wv=!!bladeOpt().wave;/* TUM 12 Dec (fb 4): the slash parry plays its clash, stamp and miss mark at the moment of each blow; nothing more after it ends */FX.parryResult(wv?'cancel':res,at);if(res==='miss')softMiss('parry');if(res==='perfect'&&!wv)FX.clash&&FX.clash(F.pdir,res,0,true)}if(!bladeOpt().wave){if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)()}if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?PARRY_GOOD:1)*incM();/* v78 (TUM): a parry is worth it: GOOD takes only 18%, and every parry charges the Ultimate */if(res==='perfect')addSync(PARRY_SYNC[0]);else if(res==='good')addSync(PARRY_SYNC[1])}}}
- else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);await sleep(420)}
- if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */FX.foeImpact&&FX.foeImpact(res,p.inc);deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk),blk1=p.blk;if(F.rfx>0&&foe.hp>0){foe.hp-=F.rfx;S.log.push(`<b>${TX('สะท้อนกระสุน!')}</b> ×${F.rfn} · ${F.rfx}`)}F.rfx=0;F.rfn=0;if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
- const last=(F.aN||1)<=1;p.inc=1;if(last){bldAssaultEnd(F);p.blk=0}F.psh=0;p.buff=0;endTurn(foe);foe.t=0;if(!foe.stun){F.aN=(F.aN||1)-1;if(F.aN<=0)startCounter(F);else foe.T=F.od?BEAT*.75:BEAT}
- if(F.ub){F.ub=0;const n=F.ubn,hh=F.ubh,mc=F.ubm;F.ubm=0;if(mc){const st=hh>=n?TX('ท่าใหม่ ครั้งแรกไม่เสียเลือด'):TX('ท่าใหม่ ครั้งแรกลดดาเมจให้');S.log.push(`<b>${TX('ไม่ได้หลบ')}</b> ${st}`);if(!window.__auto)bigText(TX('ไม่ได้หลบ!'),'red',st+' · '+TX('ครั้งหน้าต้องปัดหลบ'))}else if(hh>=n){const perf=res==='perfect';addBreak(1);GUN.ammo=gunMag();GUN.rl=0;if(perf){F.ubp=1;if(CK().oc)F.oc=5+CK().oc;echoAdd(F,1)}
-   S.log.push(`<b>${perf?'PERFECT DODGE!':TX('หลบได้!')}</b> ${TX('ไม่โดนเลย')}`);if(!window.__auto){bigText(perf?'PERFECT DODGE!':TX('หลบได้!'),perf?'gold':'blue',perf?TX('ไม่โดนเลย · ✦ ดาวแทน +1'):TX('ไม่โดนเลย · กระสุนเต็ม'));if(perf){FX.flash('#ffffff',.45);SFX.crit()}}}
-  else if(!window.__auto)bigText(TX('โดนเต็มๆ!'),'red',TX('ท่านี้บล็อกไม่ได้ ต้องหลบเท่านั้น'));res=null}
- {const gp=res==='perfect'||F.ubp;F.ubp=0;if(gp&&CK().gale){enAdd(1);GUN.ammo=Math.min(gunMag(),GUN.ammo+2);S.log.push(`<b>${TX('ก้าวพายุ!')}</b>`)}}if(res==='perfect'&&F.nsh&&!F.hv&&!F.ub){F.nsh=0;p.st.perf++;SFX.guard();S.log.push('PARRY -40%');bigText('PARRY -40%','blue','🛡 → '+TX('ตาเรา'));res=null}
- if(res==='perfect'){F.nsh=0;p.st.perf++;if(trOn('onesword'))enAdd(1);dprog('perf');gag('perfect',.4);F.cc=0;echoAdd(F,1);S.log.push(`<b>${F.hv?TX('ฟันสวนท่าหนักครบ!'):'PERFECT PARRY!'}</b> ${TX('ไม่โดนเลย')}`);/* TUM 12 Dec (fb 4): the QTE already showed PERFECT at the moment of the clash; no second PARRY!/PERFECT! a second later */if(!window.QX){FX.parry();F.flX||bigText('PERFECT!','gold',TX('ไม่โดนเลย · ✦ ดาวแทน +1'))}if(!F.swd)SFX.parry();F.swd=0;addBreak(1);if(Math.random()<.5)bark(deckHero(),pickL(BARK.counter))}
- else if(res==='good'){const ns=F.nsh;F.nsh=0;SFX.guard();if(F.sty&&F.sty.k==='bastion'&&(F.cc||0)<3){F.cc=(F.cc||0)+1}const gt=F.hv?`${TX("ฟันได้")} ${F.hvh}/${F.hvn} ${TX("ลดดาเมจ")} ${F.hvh*20}%`:ns?TX('ลดดาเมจ 40%').replace('40','20'):TX('ลดดาเมจ 82%');S.log.push('GUARD! '+gt);F.flX||bigText('GUARD!','blue',absorbed?`${TX("โล่กันได้")} ${absorbed}`:gt)}
- else if(absorbed){SFX.shield();bigText('BLOCK!','blue',`${TX("โล่กันได้")} ${absorbed}`)}
- if(absorbed&&!window.__auto&&typeof document!=='undefined'&&document.body.classList.contains('hud3'))v2WallHit(absorbed,Math.max(0,hp0-p.hp),blk1<=0);
- formAdd(F,res==='perfect'?6:res==='good'?2:0);if(p.hp<hp0){formAdd(F,-12);FX.me('d',hp0-p.hp);setTimeout(SFX.hurt,60);F.mom=0}F.idle=0;F.hv=0;F.flX=0;
- const ts=tutStep();if(ts&&ts.need==='parry')tutAdvance();S.busy=false;barkCheck();check()||render()}
+
+/* 2 = first of its colour: hand + caption; 1 = new move, same colour: slow-mo + hand only */
+
 // v46 step-by-step tutorials: each new system explains itself once, the first time it matters (one popup, game paused)
 const TUTX={cells:['⚡ Energy','พลังงาน ⚡ มี 5 ช่อง<br>ช่อง<b>สีทอง</b> = ใช้ได้ · ช่องที่กำลังเติม = รอชาร์จ'],
  parry:['🗡 ปัดป้องดาบ','<b>ลูกศรขึ้นก่อน</b> จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดป้องตามลูกศร<br>ฟังเสียง ติ๊ก-ติ๊ก แล้วปัดป้องจังหวะที่ 3'],
@@ -293,61 +128,42 @@ const TUTX={cells:['⚡ Energy','พลังงาน ⚡ มี 5 ช่อง
  rcp:['🔗 LINK แบบใหม่: 3 สูตร','ลงการ์ดเรียงตามสูตร = LINK<br>🔺 <b>A</b> โจมตี → ป้องกัน → สนับสนุน = ดาเมจระเบิด<br>🔷 <b>B</b> ป้องกัน → โจมตี → สนับสนุน = โล่ + ปัดป้องง่ายขึ้น<br>🟢 <b>C</b> สนับสนุน → โจมตี → ป้องกัน = ⚡ + เกจท่าไม้ตาย<br>ดูช่อง <b>COMBO</b> ด้านขวา ช่องกระพริบ = ใบต่อไป<br>⚠ ลงใบที่ทำสูตรขาด = ศัตรูบุก +1 ฮิต']};
 // v47 Weakpoint Constellation: on Stagger (BREAK/FEVER) 3 stars (4 on bosses) appear; each card played or a gun hit on the lit star
 // closes the next one with a Lumen Link; all closed before Stagger ends = Constellation Shatter (bonus dmg + 2 Energy)
-const CONST={ignis:['PHOENIX',[[0,-.3],[-.24,-.08],[0,.08],[.24,-.08]]],zephyra:['ARROW',[[-.22,-.25],[0,-.05],[.22,.12],[.06,-.3]]],
- voltis:['BOLT',[[.15,-.3],[-.12,-.1],[.12,.05],[-.1,.2]]],terra:['PEAK',[[-.24,.12],[0,-.3],[.24,.12],[0,-.02]]],
- aqua:['WAVE',[[-.24,-.05],[-.08,-.22],[.08,.02],[.24,-.15]]],lumen:['CROSS',[[0,-.32],[-.22,0],[.22,0],[0,.18]]],noxa:['CRESCENT',[[.15,-.3],[-.12,-.15],[-.12,.1],[.15,.2]]]};
-const CON_DMG={fight:.07,elite:.06,ghost:.06,boss:.045},CON_EN=2,CON_T=1;
-function conStart(F){if(!F||S.isTut||!F.foe||F.foe.hp<=0)return;const pl=S.run&&PLANETS[S.run.pi],c=CONST[pl&&pl.id]||CONST.ignis,n=F.type==='boss'?4:3;
- const rl=['atk','def','sup'].filter(x=>F.p.deck.some(id=>CARDS[id]&&CARDS[id].role===x)),ro=[];for(let k=0;k<n;k++){let x=pick(Math.random,rl.length?rl:['atk']);if(k&&x===ro[k-1]&&rl.length>1)x=pick(Math.random,rl.filter(y=>y!==x));ro.push(x)}F.con={name:c[0],pts:c[1].slice(0,n),ro,i:0,done:0};F.foe.stunT+=CON_T;F.cat=0;FX.con(F.con.pts,0);if(!window.__auto)tutShow('con')}
-function conClose(F,src,role){const C=F.con;if(!C||C.done)return;if(src==='card'&&C.ro&&role&&C.ro[C.i]!==role){if(!window.__auto)FX.bigNum(`✦ ${TX('ต้องการ')} ${({atk:'⚔',def:'⛨',sup:'✚'})[C.ro[C.i]]} ${ROLE[C.ro[C.i]].n}`,'red');return}C.i++;F.dirty=1;FX.con(C.pts,C.i);if(!window.__auto)tone(660+C.i*220,.09,'sine',.06);
- if(C.i<C.pts.length)return;C.done=1;const {p,foe}=F,d=hit(p,foe,Math.round(foe.max*(CON_DMG[F.type]||.06)));enAdd(CON_EN);F.conN=(F.conN||0)+1;
- S.log.push(`<b>WEAKPOINT SHATTER!</b> ${C.name} ${dDmg(d)} · Energy +${CON_EN}`);
- if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();rq('SHATTER!','gold')}/* v83: the full line moves to the fight-end summary */
- if(foe.hp<=0){foe.hp=0}F.dirty=1}
-function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
-function tutShow(k){P.tips=P.tips||{};if(nvSelf()){novaTip(k);return Promise.resolve()}if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
+
+
+
+
+
+function tutShow(k){P.tips=P.tips||{};if(nvSelf()){novaTip(k);return Promise.resolve()}if(P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
 
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
-const auraOn=()=>hintLv()>=2;
-// v73g fix: ENCORE used to unlock only after the Echo tip popup was seen, so 'learn by yourself' / 'off' (P.skipTut, v72 picker) never got ENCORE. Those modes skip the popup, so they get ENCORE right away (echoLocked still holds it until floor 3 on planet 1).
-const echoOn=()=>window.__auto||!!P.skipTut||!!(P.tips&&P.tips.n_echoI);
-const slowQ=()=>{if(window.__auto)return 1;const d=(S.run&&S.run.dif)||0;return P.slowAll||S.isTut||d===0?1.6:d===1&&Math.random()<.25?1.6:1};
-// v46 Parry-Echo: PERFECT streak through one assault widens the window; all-PERFECT (2+ hits) grants an Echo Card for the next Counter
-function echoHit(F,res){tsHit(F,res);if(F&&res==='perfect'&&F.ph==='assault'){F.pfE=(F.pfE||0)+1;if((F.pfE||0)<=EN_PF)pfOrb(F)}if(res==null||!echoOn())return;if(res==='perfect'){F.ech=(F.ech||0)+1;if(F.ech>=2&&!window.__auto){bigText('PARRY ×'+F.ech,'gold',TX('ช่วง PERFECT กว้างขึ้น!'));SFX.echo&&SFX.echo(F.ech)}}else{if((F.ech||0)>=2&&!window.__auto)FX.bigNum&&FX.bigNum(TX('สตรีคขาด'),'blue');F.ech=0;F.echX=1}}
-function echoPlay(){const F=S.f;if(!F||!F.echo||!F.echo.id||S.busy||!inCounter(F))return;const p=F.p,id=F.echo.id;F.echo=null;F.echoFree=id;p.hand.push(id);p.ch.push(1);dprog&&0;if(!window.__auto){bigText(TX('เบิ้ลฟรี!'),'gold',CARDS[id].n+' · 0⚡');SFX.echo&&SFX.echo(4)}playCard(p.hand.length-1)}
-window.__echo=()=>echoPlay();
-function feverTap(q){const F=S.f;if(!F||S.screen!=='fight'||S.paused||tutBusy()||S.busy||S.help)return;const {p,foe}=F;if(!foe.stun||foe.hp<=0||F.taps>=FVCAP)return;F.taps++;foe.hp-=q?0:MCK();if(!q)dsAdd('tap',MCK());if(F.taps%3===0)addSync(1);
- if(!window.__auto&&!q){FX.hitFoe(1,'x','atk',{small:1,dx:(Math.random()-.5)*170,dy:(Math.random()-.5)*90});tone(420+Math.min(F.taps,30)*28,.05,'square',.05);const c=document.getElementById('fvc');if(c)c.textContent=F.taps}
- if(F.taps===FVMAX&&!F.fmax){F.fmax=1;foe.stunT+=1;const d=hit(p,foe,(4+S.run.room)*MCK());if(!window.__auto){bigText(TX('มึนสุด!'),'gold',`${TX("+2 วิ · ระเบิด").replace('2','1')} ${dDmg(d)}`);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit()}}
- hpUI();if(foe.hp<=0){foe.hp=0;check()||render()}}
-function tutAdvance(){S.tut++;if(S.tut>=TUT.length){S.tut=null;return}const ts=TUT[S.tut],F=S.f,foe=F&&F.foe;if(ts.need==='sync')S.run.sync=100;if(ts.need==='shoot'&&GUN.ammo<3)GUN.ammo=3;if(ts.need==='fever'&&foe){foe.stun=0;foe.brk=0;addBreak(foe.bmax||3)}if(ts.need==='parry'&&foe){startAssault(F,1);foe.T=2.6}if(F&&CARDS[ts.need]){let k=F.p.hand.indexOf(ts.need);if(k<0){F.p.hand.push(ts.need);F.p.ch.push(1)}else F.p.ch[k]=1}}
-const cardDis=(p,k,ts)=>S.busy||(S.isTut&&(p.ch[k]||0)<1)||!!(ts&&ts.need!=='free'&&ts.need!==p.hand[k]);
-const bestCard=p=>{if(MULT&&!S.isTut)return mcBest(p);let b=-1,bs=-9;const foe=S.f.foe,soon=willAttack(foe)&&!foe.stun&&foe.T-foe.t<2.5;p.hand.forEach((id,k)=>{const c=CARDS[id];if((p.ch[k]||0)<1)return;let sc=(c.role==='atk'?1:c.role==='def'?(!p.blk&&(S.f.phT<2.5||soon)?2:.3):p.hp<p.max*.5?1.5:.6)+(linkReady(p,id)?2:0)+(pmod(p)[id]?.5:0)+(S.f.con&&!S.f.con.done&&S.f.con.ro&&S.f.con.ro[S.f.con.i]===c.role?2:0)+(foe.stun?0:zdVal(S.f,p,id)*1.5);if(sc>bs){bs=sc;b=k}});return b};
-function tickUI(){const F=S.f;if(!F||S.screen!=='fight'||(window.__nr&&window.__auto))return;encUI();const {p,foe}=F,q=id=>document.getElementById(id),setT=(el,t)=>{if(el&&el._t!==t){el._t=t;el.textContent=t}},setW=(el,w)=>{/* v90 perf: bars move in whole percents (was 0.1%), so the HUD is laid out ~15x/s instead of every frame */if(typeof w==='string'&&w.endsWith('%'))w=Math.round(parseFloat(w))+'%';if(el&&el._w!==w){el._w=w;el.style.width=w}};
 
- const fb=q('ftb');if(fb){const as=F.ph==='assault',f=foe.stun?foe.stunT/STUN:as?foe.t/foe.T:isFinite(F.phT)?1-F.phT/CTR_T:0;setW(fb,(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');const hot=!foe.stun&&(as?foe.T-foe.t<.8:F.phT<1.5);if(fb._h!==hot){fb._h=hot;fb.parentNode.classList.toggle('hot',hot)}{const im=q('itm');if(im)setT(im,foe.stun?(V2()?Math.max(0,foe.stunT).toFixed(1)+'s':` · ${Math.max(0,foe.stunT).toFixed(1)} ${TX('วิ')}`):as?v2Itm(F.aN,foe.T-foe.t):isFinite(F.phT)?v2Itm(F.nextN,F.phT):'')}setT(q('ftt'),foe.stun?`${TX("มึนงงอีก")} ${Math.max(0,foe.stunT).toFixed(1)} ${TX("วิ")}`:as?`${TX('ศัตรูบุก')} ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX("วิ")}`:isFinite(F.phT)?`${TX('สวนกลับ!')} ${Math.max(0,F.phT).toFixed(1)} ${TX("วิ")} · ${TX('ต่อไป: ศัตรูบุก')} ×${F.nextN}`:TX('สวนกลับ!'))}
- const tb=q('tlb');if(tb&&isFinite(F.lim)){const rem=Math.max(0,F.lim-F.time);setW(tb,(rem/F.lim*100).toFixed(1)+'%');setT(q('tlt'),F.od?TX('คลั่ง!'):Math.ceil(rem)+(V2()||V2M()?'s':TX(' วิ')));const wn=!F.od&&rem<10,od=!!F.od;if(tb._wn!==wn){tb._wn=wn;tb.parentNode.classList.toggle('warn',wn)}if(tb._od!==od){tb._od=od;tb.parentNode.classList.toggle('od',od)}}
- const ts=tutStep(),hi=!ts&&F.idle>(lrnPl()&&runFloor()<2&&inCounter(F)?0:5)&&!S.busy&&hintLv()>=2?bestCard(p):-1;
- document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{const k=+b.dataset.i,id=p.hand[k];if(!id)return;const dis=cardDis(p,k,ts),full=(p.ch[k]||0)>=1,hm=k===hi;if(b.disabled!==dis)b.disabled=dis;if(b._fl!==full){b._fl=full;b.classList.toggle('full',full);b.classList.toggle('nen',!full)}zdCard(b,F,id);if(b._hm!==hm){b._hm=hm;b.classList.toggle('hintme',hm)}const cg=b.querySelector('.chg');if(cg){const ch=(p.ch[k]||0).toFixed(3);if(cg._ch!==ch){cg._ch=ch;cg.style.setProperty('--ch',ch)}}});
- {const ps=q('phs');if(ps){const st=foe.stun,as=!st&&F.ph==='assault',k=st?'fev':as?'asl':'ctr';if(!ps.classList.contains(k)){ps.classList.remove('fev','asl','ctr');ps.classList.add(k);const tp=ps.closest('.turn-plate');if(tp){tp.classList.remove('st-fev','st-asl','st-ctr');tp.classList.add('st-'+k)}}setT(q('phl'),phLabel(F));const f=st?foe.stunT/STUN:as?1-foe.t/foe.T:isFinite(F.phT)?F.phT/CTR_T:1;setW(q('phb'),(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');{const u=v2On()?'s':TX(' วิ');setT(q('pht'),st?Math.max(0,foe.stunT).toFixed(1)+u:as?'':isFinite(F.phT)?Math.max(0,F.phT).toFixed(1)+u:'')}}}
- {const eb=q('enb');if(eb){enCellsUpd(eb,p.en||0);setT(q('ent'),String(Math.floor(p.en||0)))}}
- const sb=document.querySelector('#app [data-a="sync"]');if(sb){const sd=!(S.run.sync>=100&&!S.busy);if(sb.disabled!==sd)sb.disabled=sd}}
-let clockLast=0;const clockT=setInterval(()=>{const t=Date.now(),dt=Math.min(.25,(t-(clockLast||t))/1000);clockLast=t;if(window.__auto||!pageOn||window.__hoard||(S.f&&S.f.hd))return;try{tick(dt)}catch(e){console.warn('tick',e)}},100);if(clockT&&clockT.unref)clockT.unref();
+// v73g fix: ENCORE used to unlock only after the Echo tip popup was seen, so 'learn by yourself' / 'off' (P.skipTut, v72 picker) never got ENCORE. Those modes skip the popup, so they get ENCORE right away (echoLocked still holds it until floor 3 on planet 1).
+
+
+// v46 Parry-Echo: PERFECT streak through one assault widens the window; all-PERFECT (2+ hits) grants an Echo Card for the next Counter
+
+
+
+
+
+
+
+
+
 function check(){const {p,foe,type}=S.f,run=S.run;
- if(p.hp<=0){if(S.isTut){p.hp=p.max;S.log.push(TX('บทเรียน: ฟื้นเลือดให้ ลองใหม่!'));return false}if(CK().rev&&!S.f.rv){S.f.rv=1;p.hp=Math.max(1,Math.round(p.max*CK().rev));S.log.push(`<b>${TX('รุ่งอรุณคืนชีพ!')}</b>`);if(!window.__auto){bigText(TX('รุ่งอรุณคืนชีพ!'),'gold',`${TX('ฟื้นเลือด')} ${p.hp}`);FX.flash('#fff3c0',.5);SFX.heal&&SFX.heal()}return false}if(S.revAsk)return false;if(S.camp&&!S.run.train&&!S.run.revUsed&&!window.__auto&&(P.mat.cry||0)>=REVC){S.revAsk=true;render();return false}run.hp=0;merge(p);SFX.lose();if(window.__auto||S.f.hd)finish(false);else{S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},600)}return true}
- if(foe.hp<=0&&sqDown(S.f))return false;
- if(foe.hp<=0){if(!S.isTut&&!window.__auto)P.fw=(P.fw||0)+1;const tg=tGrade();gag('win');try{window.MPL&&window.MPL.won()}catch(e){}/* v83: FINISH! first, then the summary: total damage + shatters */const F0=S.f,tot=F0&&F0.foes&&F0.foes.length>1?F0.foes.reduce((a,x)=>a+(x.max||0),0):foe.max,lt=tg[0]?(tg[0]==='C'?TX('หมดเวลา'):`${TX("เหลือเวลา")} ${Math.ceil(S.f.lim-S.f.time)} ${TX("วิ")}`):'';sumFx=()=>{rq(tg[0]?'CLEAR '+tg[0]:'CLEAR!','gold');cue(`${TX('ดาเมจรวม')} <b>${fmtC(tot)}</b>${F0&&F0.conN?` · ✦ WEAKPOINT SHATTER ×${F0.conN}`:''}${F0&&F0.crk?` · ${GEM}+1`:''}${lt?' · '+lt:''}`,1600)},fin0=()=>{FX.finish();SFX.finish();setTimeout(()=>{FX.foeDie();SFX.win()},420);setTimeout(sumFx,1150)};if(window.__auto)FX.foeDie();const after=()=>{if(S.isTut){P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();S.screen='tutdone';render();return}
+ if(p.hp<=0){if(S.isTut){p.hp=p.max;S.log.push(TX('บทเรียน: ฟื้นเลือดให้ ลองใหม่!'));return false}if(CK().rev&&!S.f.rv){S.f.rv=1;p.hp=Math.max(1,Math.round(p.max*CK().rev));S.log.push(`<b>${TX('รุ่งอรุณคืนชีพ!')}</b>`);{bigText(TX('รุ่งอรุณคืนชีพ!'),'gold',`${TX('ฟื้นเลือด')} ${p.hp}`);FX.flash('#fff3c0',.5);SFX.heal&&SFX.heal()}return false}if(S.revAsk)return false;if((S.camp&&!S.run.train&&!S.run.revUsed)&&(P.mat.cry||0)>=REVC){S.revAsk=true;render();return false}run.hp=0;merge(p);SFX.lose();finish(false);return true}
+ if(foe.hp<=0){if(!S.isTut)P.fw=(P.fw||0)+1;const tg=tGrade();gag('win');try{window.MPL&&window.MPL.won()}catch(e){}const after=()=>{if(S.isTut){P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();S.screen='tutdone';render();return}
    merge(p);run.hp=p.hp;dprog('win');addScore(`${TX("ชนะ")} ${foe.name}`,{fight:100,elite:250,ghost:300,boss:600}[type]);if(tg[0]){if(tg[1])addScore(`${TX("เวลา")} ${tg[0]}`,tg[1]);S.log.push(`${TX("เคลียร์เกรด")} ${tg[0]}`)}
-   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(run.bd&&S.trial&&bdWin(type)){/* Trial board routed it (challenge missed) */}else if(HOARD&&(type==='fight'||S.trial)&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
-  if(window.__auto||F0.hd)after();else{S.busy=true;render();endCrack(F0).then(()=>{fin0();setTimeout(()=>{S.busy=false;after()},1500)})}return true}return false}
+   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(run.bd&&S.trial&&bdWin(type)){/* Trial board routed it (challenge missed) */}else if(type==='fight'||S.trial&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
+  after();return true}return false}
 const merge=p=>{for(const k in p.st)S.run.st[k]=(S.run.st[k]||0)+p.st[k];for(const k in p.plays)S.run.plays[k]=(S.run.plays[k]||0)+p.plays[k]};
 function rewardOpts(type){const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[];
  for(let n=0;o.length<3&&n<200;n++){const v=r(),rar=type==='chest'?(v<.62?1:v<.93?2:3):type==='fight'?(v<.58?0:v<.9?1:v<.985?2:3):(v<.25?0:v<.68?1:v<.93?2:3);const bi=PLANETS.map(p=>p.boss),pool=IDS.filter(k=>CARDS[k].r===rar&&(!bi.includes(k)||P.own[k]));if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}
  /* v59: Buff cards ★ come from rewards (elite/ghost/chest always offer one, fights 30%), max 3 in the run deck */
- if(bfOn()&&o.length&&S.run.deck.filter(k=>CARDS[k]&&CARDS[k].bf).length<3&&(type!=='fight'||r()<.3))o[o.length-1]=pick(r,MULT?mcBfPool(type):BF_IDS);return o}
-function habits(st){const a=st.atk+st.def?st.atk/(st.atk+st.def):.5,pl=st.atk+st.def+st.sup||1;return{aggr:+a.toFixed(2),linky:+Math.min(1,st.link/pl*1.6).toFixed(2)}}
+ if(bfOn()&&o.length&&S.run.deck.filter(k=>CARDS[k]&&CARDS[k].bf).length<3&&(type!=='fight'||r()<.3))o[o.length-1]=pick(r,BF_IDS);return o}
+
 function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.done)return;S.done=true;EL.cur=null;
  if(alive)addScore(TX('เลือดเหลือ ×3'),run.hp*3);if(run.st.link)addScore(`LINK ${run.st.link} ${TX("ครั้ง ×15")}`,run.st.link*15);if(run.st.perf)addScore(`PERFECT ${run.st.perf} ${TX("ครั้ง ×10")}`,run.st.perf*10);
  S.me=null;S.report=[];const cleared=S.prac?(alive?1:0):Math.min(run.room,7);S.crG=S.prac?[]:[[TX('ผ่านห้อง ')+cleared+TX(' ห้อง ×20'),cleared*20],...(alive?[[TX('เคลียร์ภารกิจ'),100]]:[])];P.mat.scrap=(P.mat.scrap||0)+S.crG.reduce((a,x)=>a+x[1],0);
- S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=HOARD?S.trial:WEEK+':'+S.trial;if(HOARD?!trClr(k):!P.trw[k]){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
+ S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=S.trial;if(!trClr(k)){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
  S.alive=alive;story(S.rift||S.trial||S.prac?[]:alive?ep().win:ep().lose,()=>{S.screen='end';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}

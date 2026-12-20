@@ -37,7 +37,7 @@ function tcView(){const M=bdMode(),k=tcRule(),r=TRULES[k],pi=tcPlanet(),pr=!!S.t
 function tcFit(){const el=typeof document!=='undefined'&&document.getElementById&&document.getElementById('tcz');if(!el)return;const a=el.querySelector('.tc-app');if(!a)return;
  const s=Math.min(innerWidth/1440,innerHeight/900,1.3);a.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`}
 function tcAct(a,b){if(a==='trsel'){S.trR=b.k;render();return true}if(a==='trpl'){S.trP=+b.p;render();return true}if(a==='trpr'){S.trPr=!S.trPr;render();return true}return false}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||!HOARD||S.screen!=='riftv'||e.ctrlKey||e.metaKey||e.altKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const ae=document.activeElement;if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return;
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||S.screen!=='riftv'||e.ctrlKey||e.metaKey||e.altKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const ae=document.activeElement;if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return;
  const c=e.code,n=+(c.match(/^(?:Digit|Numpad)([1-9])$/)||[])[1];
  if(n&&!S.trPr&&TRK[n-1]){e.preventDefault();act('trsel',{k:TRK[n-1]});return}
  if(c==='Space'||c==='Enter'){e.preventDefault();if(S.trPr)act('prgo',{});else act('trial',{k:tcRule(),p:tcPlanet()});return}

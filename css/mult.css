@@ -19,7 +19,6 @@
 .mcx.pur{color:#f1e4ff}
 .card .mcx{top:34%;font-size:26px}
 .mcrisk{font-style:normal;color:#fff;background:#d7264bdd;padding:0 4px;font-weight:700}
-body.mult .k-card__val{font-family:'Chakra Petch',sans-serif}
 /* small screens: phone landscape + portrait */
 @media (max-width:700px),(max-height:500px){
  .mcq-rows{gap:4px}.mcq-r{font-size:13px;padding:3px 7px;min-height:30px;gap:3px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
@@ -27,6 +26,3 @@ body.mult .k-card__val{font-family:'Chakra Petch',sans-serif}
  .mcx{font-size:22px}.card .mcx{font-size:20px}
 }
 @media (max-width:380px){.mcq-r{font-size:12px;padding:3px 5px}.mcq-r .b{display:none}}
-body.mult .k-card__val{display:block!important;font:700 30px/1 'Chakra Petch',sans-serif!important;color:#fff!important;text-shadow:0 0 10px var(--role-color),0 0 2px #000;background:none!important;border:0!important;padding:0!important;letter-spacing:0}
-body.mult .k-card__star{white-space:normal}
-@media (max-width:700px),(max-height:500px){body.mult .k-card__val{font-size:19px!important}}

@@ -20,17 +20,5 @@ buttons, and nothing of the main page drawn over the fight) -> Power Up (`hchip`
 PLANET CLEAR (`pclear`), plus Mission Failed (`mf`). `--screens hfight,hchip` picks some.
 Helpers: `toExplore`, `startHoardFight`, `winHoardFight` in `scenes.mjs` (the fight frame gets `test=1`, so `window.__hoardT` drives it).
 
-The old card fight (`?hoard=0`: `toFight`, `mockFight`, `toReward`, `toDefeat`, the `.dx` defeat page) is retired and is no
-longer measured. `node tools/guard/retired.mjs` fails if a tool opens it again. `mock-compare.mjs` below still uses it (old mockups).
-
-## Mockup comparison (retired card-fight screens)
-
-`check.mjs` also measures the victory (reward) and defeat screens after a real fight (`--screens reward,cend`),
-and fails if anything from the fight (FINISH! letterbox, NOVA hint, damage cue) is still drawn over them.
-`--screens fight` measures the UI v2 fight HUD parts that are done so far (top row, phone enemy panel) with the
-fight mockup's sample data (`mockFight` in scenes.mjs: Hornet 482K/602K, CORE BREAK 5/8, O₂ 87%, 75s).
-
-`node tools/layout/mock-compare.mjs` puts the approved mockup (left) next to the game (right) with the
-mockup's own sample data swapped in (`scenes.mjs`), at 5 sizes, into `tools/layout/out/compare/`.
-Rule for UI work from a mockup: send these pairs to TUM, and list every difference you can see as
-either fixed or a question, before asking for a merge.
+The old card fight (`?hoard=0`), its scene helpers and `mock-compare.mjs` were removed on 20 Dec 2026 (archived on branch
+`archive/card-fight`). `node tools/guard/retired.mjs` fails if a tool tries to open it again.

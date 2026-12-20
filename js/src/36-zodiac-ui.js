@@ -1,10 +1,10 @@
 // v55 Zodiac overlay (left side of the battle stage), cause→effect beams, and picture-card tutorials.
 // The overlay lives on <body> (outside #app) so render() never restarts its glow animations.
-const ZSTAR=(r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;d+=(k?'L':'M')+(Math.cos(a)*q).toFixed(2)+' '+(Math.sin(a)*q).toFixed(2)}return d+'Z'};
+
 // v57 (TUM): no round aura (it blurred stars together). The star's own EDGE blinks its colour; a fork star alternates its 2 colours.
 // Dark star = grey star wrapped in chains + red rotating crosshair -> "shoot the chains".
-const ZCHAIN=r=>{const L=r*.95,n=4;let s='';[[1,1],[1,-1]].forEach(([a,b])=>{for(let k=0;k<n;k++){const f=(k+.5)/n*2-1,x=(f*L*a).toFixed(2),y=(f*L*b).toFixed(2),rot=(a*b>0?45:-45),thin=k%2;s+=`<ellipse class="${thin?'lk2':'lk1'}" cx="${x}" cy="${y}" rx="${(L/n*1.15).toFixed(2)}" ry="${(L/n*(thin?.22:.62)).toFixed(2)}" transform="rotate(${rot} ${x} ${y})"/>`}});return s};
-const ZXH=r=>{const R=r*2.25;return`<circle r="${R.toFixed(2)}"/><path d="M0 ${(-R-2.5).toFixed(2)}V${(-R+2.5).toFixed(2)}M0 ${(R-2.5).toFixed(2)}V${(R+2.5).toFixed(2)}M${(-R-2.5).toFixed(2)} 0H${(-R+2.5).toFixed(2)}M${(R-2.5).toFixed(2)} 0H${(R+2.5).toFixed(2)}"/>`};
+
+
 // v61 (TUM): Zodiac = cosmic nebula orb. Dark nebula core that fades into the scene (no hard rim), 4-point flare stars in role
 // colours (upcoming = dim, lit = full flare, next = 1.2× + pulse ring), energy guide line from the last lit star to the next,
 // purple ★ Buff star with a dotted orbit, chained star = black eclipse + chains + red crosshair. No SVG filters (GPU/heat).
@@ -30,65 +30,27 @@ function zdSVG(z,mini){const zQ=zFit(z.pts),P=z.pts.map(zQ),n=P.length,Zs=!mini&
  return`<svg viewBox="-6 -6 212 212" class="zsvg zv2">${defs}${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${P.map((q,i)=>zdStar(z,i,q)).join('')}${burst}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
-const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
+
 function zcol(z,i){if(zdBs(z,i))return`--zc:${ZROLE_C.buf}`;const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('bf',zdBs(z,i));g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
- el.querySelectorAll('.zl:not(.zdec)').forEach(l=>l.classList.toggle('on',l.dataset.a!=null?Math.max(+l.dataset.a,+l.dataset.b)<z.i:+l.dataset.j<z.i-1));
- const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(!MULT&&gd&&ga&&gb&&z.i%3!==0/* TUM 12 Dec (fb 3): no guide jumping from a finished recipe to the next one; it only links stars of the same recipe */&&!(z.dark>0)&&!F.foe.stun);
- if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}
- /* TUM 11 Dec (3C): a chained star cuts the combo line: the link into it (or out of it, on the first star) turns red with a ✕ */
- const gx=el.querySelector('.zgx'),kb=z.dark>0&&!F.foe.stun&&gb&&(ga||el.querySelector(`.zst[data-i="${z.i+1}"]`));
- if(gd)gd.classList.toggle('blk',!!kb);if(gx)gx.classList.toggle('on',!!kb);
- if(kb){const o=ga||el.querySelector(`.zst[data-i="${z.i+1}"]`);gd.classList.add('on');gd.setAttribute('x1',o.dataset.x);gd.setAttribute('y1',o.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y);if(gx)gx.setAttribute('transform',`translate(${((+o.dataset.x + +gb.dataset.x)/2).toFixed(1)} ${((+o.dataset.y + +gb.dataset.y)/2).toFixed(1)})`)}}
-function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
- if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
- /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- const needPlace=!el._p||el.dataset.v!==String(z.v);
- if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
- if(needPlace)zdPlaceQ();
- const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
-  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
-  el.querySelector('.zew').innerHTML=MULT||echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
- if(typeof wildAim==='function')wildAim()}
+
+
 /* v88 perf: the board is placed over its slot at the top of the next frame, not right after render() rebuilt the HUD (reading the slot's
    rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
-function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
-function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
- const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;const pc=!!sr;if(el._pc!==pc){el._pc=pc;el.classList.toggle('pc',pc)}
- let l,t,w,h;
- if(sr){l=Math.round(sr.left);t=Math.round(sr.top);w=Math.round(sr.width);h=Math.round(sr.height)}
- else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86);
-  w=Math.round(v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0));h=Math.round(v2On()?w*zar+30:w*.86+40);l=Math.round(r.left-4);t=Math.round(r.top+2)}
- const pk=`${l}|${t}|${w}|${h}`;if(el._p!==pk){el._p=pk;el.style.left=l+'px';el.style.top=t+'px';el.style.width=w+'px';el.style.height=h+'px'}
- zdPing(z)}
-if(typeof addEventListener==='function')addEventListener('resize',()=>{const el=document.getElementById('zdx');if(el){el._p='';zdPlaceQ()}});
+
+
+
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
-function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
- if(!on){if(pg)pg.remove();return}
- if(pg){zdPingAt(pg,z);return}pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>🔒 ${TX('ดาวล็อก')} · ${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?TX('คลิกยิงปลด'):TX('แตะยิงปลด')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
- /* v88 perf: the board only moves on a repaint/resize, so the ping is placed by zdUI and re-checked 4×/s (was a layout read every frame) */
- const loop=()=>{if(!pg.isConnected)return;const F=S.f,zz=F&&F.zd;if(!zz||!(zz.dark>0)||F.foe.stun||S.screen!=='fight'||!document.getElementById('zdx')){pg.remove();return}
-  zdPingAt(pg,zz);setTimeout(loop,250)};loop()}
-function zdPingAt(pg,z){const g=document.querySelector(`#zdx .zst[data-i="${z.i}"] .zhit`)||document.querySelector(`#zdx .zst[data-i="${z.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(!at){pg.style.display='none';return}
- const x=Math.round(at[0])+'px',y=Math.round(at[1])+'px';if(pg.style.left!==x)pg.style.left=x;if(pg.style.top!==y)pg.style.top=y;pg.style.display='';
- /* TUM 11 Dec: the "แตะยิงโซ่!" tag sat on the board title when the chained star is on the top row: it goes under the star then */const zr=document.getElementById('zdx'),R=zr&&zr.getBoundingClientRect();pg.classList.toggle('lo',!!(R&&at[1]-R.top<70));/* TUM 11 Dec: the tag was cut off by the screen edge when the chained star sits at the side */pg.classList.toggle('el',at[0]<120);pg.classList.toggle('er',at[0]>innerWidth-120)}
-const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-function zdBeam(from,col,big,r0){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=r0||sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
- const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
-function zdRows(){['.hxarm','#app .foeinfo .ehp,#app .foe-segs','.hxbrk,.v2brk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){reAnim(e,'zhit');setTimeout(()=>e.classList.remove('zhit'),760)}},200+k*120))}
-function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g)reAnim(g,'pop');
- tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
-function zdChainBreak(i){const p=zdStarAt(i);
- // v58 (TUM): Gun SHOT Chain Break sample, synth chime only as fallback
- try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
- if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
- const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
-function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
-function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
+
+
+
+
+
+
+
+
+
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv(),on=!!m&&lv>=2,dt=!!m&&lv===1;if(b._zon!==on){b._zon=on;b.classList.toggle('zon',on)}if(b._zdt!==dt){b._zdt=dt;b.classList.toggle('zdot',dt)}if(m){const zc=zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)];if(b._zc!==zc){b._zc=zc;b.style.setProperty('--zc',zc)}}}
+
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
 const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};
@@ -121,7 +83,7 @@ const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1','fever'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
-const tutSafe=()=>!qteOn&&!(window.QX&&QX.busy&&QX.busy());
+const tutSafe=()=>true;
 function tutOpen(){if(TUTQ.n++===0){TUTQ.pz=!!S.paused;try{MUS.muffle&&MUS.muffle(true)}catch(e){}}}
 function tutClose(){if(--TUTQ.n>0)return;TUTQ.n=0;if(!S.paused)try{MUS.muffle&&MUS.muffle(false)}catch(e){}const w=TUTQ.w;TUTQ.w=[];w.forEach(r=>r());if(S.screen==='fight')try{render()}catch(e){}}
 function tutCards(pages,o){o=o||{};return new Promise(ok=>{if(!pages||!pages.length)return ok();

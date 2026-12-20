@@ -13,7 +13,7 @@ const warpOk=(a,b)=>WARP_ON&&!!WARP_ROUTES[a+'>'+b]&&!!window.WARP;
    (incl. hull 0; the in-game ⏩ skip was removed, TUM 16 Dec). Old saves: a route whose briefing was seen counts as flown (migrated once).
    DEV_STAR (devstar) and the playtest bot (window.__auto) are never blocked. */
 const warpDoneMap=()=>{if(!P.warpDone){P.warpDone={};if(P.warpSeen)P.warpDone['0>1']=1;const r=P.warpSeenR||{};for(const k in WARP_ROUTES)if(r[WARP_ROUTES[k]])P.warpDone[k]=1;saveP()}return P.warpDone};
-const warpNeed=to=>{if(!WARP_ON||!window.WARP||window.__auto||!P.camp)return null;const from=Object.keys(WARP_ROUTES).map(k=>k.split('>').map(Number)).find(([f,t])=>t===to);
+const warpNeed=to=>{if((!WARP_ON||!window.WARP)||!P.camp)return null;const from=Object.keys(WARP_ROUTES).map(k=>k.split('>').map(Number)).find(([f,t])=>t===to);
  if(!from||warpDoneMap()[from[0]+'>'+to])return null;const pf=PLANETS[from[0]];return pf&&P.camp.clear.includes(pf.id)?from[0]:null};
 const WARP_STORY=[[NOVA,'แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น','thinking'],
  [NOVA,'ระหว่างทางเป็นวงแหวนเพลิง มีเศษอุกกาบาตกับโดรนโบราณเต็มไปหมด ระบบนำร่องอัตโนมัติก็ยังพังอยู่...','worried'],
@@ -38,7 +38,7 @@ const WARP_STORY_R={
 function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
  const fin=r=>{try{window.__audioHold&&window.__audioHold(false)}catch(e){}r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;warpDoneMap()[from+'>'+to]=1;saveP();
   S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
- if(window.__auto)return fin(null);
+ ;
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
   WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};

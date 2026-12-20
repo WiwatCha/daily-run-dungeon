@@ -17,7 +17,7 @@ const JR_PL={ignis:{bg0:'fire_crater',
   boss:[['ป้อมสการ์เล็ต','fire_crater']]}};
 const JR_WHAT={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['★','ช่วยลูกเรือ'],rest:['✚','จุดพัก'],boss:['⬢','บอส']};
 const JR_COL={fight:['#ff3d7a','#ffb23a','#ff7ae0'],elite:['#ff2e3e','#ff9a3a','#ffd0a0'],gate:['#8a4dff','#5ad8ff','#d68bff'],crew:['#ffd23a','#fff3a0','#ff9a3a'],rest:['#2ee8a0','#bfffe0','#38f2ff'],boss:['#ff2e3e','#ffb23a','#a03cff']};
-const jrPlanet=pi=>{const pl=PLANETS[pi];return HOARD&&JR_Q.get('jr')!=='0'&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
+const jrPlanet=pi=>{const pl=PLANETS[pi];return (JR_Q.get('jr')!=='0')&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
 const jrOn=run=>!!(run&&!run.train&&run.jr&&jrPlanet(run.pi));
 const JR_FL=()=>{const v=+JR_Q.get('fl');return v>=4&&v<=14?Math.round(v):10};
 const JR_DUR=()=>{const v=+JR_Q.get('jrd');return v>=3&&v<=60?v:15+Math.round(Math.random()*5)};/* TUM 17 Dec 21:50: 15-20 s, random each leg (was 20-30) */
@@ -35,7 +35,7 @@ function jrGenMap(seed,pi){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss
   b.forEach((_,m)=>{if(!a.some(n=>n.nx.includes(m))){let bj=0,bd=9;a.forEach((n,j)=>{const d=Math.abs(n.x-b[m].x);if(d<bd){bd=d;bj=j}});a[bj].nx.push(m)}})}
  const L=jrPlanet(pi),used={};
  G.forEach(row=>row.forEach(n=>{if(n.t==='crew')n.face=lost[ci++%lost.length];const l=L[n.t]||L.fight,u=used[n.t]=used[n.t]||shuffle(r,l.map((_,i)=>i)),p=l[u.length?u.shift():Math.floor(r()*l.length)];n.nm=p[0];n.bg=p[1]}));return G}
-{const g0=genMap;genMap=function(seed,pi,train){if(!train&&jrPlanet(pi)&&!window.__auto){const G=jrGenMap(seed,pi);G.jr=1;return G}return g0.apply(this,arguments)}}
+{const g0=genMap;genMap=function(seed,pi,train){if(!train&&jrPlanet(pi)){const G=jrGenMap(seed,pi);G.jr=1;return G}return g0.apply(this,arguments)}}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run;if(run&&run.G&&run.G.jr&&run.pi===pi&&!run.train)run.jr=1;return out}}
 /* fight scene = the place you flew to */
 {const b0=hBgPick;hBgPick=function(el,type){const run=S.run;if(run&&run.jbg){const v=run.jbg;run.jbg=null;return run.bgl=v}return b0.apply(this,arguments)}}
@@ -225,7 +225,7 @@ function jrArrive(o){const run=S.run,n=o.n,pl=PLANETS[run.pi],w=JR_WHAT[n.t]||JR
  setTimeout(go,foe?2300:1500);el.addEventListener('pointerdown',()=>setTimeout(go,200))}
 {const f0=startFight;startFight=function(){if(JR_HOLD){const a=arguments,t=this;JR_HOLD.push(()=>f0.apply(t,a));return}return f0.apply(this,arguments)}}
 /* hooks: tap a lit node / ออกเดินทาง / SPACE on the map = fly */
-{const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'&&!window.__auto){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
+{const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||JF||S.screen!=='cmap'||!S.run||!jrOn(S.run)||document.getElementById('jrarr'))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();jrFly(null)});
 
 /* medic kit: white case, red cross, thick ink outline + hard shadow (UI rule), soft green halo in several shades */
