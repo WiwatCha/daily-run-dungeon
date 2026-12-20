@@ -2965,8 +2965,8 @@ function jrDraw3(cx,st,g,dur,gates,A,T3){const{W,H,lw}=g;cx.save();cx.clearRect(
    presses "ส่งข้อมูลได้" on the consent pop-up (UI Guideline B, TUM OK mockup 20 Dec 21:41). "ไม่ส่ง" = never loaded. Settings can change it.
    Funnel = design events "funnel:NN_name", each sent once per device (ddr3-gaf), so the dashboard's step counts are players, not repeats.
    GA_KEY / GA_SEC: from TUM's GameAnalytics game (Game Settings). The secret only lets someone post events to this game; it opens nothing else.
-   No keys = no pop-up and no events (?gaask=1 shows the pop-up anyway, for checks). */
-const GA_KEY='',GA_SEC='',GA_CK='ddr3-ga',GA_FK='ddr3-gaf';
+   Keys set 20 Dec 2026 (TUM's game "Echoes of Lumen : Starlight Counter", Browser/JavaScript). No keys = no pop-up and no events (?gaask=1 forces the pop-up). */
+const GA_KEY='b39f5a916a0610ea43f9f90dec74dd78',GA_SEC='7d2840dbe746e48c7f78545db709bdab063a1e59',GA_CK='ddr3-ga',GA_FK='ddr3-gaf';
 let gaQ=[],gaOn=0,gaLd=0;
 function gaOk(){try{return localStorage.getItem(GA_CK)}catch(e){return null}}/* '1' yes · '0' no · null = not asked yet */
 const gaHasKey=()=>!!(GA_KEY&&GA_SEC);
