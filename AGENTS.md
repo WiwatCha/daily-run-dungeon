@@ -3,9 +3,33 @@
 Rules for any AI agent (Antigravity/Gemini, Claude, others) working in this repo.
 Owner: TUM. **Always reply to TUM in Thai**, short and direct, no preamble.
 
+## 0. Current game vs retired (read first; TUM 20 Dec 2026)
+
+Players play **Star Hoard**. The old card fight is retired: never fix, polish or measure it.
+
+| What players see now | Code |
+|---|---|
+| Title, Control Room, team, star map, sword/suit, shop, Crew Log, achievements, ARK, settings, save/load | `js/src/40-ui.js`, `39s-hoard.js` views, `css/*-b.css` (UI Guideline B) |
+| Planet explore map (walk, O₂, objects) | `js/src/39x-explore.js`, `39x-strike.js` (first strike), `css/explore.css` |
+| **The fight** | `proto/star-hoard/index.html`, opened by `hoardFight()` as a full-screen iframe `#hoardfr` (z-index 9000): nothing of the main page shows over it |
+| After a fight: Power Up (`hchip`), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
+
+**Removed (card fight), 20 Dec 2026:** the card fight (`?hoard=0`: card hand, LINK A/B/C, gun, QTE `js/qte.js`, HUD v2/v3/v4,
+`?hud=`/`?star=`/`?build=`/`?unl=` switches, multiplier mode) was taken out of the game at TUM's request. It is **archived on branch
+`archive/card-fight`** (main at v20261220a, the last build with `?hoard=0`). To look at or reuse old code: `git show archive/card-fight:js/src/<file>`
+or check the branch out and open `index.html?hoard=0`. `tools/guard/retired.mjs` lists the deleted paths (RETIRED).
+
+Rules:
+1. Before fixing a screen, open the default build and confirm players reach it. If a check fails on a screen players never see, fix the **check**, not the game.
+2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, hchip, reward, pclear, mf). Drive fights with
+   `toExplore` / `startHoardFight` / `winHoardFight` in `tools/layout/scenes.mjs`.
+3. `node tools/guard/retired.mjs` (pre-push and GitHub checks) fails if a tool opens `?hoard=0` or a branch adds back a deleted card-fight file
+   without `retired-ok: <reason>` in a commit message. Write `retired-ok` only when TUM asked for that change.
+4. Do not bring card-fight code back from the archive unless TUM asks.
+
 ## 1. Project
 
-- **Echoes of Lumen: Starlight Counter**: card game + beat-timed action (QTE on music beats) + roguelite runs.
+- **Echoes of Lumen: Starlight Counter**: Star Hoard action fights (slash shots to hoard stars, parry lunges, release stars) + planet explore + roguelite runs. The card game is retired (section 0).
 - Plain HTML/CSS/JS + **PixiJS** (`lib/pixi.min.js`). No framework, no npm app build. Live on GitHub Pages from `main`:
   https://wiwatcha.github.io/daily-run-dungeon/
 - Run locally with `play-local.command` (Mac) or `play-local.bat` (Windows) -> http://localhost:8765/.
@@ -20,11 +44,11 @@ Owner: TUM. **Always reply to TUM in Thai**, short and direct, no preamble.
 | `css/battle-hud.src.css` | Battle HUD source (`$N` -> `calc(N*var(--u))`). |
 | `css/battle-hud.css` | GENERATED from the `.src.css`. |
 | `css/control-room.css` | Only stylesheet for the Control Room (hub) screen. |
-| `css/mobile-portrait.css`, `fight-v83.css`, `victory-v2.css`, `fight-v2.css` (UI v2 fight HUD, `?hud=3`), `kinetic-v2.css`, `ui-motion.css` | Other screen styles. |
-| `js/*.js` (data, elem, foes, story, fx, qte, rig...) | Separate scripts loaded by `index.html`. |
+| `css/mobile-portrait.css`, `fight-v83.css`, `victory-v2.css`, `fight-v2.css`, `kinetic-v2.css`, `ui-motion.css` | Other screen styles (card-fight rules removed 20 Dec; what is left styles #bark, #cue, crew cards and story). |
+| `js/*.js` (data, elem, foes, story, fx, rig...) | Separate scripts loaded by `index.html`. |
 | `lang/*.js` | Translations (en/ja/zh). Thai is the source text. |
 | `art/` | WebP game art (see `art/README.md`). |
-| `tools/` | build, layout check, playtest bot, rig tools. |
+| `tools/` | build, layout check, playtest audits, guard, rig tools. |
 
 ### Build step (required after editing `js/src` or `battle-hud.src.css`)
 
@@ -44,15 +68,13 @@ node tools/build.mjs --check   # fail if generated files are stale
 ```
 git config core.hooksPath tools/hooks   # once per clone: pre-push runs both checks below
 node tools/build.mjs --check
-node tools/layout/check.mjs             # 6 screen sizes, fails on overlap / off-screen / text spill / tap target <36px
+node tools/layout/check.mjs             # 8 screen sizes x live screens (bridge, Star Hoard fight, Power Up, crew rescue, PLANET CLEAR, Mission Failed); fails on overlap / off-screen / text spill / tap target <36px / anything over the fight
+node tools/guard/retired.mjs            # fails if removed card-fight code comes back or a tool opens it (section 0)
 ```
 **Performance (TUM 12 Dec: phones got hot):** `node tools/perf/css-lint.mjs` runs in pre-push and fails if a file gains a `@keyframes` that animates
 anything but `transform` / `opacity` (filter, box-shadow, text-shadow, width, top... repaint every frame). Never add `backdrop-filter` to fight UI.
-Measure with `node tools/perf/budget.mjs` (phone sizes use a phone user agent, so the game picks the phone graphics tier; `--strip anim|filter|pixi`
-shows what each cost is worth). Compare with the last saved baseline in `tools/perf/out/` before and after a UI change.
+Measure live with `?perf=1` (fps, p95 frame time, long frames). (`tools/perf/budget.mjs` measured the card fight and was removed 20 Dec.)
 
-After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
-takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
 **Battle animation strips** (`art/foes/anim/<id>/`, `art/heroes/anim/<id>/`, `art/heroes/c37_anim/`): after adding or changing any strip, run
 `python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
 The script also writes each strip's content hash into `anim.json` (`a.<anim>.h`); the fight asks for strips with `?h=<hash>` and for `anim.json` with `?v=<build>`,
@@ -64,8 +86,7 @@ produces NaN or an error, or if one draw error stops the fight loop: that froze 
 or a file is missing; prints which lines are not voiced yet). After changing `voPlay()` or story/Auto Dialog flow, run it with `--live` (phone autoplay rule:
 every voiced boss line must play with no tap). Play voice only through `voPlay()` (Web Audio); a new `<audio>` started without a tap is silent on phones.
 If you re-record a file under the same ID, bump `VOV` in `js/src/20-run.js`.
-After any change to QTE timing or the music/beat map, also run `node tools/playtest/beat-audit.mjs --synth` (fails if QTE strikes drift off the music beat:
-median > 30 ms or p90 > 60 ms). `tools/beats/beats.py` rebuilds `js/beats.js` with the BEATS tempo as prior.
+`tools/beats/beats.py` rebuilds `js/beats.js` (music tempo map) with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
 (grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
 
@@ -73,16 +94,10 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 
 | Switch | Effect |
 |---|---|
-| `?hoard=0` / `?hoard=1` | Star Hoard fights (`js/src/39s-hoard.js` + `proto/star-hoard/`) are the default; `?hoard=0` brings back the old card fights for this tab. Card HUD switches below only matter with `?hoard=0` |
-| `?hud=3` / `?hud=2` | HUD v3 (decision cluster under battle view, full-width battlefield) on / off (`js/src/39f-hud3.js`) |
-| `?star=1` / `?star=0` | Wildcard v2: tap the ✦ button (PC: C or D) to light the blinking star (`js/src/39g-wild-tap.js`). **On by default with `?hud=3`** (the mockup's "✦ จุดดาวอิสระ" button); `?star=0` turns it off |
-| `?build=1` / `?build=0` | Builds phase 1 (blitz / bastion picked on deck screen); also enables ✦ (`js/src/39h-builds.js`) |
-| `?hud=4` | HUD4: minimal phone-portrait fight HUD (also turns HUD3 on). Field runs to the screen bottom and never resizes; the hand slides down during the enemy attack (`body[data-ph]`). `css/hud4.css`, `js/src/39n-hud4.js` |
 | `?perf=1` / `?perf=0` | Perf meter in the top-left corner: fps, p95 frame time, long frames, running animations, DOM nodes, graphics tier (`js/src/39m-perf-meter.js`) |
 | `?rcv=0` | Turns OFF Star Hoard STAR RECOVERY (on by default since TUM OK 16 Dec; first scatter shows a one-time tip, `hq_rcv`): hit with 3+ stars = 0.3 s slow-mo, ~70% of lost stars scatter as silver stars to pick back during invulnerability, all back = RECOVER! + ult gauge +1; purple eater swallows (`RC`/`rcvScatter` in `proto/star-hoard/index.html`) |
-| `?unl=0..6` / `?unl=x` | Force a stage of the unlock ladder for testing (`js/src/39p-unlock.js`); `x` = back to the real stage |
 
-Example: `http://localhost:8765/?hud=3&star=1&build=1`
+Example: `http://localhost:8765/?perf=1`
 
 ## 2. Where truth lives
 
@@ -123,12 +138,55 @@ Example: `http://localhost:8765/?hud=3&star=1&build=1`
 
 ## 5. Collaboration rules (Claude + other agents share this repo)
 
-- **Never commit or push to `main`.** Work on a branch named `antigravity/<topic>` (e.g. `antigravity/hud-energy-bar`).
-- Start each task from fresh main: `git checkout main && git pull`, then branch.
+- **Never commit or push to `main`.** Work on a branch named after the agent: `antigravity/<topic>`, `claude/<topic>` or `codex/<topic>` (e.g. `antigravity/hud-energy-bar`).
+- Start each **write** task TUM assigns from the latest GitHub main without checking out `main` (it may be in use by another worktree):
+  `git fetch origin && git switch -c <prefix>/<topic> origin/main`, or `git worktree add ../<topic> -b <prefix>/<topic> origin/main` for parallel work.
+  Continuing a task on its existing branch or worktree is fine. TUM's write assignment is the explicit command section 6 asks for;
+  a Review-only assignment never allows switch, pull, commit or push.
 - One topic per branch. Open a **Pull Request** to `main` when done, with what changed + screenshots (4 sizes for UI).
-- **Never merge PRs.** Claude reviews, runs `node tools/playtest/bot.mjs --quick`, and merges.
+- **Never merge PRs on your own.** Claude reviews and checks (gameplay PRs: Star Hoard E2E / frame bot `bot=1&spd=3`); checked PRs wait and are merged in a batch only when TUM says so.
 - **Don't touch balance numbers** (HP, damage, costs, rewards, drop rates, foe stats) unless TUM asks; any balance change
-  must be checked with `node tools/playtest/bot.mjs --quick` (targets: normal fights 85-90% win, bosses 60-70%).
+  must be checked with the Star Hoard frame bot (`bot=1&spd=3`) and TUM's own play (targets: normal fights 85-90% win, bosses 60-70%).
 - **Don't edit files that another open PR is changing.** Check open PRs first; if you must, tell TUM.
-- Always run `node tools/build.mjs` and commit generated files; never hand-edit `js/game.js` or `css/battle-hud.css`.
+- When game files change (js, css, html, art, audio, lang), the editor runs `node tools/build.mjs` and commits generated files (a Review-only agent never builds); never hand-edit `js/game.js` or `css/battle-hud.css`.
+  **Docs-only changes** (`*.md` only) skip the build (no version bump) and the gameplay playtests.
 - Keep commits small with clear messages. Don't commit secrets, `node_modules`, or `tools/layout/out/`.
+
+<!-- BEGIN SHARED AI RULES -->
+## 6. Shared AI rules (Claude Code + Codex ใช้โฟลเดอร์เดียวกัน)
+
+- Root เดียวกัน: `/Users/wiwatm1max/Documents/daily-run-dungeon` (Local) โดย **Claude Code เป็นผู้พัฒนาหลัก** และ **Codex เริ่มในโหมดตรวจงาน (Review only) เท่านั้น** TUM เปลี่ยนผู้แก้ไขได้เมื่อคนเดิมหยุดแล้ว
+- ก่อนเริ่มทุกครั้ง: อ่าน `AI_HANDOFF.md` ของโฟลเดอร์/worktree ที่ทำงานอยู่ ตรวจ `git status --short --branch`, `git diff --stat`, `git diff --cached --stat` และไฟล์ใหม่ (untracked) ระวังงานเดิม ห้ามเขียนทับงานที่ยังไม่เสร็จ
+- หนึ่งโฟลเดอร์มีผู้เขียนครั้งละหนึ่งตัวเท่านั้น สถานะ `READY` ไม่ใช่การอนุญาตให้แก้อัตโนมัติ ต้องมีคำสั่งมอบหมายจาก TUM ด้วย ถ้าต้องพัฒนาพร้อมกันให้แยก Git worktree และตรวจผลก่อนรวมงาน
+- งาน Review only: ห้ามเขียนไฟล์ทุกชนิด รวมถึง handoff ห้ามรันคำสั่งที่สร้าง cache, build หรือแก้ไฟล์ (`node tools/build.mjs` แบบไม่มี `--check`, `tools/layout/*`, `tools/perf/budget.mjs`, `tools/playtest/*`, `tools/anim/mobile-strips.py` เขียนไฟล์ทั้งหมด) รายงานปัญหาตามระดับ Critical / High / Medium / Low พร้อมไฟล์ ตำแหน่ง ผลกระทบ และวิธีแก้
+- ผู้แก้ไข: ตรวจสถานะอีกครั้ง แล้วตั้ง `Status: IN_PROGRESS` พร้อม Active Editor และขอบเขตงานใน `AI_HANDOFF.md` ก่อนแก้ แก้เฉพาะงานที่ได้รับ ห้ามเปลี่ยน balance, save format, dependencies, assets หรือโครงสร้างที่ไม่อยู่ในคำสั่ง ผู้แก้ไขเป็นคนรัน build, layout, perf และ playtest ตามหัวข้อ 1 และ 5
+- ห้ามล้างงานเดิม ห้าม `git reset --hard`, `git clean` หรือ force push ห้าม stage, commit, merge, push หรือสลับ branch โดยไม่มีคำสั่งชัดเจนจาก TUM (เมื่อ TUM มอบหมายงานแล้ว ให้ทำ branch/PR ตามหัวข้อ 5 ได้)
+- หลังแก้: ตรวจ diff และทดสอบส่วนที่เกี่ยวข้อง แยกผล ผ่าน / ไม่ผ่าน / ยังไม่ได้ทดสอบ อัปเดต `AI_HANDOFF.md` เมื่อหยุดเขียน ตั้ง `READY` และ `Active Editor: None` เมื่อส่งต่อได้ หรือ `BLOCKED` พร้อมเหตุผลเมื่อมีปัญหาค้าง
+- `AI_HANDOFF.md` ไม่ใช่ระบบล็อก ถ้าไม่แน่ใจว่าอีกฝ่ายหยุดแล้ว ห้ามเริ่มเขียน
+- `AI_HANDOFF.md` เป็นไฟล์ประจำเครื่อง **ไม่ commit** (อยู่ใน `.gitignore`) แต่ละโฟลเดอร์/worktree มีของตัวเอง จึงไม่ชนกันข้าม PR ถ้ายังไม่มีให้สร้างจากแม่แบบด้านล่าง สรุป handoff ตอนจบงานให้ใส่ใน PR description ด้วย
+- Review only: ห้าม switch, pull, commit และ push ทุกกรณี แม้ TUM มอบหมายงานตรวจแล้วก็ตาม
+
+แม่แบบ `AI_HANDOFF.md`:
+
+```
+# AI Handoff
+
+- Status: READY | IN_PROGRESS | BLOCKED
+- Active Editor: None
+- Last Agent:
+- Task:
+- Base commit:
+- Changed files:
+- Checks and results:
+- Known issues:
+- Next task:
+```
+- ถ้ากฎในหัวข้อนี้ขัดกับหัวข้ออื่น ให้ใช้ข้อที่เข้มกว่า และแจ้ง TUM
+
+คำสั่งตรวจที่ Review only ใช้ได้ (อ่านอย่างเดียว):
+
+```
+node tools/build.mjs --check   # generated files ตรงกับ source หรือไม่
+```
+คำสั่งตรวจอื่นทั้งหมด (pre-push, layout, perf, playtest, anim) อยู่ในหัวข้อ 1 และให้ผู้แก้ไขเป็นคนรัน
+<!-- END SHARED AI RULES -->

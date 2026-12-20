@@ -16,7 +16,7 @@ const BD_CARDS={amb:{i:'☠',tag:'ซุ่มโจมตี',t:'ซุ่ม�
  box:{i:'🎁',tag:'กล่องเสบียง',t:'กล่องเสบียง',d:'ฟื้นเลือด 30% ทันที',rw:'→ ฟื้นเลือด',c:'var(--tb-gr)'}};
 /* the "?" cell is called "Random Event" (TUM 17 Dec) */
 const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
-const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
+const bdOn=()=>!!(S&&S.trial&&!S.prac&&S.run&&S.run.bd);
 /* Trial planet when none was picked: the furthest open planet that has a board look (TUM 17 Dec: nothing rotates weekly) */
 function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>i<4&&(()=>{try{return planetOpen(i)}catch(e){return i===0}})());return L.length?L[L.length-1]:0}
 function bdInit(pio){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=pio!=null&&PLANETS[pio]&&!PLANETS[pio].lock?pio:bdPlanet(),c=Array(n).fill('fight');c[0]='start';
@@ -28,7 +28,7 @@ const bdMob=(bd,i)=>{const id=bd.mob[i];return MOBS.find(m=>m.id===id)||ELITES.f
 const bdSig=()=>BD_SIG[(PLANETS[S.run.pi||0]||{}).id]||BD_SIG.ignis;
 const bdStormNow=bd=>bd.turn%BD_STORM===BD_STORM-1;/* this move is the storm move */
 const bdStormIn=bd=>BD_STORM-bd.turn%BD_STORM;
-function bdRoll(){const bd=S.run.bd,r=Math.random;bd.d=[1+Math.floor(r()*6),1+Math.floor(r()*6)];bd.sel=bd.d[0]>=bd.d[1]?0:1;bd.adj=0;bd.rolls++;bd.rollT=Date.now();if(!window.__auto)bdSnd.roll();
+function bdRoll(){const bd=S.run.bd,r=Math.random;bd.d=[1+Math.floor(r()*6),1+Math.floor(r()*6)];bd.sel=bd.d[0]>=bd.d[1]?0:1;bd.adj=0;bd.rolls++;bd.rollT=Date.now();{bdSnd.roll();}
  if(bdStormNow(bd)&&bdSig().k==='mark'&&!bd.mark.length){/* marks appear while choosing, among the cells the dice can reach */const L=[];for(let k=1;k<=6;k++){const j=bd.pos+k;if(j<bd.n&&bd.c[j]!=='start')L.push(j)}bd.mark=shuffle(r,L).slice(0,bdSig().n).sort((a,b)=>a-b);bdStormStart(bd)}}
 /* back on the board after a room (nextRoom): count PERFECT into gold stars, roll the next dice */
 function bdArrive(){const bd=S.run.bd;bd.card=null;bd.ch=0;bd.ban=null;if(!bd.d)bdRoll()}
@@ -75,7 +75,7 @@ const bdFly=sg=>sg.fx==='zap'?.25:.75;
 const bdStormDur=bd=>{const sg=bdSig();return((bd.mark.length-1)*.4+bdFly(sg)+.5)*1000};
 const bdStormRun=bd=>!!(bd.stT&&Date.now()-bd.stT<bdStormDur(bd));
 const bdHitNow=(bd,j)=>{if(!bd.stT)return true;const k=bd.mark.indexOf(j);return Date.now()-bd.stT>=(k*.4+bdFly(bdSig()))*1000};
-function bdStormStart(bd){if(window.__auto)return;bd.stT=Date.now();BDF.mets=bd.mark.map((j,k)=>({j,t0:k*.4,hit:0,snd:0}));BDF.t=0;BDF.mp=[]}
+function bdStormStart(bd){;bd.stT=Date.now();BDF.mets=bd.mark.map((j,k)=>({j,t0:k*.4,hit:0,snd:0}));BDF.t=0;BDF.mp=[]}
 /* NOVA hosts the board (TUM rule 5): one line for PC, a short ask for phone */
 function bdNova(bd,sg,dv,move){const pl=PLANETS[S.run.pi||0];let face='happy',nm='NOVA',say,ask;
  const hit=j=>bd.mark.includes(j),to=bd.d?bdTo(bd,move):-1,alt=bd.d?bdTo(bd,dv[1-bd.sel]):-1;
@@ -239,7 +239,7 @@ const bdSnd={
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(bdOn()&&S.screen==='map'){render()}});
 /* move the token one cell at a time, then the storm, then the cell */
 function bdMove(){const run=S.run,bd=run.bd;if(!bd.d||bd.mv)return;const k=Math.max(0,bd.d[bd.sel]+(bd.adj&&bd.adj!==9?bd.adj:0)),to=bdTo(bd,k),storm=bdStormNow(bd),sg=bdSig();
- bd.mv=1;bd.toast=null;bd.ban=null;bd.ghost=null;S.bdq=0;const auto=window.__auto;
+ bd.mv=1;bd.toast=null;bd.ban=null;bd.ghost=null;S.bdq=0;const auto=false;
  const step=()=>{if(S.run!==run)return;if(bd.pos<to){bd.pos++;if(!auto)bdSnd.step();render();return auto?step():setTimeout(step,140)}after()};
  const after=()=>{bd.turn++;let land=bd.pos;
   if(storm){if(sg.k==='gust'&&land<bd.n){bd.ghost=land;land=Math.max(0,land-2);bd.pos=land;bd.ban=TX('ลมกระโชก! พัด No.37 ถอยหลัง 2 ช่อง');bd.banHit=1;if(!auto)bdSnd.gust()}

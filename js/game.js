@@ -9,7 +9,7 @@ const wpick=(r,items,wf)=>{const w=items.map(wf),t=w.reduce((x,y)=>x+y,0);let v=
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const dt=new Date(),TODAY=dt.getFullYear()*10000+(dt.getMonth()+1)*100+dt.getDate();
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>window.__auto?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+
 const FX=window.FX;
 // ----- profile & growth -----
 /* TUM 15 Dec: ONE gem icon for Stellar Crystal on every screen (was 💠 / 💎 emoji / svg, differs per OS) */
@@ -21,7 +21,7 @@ const LVMAX=50,TH=Array.from({length:LVMAX},(_,i)=>Math.round(12*Math.pow(i,1.7)
 const NOMETA=true;// v2: no gacha levels / star stats / gear power (Steam build). Old save data kept untouched.
 const lvM=lv=>NOMETA?1:1+.05*((lv||1)-1);const lvl=id=>NOMETA?1:lvlOld(id),lvlOld=id=>{const x=P.xp[id]||0;let l=1;for(let i=1;i<TH.length;i++)if(x>=TH[i])l=i+1;return l};
 const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=LVMAX?1:(x-TH[l-1])/(TH[l]-TH[l-1])};
-const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'],DLIM=[3,2,1,1];
+const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'];
 if(!P.own){P.own={...DEF_OWN};for(const id in P.xp)if(CARDS[id]&&!P.own[id])P.own[id]=1}
 for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=0;if(P.mat&&P.cr>0){P.mat.cry=(P.mat.cry||0)+P.cr;P.cr=0};if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
 const deckLim=id=>P.own[id]?1:0;
@@ -29,7 +29,7 @@ const deckOk=d=>Array.isArray(d)&&d.length===8&&d.every(id=>CARDS[id]&&d.filter(
 // ===== v12 phase B: stars, Arms, Battle Point, auto deck =====
 const STK=['atk','crc','crd','chg','lnk'],STN={atk:TX('พลังโจมตี'),crc:TX('โอกาสคริ'),crd:TX('คริดาเมจ'),chg:TX('ชาร์จเร็วขึ้น'),lnk:TX('โบนัสต่อดาว')};
 const ARMS={katana:{n:TX('ดาบคาตานะ'),i:'🗡️',k:'atk',v:.15,s:'slash'},bow:{n:TX('ธนู'),i:'🏹',k:'crc',v:.10,s:'arrow'},mg:{n:TX('ปืนกล'),i:'🔫',k:'chg',v:.20,s:'gun'},shuriken:{n:TX('ดาวกระจาย'),i:'✴️',k:'lnk',v:.15,s:'shuriken'},bazooka:{n:TX('บาซูก้า'),i:'💥',k:'crd',v:.30,s:'boom'}};
-const ARMK=Object.keys(ARMS),ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
+const ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
 const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const favArm=id=>{const c=CARDS[id],h=hsh(id);return c.role==='atk'?['katana','bow','bazooka'][h%3]:c.role==='def'?['mg','katana'][h%2]:['shuriken','mg'][h%2]};
 const UNL=()=>{const C=P.camp||{clear:[]},c1=(C.clear||[]).length>0;return{el:c1,cap:c1,ark:c1,brk:c1||!!C.seenEl}};
@@ -46,13 +46,13 @@ function cardStats(id){const st={atk:0,crc:0,crd:0,chg:0,lnk:0,s5:0,s10:0};if(NO
 function bp(id){const c=CARDS[id],s=cardStats(id),lv=lvl(id);const gr=P.gear&&P.gear[id]||{};return Math.round((100+60*c.r)*lvM(lv)*(1+.03*(gr.a||0))*(1+s.atk)*(1+(.05+s.crc)*(.5+s.crd))/1.025*(1+s.chg*.8)*(1+s.lnk*.5)*(s.s5?1.05:1)*10)}
 const deckBP=d=>d.reduce((a,id)=>a+bp(id),0);
 const starsHTML=id=>{if(NOMETA)return'';const n=stars(id);return n?`<span class="stars ${n>=10?'s10':n>=5?'s5':''}">★${n}</span>`:''};
-const armChip=id=>'';const armChipOld=id=>{const k=P.eq[id];if(!k||!P.arms[k])return'';const [t,r]=k.split(':');return`<span class="armc" title="${ARMS[t].n}" style="--rc:${RAR[+r][1]}">${ARMS[t].i}</span>`};
+const armChip=id=>'';
 // deck: each character once, 8 different characters
 const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
 STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});((P.camp&&P.camp.clear)||[]).forEach(pid=>{const cq=CPT_IDS.find(k=>CARDS[k].pl===pid);if(cq&&!P.own[cq])P.own[cq]=1});
 // Smart auto-deck (v51): 1) recipe completeness: every card that adds a full atk+def+sup set (= recipe A/B/C) scores high, 2) element that beats the next planet, 3) low Energy curve.
-// mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2). AUTOWHY[id] = short reason shown on the deck screen.
-let AUTOWHY={};
+// mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2).
+
 function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),cap=({atk:{atk:4,def:2,sup:2},def:{atk:2,def:4,sup:2}})[mode]||{atk:3,def:3,sup:2};
  const pl=(typeof PLANETS!=='undefined'&&PLANETS.find(p=>!P.camp.clear.includes(p.id)))||null,pe=pl&&pl.el;
  const adv=id=>pe&&typeof EL!=='undefined'&&EL.mul(CARDS[id].el,pe)>1,d=[],why={};
@@ -60,18 +60,23 @@ function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),c
  const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(rcpG(id,dk)?14:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
  const n=r=>d.filter(id=>CARDS[id].role===r).length;
  while(d.length<8){const pool=own.filter(id=>!d.includes(id)),ok=pool.filter(id=>n(CARDS[id].role)<cap[CARDS[id].role]),src=ok.length?ok:pool;if(!src.length)break;src.sort((a,b)=>sc(b,d)-sc(a,d));d.push(src[0])}
- const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}
-const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
+ const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});return d}
+
 // Arms gacha
-const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">${TX("ใส่:")} ${CARDS[who].n}</span>`:''}</button>`};
+
 
 if(!P.cap||!P.own[P.cap])P.cap=(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk')||null;if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bal').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
 
-function daily(){if(!P.daily||P.daily.d!==TODAY)P.daily={d:TODAY,prog:{perf:0,link:0,win:0},cl:[]};return P.daily}
+
 const dprog=(k,v=1)=>{if(S&&S.isTut)return;P.lg=P.lg||{};P.lg[k]=(P.lg[k]||0)+v};
-const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
+
 // ----- sound (synthesized, no files) -----
+/* HX: team HP scale (was in the removed multiplier mode file 05-mult.js; 1 = HP as stored) */
+const HX=1;
 let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();if(!loadSmp.done&&typeof loadSmp==='function'){loadSmp();loadMus()}return AC};
+// Music ducking: every fight BGM (sample + synth fallback) goes through duckOut() (moved here from the removed 38-ult-sfx.js, 20 Dec 2026)
+let DKN=null;
+function duckOut(a){if(!DKN||DKN.context!==a){DKN=a.createGain();DKN.gain.value=1;DKN.connect(a.destination)}return DKN}
 function tone(f,d,type,v,f2,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v||.2;s.connect(g).connect(a.destination);s.start(t)}
 const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,null,i*gap));
@@ -138,144 +143,102 @@ rest:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2c2 4 6 6 6 11a6 6 0 0 1
 ghost:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-2 2 2 3-2 3 2 2-2 3 2V10a8 8 0 0 0-8-8zm-3 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="currentColor"/></svg>'};
 ICO.crown='<svg class="ico" viewBox="0 0 24 24"><path d="M3 7l5 4 4-7 4 7 5-4-2 12H5z" fill="currentColor"/></svg>';ICO.skull='<svg class="ico" viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9c0 3 1.5 5.5 4 7v3h3v-2h4v2h3v-3c2.5-1.5 4-4 4-7a9 9 0 0 0-9-9zM8.5 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="currentColor"/></svg>';
 const DOORICO={fight:'atk',elite:'ch',rest:'rest',chest:'chest',ghost:'ghost',boss:'ghost'};
-/* Multiplier combo mode (TUM 12 Dec, spec v2: https://claude.ai/artifact/95LuWUGUA1BvYiDWEsEVAw). Off by default: ?mult=1 turns it on for this tab, ?mult=0 turns it off.
-   Cards of one colour multiply ONE equation (red ⚔ 100 · blue 🛡 30 · green ✚ 20); the turn releases all equations at once (F / "ปล่อยพลัง!" / time out).
-   This file holds only what other files need early: the switch, the number scales and the card table. The fight logic + UI is js/src/39r-mult.js. */
-const MULT=(()=>{try{const q=new URLSearchParams(location.search).get('mult');if(q==='1')sessionStorage.setItem('drf-mult','1');else if(q==='0')sessionStorage.removeItem('drf-mult');return sessionStorage.getItem('drf-mult')==='1'||(typeof window!=='undefined'&&!!window.__mult)}catch(e){return typeof window!=='undefined'&&!!window.__mult}})();
-/* HX: team HP, heals and enemy hits ×10 so they sit next to the shield/heal bases (30/20).
-   MC_K: enemy HP in mult mode = the old internal HP × MC_K (star-1 fight ~3,000); numbers on screen are real (no ×7,919). */
-const HX=MULT?10:1,MC_K=40,MC_TK={fight:1,elite:.7,ghost:.7,boss:.16},MC_PL=.83,MCK=()=>MULT?MC_K:1;
-const MC_BASE={atk:100,def:30,sup:20},MC_CAP={boss:.3,elite:.45,ghost:.45},MC_SIDE=['weak','draw','en','bash'];
-/* multiplier @ cost by rarity (spec table). N ×2@1 · SR ×2@1 with a side effect, else ×4@2 · SSR ×3@1 plain, else ×5@2 · UR/CPT ×6@2 with a side effect, else ×10@3 · quaoar ×1@0 */
-const MC_PUR={bf_mul:{x:3,c:1,n:'ดาบสองคม',sk:'DOUBLE EDGE',dot:.05,t:'−5% HP ต้นตา ×2'},bf_atk:{x:5,c:1,n:'โอเวอร์ไดรฟ์',sk:'OVERDRIVE',dot:.1,t:'−10% HP ต้นตา ×2'},bf_crit:{x:8,c:2,n:'เผาพลัง',sk:'BURN OUT',burn:1,t:'ตาศัตรูโดน ×1.5 · ⚡−1'},bf_all:{x:16,c:2,n:'เดิมพันสุดท้าย',sk:'ALL-IN',allin:1,t:'ปล่อยแล้ว HP เหลือ 1'}};
-const mcSide=id=>{const e=(CARDS[id]&&CARDS[id].e)||{};return MC_SIDE.some(k=>e[k])};
-function mcOf(id){const c=CARDS[id];if(!c)return null;mcOf.m=mcOf.m||{};if(mcOf.m[id])return mcOf.m[id];let v;
- if(MC_PUR[id])v={x:MC_PUR[id].x,c:MC_PUR[id].c};else if(id==='quaoar')v={x:1,c:0};
- else{const s=mcSide(id),r=c.r||0;v=r===0?{x:2,c:1}:r===1?(s?{x:2,c:1}:{x:4,c:2}):r===2?(s||c.c>=2?{x:5,c:2}:{x:3,c:1}):(s?{x:6,c:2}:{x:10,c:3})}
- return mcOf.m[id]=v}
-/* purple cards: the old ★ buff cards take the risky multipliers in this mode (same ids, so saves and rewards keep working) */
-if(MULT&&typeof CARDS!=='undefined'){try{if(CARDS.bf_crit&&!CARDS.bf_all){CARDS.bf_all={...CARDS.bf_crit,bf:'all',r:3,e:{},bs:{}}}
- for(const k in MC_PUR){const c=CARDS[k],m=MC_PUR[k];if(!c)continue;c.n=m.n;c.sk=m.sk;c.c=m.c;c.bt=[`×${m.x} · ${m.t}`,m.t]}}catch(e){}}
 // ----- QTE (timing logic here, drawing in FX or DOM fallback) -----
-const QM={perfect:1.4,good:1,miss:.25},CRIT={base:.05,perfect:.2,dmg:1.5};const EN_MAX=5,ARM_M=.5,HAND=4,STUN=4,CHG=[8,7,6,5,5.5],FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},TLIM={fight:75,elite:90,ghost:90,boss:150},INC=1.8,FVMAX=20,FVCAP=40,HPM=1.6;const enT=()=>P.assist?2.4:3.0;// seconds per 1 Energy
-const ccost=id=>{const c=CARDS[id];if(MULT&&c){const m=mcOf(id);if(m)return m.c}return c?c.c+(c.r>=3?1:0):1};
+const FOEBASE={fight:4.8,elite:4.6,ghost:4.8,boss:4.4},HPM=1.6;// seconds per 1 Energy
+const ccost=id=>{const c=CARDS[id];;return c?c.c+(c.r>=3?1:0):1};
 // v42 Fencing loop: ASSAULT (enemy combo, QTE only) <-> COUNTER (bullet time, play cards without QTE). Parry-to-Deck buffs/jams hand cards.
-const CTR_T=7.5,CTR_EN=3,EN_BASE=3,EN_PF=2,BEAT=1.1,WIND=1.6,GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
-const pmod=p=>p.mod||(p.mod={}),pjam=p=>p.jam||(p.jam={});
-const ecost=(p,id)=>S.f&&S.f.echoFree===id||trOn('free')?0:Math.max(0,(pmod(p)[id]==='zero'?0:ccost(id))+(pjam(p)[id]?1:0)+(p.swp&&p.swp[id]||0)-(S.f&&S.f.cdisc&&p===S.f.p?1:0));
-const inCounter=F=>!!F&&(F.foe.stun||F.ph!=='assault');const enAdd=v=>{const F=S.f;if(F&&F.p)F.p.en=Math.min(EN_MAX,(F.p.en||0)+v)};const qEl=document.getElementById('qte');
-const stagePos=()=>{const b=window.FX&&FX.stageBox&&FX.stageBox();if(b&&b.r-b.l>0){if(b.b<140||b.t>innerHeight-140)return null;return{x:(b.l+b.r)/2,y:Math.min(Math.max((b.t+b.b)*.5,150),innerHeight-150)}}const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();if(r.bottom<140||r.top>innerHeight-140)return null;return{x:r.left+r.width/2,y:Math.min(Math.max(r.top+r.height*.5,150),innerHeight-150)}};
-const scrollStage=()=>{const b=window.FX&&FX.stageBox&&FX.stageBox();if(b&&b.r-b.l>0){if(b.t>=0&&b.b<=innerHeight)return}const el=document.getElementById('slot');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)el.scrollIntoView({block:'start',behavior:'smooth'})};
-let qteOn=false;
+const GILD={zero:{i:'0⚡',n:'ZERO-COST'},over:{i:'×1.5',n:'OVERCHARGED'},link:{i:'LINK',n:'INSTANT LINK'}};
+
+
+
+
+
 /* v85 bot personalities: window.__bot (set by tools/playtest/bot.mjs --persona) replaces the fixed 'mix' odds while window.__auto is on.
    q:[P(perfect),P(miss)] one-shot QTEs (parry, dodge, shoot, flurry beats) · hit: chance per beat (heavy slashes, sigil, ultimate) · gun: share of gun damage · wk: weak-point share
    tap: FEVER taps/sec · core: core-interrupt success · od: OVERDRIVE 'perfect' (go on only after PERFECT) | 'always' | 'never'. No __bot = the old numbers. */
-const BOT=k=>{const b=typeof window!=='undefined'&&window.__auto&&window.__bot;return b&&b[k]!=null?b[k]:null};
-function doQTE(kind,o){o=o||{};if((kind==='slashes'||kind==='sigil'||kind==='ultimate')&&(window.__auto||P.assist||!window.QX)){const n=o.n||4,a=window.__auto,bh=BOT('hit');const h=P.assist||!a?n-1:bh!=null?Array.from({length:n}).filter(()=>Math.random()<Math.pow(bh,o.df||1)).length:a==='mix'?Array.from({length:n}).filter(()=>Math.random()<.7).length:a==='miss'?0:a==='good'?n-1:n;o.onCount&&o.onCount(h);return Promise.resolve(h>=n?'perfect':h>0?'good':'miss')}if(window.__auto){if(window.__auto!=='mix'&&!BOT('q'))return Promise.resolve(window.__auto);/* v80: o.df = how hard this QTE is (tempo, Swift): >1 = more misses, fewer PERFECT */const df=o.df||1,u=Math.random(),bq=BOT('q')||[.3,.21],pP=bq[0]/df,pM=Math.min(.8,Math.max(bq[1],.01)*df);return Promise.resolve(u<pP?'perfect':u>1-pM?'miss':'good')}if(P.assist)return Promise.resolve('good');
- if(!window.QX)return Promise.resolve('good');qteOn=true;
- return tutIdle().then(()=>window.QX.run(kind,{...o,pos:stagePos(),sfx:r=>{SFX[r]();if(r==='perfect'&&kind==='parry')SFX.parry()},onHit:(...a)=>{if(o.onHit)o.onHit(...a);else SFX.card()}}).then(r=>{qteOn=false;if(r==='perfect')FX.flash('#ffffff',.35);return r},()=>{qteOn=false;return 'good'}))}
-const DD=['dr','dl','r','l','ur','ul'],rdir=()=>DD[Math.floor(Math.random()*DD.length)];
-function cardQTE(c){const early=S.isTut||(S.run&&S.run.room<1);if(c.role==='atk'){if(c.r===0||(early&&c.r<3))return['slash',{dir:rdir()}];if(c.r>=3)return['trace',{n:4}];return['combo',{dirs:[rdir(),rdir()]}]}
- if(c.role==='def')return['hold',{}];return['ring',{}]}
+
+
+
+
 // ----- combat core -----
 const cardVal=(id,lv)=>{const c=CARDS[id],e={...c.e},m=lvM(lv);if(e.dmg)e.dmg=Math.round(e.dmg*m);if(e.blk)e.blk=Math.round(e.blk*m);if(e.heal)e.heal=Math.round(e.heal*m);return e};
 const effText=e=>{const t=[];if(e.dmg)t.push(TX('โจมตี ')+fmtC(e.dmg*DK)+(e.hits?'×'+e.hits:''));if(e.blk)t.push(TX('โล่ ')+e.blk);if(e.weak)t.push(TX('ศัตรูอ่อนแรง'));if(e.heal)t.push(TX('ฟื้น ')+e.heal);if(e.en)t.push(TX('เร่งชาร์จทีม'));if(e.draw)t.push(TX('จั่ว ')+e.draw);if(e.buff)t.push(TX('ทีมโจมตี +')+e.buff);return t.join(' · ')};
 const linkText=e=>{const t=[];if(e.dmg)t.push('+'+fmtC(e.dmg*DK)+TX(' ดาเมจ'));if(e.hits)t.push(TX('ยิงเพิ่ม ')+e.hits+TX(' ครั้ง'));if(e.blk)t.push('+'+e.blk+TX(' โล่'));if(e.bash)t.push(TX('ดาเมจเท่าโล่'));if(e.draw)t.push(TX('จั่ว ')+e.draw);if(e.en)t.push(TX('เร่งชาร์จทีม'));return t.join(' · ')};
 const mkF=(name,hp,deck,r)=>({name,hp,max:hp,blk:0,weak:0,str:0,buff:0,en:0,inc:1,deck:deck.slice(),draw:shuffle(r,deck.slice()),disc:[],hand:[],lastRole:null,st:{atk:0,def:0,sup:0,buf:0,link:0,perf:0},plays:{}});
 // v20261202k: a new card fills the slot of the card just played (default); P.fillR = old style (always append on the right)
-const handOut=(f,i)=>{f.hand.splice(i,1);if(f.ch)f.ch.splice(i,1);if(!f.ch||P.fillR)return;f.holes=(f.holes||[]).map(h=>h>i?h-1:h);f.holes.push(i);f.holes.sort((a,b)=>a-b)};
-const handIns=(f,id)=>{let i=f.hand.length;if(f.ch&&!P.fillR&&f.holes&&f.holes.length){i=Math.min(f.holes.shift(),f.hand.length);f.holes=f.holes.map(h=>h>=i?h+1:h)}f.hand.splice(i,0,id);if(f.ch)f.ch.splice(i,0,0)};
-const drawN=(f,n,r)=>{for(let k=0;k<n;k++){if(f.hmax&&f.hand.length>=f.hmax)break;if(!f.draw.length){f.draw=shuffle(r,f.disc);f.disc=[]}if(!f.draw.length)break;handIns(f,f.draw.pop())}if(f.hmax&&f.draw.length<2&&f.disc.length){f.draw=shuffle(r,f.disc).concat(f.draw);f.disc=[]}};
+
+
+
 // v16e: face focal points for full-body art (x,y as fractions of the image). Auto-detected with an anime-face detector, then checked by hand.
 // New character art: add an entry here; missing ids fall back to [.5,.12].
-const FOCUS={"scarlet":[0.46,0.18],"linda":[0.47,0.125],"riptide":[0.47,0.21],"granite":[0.46,0.14],"tempest":[0.42,0.11],"solaris":[0.46,0.10],"vesper":[0.47,0.07],"amalthea":[0.586,0.159],"ariel":[0.58,0.115],"c37":[0.52,0.11],"callisto":[0.53,0.18],"ceres":[0.373,0.118],"charon":[0.29,0.17],"enceladus":[0.44,0.15],"eris":[0.56,0.12],"europa":[0.567,0.187],"ganymede":[0.433,0.084],"haumea":[0.45,0.1],"hyperion":[0.44,0.1],"io":[0.555,0.187],"jupiter":[0.4,0.11],"makemake":[0.48,0.09],"mercury":[0.642,0.141],"miranda":[0.48,0.13],"neptune":[0.646,0.146],"pallas":[0.45,0.08],"phobos":[0.535,0.16],"pluto":[0.442,0.145],"quaoar":[0.23,0.07],"rhea":[0.394,0.114],"saturn":[0.371,0.111],"sedna":[0.465,0.121],"titan":[0.475,0.107],"titania":[0.495,0.115],"triton":[0.685,0.171],"umbriel":[0.37,0.1],"uranus":[0.29,0.14],"vesta":[0.541,0.163]};
-const focusImg=(id,z)=>{const src=heroImg(id,{full:1});if(!src)return heroArt(id);const [fx,fy]=FOCUS[id]||[.5,.12],ty=Math.min(fy*z,Math.max(.22,1-z*(1-fy)));return`<img class="fimg" src="${src}" alt="" draggable="false" style="--fx:${fx};--fy:${fy};--ty:${(ty*100).toFixed(1)}%;--z:${z}">`};
+
+
 // v16: enemy-side numbers are shown ×DK (internal math stays small)
-const DK=MULT?1:7919,fmtC=n=>{n=Math.max(0,n);return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(Math.round(n))},dHP=v=>MULT?Math.round(Math.max(0,v)).toLocaleString('en-US'):fmtC(Math.round(Math.max(0,v)*DK)),dDmg=a=>Math.max(1,Math.round(a*DK*(.93+Math.random()*.14))).toLocaleString('en-US');window.__dmgFmt=dDmg;
-const hit=(s,t,a)=>{if(MULT&&S.f&&t===S.f.p&&s!==t)a*=HX;a=Math.round(a*(s.dmM||1)*afxDm(s))+s.str;if(t.arm>0)a=Math.round(a*ARM_M);if(s.weak>0)a=Math.floor(a*.7);a=Math.max(0,Math.round(a*(t.inc??1)));const b=Math.min(t.blk,a);t.blk-=b;t.hp-=a-b;if(t.hp<=0&&S.f&&t===S.f.p)lastStand(S.f);if(window.__auto&&S.f&&t===S.f.foe)dsAdd(window.__dk||'x',a-b);return a-b};
-const dsAdd=(k,v)=>{if(!window.__auto)return;const D=window.__ds=window.__ds||{};D[k]=(D[k]||0)+v};
+const DK=7919,fmtC=n=>{n=Math.max(0,n);return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e8?0:n>=1e7?1:2)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(Math.round(n))},dDmg=a=>Math.max(1,Math.round(a*DK*(.93+Math.random()*.14))).toLocaleString('en-US');window.__dmgFmt=dDmg;
+
+
 const capId=()=>{const c=P.cap;return c&&CARDS[c]&&P.own[c]?c:(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk'&&P.own[id])||null};
-const CAPV={atk:[.2,.25,.3,.35,.35],def:[0,.1,.2,.3,.3],sup:[6,8,10,12,12]};
+
 const CK=()=>{const c=capId();if(!c||!CPTK[c]||(typeof S!=='undefined'&&S.isTut)||!UNL().cap)return{};return CPTK[c]};
-const capOf=id=>{const c=CARDS[id];if(!c)return null;const v=CAPV[c.role][c.r];return{role:c.role,v}};
-const capTxt=id=>{if(CPTK[id])return TX(CPTK[id].t);const k=capOf(id);if(!k)return'';return k.role==='atk'?`${TX('การ์ดจู่โจมชาร์จเร็วขึ้น')} ${Math.round(k.v*100)}%`:k.role==='def'?`${TX('การ์ดปกป้องติด LINK ได้หลังการ์ดทุกแบบ')}${k.v?` · ${TX('โล่')} +${Math.round(k.v*100)}%`:''}`:`${TX('การ์ดสนับสนุนเติมเกจทีม')} +${k.v} ${TX('ทุกครั้งที่เล่น')}`};
-const capFx=role=>{const c=capId();if(!c||S.isTut||!UNL().cap)return 0;if(CPTK[c]){const K=CPTK[c];return role==='atk'?K.atkChg||0:role==='def'?(K.defLink?K.blk||1e-9:0):role==='sup'?K.sync||0:0}const k=capOf(c);return k.role===role?k.v||1e-9:0};
+
+
+
 // v50 LINK recipes: 3 fixed role orders. Each step in order = small LINK (card's own LINK bonus); finishing all 3 = recipe effect.
 // Progress is per recipe and carries over between Counter phases; the last card of one recipe can start the next (S-A-D-A-S = C then B).
 const RCP={A:['atk','def','sup'],B:['def','atk','sup'],C:['sup','atk','def']};
-const rcpWild=(f,id)=>!!(f.hmax&&CARDS[id].role==='def'&&capFx('def'));
-const rcpStep=(f,role,wild)=>{const pr=f.rp||{},nx={},done=[];let link=false;for(const k in RCP){const R=RCP[k],i=pr[k]||0;let v=i>0&&(R[i]===role||wild||(f.ewk===k&&i===2))?i+1:R[0]===role?1:0;if(v>=2)link=true;if(v>=3){done.push(k);v=R[0]===role?1:0}nx[k]=v}return{nx,done,link}};
-const linkReady=(f,id)=>(f.mod&&f.mod[id]==='link')||rcpStep(f,CARDS[id].role,rcpWild(f,id)).link;
+
+
+
 // v51: recipes this card would finish now (hand icons) / does it break existing progress (2nd+ card only: a first card that starts a recipe is never punished)
-const rcpDone=(f,id)=>rcpStep(f,CARDS[id].role,rcpWild(f,id)).done;
-const rcpBrk=(f,id)=>Object.values(f.rp||{}).some(v=>v>0)&&!linkReady(f,id);
+
+
 // ----- v13 deck styles: half the deck in one role (3/4 = tier II), otherwise HARMONY -----
-const STY={blitz:{n:'BLITZ',i:'⚔️',c:'#ff5a6e',d:TX('โจมตีต่อเนื่องสะสม Momentum +8% ต่อใบ (สูงสุด 5) · เกจมึน ขึ้นเร็ว 50% · แต่โดนตีเจ็บขึ้น 15% และโดนตีแล้ว Momentum หาย')},bastion:{n:'BASTION',i:'🛡️',c:'#3db9ff',d:TX('ปัดป้องสำเร็จเก็บ Counter Charge (สูงสุด 3) สวนกลับแรงขึ้นทีละ 50% · ท่าหนักช้าลง 30% · แต่ดาเมจการ์ด -15%')},tactician:{n:'TACTICIAN',i:'✨',c:'#4fe08f',d:TX('การ์ดสนับสนุน +2 วินาทีให้นาฬิกาและเร่งชาร์จเพื่อน · เกจทีมเต็มไว 50% · แต่ดาเมจการ์ด -10%')},harmony:{n:'HARMONY',i:'☯️',c:'#ffd166',d:TX('ทีมสมดุล ดาเมจ +5% และโดนตีเบาลง 5%')}};
 // v56: deck style comes from the recipe you close most this run (fork colour you keep choosing): A red→BLITZ, B blue→BASTION, C green→TACTICIAN
-const styRun=()=>{const z=(S.run&&S.run.zk)||{},e=Object.entries(z).sort((a,b)=>b[1]-a[1]),tot=e.reduce((a,x)=>a+x[1],0);if(!e.length||e[0][1]<3||e[0][1]/tot<.4)return null;return{k:{A:'blitz',B:'bastion',C:'tactician'}[e[0][0]],t:e[0][1]>=8?2:1}};
-const styOf=d=>{const n=d.length||1,c={atk:0,def:0,sup:0};d.forEach(id=>{if(c[CARDS[id].role]!=null)c[CARDS[id].role]++});const [r,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(v/n>=.5){const k={atk:'blitz',def:'bastion',sup:'tactician'}[r];return{k,t:v/n>=.75?2:1}}return{k:'harmony',t:1}};
-const styChip=(st,full)=>`<span class="chip sty" style="--sc:${STY[st.k].c}" title="${E(STY[st.k].d)}">${STY[st.k].i} ${STY[st.k].n}${st.t>1?' II':''}</span>${full?`<span class="sub stytxt">${E(STY[st.k].d)}${st.t>1?TX(' · ขั้น II แรงขึ้น'):''}</span>`:''}`;
-const styM=()=>{const F=S.f;if(!F||!F.sty)return 1;const {k,t}=F.sty;return k==='blitz'?1+(t>1?.1:.08)*(F.mom||0):k==='bastion'?.85:k==='tactician'?.9:1.05};
+
+
+
+
 // v65 vertical slice: what one enemy hit really does if the parry is missed (same maths as hit()), the whole next enemy turn,
 // and LAST STAND: a team that started the enemy turn at >= LS_TH of max HP survives a lethal turn at 1 HP (Hades/Zelda style)
-const LS_TH=.8;
-const missDmg=(e,a)=>{let v=Math.round(a*HX*(e.dmM||1)*afxDm(e))+(e.str||0);if(e.weak>0)v=Math.floor(v*.7);return Math.max(0,Math.round(v*incM()))};
-function threatOf(F){if(sqOn(F)&&!S.isTut)return sqThreat(F);const e=F&&F.foe,p=F&&F.p;if(!e||e.stun||e.hp<=0)return 0;const n=Math.max(1,F.ph==='assault'?(F.aN||1):(F.nextN||1));
- if(!e.pat)return Math.max(0,Math.round(((e.intent&&e.intent.dmg)||0)*HX*incM()*(1+.25*(n-1)))-(p.blk||0));
- const x=curMv(e);if(!x||!x.a)return 0;const h=x.h||1,fa=Math.round(x.a*(x.hv?.5:1));let d=(n-1)*h*missDmg(e,fa)+h*missDmg(e,x.a);if(e.charged)d+=n>1?missDmg(e,fa):h*missDmg(e,x.a);return Math.max(0,d-(p.blk||0))}
-const lethalNext=F=>!!(F&&!S.isTut&&F.p.hp>0&&threatOf(F)>=F.p.hp);
-function lastStand(F){const p=F.p;if(S.isTut||F.lsUsed===F.asId||(F.asHp||0)<p.max*(((typeof window!=='undefined'&&window.__BAL)||{}).ls??LS_TH))return;/* v85: the bot can try another threshold with --bal '{"ls":.9}' (2 = off); the game itself still uses LS_TH */p.hp=1;F.lsUsed=F.asId;F.lsN=(F.lsN||0)+1;S.log.push(`<b>${TX('รอดหวุดหวิด!')}</b> HP 1`);
- if(window.__auto||typeof document==='undefined'||!document.body)return;document.body.classList.add('lstand');setTimeout(()=>document.body.classList.remove('lstand'),2200);
- if(typeof bigText==='function')bigText(TX('รอดหวุดหวิด!'),'lstand',TX('HP เกือบเต็มจึงรอดที่ 1 HP · ตีอีกครั้งตายจริง'));try{SFX.guard&&SFX.guard()}catch(e){}if(navigator.vibrate)try{navigator.vibrate([60,40,120])}catch(e){}
- setTimeout(()=>S.f===F&&tutShow('lstand'),1300)}
-const incM=()=>{const F=S.f;if(!F)return 1;const k=F.sty&&F.sty.k;return(S.isTut?1:INC)*(F.mcBurn?1.5:1)*(1-(CK().guard||0))*(F.od?1.5:1)*(k==='blitz'?1.15:k==='harmony'?.95:1)};
-const setSlow=on=>{if(typeof document!=='undefined'&&document.body&&document.body.classList)document.body.classList.toggle('slowmo',on);/* v55: BGM stays at one level through QTE (TUM) */};
-const csOf=id=>{const F=S.f;if(!F)return cardStats(id);F.cs=F.cs||{};return F.cs[id]||(F.cs[id]=cardStats(id))};
-function applyCard(f,t,id,r,m=1){const c=CARDS[id],K=f.hmax?CK():{},ca=(f.lv&&f.hmax?1+csOf(id).atk:1)*(1+(K.dmgHi&&f.hp>f.max*.5?K.dmgHi:0))*(1+(K.stunDmg&&t.stun?K.stunDmg:0))*(1+(K.blaze?.15*Math.min(4,f.blz||0):0))*(1+(K.exe&&t.max&&t.hp<t.max*.3?K.exe:0)),RS=rcpStep(f,c.role,rcpWild(f,id)),L=(f.mod&&f.mod[id]==='link')||(f.zL!=null?f.zL:RS.link),e=cardVal(id,f.lv?f.lv(id):1),fm=f.lv?EL.field(c.el):1,em=EL.mul(c.el,t.el);m*=fm;const zmD=f.hmax&&f.zm!=null&&!S.isTut&&!S.trial?f.zm:1;/* v56: zodiac card multiplier hits damage only (shield/heal stay full) */if(f.hmax&&(trOn('chain')||trOn('gunner'))){if(trOn('chain'))m*=L?2:.5;if(trOn('gunner')&&c.role==='atk')m*=.5}if(!f.hmax)f.en-=c.c;
- if(L)for(const k in c.lk.e)e[k]=(e[k]||0)+c.lk.e[k];f.lastRole=c.role;f.rp=RS.nx;if(K.blaze)f.blz=c.role==='atk'?Math.min(4,(f.blz||0)+1):0;f.st[c.role]++;f.plays[id]=(f.plays[id]||0)+1;if(L)f.st.link++;let dealt=0,blk=0,heal=0;
- const hl=[];if(e.dmg){const per=Math.round((e.dmg+f.buff)*m*zmD*em*ca),cc=f.critC||0,cd=f.critD||1.5;for(let k=0;k<(e.hits||1);k++){const cr=cc>0&&Math.random()<cc,d=hit(f,t,cr?Math.round(per*cd):per);dealt+=d;hl.push([d,cr])}}
- if(e.blk){blk=Math.round(e.blk*m*(f.hmax&&c.role==='def'?1+capFx('def'):1)*(f.hmax?1:MCK()));f.blk+=blk}if(e.bash)dealt+=hit(f,t,f.blk);if(e.weak)t.weak+=e.weak;
- if(e.heal){heal=Math.min(f.max-f.hp,Math.round(e.heal*m*(1+(K.heal||0))*(f.hmax?1:MCK())));f.hp+=heal}if(e.en)f.en=f.hmax?Math.min(EN_MAX,f.en+e.en):f.en+e.en;if(e.draw)drawN(f,e.draw,r);if(e.buff)f.buff+=e.buff;return{dealt,blk,heal,link:L,rcp:f.zR!=null?f.zR:RS.done,em:e.dmg||e.bash?em:1,fm,hl,crits:hl.filter(x=>x[1]).length}}
-const startTurn=(f,r)=>{f.blk=0;f.en=3;f.lastRole=null;f.rp=null;f.buff=0;drawN(f,4,r)};
-const endTurn=f=>{if(f.weak>0)f.weak--};
-function ghostPlan(g,r){const cl=structuredClone({...g,lv:null,blk:0,en:3,lastRole:null,rp:null,buff:0}),dummy={hp:999,blk:0,weak:0,str:0},plan=[];
- for(let k=0;k<10;k++){const ok=cl.hand.map((id,i)=>[id,i]).filter(([id])=>CARDS[id].c<=cl.en);if(!ok.length)break;let best=null,bs=-9;
-  for(const [id,i] of ok){const c=CARDS[id];let s=r()*.3+(c.role==='atk'?g.h.aggr:c.role==='def'?1-g.h.aggr+(g.hp<g.max*.4?.4:0):.45);if(linkReady(cl,id))s+=.3+.6*g.h.linky;if(c.c===0)s+=.2;if(s>bs){bs=s;best=[id,i]}}
-  cl.hand.splice(best[1],1);applyCard(cl,dummy,best[0],r);plan.push(best[0])}g.plan=plan;g.intent={dmg:999-dummy.hp,blk:cl.blk}}
-const ghostPrep=(g,r)=>{drawN(g,g.hs||4,r);ghostPlan(g,r)};
-function ghostExec(g,t,r,log){g.blk=0;g.en=3;g.lastRole=null;g.rp=null;g.buff=0;
- for(const id of g.plan){const i=g.hand.indexOf(id);if(i<0||CARDS[id].c>g.en)continue;g.hand.splice(i,1);const o=applyCard(g,t,id,r);g.disc.push(id);if(log)log(`${TX("เอคโค่ใช้")} ${CARDS[id].n}${o.link?' LINK!':''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}`);if(t.hp<=0)break}
- g.disc.push(...g.hand);g.hand=[];g.plan=[]}
-function enemyAct(e,p,log){e.blk=0;const x=curMv(e);nextMv(e);afxRegen(e);
- if(x.a){const m=e.charged?2:1;e.charged=false;let dm=0;for(let k=0;k<(x.h||1);k++)dm+=hit(e,p,x.a*m);log(`${e.name} ${TX("โจมตี")} ${dm} ${TX("ดาเมจ")}`)}
- if(x.d){e.blk+=x.d*MCK();log(`${e.name} ${TX("สร้างโล่")} ${x.d}`)}if(x.ch){e.charged=true;log(`${e.name} ${TX("ชาร์จพลัง! ท่าหน้าแรง ×2")}`)}}
-const scaleMv=(e,x)=>({...x,a:x.a&&Math.round(x.a*(e.ka||1)),d:x.d&&Math.round(x.d*(e.kd||1)*(afx(e,'bulwark')?1.6:1))});
-const curMv=e=>{if(!e.pat)return null;if(e.mvs){if(!e.q||!e.q.length)e.q=pickChain(e).map(x=>scaleMv(e,x));return e.q[0]}return e.pat[e.pi%e.pat.length]};
-const nextMv=e=>{if(e.mvs)e.q.shift();else e.pi++};
-const mvOf=f=>f.mvs?curMv(f).mv:f.pat?(willAttack(f)?'lunge':'guard'):pick(Math.random,ECHOMV[(f.plan&&f.plan[0]&&CARDS[f.plan[0]]&&CARDS[f.plan[0]].role)||'atk']);
-const willAttack=e=>e.pat?!!curMv(e).a:e.intent.dmg>0;
-function intentOf(e){if(e.stun)return{c:'var(--gold)',h:TX('ศัตรูมึน!'),t:S.isTut?TX('แตะศัตรูรัวๆ · รับดาเมจ ×1.5'):`${gunHow()} · ${TX('รับดาเมจ ×1.5')}`};if(S.f&&S.f.foe===e&&S.f.fl&&S.f.ph!=='assault')return{c:'#ff1a40',h:`⚔ ${TX('โจมตีรัว')} ×${S.f.fl.n}`,t:TX('⏩ ฟันรัวเร็วเต็มสปีด ไม่มี Slow-mo · อ่านคิวลูกศรก่อน'),fl:1};if(S.f&&S.f.foe===e&&heavyNext(S.f)){const x=curMv(e);return{c:'#ff1a40',h:`⚠ ${x&&x.nm?E(x.nm):TX('ท่าหนัก')}`,t:TX('ท่าหนัก! Slow motion เตรียมฟันสวนตามเส้น')}}if(!e.pat)return{c:'var(--atk)',h:`${ICO.atk} ${e.intent.dmg*HX}${e.intent.blk?` <small>${TX("โล่")} ${e.intent.blk}</small>`:''}`,t:TX('ท่าชุดถัดไป เตรียมโล่หรือปัดป้องสวน')};
- const x=curMv(e),nm=(x.ub?`<b>${TX('ท่าผสม')}</b> · `:'')+(x.nm?`<b>${E(x.nm)}</b> · `:''),mn=x.nm?`<small class="mvn">${E(x.nm)}</small>`:'';if(x.a){const v=missDmg(e,x.a*(e.charged?2:1));return{c:'var(--atk)',h:`${ICO.atk} ${v}${x.h>1?'×'+x.h:''}${mn}`,t:nm+TX('จะโจมตี! เตรียมโล่ หรือปัดป้องสวน')}}
- if(x.d)return{c:'var(--def)',h:`${ICO.def} ${x.d*MCK()}${mn}`,t:nm+TX('จะตั้งโล่ จังหวะบุกปลอดภัย')};return{c:'var(--gold)',h:`${ICO.ch} ${TX("ชาร์จ")}${mn}`,t:nm+TX('ท่าถัดไปแรง ×2! เตรียมโล่')}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function ghostDeck(r,h,size,boost){const d=['mercury','mercury','sedna','sedna','ceres'];while(d.length<size)d.push(wpick(r,IDS,k=>{const c=CARDS[k];return(c.role==='atk'?.4+h.aggr:c.role==='def'?1.4-h.aggr:.6)*(c.r===3?boost*.35:c.r===2?boost:c.r===1?.7:1)}));return d}
-function autoBattle(a,b,r){const A=mkF(a.n,40,a.deck,r),B=mkF(b.n,40,b.deck,r);A.h=a.h;B.h=b.h;
- for(let t=0;t<30;t++){ghostPrep(A,r);ghostExec(A,B,r);endTurn(A);if(B.hp<=0)return true;ghostPrep(B,r);ghostExec(B,A,r);endTurn(B);if(A.hp<=0)return false}return A.hp/A.max>=B.hp/B.max}
+
 // ----- run state -----
 let S={screen:'title'};const app=document.getElementById('app');
 const blankRun=hp=>({hp,max:hp,deck:[],room:0,path:['fight',null,null,'ghost',null,null,'boss'],opts:{},score:0,parts:[],st:{atk:0,def:0,sup:0,buf:0,link:0,perf:0},plays:{},sync:0});
 const ep=()=>EPS[(S.seed||TODAY)%EPS.length];
-const MOODF=['mars','gonggong','orcus','varuna','hornet','reaper','x9','goliath','raven'],BOSSF=['io','ariel'];
+const BOSSF=['io','ariel'];
 const bossArt=()=>S.camp&&S.f&&S.f.opt&&S.f.opt.face&&S.f.type==='boss'&&BOSSF.includes(S.f.opt.face)?S.f.opt.face:null;
 const foeArt=foe=>{const b=bossArt();return b?['boss'+b,`art/foes/${b}boss.webp`]:foe.pat?['foe'+foe.m.id,foeSrc(foe.m)]:['echo'+foe.face,heroSrc(foe.face,{tint:1,px:512})]};
-const moodMap=()=>{const F=S.f;if(!F)return null;const b=bossArt(),id=b?b+'boss':F.foe.m&&MOODF.includes(F.foe.m.id)?F.foe.m.id:null;if(!id)return null;const o={};['angry','sneer','dazed','lunge'].forEach(k=>{if(!(MOODX[id]||[]).includes(k))o[k]=`art/foes/${id}_${k}.webp`});return o};
+
 /* TUM 12 Dec (fb 1): these mood pictures repaint the body (Reaper turns from green to red, Raven from violet to red), so players think a new enemy appeared. They keep their own body; the red glow around it still says "angry" */
-const MOODX={reaper:['angry','lunge'],raven:['angry','lunge']};
+
 // NOVA avatar portrait for her lines; mood = 3rd item of the line (art/nova/<mood>.webp)
 const NOVA_MOODS=['friendly','flustered','shocked','happy','panic','confused','scheming','thinking','crying','annoyed','error','worried','glitch','dizzy','thumbsup'];
-function capAv(id,m){return`<div class="novaav capav c-${id} m-${m||'ready'}"><img src="${avSrc(id,m||'ready')}" alt="" draggable="false"></div>`}
+
 function novaAv(m){m=NOVA_MOODS.includes(m)?m:'friendly';return`<div class="novaav m-${m}"><img src="art/nova/${m}.webp" alt="NOVA" draggable="false"><i></i></div>`}
 // v67: one purple whisper line before fights with controlled crew / brainwashed bosses (story/echoes-of-lumen-script-v2.md §3)
-function whisper(){const F=S.f;if(!F||S.isTut||!S.camp||window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';const wl=WHISPER[Math.floor(Math.random()*WHISPER.length)];d.textContent=TX(wl);voPlay(wl);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+function whisper(){const F=S.f;if((!F||S.isTut||!S.camp)||typeof document==='undefined'||!document.body||!document.body.appendChild)return;const pl=PLANETS[(S.run||{}).pi];if(!((F.opt&&F.opt.crew)||(F.type==='boss'&&pl&&pl.wh)))return;const d=document.createElement('div');d.className='whisper';const wl=WHISPER[Math.floor(Math.random()*WHISPER.length)];d.textContent=TX(wl);voPlay(wl);document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
 // v70 voice-over: plays the recorded English line for a Thai source line (VO in js/story.js), on top of any language's text
 /* TUM 15 Dec (voice lines missing on phones from the planet-1 boss on): each line used to be a NEW <audio> element started from
    code. Phones (iOS Safari above all) only let a new <audio> play right after a tap, so lines that start on their own were dropped
@@ -291,13 +254,13 @@ function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a|
  return VOP[id]||(VOP[id]=fetch(voUrl(id)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[id]=buf)).catch(e=>{delete VOP[id];throw e}))}
 /* TUM 16 Dec (iPhone): pictures a screen is about to show are fetched + decoded ahead, so a new crew member / story actor appears
    the moment the screen opens instead of after a short black gap. Keeps the last 80 Image objects so the decoded copy stays warm. */
-const IMW=new Map();function imWarm(src){if(!src||window.__auto||typeof Image==='undefined')return;src=String(src).split('#')[0];if(IMW.has(src))return;const i=new Image();i.decoding='async';i.src=src;IMW.set(src,i);try{i.decode&&i.decode().catch(()=>{})}catch(e){}if(IMW.size>80)IMW.delete(IMW.keys().next().value)}
+const IMW=new Map();function imWarm(src){if((!src)||typeof Image==='undefined')return;src=String(src).split('#')[0];if(IMW.has(src))return;const i=new Image();i.decoding='async';i.src=src;IMW.set(src,i);try{i.decode&&i.decode().catch(()=>{})}catch(e){}if(IMW.size>80)IMW.delete(IMW.keys().next().value)}
 function crewWarm(id){if(!id||!CARDS[id])return;imWarm(heroImg(id));imWarm(heroImg(id,{full:1}))}
 function storyWarm(lines){(lines||[]).forEach(l=>{const w=l&&l[0];if(!w||typeof w!=='string')return;if(w==='c37'){imWarm('art/heroes/c37_half.webp');imWarm('art/heroes/c37_half_blink.webp')}else crewWarm(w);try{if(typeof AVM!=='undefined'&&AVM[w]&&l[2]&&typeof l[2]==='string')imWarm(avSrc(w,l[2]))}catch(e){}})}
-function voPre(lines){try{storyWarm(lines)}catch(e){}if(typeof VO==='undefined'||P.mute||window.__auto||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
+function voPre(lines){try{storyWarm(lines)}catch(e){}if((typeof VO==='undefined'||P.mute)||!ac())return;(lines||[]).forEach(l=>{const id=l&&VO[l[1]];if(id)voLoad(id).catch(()=>{})})}
 function voStop(){const a=voPlay.au;voPlay.au=null;if(a){try{a.pause()}catch(e){}}}
 function voEl(id,h){if(typeof Audio==='undefined'){h.ended=true;return voLog(id,false,'no Audio')}try{const el=h.el=new Audio(voUrl(id));el.volume=.95;el.onended=()=>{h.ended=true};el.onerror=()=>{h.ended=true;voLog(id,false,'file error')};const p=el.play();if(p&&p.then)p.then(()=>voLog(id,true,'audio'),e=>{h.ended=true;voLog(id,false,'blocked: '+(e&&e.name||e))});else voLog(id,true,'audio')}catch(e){h.ended=true;voLog(id,false,String(e))}}
-function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute||window.__auto)return;const id=VO[txt],a=ac();
+function voPlay(txt){voStop();if(typeof VO==='undefined'||!VO[txt]||P.mute)return;const id=VO[txt],a=ac();
  /* h looks like an <audio> to callers (sAutoT reads .ended / .paused; voStop calls .pause()) */
  const h=voPlay.au={id,paused:false,ended:false,src:null,el:null,pause(){this.paused=true;try{this.src&&this.src.stop()}catch(e){}try{this.el&&this.el.pause()}catch(e){}}};
  if(!a)return voEl(id,h);
@@ -315,20 +278,18 @@ function story(lines,then){if(!lines||!lines.length)return then();voPre(lines);S
 function newRun(seed,practice){const r=R(seed,1),run=blankRun(50);run.deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice();
  {run.field=null}
  [1,2,4,5].forEach(i=>run.opts[i]=shuffle(R(seed,100+i),['fight','elite','rest','chest']).slice(0,2));S={screen:'map',seed,practice,run,log:[],rift:1};story([CHOICE],()=>{S.screen='map';render()})}
-function warmFight(){if(window.__auto||!FX.prewarm||!S.f)return;const ids=[...new Set((S.f.p.deck.length?S.f.p.deck:S.f.p.hand).concat(S.f.p.hand))];FX.prewarm(ids.map(id=>['cut'+id,heroSrc(id,{px:512,nobg:1})]));try{window.AIA&&AIA.prep&&AIA.prep(ids)}catch(e){}/* v88: reward + MVP pictures, fetched and decoded during the fight */setTimeout(()=>{if(S.screen==='fight')rwWarm()},2500)}
-function missionStart(){const F=S.f;if(window.__auto||S.isTut||!F||!['boss','elite','ghost'].includes(F.type)||typeof document==='undefined'||!document.body.appendChild)return;const foe=F.foe,boss=F.type==='boss',d=document.createElement('div');
- d.className='mstart '+(boss?'boss':'');d.innerHTML=`<div class="msband"><small>${boss?'WARNING · BOSS BATTLE':'ELITE BATTLE'}</small><b>MISSION START</b><span>${EL.badge(foe.el)} ${E(foe.name)}${EL.cur?` ${TX("· สนาม")}${ELEM[EL.cur].f} ${ELEM[EL.cur].i}`:''}</span></div>`;document.body.appendChild(d);S.busy=true;SFX.banner();setTimeout(()=>{d.remove();S.busy=false;render()},1700)}
+
+
 // v41: tutorial Part 2/3 = short briefings inside real fights, unlocked by fights won
 // v59 (TUM): the old coach box (Part 2/3) is gone. Part 2 (LINK recipes/COMBO) is outdated; Part 3 moved to picture cards ('fever').
-function lesCheck(){const F=S.f;if(!F||S.isTut||window.__auto)return;S.les=null;const tp=P.tutP||0,fw=P.fw||0,boss=F.type==='boss';
- if(tp<3&&(fw>=3||boss)){P.tutP=3;saveP();setTimeout(()=>S.f===F&&tutShow('fever'),1500)}}
-function lesBox(){const L=LES[S.les.p],n=L.s.length,i=S.les.i,st=L.s[i],last=i>=n-1;return`<div class="coach lesbox">${heroArt('ceres')}<div><small class="tstep">${TX(L.h)} · ${i+1}/${n}</small>${TX(st.t)}<div class="row">${st.try?`<button class="btn main sm" data-a="lestry">${TX('ลองตัดผนึก ✂')}</button>`:''}<button class="btn ${st.try?'':'main'} sm" data-a="lesnext">${last?TX('เริ่มสู้ ▶'):TX('เข้าใจแล้ว ▶')}</button></div></div></div>`}
-function startFight(){{const pl=S.run&&PLANETS[S.run.pi];if(S.f&&S.f.type==='boss'&&pl&&!S.isTut)voPre(pl.win)}/* boss win scene: voices fetched during the fight */if(HOARD&&S.f&&!window.__auto){if(S.isTut)return hoardTut();whisper();return hoardFight()}whisper();if(S.f)gunReset();if(S.f&&!S.isTut)hintGate();if(S.f&&!S.isTut)setTimeout(()=>S.screen==='fight'&&gag('start',.5),2600);if(S.f&&!S.isTut&&unlStage()>=1&&!(P.tips&&P.tips.gun2)){/* v90 ladder: the gun is introduced in the 2nd real fight */P.tips=P.tips||{};P.tips.gun2=1;saveP();setTimeout(()=>S.screen==='fight'&&bigText('🔫 '+gunHow(),'gold',TX('จุดเรืองแสง ×3')),1600)}if(S.f)S.f.mv=Math.random()<.5?'battle':'rush';initClock();lesCheck();if(S.unlBrk){S.unlBrk=0;setTimeout(()=>bigText(TX('ปลดล็อกเกจมึน!'),'gold',TX('โจมตีให้เกจมึนเต็ม ศัตรูจะมึนและโดนแรงขึ้น')),900)}warmFight();missionStart();if(S.f&&!S.isTut)afxIntro(S.f);if(S.f)sqIntro(S.f);S.screen='fight';render();if(!S.isTut)setTimeout(()=>S.screen==='fight'&&bark(deckHero(),pickL(S.f.type==='boss'?BARK.boss:S.f.type==='ghost'?BARK.ghost:BARK.start)),700);Promise.resolve(FX.setFoe(...foeArt(S.f.foe))).then(()=>FX.setMoods(moodMap()));MUS.start(musKind())}
-function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',tut:0,isTut:true,seed:0,practice:true,run:blankRun(40)};S.run.sync=50;
- const p=mkF(TX('คุณ'),40,[],r);p.lv=lvl;p.hand=['mercury','mercury','sedna','ceres'];p.ch=[1,1,1,1];p.en=5;p.hmax=HAND;p.draw=['sedna','mercury','ceres','quaoar','mercury','sedna','mercury','ceres','sedna','mercury','quaoar','mercury'];
+
+
+function startFight(){{const pl=S.run&&PLANETS[S.run.pi];if(S.f&&S.f.type==='boss'&&pl&&!S.isTut)voPre(pl.win)}/* boss win scene: voices fetched during the fight */if(!S.f)return;if(S.isTut)return hoardTut();whisper();return hoardFight()}/* 20 Dec 2026: the card-fight start (hand, gun, QTE clock) was removed; every fight is the Star Hoard frame */
+function startTutorial(){EL.cur=null;const r=R(1,1);S={screen:'fight',isTut:true,seed:0,practice:true,run:blankRun(40)};
+ const p=mkF(TX('คุณ'),40,[],r);
  const foe=mkF(TUTFOE.n,TUTFOE.hp,[],r);foe.pat=TUTFOE.pat;foe.pi=0;foe.m=TUTFOE;foe.brk=0;foe.bmax=3;foe.base=7;S.f={p,foe,type:'fight',r,turn:1};S.log=[TX('บทเรียน: เจอหุ่นฝึกซ้อม')];story(TUTSTORY,startFight)}
 function mkMob(m,sc,r){const k=1.2+sc*.12,foe=mkF(m.n,Math.round(m.hp*k),[],r);foe.m=m;foe.pat=m.pat.map(x=>({...x,a:x.a&&Math.round(x.a*(1.35+sc*.08)),d:x.d&&Math.round(x.d*k)}));foe.pi=0;if(MOVES[m.id]){foe.mvs=MOVES[m.id];foe.ka=1.35+sc*.08;foe.kd=k;foe.q=[]}return foe}
-function foeFin(foe,type,run){if(!UNL().brk&&type!=='elite'&&type!=='boss')foe.bmax=-1;if(S.camp&&lrnPl()&&type!=='boss')foe.bmax=-1;if(type==='elite'&&S.camp&&!P.camp.seenEl){P.camp.seenEl=1;S.unlBrk=1}foe.brk=0;foe.bmax=foe.bmax===-1?0:{fight:8,elite:10,ghost:10,boss:11}[type];foe.base=FOEBASE[type];foe.hp=foe.max=Math.round(foe.max*HPM*(S.camp?run.em||1:1));if(S.camp)foe.dmM=Math.pow(run.em||1,.8);{const B=window.__BAL||BAL;foe.hp=foe.max=Math.round(foe.max*((B.h||{})[type]||1));foe.dmM=(foe.dmM||1)*((B.d||{})[type]||1)*(S.camp?1+(B.r||0)*(run.pi||0):1)*(S.camp&&type==='fight'&&lrnPl()?(B.l||1):1);const tr=S.camp&&PLANETS[run.pi]&&PLANETS[run.pi].trim;if(tr){const q=tr[type]||tr.all;if(q){foe.hp=foe.max=Math.round(foe.max*q[0]);foe.dmM*=q[1]}}/* v84: per-planet [HP, dmg] trim by room type, tuned with the bot */}if(MULT){foe.hp=foe.max=Math.round(foe.max*MC_K*(MC_TK[type]||1)*(S.camp&&(run.pi||0)>0?MC_PL:1))}foe.arm=foe.armMax=S.camp&&!(lrnPl()&&type!=='boss')?({elite:3,ghost:3,boss:5}[type]||0):0;}
+function foeFin(foe,type,run){if(!UNL().brk&&type!=='elite'&&type!=='boss')foe.bmax=-1;if(S.camp&&lrnPl()&&type!=='boss')foe.bmax=-1;if(type==='elite'&&S.camp&&!P.camp.seenEl){P.camp.seenEl=1;S.unlBrk=1}foe.brk=0;foe.bmax=foe.bmax===-1?0:{fight:8,elite:10,ghost:10,boss:11}[type];foe.base=FOEBASE[type];foe.hp=foe.max=Math.round(foe.max*HPM*(S.camp?run.em||1:1));if(S.camp)foe.dmM=Math.pow(run.em||1,.8);{const B=window.__BAL||BAL;foe.hp=foe.max=Math.round(foe.max*((B.h||{})[type]||1));foe.dmM=(foe.dmM||1)*((B.d||{})[type]||1)*(S.camp?1+(B.r||0)*(run.pi||0):1)*(S.camp&&type==='fight'&&lrnPl()?(B.l||1):1);const tr=S.camp&&PLANETS[run.pi]&&PLANETS[run.pi].trim;if(tr){const q=tr[type]||tr.all;if(q){foe.hp=foe.max=Math.round(foe.max*q[0]);foe.dmM*=q[1]}}/* v84: per-planet [HP, dmg] trim by room type, tuned with the bot */};foe.arm=foe.armMax=S.camp&&!(lrnPl()&&type!=='boss')?({elite:3,ghost:3,boss:5}[type]||0):0;}
 /* TUM 15 Dec: never the same enemy in back-to-back fights. run.lf = {i: room, prev: ids of the fight before room i, cur: ids met in room i}.
    Re-entering the same room (retry / reload) reuses prev, so the seeded pick stays the same. */
 function foeNoRep(run,i){const L=run.lf||{};return(L.i===i?L.prev:L.cur)||[]}
@@ -338,16 +299,16 @@ function plMobs(run){const p=S.camp&&run&&!run.train&&PLANETS[run.pi],x=(p&&p.mo
 function pickFresh(r,L,ex){const f=L.filter(m=>!ex.includes(m.id));return pick(r,f.length?f:L)}
 function enterRoom(type,opt){opt=opt||{};const run=S.run,i=run.room,sc=S.camp?Math.min(8,Math.round(i*.65+(run.pi||0)*2)):i;run.path[i]=type;
  if(type==='rest'){S.rb=rbPick(-1);S.screen='rest';return render()}
- if(type==='chest'&&HOARD&&S.trial){/* TUM 16 Dec: Trial free supply = 1 free Star Chip, no crew */S.hres=null;S.gateOk=null;S.rrN=0;S.free=true;S.hch=hChipOpts();S.screen='hchip';SFX.rare();return render()}
+ if((type==='chest')&&S.trial){/* TUM 16 Dec: Trial free supply = 1 free Star Chip, no crew */S.hres=null;S.gateOk=null;S.rrN=0;S.free=true;S.hch=hChipOpts();S.screen='hchip';SFX.rare();return render()}
  if(type==='chest'){S.rew=rewardOpts('chest');S.screen='reward';S.free=true;SFX.rare();return render()}
  const r=R(S.seed,200+i);let foe;
  if(type==='fight'||type==='elite'){const pf=S.camp&&!run.train&&PLANETS[run.pi]&&PLANETS[run.pi].foes,xp=pf&&pf[type],xf=xp&&PLFOES[xp[0]];const ex=foeNoRep(run,i);foe=mkMob(opt.mob||(xf&&!ex.includes(xf.id)&&r()<xp[1]?xf:pickFresh(r,type==='elite'?ELITES:plMobs(run),ex)),sc,r)}
  else{const boss=type==='boss',g=opt.face?{n:opt.name,h:{aggr:boss?.7:.55,linky:boss?.9:.7}}:boss?{n:TX('แชมป์เมื่อวาน ')+pick(r,GP).n,h:{aggr:.6+r()*.25,linky:.9}}:pick(r,GP);
-  foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);if(opt.face&&!foe.deck.includes(opt.face))foe.deck[0]=opt.face;ghostPrep(foe,r)}
- foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=MULT||HOARD||!UNL().el;foeFin(foe,type,run);
+  foe=mkF(opt.face?g.n:TX('เอคโค่ของ ')+g.n,(boss?80:50)+(S.camp?(run.pi||0)*15+(boss?0:sc*3):0),ghostDeck(r,g.h,boss?11:9,boss?.5:.12+(S.camp?sc*.03:0)),r);foe.h=g.h;foe.hs=boss?4:3;foe.face=opt.face||wpick(r,foe.deck,k=>CARDS[k].r+.2);}
+ foe.el=foe.m?foe.m.el:CARDS[foe.face]&&CARDS[foe.face].el;EL.cur=null;EL.off=true;foeFin(foe,type,run);
  const foes=sqBuild(type,foe,opt,run,i,sc);if((type==='fight'||type==='elite')&&!opt.mob)foeNoRepSet(run,i,foes);
- const p=mkF(TX('คุณ'),run.max,run.deck,R(S.seed,500+i));p.hp=run.hp;p.lv=lvl;
- S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};if(foes.length>1){S.f.foes=foes;S.f.tg=0}S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];p.hmax=HAND;p.ch=[];p.str=run.atk||0;if(run.sync>20)run.sync=20;drawN(p,HAND,S.f.r);p.en=1;p.ch=p.ch.map(()=>0);
+ const p=mkF(TX('คุณ'),run.max,[],R(S.seed,500+i));p.hp=run.hp;
+ S.f={p,foe,type,r:R(S.seed,600+i),turn:1,opt};if(foes.length>1){S.f.foes=foes;S.f.tg=0}S.log=[`${TX("ห้อง")} ${i+1}${TX(": เจอ")} ${foe.name}`];
  if(opt.pre)story(opt.pre,startFight);else if(S.camp||S.rift)startFight();else if(type==='ghost')story(ep().ghost,startFight);else if(type==='boss')story(ep().boss,startFight);else startFight()}
 
 // ----- v13 phase 4: campaign (star map, oxygen, clones) -----
@@ -373,7 +334,7 @@ const HEAT_K=['chain','tri','onesword','noshield','free','gunner','hourglass'],H
 const runD=run=>{const h=((run&&run.heat)||[]).length,D=DIFF[(run&&run.dif)||0];return h?{n:'HEAT '+h,e:D.e*(1+HEAT_E*h),l:D.l*(1+HEAT_L*h),c:'#ff7a3d'}:D};
 const heatSel=pi=>P.camp.clear.includes(PLANETS[pi].id)?(P.heatSel||[]).filter(k=>HEAT_K.includes(k)):[];
 const difMax=pi=>{const id=PLANETS[pi].id,C=P.camp;return C.hard.includes(id)?2:C.clear.includes(id)?1:0};
-const teamHP=deck=>HOARD?hPmax():HX*(50+Math.min(20,P.camp.frag*2)+P.ship.med*5+(NOMETA?0:[...new Set(deck)].reduce((a,id)=>a+((P.gear[id]||{}).a||0)*2+Math.floor(lvl(id)/5),0)));
+const teamHP=deck=>hPmax();
 const recBP=(pi,d)=>NOMETA?0:Math.round(9000*GM*Math.pow(1.4,pi)*DIFF[d].e/100)*100;
 const SHIP={o2:['ถังออกซิเจน','O₂ สูงสุด +10 ต่อระดับ','🫧'],med:['ห้องพยาบาล','HP เริ่มต้น +5 ต่อระดับ','✚'],slv:['เครื่องเก็บซาก','Galaxy Coin +10% ต่อระดับ','🪙']},SHIPMAX=5,SHIPC=[80,160,300,500,800];
 const gearCost=n=>({scrap:Math.round(15*Math.pow(n+1,1.6)),cry:n>=4?n-3:0});const GEARMAX=10;
@@ -382,11 +343,11 @@ const canPay=c=>P.mat.scrap>=c.scrap&&P.mat.cry>=(c.cry||0);const pay=c=>{P.mat.
 function gearUp(id,k){if(NOMETA)return SFX.deny();const g=P.gear[id]||(P.gear[id]={a:0,c:0}),n=g[k]||0;if(n>=GEARMAX)return SFX.deny();const c=gearCost(n);if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);g[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
 function shipUp(k){const n=P.ship[k]||0;if(n>=SHIPMAX)return SFX.deny();const c={scrap:SHIPC[n]};if(!canPay(c)){SFX.deny();S.msg=TX('วัตถุดิบไม่พอ');render();return hw('deny')}pay(c);P.ship[k]=n+1;S.msg=null;saveP();SFX.lvup();render();hw('up')}
 const hw=k=>{if(window.HEWIE)setTimeout(()=>HEWIE.react(k),0)};
-const matChips=()=>`<span class="chip gold">${GCI} ${TX("Galaxy Coin")} ${P.mat.scrap.toLocaleString()}</span><span class="chip cry">${GEM} ${TX("Stellar Crystal")} ${P.mat.cry}</span>`;
+
 function campStart(pi,o){o=o||{};const C=P.camp,pl=PLANETS[pi],dif=Math.min(o.dif||0,difMax(pi)),train=o.train&&C.clear.includes(pl.id)?o.train:null;if(!planetOpen(pi)&&!(o.dev&&devStarOk(pi)))return SFX.deny();EL.cur=null;
  const seed=Math.floor(Math.random()*1e8),deck=(deckOk(P.deck)?P.deck:DEF_DECK).slice(),run=blankRun(teamHP(deck));
  run.deck=deck;if(!train&&!(pi===0&&!((P.camp&&P.camp.clear)||[]).includes(PLANETS[0].id)))run.deck.push(BF_IDS[Math.floor(Math.random()*BF_IDS.length)]);/* v59: 1 Buff card ★ per run after the learning planet */run.path=Array(10).fill(null);run.field=null;run.pi=pi;run.dif=0;run.heat=train?[]:heatSel(pi);run.train=train;run.em=(NOMETA?1+.15*pi:GM*Math.pow(1.4,pi))*runD(run).e;if(run.heat.includes('free')){run.max=run.hp=Math.ceil(run.max/2)}run.o2max=100+10*P.ship.o2;run.o2=run.o2max;run.G=genMap(seed,pi,train);run.at=null;run.trail=[];run.loot={scrap:0,cry:0};run.xp0={};deck.forEach(id=>run.xp0[id]=P.xp[id]||0);
- S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(o.quick)return campQuick();if(train){S.screen='cmap';return render()}story(first&&!(pi===0&&P.camp.op2)||window.__auto?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
+ S={screen:'cmap',seed,practice:false,camp:{pi},run,log:[]};const first=!C.seen[pl.id];C.seen[pl.id]=1;saveP();if(o.quick)return campQuick();if(train){S.screen='cmap';return render()}story((first&&!(pi===0&&P.camp.op2))?pl.intro:pl.intro.slice(0,1),()=>{S.screen='cmap';render()})}
 /* TUM 16 Dec (2-Sec Retry): ENTER on MISSION FAILED starts the new run and walks straight into floor 1's fight. Same rules as a normal start
    (new map, full O₂, one O₂ step for the door); only the planet intro line and the map stop are skipped. Floor 1 is always 2 fight doors:
    take the one that keeps the most floor-2 routes open (first on a tie). */
@@ -405,20 +366,20 @@ function enterNode(k,j){const run=S.run,pl=PLANETS[run.pi];if(!canGo(k,j)){SFX.d
 function campWin(type){const run=S.run,F=S.f,o=F.opt||{},D=runD(run),tm=run.train==='mat'?2:1,xm=run.train==='xp'?2:1;
  const sc=Math.round({fight:15,elite:30,ghost:25,boss:70}[type]*D.l*(1+.1*P.ship.slv)*tm),cr=Math.round(({elite:1,ghost:1,boss:3}[type]||0)*D.l*tm),xp=Math.round({fight:8,elite:14,ghost:14,boss:30}[type]*D.l*(1+.1*P.ship.trn)*xm);
  P.mat.scrap+=sc;P.mat.cry+=cr;run.loot.scrap+=sc;run.loot.cry+=cr;[...new Set(run.deck)].forEach(id=>{if(P.own[id])P.xp[id]=(P.xp[id]||0)+xp});S.loot={sc,cr,xp};if(isFinite(F.lim)){const g=Math.ceil(Math.max(0,F.lim-F.time)/6);if(g){run.o2=Math.min(run.o2max||100,run.o2+g);S.log.push(`O₂ +${g} · ${TX('ชนะเร็ว')}`)}}
- if(HOARD&&o.gate){const ok=(F.hT||0)<=HGATE;run.o2=Math.min(run.o2max||100,run.o2+(ok?25:10));S.gateOk=ok}else{if(o.gate&&!F.od)run.o2=Math.min(run.o2max||100,run.o2+20);S.gateOk=o.gate?!F.od:null}
- if(HOARD){/* UI-04: real stats of this fight for the result strip / PLANET CLEAR rank */S.hres={T:+F.hT||0,st:F.hst||{},hp:F.p.hp,max:F.p.max,type};if(type==='boss')run.bres=S.hres}
+ if(o.gate){const ok=(F.hT||0)<=HGATE;run.o2=Math.min(run.o2max||100,run.o2+(ok?25:10));S.gateOk=ok}else{if(o.gate&&!F.od)run.o2=Math.min(run.o2max||100,run.o2+20);S.gateOk=o.gate?!F.od:null}
+ {/* UI-04: real stats of this fight for the result strip / PLANET CLEAR rank */S.hres={T:+F.hT||0,st:F.hst||{},hp:F.p.hp,max:F.p.max,type};if(type==='boss')run.bres=S.hres}
  if(o.crew){P.own[o.face]=(P.own[o.face]||0)+1;P.camp.crew++;syncLog();S.rescued=o.face}
  saveP()}
 function campFinish(alive){const run=S.run,C=P.camp,pl=PLANETS[run.pi];if(S.done)return;S.done=true;EL.cur=null;
  S.growth=[...new Set(run.deck)].filter(id=>P.own[id]).map(id=>{const x0=run.xp0[id]||0;P.xp[id]=(P.xp[id]||0)+(run.plays[id]||0)+(alive?20:0);const cur=P.xp[id];P.xp[id]=x0;const before=lvl(id);P.xp[id]=cur;return{id,gain:cur-x0,before,after:lvl(id)}});if(NOMETA)S.growth=[];
- let lines;if(run.train)lines=[];else if(alive){const d=Math.max(run.dif||0,(run.heat||[]).length>=4?2:(run.heat||[]).length>=2?1:0);S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);if(!CARDS[pl.boss].cpt)P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;const dn=C.clone-37;/* TUM 16 Dec (2-Sec Retry): the death scene plays in full only on the first death; later deaths go straight to MISSION FAILED, a milestone line plays once (3rd / 10th death) */lines=dn<=1||window.__auto?DEATH.concat(dn>=10?DEATH3:dn>=3?DEATH2:[]):dn===3?DEATH2:dn===10?DEATH3:[]}
+ let lines;if(run.train)lines=[];else if(alive){const d=Math.max(run.dif||0,(run.heat||[]).length>=4?2:(run.heat||[]).length>=2?1:0);S.firstClear=!C.clear.includes(pl.id);if(S.firstClear){if(!C.clear.length)S.unlMain=1;C.clear.push(pl.id);if(!CARDS[pl.boss].cpt)P.own[pl.boss]=(P.own[pl.boss]||0)+1;const cq=CPT_IDS.find(k=>CARDS[k].pl===pl.id);if(cq&&!P.own[cq]){P.own[cq]=1;S.newCap=cq}else S.newCap=null}if(d>=1&&!C.hard.includes(pl.id))C.hard.push(pl.id);if(d>=2&&!C.night.includes(pl.id))C.night.push(pl.id);lines=S.firstClear?pl.win:[]}else{C.clone++;C.frag++;const dn=C.clone-37;/* TUM 16 Dec (2-Sec Retry): the death scene plays in full only on the first death; later deaths go straight to MISSION FAILED, a milestone line plays once (3rd / 10th death) */lines=(dn<=1)?DEATH.concat(dn>=10?DEATH3:dn>=3?DEATH2:[]):dn===3?DEATH2:dn===10?DEATH3:[]}
  P.runs=(P.runs||0)+1;saveP();S.alive=alive;if(!run.train)pendSave();story(lines,()=>{S.screen='cend';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
 const VER=()=>Math.max(1,(P.camp.clone||37)-36);// v67: the player is always No.37; deaths count up the Version
 const cRep=t=>String(t).replace(/\{n\}/g,P.camp.clone).replace(/\{v\}/g,VER()).replace(/\{d\}/g,P.camp.clone-1).replace(/\{x\}/g,VER()+1).replace(/\{p\}/g,2+((S.seed||7)%35));
 const NICO={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],event:['✉','เหตุการณ์'],rest:['✚','จุดพัก'],crew:['★','ลูกเรือ'],gate:['⏱','ประตูเวลา'],boss:['⬢','บอส']};
 const campHead=()=>{const run=S.run,pl=PLANETS[run.pi],ec=ELEM[pl.el];return`<section class="chead" style="--ec:${ec.c}"><div class="row"><b class="cpl">${ec.i} ${E(TX(pl.n))}</b><span class="sub">${E(TX(pl.sub))}</span><span class="sp"></span><span class="chip">${TX("หมายเลข 37")} · V${VER()}</span></div>
- <div class="cstats o2-${run.train?'ok':o2Tier(run)}"><span class="o2" title="${TX('ออกซิเจน: ทุกก้าวใช้')} ${O2STEP}">🫧 O₂ <b>${Math.min(run.o2,run.o2max||100)}</b>${o2Over(run)?`<em class="o2ov">+${o2Over(run)}</em>`:''}</span><div class="o2bar${o2Over(run)?' over':''}"><i style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div><span>HP <b>${hpPipFix(run),run.hp}/${run.max}</b>${HOARD?hPips(run.hp,run.max):''}</span>${HOARD?'':`<span>SYNC <b>${run.sync}%</b></span>`}<span>${TX("ชั้น")} <b>${run.at?run.at[0]+1:0}/${run.G.length}</b></span><span class="chip" style="--dc:${runD(run).c}">${run.train?TX('เขตฝึกวัตถุดิบ'):runD(run).n}</span></div></section>`};
-const capJoin=id=>`<div class="rescue capj" style="--rc:${RAR[4][1]}">${heroArt(id)}<div><b>👑 ${TX('กัปตันเข้าร่วมทีม!')}</b> ${E(CARDS[id].n)} <span class="chip gold">CPT</span><div class="sub">${E(TX(CPTK[id].t))}</div><div class="sub">"${E(TX(CARDS[id].q))}"</div></div></div>`;
+ <div class="cstats o2-${run.train?'ok':o2Tier(run)}"><span class="o2" title="${TX('ออกซิเจน: ทุกก้าวใช้')} ${O2STEP}">🫧 O₂ <b>${Math.min(run.o2,run.o2max||100)}</b>${o2Over(run)?`<em class="o2ov">+${o2Over(run)}</em>`:''}</span><div class="o2bar${o2Over(run)?' over':''}"><i style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div><span>HP <b>${hpPipFix(run),run.hp}/${run.max}</b>${hPips(run.hp,run.max)}</span>${''}<span>${TX("ชั้น")} <b>${run.at?run.at[0]+1:0}/${run.G.length}</b></span><span class="chip" style="--dc:${runD(run).c}">${run.train?TX('เขตฝึกวัตถุดิบ'):runD(run).n}</span></div></section>`};
+
 const mcCard=(g,k)=>{const c=CARDS[g.id],up=g.after>g.before,src=heroImg(g.id);return`<div class="mcc r${c.r} ${up?'up':''}" style="--rc:${RAR[c.r][1]};--k:${k}"><b class="mcn">${E(c.n)}</b><div class="mcp">${src?`<img src="${src}" alt="">`:heroArt(g.id)}${up?`<i class="mcsh"></i>${Array.from({length:7},(_,j)=>`<i class="mcsp" style="--x:${(j*37+11)%90+5}%;--y:${(j*53+7)%70+5}%;--d:${(j*.31).toFixed(2)}s"></i>`).join('')}`:''}<span class="mcx">EXP +${g.gain}</span>${up?`<b class="mcl">LEVEL UP!</b><b class="mclv">Lv${g.before} <i>→</i> <em>Lv${g.after}</em></b>`:`<b class="mclv"><em>Lv${g.after}</em></b>`}<div class="mcs">${up?statLine(g.id,g.before,g.after):''}</div><i class="mcb"><u style="width:${(xpBar(g.id)*100).toFixed(0)}%"></u></i></div>${up&&c.q?`<p class="mcq">"${E(c.q)}"</p>`:''}</div>`};
 // v57 O₂ stakes: 10 floors x O2STEP > starting 100, so the route must pick up O₂ (time gate +20, rest +15, fast wins, events) or pay HP on every empty step
 let O2HURT=8*HX;/* Star Hoard: 1 HP pip (set in 39s-hoard.js) */
@@ -431,7 +392,7 @@ const o2Plan=run=>{const n=run.G.length-(run.at?run.at[0]+1:0),free=Math.floor((
 const o2Fore=run=>{const f=o2Plan(run);if(!f.n)return'';return`<div class="o2fc ${f.bad?'bad':'ok'}"><b>🫧 ${TX('ถึงบอสใช้ O₂')} ${f.need}</b><span>${TX('มี')} ${run.o2}</span><em>${f.bad?`⚠ ${TX('ขาด')} ${f.bad} ${TX('ก้าว')} = HP -${f.hp} · ${TX('หา ⏱ ประตูเวลา / ✚ จุดพัก')}`:'✓ '+TX('พอถึงบอส')}</em></div>`};
 const O2BARK={warn:[['ready','O₂ เหลือครึ่งถังแล้วนะ วางเส้นทางดีๆ']],low:[['shock','O₂ ใกล้หมด! แวะประตูเวลาหรือจุดพักเถอะ'],['sweat','หายใจเริ่มติดขัดแล้ว... หาถังเติมด่วน!']],crit:[['panic','ไม่พอสำหรับก้าวหน้าแล้ว! ก้าวต่อไปจะเจ็บตัวนะ!'],['scared','ถังว่างแล้ว! ต้องเติม O₂ เดี๋ยวนี้!']],empty:[['gah','ขาดอากาศ! ทุกก้าวเสีย HP แล้ว!'],['cry','ทนอีกนิด... รีบไปถึงบอสให้ได้!']]};
 const O2HEAD={warn:'O₂ ครึ่งถัง',low:'⚠ O₂ ต่ำ',crit:'⚠ O₂ วิกฤต',empty:'☠ ขาดอากาศ'};
-function o2Fx(view){if(typeof document==='undefined'||!document.body||!document.body.appendChild||window.__auto)return;let v=document.getElementById('o2vig');if(!v){v=document.createElement('div');v.id='o2vig';document.body.appendChild(v)}
+function o2Fx(view){if(typeof document==='undefined'||!document.body||!document.body.appendChild)return;let v=document.getElementById('o2vig');if(!v){v=document.createElement('div');v.id='o2vig';document.body.appendChild(v)}
  const run=S.run,on=!!(S.camp&&run&&!run.train&&(view==='cmap'||view==='fight')),t=on?o2Tier(run):'ok';v.className=on&&O2R[t]>=2?`t-${t} v-${view}`:'';if(!on)return;
  if(view!=='cmap')return;
  if(S.o2seen!=null&&run.o2>S.o2seen){const g=run.o2-S.o2seen,b=document.querySelector('#app .o2bar');if(b){b.classList.add('gain');const f=document.createElement('i');f.className='o2up';f.textContent=`+${g} 🫧`;b.appendChild(f)}try{tone(880,.08,'sine',.05,1320);tone(1320,.1,'sine',.04,1760,.07)}catch(e){}}
@@ -466,7 +427,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 /* TUM 16 Dec: NEW CAPTAIN background = the planet she was rescued on (story art), dimmed, + role-colour rays, holo floor, CAPTAIN watermark, 45° hazard band */
 const CREV_ENV={ignis:'ignis_core',terra:'terra_nest',voltis:'voltis_tower',zephyra:'zephyra_tower'};
 function crevEnv(id){const pl=PLANETS.find(p=>p.boss===id);return pl&&CREV_ENV[pl.id]||'ark_bridge'}
-const capReveal=id=>{if(!HOARD||typeof HCR==='undefined'||!HCR[id])return capRevealOld(id);
+const capReveal=id=>{if((typeof HCR==='undefined')||!HCR[id])return capRevealOld(id);
  const src=heroImg(id,{full:1}),av=avSrc(id,'hype'),r=HCR[id],ro=HCROLE[r[0]],u=HCPT[id]||['',''];
  return`<div class="crev2" style="--rc:${ro[0]}"><div class="crev2-bg" aria-hidden="true"><i class="crev2-env" style="background-image:url(art/bg/story/${crevEnv(id)}.webp)"></i><i class="crev2-rays"></i><i class="crev2-floor"></i><b class="crev2-wm">CAPTAIN</b><i class="crev2-hz"></i></div>
  <div class="crev2-in"><div class="crev2-art">${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}</div>
@@ -481,15 +442,9 @@ const capReveal=id=>{if(!HOARD||typeof HCR==='undefined'||!HCR[id])return capRev
   <div class="crev2-btns"><button class="k-btn k-btn--primary is-ready" data-a="capset" data-id="${id}">👑 ${TX('ตั้งเป็นกัปตันเลย!')}<kbd class="k-keycap">ENTER</kbd></button><button class="k-btn k-btn--secondary" data-a="capclose">${TX('ไว้ทีหลัง')}</button></div>
   <p class="crev2-sub">${TX('เปลี่ยนกัปตันได้ทุกเมื่อที่หน้า จัดทีม & กัปตัน')}</p></section></div></div>`};
 // #14 anime-style result header: VICTORY banner, MVP heroine with a speech bubble, stat chips, expression avatars
-const vicHead=kind=>{const F=S.f,p=F&&F.p,cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',c=CARDS[mvp]||{},src=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
- const avs=[cap,'c37'].filter(Boolean).map(id=>avSrc(id,kind==='fail'?'cry':'hype')).filter(Boolean);
- return`<section class="vich ${kind}"><div class="vsl"></div><div class="vban"><b>${kind==='fail'?'DEFEAT...':kind==='clear'?'MISSION CLEAR!':'VICTORY!'}</b></div>
- <div class="vmvp">${src?`<img src="${src}" alt="">`:heroArt(mvp)}<span class="vtag">${kind==='fail'?'...':'MVP'}</span><div class="vbub">“${E(TX(c.q||''))}”<small>— ${E(c.n||'')}</small></div></div>
- ${softTipLine(F)}<div class="vstat">${p?`<span><i>PERFECT</i><b>${st.perf||0}</b></span><span><i>CHAIN</i><b>${st.link||0}</b></span>${S.isTut?'':`<span><i>RANK</i><b>${formRank(F)}</b></span>`}`:''}${F&&F.time?`<span><i>TIME</i><b>${Math.round(F.time)}s</b></span>`:''}</div>
- <div class="vavs">${avs.map((a,i)=>`<img src="${a}" style="--i:${i}" alt="">`).join('')}</div></section>`};
+
 // v50 #7: team HP shown at the top of the Victory screen, same bar style as in battle
-const vicHP=()=>{const F=S.f,p=F&&F.p;if(!p)return'';const fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f';
- return`${astTag()}<div class="vhpbar"><span class="tp-lbl">HP <b>${TX('ทีมเรา')}</b></span><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(fr*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div><span class="tp-num">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>`};
+
 const rescueBox=id=>{const k=id+':'+(S.run&&S.run.room),t=performance.now();if(S._rsK!==k){S._rsK=k;S._rsT=t}return`<div class="rescue${t-S._rsT<400?' rs-in':''}">${heroArt(id)}<div><b>${TX("ช่วยลูกเรือสำเร็จ!")}</b> ${E(rwName(id))} ${P.own[id]>1?`<span class="chip gold">★ ${TX("ดาวเพิ่ม")}</span>`:`<span class="chip gold">${TX("เข้าร่วมทีมถาวร")}</span>`}${rescueTalk(id)}</div></div>`};
 function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[id]?`<div class="rs-greet"><b>${E(rwName(cp))}:</b> ${E(TX(GREET[id]).split(CARDS[id].n).join(rwName(id)))}</div>`/* TUM 16 Dec: one spelling of each name on the victory page (the pick card/button use rwName) */:`<div class="sub">"${E(TX(RESCUE[hsh(id)%RESCUE.length]))}"</div>`;
  if(!C||!cp||P.own[id]>1)return h;const i=syncLog().indexOf(id);if(i<0)return h;
@@ -498,33 +453,27 @@ function rescueTalk(id){const C=P.camp,cp=SQUAD[id];let h=cp&&P.own[cp]&&GREET[i
  return h}
 const addScore=(l,v)=>{S.run.score+=v;S.run.parts.push([l,v])};
 function nextRoom(){const run=S.run;run.room++;S.free=false;if(run.bd&&S.trial){S.screen='map';bdArrive();return render()}if(S.camp&&run.train&&run.at&&run.at[0]===run.G.length-1)return campFinish(true);S.screen=S.camp?'cmap':'map';render()}
-const tutStep=()=>S.tut!=null?TUT[S.tut]:null;
-const addSync=v=>{const F=S.f;if(F&&F.sty&&F.sty.k==='tactician'&&S.screen==='fight')v*=F.sty.t>1?1.7:1.5;S.run.sync=Math.min(100,S.run.sync+Math.round(v))};
-function addBreak(v){const f=S.f.foe;if(f.stun||f.hp<=0||!f.bmax)return;f.brk=Math.min(f.bmax,f.brk+v*(S.f.sty&&S.f.sty.k==='blitz'?1.5:1));if(f.brk>=f.bmax){sqStun(f);f.brk=0;if(!S.isTut)f.bmax=Math.round(f.bmax*(S.f.type==='boss'?1.15:1.3));f.stun=1;f.stunT=STUN;FX.mood('dazed',STUN*1000);gag('fever');f.inc=1.5;S.f.taps=0;S.f.fmax=0;conStart(S.f);S.log.push(TX('<b>ศัตรูมึน!</b> แตะศัตรูรัวๆ · การ์ดชาร์จเร็ว 2 เท่า'));FX.breakFx();SFX.brk();bigText(TX('ศัตรูมึน!'),'gold',S.isTut?TX('แตะศัตรูรัวๆ!'):TX('เกจมึนเต็ม')+' · '+gunHow());if(!S.isTut&&S.f.p)bark(deckHero(),pickL(BARK.brk))}}
-window.__brk=v=>addBreak(v);/* test hook (layout checks) */
+
+
+
+/* test hook (layout checks) */
 // #9 + #5: the played card flies off with a USED stamp: attack cards to the enemy, shield/heal cards down into OUR HP bar, which then glows
 // ----- Trial + Practice (replaces Daily Rift). One special rule per run; 3 rules open each week. -----
 const TRULES={chain:['Chain Only','การ์ดที่ไม่ติด LINK แรงครึ่งเดียว แต่ LINK แรง ×2','🔗'],tri:['สามสี','ในมือมีการ์ดจู่โจม ปกป้อง และสนับสนุนครบเสมอ','🎨'],onesword:['ดาบเดียว','ศัตรูโจมตีเร็ว 2 เท่า แต่ปัดป้อง PERFECT ได้ +1⚡','⚔'],noshield:['ไม่มีโล่','การ์ดปกป้องใช้ไม่ได้ ต้องรอดด้วยการปัดป้องอย่างเดียว','🚫'],free:['ฟรีหมด','การ์ดทุกใบ 0⚡ แต่ HP ทีมเหลือครึ่งเดียว','🎁'],gunner:['มือปืน','กระสุนไม่จำกัด แต่การ์ดจู่โจมแรงลดครึ่ง','🔫'],hourglass:['นาฬิกาทราย','ตาเราเหลือ 3 วิ แต่ได้ +2⚡','⏳']};
 const TRK=Object.keys(TRULES),WEEK=Math.floor((Date.now()/864e5+3)/7),TRCRY=2;
 const weekRules=()=>shuffle(R(WEEK,55),TRK.slice()).slice(0,3);
-const TR=()=>(S&&S.trial)||null;
+
 // v56 Heat: the same rules can be switched on in campaign (S.run.heat); trOn() checks Trial and Heat alike
-const trOn=k=>!!(S&&(S.trial===k||(S.run&&S.run.heat&&S.run.heat.includes(k))));
+
 const trName=k=>TRULES[k]?`${TRULES[k][2]} ${TX(TRULES[k][0])}`:'';
-function trialStart(rule,prac,mob){newRun(WEEK*10+TRK.indexOf(rule)+(prac?Date.now()%9973:0),!!prac);S.trial=rule||null;S.rift=0;if(HOARD&&!prac)bdInit();/* TUM 17 Dec: Trial = dice board (25b-trial-board.js) */if(rule==='free'){S.run.max=S.run.hp=Math.ceil(S.run.max/2)}
+function trialStart(rule,prac,mob){newRun(WEEK*10+TRK.indexOf(rule)+(prac?Date.now()%9973:0),!!prac);S.trial=rule||null;S.rift=0;if(!prac)bdInit();/* TUM 17 Dec: Trial = dice board (25b-trial-board.js) */if(rule==='free'){S.run.max=S.run.hp=Math.ceil(S.run.max/2)}
  if(prac){S.prac=1;S.story=null;enterRoom(mob&&mob.elite?'elite':'fight',{mob:mob&&mob.m})}}
 // "สามสี": swap a duplicate-role card in hand for a missing role from the piles
-function triFix(p){if(!trOn('tri')||!p||!p.hand)return;for(const r of['atk','def','sup']){if(p.hand.some(id=>CARDS[id].role===r))continue;const pile=p.draw.some(id=>CARDS[id].role===r)?p.draw:p.disc,j=pile.findIndex(id=>CARDS[id].role===r);if(j<0)continue;const cnt=x=>p.hand.filter(id=>CARDS[id].role===x).length,k=p.hand.findIndex(id=>cnt(CARDS[id].role)>1);if(k<0)continue;const out=p.hand[k];p.hand[k]=pile[j];pile[j]=out;if(p.mod)delete p.mod[out];if(p.jam)delete p.jam[out]}}
-const trialView=()=>{if(HOARD)return tcView();const wk=weekRules(),clr=k=>P.trw&&P.trw[WEEK+':'+k],pr=S.prR||'',pf=S.prF||0,foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))],ts=wk.includes(S.trR)?S.trR:(wk.find(k=>!clr(k))||wk[0]);
- return`${backBar('TRIAL')}<section class="glass trial"><h2>⚑ TRIAL <small class="sub">${TX('สัปดาห์นี้')}</small></h2><p class="sub">${HOARD?TX('กระดานทอยเต๋า ทอย 2 ลูกเลือกเดิน 1 ไปหาบอส มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้'):TX('ด่านสั้น 7 ห้อง มีกฎพิเศษ 1 ข้อ เล่นได้ไม่จำกัด · ผ่านครั้งแรกของสัปดาห์ได้')} ${GEM}${TRCRY}</p>
- <div class="trg">${wk.map(k=>`<button class="trc ${clr(k)?'done':''} ${HOARD&&k===ts?'on':''}" data-a="${HOARD?'trsel':'trial'}" data-k="${k}"><i>${TRULES[k][2]}</i><b>${TX(TRULES[k][0])}</b><small>${TX(TRULES[k][1])}</small><em>${clr(k)?'✓ '+TX('ผ่านแล้ว'):GEM+TRCRY}</em></button>`).join('')}</div>${HOARD?`<button class="btn main big trgo" data-a="trial" data-k="${ts}">🎲 ${TX('เริ่มกระดานทอยเต๋า')} <small>${trName(ts)}</small></button>`:''}</section>
- <section class="glass trial"><h2>🎯 ${TX('ฝึกซ้อม')}</h2><p class="sub">${TX('สู้ไฟต์เดียว เลือกศัตรูและกฎเอง ไม่มีรางวัล ไว้ฝึก Quick Time Event (กดตามจังหวะ) และการต่อดาว')}</p>
- <div class="trchips"><button class="chip ${pr?'':'on'}" data-a="prsel" data-r="">${TX('ไม่มีกฎ')}</button>${TRK.map(k=>`<button class="chip ${pr===k?'on':''}" data-a="prsel" data-r="${k}">${trName(k)}</button>`).join('')}</div>
- <div class="trchips">${foes.map((f,i)=>`<button class="chip ${pf===i?'on':''}" data-a="prsel" data-f="${i}">${f.elite?'☠ ':''}${E(f.m.n.split(' ')[0])}</button>`).join('')}</div>
- <button class="btn ${HOARD?'':'main big'}" data-a="prgo">▶ ${TX('เริ่มฝึก')}</button></section>`};
-function trialAct(a,b){if(a==='devtbd'&&HOARD){/* Developer drawer: Trial dice board on any planet, no unlock needed */trialStart(weekRules()[0],false);bdInit(+b.p);return true}if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
+
+const trialView=()=>{{return tcView();}};
+function trialAct(a,b){if(a==='devtbd'){/* Developer drawer: Trial dice board on any planet, no unlock needed */trialStart(weekRules()[0],false);bdInit(+b.p);return true}if(bdAct(a,b))return true;const foes=[...MOBS.map(m=>({m})),...ELITES.map(m=>({m,elite:1}))];
  if(tcAct(a,b))return true;
- if(a==='trial'){const p=b.p!=null&&b.p!==''?+b.p:null;trialStart(b.k,false);if(HOARD&&p!=null)bdInit(p);return true}
+ if(a==='trial'){const p=b.p!=null&&b.p!==''?+b.p:null;trialStart(b.k,false);if(p!=null)bdInit(p);return true}
  if(a==='prsel'){if(b.r!=null)S.prR=b.r;if(b.f!=null)S.prF=+b.f;render();return true}
  if(a==='prgo'){trialStart(S.prR||null,true,foes[S.prF||0]);return true}
  return false}
@@ -546,7 +495,7 @@ const BD_CARDS={amb:{i:'☠',tag:'ซุ่มโจมตี',t:'ซุ่ม�
  box:{i:'🎁',tag:'กล่องเสบียง',t:'กล่องเสบียง',d:'ฟื้นเลือด 30% ทันที',rw:'→ ฟื้นเลือด',c:'var(--tb-gr)'}};
 /* the "?" cell is called "Random Event" (TUM 17 Dec) */
 const BD_CW={amb:3,lost:2,chal:3,box:2},BD_CHAL=5,BD_CHALMAX=5;
-const bdOn=()=>!!(typeof HOARD!=='undefined'&&HOARD&&S&&S.trial&&!S.prac&&S.run&&S.run.bd);
+const bdOn=()=>!!(S&&S.trial&&!S.prac&&S.run&&S.run.bd);
 /* Trial planet when none was picked: the furthest open planet that has a board look (TUM 17 Dec: nothing rotates weekly) */
 function bdPlanet(){const L=PLANETS.map((p,i)=>i).filter(i=>i<4&&(()=>{try{return planetOpen(i)}catch(e){return i===0}})());return L.length?L[L.length-1]:0}
 function bdInit(pio){const run=S.run,n=BD_N,r=R(S.seed,4242),pi=pio!=null&&PLANETS[pio]&&!PLANETS[pio].lock?pio:bdPlanet(),c=Array(n).fill('fight');c[0]='start';
@@ -558,7 +507,7 @@ const bdMob=(bd,i)=>{const id=bd.mob[i];return MOBS.find(m=>m.id===id)||ELITES.f
 const bdSig=()=>BD_SIG[(PLANETS[S.run.pi||0]||{}).id]||BD_SIG.ignis;
 const bdStormNow=bd=>bd.turn%BD_STORM===BD_STORM-1;/* this move is the storm move */
 const bdStormIn=bd=>BD_STORM-bd.turn%BD_STORM;
-function bdRoll(){const bd=S.run.bd,r=Math.random;bd.d=[1+Math.floor(r()*6),1+Math.floor(r()*6)];bd.sel=bd.d[0]>=bd.d[1]?0:1;bd.adj=0;bd.rolls++;bd.rollT=Date.now();if(!window.__auto)bdSnd.roll();
+function bdRoll(){const bd=S.run.bd,r=Math.random;bd.d=[1+Math.floor(r()*6),1+Math.floor(r()*6)];bd.sel=bd.d[0]>=bd.d[1]?0:1;bd.adj=0;bd.rolls++;bd.rollT=Date.now();{bdSnd.roll();}
  if(bdStormNow(bd)&&bdSig().k==='mark'&&!bd.mark.length){/* marks appear while choosing, among the cells the dice can reach */const L=[];for(let k=1;k<=6;k++){const j=bd.pos+k;if(j<bd.n&&bd.c[j]!=='start')L.push(j)}bd.mark=shuffle(r,L).slice(0,bdSig().n).sort((a,b)=>a-b);bdStormStart(bd)}}
 /* back on the board after a room (nextRoom): count PERFECT into gold stars, roll the next dice */
 function bdArrive(){const bd=S.run.bd;bd.card=null;bd.ch=0;bd.ban=null;if(!bd.d)bdRoll()}
@@ -605,7 +554,7 @@ const bdFly=sg=>sg.fx==='zap'?.25:.75;
 const bdStormDur=bd=>{const sg=bdSig();return((bd.mark.length-1)*.4+bdFly(sg)+.5)*1000};
 const bdStormRun=bd=>!!(bd.stT&&Date.now()-bd.stT<bdStormDur(bd));
 const bdHitNow=(bd,j)=>{if(!bd.stT)return true;const k=bd.mark.indexOf(j);return Date.now()-bd.stT>=(k*.4+bdFly(bdSig()))*1000};
-function bdStormStart(bd){if(window.__auto)return;bd.stT=Date.now();BDF.mets=bd.mark.map((j,k)=>({j,t0:k*.4,hit:0,snd:0}));BDF.t=0;BDF.mp=[]}
+function bdStormStart(bd){;bd.stT=Date.now();BDF.mets=bd.mark.map((j,k)=>({j,t0:k*.4,hit:0,snd:0}));BDF.t=0;BDF.mp=[]}
 /* NOVA hosts the board (TUM rule 5): one line for PC, a short ask for phone */
 function bdNova(bd,sg,dv,move){const pl=PLANETS[S.run.pi||0];let face='happy',nm='NOVA',say,ask;
  const hit=j=>bd.mark.includes(j),to=bd.d?bdTo(bd,move):-1,alt=bd.d?bdTo(bd,dv[1-bd.sel]):-1;
@@ -769,7 +718,7 @@ const bdSnd={
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(bdOn()&&S.screen==='map'){render()}});
 /* move the token one cell at a time, then the storm, then the cell */
 function bdMove(){const run=S.run,bd=run.bd;if(!bd.d||bd.mv)return;const k=Math.max(0,bd.d[bd.sel]+(bd.adj&&bd.adj!==9?bd.adj:0)),to=bdTo(bd,k),storm=bdStormNow(bd),sg=bdSig();
- bd.mv=1;bd.toast=null;bd.ban=null;bd.ghost=null;S.bdq=0;const auto=window.__auto;
+ bd.mv=1;bd.toast=null;bd.ban=null;bd.ghost=null;S.bdq=0;const auto=false;
  const step=()=>{if(S.run!==run)return;if(bd.pos<to){bd.pos++;if(!auto)bdSnd.step();render();return auto?step():setTimeout(step,140)}after()};
  const after=()=>{bd.turn++;let land=bd.pos;
   if(storm){if(sg.k==='gust'&&land<bd.n){bd.ghost=land;land=Math.max(0,land-2);bd.pos=land;bd.ban=TX('ลมกระโชก! พัด No.37 ถอยหลัง 2 ช่อง');bd.banHit=1;if(!auto)bdSnd.gust()}
@@ -846,291 +795,126 @@ function tcView(){const M=bdMode(),k=tcRule(),r=TRULES[k],pi=tcPlanet(),pr=!!S.t
 function tcFit(){const el=typeof document!=='undefined'&&document.getElementById&&document.getElementById('tcz');if(!el)return;const a=el.querySelector('.tc-app');if(!a)return;
  const s=Math.min(innerWidth/1440,innerHeight/900,1.3);a.style.transform=`translate(-50%,-50%) scale(${s.toFixed(4)})`}
 function tcAct(a,b){if(a==='trsel'){S.trR=b.k;render();return true}if(a==='trpl'){S.trP=+b.p;render();return true}if(a==='trpr'){S.trPr=!S.trPr;render();return true}return false}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||!HOARD||S.screen!=='riftv'||e.ctrlKey||e.metaKey||e.altKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const ae=document.activeElement;if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return;
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.repeat||S.screen!=='riftv'||e.ctrlKey||e.metaKey||e.altKey||e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const ae=document.activeElement;if((e.code==='Space'||e.code==='Enter')&&ae&&ae.tagName==='BUTTON')return;
  const c=e.code,n=+(c.match(/^(?:Digit|Numpad)([1-9])$/)||[])[1];
  if(n&&!S.trPr&&TRK[n-1]){e.preventDefault();act('trsel',{k:TRK[n-1]});return}
  if(c==='Space'||c==='Enter'){e.preventDefault();if(S.trPr)act('prgo',{});else act('trial',{k:tcRule(),p:tcPlanet()});return}
  if(c==='KeyP'&&!S.trPr){e.preventDefault();act('trpr',{});return}
  if(c==='Escape'){e.preventDefault();if(S.trPr)act('trpr',{});else act(S.from==='title'?'title':'home',{})}});
-const PARRY_GOOD=.18,PARRY_SYNC=[8,4];/* v78 parry rewards: GOOD damage share, Ultimate % for PERFECT / GOOD */
-function cardFly(c,o){try{if(window.__auto||!document.body||!document.body.animate)return;const card=document.querySelector('#app .hand .card.go,#app .hand .v2c.go');const tgt=c.role==='atk'?document.getElementById('slot'):document.querySelector('#app .php');if(!card||!tgt)return;
- const a=card.getBoundingClientRect(),b=tgt.getBoundingClientRect(),g=card.cloneNode(true);card.style.visibility='hidden';if(window.LUMEN)LUMEN.fly(c,a,o);g.classList.add('cfly');g.classList.remove('go');g.removeAttribute('data-a');g.disabled=true;
- Object.assign(g.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',margin:0,zIndex:80,pointerEvents:'none'});
- const stp=document.createElement('b');stp.className='cstamp';stp.textContent=TX('ใช้แล้ว!');g.appendChild(stp);document.body.appendChild(g);
- const dx=b.left+b.width/2-(a.left+a.width/2),dy=(c.role==='atk'?b.top+b.height*.45:b.top+b.height/2)-(a.top+a.height/2);
- g.animate([{transform:'translate(0,0) scale(1)',filter:'brightness(1)',opacity:1},{transform:'translate(0,-34px) scale(1.18)',filter:'brightness(1.6)',opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.2) rotate(${c.role==='atk'?14:-10}deg)`,filter:'brightness(3)',opacity:.1}],{duration:700,easing:'cubic-bezier(.55,0,.7,.2)'}).onfinish=()=>{g.remove();if(c.role!=='atk')meHit(c.role,o)}}catch(e){}}
-function meHit(role,o){const el=document.querySelector('#app .php');if(!el)return;const r=el.getBoundingClientRect(),def=role==='def',col=def?'#3db9ff':(o.heal?'#4fe08f':'#ffd166');
- const ov=document.createElement('div');ov.className='mefx '+(def?'def':'sup');Object.assign(ov.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px','--mc':col});
- ov.innerHTML=`<i class="mering"></i><b class="metx">${def?`🛡 +${o.blk||0} ${TX('โล่ทีมเรา!')}`:o.heal?`✚ +${o.heal} HP ${TX('ทีมเรา!')}`:o.aux==='buff'?TX('⬆ ทีมเราแรงขึ้น!'):TX('✦ ทีมเราได้บัฟ!')}</b>`+Array.from({length:10},(_,k)=>`<i class="mep" style="--x:${Math.random()*100}%;--d:${k*45}ms">${def?'◆':'✚'}</i>`).join('');
- document.body.appendChild(ov);setTimeout(()=>ov.remove(),1300)}
-const dScroll=()=>setTimeout(()=>{const h=document.getElementById('dcoll');if(h&&h.scrollIntoView)h.scrollIntoView({block:'start',behavior:'smooth'})},60),dTop=()=>setTimeout(()=>{const t=document.querySelector('#app .tteam');if(t&&t.scrollIntoView)t.scrollIntoView({block:'start',behavior:'smooth'})},60);
-function discardCard(idx){const F=S.f;if(!F||S.isTut||S.busy||S.screen!=='fight')return;const {p}=F,id=p.hand[idx];if(!id)return;if((F.dcd||0)>F.time){SFX.deny();return}F.dcd=F.time+3;handOut(p,idx);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.disc.push(id);enAdd(.5);F.refill=Math.max(F.refill,.25);SFX.click();if(!window.__auto)FX.bigNum('DISCARD +0.5⚡','blue');render()}
+/* v78 parry rewards: GOOD damage share, Ultimate % for PERFECT / GOOD */
+
+
+
+
 // v50 LINK recipe effects (A Starfall / B Echo Guard / C Lumen Surge) + Constellation when all 3 are done in one fight
 const RCPI={A:{n:'Starfall',f:'ระเบิดดาเมจ!',i:'🔺',c:'#ff5a6e',t:'ระเบิดดาเมจเพิ่ม 50% ของดาเมจการ์ดรอบนี้'},B:{n:'Star Guard',f:'สร้างโล่!',i:'🔷',c:'#3db9ff',t:'ได้โล่ + ช่วง PERFECT กว้างขึ้น 3 ครั้งถัดไป'},C:{n:'Lumen Surge',f:'เร่งพลังงาน!',i:'🟢',c:'#4fe08f',t:'Energy +1 รอบหน้า + เกจท่าไม้ตาย +20% + การ์ดใบถัดไป −1⚡'}};
-function formAdd(F,v){if(!F||S.isTut)return;F.form=Math.max(0,Math.min(100,(F.form==null?50:F.form)+v))}
+
 const formRank=F=>{const v=F&&F.form!=null?F.form:50;return v>=85?'S':v>=65?'A':v>=40?'B':'C'};
-function armHit(F,n){const foe=F&&F.foe;if(!foe||!(foe.arm>0)||foe.hp<=0)return;foe.arm=Math.max(0,foe.arm-n);if(foe.arm===0){addBreak(Math.ceil((foe.bmax||0)/2));S.log.push(`<b>${TX('เกราะแตก!')}</b> ${TX('เกราะแตก · ดาเมจเต็ม')}`);if(!window.__auto){bigText(TX('เกราะแตก!'),'gold',TX('ดาเมจเต็ม + เกจมึน'));SFX.crit&&SFX.crit()}}else if(!window.__auto)FX.bigNum&&FX.bigNum(`🛡 -${n} · ${TX('เหลือ')} ${foe.arm}`,'blue')}
-function rcpFire(F,k){const {p,foe}=F,I=RCPI[k],cx=F.tri?1.5:1,zm=F.rcpMul||1;F.rcpMul=null;if(!I||foe.hp<=0)return;window.__dk='rcp';let sub='';
- const rp0=(RCP_PCT[F.type]||.06)*foe.max*zm;let rd=0;if(k==='A'){const d=hit(p,foe,Math.round(Math.max(rp0*1.6,(F.phD||0))*cx));rd=d;addBreak(1);sub=dDmg(d);if(!window.__auto)setTimeout(()=>{FX.hitFoe(d,'p','atk',{crit:1});SFX.crit()},150)}
- else if(k==='B'){const b=Math.round((5+p.max*.08)*cx);p.blk+=b;F.eg=3;rd=hit(p,foe,Math.round(rp0*cx));sub=`${dDmg(rd)} · 🛡 +${b} · PERFECT ${TX('กว้างขึ้น')}`;S.wallT=Date.now();if(!window.__auto)SFX.shield()}
- else{F.carry=(F.carry||0)+(cx>1?2:1);F.cdisc=1;addSync(Math.round(20*cx));rd=hit(p,foe,Math.round(rp0*cx));sub=`${dDmg(rd)} · ⚡ +${cx>1?2:1} ${TX('รอบหน้า')} · ULT +${Math.round(20*cx)}% · ${TX('ใบถัดไป')} −1⚡`;if(!window.__auto)SFX.magic()}
- if(k!=='A'&&rd&&!window.__auto)setTimeout(()=>{if(S.f===F){FX.hitFoe(rd,'p','atk',{});SFX.big&&SFX.big()}},150);F.rcpD=(F.rcpD||0)+rd;if(k!=='C')addSync(Math.round(15*cx));armHit(F,k==='A'?2:1);F.rdone=F.rdone||{};F.rdone[k]=(F.rdone[k]||0)+1;F.rN=(F.rN||0)+1;formAdd(F,15);S.log.push(`<b>${TX(I.f)}</b> ${sub}`);
- if(!window.__auto){bigText(TX(I.f),k==='A'?'red':k==='B'?'blue':'gold',sub);FX.flash(I.c,.3);SFX.link&&SFX.link()}
- if(!F.tri&&F.rdone.A&&F.rdone.B&&F.rdone.C){F.tri=1;formAdd(F,20);S.log.push(`<b>${TX('✦ ครบ 3 พลัง!')}</b>`);if(!window.__auto)setTimeout(()=>{if(S.f!==F)return;bigText(TX('✦ ครบ 3 พลัง!'),'gold',TX('ระเบิด · โล่ · พลังงาน ครบ! แรงขึ้น ×1.5 จนจบไฟต์'));FX.flash('#ffffff',.5);SFX.big&&SFX.big()},900)}
- window.__dk=null;
- if(S.f===F&&!S.busy){if(foe.hp<=0){foe.hp=0;check()||render()}else render()}}/* fix: delayed LINK recipe hit can kill the foe */
-async function playCard(idx){if(MULT&&!S.isTut)return mcPlay(idx);const F=S.f,{p,foe,r}=F,id=p.hand[idx],ts=tutStep();if(!id)return;const c=CARDS[id];
- if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}if(!inCounter(F)||(p.en||0)<ecost(p,id)||(trOn('noshield')&&c.role==='def')){SFX.deny();if(trOn('noshield')&&c.role==='def'&&!window.__auto)FX.bigNum(TX('กฎ: ไม่มีโล่'),'red');return}const md=pmod(p)[id],en0=p.en||0,zpk=F.echoFree!==id?zdPeek(F,id):null;p.zm=zdMul(zpk);if(p.zm===ZD_CARD&&c.role==='atk'&&bldOf(F)==='blitz')p.zm=BLD.atkM;p.zL=zpk?!!zpk.lk:null;p.zR=zpk?(zpk.cp&&zdKey(F)?[zdKey(F)]:[]):null;const brk=zpk?!!(zpk.off&&zpk.lost&&!zpk.fev):!S.isTut&&F.echoFree!==id&&!foe.stun&&rcpBrk(p,id),ec=ecost(p,id);p.en-=ec;enDrain(p,en0,ec);if(!S.isTut)softDone('ffc');if(F.cdisc&&F.echoFree!==id&&!trOn('free'))F.cdisc=0;if(1){const add=c.role==='atk'?(CAMMO.atk+(CK().ammo||0)):0,m0=GUN.ammo;GUN.ammo=Math.min(gunMag(),GUN.ammo+add);GUN.gold=Math.min(GUN.ammo,(GUN.gold||0)+add);if(!window.__auto&&add)setTimeout(()=>S.f===F&&FX.bigNum(`+${add} ${TX('กระสุนทอง · การ์ดโจมตี')}`,'gold'),120)}
- S.busy=true;S.playing=idx;render();if(c.r>=1&&!c.bf&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
- const res=md==='over'?'perfect':'good',m=md==='over'?1.5:1;// v42: no QTE on card play (Counter phase); OVERCHARGED = x1.5 + perfect crit
- if(c.role==='atk')p.lastHero=id;handOut(p,idx);const cs=csOf(id);p.critC=CRIT.base+(res==='perfect'?CRIT.perfect:0)+cs.crc;p.critD=CRIT.dmg+cs.crd;if(F.bcr&&F.bcr.n>0&&c.e.dmg){p.critC+=F.bcr.cc;p.critD+=F.bcr.cd;F.bcr.n--}window.__dk='card';const o=applyCard(p,foe,id,r,m*styM());if(c.role==='atk')afxThorns(p,foe,o.dealt||0);window.__dk=null;p.zm=null;p.zL=null;p.zR=null;if(zpk&&zpk.ew){F.ew--;F.ewU=(F.ewU||0)+1;S.log.push(`<b>✦ ${TX('ดาวแทน')}</b> ${TX('ต่อดาวแทน')}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทนทำงาน!')}`,'gold'),200)}if(c.bf)bfApply(F,c,!!(zpk&&zpk.bfp));if(zpk)zdApply(F,zpk);delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];p.critC=0;if(c.role==='atk')F.mom=Math.min(5,(F.mom||0)+1);bldCard(F,c);if(c.role==='sup'&&F.sty&&F.sty.k==='tactician'){const tb=F.sty.t>1?3:2;F.lim+=tb;enAdd(.3);S.log.push(`TACTICIAN +${tb} ${TX("วิ")}`)}if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('เบิ้ลฟรี พร้อม!'),'gold'),700)}}
- if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'));if(CK().ovc){F.ovc=(F.ovc||0)+1;if(F.ovc>=3){F.ovc=0;enAdd(1);S.log.push('<b>OVERCLOCK!</b> Energy +1');if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('OVERCLOCK!','gold'),300)}}F.ctrN=(F.ctrN||0)+1;F.phD=(F.phD||0)+(o.dealt||0);if(o.link||o.em>1)armHit(F,1);
- if(c.role==='atk'&&o.link&&!S.isTut){const was=F.exp>0;F.exp=3.5;if(!was&&!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('จุดอ่อนเปิด! ×2.5'),'gold'),550)}// v51: EXPOSED only from a LINKed attack
- if(o.rcp&&o.rcp.length&&o.em>1&&!S.isTut){armHit(F,1);enAdd(1);F.rupN=(F.rupN||0)+1;S.log.push(`<b>ELEMENTAL RUPTURE!</b> 🛡 -1 · +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('RUPTURE! 🛡-1 +1⚡','gold'),300)}/* v51 */
- if(brk&&!F.ccN&&foe.hp>0){F.ccN=(F.ccN||0)+1;F.nextN=(F.nextN||1)+1;F.brkN=(F.brkN||0)+1;S.log.push(`<b>${TX('ผิดดาว! ตาศัตรูหน้า +1 ฮิต')}</b>`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ผิดดาว! ศัตรู +1 ฮิต'),'red'),250)}/* v51 */if(o.link){F.chain=(F.chain||0)+1;F.maxCh=Math.max(F.maxCh||0,F.chain);addSync(Math.round((4+4*(F.chain-1))*(1+cs.lnk)));dprog('link');formAdd(F,8)}else if(!zpk||zpk.off){F.chain=0;formAdd(F,-4)}if(o.rcp&&o.rcp.length&&!S.isTut)o.rcp.forEach((k,i)=>setTimeout(()=>S.f===F&&rcpFire(F,k),500+i*700));
- if(foe.stun&&F.con&&!F.con.done&&foe.hp>0)conClose(F,'card',c.role);const boost=(o.link&&c.lk.e.en||0);if(boost)enAdd(boost);
- if(foe.hp>0)addBreak((c.role==='atk'?(o.link?2:1)+(CK().brk||0)+(res==='perfect'?1:0):o.link?1:0));
- S.log.push(`<b>${c.n}</b>${res==='perfect'?' PERFECT':''}${o.link?` LINK ×${F.chain}!`:''}${o.dealt?` ${TX("โจมตี")} ${o.dealt}`:''}${o.blk?` ${TX("โล่")} ${o.blk}`:''}${o.heal?` ${TX("ฟื้น")} ${o.heal}`:''}${boost?TX(' เร่งชาร์จทีม'):''}${c.e.buff?TX(' ทีมแรงขึ้น'):''}`);
- cardFly(c,o);if(o.heal)healFx(o.heal);if(o.blk)S.wallT=Date.now();const hits=(c.e.hits||1)+(o.link&&c.lk.e.hits?c.lk.e.hits:0);FX.roleFx(c.role,{dealt:o.dealt,blk:o.blk,heal:o.heal,hits,list:o.hl,adv:o.em>1,perfect:res==='perfect',aux:c.e.buff?'buff':c.e.en?'en':c.e.draw?'draw':null});
- if(c.role==='atk'){SFX.swish();o.hl.forEach((h,i)=>setTimeout(h[1]?SFX.crit:i===o.hl.length-1&&res==='perfect'?SFX.impact:SFX.big,110+i*110))}if(o.crits)S.log.push(`CRITICAL ×${o.crits}!`);else if(c.role==='def'){SFX.shield();if(o.dealt)setTimeout(SFX.big,300)}else{SFX.magic();if(o.heal)SFX.heal()}
- if(o.link){setTimeout(SFX.link,90);S.linkPop=F.chain}if(o.em>1){S.elPop=EL.adv(c.el,foe.el);S.log.push(`${ELEM[c.el].i} ${TX("ธาตุชนะทาง! ดาเมจ")} ${S.elPop}`)}if(res==='perfect'&&Math.random()<.35)bark(id,c.q);
- F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;barkCheck();check()||render()}
-async function syncStrike(){const F=S.f,{p,foe}=F;if(S.run.sync<100||S.busy)return;{const t=tutStep();if(t&&t.need!=='sync'){SFX.deny();return}if(t)tutAdvance()}S.busy=true;render();const id=(UNL().cap&&capId())||p.lastHero||p.hand.find(k=>CARDS[k].role==='atk')||'mercury',c=CARDS[id];SFX.sync();ULT.open();
- /* v83b (TUM 9 Dec): the Rhythm Ultimate + OVERDRIVE CHAIN (effects, sound, FINISH/GO ask) stay as in v58c; only: QTE first, the captain video after; OD round 3 is faster; the ask says each round = more risk, more reward */
- if(!window.__auto)await tutShow('ult');const un={boss:6,elite:5,ghost:5}[F.type]||4;let uh=un,umul=0,upf=null;
- const res=await doQTE('ultimate',{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,lead:1200+(MUS.beatIn?MUS.beatIn(1200):0),label:TX('ULTIMATE! ปัดป้องตามจังหวะ'),color:'#ffd166',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,pf,m)=>{uh=x;if(pf!=null)upf=pf;if(m)umul=m}});
- if(!umul)umul=res==='perfect'?1.6:res==='good'?1.1:1;let uq=umul*(.5+.5*Math.min(1,uh/un));if(!window.__auto&&umul>1)bigText(`FINISHER ×${umul.toFixed(1)}`,'gold',`${uh}/${un} HIT`);
- {const od=await odChain(F,{n:un,per:MUS.beatPer?MUS.beatPer(1150):1150,res,uh,pf:upf});uq*=od.m;if(od.m>1)S.log.push(`<b>${TX('ท่าไม้ตายต่อเนื่อง')}</b> ×${od.m.toFixed(2)}${od.burst?' · CAPTAIN BURST':''}`)}
- if(window.__auto);/* v85: the bot skips the ult cut-in (it waited ~2.6 s of real time per SYNC) */else if(window.AIA&&AIA.hasUlt(id))await AIA.ult(id,c.n);else await FX.cutIn('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,'ULTIMATE!');bark(id,c.q);
- FX.ultimate&&FX.ultimate();ULT.finish()||SFX.finish();bigText('ULTIMATE!','gold',c.sk);let tot=0;const em=EL.mul(c.el,foe.el)*EL.field(c.el)*(csOf(id).s5?1.1:1)*(1+csOf(id).atk),pct=(F.type==='boss'?.1:F.type==='fight'?.22:.17)*(1+.006*(lvl(id)-1)),per=Math.max(1,Math.round(foe.max*pct*uq*em/5.5));if(em>1)S.elPop=EL.adv(c.el,foe.el)||'+10%';
- window.__dk='ult';for(let k=0;k<5;k++){await sleep(k?120:380);const last=k===4,d=hit(p,foe,last?Math.round(per*CRIT.dmg):per);tot+=d;FX.hitFoe(d,'p','atk',{crit:last,dx:last?0:(k-1.5)*40});(last?SFX.crit:SFX.big)();hpUI();if(foe.hp<=0)break}
- window.__dk=null;if(foe.hp>0)addBreak(Math.ceil((foe.bmax||0)/2));S.run.sync=0;F.chain=0;S.log.push(`<b>ULTIMATE</b> ${TX("ของ")}${c.n} ${TX("รวม")} ${tot} ${TX("ดาเมจ!")}`);F.idle=0;S.busy=false;barkCheck();check()||render()}
+
+/* fix: delayed LINK recipe hit can kill the foe */
+
+
 /* v87 perf: a hit used to replace the whole HP bar (outerHTML) per hit; now only its style vars change unless the bar's markup really differs */
-const hpUI=()=>{const F=S.f,fi=document.querySelector&&document.querySelector('#app .foeinfo');if(!F||!fi)return;const i=fi.querySelector('.ehp'),n=fi.querySelector('.hpn');if(i){const h=ehp(F.foe,F.type);if(i.__h!==h){const t=document.createElement('template');t.innerHTML=h;const ne=t.content.firstElementChild;const cl=e=>e.className.replace(/\b(shk|zhit)\b/g,'').trim().replace(/\s+/g,' ');if(ne&&i.__in!=null&&cl(ne)===cl(i)&&ne.innerHTML===i.__in){const st=ne.getAttribute('style')||'';if(i.getAttribute('style')!==st)i.setAttribute('style',st)}else if(ne){ne.__in=ne.innerHTML;i.replaceWith(ne);ne.__h=h}if(ne&&i.isConnected){i.__h=h}}}ehpLag();v2SegsUpd(fi,F);if(n)n.textContent=dHP(F.foe.hp)+' / '+dHP(F.foe.max);if(sqOn(F))sqUI()};
+
 // ---- v43 clarity: phase banner, phase strip, energy drain ghost, shield wall, heal FX ----
-function phaseBanner(k,sub){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;document.querySelectorAll('.phban').forEach(x=>x.remove());const d=document.createElement('div');d.className='phban '+k;
- const fl=k.includes('fl');d.innerHTML=`<div class="pbb"><i class="pbi">${k==='ctr'?'⚔':fl?'⏩':'⚠'}</i><b>${k==='ctr'?TX('ตาเราบุก!'):fl?'⚔ '+TX('โจมตีรัว!'):TX('ศัตรูบุก!')}</b><small>${E(sub||'')}</small></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500);try{k==='ctr'?SFX.banner&&SFX.banner():tone(220,.18,'sawtooth',.06)}catch(e){}}
-function phStrip(F){if(!F)return'';const st=F.foe.stun,as=!st&&F.ph==='assault';return`<div class="phstrip ${st?'fev':as?'asl':'ctr'}" id="phs"><i class="phi" aria-hidden="true"></i><b class="phh" data-c="${TX('ตาเรา')}" data-a="${TX('ตาศัตรู')}" data-f="${TX('ศัตรูมึน!')}"><small>PHASE</small></b><b id="phl">${phLabel(F)}</b><div class="phw"><i id="phb"></i></div><span id="pht"></span></div>`}
-const phLabel=F=>V2()?(F.foe.stun?'● '+TX('ศัตรูมึน!'):F.ph==='assault'?`● ${TX('ตาศัตรู')} ×${F.aN||1}`:'● '+TX('ตาฝ่ายเรา')):F.foe.stun?(F.con&&!F.con.done&&F.con.ro?`✦ ${TX('ดาวถัดไป')}: ${({atk:'⚔',def:'⛨',sup:'✚'})[F.con.ro[F.con.i]]} ${ROLE[F.con.ro[F.con.i]].n} (${F.con.i}/${F.con.pts.length})`:TX('💥 ศัตรูมึน! ลงการ์ดได้ + แตะรัวๆ')):F.ph==='assault'?`⛔ ${TX('ตาศัตรู')} ×${F.aN||1} · ${TX('ยังลงการ์ดไม่ได้')}`:`✅ ${TX('ตาเราบุก · ลงการ์ดได้!')}`;
-const enGhost=p=>{const g=p.enG;if(!g)return p.en||0;const k=(Date.now()-g.t)/1000;if(k>1.1){p.enG=null;return p.en||0}return k<.45?g.v:Math.max(p.en||0,g.v-(g.v-(p.en||0))*((k-.45)/.65))};
+
+
+
+
 // v46 Plasma Core Cells: 5 slanted cells; full = plasma, partial = liquid fill from the bottom, spent cells shatter
-const enCells=p=>{const e=p.en||0;return `<div class="enbar pcc" id="enb">${[0,1,2,3,4].map(k=>{const f=Math.max(0,Math.min(1,e-k));return `<b class="pc${f>=1?' on':f>0?' chg':''}" style="--f:${f.toFixed(3)}"><i></i></b>`}).join('')}</div>`};
-function enCellsUpd(eb,e){const c=eb.children;for(let k=0;k<c.length;k++){const f=Math.max(0,Math.min(1,e-k)),on=f>=1,cg=!on&&f>0,fv=f.toFixed(3);if(c[k]._f!==fv){c[k]._f=fv;c[k].style.setProperty('--f',fv)}if(c[k].classList.contains('on')!==on){c[k].classList.toggle('on',on);if(on&&c[k].animate)c[k].animate([{filter:'brightness(2.2)'},{filter:'brightness(1)'}],{duration:380})}if(c[k]._cg!==cg){c[k]._cg=cg;c[k].classList.toggle('chg',cg)}}}
-function enShatter(eb,from,to){const c=eb.children,rs=[];for(let k=0;k<c.length;k++)rs[k]=from-k>=.999&&to-k<.999?c[k].getBoundingClientRect():null;/* v88 perf: read every pip first, then write (was read-write-read: one layout per pip) */for(let k=0;k<c.length;k++){const r=rs[k];if(!r)continue;if(c[k].animate)c[k].animate([{transform:'skewX(-28deg) scale(1.15,1.2)',filter:'brightness(2.5)'},{transform:'skewX(-28deg) scale(.9,.55)',filter:'brightness(.6)'},{transform:'skewX(-28deg) scale(1)',filter:'none'}],{duration:420,easing:'ease-out'});
- for(let j=0;j<12;j++){const d=document.createElement('i');d.className='pcshard';d.style.left=(r.left+Math.random()*r.width)+'px';d.style.top=(r.top+Math.random()*r.height)+'px';document.body.appendChild(d);const a=Math.random()*6.28,v=30+Math.random()*60;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-25}px) rotate(${Math.random()*360}deg) scale(.2)`,opacity:0}],{duration:520+Math.random()*300,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}}}
-function enDrain(p,from,cost){if(!cost)return;p.enG={v:from,t:Date.now()};if(window.__auto||typeof document==='undefined')return;/* v88 perf: the shatter + '-N⚡' pop run at the top of the next frame, where reading the bar's position costs one layout that the frame needs anyway (it forced 2-3 extra layouts of the whole HUD inside every card play) */const go=()=>{const eb=document.getElementById('enb');if(!eb||!eb.getBoundingClientRect)return;const r=eb.getBoundingClientRect();try{enShatter(eb,from,from-cost)}catch(e){}const d=document.createElement('div');d.className='enpop';d.textContent=`-${cost}⚡`;d.style.left=Math.round(r.left+r.width*Math.min(1,from/EN_MAX))+'px';d.style.top=Math.round(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)};if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}
-const shWall=b=>{const t=S.wallT?Date.now()-S.wallT:9999,F=S.f;if(F)F.blkMax=Math.max(F.blkMax||0,b,10);const mx=F?F.blkMax:Math.max(b,10),N=16,on=Math.max(1,Math.ceil(b/mx*N));
- const seg=Array.from({length:N},(_,i)=>{const a0=(i/N)*360-90+2.5,a1=((i+1)/N)*360-90-2.5,r=46,R2=58,P=(a,rr)=>{const q=a*Math.PI/180;return(50+rr*Math.cos(q)).toFixed(2)+' '+(50+rr*Math.sin(q)).toFixed(2)};return`<path class="${i<on?'on':''}" d="M${P(a0,R2)} A${R2} ${R2} 0 0 1 ${P(a1,R2)} L${P(a1,r)} A${r} ${r} 0 0 0 ${P(a0,r)}Z"/>`}).join('');
- return`<div class="shwall ${t<900?'up':''}" style="animation-delay:-${Math.min(t,900)}ms"><i class="shh"></i></div><div class="shgauge ${t<900?'up':''}" style="animation-delay:-${Math.min(t,900)}ms" title="${TX('โล่ของทีมเรา')}"><svg viewBox="-12 -12 124 124" aria-hidden="true"><circle class="sg-glow" cx="50" cy="50" r="58"/><circle class="sg-rim" cx="50" cy="50" r="62"/><g class="sg-seg">${seg}</g><g class="sg-bolt"><path d="M-4 34 L8 40 L2 48 L14 56"/><path d="M104 30 L92 38 L99 44 L88 54"/><path d="M30 104 L38 92 L44 99 L54 88"/><path d="M70 -4 L64 8 L72 12 L62 22"/></g><path class="sg-sh" d="M50 18 L76 28 Q76 62 50 80 Q24 62 24 28 Z"/><path class="sg-sh2" d="M50 24 L70 32 Q70 59 50 74 Q30 59 30 32 Z"/><text x="50" y="58" text-anchor="middle">${b}</text></svg><small>${TX('โล่')}</small></div>`};
-function healFx(n){S.healT=Date.now();if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;const v=document.createElement('div');v.className='healvig';document.body.appendChild(v);setTimeout(()=>v.remove(),1200);
- setTimeout(()=>{const el=document.querySelector('#app .php');if(!el||!el.getBoundingClientRect)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='healpop';d.style.left=Math.round(r.left+r.width/2)+'px';d.style.top=Math.round(r.top)+'px';d.innerHTML=`<b>+${n} HP</b>${Array.from({length:10},(_,i)=>`<i style="--x:${Math.round((Math.random()-.5)*r.width*.9)}px;--d:${i*60}ms">+</i>`).join('')}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)},80)}
-function bigText(t,cls,sub){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;/* v83: in a fight the title goes to the result slot over the foe, the sub line to the instruction line */if(S.screen==='fight'&&S.f){rq(t,cls);if(sub)cue(E(sub),1800);return}const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=`<i class="bsl"></i><b>${t}</b>${sub?`<small>${E(sub)}</small>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
+
+
+
+
+
+
+function bigText(t,cls,sub){if((typeof document==='undefined')||!document.body.appendChild)return;/* v83: in a fight the title goes to the result slot over the foe, the sub line to the instruction line */if(S.screen==='fight'&&S.f){rq(t,cls);if(sub)cue(E(sub),1800);return}const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=`<i class="bsl"></i><b>${t}</b>${sub?`<small>${E(sub)}</small>`:''}`;document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
  if(cls!=='blue'){const a=document.getElementById('app');if(a&&a.classList){reAnim(a,'shk')}}}
-function bark(id,txt,mood){if(window.__auto||!id||!(CARDS[id]||AVM[id])||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;if((novaSay.until||0)>Date.now())return;el.classList.remove('nv');const av=mood&&avSrc(id,mood);el.innerHTML=`<i class="bav ${av?'avm':''}">${av?`<img class="artimg" src="${av}" alt="" draggable="false">`:heroArt(id)}</i><div class="bb"><b>${id==='c37'?(V2()?'COMMANDER NO.37':TX('หมายเลข 37')):CARDS[id].n}</b><span>${E(TX(txt))}</span></div>`;barkShow(el,window.HUD2&&HUD2()?4500:3800)}
+function bark(id,txt,mood){if((!id)||!(CARDS[id]||AVM[id])||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;if((novaSay.until||0)>Date.now())return;el.classList.remove('nv');const av=mood&&avSrc(id,mood);el.innerHTML=`<i class="bav ${av?'avm':''}">${av?`<img class="artimg" src="${av}" alt="" draggable="false">`:heroArt(id)}</i><div class="bb"><b>${id==='c37'?(V2()?'COMMANDER NO.37':TX('หมายเลข 37')):CARDS[id].n}</b><span>${E(TX(txt))}</span></div>`;barkShow(el,window.HUD2&&HUD2()?4500:3800)}
 // v72: shared show/position for the dialogue box (crew barks and Nova hints). Portrait: full-width strip on the stage's bottom edge.
 function barkShow(el,ms){const h2=window.HUD2&&HUD2();el.classList.add('subt');if(h2)['left','right','margin','max-width','top','width'].forEach(k=>el.style.removeProperty(k));else{const sg=document.querySelector('#app .stagewrap'),r=sg&&sg.getBoundingClientRect();if(r&&r.width>10){el.style.setProperty('left',Math.round(r.left+6)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('margin','0','important');el.style.setProperty('width',Math.round(r.width-12)+'px','important');el.style.setProperty('max-width',Math.round(r.width-12)+'px','important');el.style.setProperty('top',Math.round(r.bottom-el.offsetHeight-6)+'px','important')}}v2Callout(el);reAnim(el,'on');el.until=Date.now()+ms;clearTimeout(bark.t);bark.t=setTimeout(()=>el.classList.remove('on'),ms);if(S.screen!=='fight'&&typeof barkHandoff==='function')setTimeout(()=>barkHandoff(S.screen),120)}
 // v21 comedy barks with expression avatars: No.37 or the active captain heroine, picked by event, throttled
-function gag(ev,ch){const F=S.f;if(!F||S.isTut||window.__auto)return;const now=Date.now();if(ev!=='low'&&ev!=='win'&&now-(gag.t||0)<7000)return;if(Math.random()>(ch??1))return;const c=capId(),cap=c&&AVM[c]&&c!=='c37'?c:null,who=cap&&Math.random()<.6?cap:'c37',L=GAG[who==='c37'?'c37':'cap'][ev];if(!L)return;gag.t=now;const [m,t]=pickL(L);setTimeout(()=>bark(who,t,m),ev==='win'?300:0)}
-const deckHero=()=>{if(!S.f||!S.f.p)return 'mercury';const d=S.f.p.deck.filter((v,i,a)=>a.indexOf(v)===i);return d[Math.floor(Math.random()*d.length)]};
+function gag(ev,ch){const F=S.f;if(!F||S.isTut)return;const now=Date.now();if(ev!=='low'&&ev!=='win'&&now-(gag.t||0)<7000)return;if(Math.random()>(ch??1))return;const c=capId(),cap=c&&AVM[c]&&c!=='c37'?c:null,who=cap&&Math.random()<.6?cap:'c37',L=GAG[who==='c37'?'c37':'cap'][ev];if(!L)return;gag.t=now;const [m,t]=pickL(L);setTimeout(()=>bark(who,t,m),ev==='win'?300:0)}
+
 const pickL=a=>a[Math.floor(Math.random()*a.length)];
-function barkCheck(){const F=S.f;if(!F||S.isTut)return;const {p,foe}=F;if(!F.bh&&foe.hp>0&&foe.hp<foe.max*.5){F.bh=1;bark(deckHero(),pickL(BARK.half))}else if(!F.bl&&p.hp>0&&p.hp<p.max*.3){F.bl=1;if(Math.random()<.6)gag('low');else bark(deckHero(),pickL(BARK.low))}}
+
 // ----- real-time clock: energy refills, enemy acts when its bar fills -----
-const heavyNext=F=>{const f=F.foe;if(S.isTut||f.stun||!willAttack(f))return false;if(f.charged)return true;if(f.mvs)return!!curMv(f).hv;const ev=F.type==='boss'&&f.hp<f.max*.5?2:3;return((F.atkN||0)%ev)===ev-1};
+
 const tGrade=()=>{const F=S.f;if(!F||!isFinite(F.lim))return['',0];if(F.od)return['C',0];const q=(F.lim-F.time)/F.lim;return q>.5?['S',150]:q>.25?['A',75]:['B',25]};
-const nextT=foe=>{const b=foe.base||6;if(foe.pat){const x=curMv(foe);return x.a?b:x.d?b*.75:b*.65}return b};
-function initClock(){const F=S.f;if(!F||F.clock)return;F.clock=1;F.time=0;F.rage=55;F.sty=S.isTut||S.trial?null:BUILDS&&bldOpen()?bldSty():styRun();F.bN=0;if(F.sty&&F.sty.b&&!window.__auto)setTimeout(()=>S.f===F&&tutShow('bld_'+F.sty.k),1500);F.lim=S.isTut?Infinity:F.opt&&F.opt.lim||TLIM[F.type]||60;F.mom=0;F.cc=0;F.atkN=0;F.od=0;F.idle=0;F.refill=0;F.foeLock=0;F.foe.t=0;F.foe.T=WIND;F.phN=0;F.p.mod={};F.p.jam={};F.ew=0;F.qpi=0;window.__ds={};F.zd=null;if(!S.isTut)zdNew(F);startCounter(F)}
-const aNum=F=>(F.type==='fight'?1:2)+(Math.random()<.5?1:0);// enemy combo length for the next ASSAULT (shown as intent during COUNTER)
-function startCounter(F){if(!F)return;if(MULT&&!S.isTut)mcTurnStart(F);if(F.ph==='assault')tsAslEnd(F);sqBack(F);{const fo=F.foe;if(F.ph==='assault'&&!S.isTut&&fo.arm>0&&fo.arm<fo.armMax&&fo.hp>0){fo.arm++;S.log.push(`🛡 ${TX('เกราะฟื้น')} +1 (${fo.arm}/${fo.armMax})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`🛡 +1 · ${fo.arm}/${fo.armMax}`,'blue'),500)}}F.ccN=0;F.gArm=0;/* v51 armor regen */if(F.ctrS&&!F.ctrN&&F.p.rp){F.p.rp=null;zdReset(F);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('ไม่ได้ลงการ์ด · เส้นดาวรีเซ็ต'),'red'),400)}F.ctrS=1;F.ctrN=0;F.phD=0;F.echo=(!F.echX&&(F.aT||0)>=2&&(F.ech||0)>=F.aT)||(F.flNM&&!P.assist)?{id:null}:null;const flE=F.flNM&&!(F.ech>=F.aT);F.flNM=0;F.ech=0;F.echX=0;if(F.echo){tutShow('echo');if(!window.__auto)setTimeout(()=>S.f===F&&bigText(TX('เบิ้ลฟรี!'),'gold',flE?TX('ปัดป้องไม่พลาดเลย · การ์ดใบแรกที่ลงทำงานซ้ำฟรี'):TX('ปัดป้อง PERFECT ครบทุกฮิต · การ์ดใบแรกที่ลงทำงานซ้ำฟรี')),900)}F.ph='counter';F.ctr0=tsFoeHp(F);F.phNo=(F.phNo||0)+1;if(!S.isTut){tutShow(firstFight(F)&&!(P.tips&&P.tips.n_ffc)?'ffc':'zd1').then(()=>F.zd&&F.type==='boss'&&tutShow('boss1')).then(()=>zHint(F,'next'))}F.phT=S.isTut&&S.tut!=null?Infinity:trOn('hourglass')?3:CTR_T+(CK().ctrT||0);F.nextN=S.isTut?1:aNum(F);F.fl=flRoll(F);/* v90 (TUM 12 Dec): energy is earned by the parry: base EN_BASE + 1 per PERFECT in the attack just blocked (max EN_PF); the tutorial keeps the flat CTR_EN */const g=(S.isTut?CTR_EN:EN_BASE+Math.min(EN_PF,F.pfE||0))+(F.carry||0)+(trOn('hourglass')?2:0);F.carry=0;F.pfE=0;enAdd(g);
- const n0=F.phN++;if(!window.__auto&&!(S.isTut&&S.tut!=null))setTimeout(()=>S.f===F&&phaseBanner('ctr',`+${g}⚡ · ${TX('ลงการ์ด โจมตี/ป้องกัน/ฮีล ได้เลย')}`),n0?0:700);F.dirty=1}
-function startAssault(F,n){if(!F)return;if(MULT&&!S.isTut&&F.ph!=='assault'&&mcRelease(F,'end')&&F.foe.hp<=0){F.foe.hp=0;check()||render();return}if(F.ph!=='assault')tsCtrEnd(F);F.asR=F.asOK=F.asPF=0;F.ph='assault';if(!S.isTut&&!window.__auto&&firstFight(F))tutShow('ffe');F.asHp=F.p.hp;F.asBlk=F.p.blk||0;F.asId=(F.asId||0)+1;F.aN=n||F.nextN||1;F.flGo=0;if(F.fl&&!n){F.aN=Math.min(6,Math.max(F.fl.n,F.aN));F.flGo=1;F.flN0=F.aN}if(!S.isTut&&F.aN>=2&&S.run&&(S.run.room||0)>=2&&!echoOn())tutShow('echoI');F.aT=F.aN;F.ech=0;F.echX=0;F.echo=null;F.p.jam={};F.foe.t=0;F.foe.T=WIND;F.dirty=1;if(!window.__auto)F.flGo?flRibbon(F.aN,!(!(S.run||S).flSeen||P.slowAll)):phaseBanner('asl',`×${F.aN} · ${TX('ลงการ์ดไม่ได้ · แตะ/ปัดป้องตอนวงแดงชนวงขาว')}`)}
-function deckFx(F,res){const p=F.p;if(!res||res==='good'||!p.hand.length||S.isTut&&res==='miss')return;const md=pmod(p),jm=pjam(p);
- if(res==='perfect')return;/* v53: PERFECT -> ✦ Echo (echoAdd), no card buff */
- else{if(F.zd&&zdDark(F))return;const c=p.hand.filter(id=>!jm[id]);if(!c.length)return;const id=pick(Math.random,c);jm[id]=1;S.log.push(`<b>JAMMED</b> ${E(CARDS[id].n)} +1⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum('JAMMED +1⚡','red'),450)}}
-function tick(dt){const F=S.f;if(!F||S.screen!=='fight'||S.busy||S.paused||tutBusy()||S.les||S.done||S.help||S.revAsk||!F.clock)return;/* v86 (TUM fb): while the team-down box is up the fight stops; before this the 100 ms clock re-rendered the box every tick (hp<=0 -> check() -> render()), so a tap that took longer than one tick never became a click */if(S.cHold)dt*=.5;const {p,foe}=F;if(p.hp<=0||foe.hp<=0){if(foe.hp<0)foe.hp=0;check()||render();return}/* failsafe: anything that zeroed HP without calling check() */
- if(F.tipH&&F.ph!=='assault'&&!foe.stun&&p.hand.length>=HAND&&!p.hand.some(id=>(p.en||0)>=ecost(p,id)))F.tipH=null;/* first-fight tip hold (39-soft-tips) never strands the player */const ts=tutStep(),frz=ts&&ts.freeze||!!F.tipH;F.idle+=dt;if(ts&&ts.need==='shoot'&&GUN.ammo<=0){tutAdvance();F.dirty=1}if(ts&&ts.need==='fever'&&!foe.stun){tutAdvance();F.dirty=1}if(S.isTut&&S.tut!=null&&foe.hp<5)foe.hp=5;
- {if(!frz&&(S.isTut||foe.stun))enAdd(dt/enT()*(foe.stun?2:1)*(1+(CK().allChg||0)+capFx('atk')*.5));const ic=inCounter(F);for(let k=0;k<p.hand.length;k++){const v=p.ch[k]||0,cc=ecost(p,p.hand[k]),nv=!ic?0:cc?Math.min(1,(p.en||0)/cc):1;if(v<1&&nv>=1)tone(880+k*90,.07,'sine',.05);p.ch[k]=nv}}
- if(p.hand.length<HAND){F.refill-=dt;if(F.refill<=0){drawN(p,1,F.r);triFix(p);F.refill=.4;F.dirty=1}}if(trOn('gunner'))GUN.ammo=gunMag();
- if(!frz){F.time+=dt;
-  if(foe.stun){foe.stunT-=dt;if(foe.stunT<=0){foe.stun=0;foe.inc=1;FX.setStun(false);conEnd(F);startCounter(F)}}// FEVER skips the next ASSAULT
-  else if(F.ph==='assault'){foe.t+=dt*(trOn('onesword')?2:1);if(foe.t>=foe.T){foe.t=0;foeAction();return}}
-  else{if(!isFinite(F.phT)&&S.tut==null)F.phT=CTR_T;F.phT-=dt*(S.cHold?2:1);if(F.phT<=0)startAssault(F)}
-  if(!F.od&&F.time>=F.lim){F.od=1;foe.base*=.55;foe.T=Math.min(foe.T,nextT(foe));S.log.push(`<b>${TX('ศัตรูคลั่ง!')}</b> ${TX("หมดเวลา")} ${E(foe.name)} ${TX("คลั่ง ตีแรง ×1.5 และถี่ขึ้น")}`);bigText(TX('ศัตรูคลั่ง!'),'red',TX('หมดเวลา! ตีแรง ×1.5 และถี่ขึ้น'));F.dirty=1}
-  if(window.__auto&&F.echo&&F.echo.id&&inCounter(F)&&!S.busy)echoPlay();
-  if(window.__auto&&WILD2&&!S.busy&&wildNeed(F)&&(F.wdT=(F.wdT||0)+dt)>.5){F.wdT=0;wildUse()}
-  if(window.__auto&&F.zd&&F.zd.dark>0&&inCounter(F)&&!S.busy&&(F.dkT=(F.dkT||0)+dt)>.6){F.dkT=0;zdShoot()}
-  if(window.__auto&&!S.isTut&&inCounter(F)){const m=window.__auto==='miss'?.5:1;F.gat=(F.gat||0)+dt*.9*(BOT('gun')??1);while(F.gat>=1){F.gat--;const w=!foe.stun&&Math.random()<(BOT('wk')??.25);{const gd=gunBase(F)*(foe.stun?2*({perfect:1.4,mix:1.15}[window.__auto]||1):w?3:1)*m*(foe.inc||1);/* v83: the bot's share of beat hits (×1.5 on-beat) by skill */foe.hp-=gd;dsAdd('gun',gd)}if(w)enAdd(.2);if(w&&GUN.gold>0&&!F.gArm&&foe.arm>0&&m===1){GUN.gold--;F.gArm=1;armHit(F,1)}}if(foe.hp<=0){foe.hp=0;check()||render();return}}
-  if(foe.stun&&window.__auto&&F.con&&!F.con.done&&window.__auto!=='miss'){F.cat=(F.cat||0)+dt;if(F.cat>=1.1){F.cat=0;conClose(F,'gun');if(foe.hp<=0){foe.hp=0;check()||render();return}}}if(foe.stun&&window.__auto){F.at=(F.at||0)+dt*(BOT('tap')??6);while(F.at>=1&&foe.hp>0&&S.screen==='fight'){F.at--;feverTap()}if(foe.hp<=0||S.screen!=='fight')return}}
- if(F.dirty){F.dirty=0;render()}else tickUI()}
+
+
+// enemy combo length for the next ASSAULT (shown as intent during COUNTER)
+
+
+
+
 // ===== v16 commander gun: hold to fire, weak points, core interrupt, overcharge =====
 /* TUM 12 Dec: PC fires with the RIGHT mouse button on the enemy (hold = keep firing). Phones: one tap on the enemy = one shot (TUM 12 Dec, mobile fb: touch-and-hold missed and wasted ammo). Each platform is taught its own way. */
-const gunPC=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gunHow=()=>TX(gunPC()?'คลิกขวาที่ศัตรูเพื่อยิง':'แตะที่ศัตรูเพื่อยิง');
-const GUN={hold:false,pid:null,x:0,y:0,acc:0,ammo:10,rl:0,idle:0,n:0,touch:false,t:0};
-const GUNUP={pw:[()=>TX('ความแรง'),lv=>TX('ดาเมจกระสุน +18% ต่อเลเวล')+` (+${lv*18}%)`,10],mg:[()=>TX('แม็กกาซีน'),lv=>TX('เก็บกระสุนได้มากขึ้น +2 ต่อเลเวล')+` (${8+2*lv})`,5],
- sp:[()=>TX('กระสุนพิเศษ'),lv=>[TX('ถัดไป: กระสุนเจาะเกราะ ยิงจุดอ่อนเติมเกจมึนมากขึ้น'),TX('มี: เจาะเกราะ · ถัดไป: กระสุนพลาสมา ดาเมจ +30%'),TX('มี: เจาะเกราะ + พลาสมา · ถัดไป: กระสุนระเบิด ทุกนัดที่ 6 แรง ×3'),TX('มีครบ: เจาะเกราะ + พลาสมา + ระเบิด')][lv],3]};
-const gunCost=k=>{const lv=gunP()[k];if(lv>=GUNUP[k][2])return null;return k==='pw'?Math.round(30*Math.pow(lv+1,1.45)):k==='mg'?50*(lv+1):[120,260,450][lv]};
-const gunP=()=>P.gun||(P.gun={pw:0,mg:0,sp:0}),gunMag=()=>8+2*gunP().mg,CAMMO={atk:3,def:0,sup:0},AUTOCAP=2,AUTORL=2.2,gunLv=()=>{const g=gunP();return Math.min(4,(g.pw+g.mg*1.4+g.sp*2.2)/4)},gunTot=()=>{const g=gunP();return 1+g.pw+g.mg+g.sp};
-const gunTF=F=>({fight:1,elite:.8,ghost:.8,boss:.6}[F.type]||1),gunBase=F=>F.foe.max*.0009*gunTF(F)*(F.exp>0?2.5:1)*(1+.18*gunP().pw)*(gunP().sp>=2?1.3:1)*(1+(CK().gun||0));
-const gunOK=()=>{const F=S.f;if(!F||S.screen!=='fight'||(S.isTut&&!['shoot','fever',undefined].includes((tutStep()||{}).need)&&S.tut!=null)||S.paused||tutBusy()||S.done||S.help||qteOn||!F.clock||F.p.hp<=0||F.foe.hp<=0)return false;if(!F.core&&!inCounter(F))return false;return !S.busy||!!F.core};
-const gunPos=ev=>{GUN.x=ev.clientX;GUN.y=ev.clientY};// v50: shot lands exactly where the finger touches (old 46px lift removed)
-function gunDown(ev){GUN.hold=true;GUN.pid=ev.pointerId;GUN.touch=ev.pointerType==='touch';gunPos(ev);GUN.acc=1;if(ev.cancelable)ev.preventDefault()}
-function hintAmmo(){gag('dry');if(!(P.tips&&P.tips.am)){P.tips=P.tips||{};P.tips.am=1;saveP()}bigText(TX('กระสุนหมด!'),'blue',TX('การ์ดโจมตี = กระสุนทอง +3 (แรง ×2) · ปืนรีโหลดเองช้าๆ แค่ 2 นัด'))}
-function gunUp(){if(!GUN.hold)return;GUN.hold=false;GUN.pid=null;FX.aim(0,0,false)}
-function gunReset(){GUN.ammo=0;GUN.gold=0;GUN.rl=0;GUN.acc=0;GUN.cd=0;GUN.idle=0;gunUp();const F=S.f;if(F){const h=hsh(String(F.foe.name||'x'));F.spot={nx:((h%7)-3)*.035,ny:-.2+((h>>>3)%5)*.05};F.wp=null;F.wpPh=-.6;F.oc=0;F.core=null;F.wpK='';F.con=null}FX.wp(false);FX.con(null);ammoUI(GUN.ammo,gunMag(),0,false)}
-const rnx=()=>(Math.random()-.5)*.5,rny=()=>-.3+Math.random()*.55;
-function gunStep(dt){const F=S.f;beatRing(F);if(!F||S.screen!=='fight'){if(GUN.hold)gunUp();return}const foe=F.foe,mag=gunMag();
- if(!gunOK()){FX.aim(0,0,false);if(S.isTut)ammoUI(foe.stun?mag:GUN.ammo,mag,0,!!foe.stun);if(F.wpK&&(S.done||foe.hp<=0)){F.wpK='';FX.wp(false)}return}
- if(F.oc>0)F.oc-=dt;if(F.exp>0)F.exp-=dt;
- const free=F.oc>0,sp=F.spot||{nx:0,ny:-.1};F.wpPh=(F.wpPh||0)+dt;if(F.wpPh>2.6)F.wpPh-=2.6;F.wp=F.exp>0||(F.wpPh>=0&&F.wpPh<1.1);
- if(F.okT>0){F.okT-=dt}else{const want=F.core?[!free&&GUN.ammo<=0?'coreoff':'core',sp.nx,sp.ny]:foe.stun?(F.con&&!F.con.done?null:['fever',sp.nx,sp.ny]):F.wp?['weak',sp.nx,sp.ny]:null,key=want?want.join():'';if(key!==F.wpK){F.wpK=key;want?FX.wp(true,want[1],want[2],want[0]):FX.wp(false)}}
- GUN.cd=Math.max(-.01,(GUN.cd||0)-dt);GUN.rl=0;if(!free&&GUN.ammo<Math.min(mag,AUTOCAP)&&!S.isTut){GUN.rel=(GUN.rel||0)+dt;if(GUN.rel>=AUTORL){GUN.rel=0;GUN.ammo++}}else GUN.rel=0;
- if(GUN.hold){GUN.idle=0;const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.aim(GUN.x-r.left,GUN.y-r.top,true)}
-  if(GUN.cd<=0&&S.f===F&&foe.hp>0)gunFire(F,free)}
- ammoUI(free?mag:GUN.ammo,mag,0,free)}
+
+
+
+
+const gunP=()=>P.gun||(P.gun={pw:0,mg:0,sp:0}),gunTot=()=>{const g=gunP();return 1+g.pw+g.mg+g.sp};
+
+
+// v50: shot lands exactly where the finger touches (old 46px lift removed)
+
+
+
+
+
+
 /* one trigger pull: the hold loop above (PC right button) and a phone tap both come here */
-function gunFire(F,free){const foe=F.foe;if(!free&&GUN.ammo<=0){GUN.cd=.6;tone(260,.05,'square',.04);if(!GUN.dry||Date.now()-GUN.dry>2500){GUN.dry=Date.now();const sl=document.getElementById('slot');if(sl){const r=sl.getBoundingClientRect();FX.gunNum(GUN.x-r.left,GUN.y-r.top,'NO AMMO','core')}hintAmmo()}}else{GUN.lr=null;gunShot();GUN.cd=free||foe.stun?.26:.45;if(!free&&!(CK().deye&&(GUN.lr==='weak'||GUN.lr==='core'))){GUN.ammo--;if(GUN.gold>0)GUN.gold--}}}
+
 /* phone tap = exactly one shot where the finger landed; taps closer than 90 ms are one tap (no double fire) */
-function gunTap(x,y){const F=S.f;if(!F||!gunOK()||F.foe.hp<=0)return;const n=performance.now();if(n-(GUN.tapT||0)<90)return;GUN.tapT=n;GUN.x=x;GUN.y=y;GUN.idle=0;const free=F.oc>0;gunFire(F,free);if(S.f===F)ammoUI(free?gunMag():GUN.ammo,gunMag(),0,free)}
-function gunShot(){const F=S.f,{p,foe}=F,sl=document.getElementById('slot');if(!sl)return;const r=sl.getBoundingClientRect(),px=GUN.x-r.left,py=GUN.y-r.top,g=gunP(),oc=F.oc>0;
- const res=FX.shoot(px,py,gunLv(),oc);if(F.core){if(res==='core'){SFX.impact&&SFX.impact();tone(90,.12,'sawtooth',.06)}else{FX.gunNum(px,py,'MISS','core');tone(180,.08,'square',.05)}}if(foe.stun&&F.con&&!F.con.done&&FX.conHit(px,py))conClose(F,'gun');GUN.lr=res;GUN.n++;if(!smp('pew',res==='weak'||res==='core'?.5:.32,res==='weak'||res==='core'?1.12:1))tone(res==='weak'||res==='core'?1500:res==='body'?880:520,.035,res?'square':'triangle',res==='body'?.025:.04);if(!res)return;
- let a=gunBase(F),kind=res;if(res!=='body'||oc||foe.stun){a*=3;if(res==='body')kind='oc'}if(GUN.gold>0&&!oc){a*=2;if(kind==='body')kind='oc';addBreak(.12)}if(F.exp>0&&kind==='body')kind='oc';
- if(foe.stun)a*=beatHit(F);/* v83 beat hits */if(g.sp>=3&&GUN.n%6===0){a*=3;kind=kind==='body'?'oc':kind;FX.flash('#ffd166',.08)}a*=foe.inc||1;
- const st0=foe.stun,b0=Math.floor(foe.brk||0);foe.hp-=a;F.gunD=(F.gunD||0)+a;
- if(res==='weak'){addSync(.5+(CK().wsync||0));addBreak(g.sp>=1?.35:.25);enAdd(.1);if(GUN.gold>0&&!oc&&!F.gArm&&foe.arm>0){F.gArm=1;armHit(F,1)}}else if(res==='core'&&F.core){F.core.h++;addBreak(.15)}
- if(foe.stun&&st0)feverTap(true);
- FX.gunNum(px,py,dDmg(a),kind);if(res==='core'&&F.core)FX.gunNum(px,py-30,`${F.core.h}/${F.core.need}`,'core');
- if(foe.hp<=0){foe.hp=0;gunUp();if(!S.busy)check()||render();return}hpUI();if((!st0&&foe.stun)||Math.floor(foe.brk||0)!==b0){if(S.busy)brkUI();else F.dirty=1}}
-function brkUI(){const F=S.f,b=document.querySelector&&document.querySelector('#app .brk,#app .v2brk');if(!F||!b)return;const foe=F.foe;const n0=+(b.dataset.n||0);if(b.classList.contains('v2brk')){b.className='v2brk break-row '+brkCls(foe);b.innerHTML=v2BrkIn(foe)}else{b.className='brk hxbrk '+brkCls(foe);b.innerHTML=brkIn(foe,foe.brk>n0)};b.dataset.n=foe.brk||0}
+
+
+
 // v59 HUD (TUM): Core-Overload bar = 8 slanted cells filling cyan to pink, glowing cracks on filled cells, shakes near full
-const brkCls=foe=>(foe.stun?'on ':'')+(!foe.stun&&foe.bmax&&foe.brk/foe.bmax>=.75?'hot':'');
-function brkIn(foe,nw){const m=foe.bmax||0,b=Math.floor((foe.brk||0)+1e-6);/* v87 (TUM fb: 6.8100000000000005/8): part-cell Break shows as whole cells */return`<span>${TX('มึน')}</span>${foe.stun?TX('<b>มึนงง!</b>'):Array.from({length:m},(_,k)=>`<i class="${k<b?'f':''} ${nw&&k===b-1?'nw':''}" style="--k:${m>1?(k/(m-1)).toFixed(3):0}"></i>`).join('')}<em class="brn"><small>${TX('เกจมึน')}</small>${foe.stun?TX('ศัตรูมึน!'):`${b}/${m}`}</em>`}
+
+
 // ----- v16d: DANGER alarm + HP bar cracks -----
-window.__danger=(s)=>danger(s);window.__GUN=GUN;
-function danger(sub){if(window.__auto)return;FX.flash('#ff1a40',.35);try{const a=ac();if(a&&!P.mute){for(let i=0;i<3;i++){tone(1046,.17,'sawtooth',.07,980,i*.38);tone(698,.17,'sawtooth',.07,660,i*.38+.19)}tone(62,.9,'sine',.22,36)}}catch(e){}
- const o=document.createElement('div');o.className='danger';o.innerHTML=`<i class="dz t"></i><i class="dz b"></i><div class="dgc"><b data-t="DANGER">⚠ DANGER</b></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),1900);if(sub)cue(sub,1900)}
-const CRK=['M50 50 L22 18 L12 30 M50 50 L78 12 M50 50 L88 62 L96 54 M50 50 L60 92 M50 50 L8 70 L4 86 M30 26 L36 6','M50 50 L18 40 L4 20 M50 50 L70 6 M50 50 L94 44 M50 50 L72 90 L80 98 M50 50 L26 88 M74 30 L90 22','M50 50 L36 8 M50 50 L6 46 L14 62 M50 50 L92 26 L98 10 M50 50 L84 82 M50 50 L44 94 L30 98'];
-function crackBar(el,big){if(!el||!el.getBoundingClientRect||window.__auto)return;const r=el.getBoundingClientRect();if(r.width<10)return;const d=document.createElement('div'),x=Math.round(20+Math.random()*60);d.className='crk'+(big?' big':'');
- const hh=r.height+14,cx=r.left+r.width*x/100;d.style.cssText=`left:${cx-hh*1.3}px;top:${r.top-7}px;width:${hh*2.6}px;height:${hh}px`;d.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${CRK[Math.floor(Math.random()*CRK.length)]}"/></svg><i style="left:50%"></i>`;document.body.appendChild(d);
- reAnim(el,'shk');setTimeout(()=>d.remove(),760)}
+
+
+
+
 /* v87 perf: restart a CSS animation class without forcing a synchronous layout (was: remove, read offsetWidth, add) */
 function reAnim(el,c){if(!el)return;el.classList.remove(c);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(c)))}
-const crkW={f:null,p:null,t:0};if(!window.__auto){const ct=setInterval(()=>{const F=S.f;if(!F||S.screen!=='fight'){crkW.f=crkW.p=null;return}const now=Date.now(),fh=F.foe.hp,ph=F.p.hp;
- if(crkW.f!=null&&crkW.f-fh>F.foe.max*.012&&now-(crkW.tf||0)>160){crkW.tf=now;crackBar(document.querySelector('#app .foeinfo .ehp'),crkW.f-fh>F.foe.max*.06)}
- if(crkW.p!=null&&ph<crkW.p&&now-(crkW.tp||0)>160){crkW.tp=now;crackBar(document.querySelector('#app .ehp.me'),crkW.p-ph>F.p.max*.12)}crkW.f=fh;crkW.p=ph},90);if(ct&&ct.unref)ct.unref()}
+
 // v45: cute Nova hint when an enemy move can be shot down (full bubble the first 3 times per stage, then a small icon)
-const ICPT=()=>({0:2000,1:1000}[(S.run&&S.run.dif)||0]||0);
-function novaHint(){if(window.__auto)return;const R=S.run||S;R.novaN=(R.novaN||0)+1;const full=R.novaN<=3;document.querySelectorAll('.novah').forEach(e=>e.remove());
- const o=document.createElement('div');o.className='novah subt'+(full?'':' mini');o.innerHTML=`<img src="art/nova/happy.webp" alt="Nova"><span class="nvb"><small>Nova</small>${TX('ยิงสกัดการโจมตี!')} <i>🎯</i></span>`;document.body.appendChild(o);subPos(o);setTimeout(()=>o.classList.add('out'),full?2600:1600);setTimeout(()=>o.remove(),full?3000:2000)}
+
+
 // v47: glowing target ring + short timer on the foe while it can be shot
-function tgRing(ms){if(window.__auto)return;const sg=document.querySelector('#app .stagewrap');if(!sg)return;sg.querySelectorAll('.tgring,.tgban').forEach(e=>e.remove());const o=document.createElement('div');o.className='tgban';o.style.setProperty('--d',ms+'ms');o.innerHTML=`<b>🎯 ${TX('ยิงจุดอ่อนศัตรู เพื่อสกัดกั้น')}</b><u><s></s></u>`;sg.appendChild(o);setTimeout(()=>o.remove(),ms+150)}
+
 // v47: place a subtitle-style strip at the bottom-left of the battle stage (above the log line), never over the foe's middle
-function subPos(el){const sg=document.querySelector('#app .stagewrap');if(!sg||!el)return;const r=sg.getBoundingClientRect();if(r.width<10)return;el.style.setProperty('left',Math.round(r.left+6)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('margin','0','important');el.style.setProperty('max-width',Math.round(Math.max(200,r.width-118))+'px','important');el.style.setProperty('top',Math.round(r.bottom-el.offsetHeight-30)+'px','important')}
-async function coreCut(F){if(S.isTut)return false;const foe=F.foe,need={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;
- if(window.__auto){const ok=Math.random()<(BOT('core')??(window.__auto==='miss'?.1:.35));if(ok)coreWin(F);return ok}
- F.core={need,h:0};FX.mood('angry');danger(`${TX('ยิงจุดสีแดงให้โดน')} ${need} ${TX('นัด เพื่อสกัดกั้น!')}`);novaHint();
- const T0=Date.now(),dur=(F.type==='boss'?2700:3000)+ICPT();tgRing(dur);while(Date.now()-T0<dur&&F.core.h<need&&foe.hp>0&&S.screen==='fight'&&S.f===F)await sleep(50);
- const ok=!!F.core&&F.core.h>=need;F.core=null;F.wpK='';if(ok){const sp=F.spot||{nx:0,ny:-.1};FX.wp(true,sp.nx,sp.ny,'coreok');F.okT=.6}else FX.wp(false);if(foe.hp<=0)return true;if(ok)coreWin(F);return ok}
-function coreWin(F){addBreak(2);echoAdd(F,1);S.log.push(`<b>${TX('สกัดกั้นสำเร็จ!')}</b> ${TX('ขัดจังหวะท่าหนัก')} · ✦ ${TX('ดาวแทน')} +1`);
- if(!window.__auto){bigText('✓ '+TX('สกัดกั้นสำเร็จ!'),'gold',`${TX('ไม่โดนท่าหนัก')} · ✦ ${TX('ดาวแทน')} +1`);SFX.crit();SFX.big&&setTimeout(SFX.big,120);FX.flash('#7dffa8',.45);FX.mood('dazed',1500)}}
-const dodgeNext=F=>{if(window.__forceUB){window.__forceUB=0;F.lastUb=1;return true}if(!S.isTut&&(curMv(F.foe)||{}).ub){F.lastUb=1;return true}/* v80 combo: parry → dodge */if(S.isTut||(F.atkN||0)<2||F.lastUb){F.lastUb=0;return false}const ok=Math.random()<({fight:.22,elite:.3,ghost:.28,boss:.32}[F.type]||.22);F.lastUb=ok?1:0;return ok};
+
+
+
+
 // v60 Flurry Barrage (spec: plans/flurry-riposte-spec.md): elite/crew 4 hits, boss Phase 2 5 hits, in ONE multi-arrow QTE on the
 // music grid (~700 ms apart). Rolled when the counter phase starts so Next Move can warn; never twice in a row; no slow-mo except the
 // first Flurry of a run (onboarding) or the slow-mo setting. No MISS in the set = ENCORE (not with assist).
-const FL_P={elite:.3,ghost:.3,boss:.45};
-function flRoll(F){const f=F&&F.foe;if(!f||S.isTut||f.hp<=0||qteOff(F)||!(F.phN>=1))return null;if(F.flLast){F.flLast=0;return null}let pr=FL_P[F.type]||0;if(F.type==='boss'&&f.hp>=f.max*.5)pr=0;if(pr)pr+=.05*((S.run&&S.run.heat)||[]).length;if(window.__forceFL){window.__forceFL=0;pr=1}if(!pr||Math.random()>=pr)return null;F.flLast=1;return{n:F.type==='boss'?5:4}}
+
+
 // v60 (TUM mockup) Tactical Cyber-Ribbon: dark glass strip with slanted neon-red edges across the stage at eye level, chevrons + hit
 // count on the left, warning in the middle, [full speed] tag only when there is no slow-mo. Slides in 0.15s, edge flash + siren, slides out.
-function flRibbon(n,fast){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return;document.querySelectorAll('.phban,.flrib').forEach(x=>x.remove());
- const sg=document.querySelector('#app .stagewrap'),r=sg&&sg.getBoundingClientRect(),d=document.createElement('div');d.className='flrib';
- if(r&&r.width>10){d.style.left=r.left+'px';d.style.width=r.width+'px';d.style.top=Math.round(r.top+r.height*.36)+'px'}
- d.innerHTML=`<div class="frb"><span class="frc" aria-hidden="true"><i></i><i></i><i></i></span><b class="frn">${n} HITS</b><b class="frt">⚠ ${TX('โจมตีต่อเนื่อง!')}</b>${fast?`<em class="frf">[${TX('ความเร็วเต็มพิกัด')}]</em>`:''}<span class="frc r" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
- document.body.appendChild(d);const e=document.createElement('div');e.className='fledge';document.body.appendChild(e);setTimeout(()=>e.remove(),700);setTimeout(()=>d.classList.add('out'),1150);setTimeout(()=>d.remove(),1500);
- try{const a=ac();if(a&&!P.mute){tone(740,.22,'sawtooth',.07,1180);tone(1180,.22,'sawtooth',.06,740,.22)}}catch(e){}}
+
 // v60 (TUM mockup) Visual comic-strip tutorial: 3 panels (signal -> action -> reward), one big button, Space on PC. Freezes the fight like tutCards.
-function flTut(n,slow){P.tips=P.tips||{};if(nvSelf()){novaTip('flurry');return Promise.resolve()}if(window.__auto||P.skipTut||P.tips.n_flurry||typeof document==='undefined'||!document.body.appendChild)return Promise.resolve();P.tips.n_flurry=1;saveP();
- return new Promise(ok=>{const go=()=>{if(TUTQ.n>0)return tutIdle().then(go);tutOpen();const d=document.createElement('div');d.className='fltut';
-  d.innerHTML=`<div class="flth">TUTORIAL: <b>⚔ ${TX('โจมตีรัว!')}</b></div><div class="flts">
-   <div class="fltp"><div class="flti a"><span class="frc" aria-hidden="true"><i></i><i></i><i></i></span><b>${n} HITS</b></div><p>1. ${TX('ศัตรูบุกรัว 4–5 ครั้ง!')}</p></div><i class="flta">➔</i>
-   <div class="fltp"><div class="flti b"><span class="sw">↶</span><span class="hd">👆</span><span class="sw">↷</span></div><p>2. <b class="blu">${TX('ปัดป้องให้ครบทุกจังหวะ')}</b>${slow?`<small>${TX('รอบแรกนี้เปิด Slow-mo ช่วยเล็งให้แล้ว')}</small>`:''}</p></div><i class="flta">➔</i>
-   <div class="fltp"><div class="flti c"><span class="crd"></span><b>${TX('เบิ้ลฟรี!')}</b></div><p>3. ${TX('ไม่พลาดเลย = การ์ดใบแรกทำงาน 2 รอบฟรี!')}</p></div></div>
-   <div class="fltb"><button class="btn gold fltok">[ ${TX('เข้าใจแล้ว · ลุยเลย!')} ]</button><kbd>Space</kbd></div>`;
-  const close=()=>{removeEventListener('keydown',kd,true);d.remove();tutClose();SFX.click&&SFX.click();ok()},kd=e=>{if(e.code==='Space'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close()}};
-  d.querySelector('.fltok').onclick=close;addEventListener('keydown',kd,true);document.body.appendChild(d)};go()})}
-async function flurryRun(F,at,log){const {p,foe}=F,n=F.flN0||F.aN,R=S.run||S,first=!R.flSeen;R.flSeen=1;F.flX=1;F.flC=(F.flC||0)+1;let rs=[];
- if(window.__auto||P.assist||!window.QX){const a=window.__auto;const bq=BOT('q');for(let k=0;k<n;k++)rs.push(!a?'good':bq?(u=>u<bq[0]?'perfect':u>1-bq[1]?'miss':'good')(Math.random()):a==='mix'?(Math.random()<.3?'perfect':Math.random()<.7?'good':'miss'):a)}
- else{await flTut(n,first||P.slowAll);FX.mood('angry');FX.flash('#ff1a40',.3);try{tone(988,.12,'sawtooth',.07,1318);tone(1318,.16,'sawtooth',.07,1760,.14)}catch(e){}
-  /* TUM 12 Dec (fb 2): from the 2nd Flurry of a run the set mixes red arrows (swipe the other way), TAP ×3 and a last HOLD. The first mixed set of a save explains the signs and runs in slow-mo */
-  const mix=!first,mx1=mix&&!(P.tips&&P.tips.flmix);if(mx1){P.tips=P.tips||{};P.tips.flmix=1;saveP();cue(TX('โจมตีรัวแบบผสม: ลูกศรแดง = ปัดป้องสวนทิศ · ✦×3 = แตะรัว · ◉ = กดค้าง ปล่อยตอนทอง'),4200)}
-  const sl=first||mx1||P.slowAll?1.6:1,per=MUS.beatPer?MUS.beatPer(700):700,ld=(mx1?1900:1100)+(MUS.beatIn?MUS.beatIn(1100):0);if(sl>1)setSlow(true);
-  await doQTE('ultimate',{flurry:1,mix,n,per,lead:ld,slow:sl,color:'#ff4d6d',label:`⚔ ${TX('โจมตีรัว')} ×${n}`+(sl>1?' · 🐢':' · ⏩'),onHit:()=>{},onTick:k=>SFX.tick&&SFX.tick(k+(k>=2?0:0)),
-   onJudge:(i,r,d,last)=>{FX.clash&&FX.clash(d,r,i,last);if(r==='miss'){(at==='ranged'?SFX.laser:SFX.swish)();FX.flash('#ff1a40',.25)}else{if(!smp('swordhit',r==='perfect'?1:.8,Math.pow(2,i*2/12)))SFX.swish();if(last&&r==='perfect')setTimeout(()=>SFX.crit&&SFX.crit(),40)}},
-   onCount:(h,pf,m,r)=>{if(r)rs=r.slice()}});if(sl>1)setSlow(false)}
- while(rs.length<n)rs.push('miss');const mN=rs.filter(r=>r==='miss').length,pN=rs.filter(r=>r==='perfect').length;F.flNM=mN===0;F.flPF=pN===n;F.flS=(F.flS||0)+(mN===0?1:0);
- /* hits 1..n-1 reuse the opening attack's damage (no extra moves consumed); the last hit runs the normal enemy turn */const xa=foe.pat?curMv(foe):{h:1},fa=foe.pat?(xa&&xa.a?Math.round(xa.a*(xa.hv?.5:1)):0):Math.round(((foe.intent&&foe.intent.dmg)||0)*.25),src=foe.pat?foe:{str:0};
- for(let k=0;k<n-1&&foe.hp>0&&p.hp>0;k++){const r=rs[k];p.inc=(r==='perfect'?0:r==='good'?.5:1)*incM();if(fa){let dm=0;const cm=k===0&&foe.charged?2:1;if(cm>1)foe.charged=false;for(let j=0;j<(xa.h||1);j++)dm+=hit(src,p,fa*cm);log(`${foe.name} FLURRY ${k+1}/${n} ${dm}`)}deckFx(F,r);echoHit(F,r);
-  if(r==='perfect'){p.st.perf++;dprog('perf');echoAdd(F,1);addBreak(1);formAdd(F,6)}else if(r==='good')formAdd(F,2);else{FX.mood('sneer',900)}}
- const res=rs[n-1];F.aN=1;F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?.5:1)*incM();
- S.log.push(`<b>FLURRY ×${n}</b> PERFECT ${pN} · MISS ${mN}`);
- if(!window.__auto)setTimeout(()=>S.f===F&&bigText(pN===n?'ALL PERFECT!':mN===0?'NO MISS!':`${TX('ปัดป้องได้')} ${n-mN}/${n}`,mN===0?'gold':'red',mN===0?(P.assist?TX('โหมดช่วยกด: ไม่ได้เบิ้ลฟรี'):TX('ปัดป้องได้ครบทั้งชุด · ได้เบิ้ลฟรี!')):`${TX('พลาด')} ${mN} ${TX('ครั้ง')}`),250);
- return res}
+
+
 /* v70: first time a move is met (per move name and per kind p=parry d=dodge), its QTE runs in slow-mo with a ghost hand. Saved, never repeats */
 /* v72 blade parry prototype: band width / timing per difficulty (Normal wide, Hard, Expert thin). ?blade=0 = old arrow parry, ?bwl=0|1|2 forces a level for testing */
-/* v73c: a QTE shot uses our real gun: same tracer, same sound */function qteShot(x,y){try{const sl=document.getElementById('slot'),r=sl.getBoundingClientRect();FX.shoot(x-r.left,y-r.top,gunLv(),false)}catch(e){}try{if(!smp('pew',.4,1))tone(880,.035,'square',.03)}catch(e){}}
-function qteSwing(){try{smp('eswish',.55,1)}catch(e){}}
-/* v75 per-hit feedback: every parried slash / shot / missile plays the parry sound at once; every hit that gets through = miss tone + MC hurt voice (+ red flash in the QTE) */let qmT=0;function qteParry(pf,i){/* Phase 4: pitch climbs per blow of a combo */const R=[1,1.26,1.5,2][Math.min(i|0,3)];try{if(!smp('sparry',pf?.9:.72,(pf?1.04:1)*R))SFX.parry()}catch(e){}}/* v75b warning: two alarm beeps while the incoming attack is announced */function qteWarn(ms){try{tone(880,.09,'square',.05,660);setTimeout(()=>tone(880,.09,'square',.05,660),Math.min(380,ms*.4))}catch(e){}}function qteMiss(){try{SFX.miss();if(Date.now()-qmT>450){qmT=Date.now();SFX.hurt()}if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
-/* v75 (TUM): the gun + ammo panel hugs the left side of the leftmost hand card on every landscape size (cards keep a minimum size on small screens, so CSS alone cannot place it) */setInterval(()=>{try{if(typeof document==='undefined'||S.screen!=='fight'||!(window.HUD2&&HUD2())||HUD3)return;const a=document.getElementById('ammoui'),c=document.querySelector('section.me .hand .card'),sg=document.querySelector('#app .stagewrap');if(!a||!c||!sg||!a.offsetWidth)return;const cr=c.getBoundingClientRect(),ar=a.getBoundingClientRect(),cur=parseFloat(getComputedStyle(a).left)||0,L=Math.round(Math.max(4,cur+(cr.left-Math.max(8,cr.width*.1))-ar.right));if(Math.abs(L-cur)<2)return;if(a._L!==L){a._L=L;a.style.setProperty('left',L+'px','important')}}catch(e){}},250);
-if(window.QX){QX.swing=qteSwing;QX.gunLive=()=>{try{return gunOK()}catch(e){return false}};QX.gunStop=()=>{try{gunUp()}catch(e){}}}
-function bladeOpt(){let q={};try{q=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}if(q.blade==='0')return{};if(q.wave!=='0'){/* v75: the slash-wave parry is the default; ?wave=0 = the older blade parry */const L=q.bwl!=null?Math.max(0,Math.min(2,+q.bwl||0)):((S.run&&S.run.dif)||0);return{wave:1,blade:1,lv:L,n:q.wn?Math.max(1,Math.min(8,+q.wn||1)):0,pred:q.pred==='0'?0:1/* v78: Nova Predict counter-slash is the default; ?pred=0 = the v76 cut-across lines */,bt:q.bt==='0'?0:1,onScar:()=>smp('sfdmg',.95)/* v78: TUM's SW-SLASH-DAMAGE when STARFIRE lands */}}/* v73 prototype: ?wave=1 = slash-wave parry (&bwl=0|1|2 level, &wn=1..3 waves) */const L=q.bwl!=null?Math.max(0,Math.min(2,+q.bwl||0)):((S.run&&S.run.dif)||0);return{blade:1,bw:[96,72,52][L],gw:[230,190,155][L],pw:[100,88,75][L],strict:L>0}}
+/* v73c: a QTE shot uses our real gun: same tracer, same sound */
+
+/* v75 per-hit feedback: every parried slash / shot / missile plays the parry sound at once; every hit that gets through = miss tone + MC hurt voice (+ red flash in the QTE) *//* v75b warning: two alarm beeps while the incoming attack is announced */
+/* v75 (TUM): the gun + ammo panel hugs the left side of the leftmost hand card on every landscape size (cards keep a minimum size on small screens, so CSS alone cannot place it) */
+
+
 /* v85 (TUM 11 Dec): ranged volleys come in 4 shot types (plasma / missile / needle / heavy shell; QX SHOT in js/qte.js), each with its own speed and 3-7 shots.
    A bullet deflected or shot back along a line that reaches the foe hurts it: share of the attack's damage per bullet (PERFECT 100%, GOOD 50%). First sight of a type = slow-mo + caption. ?shot=plasma|missile|needle|heavy forces a type */
-function shotOpt(F,at){F.shT=0;F.rfx=0;F.rfn=0;if(at!=='ranged')return{};let q={};try{q=Object.fromEntries(new URLSearchParams(location.search))}catch(e){}const K=['plasma','missile','needle','heavy'],k=K.includes(q.shot)?q.shot:pick(Math.random,K);P.tips=P.tips||{};const m=P.tips.sh=P.tips.sh||{};if(!m[k]&&!window.__auto){m[k]=1;saveP();F.shT=1}
- return{shot:k,shotTut:F.shT,onReflect:(pf,n)=>{const foe=F.foe,x=foe.pat?curMv(foe)||{}:{},A=foe.pat?(x.a||0)*(x.h||1)*(foe.charged?2:1):((foe.intent&&foe.intent.dmg)||0),d=Math.max(1,Math.round(A/Math.max(1,n)*(pf?1:.5)*MCK()));F.rfx+=d;F.rfn++;try{FX.hitFoe(d,'d','def');SFX.impact()}catch(e){}return d}}}
-function mvTut(nm,k){if(window.__auto||S.isTut||!nm)return 0;P.tips=P.tips||{};const m=P.tips.mv=P.tips.mv||{},key=k+':'+nm;if(m[key])return 0;const full=!m[k];m[key]=1;m[k]=1;saveP();return full?2:1}/* 2 = first of its colour: hand + caption; 1 = new move, same colour: slow-mo + hand only */
-async function foeAction(){if(sqAtk(S.f)&&!window.__auto){S.busy=true;render();await sleep(560)}const F=S.f,{p,foe,r}=F,log=s=>S.log.push(E(s)),hp0=p.hp;S.busy=true;F.nsh=0;F.psh=0;F.swd=0;
- if(!S.isTut&&!foe.ph2&&(foe.mvs&&foe.mvs.p2||F.type==='boss')&&foe.hp<foe.max*.5){foe.ph2=1;if(foe.mvs)foe.q=[];S.log.push(`<b>PHASE 2</b> ${E(foe.name)} ${TX("เปลี่ยนรูปแบบการโจมตี!")}`);bigText('PHASE 2','red',`${foe.name} ${TX("เอาจริงแล้ว!")}`);FX.flash('#ff1a40',.4);await sleep(900)}
- render();let res=null;
- if(willAttack(foe)&&qteOff(F)){/* TUM 11 Dec (planet 1 floor 1: "some attacks show no counter-slash, I just take damage"): on the cards-only floor the team guards by itself.
-   That used to be said once per fight, so every later hit looked like a missing parry cue. Now EVERY such attack shows the guard cue before it lands. */
-  FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();let q1=0;if(!window.__auto){cue('🛡 '+TX('ชั้นแรก: ทีมกันให้อัตโนมัติ (ดาเมจครึ่งเดียว) · ปัดป้อง/ฟันสวนเองได้ตั้งแต่ชั้น 2'),1800);if(!F.qoT){F.qoT=1;q1=1;FX.bigNum(TX('ทีมกันให้อัตโนมัติ · ชั้นนี้โฟกัสที่ต่อดาว'),'blue')}}await sleep(window.__auto?0:520);res='good';FX.parryResult('good','melee');SFX.guard();p.inc=.5*incM();if(!window.__auto&&!q1)FX.bigNum('🛡 GUARD','blue')}
- else if(willAttack(foe)){const at=foe.pat?(foe.m.at||ATKTYPE[foe.m.k]||'melee'):'melee';scrollStage();FX.foeWindup(at,!!bladeOpt().wave);FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);SFX.charge();await sleep(320);
-  if(F.flGo){F.flGo=0;F.atkN=(F.atkN||0)+1;F.hv=0;F.ub=0;res=await flurryRun(F,at,log);if(S.f!==F)return}else{
-  const hv=window.__forceHV?(window.__forceHV=0,1):heavyNext(F);F.atkN=(F.atkN||0)+1;F.hv=hv?1:0;const ub=!hv&&dodgeNext(F);F.ub=ub?1:0;
-  if(hv&&await coreCut(F)){res=null;F.hv=0;p.inc=0}
-  else if(ub){const first=!(P.tips&&P.tips.dg);let n={fight:1,elite:2,ghost:2,boss:3}[F.type]||1;let hh=0;FX.mood('angry');danger(TX('บล็อกไม่ได้! เตรียมปัดหลบตามลูกศรสีเขียว'));
-   if(!window.__auto){await sleep(first?1500:650)/* TUM 12 Dec: the dodge QTE puts its own strike on the beat (js/qte.js BA) */}const tu=mvTut((curMv(foe)||{}).nm||'','d');
-   /* TUM 12 Dec (fb 5): elite / crew / boss = DODGE CHAIN, the whole run shown up front (→ → → ← ←), 3 / 4 / 5 steps on planet 1 / 2 / 3+, each step on the beat. Damage stays per missed step (same formula) */
-   const dch=!first&&!tu&&F.type!=='fight'&&!!window.QX&&!S.isTut;if(dch){n=Math.min(5,3+((S.run&&S.run.pi)||0));const d1=!(P.tips&&P.tips.dgc);if(d1){P.tips=P.tips||{};P.tips.dgc=1;saveP();cue(TX('หลบต่อเนื่อง! ลูกศรทั้งชุดขึ้นก่อน · ปัดหลบทีละขั้นตามบีต'),3600)}
-    setSlow(true);res=await doQTE('ultimate',{dchain:1,n,lv:bladeOpt().lv,per:MUS.beatPer?MUS.beatPer(700):700,lead:d1?1900:1200,slow:d1||P.slowAll?1.45:1,color:'#2ee59d',label:`➜ ${TX('หลบต่อเนื่อง!')} ×${n}`,onJump:()=>{try{smp('jump',.6,1)}catch(e){}},onTick:k=>SFX.tick&&SFX.tick(k),onCount:a=>{hh=a}})}
-   else{setSlow(true);res=await doQTE('dodge',{df:afx(foe,'swift')?1.2:1,wp:FX.wpn,tut:tu,wave:bladeOpt().wave,lv:bladeOpt().lv,bt:bladeOpt().bt,onBTend:()=>{try{smp('eswish',.55,.75)}catch(e){}},onJump:()=>{try{smp('jump',.6,1)}catch(e){}},el:stageEl(),n,label:TX('หลบ!'),slow:tu?1.5:first?1.45:1,T:Math.round((F.type==='boss'?700:760)*qSpd(F)),onCount:a=>{hh=a}})}setSlow(false);let mc=0;if(tu&&res==='miss'){mc=1;res='good';hh=Math.max(hh,Math.ceil(n/2))}/* first time seeing this move: no damage, but it is NOT a dodge (TUM: standing still must not say 'dodged') */
-   if(window.__auto||P.assist||!window.QX)hh=res==='miss'?0:n;if(first){P.tips=P.tips||{};P.tips.dg=1;saveP()}
-   F.ubh=hh;F.ubn=n;F.ubm=mc;p.blk=0;p.inc=(hh>=n?0:((n-hh)/n)*1.5)*incM();if(res==='miss')FX.mood('sneer',1200)}
-  else if(hv){let n={fight:3,elite:4,ghost:4,boss:5}[F.type]+(F.type==='boss'&&foe.hp<foe.max*.5?1:0);let h=0;FX.mood('angry');setSlow(true);const sig=F.type==='boss'&&!!window.QX;if(sig)n=Math.max(2,n-2);danger(sig?TX('ท่าพิเศษบอส! ลากตัดผนึกในวงแดงตามรูป ก่อนวงทองหมด'):TX('ฟันสวนตามเส้นให้ครบ ลดดาเมจครั้งละ 20%'));FX.flash('#ff1a40',.3);if(window.__auto)await sleep(600);else{await FX.foeCharge(foe.mvs&&foe.mvs.c);await FX.foeLunge(foe.mvs&&foe.mvs.c)}
-   res=await doQTE(sig?'sigil':'slashes',{n,per:sig?[4600,3600,2600][(S.run&&S.run.dif)||0]:MUS.beatPer?MUS.beatPer(1150):undefined,label:sig?TX('ตัดผนึก!'):TX('ฟันสวนท่าหนัก!'),slow:(F.sty&&F.sty.k==='bastion'?1.3:1),onSwing:qteSwing,onCount:x=>{h=x}});setSlow(false);FX.parryResult(res,at);SFX.swish();
-   FX.lungeEnd(h>=n?'perfect':h>=n/2?'good':'miss');FX.mood(h>=n?'dazed':h<n/2?'sneer':'',1300);F.hvh=h;F.hvn=n;p.inc=(h>=n?0:Math.max(0,1-(sig?.8/n:.2)*h))*(foe.charged?1:F.type==='boss'&&S.camp?2:1.4)*incM()}
-  else if(mvOf(foe)==='missile'&&window.QX){const n={fight:3,elite:4,ghost:4,boss:5}[F.type]||3;let hh=0;FX.parryResult('cancel');danger(TX('มิสไซล์มา! แตะที่ตัวมิสไซล์ทีละลูก'));novaHint();if(!window.__auto)await sleep(450);
-   res=await doQTE('shoot',{tut:mvTut('__shoot','s'),n,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,wave:bladeOpt().wave,label:TX('ยิงสกัด!'),onHit:()=>{SFX.boom();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}},T:S.isTut?2300:1700+ICPT(),onCount:a=>{hh=a}});if(window.__auto||P.assist)hh=res==='miss'?0:n;p.inc=((n-hh)/n)*1.2*incM();if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}else if(res==='perfect')FX.mood('dazed',1000)}
-  else{const qk=S.isTut?'n':qPat(F),pT=S.isTut?1100:Math.round(900*({f:.72,s:1.35,b:1.6}[qk]||1)*qSpd(F)),bi=MUS.beatIn||(()=>0);/* v55: fixed rhythm per enemy (qPat): fast / slow / breathe / feint; strike still lands on the music beat */const fe=!S.isTut&&!window.__auto&&qk==='h';let hold=0;
-   /* v46: arrow shows first (lead), slow-mo by difficulty, 2 count-in ticks on the beat, Echo widens the PERFECT window */
-   if(!S.isTut){await tutShow('parry');if((S.run&&S.run.dif||0)===0||P.slowAll)await tutShow('slow')}
-   const sl=slowQ(),LD=window.__auto?0:Math.round((S.run&&S.run.dif===2?360:520)*(sl>1?1.25:1)),gm=(MUS.grid&&MUS.grid())*1000||0,TK=gm?Math.round(gm):Math.round(420*sl),eN=F.ech||0;
-   if(!bladeOpt().wave){if(fe){hold=300+bi(LD+pT*sl+300,.5)}else{const w=bi(LD+pT*sl);if(w>40)await sleep(w)}}else if(fe)hold=300/* TUM 12 Dec: the slash parry puts each blow on the beat itself (js/qte.js BA/BQ) */
-   const mvN=(curMv(foe)||{}).nm||'',tu=mvTut(mvN,'p');
-   if(sl>1||tu){setSlow(true)}
-   const BO=bladeOpt(),LT=BO.pred&&!fe&&!tu&&at!=='ranged'?foeLtr(F):'';if(LT)await tutShow('ltr');res=await doQTE('parry',{ltr:LT,pfSub:TX('ดาบชนกันพอดี · ไม่โดนดาเมจ')+' · SYNC +'+PARRY_SYNC[0]+'%',gdSub:TX('ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · SYNC +'+PARRY_SYNC[1]+'%',pfCue:TX('ปัดป้องสำเร็จ! <b>ดาบชนกันที่ ✦</b> · ไม่โดนดาเมจ')+' · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[0]+'%',gdCue:TX('ปัดป้องได้! ดาเมจเหลือ')+' '+Math.round(PARRY_GOOD*100)+'% · TEAM ULT '+TX('ชาร์จ')+' +'+PARRY_SYNC[1]+'%',df:S.isTut?1:qDf(F,qk)*(LT?LTR_DF:1),wp:FX.wpn,tut:tu,...BO,onShot:qteShot,onSwing:qteSwing,onParry:qteParry,onMiss:qteMiss,onWarn:qteWarn,onFire:()=>{try{if(!smp('pulse',.5,1))SFX.laser&&SFX.laser()}catch(e){}},br:qk==='b',label:fe?TX('ท่าหลอก! รอจังหวะ'):qk==='b'&&!BO.blade?TX('วงขยาย! รอให้หดเข้ามาใหม่'):at==='ranged'?TX('ปัดป้องกระสุน!'):TX('ปัดป้องดาบ!'),dir:(F.pdir=pick(Math.random,['l','r','dl','dr','u'])),ranged:at==='ranged',...shotOpt(F,at),T:pT,hold,slow:(tu?sl*1.5:sl)*(F.shT?1.3:1),lead:LD,tick:TK,onTick:k=>SFX.tick&&SFX.tick(k),wm:1+.15*Math.min(eN,3)+(F.eg>0?.45*(F.cons?1.5:1):0),echo:eN});if(F.eg>0)F.eg--;if(tu&&res==='miss')res='good';/* v70: the slow-mo teaching run never punishes */
-   if(sl>1||tu){setSlow(false)}
-  {const wv=!!bladeOpt().wave;/* TUM 12 Dec (fb 4): the slash parry plays its clash, stamp and miss mark at the moment of each blow; nothing more after it ends */FX.parryResult(wv?'cancel':res,at);if(res==='miss')softMiss('parry');if(res==='perfect'&&!wv)FX.clash&&FX.clash(F.pdir,res,0,true)}if(!bladeOpt().wave){if(res==='perfect'||res==='good')SFX.sword(res==='perfect'?1:.8);else(at==='ranged'?SFX.laser:SFX.swish)()}if(res==='miss'){FX.mood('sneer',1200);gag('hurt',.5)}F.nsh=0;F.psh=0;F.swd=res!=='miss'?1:0;p.inc=(res==='perfect'?0:res==='good'?PARRY_GOOD:1)*incM();/* v78 (TUM): a parry is worth it: GOOD takes only 18%, and every parry charges the Ultimate */if(res==='perfect')addSync(PARRY_SYNC[0]);else if(res==='good')addSync(PARRY_SYNC[1])}}}
- else if(!S.isTut){FX.foeMove(mvOf(foe),foe.mvs&&foe.mvs.c,foe.mvs&&(curMv(foe)||{}).nm);await sleep(420)}
- if(S.f!==F)return;/* v53: fight was left from the pause menu mid-attack */FX.foeImpact&&FX.foeImpact(res,p.inc);deckFx(F,res);echoHit(F,res);const blk0=p.blk;if(foe.pat)enemyAct(foe,p,log);else{ghostExec(foe,p,r,log);ghostPrep(foe,r)}const absorbed=Math.max(0,blk0-p.blk),blk1=p.blk;if(F.rfx>0&&foe.hp>0){foe.hp-=F.rfx;S.log.push(`<b>${TX('สะท้อนกระสุน!')}</b> ×${F.rfn} · ${F.rfx}`)}F.rfx=0;F.rfn=0;if(CK().refl&&absorbed>0&&foe.hp>0){const rd=Math.max(1,Math.round(absorbed*CK().refl));foe.hp-=rd;S.log.push(`<b>${TX('ภูผาสะท้อน!')}</b> ${rd}`);if(!window.__auto)setTimeout(()=>{FX.hitFoe(rd,'d','def');SFX.impact()},380)}
- const last=(F.aN||1)<=1;p.inc=1;if(last){bldAssaultEnd(F);p.blk=0}F.psh=0;p.buff=0;endTurn(foe);foe.t=0;if(!foe.stun){F.aN=(F.aN||1)-1;if(F.aN<=0)startCounter(F);else foe.T=F.od?BEAT*.75:BEAT}
- if(F.ub){F.ub=0;const n=F.ubn,hh=F.ubh,mc=F.ubm;F.ubm=0;if(mc){const st=hh>=n?TX('ท่าใหม่ ครั้งแรกไม่เสียเลือด'):TX('ท่าใหม่ ครั้งแรกลดดาเมจให้');S.log.push(`<b>${TX('ไม่ได้หลบ')}</b> ${st}`);if(!window.__auto)bigText(TX('ไม่ได้หลบ!'),'red',st+' · '+TX('ครั้งหน้าต้องปัดหลบ'))}else if(hh>=n){const perf=res==='perfect';addBreak(1);GUN.ammo=gunMag();GUN.rl=0;if(perf){F.ubp=1;if(CK().oc)F.oc=5+CK().oc;echoAdd(F,1)}
-   S.log.push(`<b>${perf?'PERFECT DODGE!':TX('หลบได้!')}</b> ${TX('ไม่โดนเลย')}`);if(!window.__auto){bigText(perf?'PERFECT DODGE!':TX('หลบได้!'),perf?'gold':'blue',perf?TX('ไม่โดนเลย · ✦ ดาวแทน +1'):TX('ไม่โดนเลย · กระสุนเต็ม'));if(perf){FX.flash('#ffffff',.45);SFX.crit()}}}
-  else if(!window.__auto)bigText(TX('โดนเต็มๆ!'),'red',TX('ท่านี้บล็อกไม่ได้ ต้องหลบเท่านั้น'));res=null}
- {const gp=res==='perfect'||F.ubp;F.ubp=0;if(gp&&CK().gale){enAdd(1);GUN.ammo=Math.min(gunMag(),GUN.ammo+2);S.log.push(`<b>${TX('ก้าวพายุ!')}</b>`)}}if(res==='perfect'&&F.nsh&&!F.hv&&!F.ub){F.nsh=0;p.st.perf++;SFX.guard();S.log.push('PARRY -40%');bigText('PARRY -40%','blue','🛡 → '+TX('ตาเรา'));res=null}
- if(res==='perfect'){F.nsh=0;p.st.perf++;if(trOn('onesword'))enAdd(1);dprog('perf');gag('perfect',.4);F.cc=0;echoAdd(F,1);S.log.push(`<b>${F.hv?TX('ฟันสวนท่าหนักครบ!'):'PERFECT PARRY!'}</b> ${TX('ไม่โดนเลย')}`);/* TUM 12 Dec (fb 4): the QTE already showed PERFECT at the moment of the clash; no second PARRY!/PERFECT! a second later */if(!window.QX){FX.parry();F.flX||bigText('PERFECT!','gold',TX('ไม่โดนเลย · ✦ ดาวแทน +1'))}if(!F.swd)SFX.parry();F.swd=0;addBreak(1);if(Math.random()<.5)bark(deckHero(),pickL(BARK.counter))}
- else if(res==='good'){const ns=F.nsh;F.nsh=0;SFX.guard();if(F.sty&&F.sty.k==='bastion'&&(F.cc||0)<3){F.cc=(F.cc||0)+1}const gt=F.hv?`${TX("ฟันได้")} ${F.hvh}/${F.hvn} ${TX("ลดดาเมจ")} ${F.hvh*20}%`:ns?TX('ลดดาเมจ 40%').replace('40','20'):TX('ลดดาเมจ 82%');S.log.push('GUARD! '+gt);F.flX||bigText('GUARD!','blue',absorbed?`${TX("โล่กันได้")} ${absorbed}`:gt)}
- else if(absorbed){SFX.shield();bigText('BLOCK!','blue',`${TX("โล่กันได้")} ${absorbed}`)}
- if(absorbed&&!window.__auto&&typeof document!=='undefined'&&document.body.classList.contains('hud3'))v2WallHit(absorbed,Math.max(0,hp0-p.hp),blk1<=0);
- formAdd(F,res==='perfect'?6:res==='good'?2:0);if(p.hp<hp0){formAdd(F,-12);FX.me('d',hp0-p.hp);setTimeout(SFX.hurt,60);F.mom=0}F.idle=0;F.hv=0;F.flX=0;
- const ts=tutStep();if(ts&&ts.need==='parry')tutAdvance();S.busy=false;barkCheck();check()||render()}
+
+/* 2 = first of its colour: hand + caption; 1 = new move, same colour: slow-mo + hand only */
+
 // v46 step-by-step tutorials: each new system explains itself once, the first time it matters (one popup, game paused)
 const TUTX={cells:['⚡ Energy','พลังงาน ⚡ มี 5 ช่อง<br>ช่อง<b>สีทอง</b> = ใช้ได้ · ช่องที่กำลังเติม = รอชาร์จ'],
  parry:['🗡 ปัดป้องดาบ','<b>ลูกศรขึ้นก่อน</b> จำทิศไว้<br>รอ<b>วงแดงหดเข้าวงทอง</b> แล้วปัดป้องตามลูกศร<br>ฟังเสียง ติ๊ก-ติ๊ก แล้วปัดป้องจังหวะที่ 3'],
@@ -1147,63 +931,44 @@ const TUTX={cells:['⚡ Energy','พลังงาน ⚡ มี 5 ช่อง
  rcp:['🔗 LINK แบบใหม่: 3 สูตร','ลงการ์ดเรียงตามสูตร = LINK<br>🔺 <b>A</b> โจมตี → ป้องกัน → สนับสนุน = ดาเมจระเบิด<br>🔷 <b>B</b> ป้องกัน → โจมตี → สนับสนุน = โล่ + ปัดป้องง่ายขึ้น<br>🟢 <b>C</b> สนับสนุน → โจมตี → ป้องกัน = ⚡ + เกจท่าไม้ตาย<br>ดูช่อง <b>COMBO</b> ด้านขวา ช่องกระพริบ = ใบต่อไป<br>⚠ ลงใบที่ทำสูตรขาด = ศัตรูบุก +1 ฮิต']};
 // v47 Weakpoint Constellation: on Stagger (BREAK/FEVER) 3 stars (4 on bosses) appear; each card played or a gun hit on the lit star
 // closes the next one with a Lumen Link; all closed before Stagger ends = Constellation Shatter (bonus dmg + 2 Energy)
-const CONST={ignis:['PHOENIX',[[0,-.3],[-.24,-.08],[0,.08],[.24,-.08]]],zephyra:['ARROW',[[-.22,-.25],[0,-.05],[.22,.12],[.06,-.3]]],
- voltis:['BOLT',[[.15,-.3],[-.12,-.1],[.12,.05],[-.1,.2]]],terra:['PEAK',[[-.24,.12],[0,-.3],[.24,.12],[0,-.02]]],
- aqua:['WAVE',[[-.24,-.05],[-.08,-.22],[.08,.02],[.24,-.15]]],lumen:['CROSS',[[0,-.32],[-.22,0],[.22,0],[0,.18]]],noxa:['CRESCENT',[[.15,-.3],[-.12,-.15],[-.12,.1],[.15,.2]]]};
-const CON_DMG={fight:.07,elite:.06,ghost:.06,boss:.045},CON_EN=2,CON_T=1;
-function conStart(F){if(!F||S.isTut||!F.foe||F.foe.hp<=0)return;const pl=S.run&&PLANETS[S.run.pi],c=CONST[pl&&pl.id]||CONST.ignis,n=F.type==='boss'?4:3;
- const rl=['atk','def','sup'].filter(x=>F.p.deck.some(id=>CARDS[id]&&CARDS[id].role===x)),ro=[];for(let k=0;k<n;k++){let x=pick(Math.random,rl.length?rl:['atk']);if(k&&x===ro[k-1]&&rl.length>1)x=pick(Math.random,rl.filter(y=>y!==x));ro.push(x)}F.con={name:c[0],pts:c[1].slice(0,n),ro,i:0,done:0};F.foe.stunT+=CON_T;F.cat=0;FX.con(F.con.pts,0);if(!window.__auto)tutShow('con')}
-function conClose(F,src,role){const C=F.con;if(!C||C.done)return;if(src==='card'&&C.ro&&role&&C.ro[C.i]!==role){if(!window.__auto)FX.bigNum(`✦ ${TX('ต้องการ')} ${({atk:'⚔',def:'⛨',sup:'✚'})[C.ro[C.i]]} ${ROLE[C.ro[C.i]].n}`,'red');return}C.i++;F.dirty=1;FX.con(C.pts,C.i);if(!window.__auto)tone(660+C.i*220,.09,'sine',.06);
- if(C.i<C.pts.length)return;C.done=1;const {p,foe}=F,d=hit(p,foe,Math.round(foe.max*(CON_DMG[F.type]||.06)));enAdd(CON_EN);F.conN=(F.conN||0)+1;
- S.log.push(`<b>WEAKPOINT SHATTER!</b> ${C.name} ${dDmg(d)} · Energy +${CON_EN}`);
- if(!window.__auto){FX.conShatter();FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();rq('SHATTER!','gold')}/* v83: the full line moves to the fight-end summary */
- if(foe.hp<=0){foe.hp=0}F.dirty=1}
-function conEnd(F){if(F&&F.con&&!F.con.done&&!window.__auto&&F.con.i>0)FX.bigNum(`${F.con.i}/${F.con.pts.length} ✦`,'red');if(F)F.con=null;FX.con(null)}
-function tutShow(k){P.tips=P.tips||{};if(nvSelf()){novaTip(k);return Promise.resolve()}if(window.__auto||P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
+
+
+
+
+
+function tutShow(k){P.tips=P.tips||{};if(nvSelf()){novaTip(k);return Promise.resolve()}if(P.skipTut||P.tips['n_'+k]||typeof document==='undefined'||!document.body.appendChild||!(TCARD[k]||TUTX[k]))return Promise.resolve();P.tips['n_'+k]=1;saveP();if(SOFT[k]){softTip(k);return Promise.resolve()}// v63: soft tip, game keeps running
 
  const pg=TCARD[k]||[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]];return tutCards(pg)}
-const auraOn=()=>hintLv()>=2;
-// v73g fix: ENCORE used to unlock only after the Echo tip popup was seen, so 'learn by yourself' / 'off' (P.skipTut, v72 picker) never got ENCORE. Those modes skip the popup, so they get ENCORE right away (echoLocked still holds it until floor 3 on planet 1).
-const echoOn=()=>window.__auto||!!P.skipTut||!!(P.tips&&P.tips.n_echoI);
-const slowQ=()=>{if(window.__auto)return 1;const d=(S.run&&S.run.dif)||0;return P.slowAll||S.isTut||d===0?1.6:d===1&&Math.random()<.25?1.6:1};
-// v46 Parry-Echo: PERFECT streak through one assault widens the window; all-PERFECT (2+ hits) grants an Echo Card for the next Counter
-function echoHit(F,res){tsHit(F,res);if(F&&res==='perfect'&&F.ph==='assault'){F.pfE=(F.pfE||0)+1;if((F.pfE||0)<=EN_PF)pfOrb(F)}if(res==null||!echoOn())return;if(res==='perfect'){F.ech=(F.ech||0)+1;if(F.ech>=2&&!window.__auto){bigText('PARRY ×'+F.ech,'gold',TX('ช่วง PERFECT กว้างขึ้น!'));SFX.echo&&SFX.echo(F.ech)}}else{if((F.ech||0)>=2&&!window.__auto)FX.bigNum&&FX.bigNum(TX('สตรีคขาด'),'blue');F.ech=0;F.echX=1}}
-function echoPlay(){const F=S.f;if(!F||!F.echo||!F.echo.id||S.busy||!inCounter(F))return;const p=F.p,id=F.echo.id;F.echo=null;F.echoFree=id;p.hand.push(id);p.ch.push(1);dprog&&0;if(!window.__auto){bigText(TX('เบิ้ลฟรี!'),'gold',CARDS[id].n+' · 0⚡');SFX.echo&&SFX.echo(4)}playCard(p.hand.length-1)}
-window.__echo=()=>echoPlay();
-function feverTap(q){const F=S.f;if(!F||S.screen!=='fight'||S.paused||tutBusy()||S.busy||S.help)return;const {p,foe}=F;if(!foe.stun||foe.hp<=0||F.taps>=FVCAP)return;F.taps++;foe.hp-=q?0:MCK();if(!q)dsAdd('tap',MCK());if(F.taps%3===0)addSync(1);
- if(!window.__auto&&!q){FX.hitFoe(1,'x','atk',{small:1,dx:(Math.random()-.5)*170,dy:(Math.random()-.5)*90});tone(420+Math.min(F.taps,30)*28,.05,'square',.05);const c=document.getElementById('fvc');if(c)c.textContent=F.taps}
- if(F.taps===FVMAX&&!F.fmax){F.fmax=1;foe.stunT+=1;const d=hit(p,foe,(4+S.run.room)*MCK());if(!window.__auto){bigText(TX('มึนสุด!'),'gold',`${TX("+2 วิ · ระเบิด").replace('2','1')} ${dDmg(d)}`);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit()}}
- hpUI();if(foe.hp<=0){foe.hp=0;check()||render()}}
-function tutAdvance(){S.tut++;if(S.tut>=TUT.length){S.tut=null;return}const ts=TUT[S.tut],F=S.f,foe=F&&F.foe;if(ts.need==='sync')S.run.sync=100;if(ts.need==='shoot'&&GUN.ammo<3)GUN.ammo=3;if(ts.need==='fever'&&foe){foe.stun=0;foe.brk=0;addBreak(foe.bmax||3)}if(ts.need==='parry'&&foe){startAssault(F,1);foe.T=2.6}if(F&&CARDS[ts.need]){let k=F.p.hand.indexOf(ts.need);if(k<0){F.p.hand.push(ts.need);F.p.ch.push(1)}else F.p.ch[k]=1}}
-const cardDis=(p,k,ts)=>S.busy||(S.isTut&&(p.ch[k]||0)<1)||!!(ts&&ts.need!=='free'&&ts.need!==p.hand[k]);
-const bestCard=p=>{if(MULT&&!S.isTut)return mcBest(p);let b=-1,bs=-9;const foe=S.f.foe,soon=willAttack(foe)&&!foe.stun&&foe.T-foe.t<2.5;p.hand.forEach((id,k)=>{const c=CARDS[id];if((p.ch[k]||0)<1)return;let sc=(c.role==='atk'?1:c.role==='def'?(!p.blk&&(S.f.phT<2.5||soon)?2:.3):p.hp<p.max*.5?1.5:.6)+(linkReady(p,id)?2:0)+(pmod(p)[id]?.5:0)+(S.f.con&&!S.f.con.done&&S.f.con.ro&&S.f.con.ro[S.f.con.i]===c.role?2:0)+(foe.stun?0:zdVal(S.f,p,id)*1.5);if(sc>bs){bs=sc;b=k}});return b};
-function tickUI(){const F=S.f;if(!F||S.screen!=='fight'||(window.__nr&&window.__auto))return;encUI();const {p,foe}=F,q=id=>document.getElementById(id),setT=(el,t)=>{if(el&&el._t!==t){el._t=t;el.textContent=t}},setW=(el,w)=>{/* v90 perf: bars move in whole percents (was 0.1%), so the HUD is laid out ~15x/s instead of every frame */if(typeof w==='string'&&w.endsWith('%'))w=Math.round(parseFloat(w))+'%';if(el&&el._w!==w){el._w=w;el.style.width=w}};
 
- const fb=q('ftb');if(fb){const as=F.ph==='assault',f=foe.stun?foe.stunT/STUN:as?foe.t/foe.T:isFinite(F.phT)?1-F.phT/CTR_T:0;setW(fb,(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');const hot=!foe.stun&&(as?foe.T-foe.t<.8:F.phT<1.5);if(fb._h!==hot){fb._h=hot;fb.parentNode.classList.toggle('hot',hot)}{const im=q('itm');if(im)setT(im,foe.stun?(V2()?Math.max(0,foe.stunT).toFixed(1)+'s':` · ${Math.max(0,foe.stunT).toFixed(1)} ${TX('วิ')}`):as?v2Itm(F.aN,foe.T-foe.t):isFinite(F.phT)?v2Itm(F.nextN,F.phT):'')}setT(q('ftt'),foe.stun?`${TX("มึนงงอีก")} ${Math.max(0,foe.stunT).toFixed(1)} ${TX("วิ")}`:as?`${TX('ศัตรูบุก')} ×${F.aN} · ${Math.max(0,foe.T-foe.t).toFixed(1)} ${TX("วิ")}`:isFinite(F.phT)?`${TX('สวนกลับ!')} ${Math.max(0,F.phT).toFixed(1)} ${TX("วิ")} · ${TX('ต่อไป: ศัตรูบุก')} ×${F.nextN}`:TX('สวนกลับ!'))}
- const tb=q('tlb');if(tb&&isFinite(F.lim)){const rem=Math.max(0,F.lim-F.time);setW(tb,(rem/F.lim*100).toFixed(1)+'%');setT(q('tlt'),F.od?TX('คลั่ง!'):Math.ceil(rem)+(V2()||V2M()?'s':TX(' วิ')));const wn=!F.od&&rem<10,od=!!F.od;if(tb._wn!==wn){tb._wn=wn;tb.parentNode.classList.toggle('warn',wn)}if(tb._od!==od){tb._od=od;tb.parentNode.classList.toggle('od',od)}}
- const ts=tutStep(),hi=!ts&&F.idle>(lrnPl()&&runFloor()<2&&inCounter(F)?0:5)&&!S.busy&&hintLv()>=2?bestCard(p):-1;
- document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{const k=+b.dataset.i,id=p.hand[k];if(!id)return;const dis=cardDis(p,k,ts),full=(p.ch[k]||0)>=1,hm=k===hi;if(b.disabled!==dis)b.disabled=dis;if(b._fl!==full){b._fl=full;b.classList.toggle('full',full);b.classList.toggle('nen',!full)}zdCard(b,F,id);if(b._hm!==hm){b._hm=hm;b.classList.toggle('hintme',hm)}const cg=b.querySelector('.chg');if(cg){const ch=(p.ch[k]||0).toFixed(3);if(cg._ch!==ch){cg._ch=ch;cg.style.setProperty('--ch',ch)}}});
- {const ps=q('phs');if(ps){const st=foe.stun,as=!st&&F.ph==='assault',k=st?'fev':as?'asl':'ctr';if(!ps.classList.contains(k)){ps.classList.remove('fev','asl','ctr');ps.classList.add(k);const tp=ps.closest('.turn-plate');if(tp){tp.classList.remove('st-fev','st-asl','st-ctr');tp.classList.add('st-'+k)}}setT(q('phl'),phLabel(F));const f=st?foe.stunT/STUN:as?1-foe.t/foe.T:isFinite(F.phT)?F.phT/CTR_T:1;setW(q('phb'),(Math.min(1,Math.max(0,f))*100).toFixed(1)+'%');{const u=v2On()?'s':TX(' วิ');setT(q('pht'),st?Math.max(0,foe.stunT).toFixed(1)+u:as?'':isFinite(F.phT)?Math.max(0,F.phT).toFixed(1)+u:'')}}}
- {const eb=q('enb');if(eb){enCellsUpd(eb,p.en||0);setT(q('ent'),String(Math.floor(p.en||0)))}}
- const sb=document.querySelector('#app [data-a="sync"]');if(sb){const sd=!(S.run.sync>=100&&!S.busy);if(sb.disabled!==sd)sb.disabled=sd}}
-let clockLast=0;const clockT=setInterval(()=>{const t=Date.now(),dt=Math.min(.25,(t-(clockLast||t))/1000);clockLast=t;if(window.__auto||!pageOn||window.__hoard||(S.f&&S.f.hd))return;try{tick(dt)}catch(e){console.warn('tick',e)}},100);if(clockT&&clockT.unref)clockT.unref();
+// v73g fix: ENCORE used to unlock only after the Echo tip popup was seen, so 'learn by yourself' / 'off' (P.skipTut, v72 picker) never got ENCORE. Those modes skip the popup, so they get ENCORE right away (echoLocked still holds it until floor 3 on planet 1).
+
+
+// v46 Parry-Echo: PERFECT streak through one assault widens the window; all-PERFECT (2+ hits) grants an Echo Card for the next Counter
+
+
+
+
+
+
+
+
+
 function check(){const {p,foe,type}=S.f,run=S.run;
- if(p.hp<=0){if(S.isTut){p.hp=p.max;S.log.push(TX('บทเรียน: ฟื้นเลือดให้ ลองใหม่!'));return false}if(CK().rev&&!S.f.rv){S.f.rv=1;p.hp=Math.max(1,Math.round(p.max*CK().rev));S.log.push(`<b>${TX('รุ่งอรุณคืนชีพ!')}</b>`);if(!window.__auto){bigText(TX('รุ่งอรุณคืนชีพ!'),'gold',`${TX('ฟื้นเลือด')} ${p.hp}`);FX.flash('#fff3c0',.5);SFX.heal&&SFX.heal()}return false}if(S.revAsk)return false;if(S.camp&&!S.run.train&&!S.run.revUsed&&!window.__auto&&(P.mat.cry||0)>=REVC){S.revAsk=true;render();return false}run.hp=0;merge(p);SFX.lose();if(window.__auto||S.f.hd)finish(false);else{S.busy=true;render();setTimeout(()=>{S.busy=false;finish(false)},600)}return true}
- if(foe.hp<=0&&sqDown(S.f))return false;
- if(foe.hp<=0){if(!S.isTut&&!window.__auto)P.fw=(P.fw||0)+1;const tg=tGrade();gag('win');try{window.MPL&&window.MPL.won()}catch(e){}/* v83: FINISH! first, then the summary: total damage + shatters */const F0=S.f,tot=F0&&F0.foes&&F0.foes.length>1?F0.foes.reduce((a,x)=>a+(x.max||0),0):foe.max,lt=tg[0]?(tg[0]==='C'?TX('หมดเวลา'):`${TX("เหลือเวลา")} ${Math.ceil(S.f.lim-S.f.time)} ${TX("วิ")}`):'';sumFx=()=>{rq(tg[0]?'CLEAR '+tg[0]:'CLEAR!','gold');cue(`${TX('ดาเมจรวม')} <b>${fmtC(tot)}</b>${F0&&F0.conN?` · ✦ WEAKPOINT SHATTER ×${F0.conN}`:''}${F0&&F0.crk?` · ${GEM}+1`:''}${lt?' · '+lt:''}`,1600)},fin0=()=>{FX.finish();SFX.finish();setTimeout(()=>{FX.foeDie();SFX.win()},420);setTimeout(sumFx,1150)};if(window.__auto)FX.foeDie();const after=()=>{if(S.isTut){P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();S.screen='tutdone';render();return}
+ if(p.hp<=0){if(S.isTut){p.hp=p.max;S.log.push(TX('บทเรียน: ฟื้นเลือดให้ ลองใหม่!'));return false}if(CK().rev&&!S.f.rv){S.f.rv=1;p.hp=Math.max(1,Math.round(p.max*CK().rev));S.log.push(`<b>${TX('รุ่งอรุณคืนชีพ!')}</b>`);{bigText(TX('รุ่งอรุณคืนชีพ!'),'gold',`${TX('ฟื้นเลือด')} ${p.hp}`);FX.flash('#fff3c0',.5);SFX.heal&&SFX.heal()}return false}if(S.revAsk)return false;if((S.camp&&!S.run.train&&!S.run.revUsed)&&(P.mat.cry||0)>=REVC){S.revAsk=true;render();return false}run.hp=0;merge(p);SFX.lose();finish(false);return true}
+ if(foe.hp<=0){if(!S.isTut)P.fw=(P.fw||0)+1;const tg=tGrade();gag('win');try{window.MPL&&window.MPL.won()}catch(e){}const after=()=>{if(S.isTut){P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();S.screen='tutdone';render();return}
    merge(p);run.hp=p.hp;dprog('win');addScore(`${TX("ชนะ")} ${foe.name}`,{fight:100,elite:250,ghost:300,boss:600}[type]);if(tg[0]){if(tg[1])addScore(`${TX("เวลา")} ${tg[0]}`,tg[1]);S.log.push(`${TX("เคลียร์เกรด")} ${tg[0]}`)}
-   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(run.bd&&S.trial&&bdWin(type)){/* Trial board routed it (challenge missed) */}else if(HOARD&&(type==='fight'||S.trial)&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
-  if(window.__auto||F0.hd)after();else{S.busy=true;render();endCrack(F0).then(()=>{fin0();setTimeout(()=>{S.busy=false;after()},1500)})}return true}return false}
+   if(S.camp)campWin(type);if(type==='boss'||S.prac){run.room++;finish(true)}else if(run.bd&&S.trial&&bdWin(type)){/* Trial board routed it (challenge missed) */}else if(type==='fight'||S.trial&&!S.isTut){/* TUM 16 Dec: Trial gives no crew (no gacha/recruit); every win = Star Chip pick */S.screen='hchip';S.rrN=0;S.hch=hChipOpts();render()}else{S.screen='reward';S.rrN=0;S.rewType=type;S.rew=rewardOpts(type);S.rewPerm=!!(S.camp&&!S.run.train&&(type==='elite'));if(S.rew.some(k=>CARDS[k].r===3)){setTimeout(SFX.ur,450);setTimeout(()=>FX.flash('#ff6bd5',.35),450)}else if(S.rew.some(k=>CARDS[k].r===2))setTimeout(SFX.rare,500);render()}};
+  after();return true}return false}
 const merge=p=>{for(const k in p.st)S.run.st[k]=(S.run.st[k]||0)+p.st[k];for(const k in p.plays)S.run.plays[k]=(S.run.plays[k]||0)+p.plays[k]};
 function rewardOpts(type){const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[];
  for(let n=0;o.length<3&&n<200;n++){const v=r(),rar=type==='chest'?(v<.62?1:v<.93?2:3):type==='fight'?(v<.58?0:v<.9?1:v<.985?2:3):(v<.25?0:v<.68?1:v<.93?2:3);const bi=PLANETS.map(p=>p.boss),pool=IDS.filter(k=>CARDS[k].r===rar&&(!bi.includes(k)||P.own[k]));if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}
  /* v59: Buff cards ★ come from rewards (elite/ghost/chest always offer one, fights 30%), max 3 in the run deck */
- if(bfOn()&&o.length&&S.run.deck.filter(k=>CARDS[k]&&CARDS[k].bf).length<3&&(type!=='fight'||r()<.3))o[o.length-1]=pick(r,MULT?mcBfPool(type):BF_IDS);return o}
-function habits(st){const a=st.atk+st.def?st.atk/(st.atk+st.def):.5,pl=st.atk+st.def+st.sup||1;return{aggr:+a.toFixed(2),linky:+Math.min(1,st.link/pl*1.6).toFixed(2)}}
+ if(bfOn()&&o.length&&S.run.deck.filter(k=>CARDS[k]&&CARDS[k].bf).length<3&&(type!=='fight'||r()<.3))o[o.length-1]=pick(r,BF_IDS);return o}
+
 function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.done)return;S.done=true;EL.cur=null;
  if(alive)addScore(TX('เลือดเหลือ ×3'),run.hp*3);if(run.st.link)addScore(`LINK ${run.st.link} ${TX("ครั้ง ×15")}`,run.st.link*15);if(run.st.perf)addScore(`PERFECT ${run.st.perf} ${TX("ครั้ง ×10")}`,run.st.perf*10);
  S.me=null;S.report=[];const cleared=S.prac?(alive?1:0):Math.min(run.room,7);S.crG=S.prac?[]:[[TX('ผ่านห้อง ')+cleared+TX(' ห้อง ×20'),cleared*20],...(alive?[[TX('เคลียร์ภารกิจ'),100]]:[])];P.mat.scrap=(P.mat.scrap||0)+S.crG.reduce((a,x)=>a+x[1],0);
- S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=HOARD?S.trial:WEEK+':'+S.trial;if(HOARD?!trClr(k):!P.trw[k]){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
+ S.trCry=0;if(S.trial&&alive&&!S.prac){P.trw=P.trw||{};const k=S.trial;if(!trClr(k)){P.trw[k]=1;S.trCry=TRCRY;P.mat.cry=(P.mat.cry||0)+TRCRY}}P.runs++;S.growth=[];saveP();
  S.alive=alive;story(S.rift||S.trial||S.prac?[]:alive?ep().win:ep().lose,()=>{S.screen='end';if(S.growth.some(g=>g.after>g.before))setTimeout(SFX.lvup,300);render()})}
 // v55/v56 LINK core = Zodiac. Each foe shows a zodiac constellation on the left of the stage: every star is one card,
 // its colour is the role (red ⚔ / blue ⛨ / green ✚), its number is the order. Play the card that matches the lit star.
@@ -1212,8 +977,8 @@ function finish(alive){if(S.camp)return campFinish(alive);const run=S.run;if(S.d
 // - Card damage: on-star ×0.6, save-point star ×1, off-star ×0.2 (FEVER: no penalty). Recipes fire as before.
 // - All stars lit = SUPERNOVA. ✦ Echo (player-facing: Wildcard / ดาวแทน) (from PERFECT QTEs) stands in for one wrong card.
 // - QTE/intercept only reduce damage taken (v54).
-const ECHO_MAX=2,FC_PCT={fight:.35,elite:.25,ghost:.25,boss:.13},RCP_PCT={fight:.11,elite:.08,ghost:.08,boss:.04};
-const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f',buf:'#b46cff'},ZROLE_N={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:'เสริม'},ZROLE_S={atk:'แดง',def:'ฟ้า',sup:'เขียว',buf:'ม่วง'},ZANY=['atk','def','sup','buf'];
+
+const ZROLE_C={atk:'#ff4d5e',def:'#3db9ff',sup:'#4fe08f',buf:'#b46cff'};
 // 12 zodiac signs as one path of 7 stars each (0..100 box). Fewer stars take a subset of the same path.
 // v58 (TUM #6): shapes follow the real constellations. [th, en, points, lines, symbol]; the first N points are the playable stars
 // (6 normal, 9 boss, 3 on the first learning floors), the rest are faint background stars. Lines join stars by index.
@@ -1229,103 +994,68 @@ const ZSIGN={aries:['เมษ','ARIES',[[88,30],[64,38],[50,46],[44,58],[30,66]
  capricornus:['มังกร','CAPRICORNUS',[[10,22],[18,32],[36,66],[52,80],[66,74],[86,48],[92,30],[70,44],[44,52]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,1]],'♑'],
  aquarius:['กุมภ์','AQUARIUS',[[10,20],[28,28],[44,22],[58,34],[70,28],[82,40],[60,54],[48,68],[36,86],[70,80]],[[0,1],[1,2],[2,3],[3,4],[4,5],[3,6],[6,7],[7,8],[6,9]],'♒'],
  pisces:['มีน','PISCES',[[14,88],[30,77],[48,67],[64,58],[78,52],[90,42],[82,32],[70,40],[20,64],[24,40],[30,14]],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,4],[0,8],[8,9],[9,10]],'♓']};
-const ZPLAN={ignis:['aries','leo','sagittarius'],zephyra:['gemini','libra','aquarius'],voltis:['scorpius','aquarius','aries'],terra:['taurus','virgo','capricornus'],aqua:['cancer','scorpius','pisces'],lumen:['leo','virgo','libra'],noxa:['scorpius','capricornus','pisces']};
-const zPts=(P,n)=>P.slice(0,Math.min(n,P.length));
+
+
 const zHash=s=>{let h=7;for(const ch of String(s||''))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 // planet 1 is the learning planet until it is cleared: systems unlock floor by floor
 const lrnPl=()=>!!(S&&S.camp&&S.run&&(S.run.pi||0)===0&&typeof PLANETS!=='undefined'&&!((P.camp&&P.camp.clear)||[]).includes(PLANETS[0].id));
 const runFloor=()=>{const r=S.run;return r&&r.at?r.at[0]:r&&r.room||0};
-const qteOff=F=>!S.isTut&&lrnPl()&&runFloor()<1&&F&&F.type==='fight';// floor 1: cards + zodiac only (floor 2 adds QTE)
-const echoLocked=()=>lrnPl()&&runFloor()<2;// floor 3 adds Echo
-const firstFight=F=>lrnPl()&&runFloor()===0&&F&&F.type==='fight';
-const zName=z=>typeof LANG==='undefined'||LANG==='th'?'ราศี'+z.th:z.en;
+// floor 1: cards + zodiac only (floor 2 adds QTE)
+// floor 3 adds Echo
+
+
 // v56: a constellation is 1–3 segments of 3 stars. Each segment is one recipe (A/B/C); its FIRST star is a fork that
 // accepts either of two colours, and the colour you play picks the recipe (the next two stars then light up in its order).
 // Card damage is flat ×0.5 (on or off the stars); the real damage is the recipe at the closing star × Mult.
 // Mult starts at 1 each segment: each on-star card adds by rarity (N .15 · SR .25 · SSR .4 · UR .6), doubled on the closing star.
 // Wrong star = back to the segment's first star (Mult reset) + enemy +1 hit + Form −4 + LINK streak reset. Nothing else.
-const ZMUL=[.15,.25,.4,.6,.6],ZD_CARD=.5,DARK_MAX=2;
-function zdSegN(F){const fl=runFloor();if(lrnPl()&&fl<4)return 1;return F.type==='boss'?3:2}
-function zdOpts(F){const fl=runFloor();if(lrnPl()&&fl<2)return['A'];if(lrnPl()&&fl<4)return['A','B'];const a=['A','B','C'],k=Math.floor(Math.random()*3);a.splice(k,1);return Math.random()<.5?a:a.reverse()}
+
+
+
 // v59 (TUM #5): ONE colour per star. No fork stars: each segment's recipe is picked when the constellation appears.
 // Purple ★ Buff star = the middle star of 1 segment (boss: 2) once the learning floors are done: ANY card lights it,
 // a Buff card on it gets its powered effect. A Buff card anywhere else = base effect, the line neither moves nor breaks.
 const bfOn=()=>!S.isTut&&!(lrnPl()&&runFloor()<4);
-function zdBfStars(F,N){if(!bfOn()||N<2)return[];const n=2,/* v59 tune (bot): 2 ★ per constellation (fights: both segments, boss: 2 of 3) to make up for the removed fork stars */j=[...Array(N).keys()].sort(()=>Math.random()-.5).slice(0,n);return j.map(x=>x*3+1).sort((a,b)=>a-b)}
-function zdNew(F){if(!F||S.isTut)return;const N=zdSegN(F),segs=Array.from({length:N},()=>{const o=zdOpts(F);return{k:o[Math.floor(Math.random()*o.length)],o}}),ck=Array.from({length:N},(_,j)=>j*3+2);
- for(let j=1;j<N;j++)if(segs[j].k===segs[j-1].k){const alt=['A','B','C'].filter(k=>k!==segs[j-1].k&&(segs[j].o.length>1?true:k===segs[j].k));if(alt.length&&segs[j].o.length>1)segs[j].k=alt[Math.floor(Math.random()*alt.length)]}
- const roles=MULT?Array(N*3).fill(''):segs.flatMap(g=>RCP[g.k]),bs=MULT?[]:zdBfStars(F,N);/* mult mode: stars have no colour until an equation lights them */
- const pl=(typeof PLANETS!=='undefined'&&S.run&&PLANETS[S.run.pi||0])||{},L=ZPLAN[pl.id]||ZPLAN.ignis,n=(F.zd&&F.zd.n)||0,key=L[(zHash(F.foe.name)+n+(F.foe.ph2?1:0))%L.length],Z=ZSIGN[key];
- F.zd={key,th:Z[0],en:Z[1],pts:zPts(Z[2],N*3),roles,ck,segs,bs,pre:0,i:0,base:0,mult:1,dark:(F.zd&&F.zd.dark)||0,n,v:((F.zd&&F.zd.v)||0)+1};F.dirty=1;
- if(!window.__auto&&S.f===F&&!MULT){if(N>1||bs.length)setTimeout(()=>S.f===F&&tutShow('zds'),1400);if(bs.length)setTimeout(()=>S.f===F&&tutShow('zbf'),1400);if(N>1)setTimeout(()=>S.f===F&&tutShow('zd5'),1400)}}
-const zdSegI=z=>Math.min(z.segs.length-1,Math.floor(z.i/3));
-const zdFork=z=>!!z&&z.i<z.roles.length&&z.i%3===0&&!z.segs[zdSegI(z)].k;
+
+
+
+
 const zdBs=(z,i)=>!!(z&&z.bs&&z.bs.includes(i==null?z.i:i));
-const zdWants=F=>{const z=F&&F.zd;if(!z||z.i>=z.roles.length||z.dark>0)return[];if(zdBs(z))return ZANY;if(zdFork(z))return z.segs[zdSegI(z)].o.map(k=>RCP[k][0]);return[z.roles[z.i]]};
-const zdWant=F=>zdWants(F)[0];
-const zdMatch=(F,id)=>!!(F&&F.zd&&!F.foe.stun&&CARDS[id]&&zdWants(F).includes(CARDS[id].role));
+
+
+
 // how a card will count BEFORE it is applied: {on, cp, lk, ew, off, lost, fev, dk, role, r}
-function zdPeek(F,id){const z=F&&F.zd;if(MULT||!z||S.isTut||!CARDS[id])return null;const c=CARDS[id],w=zdWants(F),on=w.includes(c.role),cp=z.i%3===2,bs=zdBs(z),bfp=bs&&!!c.bf?1:0;
- if(c.bf&&!bs)return{bf:1};// v59: buff card off the purple star = base effect, line untouched
- if(z.dark>0&&!F.foe.stun)return{dk:1};
- if(F.foe.stun)return{on:on?1:0,cp:on&&cp,lk:on&&z.i%3>0,fev:1,off:on?0:1,role:c.role,r:c.r,bfp};
- if(on)return{on:1,cp,lk:z.i%3>0,role:c.role,r:c.r,bfp,bs:bs?1:0};
- /* v73d (TUM bug: wrong colour still connected): Echo ✦ fills ONLY the last star of a segment that is already 2/3 lit, as its tutorial says. Before, it filled any star, so a wrong card looked like it passed. */
- if(!WILD2&&F.ew>0&&!echoLocked()&&w.length&&cp&&z.i>z.base)return{on:1,cp,lk:z.i%3>0,ew:1,role:w[0],r:0};
- return{off:1,lost:z.i>z.base}}
-const zdMul=pk=>!pk?null:pk.fev?.6:ZD_CARD;
-const zdKey=F=>{const z=F.zd;return z&&z.segs[zdSegI(z)].k};
-function zdApply(F,pk){const z=F.zd;if(!z||!pk||pk.dk)return;
- if(pk.on){const at=z.i,j=zdSegI(z),sg=z.segs[j];
-  if(at%3===0){if(!sg.k)sg.k=sg.o.find(k=>RCP[k][0]===pk.role)||sg.o[0];const R=RCP[sg.k];for(let q=0;q<3;q++)z.roles[at+q]=R[q];z.mult=Math.round((1+(z.pre||0))*100)/100;z.pre=0}
-  z.mult=Math.round((z.mult+(pk.w2?0:(ZMUL[pk.r]||.15)*(pk.cp?2:1)))*100)/100;z.i++;F.dirty=1;
-  if(pk.cp){z.base=z.i;F.rcpMul=z.mult;if(S.run){S.run.zk=S.run.zk||{};S.run.zk[sg.k]=(S.run.zk[sg.k]||0)+1}}
-  zdFx(F,at,pk.cp);softDone('zd1');
-  if(z.i>=z.roles.length){fcNova(F);return}if(pk.cp)zHint(F,'cp');else if(z.i===z.roles.length-1)zHint(F,'last');else if(zdBs(z))zHint(F,'next')}
- else if(pk.off&&!pk.fev){if(z.i>z.base)zdRewind(F,1);zHint(F,'off');softMiss('zd1')}}
-function zdRewind(F,fx){const z=F.zd;if(!z)return;z.i=z.base;z.mult=1;F.dirty=1;/* v59: colours stay (one colour per star) */
- if(fx){S.log.push(`<b>${TX('ผิดดาว!')}</b> ${TX('ย้อนกลับไปดาวแรกของช่วง')}`);if(!window.__auto){FX.bigNum(TX('ผิดดาว! เส้นแตก'),'red');zdBreakFx()}}}
-function zdReset(F){const z=F&&F.zd;if(z&&z.i>z.base)zdRewind(F,0)}
+
+
+
+
+
+
 // v56 dark stars: a MISSED parry lets the enemy cover our next star; shoot it (tap it / gun) before the line can continue
-function zdDark(F){const z=F&&F.zd;if(MULT||!z||S.isTut||F.foe.hp<=0||z.dark>=DARK_MAX)return false;z.dark++;F.dkN=(F.dkN||0)+1;F.dirty=1;S.log.push(`<b>${TX('ดาวโดนล็อก!')}</b> ${TX('ใช้ปืนยิงโซ่ก่อนต่อดาว')}`);
- if(!window.__auto){setTimeout(()=>S.f===F&&FX.bigNum(TX('ดาวถัดไปโดนล็อก · ยิง 1 นัดปลด'),'red'),450);setTimeout(()=>S.f===F&&tutShow('dark'),1600)}return true}
-function zdShoot(){const F=S.f,z=F&&F.zd;if(!z||!(z.dark>0)||S.paused||S.screen!=='fight'||qteOn)return;const free=trOn('gunner');
- if(!free&&GUN.ammo<=0){if(!window.__auto){FX.bigNum('NO AMMO','red');hintAmmo&&hintAmmo()}return}
- if(!free){GUN.ammo--;if(GUN.gold>0)GUN.gold--}z.dark--;F.dkS=(F.dkS||0)+1;F.dirty=1;addBreak(1);S.log.push(`<b>${TX('ยิงโซ่ขาด!')}</b>`);
- if(!window.__auto){zdChainBreak(z.i);zdUI();const g=document.querySelector(`#zdx .zst[data-i="${z.i}"]`);if(g){reAnim(g,'pop')}FX.bigNum(TX('โซ่ขาด!'),'gold');render()}}
-function echoAdd(F,n){if(MULT||!F||S.isTut||!F.zd||echoLocked())return;const v0=F.ew||0,v=Math.min(ECHO_MAX,v0+n);if(v===v0)return;F.ew=v;F.ewT=Date.now();F.ewG=(F.ewG||0)+(v-v0);if(!window.__auto)setTimeout(()=>S.f===F&&!S.busy&&tutShow('ewc'),1200);S.log.push(`<b>✦ ${TX('ดาวแทน')} +${v-v0}</b> (${v}/${ECHO_MAX})`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`✦ ${TX('ดาวแทน')} ${v}/${ECHO_MAX}`,'gold'),420);F.dirty=1}
-function fcNova(F){const {p,foe}=F,z=F.zd;if(foe.hp<=0)return;if(foe.arm>0)armHit(F,foe.arm);
- softDone('ffn');const kill=firstFight(F),d=kill?hit(p,foe,foe.hp+foe.blk+999):hit(p,foe,Math.round(foe.max*(FC_PCT[F.type]||.25)*(F.tri?1.25:1)));if(kill&&foe.hp>0)foe.hp=0;
- F.novaD=(F.novaD||0)+d;z.n++;addBreak(Math.ceil((foe.bmax||0)/2));addSync(30);formAdd(F,20);S.log.push(`<b>${TX('★ ดาวระเบิด!')}</b> ${zName(z)} ${dDmg(d)}`);
- if(!window.__auto){zdNovaFx(F);setTimeout(()=>{if(S.f!==F)return;bigText(TX('★ ดาวระเบิด!'),'gold',kill?TX('ต่อดาวครบรูป = ชนะ! นี่คือหัวใจของการต่อสู้'):`${TX('ต่อดาวครบรูป')} · ${dDmg(d)}`);FX.flash('#ffffff',kill?.8:.55);FX.hitFoe(d,'p','atk',{crit:1});SFX.crit();SFX.big&&setTimeout(SFX.big,160)},650)}
- if(window.__auto||foe.hp<=0)zdNew(F);else setTimeout(()=>{if(S.f===F&&F.foe.hp>0)zdNew(F)},1300)}
+
+
+
+
 // v59 Buff card effects. pw = played on the purple ★ star (powered).
-function bfApply(F,c,pw){const p=F.p,z=F.zd;let t='';
- if(c.bf==='atk'){const v=(pw?c.bs:c.e).buff||0;if(pw)p.buff+=v-(c.e.buff||0);/* applyCard already added e.buff */t=`ATK +${v}`}
- else if(c.bf==='mul'){const v=pw?1:.3;if(z&&z.i<z.roles.length&&z.i%3===0&&!pw)z.pre=Math.round(((z.pre||0)+v)*100)/100;else if(z)z.mult=Math.round((z.mult+v)*100)/100;t=`Mult +${v}`;F.dirty=1}
- else if(c.bf==='crit'){F.bcr=pw?{n:3,cc:1,cd:.5}:{n:2,cc:.3,cd:0};t=pw?'CRIT ×3':'CRIT +30%'}
- F.bfN=(F.bfN||0)+1;if(pw)F.bfP=(F.bfP||0)+1;S.log.push(`<b>★ ${c.n}</b>${pw?' POWERED!':''} ${t}`);
- if(!window.__auto)setTimeout(()=>S.f===F&&(pw?bigText(`★ ${c.sk}!`,'gold',TX(c.bt[1])):FX.bigNum(`★ ${t}`,'gold')),180)}
+
 // captain (or No.37) speaks short hints with a mood portrait while hints are on
-function zHint(F,k){if(MULT||window.__auto||S.isTut||!F||!F.zd||hintLv()<1)return;const now=Date.now();if(k!=='cp'&&k!=='last'&&now-(zHint.t||0)<6000)return;zHint.t=now;const c=capId(),who=c&&AVM[c]?c:'c37',ws=zdWants(F),w=ws[0],w2=ws[1];if(!w)return;
- const EN=typeof LANG!=='undefined'&&LANG!=='th',RN={atk:['red','attack'],def:['blue','defense'],sup:['green','support']}[w],L=EN?{next:[w2?`Fork! ${RN[0]} or ${({atk:'red',def:'blue',sup:'green'})[w2]}, your pick`:`${RN[0]} star is blinking, play ${RN[1]}!`,'ready'],off:[`Wrong star! Next: ${RN[1]} card`,'gah'],cp:['Segment closed! Full damage!','hype'],last:['One more star: Nova Blast!','focus']}[k]:{next:[w2?`ทางแยก! ดาว${ZROLE_S[w]}หรือ${ZROLE_S[w2]} เลือกเอง`:`ดาว${ZROLE_S[w]}กะพริบ ลงการ์ด${ZROLE_N[w]}!`,'ready'],off:[`ผิดดาว! ต่อไป: การ์ด${ZROLE_N[w]}`,'gah'],cp:['ปิดช่วงดาวแล้ว! ดาเมจเข้าเต็มๆ','hype'],last:['อีกดวงเดียว ดาวระเบิด!','focus']}[k];
- const L2=k==='next'&&zdBs(F.zd)?[EN?'Boost Star ★: any card connects. A Boost Card gets full power!':'ดาวเสริมพลัง ★ ลงใบไหนก็ต่อได้ การ์ดเสริมได้พลังเต็ม!','hype']:L;if(L2)setTimeout(()=>S.f===F&&bark(who,L2[0],L2[1]),k==='off'?500:200)}
+
 // v53 hint tiers (Aura): 2 = full (star-coloured glow + best-card nudge), 1 = small colour dot only, 0 = nothing.
 // Planet 1: floors 1–4 full, 5–7 dot, from floor 8 off (popup once). Options can force it back on, Normal only.
-const hintForced=()=>P.aura===true&&((S.run&&S.run.dif)||0)===0;
-function hintLv(){if(S.isTut)return 2;if(hintForced())return 2;if(P.aura===false||P.hintOff)return 0;const r=S.run;if(!r||(r.pi||0)>0)return 0;const fl=runFloor();return fl<4?2:fl<7?1:0}
-function hintGate(){if(S.isTut||!S.run)return;const early=(S.run.pi||0)===0&&runFloor()<7;if(hintForced()&&!early)S.run.ast=1;if(P.hintOff||early)return;P.hintOff=1;saveP();if(P.aura==null)setTimeout(()=>S.screen==='fight'&&tutShow('hintoff'),900)}
+
+
+
 const astTag=()=>S.run&&S.run.ast?`<b class="asttag" title="${TX('เปิดตัวช่วย LINK ในตัวเลือกเกม')}">Assist</b>`:'';
 // best-card helper: zodiac first
-function zdVal(F,p,id){if(!F.zd||F.foe.stun)return 0;const pk=zdPeek(F,id);if(!pk||pk.dk||pk.bf)return 0;if(pk.ew)return 1.2;if(pk.bfp)return 5;if(pk.on)return(pk.cp?4:3)+(pk.r||0)*(pk.cp?.5:-.15);return pk.lost?-3:-1}
+
 // QTE rhythm (n normal, f fast, s slow, b breathe, h feint): v80 random bag per fight, see qPat in 39c-foe-variety.js
 // v55 Zodiac overlay (left side of the battle stage), cause→effect beams, and picture-card tutorials.
 // The overlay lives on <body> (outside #app) so render() never restarts its glow animations.
-const ZSTAR=(r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;d+=(k?'L':'M')+(Math.cos(a)*q).toFixed(2)+' '+(Math.sin(a)*q).toFixed(2)}return d+'Z'};
+
 // v57 (TUM): no round aura (it blurred stars together). The star's own EDGE blinks its colour; a fork star alternates its 2 colours.
 // Dark star = grey star wrapped in chains + red rotating crosshair -> "shoot the chains".
-const ZCHAIN=r=>{const L=r*.95,n=4;let s='';[[1,1],[1,-1]].forEach(([a,b])=>{for(let k=0;k<n;k++){const f=(k+.5)/n*2-1,x=(f*L*a).toFixed(2),y=(f*L*b).toFixed(2),rot=(a*b>0?45:-45),thin=k%2;s+=`<ellipse class="${thin?'lk2':'lk1'}" cx="${x}" cy="${y}" rx="${(L/n*1.15).toFixed(2)}" ry="${(L/n*(thin?.22:.62)).toFixed(2)}" transform="rotate(${rot} ${x} ${y})"/>`}});return s};
-const ZXH=r=>{const R=r*2.25;return`<circle r="${R.toFixed(2)}"/><path d="M0 ${(-R-2.5).toFixed(2)}V${(-R+2.5).toFixed(2)}M0 ${(R-2.5).toFixed(2)}V${(R+2.5).toFixed(2)}M${(-R-2.5).toFixed(2)} 0H${(-R+2.5).toFixed(2)}M${(R-2.5).toFixed(2)} 0H${(R+2.5).toFixed(2)}"/>`};
+
+
 // v61 (TUM): Zodiac = cosmic nebula orb. Dark nebula core that fades into the scene (no hard rim), 4-point flare stars in role
 // colours (upcoming = dim, lit = full flare, next = 1.2× + pulse ring), energy guide line from the last lit star to the next,
 // purple ★ Buff star with a dotted orbit, chained star = black eclipse + chains + red crosshair. No SVG filters (GPU/heat).
@@ -1351,65 +1081,27 @@ function zdSVG(z,mini){const zQ=zFit(z.pts),P=z.pts.map(zQ),n=P.length,Zs=!mini&
  return`<svg viewBox="-6 -6 212 212" class="zsvg zv2">${defs}${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/>${P.map((q,i)=>zdStar(z,i,q)).join('')}${burst}</svg>`}
 // star colour: its role; a fork star shows both colours; a star whose recipe is not picked yet is pale
 const zFork=(z,i)=>z.segs&&i%3===0&&i>=z.i&&!z.segs[Math.floor(i/3)].k?z.segs[Math.floor(i/3)].o:null;
-const zfk=(z,i)=>{const f=zFork(z,i);return!!(f&&f.length>1)};
+
 function zcol(z,i){if(zdBs(z,i))return`--zc:${ZROLE_C.buf}`;const f=zFork(z,i);if(f)return`--zc:${ZROLE_C[RCP[f[0]][0]]};--zc2:${ZROLE_C[RCP[f[1]||f[0]][0]]}`;return`--zc:${z.roles[i]?ZROLE_C[z.roles[i]]:'#cfd8ee'}`}
-function zdState(el,z,F){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,f=zFork(z,i);g.setAttribute('style',zcol(z,i));const fk=!!(f&&f.length>1);g.classList.toggle('fk',fk);g.classList.toggle('bf',zdBs(z,i));g.classList.toggle('uk',!f&&!z.roles[i]);g.classList.toggle('on',i<z.i);g.classList.toggle('nx',i===z.i&&!F.foe.stun&&!(z.dark>0));g.classList.toggle('dk',i===z.i&&z.dark>0);g.classList.toggle('sv',i<z.base)});
- el.querySelectorAll('.zl:not(.zdec)').forEach(l=>l.classList.toggle('on',l.dataset.a!=null?Math.max(+l.dataset.a,+l.dataset.b)<z.i:+l.dataset.j<z.i-1));
- const gd=el.querySelector('.zgd'),ga=el.querySelector(`.zst[data-i="${z.i-1}"]`),gb=el.querySelector(`.zst[data-i="${z.i}"]`),gon=!!(!MULT&&gd&&ga&&gb&&z.i%3!==0/* TUM 12 Dec (fb 3): no guide jumping from a finished recipe to the next one; it only links stars of the same recipe */&&!(z.dark>0)&&!F.foe.stun);
- if(gd){gd.classList.toggle('on',gon);if(gon){gd.setAttribute('x1',ga.dataset.x);gd.setAttribute('y1',ga.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y)}}
- /* TUM 11 Dec (3C): a chained star cuts the combo line: the link into it (or out of it, on the first star) turns red with a ✕ */
- const gx=el.querySelector('.zgx'),kb=z.dark>0&&!F.foe.stun&&gb&&(ga||el.querySelector(`.zst[data-i="${z.i+1}"]`));
- if(gd)gd.classList.toggle('blk',!!kb);if(gx)gx.classList.toggle('on',!!kb);
- if(kb){const o=ga||el.querySelector(`.zst[data-i="${z.i+1}"]`);gd.classList.add('on');gd.setAttribute('x1',o.dataset.x);gd.setAttribute('y1',o.dataset.y);gd.setAttribute('x2',gb.dataset.x);gd.setAttribute('y2',gb.dataset.y);if(gx)gx.setAttribute('transform',`translate(${((+o.dataset.x + +gb.dataset.x)/2).toFixed(1)} ${((+o.dataset.y + +gb.dataset.y)/2).toFixed(1)})`)}}
-function zdUI(){const F=S.f;let el=document.getElementById('zdx');const ok=F&&F.zd&&S.screen==='fight'&&!S.isTut&&F.foe.hp>0;
- if(!ok){if(el)el.remove();zdPing(null);if(typeof wildAim==='function')wildAim();return}const sw=document.querySelector('#app .stagewrap');if(!sw)return;
- if(!el){el=document.createElement('div');el.id='zdx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.zst.dk')){e.preventDefault();zdShoot()}})}{const am=document.getElementById('ammoui');if(am)am.classList.toggle('zdcall',F.zd.dark>0)}const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;if(zar&&document.body.__zar!==zar){document.body.__zar=zar;document.body.style.setProperty('--zar',zar.toFixed(4))}
- /* TUM 11 Dec: a 6-9 star board gets a wider panel (×1.3) so the sign reads; the 3-star learning board keeps the mockup size */{const wk=z.pts.length>3?'1.3':'1';if(document.body.__zwk!==wk){document.body.__zwk=wk;document.body.style.setProperty('--zwk',wk)}}el.classList.add('zv');{const v=v2On();if(el.classList.contains('v2z')!==v){el.classList.toggle('v2z',v);el.dataset.v=''}}
- const needPlace=!el._p||el.dataset.v!==String(z.v);
- if(el.dataset.v!==String(z.v)){el.dataset.v=z.v;el.innerHTML=v2On()?zdV2HTML(z):`${zdSVG(z)}<div class="zplate"><div class="zcap"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span>${typeof LANG==='undefined'||LANG==='th'?`<b>${TX('ราศี')}${E(z.th)}</b><small>${z.en}</small>`:`<b>${z.en}</b>`}</span></div><div class="zft"><span class="zprog"></span><span class="zmul"></span><span class="zew"></span></div></div><div class="zdkh"></div>`;el.dataset.i=''}
- if(needPlace)zdPlaceQ();
- const key=[z.i,F.ew||0,F.foe.stun?1:0,z.dark||0,z.mult,z.roles.join()].join('|');if(el.dataset.i!==key){el.dataset.i=key;zdState(el,z,F);if(v2On())zdV2Lab(el,z);el.querySelector('.zprog').textContent=`★ ${z.i}/${z.roles.length}`;
-  el.querySelector('.zmul').textContent=z.mult>1?`×${z.mult.toFixed(2)}`:'';el.classList.toggle('dark',z.dark>0);el.querySelector('.zdkh').textContent=z.dark>0?`⛓${z.dark>1?'×'+z.dark+' ':' '}${TX('ยิงโซ่!')}`:'';
-  el.querySelector('.zew').innerHTML=MULT||echoLocked()||WILD2?'':`✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}`}
- if(typeof wildAim==='function')wildAim()}
+
+
 /* v88 perf: the board is placed over its slot at the top of the next frame, not right after render() rebuilt the HUD (reading the slot's
    rect there forced a second full layout per repaint, ~10 ms each in the star-burst profile). Same frame on screen: rAF runs before paint. */
-function zdPlaceQ(){if(typeof requestAnimationFrame!=='function'||window.__auto){zdPlace();return}if(zdPlaceQ.q)return;zdPlaceQ.q=1;requestAnimationFrame(()=>{zdPlaceQ.q=0;try{zdPlace()}catch(e){}})}
-function zdPlace(){const F=S.f,el=document.getElementById('zdx'),sw=document.querySelector('#app .stagewrap');if(!el||!F||!F.zd||!sw)return;const z=F.zd,zar=v2On()?zdV2Lay(z).H/ZV_W:0;
- const slot=document.querySelector('#app .zdslot'),sr=slot&&slot.offsetWidth?slot.getBoundingClientRect():null;const pc=!!sr;if(el._pc!==pc){el._pc=pc;el.classList.toggle('pc',pc)}
- let l,t,w,h;
- if(sr){l=Math.round(sr.left);t=Math.round(sr.top);w=Math.round(sr.width);h=Math.round(sr.height)}
- else{const r=sw.getBoundingClientRect(),land=r.width>r.height*1.4,
-  w0=Math.min(r.width*(land?.36:.5),285,(r.height*(land?.98:.66)-36)/.86);
-  w=Math.round(v2On()?Math.min(r.width*(z.pts.length>3?.74:.62),z.pts.length>3?310:270):Math.max(96,w0));h=Math.round(v2On()?w*zar+30:w*.86+40);l=Math.round(r.left-4);t=Math.round(r.top+2)}
- const pk=`${l}|${t}|${w}|${h}`;if(el._p!==pk){el._p=pk;el.style.left=l+'px';el.style.top=t+'px';el.style.width=w+'px';el.style.height=h+'px'}
- zdPing(z)}
-if(typeof addEventListener==='function')addEventListener('resize',()=>{const el=document.getElementById('zdx');if(el){el._p='';zdPlaceQ()}});
+
+
+
 // v66 (TUM): a chained star must be impossible to miss: blinking red rings + a "shoot" badge on the star (tap = shoot)
-function zdPing(z){let pg=document.getElementById('zdkp');const on=!!(z&&z.dark>0&&!(S.f&&S.f.foe.stun)&&S.screen==='fight');
- if(!on){if(pg)pg.remove();return}
- if(pg){zdPingAt(pg,z);return}pg=document.createElement('div');pg.id='zdkp';pg.innerHTML=`<i class="r1"></i><i class="r2"></i><b>🔒 ${TX('ดาวล็อก')} · ${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?TX('คลิกยิงปลด'):TX('แตะยิงปลด')}</b>`;pg.addEventListener('pointerdown',e=>{e.preventDefault();zdShoot()});document.body.appendChild(pg);
- /* v88 perf: the board only moves on a repaint/resize, so the ping is placed by zdUI and re-checked 4×/s (was a layout read every frame) */
- const loop=()=>{if(!pg.isConnected)return;const F=S.f,zz=F&&F.zd;if(!zz||!(zz.dark>0)||F.foe.stun||S.screen!=='fight'||!document.getElementById('zdx')){pg.remove();return}
-  zdPingAt(pg,zz);setTimeout(loop,250)};loop()}
-function zdPingAt(pg,z){const g=document.querySelector(`#zdx .zst[data-i="${z.i}"] .zhit`)||document.querySelector(`#zdx .zst[data-i="${z.i}"]`),b=g&&g.getBoundingClientRect(),at=b&&b.width?[b.left+b.width/2,b.top+b.height/2]:null;if(!at){pg.style.display='none';return}
- const x=Math.round(at[0])+'px',y=Math.round(at[1])+'px';if(pg.style.left!==x)pg.style.left=x;if(pg.style.top!==y)pg.style.top=y;pg.style.display='';
- /* TUM 11 Dec: the "แตะยิงโซ่!" tag sat on the board title when the chained star is on the top row: it goes under the star then */const zr=document.getElementById('zdx'),R=zr&&zr.getBoundingClientRect();pg.classList.toggle('lo',!!(R&&at[1]-R.top<70));/* TUM 11 Dec: the tag was cut off by the screen edge when the chained star sits at the side */pg.classList.toggle('el',at[0]<120);pg.classList.toggle('er',at[0]>innerWidth-120)}
-const zdStarAt=i=>{const g=document.querySelector(`#zdx .zst[data-i="${i}"] .zcore`)||document.querySelector(`#zdx .zst[data-i="${i}"]`);if(!g)return null;const b=g.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};
-function zdBeam(from,col,big,r0){const sw=document.querySelector('#app .stagewrap');if(!from||!sw)return;const r=r0||sw.getBoundingClientRect(),tx=r.left+r.width*.55,ty=r.top+r.height*.42,dx=tx-from[0],dy=ty-from[1],L=Math.hypot(dx,dy);
- const b=document.createElement('i');b.className='zbeam'+(big?' big':'');Object.assign(b.style,{left:from[0]+'px',top:from[1]+'px',width:L+'px','--zc':col,transform:`rotate(${Math.atan2(dy,dx)}rad)`});document.body.appendChild(b);setTimeout(()=>b.remove(),700)}
-function zdRows(){['.hxarm','#app .foeinfo .ehp,#app .foe-segs','.hxbrk,.v2brk'].forEach((q,k)=>setTimeout(()=>{const e=document.querySelector(q);if(e){reAnim(e,'zhit');setTimeout(()=>e.classList.remove('zhit'),760)}},200+k*120))}
-function zdFx(F,at,cp){if(window.__auto)return;zdUI();const g=document.querySelector(`#zdx .zst[data-i="${at}"]`);if(g)reAnim(g,'pop');
- tone(660+at*90,.09,'sine',.07);if(cp){const p=zdStarAt(at);setTimeout(()=>{zdBeam(p,ZROLE_C[F.zd.roles[at]],0);zdRows()},120)}}
-function zdChainBreak(i){const p=zdStarAt(i);
- // v58 (TUM): Gun SHOT Chain Break sample, synth chime only as fallback
- try{if(!smp('chainbrk',.9)){noise(.09,.16);[2600,3300,2100,3900].forEach((f,k)=>tone(f,.07,'square',.035,f*.7,.03+k*.045));tone(420,.16,'triangle',.06,180,.02)}}catch(e){}
- if(!p)return;for(let k=0;k<12;k++){const s=document.createElement('i'),a=k/12*Math.PI*2+Math.random()*.4,d=34+Math.random()*30;s.className='zlink';Object.assign(s.style,{left:p[0]+'px',top:p[1]+'px','--dx':Math.cos(a)*d+'px','--dy':(Math.sin(a)*d+18)+'px','--r':(Math.random()*540-270)+'deg'});document.body.appendChild(s);setTimeout(()=>s.remove(),750)}
- const f=document.createElement('i');f.className='zflash';Object.assign(f.style,{left:p[0]+'px',top:p[1]+'px'});document.body.appendChild(f);setTimeout(()=>f.remove(),450)}
-function zdNovaFx(F){const el=document.getElementById('zdx');if(!el)return;el.classList.add('nova');/* v88 perf: every star's spot read once, up front (was one forced layout per beam) */const at=F.zd.pts.map((_,i)=>zdStarAt(i)),sw=document.querySelector('#app .stagewrap'),sr=sw&&sw.getBoundingClientRect();at.forEach((p,i)=>setTimeout(()=>zdBeam(p,'#ffffff',1,sr),i*60));zdRows();setTimeout(()=>el.classList.remove('nova'),1300)}
-function zdBreakFx(){const el=document.getElementById('zdx');if(!el)return;reAnim(el,'brk');setTimeout(()=>el.classList.remove('brk'),640)}
+
+
+
+
+
+
+
+
+
 // hand cards: star-coloured glow (hint tier 2) or a small dot (tier 1) on cards that match the lit star
-function zdCard(b,F,id){const m=F&&F.zd&&zdMatch(F,id),lv=hintLv(),on=!!m&&lv>=2,dt=!!m&&lv===1;if(b._zon!==on){b._zon=on;b.classList.toggle('zon',on)}if(b._zdt!==dt){b._zdt=dt;b.classList.toggle('zdot',dt)}if(m){const zc=zdBs(F.zd)?ZROLE_C.buf:ZROLE_C[zdWant(F)];if(b._zc!==zc){b._zc=zc;b.style.setProperty('--zc',zc)}}}
+
 // ---------- picture-card tutorial pages (no paid art: small live pictures built from the game's own UI pieces) ----------
 const zPic=(roles,lit,o)=>{o=o||{};const P=[[12,70],[38,40],[62,62],[86,30],[100,60]].slice(0,roles.length).map(([x,y])=>[x*.9,y]),z={key:'pic',pts:P,roles:o.fork?roles.map(()=>null):roles,ck:o.ck||[roles.length-1],i:lit,base:0,segs:o.fork?[{k:null,o:o.fork}]:null,bs:o.bs||null};
  return`<div class="tpz ${o.nova?'nova':''}">${zdSVG(z,1).replace('<svg ','<svg data-pic="1" ').replace(/class="zst([^"]*)" data-i="(\d+)"/g,(m,c,i)=>`class="zst${c}${+i<lit?' on':+i===lit&&!o.nova&&!o.dark?' nx':''}${o.fork&&+i===0?' fk':''}${o.fork&&+i>0?' uk':''}${o.dark&&+i===lit?' dk':''}" data-i="${i}"`).replace(/class="zl" data-j="(\d+)"/g,(m,j)=>`class="zl${+j<lit-1?' on':''}" data-j="${j}"`)}${o.cap||''}</div>`};
@@ -1442,7 +1134,7 @@ const TLIB=['o2','zd1','zds','zbf','zd5','parry','dark','ewc','boss1','fever'];
 // v56: one tutorial card at a time; the fight is frozen (clock, enemy, QTE start, gun) while any card is open
 const TUTQ={n:0,pz:false,w:[]};const tutBusy=()=>TUTQ.n>0;
 const tutIdle=()=>TUTQ.n>0?new Promise(r=>TUTQ.w.push(r)):Promise.resolve();
-const tutSafe=()=>!qteOn&&!(window.QX&&QX.busy&&QX.busy());
+const tutSafe=()=>true;
 function tutOpen(){if(TUTQ.n++===0){TUTQ.pz=!!S.paused;try{MUS.muffle&&MUS.muffle(true)}catch(e){}}}
 function tutClose(){if(--TUTQ.n>0)return;TUTQ.n=0;if(!S.paused)try{MUS.muffle&&MUS.muffle(false)}catch(e){}const w=TUTQ.w;TUTQ.w=[];w.forEach(r=>r());if(S.screen==='fight')try{render()}catch(e){}}
 function tutCards(pages,o){o=o||{};return new Promise(ok=>{if(!pages||!pages.length)return ok();
@@ -1455,245 +1147,51 @@ function tutCards(pages,o){o=o||{};return new Promise(ok=>{if(!pages||!pages.len
  draw();document.body.appendChild(d)};go()})}
 const tutNew=()=>TLIB.filter(k=>P.tips&&P.tips['n_'+k]&&!(P.libSeen||{})[k]).length;
 function tutLib(){P.libSeen=P.libSeen||{};TLIB.forEach(k=>{if(P.tips&&P.tips['n_'+k])P.libSeen[k]=1});saveP();try{document.querySelectorAll('.tlnew').forEach(n=>n.remove())}catch(e){}const pg=[];TLIB.forEach(k=>TCARD[k].forEach(x=>pg.push(x)));return tutCards(pg,{lib:1})}
-// ===== v58c Set C: SWAP 1:1 (hand card <-> Next Card) + Rhythm Ultimate OVERDRIVE CHAIN + CAPTAIN BURST =====
-// SWAP: tap the Next Card (or press S), then tap a hand card (or 1-4 / QWER). The Next Card takes that slot at its normal cost +1⚡,
-// the swapped-out card goes to the BOTTOM of the draw pile (not lost). 2 swaps per fight. Never pauses the clock.
-const SWAP_MAX=2,SWAP_TAX=1;
-const pswp=p=>p.swp||(p.swp={});
-const swapLeft=F=>F?Math.max(0,SWAP_MAX-(F.swU||0)):0;
-const swapCan=F=>!!(F&&S.f===F&&S.screen==='fight'&&!S.isTut&&!S.les&&!S.busy&&!S.paused&&F.p.draw.length&&swapLeft(F)>0&&F.foe.hp>0&&F.p.hp>0);
-function swapToggle(on){const F=S.f;if(on==null)on=!S.swapSel;if(on&&!swapCan(F)&&!bwCan(F)){SFX.deny();if(!window.__auto&&F&&!swapLeft(F))FX.bigNum&&FX.bigNum(TX('สลับครบ 2 ครั้งแล้ว'),'red');return render()}
- S.swapSel=on?F:null;SFX.click();render()}
-function swapDo(k){const F=S.f;S.swapSel=null;if(!swapCan(F))return SFX.deny();const p=F.p,out=p.hand[k];if(!out)return SFX.deny();
- const inn=p.draw.pop();p.hand[k]=inn;p.draw.unshift(out);delete pswp(p)[out];delete pmod(p)[out];delete pjam(p)[out];pswp(p)[inn]=SWAP_TAX;F.swU=(F.swU||0)+1;S.swapIn=k;
- S.log.push(`<b>⇄ SWAP</b> ${CARDS[inn].n} ⇄ ${CARDS[out].n} (${TX('ไปท้ายกอง')}) · +${SWAP_TAX}⚡`);
- if(!window.__auto){SFX.link&&SFX.link();FX.bigNum&&FX.bigNum(`⇄ SWAP · ${TX('เหลือ')} ${swapLeft(F)}`,'blue')}render()}
-// bot helper: swap when nothing in hand fits the Zodiac but the Next Card does
-function swapBest(p){const F=S.f;if(!swapCan(F)||F.foe.stun||!F.zd)return -1;const nx=p.draw[p.draw.length-1],v=zdVal(F,p,nx);if(v<=0)return -1;
- if(p.hand.some(id=>zdVal(F,p,id)>0))return -1;if((p.en||0)<ecost(p,nx)+SWAP_TAX)return -1;let w=-1,ws=9;p.hand.forEach((id,k)=>{const s=zdVal(F,p,id);if(s<ws){ws=s;w=k}});if(w>=0)swapDo(w);return w}
-// marks the Next Card as a SWAP button and lights the hand while choosing. Runs after every render (outside the HUD templates).
-function swapUI(){if(typeof document==='undefined'||!document.body||!document.body.classList)return;const F=S.f,fight=S.screen==='fight'&&F&&!S.isTut;
- if(S.swapSel&&(S.swapSel!==F||!swapCan(F)))S.swapSel=null;document.body.classList.toggle('swapmode',!!S.swapSel);if(!fight)return;
- const left=swapLeft(F),can=swapCan(F);
- document.querySelectorAll('#app .sx-nc:not(.n2),#app .nxl .nxc:first-child,#app .nxm .nxmc:first-child,#app .nqc:not(.n2)').forEach(e=>{e.dataset.a='swap';e.classList.add('swnx');e.classList.toggle('swoff',!can);e.classList.toggle('swon',!!S.swapSel);e.setAttribute('role','button');e.setAttribute('aria-label',TX('สลับการ์ด'));
-  let b=e.querySelector('.swb');if(!b){b=document.createElement('b');b.className='swb';e.appendChild(b)}b.textContent=`⇄${left}`;let g=e.querySelector('.bwb');if(!g){g=document.createElement('b');g.className='bwb';e.appendChild(g)}g.textContent=`🪙 ${TX('ยืม')} ×${bwK(F)}`;g.classList.toggle('off',!bwCan(F))});
- if(S.swapSel&&swapCan(F))document.querySelectorAll('#app .hand [data-a="play"]').forEach(b=>{b.disabled=false;b.classList.add('swpick');if(!b.querySelector('.swi')){const i=document.createElement('i');i.className='swi';i.textContent='⇄';b.appendChild(i)}});
- if(S.swapIn!=null){const b=document.querySelector(`#app .hand [data-a="play"][data-i="${S.swapIn}"]`);S.swapIn=null;if(b){reAnim(b,'swin')}}
- if(S.swapSel){let h=document.getElementById('swhint');if(!h){h=document.createElement('div');h.id='swhint';document.body.appendChild(h)}h.innerHTML=`${swapCan(F)?`⇄ <b>${TX('แตะการ์ดในมือที่จะสลับ')}</b> · +${SWAP_TAX}⚡`:''}${bwCan(F)?` <button class="bwgo" data-bw="1">🪙 ${TX('ยืมใช้เลย')} ×${bwK(F)} <small>${bwCost(F)}⚡</small></button>`:''} <u data-x>✕</u>`}else{const h=document.getElementById('swhint');if(h)h.remove()}
- if(!window.__auto&&F.ph==='counter'&&!F.foe.stun&&!S.busy&&S.run&&((S.run.room||0)>=2||(S.run.at&&S.run.at[0]>=2))&&!(P.tips&&P.tips.n_swap))tutShow('swap')}
-if(typeof window!=='undefined'){window.__swapBest=swapBest;window.__od={ask:odAsk,burst:capBurst}}
-if(typeof document!=='undefined'&&document.addEventListener){
- document.addEventListener('keydown',e=>{if(S.screen!=='fight'||e.repeat)return;if(e.code==='KeyS'){e.preventDefault();swapToggle()}else if(e.code==='Escape'&&S.swapSel){e.stopPropagation();swapToggle(false)}},true);
- document.addEventListener('click',e=>{if(S.swapSel&&e.target.closest&&e.target.closest('#swhint'))swapToggle(false)});}
-
-// OVERDRIVE CHAIN: after a clean Ultimate (every arrow hit) choose FINISH (bank it) or GO (another, faster round).
-// Each cleared round: +25% (+10% more if all PERFECT). Up to 2 extra rounds. A miss in an extra round loses ONLY the chain bonus.
-// CAPTAIN BURST: all PERFECT in the first round = full-screen captain + line, damage ×1.15.
-const OD={max:2,step:.25,pf:.1,speed:.8,minPer:620,ask:3.2,burst:1.15,r3:.85,r3min:540};/* v83b (TUM): OD round 3 (the 2nd extra round) is a further 15% faster, floor 540 ms */
-function odPer(base,k){let t=k>=2?Math.max(OD.r3min,base*Math.pow(OD.speed,k)*OD.r3):Math.max(OD.minPer,base*Math.pow(OD.speed,k));const g=MUS.grid&&MUS.grid();if(g){const h=g*500;t=Math.max(Math.ceil((k>=2?OD.r3min:OD.minPer)/h),Math.round(t/h))*h}return Math.round(t)}
-function odAsk(F,k,bonus){if(window.__auto){const od=BOT('od');return Promise.resolve(od==='always'?true:od==='never'?false:F._odLast==='perfect')}
- return new Promise(async res=>{if(!(P.tips&&P.tips.n_od))await tutShow('od');
-  const d=document.createElement('div');d.className='odask';const nb=bonus+OD.step;
-  d.innerHTML=`<div class="odp"><b class="odt">${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max}</b><small>${TX('โบนัสตอนนี้')} <em>+${Math.round(bonus*100)}%</em></small>
-  <div class="odb"><button class="odx" data-o="0"><b>${TX('จบ')}</b><small>${TX('รับดาเมจ')}${bonus?` +${Math.round(bonus*100)}%`:''}</small></button>
-  <button class="odg" data-o="1"><b>${TX('ต่อ!')} ▶▶</b><small>${TX('บีตเร็วขึ้น')} · ${TX('ถึง')} +${Math.round(nb*100)}%${OD.pf?`/${Math.round((nb+OD.pf)*100)}%`:''}</small></button></div>
-  <i class="odbar"><u style="animation-duration:${OD.ask}s"></u></i><small class="odw">⚠ ${TX('ทุกรอบเร็วขึ้น = เสี่ยงขึ้น แต่ได้มากขึ้น · จะไปต่อไหม?')}<br>${TX('พลาดในรอบต่อ = เสียแค่โบนัส ดาเมจพื้นฐานยังได้')}</small></div>`;
-  let done=0;const fin=v=>{if(done)return;done=1;clearTimeout(t);document.removeEventListener('keydown',kd,true);d.remove();(v?SFX.link:SFX.click)&&(v?SFX.link:SFX.click)();res(v)};
-  const kd=e=>{const c=e.code;if(c==='ArrowRight'||c==='Space'||c==='Enter'||c==='KeyU'||c==='Digit2'){e.preventDefault();e.stopPropagation();fin(1)}else if(c==='ArrowLeft'||c==='Escape'||c==='Digit1'){e.preventDefault();e.stopPropagation();fin(0)}};
-  d.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-o]');if(b){e.preventDefault();fin(b.dataset.o==='1')}});document.addEventListener('keydown',kd,true);
-  document.body.appendChild(d);const t=setTimeout(()=>fin(0),OD.ask*1000)})}
-async function odChain(F,o){const allPf=o.res==='perfect'&&o.uh>=o.n&&(o.pf==null||o.pf>=o.n);let bonus=0,broke=0,k=0;F._odLast=o.res;
- if(o.uh>=o.n&&!S.isTut)for(k=1;k<=OD.max;k++){if(!(await odAsk(F,k,bonus))){k--;break}
-  let h=0,pf=null;const per=odPer(o.per,k);document.body.classList.add('odon');ULT.riser(.76,k);
-  const r=await doQTE('ultimate',{n:o.n,per,df:1+.25*k,/* v85: bots hit faster OD rounds less often */lead:760+(MUS.beatIn?MUS.beatIn(760):0),label:`${TX('ท่าไม้ตายต่อเนื่อง')} ${k}/${OD.max} · ${TX('บีตเร็วขึ้น!')}`,color:'#ff5ad8',onJudge:(i,r)=>{if(r!=='miss')ULT.hit(r==='perfect')},onHit:()=>{if(!ULT.on())SFX.card()},onCount:(x,p)=>{h=x;if(p!=null)pf=p}});
-  document.body.classList.remove('odon');F._odLast=r;
-  if(h<o.n){broke=1;bonus=0;if(!window.__auto){SFX.deny&&SFX.deny();bigText(TX('ต่อเนื่องขาด!'),'red',TX('โบนัสหาย · ดาเมจพื้นฐานยังได้'))}break}
-  bonus+=OD.step+(r==='perfect'&&(pf==null||pf>=o.n)?OD.pf:0);F.odMax=Math.max(F.odMax||0,k);
-  if(!window.__auto){SFX.echo&&SFX.echo(2+k);bigText(`${TX('ท่าไม้ตายต่อเนื่อง')} ×${(1+bonus).toFixed(2)}`,'gold',`${k}/${OD.max} ${TX('รอบ')}`);await sleep(450)}}
- ULT.end();let m=1+bonus;if(allPf){m*=OD.burst;F.burst=(F.burst||0)+1;await capBurst(F)}
- if(S.run){S.run.odN=(S.run.odN||0)+(k>0&&!broke?1:0)}
- return{m,bonus,rounds:broke?0:Math.max(0,Math.min(k,OD.max)),broke,burst:allPf}}
-// CAPTAIN BURST: full-screen captain art + their line (tap to skip, ~1.6s)
-function capBurst(F){if(window.__auto||typeof document==='undefined'||!document.body.appendChild)return Promise.resolve();
- const id=(UNL().cap&&capId())||F.p.lastHero||'mercury',c=CARDS[id]||{n:'',q:''},rm=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- SFX.ur&&SFX.ur();return new Promise(res=>{const d=document.createElement('div');d.className='cpburst'+(rm?' rm':'');
-  d.innerHTML=`<i class="cpb-r"></i><img class="cpb-i" src="${heroSrc(id,{px:1024,nobg:1})}" alt=""><div class="cpb-t"><small>ALL PERFECT</small><b>CAPTAIN BURST!</b><em>×${OD.burst} ${TX('ดาเมจ')}</em></div><div class="cpb-q"><b>${E(c.n)}</b><span>“${E(c.q||TX('ทีมเรา ลุย!'))}”</span></div>`;
-  let done=0;const fin=()=>{if(done)return;done=1;d.classList.add('out');setTimeout(()=>{d.remove();res()},260)};d.addEventListener('pointerdown',fin);document.body.appendChild(d);setTimeout(fin,rm?900:1650)})}
-
-// picture-card tutorials (shown once): swap on first fight from floor 3 / room 3, overdrive at the first choice
-TCARD.swap=[
- ['⇄ SWAP 1:1',`<div class="tpsw"><span class="tpc" style="--zc:#3db9ff"><i>⛨</i><b>${TX('ถัดไป')}</b></span><b class="tpsa">⇄</b><span class="tpc g" style="--zc:#ff5a6e"><i>⚔</i><b>${TX('ในมือ')}</b></span></div>`,`${TX('มือไม่ตรงดาว? <b>แตะการ์ดถัดไป</b> แล้วแตะการ์ดในมือ = <b>สลับกัน</b>')}<br>${TX('PC: กด <b>S</b> แล้ว 1–4')}`],
- [TX('ราคาของการสลับ'),`<div class="tpsw"><span class="tpc g" style="--zc:#3db9ff"><i>⛨</i><b>⚡+1</b></span><span class="tpsd">⤵ ${TX('ท้ายกอง')}</span><b class="tpsn">⇄2</b></div>`,`${TX('ใบที่สลับเข้ามา <b>ใช้ ⚡ +1</b> จากราคาปกติ')}<br>${TX('ใบที่สลับออก<b>ไปอยู่ท้ายกอง</b> ไม่หาย')}<br>${TX('ใช้ได้ <b>ไฟต์ละ 2 ครั้ง</b> (ตัวเลขบนการ์ดถัดไป)')}`]];
-TCARD.od=[
- ['▶▶ ท่าไม้ตายต่อเนื่อง',`<div class="tpod"><span class="odx"><b>${TX('จบ')}</b></span><span class="odg"><b>${TX('ต่อ!')} ▶▶</b></span></div>`,`${TX('ปัดป้องครบทุกลูกแล้ว เลือก <b>จบ</b> = รับดาเมจเลย')}<br>${TX('หรือ <b>ต่อ</b> = อีกรอบ บีตเร็วขึ้น ได้ <b>+25%</b> (PERFECT ครบ +35%) สูงสุด 2 รอบ')}`],
- [TX('เสี่ยงแค่โบนัส'),`<div class="tpod"><span class="odg"><b>+50%</b></span><b class="tpsa">✕</b><span class="odx"><b>+0%</b></span></div>`,`${TX('พลาดในรอบต่อ = <b>เสียแค่โบนัสที่สะสม</b> ดาเมจพื้นฐานยังได้ครบ')}<br>${TX('ไม่เลือกใน 3 วิ = จบให้อัตโนมัติ')}<br>${TX('★ PERFECT ครบรอบแรก = <b>CAPTAIN BURST</b> ×1.15')}`]];
-if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.id='swodcss';st.textContent=`
-.swnx{cursor:pointer;touch-action:manipulation;transition:transform .12s}.swnx:active{transform:scale(.94)}
-.swnx .swb{position:absolute;right:-6px;top:-8px;z-index:3;min-width:24px;height:20px;padding:0 4px;border-radius:10px;background:#3db9ff;color:#061024;font:900 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 8px #3db9ffaa;pointer-events:none}
-.swnx.swoff .swb{background:#4a5170;color:#aab;box-shadow:none}.swnx.swoff{filter:saturate(.6)}
-.swnx.swon{outline:3px solid #3db9ff;outline-offset:2px;animation:swpulse .6s ease-in-out infinite alternate}
-body.swapmode #app .hand .card.swpick{box-shadow:0 0 0 3px #3db9ff,0 0 18px #3db9ffcc!important;animation:swpulse .6s ease-in-out infinite alternate}
-#app .hand .card .swi{display:none}body.swapmode #app .hand .card.swpick .swi{display:block;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;width:44px;height:44px;border-radius:50%;background:#3db9ffee;color:#061024;font:900 26px/44px system-ui,sans-serif;text-align:center;box-shadow:0 0 14px #3db9ff;pointer-events:none}
-@keyframes swpulse{from{box-shadow:0 0 4px #3db9ff66}to{box-shadow:0 0 18px #3db9ffdd}}
-#app .hand .card.swin{animation:swin .45s cubic-bezier(.2,1.4,.4,1)}@keyframes swin{0%{transform:translateY(-40px) scale(.7);filter:brightness(2.4)}100%{transform:none;filter:none}}
-#swhint{position:fixed;left:50%;width:max-content;top:calc(var(--sat,0px) + 34dvh);transform:translateX(-50%);z-index:44;max-width:calc(100% - 20px);padding:8px 14px;border-radius:12px;background:#08122cee;border:2px solid #3db9ff;color:#dff3ff;font:600 14px/1.35 system-ui,sans-serif;text-align:center;pointer-events:auto}
-#swhint u{display:inline-block;margin-left:8px;min-width:32px;min-height:32px;line-height:32px;border-radius:50%;background:#1c2c55;text-decoration:none;cursor:pointer}
-.odask{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:radial-gradient(circle,#2a0b3dcc,#05081599);padding:12px}
-.odp{width:min(520px,100%);text-align:center;color:#fff;font-family:system-ui,sans-serif}
-.odt{display:block;font:900 clamp(28px,8vw,48px)/1.05 system-ui,sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#ffd166,#ff5ad8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #ff5ad888)}
-.odp>small{display:block;margin:4px 0 14px;color:#cfd6ff}.odp em{font-style:normal;color:#ffd166;font-weight:900}
-.odb{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
-.odb button,.tpod span{min-height:96px;border-radius:16px;border:3px solid;display:grid;place-content:center;gap:4px;font-family:inherit;color:#fff;cursor:pointer;touch-action:manipulation}
-.odb b,.tpod b{font-size:clamp(22px,6vw,30px);font-weight:900}.odb small{font-size:13px;opacity:.9}
-.odx{background:#16203f;border-color:#7d8bc4}.odg{background:linear-gradient(160deg,#7a1f8a,#ff5ad8);border-color:#ffd166;box-shadow:0 0 22px #ff5ad8aa;animation:swpulse .5s ease-in-out infinite alternate}
-.odbar{display:block;height:6px;margin:14px 0 6px;border-radius:3px;background:#ffffff22;overflow:hidden}.odbar u{display:block;height:100%;background:#ffd166;transform-origin:left;animation:odt linear forwards}
-@keyframes odt{from{transform:scaleX(1)}to{transform:scaleX(0)}}.odw{color:#aab3dd;font-size:12px}
-body.odon #qte{background:radial-gradient(circle,#3a0b4acc,#050815aa)}
-.cpburst{position:fixed;inset:0;z-index:96;overflow:hidden;background:linear-gradient(115deg,#05081500 30%,#ffd16633 50%,#05081500 70%),#050815d9;animation:cpbin .25s ease-out;cursor:pointer}
-.cpburst.out{opacity:0;transition:opacity .25s}.cpb-r{position:absolute;inset:-50%;background:repeating-conic-gradient(#ffd16622 0 6deg,#0000 6deg 18deg);animation:cpbspin 6s linear infinite}
-.cpb-i{position:absolute;right:-4%;bottom:0;height:min(92dvh,120vw);max-width:none;filter:drop-shadow(0 0 24px #ffd166aa);animation:cpbslide .45s cubic-bezier(.2,1.2,.4,1)}
-.cpb-t{position:absolute;left:5%;top:12%;color:#fff;font-family:system-ui,sans-serif;text-shadow:0 2px 0 #000}.cpb-t small{display:block;color:#ffd166;font-weight:900;letter-spacing:.2em}
-.cpb-t b{display:block;font:900 clamp(34px,10vw,72px)/1 system-ui,sans-serif;font-style:italic;color:#ffd166;-webkit-text-stroke:2px #000}.cpb-t em{font-style:normal;font-weight:900;font-size:clamp(18px,5vw,28px)}
-.cpb-q{position:absolute;left:4%;right:4%;bottom:8%;max-width:560px;padding:12px 16px;border-radius:14px;background:#0b1430ee;border:2px solid #ffd166;color:#fff;font:600 clamp(15px,4.2vw,20px)/1.35 system-ui,sans-serif}.cpb-q b{display:block;color:#ffd166;font-size:.85em}
-.cpburst.rm .cpb-r,.cpburst.rm .cpb-i{animation:none}
-@keyframes cpbin{from{opacity:0}}@keyframes cpbspin{to{transform:rotate(1turn)}}@keyframes cpbslide{from{transform:translateX(40%);opacity:0}}
-.tpsw,.tpod{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 0}.tpod span{min-height:64px;min-width:110px;cursor:default}.tpsa{font-size:30px;color:#3db9ff}.tpsd{color:#aab3dd;font-weight:700}.tpsn{padding:2px 8px;border-radius:10px;background:#3db9ff;color:#061024}
-.bfx.red b{color:#ffb3c0;-webkit-text-stroke:2px #4a0412;text-shadow:0 0 26px #ff2d55}.bfx.red .bsl{background:linear-gradient(90deg,transparent,#fff 40%,#ff2d55 60%,transparent);box-shadow:0 0 30px #ff2d55}
-@media (prefers-reduced-motion:reduce){.swnx.swon,body.swapmode #app .hand .card.swpick,.odg{animation:none}}
-`;document.head.appendChild(st)}
-
-// ===== v62 Ultimate synth SFX (Web Audio only, no files) =====
-// open: BGM duck + sub-bass drop + crystal chime · hit: +1 semitone per hit (PERFECT bright + sparkle / GOOD dull, low-passed)
-// Overdrive round: synth riser + harsher notes (distortion + sub) · finish: 80ms silence gap -> sub-boom + plasma slash + crystal shatter
-// Music ducking: every fight BGM (sample + synth fallback) goes through duckOut(); respects mute, bot runs and the lite/low graphics modes (fewer layers).
-let DKN=null;
-function duckOut(a){if(!DKN||DKN.context!==a){DKN=a.createGain();DKN.gain.value=1;DKN.connect(a.destination)}return DKN}
-const ULT=(()=>{let out=null,shp=null,nb=null,step=0;
- const ok=()=>(P.mute||window.__auto)?null:ac(),lite=()=>window.GFX==='low'||window.GFX==='lite';
- const bus=a=>{if(!out||out.context!==a){const c=a.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=5;c.attack.value=.002;c.release.value=.2;out=a.createGain();out.gain.value=.85;out.connect(c);c.connect(a.destination)}return out};
- const curve=a=>{if(!shp||shp.ctx!==a){const n=1024,c=new Float32Array(n),k=28;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}shp={ctx:a,c}}return shp.c};
- const noiseBuf=a=>{if(!nb||nb.sampleRate!==a.sampleRate){nb=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return nb};
- const env=(a,t,atk,d,v,dst)=>{const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+d);g.connect(dst);return g};
- const osc=(a,dst,type,f,t,d,v,f2,atk,det)=>{const o=a.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);if(det)o.detune.value=det;o.connect(env(a,t,atk||.004,d,v,dst));o.start(t);o.stop(t+(atk||.004)+d+.05)};
- const nz=(a,dst,t,d,v,ft,f,f2,q,atk)=>{const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const fl=a.createBiquadFilter();fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;s.connect(fl);fl.connect(env(a,t,atk||.003,d,v,dst));s.start(t,Math.random()*.5);s.stop(t+(atk||.003)+d+.05)};
- const drive=(a,dst,amt)=>{const w=a.createWaveShaper();w.curve=curve(a);w.oversample=lite()?'none':'2x';const g=a.createGain();g.gain.value=amt||.5;w.connect(g);g.connect(dst);return w};
- // dip the fight music: to `lv` in `at` s, hold `hold` s, back to full over `rel` s
- const duck=(a,lv,at,hold,rel,t0)=>{if(!DKN||DKN.context!==a)return;const n=t0||a.currentTime,g=DKN.gain;g.cancelScheduledValues(n);g.setValueAtTime(Math.max(g.value,.0001),n);g.linearRampToValueAtTime(lv,n+at);g.setValueAtTime(lv,n+at+hold);g.linearRampToValueAtTime(1,n+at+hold+rel)};
- const chime=(a,dst,t,v)=>{[2093,3136,4186,5274,6272].slice(0,lite()?3:5).forEach((f,i)=>{osc(a,dst,'sine',f,t+i*.035,1.3-i*.15,v);if(!lite())osc(a,dst,'sine',f*2.76,t+i*.035,.4,v*.25)})};
- const R={od:0,
-  on:()=>!!ok(),
-  // 1. Ultimate opens
-  open(){const a=ok();if(!a)return;step=0;R.od=0;const t=a.currentTime+.02,d=bus(a);duck(a,.22,.08,.9,.9);
-   osc(a,d,'sine',140,t,1.1,.75,32,.01);osc(a,d,'triangle',70,t,.9,.35,30,.01);nz(a,d,t,.35,.18,'lowpass',400,60,.7);
-   chime(a,d,t+.12,.06)},
-  // 2. each QTE hit: pitch climbs 1 semitone per hit; PERFECT = bright + sparkle, GOOD = dull (low-pass)
-  hit(perf){const a=ok();if(!a)return false;const t=a.currentTime,d=bus(a),f=523.25*Math.pow(2,Math.min(step,19)/12),od=R.od;step++;
-   if(perf){osc(a,d,'triangle',f,t,.32,.24);osc(a,d,'sine',f*2,t,.22,.1);osc(a,d,'sine',f*4,t+.01,.14,.05);nz(a,d,t,.09,.09,'highpass',7000,0,.7);if(!lite())osc(a,d,'sine',f*6,t+.025,.1,.03)}
-   else{const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.5;lp.connect(d);osc(a,lp,'square',f,t,.24,.1);osc(a,lp,'triangle',f/2,t,.2,.12)}
-   if(od){const w=drive(a,d,.32+.08*od);osc(a,w,'sawtooth',f/2,t,.26,.5,0,.003,-8);osc(a,w,'sawtooth',f/2,t,.26,.4,0,.003,8);osc(a,d,'sine',f/4,t,.3,.35,f/5)}
-   return true},
-  // 3. Overdrive round starts: synth riser over `dur` s (the count-in), then harsher notes for that round
-  riser(dur,k){const a=ok();if(!a)return;R.od=k||1;const t=a.currentTime,d=bus(a),D=Math.max(.4,dur||.75);
-   const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(7000,t+D);
-   const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+D);g.gain.exponentialRampToValueAtTime(.0001,t+D+.08);lp.connect(g);g.connect(d);
-   [-12,12].forEach(det=>{const o=a.createOscillator();o.type='sawtooth';o.detune.value=det;o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(880,t+D);o.connect(lp);o.start(t);o.stop(t+D+.1)});
-   const s=a.createBufferSource();s.buffer=noiseBuf(a);s.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(8000,t+D);
-   const ng=a.createGain();ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.16,t+D);ng.gain.exponentialRampToValueAtTime(.0001,t+D+.06);s.connect(bp);bp.connect(ng);ng.connect(d);s.start(t);s.stop(t+D+.1);
-   duck(a,.5,D*.6,D*.4,.5)},
-  end(){R.od=0},
-  // 4. finisher: 80 ms full silence, then sub-boom + plasma slash + crystal shatter
-  finish(){const a=ok();if(!a)return false;R.od=0;const n=a.currentTime,t=n+.08,d=bus(a);
-   if(out){out.gain.cancelScheduledValues(n);out.gain.setValueAtTime(.0001,n);out.gain.setValueAtTime(.85,t)}duck(a,.0001,.01,.07,1.4,n);
-   const w=drive(a,d,.55);osc(a,w,'sine',95,t,1.3,.9,26,.003);osc(a,d,'sine',48,t,1.5,.6,24,.01);nz(a,d,t,.22,.5,'lowpass',260,50,.8,.002);
-   nz(a,d,t+.01,.28,.32,'bandpass',4200,700,3);osc(a,d,'sawtooth',2400,t+.01,.22,.12,180);if(!lite())osc(a,d,'square',1600,t+.02,.18,.05,120);
-   const N=lite()?6:14;for(let i=0;i<N;i++){const tt=t+.05+Math.random()*.32,f=2200+Math.random()*5200;osc(a,d,'sine',f,tt,.08+Math.random()*.22,.035+Math.random()*.03)}
-   nz(a,d,t+.04,.5,.12,'highpass',5500,9000,.8);chime(a,d,t+.12,.035);return true}};
- return R})();
-/* v85: a card that gives gun ammo (today: attack cards, +3 and +1 with Tempest) plays TUM's PISTOL RELOAD.
-   Kept in its own file so it does not touch playCard's line in 30-combat-live.js. */
-SMPL.push('reload');
-SFX.reload=()=>{if(!smp('reload',.9)){noise(.04,.18);tone(1800,.04,'square',.05,900);noise(.05,.2,.14);tone(420,.08,'square',.06,null,.14)}};/* synth click-clack until the sample loads */
-{const _play=playCard;playCard=function(idx){const a0=GUN.ammo,pr=_play(idx);/* ammo is added in playCard's sync part, before its first await */if(GUN.ammo>a0&&!window.__auto)SFX.reload();return pr}}
-// v63 (TUM mockup OK): soft tips. The first time a system appears, a one-line chip sits next to it (plus a ghost hand for the
-// first star) and the game keeps running. Missing the same thing twice in a fight turns the chip amber with an ⓘ button (key I)
+// v63 (TUM mockup OK): soft tips. The first time a system appears, a one-line chip sits next to it and the game keeps running. Missing the same thing twice in a fight turns the chip amber with an ⓘ button (key I)
 // that opens the full picture cards; a third miss opens them once by itself. Every lesson stays in 📖 สอนเล่น.
-const SOFT={
- zd1:{t:()=>{const w=S.f&&zdWant(S.f),c=w&&ZROLE_C[w],EN=typeof LANG!=='undefined'&&LANG!=='th',R={atk:['Red','attack'],def:['Blue','defense'],sup:['Green','support'],buf:['Purple','any']}[w];if(S.f&&firstFight(S.f))return TX('ลงการ์ดสีเดียวกับดาวที่กะพริบ');if(!w||!R)return'ดาวที่กะพริบ = การ์ดใบต่อไป';return EN?`<b style="color:${c}">${R[0]}</b> star blinking → play <b style="color:${c}">${R[1]}</b>`:`ดาว<b style="color:${c}">${ZROLE_S[w]}</b>กะพริบ → ลงการ์ด<b style="color:${c}">${ZROLE_N[w]}</b>`},dyn:1,k:'NOVA · ต่อดาวครบ = ดาวระเบิด',at:()=>sStar(),ghost:1},
- zds:{t:()=>'ดาว 1 ดวง = 1 สี · ใบที่ปิดช่วงได้ Mult ×2',k:'เก็บการ์ดแรงไว้ปิดช่วง',at:()=>sStar()},
- dark:{t:()=>'ดาวโดนล็อก! <b>แตะดาวสีเทา</b>เพื่อยิงปลด',k:'ใช้กระสุน 1 นัด',at:()=>sStar()},
- ewc:{t:()=>'✦ ดาวแทน: ลงผิดดาวได้ 1 ครั้ง ไม่เสียคอมโบ',k:'ได้จาก PERFECT',at:()=>sEl('#zdx .zew')||sStar()},
- parry:{t:()=>'อาวุธ<b>แดง</b> = ปัดป้องตาม<b>เส้น</b> ตอนปลายอาวุธ<b>วิ้ง ✦</b>',k:'ปัดป้องได้ = ลดดาเมจที่โดน',at:()=>sStage(.22)},
- ltr:{t:()=>'ท่า<b>ตัวอักษร</b>! กดค้างที่ <b>①</b> ลากย้อนตามเส้น ผ่าน <b>✦ ทุกมุม</b>',k:'ศัตรูแต่ละตัวมีท่าประจำ',at:()=>sStage(.22)},
- slow:{t:()=>'ระดับ Normal: เกมช้าลงตอนปัดป้องดาบ',k:'ปรับได้ในตั้งค่า',at:()=>sStage(.22)},
- echoI:{t:()=>'ปัดป้อง <b>PERFECT</b> ติดกัน = วงทองกว้างขึ้น',k:'ครบทุกฮิต = เบิ้ลฟรี!',at:()=>sStage(.22)},
- swap:{t:()=>'⇄ แตะ<b>การ์ดถัดไป</b> แล้วแตะการ์ดในมือ = สลับ',k:'ใบที่สลับเข้า +1⚡ · ไฟต์ละ 2 ครั้ง',at:()=>sEl('[data-a="nxpeek"]')},
- lethal:{t:()=>'☠ ท่านี้<b>แรงพอจะล้มทีม</b> · ปัดป้องให้ทัน หรือลงโล่ก่อน',k:'ตัวเลข = ดาเมจจริงถ้าปัดป้องพลาด',at:()=>sEl('#app .bubble.lethal')||sStage(.2)},
- lstand:{t:()=>'รอดหวุดหวิด! เริ่มตาศัตรูด้วย HP ≥80% = <b>รอดที่ 1 HP</b>',k:'ตีอีกครั้งตายจริง · รีบฮีลหรือลงโล่',at:()=>sStage(.3)},
- ffc:{t:()=>'แตะการ์ดเพื่อลง ใช้ ⚡ ตามมุมการ์ด',k:'NOVA · ไฟต์แรก',at:()=>sUp('#app .v2hand')||sUp('section.me .hand')||sUp('#app .hand')},
- ffn:{t:()=>'ต่อครบรูป ดาวระเบิด! จบไฟต์นี้ได้เลย',k:'NOVA · ไฟต์แรก',at:()=>sStar()},
- ffe:{t:()=>'ไฟต์นี้ทีมกันให้ครึ่งหนึ่งเอง',k:'ตาศัตรู',at:()=>sStage(.3)},
+const SOFT={/* 20 Dec 2026: only the O₂ tip is still used (the card-fight tips were removed with the card fight) */
  o2:{t:()=>'🫧 ก้าวละ −13 · ถึงบอสต้องเติม O₂ ระหว่างทาง',k:'O₂ หมด = เสีย HP แทน',at:()=>sEl('#app .o2bar')}};
-const SMISS={zd1:'ผิดดาว',parry:'ปัดป้องพลาด'};
 const sEl=q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundingClientRect();return b.width?b:null};
-const sStar=()=>{const z=S.f&&S.f.zd;return z?sEl(`#zdx .zst[data-i="${z.i}"] .zcore`)||sEl(`#zdx .zst[data-i="${z.i}"]`)||sEl('#zdx'):null};
-const sUp=q=>{const b=sEl(q);return b?{left:b.left,top:b.top,width:b.width,height:b.height,right:b.right,bottom:b.bottom,up:1}:null};
-const sStage=f=>{const b=sEl('#app .stagewrap');return b?{left:b.left+b.width*.5,top:b.top+b.height*f,width:0,height:0,right:b.left+b.width*.5,bottom:b.top+b.height*f,mid:1}:null};
-const softOn=()=>!(window.__auto||P.skipTut||typeof document==='undefined'||!document.body||!document.body.appendChild);
-/* TUM 12 Dec: in the FIRST fight only, the first time each of these tips appears the fight clock stops (F.tipH, see tick)
-   until the player does what it says (softDone) or closes it. Later fights keep running. */
-const FFHOLD={ffc:1,zd1:1,ffn:1,ffe:1};
-const ffHoldOk=k=>!!(FFHOLD[k]&&S.f&&!S.isTut&&firstFight(S.f));
-function softRel(k){const F=S.f;if(F&&F.tipH&&(k==null||F.tipH===k)){F.tipH=null;F.dirty=1}}
-function softTip(k,amber){if(nvSelf()){novaTip(k,!!amber);return}if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>{if(n.classList.contains('hold'))softRel(n.dataset.k);n.remove()});
- const hold=!amber&&ffHoldOk(k);if(hold)S.f.tipH=k;
+
+
+const softOn=()=>!(P.skipTut||typeof document==='undefined'||!document.body||!document.body.appendChild);
+function softTip(k,amber){if(!softOn()||!SOFT[k])return;const T=SOFT[k];document.querySelectorAll('.stip').forEach(n=>n.remove());
+ const hold=false;
  const d=document.createElement('div');d.className='stip'+(amber?' amber':'')+(hold?' hold':'');d.dataset.k=k;const mood=amber?'worried':'friendly';
- d.innerHTML=`<img src="art/nova/${mood}.webp" alt=""><div><small>${amber?`${TX(SMISS[k]||'พลาด')} ×${amber}`:TX(T.k)}</small><span>${T.dyn?T.t():TX(T.t())}</span></div><button class="sinfo" title="I">ⓘ ${TX('ดูวิธี')}${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' · I':''}</button>${hold?`<button class="sx" aria-label="${TX('ปิด')}">✕</button>`:''}`;
- if(hold)d.querySelector('.sx').onclick=e=>{e.stopPropagation();softRel(k);d.classList.add('out');setTimeout(()=>d.remove(),300)};
+ d.innerHTML=`<img src="art/nova/${mood}.webp" alt=""><div><small>${amber?`${TX('พลาด')} ×${amber}`:TX(T.k)}</small><span>${T.dyn?T.t():TX(T.t())}</span></div><button class="sinfo" title="I">ⓘ ${TX('ดูวิธี')}${typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' · I':''}</button>${hold?`<button class="sx" aria-label="${TX('ปิด')}">✕</button>`:''}`;
  d.querySelector('.sinfo').onclick=e=>{e.stopPropagation();softFull(k)};document.body.appendChild(d);softPlace(d);
  const iv=setInterval(()=>{if(!d.isConnected){clearInterval(iv);return}softPlace(d)},250);
  if(!hold)setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},amber?9000:7000);
- if(T.ghost&&!amber)setTimeout(()=>softGhost(),500)}
+}
 function softPlace(d){const T=SOFT[d.dataset.k],a=T&&T.at();if(!a){d.style.visibility='hidden';return}d.style.visibility='';
  const sw=sEl('#app .stagewrap'),W=sw&&S.screen==='fight'?Math.min(innerWidth,sw.right):innerWidth,H=innerHeight,w=d.offsetWidth,h=d.offsetHeight;let x,y;
- if(a.mid){x=a.left-w/2;y=a.top-h/2}else if(a.up){x=a.left+a.width/2-w/2;y=a.top-h-10}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6){/* HUD3 (TUM 10 Dec): the tip sits LEFT of the enemy-move box, between it and the enrage tag, never over the constellation */if(HUD3&&window.HUD2&&HUD2()){const tl=sEl('#app .tlim'),hx=sEl('#app .hx.hx1'),lo=Math.max(tl?tl.right:0,hx?hx.right:0)+8,room=a.left-10-lo;if(room>150){d.style.maxWidth=Math.round(room)+'px';const w2=d.offsetWidth,h2=d.offsetHeight;x=a.left-w2-10;y=a.top+Math.max(0,(a.height-h2)/2);if(y<a.top)y=a.top}else{x=a.right-w;y=a.bottom+8}}else x=a.left-w-10}if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
+ if(a.mid){x=a.left-w/2;y=a.top-h/2}else if(a.up){x=a.left+a.width/2-w/2;y=a.top-h-10}else{x=a.right+10;y=a.top+a.height/2-h/2;if(x+w>W-6){/* HUD3 (TUM 10 Dec): the tip sits LEFT of the enemy-move box, between it and the enrage tag, never over the constellation */{x=a.left-w-10}}if(x<6){x=Math.max(6,a.left+a.width/2-w/2);y=a.bottom+8}}
  d.style.left=Math.round(Math.max(6,Math.min(W-w-6,x)))+'px';d.style.top=Math.round(Math.max(6,Math.min(H-h-6,y)))+'px'}
-// ghost hand: from the card the hint points at to the blinking star, once
-function softGhost(){if(!softOn()||!S.f)return;const c=document.querySelector('#app .hand .hintme')||document.querySelector('#app .hand .zon'),s=sStar();if(!c||!s)return;
- const b=c.getBoundingClientRect(),g=document.createElement('i');g.className='sghost';g.textContent='👆';document.body.appendChild(g);
- const x0=b.left+b.width/2,y0=b.top+b.height*.35,x1=s.left+s.width/2,y1=s.top+s.height/2;
- const an=g.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`,opacity:0},{transform:`translate(${x0}px,${y0}px) scale(.9)`,opacity:1,offset:.15},{transform:`translate(${x1}px,${y1}px) scale(.9)`,opacity:1,offset:.75},{transform:`translate(${x1}px,${y1}px) scale(1.2)`,opacity:0}],{duration:1600,easing:'ease-in-out'});an.onfinish=()=>g.remove()}
 function softFull(k){document.querySelectorAll('.stip').forEach(n=>n.remove());const pg=TCARD[k]||(TUTX[k]?[[TUTX[k][0],`<div class="tpi">${(TUTX[k][0].match(/^\S+/)||[''])[0]}</div>`,TUTX[k][1]]]:null);if(pg)tutCards(pg)}
-function softDone(k){const held=!!(S.f&&S.f.tipH===k);softRel(k);document.querySelectorAll(`.stip[data-k="${k}"]:not(.amber)`).forEach(n=>{n.classList.add('out');setTimeout(()=>n.remove(),300)});
- /* first fight order (wording doc): play a card -> blinking star -> finish the shape -> enemy turn (shown when it starts) */
- const F=S.f;if(!held||!F||window.__auto||!firstFight(F))return;
- const after=fn=>{const go=()=>{if(S.f!==F)return;if(S.busy){setTimeout(go,200);return}fn()};setTimeout(go,500)};/* wait until the card has resolved */
- if(k==='ffc')after(()=>{const z=F.zd;if(z&&z.i<z.roles.length)tutShow('zd1')});
- else if(k==='zd1')after(()=>{const z=F.zd;if(z&&z.i>0&&z.i<z.roles.length)tutShow('ffn')})}
+
 // mistakes per fight: 2 = amber chip with ⓘ, 3 = full cards once (per lesson, ever)
-function softMiss(k){const F=S.f;if(!F||S.isTut)return;if(nvSelf()){F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;if(n===2)setTimeout(()=>S.f===F&&novaTip(k,1),700);return}if(!softOn())return;F.sm=F.sm||{};const n=F.sm[k]=(F.sm[k]||0)+1;P.tips=P.tips||{};
- if(n===2)setTimeout(()=>S.f===F&&softTip(k,n),700);else if(n>=3&&!P.tips['f_'+k]){P.tips['f_'+k]=1;saveP();setTimeout(()=>S.f===F&&softFull(k),900)}}
+
 // result screen: one tip from what was missed most this fight
-function softTipLine(F){const m=F&&F.sm;if(!m)return'';const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];if(!k||m[k]<2||!SOFT[k])return'';
- return`<div class="stipline">💡 ${TX('เคล็ดลับ')}: ${SOFT[k].dyn?SOFT[k].t():TX(SOFT[k].t())} <button class="btn sm" data-a="softfull" data-k="${k}">ⓘ ${TX('ดูวิธี')}</button></div>`}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.repeat){const c=document.querySelector('.stip');if(c){e.preventDefault();softFull(c.dataset.k)}}});
+
+
 
 // v65: lethal-move warning + last stand lessons (also listed in 📖)
-Object.assign(TUTX,{lethal:['☠ ท่าอันตราย','ป้ายแดงบนท่าต่อไปของศัตรู = ถ้าปัดป้องพลาดทั้งหมด <b>ทีมจะล้ม</b><br>ตัวเลขคือดาเมจจริงที่โดนเมื่อปัดป้องพลาด · ปัดป้องให้ทัน หรือลงการ์ดโล่ก่อนตาศัตรู'],lstand:['💢 รอดหวุดหวิด','ถ้าเริ่มตาศัตรูด้วย HP ตั้งแต่ 80% ขึ้นไป แล้วโดนตีจนล้ม <b>ทีมจะรอดที่ 1 HP</b><br>ใช้ได้ตาละครั้ง · ตีอีกครั้งตายจริง รีบฮีลหรือลงโล่']});
+
 // TUM 12 Dec (wording doc): first-fight tips, also listed for ⓘ
-Object.assign(TUTX,{ffc:['👆 ลงการ์ด','แตะการ์ดเพื่อลง ใช้ <b>⚡</b> ตามมุมการ์ด'],ffn:['★ ดาวระเบิด','ต่อครบรูป <b>ดาวระเบิด!</b> จบไฟต์นี้ได้เลย'],ffe:['🛡 ตาศัตรู','ไฟต์นี้ทีมกันให้ครึ่งหนึ่งเอง']});
+
 // v72 (TUM mockup OK): pick how to learn (step-by-step tutorial or learn by yourself), and Nova hints for self-learners.
 // P.tutMode: 'guide' = popups and picture cards (old flow) · 'self' = no popups, Nova whispers short hints in the
 // bottom-left dialogue box · 'off' = nothing. P.skipTut stays the switch the old code reads (on for self and off).
-const nvSelf=()=>!!(!HOARD&&P.skipTut&&P.tutMode==='self'&&!window.__auto&&typeof document!=='undefined'&&document.body&&document.body.appendChild);
+const nvSelf=()=>false;
 const tutModeOf=()=>P.tutMode||(P.skipTut?'off':'guide');
 function setTutMode(m){P.tutMode=m;P.skipTut=m==='guide'?0:1;if(m==='guide')P.tips={};saveP()}
 // first-run picker: shown once after the opening, before the first fight
-function tutPick(cb){if(typeof document==='undefined'||!document.body||!document.body.appendChild||window.__auto){cb('guide');return}
+function tutPick(cb){if(typeof document==='undefined'||!document.body||!document.body.appendChild){cb('guide');return}
  document.querySelectorAll('.lpk').forEach(n=>n.remove());const d=document.createElement('div');d.className='lpk';
  const kb=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
  d.innerHTML=`<div class="lpk-w"><div class="lpk-n"><img src="art/nova/friendly.webp" alt=""><div class="lpk-q"><small>NOVA</small><b>${TX('ก่อนออกเดินทาง กัปตันอยากให้ฉันสอนทีละขั้น หรือจะลุยเองเลย?')}</b></div></div>
- <div class="lpk-o"><button class="lpk-c a" data-m="guide"><span class="lpk-in"><span class="lpk-tag">${TX('แนะนำ · มือใหม่')}</span><i class="lpk-ic">📘</i><h2>${TX('สอนทีละขั้น')}</h2><p>${TX(HOARD?'Nova อธิบายสั้นๆ ทุกครั้งที่เจอของใหม่ครั้งแรก':'Nova หยุดเกมอธิบายระบบใหม่ทุกครั้งที่เจอครั้งแรก')}</p><ul>${HOARD?`<li>${TX('หน้าสอนสั้นๆ เมื่อเจอสิ่งใหม่ครั้งแรก')}</li><li>${TX('เก็บดาว, ปัดป้องดาบ, O₂, บอส')}</li>`:`<li>${TX('การ์ดภาพสอนเมื่อปลดล็อกระบบใหม่')}</li><li>${TX('ดาว, LINK, ปัดป้อง, หลบ, บอส')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>ENTER</kbd> ':''}${TX('เริ่มเรียน')}</span></span></button>
- <button class="lpk-c b" data-m="self"><span class="lpk-in"><i class="lpk-ic">⚡</i><h2>${TX('ลองเรียนรู้เอง')}</h2><p>${TX(HOARD?'ข้ามหน้าสอนทั้งหมด เรียนรู้จากการเล่นเอง':'เกมไม่หยุด Nova คอยกระซิบ Hint สั้นๆ ที่มุมซ้ายล่างเมื่อดูเหมือนงง')}</p><ul>${HOARD?`<li>${TX('ยังมีคำแนะนำสั้นๆ บนจอก่อนไฟต์')}</li>`:`<li>${TX('ข้ามป๊อปอัปสอนทั้งหมด')}</li><li>${TX('ปิด Hint ได้ใน ตัวเลือก')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>S</kbd> ':''}${TX('ลุยเลย')}</span></span></button></div>
+ <div class="lpk-o"><button class="lpk-c a" data-m="guide"><span class="lpk-in"><span class="lpk-tag">${TX('แนะนำ · มือใหม่')}</span><i class="lpk-ic">📘</i><h2>${TX('สอนทีละขั้น')}</h2><p>${TX('Nova อธิบายสั้นๆ ทุกครั้งที่เจอของใหม่ครั้งแรก')}</p><ul>${`<li>${TX('หน้าสอนสั้นๆ เมื่อเจอสิ่งใหม่ครั้งแรก')}</li><li>${TX('เก็บดาว, ปัดป้องดาบ, O₂, บอส')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>ENTER</kbd> ':''}${TX('เริ่มเรียน')}</span></span></button>
+ <button class="lpk-c b" data-m="self"><span class="lpk-in"><i class="lpk-ic">⚡</i><h2>${TX('ลองเรียนรู้เอง')}</h2><p>${TX('ข้ามหน้าสอนทั้งหมด เรียนรู้จากการเล่นเอง')}</p><ul>${`<li>${TX('ยังมีคำแนะนำสั้นๆ บนจอก่อนไฟต์')}</li>`}</ul><span class="lpk-k">${kb?'<kbd>S</kbd> ':''}${TX('ลุยเลย')}</span></span></button></div>
  <div class="lpk-f">💡 ${TX('เปลี่ยนใจได้ทุกเมื่อ')}: <b>⚙ ${TX('ตัวเลือก')} › 📖 ${TX('สอนเล่น')}</b> ${TX('เปิดบทเรียนทุกบทย้อนหลังได้')}</div></div>`;
  let done=0;const go=m=>{if(done)return;done=1;document.removeEventListener('keydown',kd,true);setTutMode(m);try{SFX.click&&SFX.click()}catch(e){}d.classList.add('out');setTimeout(()=>d.remove(),250);cb(m)};
  const kd=e=>{if(e.repeat)return;if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go('guide')}else if(e.key==='s'||e.key==='S'){e.preventDefault();e.stopPropagation();go('self')}};
@@ -1721,100 +1219,63 @@ function novaTip(k,miss){if(!nvSelf())return;const id=k+(miss?'!':'');P.ntip=P.n
  let t=miss?NMISS[k]:NTIP[k];if(!t&&!miss&&typeof SOFT!=='undefined'&&SOFT[k])try{t=nvTxt(SOFT[k].t())}catch(e){}if(!t)return;
  const now=Date.now(),gap=NURG[k]?8000:20000;if(now-(novaTip.t||0)<gap||nvBusy()){novaTip.q={k,miss,at:now};return}
  novaTip.t=now;novaTip.q=null;P.ntip[id]=(P.ntip[id]||0)+1;saveP();novaSay(TX(nvTxt(t)))}
-const nvBusy=()=>typeof document!=='undefined'&&!!(qteOn||document.getElementById('qx')||document.querySelector('.ultra,.tutpop,.lpk'));
-function novaSay(txt,ms=6000){if(window.__auto||typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;
+const nvBusy=()=>typeof document!=='undefined'&&!!(document.querySelector('.ultra,.tutpop,.lpk'));
+function novaSay(txt,ms=6000){if(typeof document==='undefined')return;const el=document.getElementById('bark');if(!el||!el.classList)return;
  el.innerHTML=`<i class="bav avm"><img class="artimg" src="art/nova/thinking.webp" alt="" draggable="false"></i><div class="bb"><b>💡 NOVA · HINT</b><span>${E(txt)}</span></div>`;el.classList.add('nv');novaSay.until=Date.now()+ms;barkShow(el,ms)}
 // situation watcher: idle on our turn, full energy, full ultimate, low HP
-if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const nt=setInterval(()=>{if(!nvSelf())return;const F=S.f;if(!F||S.screen!=='fight'||S.isTut||F.foe.hp<=0||F.p.hp<=0)return;
- const q=novaTip.q;if(q&&Date.now()-q.at<15000&&!nvBusy()){novaTip(q.k,q.miss);return}
- if(!F.nvS){F.nvS=1;if(!(P.ntip&&P.ntip.start)){setTimeout(()=>S.f===F&&novaTip('start'),2500);return}}
- const ours=F.ph!=='assault'&&!S.busy&&!S.paused&&!S.les&&!qteOn,sig=ours?(F.p.hand||[]).join()+'|'+(F.p.en||0):'';
- if(sig!==F.nvSig){F.nvSig=sig;F.nvA=Date.now()}const idle=ours?Date.now()-(F.nvA||Date.now()):0;
- if(F.p.hp<F.p.max*.25)novaTip('lowhp');else if(ours&&S.run&&S.run.sync>=100&&idle>1500)novaTip('ultfull');else if(ours&&(F.p.en||0)>=EN_MAX&&idle>3000)novaTip('enfull');else if(ours&&idle>6000)novaTip('idle')},1000);if(nt&&nt.unref)nt.unref()}
+
 // controls tip (TUM 12 Dec): once the gun is unlocked (2nd fight on), Nova names the inputs once, per platform. Waits out QTEs, the ultimate and tutorial popups.
-if(typeof window!=='undefined'&&typeof setInterval!=='undefined'){const ct=setInterval(()=>{if(window.__auto||typeof document==='undefined'||!document.body)return;if(HOARD){clearInterval(ct);return}/* Star Hoard: no gun, and its own controls card */const ck=gunPC()?'ctlTip2':'ctlTip3';/* phones: tap-to-shoot (12 Dec) is told again once */if(P[ck]){clearInterval(ct);return}
- const F=S.f;if(!F||S.screen!=='fight'||S.isTut||nvBusy()||S.paused||unlStage()<1)return;if(!F.ctlA){F.ctlA=Date.now();return}if(Date.now()-F.ctlA<9000)return;
- novaSay(TX(gunPC()?'คลิกซ้ายลาก = ฟันดาบ · คลิกขวาที่ศัตรู = ยิงปืน':'ปัดป้อง = ฟันดาบ · แตะที่ศัตรู = ยิงปืน'),7000);P[ck]=1;saveP()},500);if(ct&&ct.unref)ct.unref()}
+
 // ===== v80 (P0-D, playtest #1 "fights repeat"): the same foe plays differently every fight =====
 // 1) rhythm bag: QTE tempo is drawn from a shuffled bag per fight (was a fixed loop per foe name), with tempo combos (slow→fast ...)
 // 2) move combos: from planet 2 a foe can chain two of its move chains; the 2nd part opens with an unblockable (parry → dodge)
 // 3) affixes: random tags on a foe (normal fights from planet 2, elites always 1-2) that change how it plays
 // The bot (window.__auto='mix') reads the tempo through doQTE's df: faster/trickier = more misses, so balance runs see it.
-const AFX={
- swift:{i:'⚡',n:'เร็ว',c:'#ffd23d',t:'ออกท่าเร็วขึ้น · วงปัดป้องหดไวกว่าปกติ',w:1},
- thorns:{i:'✷',n:'เกราะหนาม',c:'#ff8a3d',t:'การ์ดโจมตีโดนหนามสะท้อน 12% · ปืนไม่โดน',w:1},
- berserk:{i:'🔥',n:'คลั่ง',c:'#ff2d55',t:'HP ต่ำกว่าครึ่ง ดาเมจ ×1.3 · ปิดไฟต์ให้ไว',w:1},
- regen:{i:'✚',n:'ฟื้นตัว',c:'#3dff9a',t:'ฟื้น HP 3% ทุกท่า · มึน (BREAK) = หยุดฟื้น',w:1},
- trick:{i:'🎭',n:'ท่าหลอก',c:'#c08cff',t:'ง้างหลอกบ่อย · รอวงหดจริงก่อนปัดป้อง',w:.8},
- bulwark:{i:'⬢',n:'กระดองหนา',c:'#3db9ff',t:'ท่าตั้งรับได้โล่ ×1.6',w:.8}};
-const AFXN=['swift','thorns','berserk','regen','trick','bulwark'];
-const afx=(e,k)=>!!(e&&e.afx&&e.afx.includes(k));
-const vPi=()=>(S.camp&&S.run&&S.run.pi)||0;
+
+
+
+
 /* how many affixes: fight 20% on planet 1 (from floor 4), then 45% / 60% for 1 · elite 1, 2 from planet 3 · ghost/boss none (they have their own kits) */
-function rollAfx(type,foe,r){if(HOARD||S.isTut||/* Star Hoard fights have no affixes: never show tags that do nothing */!S.camp||(S.run&&S.run.train)||!foe.mvs)return;const pi=vPi();let n=0;
- if(type==='fight')n=pi<1&&((S.run&&S.run.room)||0)<3?0:r()<[.2,.45,.6][Math.min(pi,2)]?1:0;else if(type==='elite')n=pi<2?1:r()<.5?2:1;
- const L=AFXN.slice();foe.afx=[];while(n-->0&&L.length){const k=wpick(r,L,x=>AFX[x].w);L.splice(L.indexOf(k),1);foe.afx.push(k)}if(!foe.afx.length)delete foe.afx}
+function rollAfx(type,foe,r){{return;}}
 /* rhythm bag: n normal, f fast (×.72), s slow (×1.35), b breathe (×1.6), h feint. Phrases are shuffled so a combo stays together */
-function qBag(F){const big=F.type!=='fight',pi=vPi(),tr=afx(F.foe,'trick'),P=['n','n','f','s'];
- if(big)P.push('b','h','f');else if(pi>=1)P.push('b');
- if(pi>=1)P.push('sf',big?'bf':'nf');if(pi>=2)P.push(big?'bhf':'fs','hf');if(tr)P.push('h','hf','nh');
- for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}return P.join('')}
-function qPat(F){if(!F.qb||!F.qb.length)F.qb=qBag(F).split('');let k=F.qb.shift();
- /* no 3 of the same tempo in a row */if(F.ql===k&&F.ql2===k){const j=F.qb.findIndex(x=>x!==k);if(j>=0){const x=F.qb[j];F.qb[j]=k;k=x}}
- if(k==='h'&&F.type==='fight'&&vPi()<2&&!afx(F.foe,'trick'))k='n';F.ql2=F.ql;F.ql=k;F.qpi=(F.qpi||0)+1;return k}
-const QDF={n:.9,f:1.15,s:.8,b:1,h:1.1};/* averages ~1 over the old fixed patterns, so only real extra difficulty (combos, Swift) moves the bot */
-const qDf=(F,k)=>(QDF[k]||1)*(afx(F.foe,'swift')?1.2:1);
-const qSpd=F=>afx(F.foe,'swift')?.82:1;
+
+
+/* averages ~1 over the old fixed patterns, so only real extra difficulty (combos, Swift) moves the bot */
+
+
 /* UI v2 Phase 4 (TUM: "เอาแบบ A แต่อยากได้เอกลักษณ์ของ B"): each foe has a SIGNATURE letter slash (V N Z S W M X) for the parry cinema,
    unlocked by planet: planet 1 V N Z (elite/ghost/boss only), planet 2 adds S W M (normal fights now and then), planet 3+ adds X.
    Elites/bosses take their letter from the newest letters of their planet, so each planet's big foes feel new. The balance bot (a persona) gets them too since 11 Dec. */
-const LTR_U=['VNZ','VNZSWM','VNZSWMX'],LTR_P={fight:[0,.25,.35],elite:[.45,.5,.55],ghost:[.45,.5,.55],boss:[.5,.55,.6]};
+
 /* TUM 11 Dec (bosses too easy for the bot): the balance bot now meets the letter slashes too, at the same odds as a HUD v3 player
    (window.__auto with a persona = the bot; ?hud=3 is not needed there). A letter is a longer path through corners: LTR_DF makes the bot's
    PERFECT rarer and MISS likelier on it, like any harder QTE (doQTE o.df). */
-const LTR_DF=1.35;
-function foeLtr(F){if(S.isTut||!F||!F.foe)return '';const bot=!!(window.__auto&&window.__bot);if(window.__auto&&!bot)return '';if(!bot&&(typeof document==='undefined'||!document.body||!document.body.classList.contains('hud3')))return '';
- const pi=Math.min(vPi(),2),L=LTR_U[pi];if(Math.random()>=(LTR_P[F.type]||LTR_P.fight)[pi])return '';
- if(!F.foe.sig){let h=7;for(const c of String(F.foe.name||''))h=(h*31+c.charCodeAt(0))>>>0;const pool=F.type==='fight'||!pi?L:L.slice(LTR_U[pi-1].length);F.foe.sig=pool[h%pool.length]}
- return F.foe.sig}
+
+
 /* move chains: never the same chain twice in a row; from planet 2 two chains can join into a combo */
-function pickChain(e){const L=e.ph2&&e.mvs.p2?e.mvs.p2:e.mvs.ch,pi=vPi();let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===e.lci)i=(i+1)%L.length;e.lci=i;
- let q=L[i].map(x=>({...x}));const cp=pi<1?.15:(pi<2?.3:.45)+(e.m&&ELITES.includes(e.m)?.12:0);
- if(L.length>1&&Math.random()<cp){const j=(i+1+Math.floor(Math.random()*(L.length-1)))%L.length,B=L[j].map(x=>({...x,cb:1}));const fa=B.find(x=>x.a&&!x.hv);if(fa)fa.ub=1;q=q.concat(B);e.lci=j}
- return q}
+
 /* affix effects on numbers: called from hit / missDmg / scaleMv / enemyAct */
-const afxDm=e=>afx(e,'berserk')&&e.hp<e.max*.5?1.3:1;
-function afxThorns(src,tgt,dealt){if(!S.f||src!==S.f.p||tgt!==S.f.foe||!afx(tgt,'thorns')||dealt<=0)return;const d=Math.min(6*HX,Math.max(1,Math.round(dealt*.12*(MULT?HX/MC_K:1))));src.hp=Math.max(1,src.hp-d);S.log.push(`✷ ${TX('หนามสะท้อน')} ${d}`);if(!window.__auto){try{FX.hurt()}catch(e){}afxPop(TX('หนาม')+' −'+d,'#ff8a3d')}}
-function afxRegen(e){if(!afx(e,'regen')||e.stun||e.hp<=0||e.hp>=e.max)return;const h=Math.max(1,Math.round(e.max*.03));e.hp=Math.min(e.max,e.hp+h);S.log.push(`✚ ${E(e.name)} ${TX('ฟื้นตัว')} ${h}`);if(!window.__auto)afxPop('+'+h,'#3dff9a')}
-function afxPop(t,c){if(typeof document==='undefined')return;const s=document.querySelector('#app .stagewrap');if(!s)return;const d=document.createElement('div');d.className='afxpop';d.style.color=c;d.textContent=t;s.appendChild(d);setTimeout(()=>d.remove(),1200)}
+
+
+
+
 /* HUD: tags under the enemy name. Berserk glows once it is active */
-const afxRow=foe=>foe&&foe.afx?`<div class="afxrow">${foe.afx.map(k=>{const A=AFX[k],on=k==='berserk'&&foe.hp<foe.max*.5;return`<span class="afx ${on?'on':''}" style="--ac:${A.c}" title="${TX(A.t)}"><i>${A.i}</i>${TX(A.n)}</span>`}).join('')}</div>`:'';
+
 /* fight start: name the tags, first time ever also explain them */
-function afxIntro(F){const f=F.foe;if(!f.afx||window.__auto)return;setTimeout(()=>{if(S.f!==F)return;bigText(f.afx.map(k=>AFX[k].i+' '+TX(AFX[k].n)).join(' · '),'red',f.afx.map(k=>TX(AFX[k].t)).join('<br>'))},1200);
- P.tips=P.tips||{};if(!P.tips.afx){P.tips.afx=1;saveP();setTimeout(()=>S.f===F&&softTip&&softTip('afx',1),4200)}}
-SOFT.afx={t:()=>'ป้ายบนชื่อศัตรู = <b>ความสามารถพิเศษ</b> · แตะค้างดูรายละเอียด',k:'ตัวเดิมแต่เล่นต่างกันทุกไฟต์',at:()=>sEl('#app .afxrow')||sStage(.2)};
+
+
 /* styles live here so the HUD css files stay untouched */
-if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`
-.afxrow{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 1px}
-.afx{display:inline-flex;align-items:center;gap:3px;font:700 11px/1 'Chakra Petch',Kanit,sans-serif;padding:3px 8px 3px 6px;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,#1a0610),#1a0610cc);border:1px solid var(--ac);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);text-shadow:0 0 6px var(--ac);letter-spacing:.02em}
-.afx i{font-style:normal;color:var(--ac)}
-.afx.on{animation:afxp .7s ease-in-out infinite alternate;box-shadow:0 0 10px var(--ac)}
-@keyframes afxp{to{filter:brightness(1.5)}}
-html.low .afx.on{animation:none}
-.afxpop{position:absolute;left:50%;top:30%;transform:translateX(-50%);font:800 22px 'Chakra Petch',sans-serif;text-shadow:0 0 8px #000,0 0 14px currentColor;pointer-events:none;animation:afxu 1.2s ease-out forwards;z-index:30}
-@keyframes afxu{from{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}to{opacity:0;transform:translate(-50%,-40px)}}`;document.head.appendChild(st)}
-if(typeof I18N!=='undefined'){const A={en:{'เร็ว':'Swift','ออกท่าเร็วขึ้น · วงปัดป้องหดไวกว่าปกติ':'Attacks faster · the parry ring closes sooner','เกราะหนาม':'Thorns','การ์ดโจมตีโดนหนามสะท้อน 12% · ปืนไม่โดน':'Attack cards take 12% back · the gun is safe','คลั่ง':'Berserk','HP ต่ำกว่าครึ่ง ดาเมจ ×1.3 · ปิดไฟต์ให้ไว':'Below half HP: damage ×1.3 · finish it fast','ฟื้นตัว':'Regen','ฟื้น HP 3% ทุกท่า · มึน (BREAK) = หยุดฟื้น':'Heals 3% HP each move · BREAK stops it','ท่าหลอก':'Trickster','ง้างหลอกบ่อย · รอวงหดจริงก่อนปัดป้อง':'Feints often · wait for the real swing','กระดองหนา':'Bulwark','ท่าตั้งรับได้โล่ ×1.6':'Guard moves give ×1.6 shield','หนามสะท้อน':'Thorns','หนาม':'Thorns','ท่าผสม':'Combo','ท่าผสม! ต่อด้วยท่าหลบ':'Combo! A dodge comes next'},
- ja:{'เร็ว':'迅速','เกราะหนาม':'棘の鎧','คลั่ง':'狂暴','ฟื้นตัว':'再生','ท่าหลอก':'フェイント','กระดองหนา':'重装甲','ท่าผสม':'コンボ'},
- zh:{'เร็ว':'迅捷','เกราะหนาม':'荆棘甲','คลั่ง':'狂暴','ฟื้นตัว':'再生','ท่าหลอก':'佯攻','กระดองหนา':'重甲','ท่าผสม':'连招'}};for(const l in A)I18N[l]=Object.assign(I18N[l]||{},A[l])}
+
+
 // ===== v81 (P0-D): 2-3 foe squads from planet 2 (plans/p0d-multifoe/README.md, mockups OK'd by TUM 8 Dec) =====
 // S.f.foes = the whole squad, S.f.tg = the target's index. S.f.foe stays the one "featured" foe that all the old single-foe code
 // reads: the target during our turn, the attacker during ASSAULT (each hit picks the next foe in the order panel).
 // The big PIXI sprite shows the featured foe; the others stand at the stage sides as DOM sprites with name plates.
-const sqOn=F=>!!(F&&F.foes&&F.foes.length>1);
-const sqLive=F=>F.foes.filter(f=>f.hp>0);
-const sqTgt=F=>{const t=F.foes[F.tg];return t&&t.hp>0?t:sqLive(F)[0]||F.foe};
-const SQN=['①','②','③'];
-const sqNm=f=>String(f.name).split(/[,\s]+/)[0];
+
+
+
+
+
 /* how many foes: planet 2 = 35% of normal fights are 2 foes; planet 3 = 15% three foes, 35% two; planet 3 elites bring 1 minion */
 function sqCount(type,opt,run,r){if(S.isTut||!S.camp||run.train||opt.mob||opt.pre||window.__noSquad)return 1;const pi=run.pi||0,v=r();
  if(window.__forceSq)return window.__forceSq;if(pi<1)return 1;if(type==='fight')return pi>=2&&v<.15?3:v<(pi>=2?.5:.35)?2:1;if(type==='elite'&&pi>=2)return 2;return 1}
@@ -1823,321 +1284,143 @@ function sqBuild(type,foe,opt,run,i,sc){rollAfx(type,foe,R(S.seed,900+i));const 
  const L=[foe],used=[foe.m&&foe.m.id],ex=typeof foeNoRep==='function'&&!opt.mob?foeNoRep(run,i):[];for(let k=1;k<n;k++){const PM=typeof plMobs==='function'?plMobs(run):MOBS,p0=PM.filter(m=>!used.includes(m.id)),p1=p0.filter(m=>!ex.includes(m.id)),pool=p1.length?p1:p0/* TUM 15 Dec: squad mates also avoid last fight's foes when they can */,m=pick(r,pool.length?pool:PM);used.push(m.id);const f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);rollAfx('fight',f,R(S.seed,960+i*4+k));L.push(f)}
  const tot=foe.max*SQ_HP,sh=type==='elite'?[.7,.3]:n===3?[.4,.3,.3]:[.55,.45];L.forEach((f,k)=>{f.hp=f.max=Math.max(1,Math.round(tot*sh[k]));f.sqi=k});return L}
 /* assault order: alive foes from a start index that moves by one each assault; hit k of the assault = order[k % alive] */
-function sqOrder(F){const al=F.foes.filter(f=>f.hp>0&&!f.stun);if(!al.length)return[];const s=(F.sqS||0)%al.length;return al.slice(s).concat(al.slice(0,s))}
-function sqQueue(F){const o=sqOrder(F),n=Math.max(1,F.ph==='assault'?(F.aT||1):(F.nextN||1)),q=[];for(let k=0;k<n&&o.length;k++)q.push(o[k%o.length]);return q}
-function sqShow(F){if(!F||S.f!==F||window.__auto)return;FX.foeK=sqOn(F)?.74:1;Promise.resolve(FX.setFoe(...foeArt(F.foe))).then(()=>FX.setMoods(moodMap()));sqUI(1)}
-function sqFeature(F,f,quiet){if(!f||F.foe===f)return false;const o=F.foe;f.t=0;f.T=o.T||WIND;F.foe=f;F.dirty=1;if(!quiet)sqShow(F);return true}
+
+
+
+
 /* called right before each enemy hit: the next foe in the order steps forward */
-function sqAtk(F){if(!sqOn(F)||F.ph!=='assault')return false;const q=sqQueue(F),k=Math.max(0,(F.aT||1)-(F.aN||1));return sqFeature(F,q[k%Math.max(1,q.length)])}
+
 /* our turn again: the target comes back to the centre, and the next assault starts with the next foe */
-function sqBack(F){if(!sqOn(F))return;if(F.ph==='assault')F.sqS=(F.sqS||0)+1;sqFeature(F,sqTgt(F))}
-function sqPick(i){const F=S.f;if(!sqOn(F)||S.screen!=='fight'||S.busy||S.paused||F.ph==='assault'||F.foe.stun||qteOn)return;const L=F.foes;if(!(i>=0))i=(F.tg+1)%L.length;let g=0;while(L[i].hp<=0&&g++<3)i=(i+1)%L.length;if(i===F.tg&&F.foe===L[i])return;F.tg=i;SFX.click&&SFX.click();sqFeature(F,L[i]);render()}
+
+
 /* a squad member drops: FX burst, target moves to the next living foe. Returns true while foes remain (the fight goes on) */
-function sqDown(F){if(!sqOn(F))return false;const d=F.foe;d.hp=0;if(!sqLive(F).length)return false;const st=d.stun;
- if(st){d.stun=0;d.inc=1;FX.setStun(false);conEnd(F)}
- let j=F.foes.indexOf(d);for(let g=0;g<3;g++){j=(j+1)%F.foes.length;if(F.foes[j].hp>0)break}F.tg=j;sqFeature(F,F.foes[j],1);
- S.log.push(`<b>${E(d.name)}</b> ${TX('ล้มแล้ว!')}`);addScore(`${TX('ล้ม')} ${d.name}`,30);
- if(!window.__auto){FX.foeDie();SFX.finish&&SFX.finish();bigText(`${SQN[d.sqi]||''} ${TX('ล้มแล้ว!')}`,'gold',`${TX('เหลือ')} ${sqLive(F).length} ${TX('ตัว · เป้าย้ายไปตัวถัดไป')}`);setTimeout(()=>S.f===F&&sqShow(F),650)}
- if(st&&F.ph!=='assault')startCounter(F);F.dirty=1;return true}
-function sqStun(f){const F=S.f;if(sqOn(F)&&F.foes.includes(f))F.tg=F.foes.indexOf(f)}
+
+
 /* lethal check for the whole order (each queued hit = that foe's own next move) */
-function sqThreat(F){const p=F.p;let d=0;for(const e of sqQueue(F)){const x=e.pat&&curMv(e);if(x&&x.a)d+=(x.h||1)*missDmg(e,x.a*(e.charged?2:1))}return Math.max(0,d-(p.blk||0))}
+
 /* ---- HUD ---- */
-const sqMini=f=>v2On()?`<i class="sqhp v2sq">${(n=>Array.from({length:8},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join(''))(f.hp>0?Math.max(1,Math.ceil(f.hp/f.max*8-1e-6)):0)}</i>`/* UI v2 (TUM): every foe gets the mockup's segmented HP bar */:`<i class="sqhp"><i style="width:${Math.max(0,f.hp/f.max*100).toFixed(0)}%"></i></i>`;
-function sqTabs(F){if(!sqOn(F)||HUD3)return'';const t=sqTgt(F),pc=matchMedia&&matchMedia('(pointer:fine)').matches;
- return`<div class="sqtabs"><b class="sqh">SQUAD · ${sqLive(F).length}</b>${F.foes.map((f,i)=>`<button class="sqt ${f===t?'on':''} ${f===F.foe&&f!==t?'atk':''} ${f.hp<=0?'dead':''}" data-a="tgt" data-i="${i}" ${f.hp<=0?'disabled':''}><b>${i+1}</b><span class="sqnm">${E(sqNm(f))}</span>${sqMini(f)}</button>`).join('')}${pc?'<kbd class="sqk">TAB</kbd>':''}</div>`}
-function sqMvTag(e){if(e.stun)return`<span class="sqmv st">${TX('มึน')}</span>`;const x=e.pat&&curMv(e);if(!x)return'';if(x.a){const v=missDmg(e,x.a*(e.charged?2:1));return`<span class="sqmv ${x.hv?'hv':''} ${x.ub?'ub':''}">${x.hv?'⚠':'⚔'}${v}${x.h>1?'×'+x.h:''}</span>`}if(x.d)return`<span class="sqmv df">🛡${x.d}</span>`;if(x.ch)return`<span class="sqmv hv">⚡×2</span>`;return''}
+
+
+
 /* ASSAULT ORDER panel (replaces "enemy's next move" bubble for squads) */
-function sqOrd(F){const q=sqQueue(F),done=F.ph==='assault'?Math.max(0,(F.aT||1)-(F.aN||1)):0,lth=lethalNext(F);
- if(HUD3){const t=sqTgt(F),pc=matchMedia&&matchMedia('(pointer:fine)').matches;/* HUD3: ONE enemy list = attack order + each foe's HP + who you target (tap a row / TAB) */
-  return`<div class="bubble sqord h3 ${lth?'lethal':''}"><span class="blab bl-int">${TX('ลำดับโจมตีของศัตรู')}${lth?' · ☠':''}${pc?'<kbd class="sqk">TAB</kbd>':''}</span>${q.map((e,k)=>`<div class="sqo ${k<done?'done':''} ${F.ph==='assault'&&k===done?'now':''} ${e===t?'tg':''}" data-a="tgt" data-i="${F.foes.indexOf(e)}" role="button"><b>${SQN[e.sqi]}</b><span class="sqnm">${E(sqNm(e))}</span>${sqMini(e)}${e===t?`<u class="sqtg">${TX('เป้า')}</u>`:''}${sqMvTag(e)}</div>`).join('')}${sqLive(F).filter(e=>!q.includes(e)).map(e=>`<div class="sqo wt ${e===t?'tg':''}" data-a="tgt" data-i="${F.foes.indexOf(e)}" role="button"><b>${SQN[e.sqi]}</b><span class="sqnm">${E(sqNm(e))}</span>${sqMini(e)}${e===t?`<u class="sqtg">${TX('เป้า')}</u>`:''}${sqMvTag(e)}</div>`).join('')}<div class="ftimer"><i id="ftb" style="width:0%"></i></div><span class="ftt" id="ftt"></span></div>`}
- return`<div class="bubble sqord ${lth?'lethal':''}"><span class="blab bl-int">ASSAULT ORDER${lth?' · ☠':''}</span>${q.map((e,k)=>`<div class="sqo ${k<done?'done':''} ${F.ph==='assault'&&k===done?'now':''}"><b>${SQN[e.sqi]}</b><span class="sqnm">${E(sqNm(e))}</span>${sqMvTag(e)}</div>`).join('')}<div class="ftimer"><i id="ftb" style="width:0%"></i></div><span class="ftt" id="ftt"></span></div>`}
+
 /* side foes + plates over the stage (same pattern as the zodiac overlay: a fixed layer sized to .stagewrap) */
-function sqUI(force){const F=S.f;let el=document.getElementById('sqx');const ok=sqOn(F)&&S.screen==='fight'&&!window.__auto;if(!ok){if(el)el.remove();return}
- const sw=document.querySelector('#app .stagewrap');if(!sw)return;const r=sw.getBoundingClientRect();if(!el){el=document.createElement('div');el.id='sqx';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-sq]');if(b){e.preventDefault();e.stopPropagation();sqPick(+b.dataset.sq)}})}
- Object.assign(el.style,{left:Math.round(r.left)+'px',top:Math.round(r.top)+'px',width:Math.round(r.width)+'px',height:Math.round(r.height)+'px'});
- const t=sqTgt(F),side=F.foes.filter(f=>f!==F.foe&&f.hp>0),port=r.height>r.width*1.05,h3l=HUD3&&window.HUD2&&HUD2(),slots=h3l?(side.length>1?[.3,.71]:[.3]):side.length>1?[.16,.84]:[.18],as=F.ph==='assault';
- const key=[F.foe.sqi,t.sqi,as?1:0,F.foe.stun?1:0,port?1:0,...F.foes.map(f=>Math.round(f.hp/f.max*40)+'_'+(f.stun?1:0)+'_'+(f.pat&&curMv(f)?JSON.stringify(curMv(f)).length:0))].join(',');if(!force&&el.dataset.k===key)return;el.dataset.k=key;
- const w=Math.round(Math.min(r.width*(port?.34:.22),r.height*.42)),pl=f=>`<div class="sqpl ${f===t?'tg':''}"><b>${SQN[f.sqi]}</b><span class="sqnm">${E(sqNm(f))}</span>${sqMini(f)}${sqMvTag(f)}</div>`;
- el.innerHTML=side.map((f,k)=>`<div class="sqside ${f===t?'tg':''}" data-sq="${f.sqi}" style="left:${(slots[k]*100).toFixed(1)}%;width:${w}px">${pl(f)}<img src="${foeSrc(f.m)}" alt="" draggable="false"></div>`).join('')+
-  `<div class="sqmain ${F.foe===t&&!as?'tg':'atk'}">${pl(F.foe)}</div>${F.foe===t&&!as?'<div class="sqbr"><i></i><i></i><i></i><i></i><b>TARGET</b></div>':''}`}
+
 /* first squad ever: a 2-line teaching tip */
-function sqIntro(F){FX.foeK=sqOn(F)?.74:1;if(!sqOn(F)||window.__auto)return;setTimeout(()=>{if(S.f!==F)return;bigText(`${TX('ฝูงศัตรู')} ×${F.foes.length}`,'red',`${TX('แตะศัตรู/แท็บเพื่อเปลี่ยนเป้า')} · ${TX('ล้มตัวไหนก่อน ท่าของมันหายจากลำดับ')}`)},1300);
- P.tips=P.tips||{};if(!P.tips.sq){P.tips.sq=1;saveP();setTimeout(()=>S.f===F&&softTip&&softTip('sq',1),4300)}}
-SOFT.sq={t:()=>'<b>ฝูงศัตรู</b> · แตะตัวศัตรูหรือแท็บ 1-2-3 เพื่อเปลี่ยนเป้า (PC กด TAB)',k:'ล้มตัวไหนก่อน ท่าของมันหายไปจากลำดับบุก',at:()=>sEl('#app .sqtabs')||sStage(.2)};
-if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='Tab'||S.screen!=='fight'||!sqOn(S.f))return;e.preventDefault();sqPick(-1)});
-if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`
-.sqtabs{grid-area:s;display:flex;align-items:center;gap:6px;min-width:0}
-.sqtabs .sqh{font:700 11px/1 'Chakra Petch',Kanit,sans-serif;letter-spacing:.14em;color:#ff8b9b;white-space:nowrap}
-.sqt{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 0;padding:3px 8px 3px 4px;background:rgba(60,8,20,.7);border:1px solid rgba(255,58,85,.45);color:#fff;font:700 12px/1 Kanit,sans-serif;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);cursor:pointer}
-.sqt>b{flex:none;width:17px;height:17px;border-radius:50%;background:#ff2d55;display:grid;place-items:center;font:800 11px/1 'Chakra Petch',sans-serif}
-.sqt>.sqnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.sqt .sqhp{flex:1 0 24px}
-.sqt.on{background:linear-gradient(90deg,#ff2d55aa,#3a0612);border-color:#ff6b80;box-shadow:0 0 10px #ff2d5588}
-.sqt.atk{border-color:#ffb22e}
-.sqt.dead{opacity:.3;filter:grayscale(1)}
-.sqk{font:700 10px/1 'Chakra Petch',sans-serif;padding:3px 5px;border:1px solid #fff6;border-radius:3px;color:#fff;background:#0008}
-.sqhp{display:block;height:5px;background:#2a0a12;transform:skewX(-30deg);overflow:hidden}.sqhp>i{display:block;height:100%;background:linear-gradient(90deg,#c8102e,#ff5a3c)}
-.sqmv{flex:none;font:800 12px/1 'Chakra Petch',Kanit,sans-serif;padding:3px 6px;color:#fff;background:#c8102e;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
-.sqmv.hv{background:repeating-linear-gradient(-45deg,#c8102e 0 6px,#5a0614 6px 12px)}.sqmv.ub{background:#7a1fd6}.sqmv.df{background:#1f6fd6}.sqmv.st{background:#c99a10;color:#000}
-.stagewrap .bubble.sqord{display:flex;flex-direction:column;gap:4px;min-width:190px}
-.sqo{display:flex;align-items:center;gap:6px;font:700 13px/1.1 Kanit,sans-serif;color:#fff;padding:3px 6px;background:rgba(40,6,14,.6);border-left:3px solid #ff2d55}
-.sqo>b{color:#ff6b80;font-family:'Chakra Petch',sans-serif}.sqo>.sqnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sqo.done{opacity:.35}.sqo.now{background:rgba(255,45,85,.35);box-shadow:0 0 10px #ff2d5588}
-#sqx{position:fixed;z-index:6;pointer-events:none}
-.sqside{position:absolute;top:50%;transform:translate(-50%,-18%);pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:brightness(.72) saturate(.85);transition:filter .2s}
-.sqside img{width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 10px #ff2d5566);animation:sqbob 2.6s ease-in-out infinite alternate}
-.sqside:hover{filter:none}
-@keyframes sqbob{to{transform:translateY(-6px)}}
-.sqpl{display:flex;align-items:center;gap:4px;padding:3px 6px;background:rgba(20,4,10,.82);border:1px solid #ff2d5588;font:700 11px/1 Kanit,sans-serif;color:#fff;white-space:nowrap;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
-.sqpl>b{color:#ff6b80;font:800 13px/1 'Chakra Petch',sans-serif}.sqpl .sqhp{width:38px}.sqpl.tg{border-color:#ff6b80;box-shadow:0 0 10px #ff2d55aa}
-.sqmain{position:absolute;left:50%;top:22%;transform:translateX(-50%)}
-.sqmain.atk .sqpl{border-color:#ffb22e;box-shadow:0 0 10px #ffb22e88}
-.sqbr{position:absolute;left:50%;top:29%;width:min(40%,44vh);height:46%;transform:translateX(-50%)}
-.sqbr>i{position:absolute;width:22px;height:22px;border:3px solid #ff2d55;filter:drop-shadow(0 0 4px #ff2d55)}
-.sqbr>i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.sqbr>i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}.sqbr>i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.sqbr>i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.sqbr>b{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);font:800 10px/1 'Chakra Petch',sans-serif;letter-spacing:.2em;color:#fff;background:#ff2d55;padding:3px 8px}
-html.low .sqside img{animation:none}
-@media (orientation:portrait) and (max-width:560px){.sqside{transform:translate(-50%,-8%)}.sqpl{font-size:10px;padding:2px 4px}.sqpl>.sqnm{display:none}.sqpl .sqhp{width:26px}.sqmv{font-size:10px;padding:2px 4px}
- .stagewrap .bubble.sqord{flex-direction:row;flex-wrap:nowrap;min-width:0;gap:3px;padding:3px 5px!important}.stagewrap .bubble.sqord .blab,.stagewrap .bubble.sqord .ftimer,.stagewrap .bubble.sqord .ftt,.sqo>.sqnm{display:none}.sqo{padding:2px 3px;font-size:11px;border-left-width:2px}
- body[data-view=fight] .hx1 .foeinfo.sq{grid-template-areas:"s s v" "r b a"}.sqk{display:none}body[data-view=fight] .hx1 .foeinfo.sq .hx-l{display:none!important}.sqtabs .sqh,.sqt .sqhp{display:none}.sqt{padding:2px 6px 2px 3px;font-size:11px}.sqt>b{width:15px;height:15px;font-size:10px}.sqbr{width:50%;top:24%;height:56%}.sqmain{top:16%}}
-@media (orientation:landscape) and (max-height:500px){.sqmain,.sqbr>b{display:none}.stagewrap .bubble.sqord{min-width:0}.sqo{font-size:11px;padding:2px 4px}}
-body.hud2[data-view=fight] .hx1 .foeinfo.sq{grid-template-areas:"l v" "a a" "r r" "b b" "s s"!important}`;document.head.appendChild(st)}
-if(typeof I18N!=='undefined'){const A={en:{'ล้มแล้ว!':'Down!','ล้ม':'Downed','เหลือ':'','ตัว · เป้าย้ายไปตัวถัดไป':'left · target moves to the next one','ฝูงศัตรู':'Enemy squad','แตะศัตรู/แท็บเพื่อเปลี่ยนเป้า':'Tap a foe or its tab to switch target','ล้มตัวไหนก่อน ท่าของมันหายจากลำดับ':'Down one first and its moves leave the order','มึน':'Stun','<b>ฝูงศัตรู</b> · แตะตัวศัตรูหรือแท็บ 1-2-3 เพื่อเปลี่ยนเป้า (PC กด TAB)':'<b>Enemy squad</b> · tap a foe or tab 1-2-3 to switch target (PC: TAB)','ล้มตัวไหนก่อน ท่าของมันหายไปจากลำดับบุก':'Down one first and its moves leave the assault order'},
- ja:{'ล้มแล้ว!':'撃破!','ฝูงศัตรู':'敵部隊','มึน':'スタン'},zh:{'ล้มแล้ว!':'击倒!','ฝูงศัตรู':'敌方小队','มึน':'眩晕'}};for(const l in A)I18N[l]=Object.assign(I18N[l]||{},A[l])}
+
+
+
+
+
 /* v83 fight clarity (TUM 8 Dec): every instruction goes to ONE line at the foot of the battle view (#cue), and every result to ONE slot above the foe's head, one at a time (~0.6 s each), so nothing stacks on the fight */
 function stRect(){const b=window.FX&&FX.stageBox&&FX.stageBox();return b||{l:0,t:0,r:innerWidth,b:innerHeight}}
-let cueHR=null,cueHRW=0;if(typeof addEventListener==='function')addEventListener('resize',()=>{cueHR=null});
-function cue(txt,ms){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild||!txt)return;let el=document.getElementById('cue');if(!el){el=document.createElement('div');el.id='cue';document.body.appendChild(el)}
+
+function cue(txt,ms){if((typeof document==='undefined')||!document.body||!document.body.appendChild||!txt)return;let el=document.getElementById('cue');if(!el){el=document.createElement('div');el.id='cue';document.body.appendChild(el)}
  el.innerHTML=`<span>${txt}</span>`;
  const apply=(r,hr,hw)=>{el.style.left=(hr?hr.left:r.l+8)+'px';el.style.width=(hr?hw:Math.max(120,r.r-r.l-16))+'px';el.style.top=(hr?hr.top-62:r.b-44-(document.querySelector('#app .v2wm .wild-orb-btn')?44:0))+'px'};
- const place=()=>{const r=stRect();if(HUD3&&window.HUD2&&HUD2()){if(cueHR&&cueHR._el&&cueHR._el.isConnected){apply(r,cueHR,cueHRW);return}
-   const hd=document.querySelector('#app .v2hand')||document.querySelector('section.me .hand'),hr=hd&&hd.offsetWidth?hd.getBoundingClientRect():null;let hw=hr?hr.width:0;
-   if(hr){const wb=document.querySelector('.fx-l .wild-orb-btn'),wr=wb&&wb.offsetWidth?wb.getBoundingClientRect():null;if(wr&&wr.bottom>hr.top-70&&wr.left<hr.right)hw=Math.max(120,wr.left-8-hr.left);cueHR={left:hr.left,top:hr.top,width:hr.width,_el:hd};cueHRW=hw}
-   apply(r,hr,hw);return}
+ const place=()=>{const r=stRect();;
   apply(r,null,0)};
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(place);else place();
  document.body.classList.add('cue-on');reAnim(el,'on');clearTimeout(cue.t);cue.t=setTimeout(()=>{el.classList.remove('on');document.body.classList.remove('cue-on')},ms||1800)}
 const RQ=[];let rqBusy=0;
-function rq(t,cls){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;if(RQ.length>3)RQ.shift();RQ.push([t,cls||'gold']);if(!rqBusy)rqNext()}
+function rq(t,cls){if((typeof document==='undefined')||!document.body||!document.body.appendChild)return;if(RQ.length>3)RQ.shift();RQ.push([t,cls||'gold']);if(!rqBusy)rqNext()}
 function rqNext(){const it=RQ.shift();if(!it){rqBusy=0;return}rqBusy=1;let ft=null;try{ft=window.FX&&FX.foeTop&&FX.foeTop()}catch(e){}const r=stRect(),d=document.createElement('div');d.className='bfx rq '+it[1];d.innerHTML=`<b>${it[0]}</b>`;
  const x=ft?Math.min(r.r-80,Math.max(r.l+80,ft.x)):(r.l+r.r)/2,y=ft?Math.max(r.t+64,Math.min(r.b-120,ft.y)):r.t+(r.b-r.t)*.3;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),950);setTimeout(rqNext,600)}
-window.__cue=cue;window.__rq=rq;
+
 /* v83 BORROW THE FUTURE (TUM fb8): tap the Next Card, then "ยืมใช้เลย" = play it now at ×2 energy (2nd borrow in the same turn ×3).
    If it closes a constellation segment the extra is refunded. No debt into the next turn. */
-const bwK=F=>F&&F.bwPh===F.phNo&&F.bwN>0?3:2;
-const bwCost=F=>{if(!F||!F.p.draw.length)return 0;const id=F.p.draw[F.p.draw.length-1];return ecost(F.p,id)+Math.max(1,ccost(id)*(bwK(F)-1))};
-const bwCan=F=>!!(F&&S.f===F&&S.screen==='fight'&&!S.isTut&&!S.les&&!S.busy&&!S.paused&&F.p.draw.length&&inCounter(F)&&F.foe.hp>0&&F.p.hp>0&&(F.p.en||0)>=bwCost(F));
-async function borrowPlay(){const F=S.f;S.swapSel=null;if(!bwCan(F)){SFX.deny();if(F&&!window.__auto)FX.bigNum&&FX.bigNum(TX('Energy ไม่พอยืม'),'red');return render()}
- const p=F.p,id=p.draw[p.draw.length-1],k=bwK(F),extra=Math.max(1,ccost(id)*(k-1)),zpk=F.zd?zdPeek(F,id):null;
- if(F.bwPh!==F.phNo){F.bwPh=F.phNo;F.bwN=0}F.bwN++;F.bwT=(F.bwT||0)+1;p.draw.pop();const n0=p.hand.length;p.hand.push(id);if(p.ch)p.ch.push(0);pswp(p)[id]=(pswp(p)[id]||0)+extra;
- S.log.push(`<b>🪙 ${TX('ยืมการ์ด')}</b> ${CARDS[id].n} ×${k}⚡`);
- if(!window.__auto){SFX.link&&SFX.link();rq(`🪙 ${TX('ยืม')} ×${k}`,'gold');if(!(P.tips&&P.tips.bw)){P.tips=P.tips||{};P.tips.bw=1;saveP();cue(TX('ยืมการ์ดอนาคต: จ่าย ×2 · ปิดดาวได้ = คืนส่วนเกิน · ไม่มีหนี้ข้ามเทิร์น'),3200)}else{try{novaSay(TX('ลงทุนคุ้ม!'),1600)}catch(e){}}}
- await playCard(n0);if(p.hand[n0]===id&&p.swp&&p.swp[id]>=extra){/* not played (denied): give it back to the top of the pile */p.hand.splice(n0,1);if(p.ch)p.ch.splice(n0,1);p.swp[id]-=extra;p.draw.push(id);F.bwN--;F.bwT--;return render()}
- p.holes=(p.holes||[]).filter(h=>h<n0);
- if(zpk&&zpk.cp){enAdd(extra);S.log.push(`🪙 ${TX('ปิดดาว · คืน')} ${extra}⚡`);if(!window.__auto)setTimeout(()=>S.f===F&&rq(`+${extra}⚡ ${TX('คืน')}`,'gold'),400)}render()}
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-bw]');if(b){e.preventDefault();e.stopPropagation();borrowPlay()}},true);
-window.__borrow=borrowPlay;
+
+
+
+
+
+
 /* v83 BEAT HITS (TUM idea 1): while the foe is stunned, a shot within ±90 ms of the music beat = ×1.5 damage. A ring on the foe shrinks onto each beat and flashes gold on a beat hit.
    The 20th stun hit, if it lands on a strong beat, is a FINISHER (big crit + hit-stop). No music = a steady 120 BPM clock. */
-const BEAT_W=90,BEAT_M=1.5,BEAT_FIN=20;
-function beatNow(){let e=null,k=null;try{k=MUS.cur&&MUS.cur();const ps=MUS.pos&&MUS.pos();if(ps&&k)e=ps.e}catch(x){}
- const bm=k&&window.BEATMAP&&BEATMAP[k];if(e!=null&&bm&&bm.b.length>8){const B=bm.b;let i=B.findIndex(x=>x>=e);if(i<0)i=B.length-1;const j=Math.max(0,i-1),nx=B[i],pv=B[j],per=Math.max(200,nx-pv||500),nearI=Math.abs(nx-e)<Math.abs(e-pv)?i:j;return{per,toN:Math.max(0,nx-e),off:Math.abs(B[nearI]-e),strong:!!(bm.a&&bm.a[nearI])}}
- const b=k&&typeof BEATS!=='undefined'&&BEATS[k];if(e!=null&&b){const p=60/b[0],gr=(p<.42?p*2:p)*1000,f=(((e-b[1]*1000)/gr)%1+1)%1,idx=Math.round((e-b[1]*1000)/gr);return{per:gr,toN:(1-f)*gr,off:Math.min(f,1-f)*gr,strong:idx%4===0}}
- const per=500,t=performance.now(),f=(t%per)/per,idx=Math.round(t/per);return{per,toN:(1-f)*per,off:Math.min(f,1-f)*per,strong:idx%4===0}}
+
+
 /* called by gunShot during stun: returns the damage multiplier */
-function beatHit(F){const b=beatNow(),on=b.off<=BEAT_W;F.stH=(F.stH||0)+1;let m=1;
- if(on){m=BEAT_M;F.bhN=(F.bhN||0)+1;beatRingHit()}
- if(F.stH===BEAT_FIN&&on&&b.strong&&!F.bFin){F.bFin=1;m*=3;if(!window.__auto){try{FX.hitStop&&FX.hitStop(180);FX.shakeK&&FX.shakeK(16,260);SFX.crit&&SFX.crit()}catch(e){}rq(TX('บีตปิดท้าย!'),'gold')}}
- return m}
-let BR=null;function beatRing(F){if(window.__auto||typeof document==='undefined'||!document.body)return;const on=!!(F&&F.foe.stun&&F.foe.hp>0&&S.screen==='fight');
- if(!on){if(BR){BR.remove();BR=null}return}
- if(!BR){BR=document.createElement('div');BR.id='bring';BR.innerHTML='<i></i><b></b>';document.body.appendChild(BR);if(!(P.tips&&P.tips.beat)){P.tips=P.tips||{};P.tips.beat=1;saveP();cue(TX('ยิงตอนวงหดถึงเป้า = ตรงจังหวะเพลง ×1.5'),3000)}}
- const hid=!!(S.busy||document.getElementById('qx')||document.querySelector('.aiult,.cpburst,.odask'));
- if(BR._h!==hid){BR._h=hid;BR.style.display=hid?'none':''}
- if(hid)return;
- let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return;
- const b=beatNow(),k=(1+Math.min(1,b.toN/b.per)*1.4).toFixed(3),x=Math.round(c.x),y=Math.round(c.y);
- if(BR._x!==x||BR._y!==y){BR._x=x;BR._y=y;BR.style.transform=`translate3d(${x}px,${y}px,0)`}
- if(BR._k!==k){BR._k=k;BR.firstChild.style.transform=`translate(-50%,-50%) scale(${k})`}
- const nr=b.off<=BEAT_W;if(BR._n!==nr){BR._n=nr;BR.classList.toggle('near',nr)}}
-function beatRingHit(){if(!BR)return;reAnim(BR,'hit')}
+
+
+
 /* v83 MANUAL WEAKPOINT SHATTER (TUM idea 3): the killing blow goes slow-mo and a glowing crack opens on the foe. Swipe along it within 1.5 s = 💠 Stellar Crystal +1.
    A miss (or no swipe) just ends the fight as usual. Not in the tutorial. The bot skips it (no effect on win rate). */
-const CRACK_T=1500;
-function endCrack(F){if(window.__auto||S.isTut||!F||typeof document==='undefined'||!document.body)return Promise.resolve(false);
- let c=null;try{c=FX.foeMid&&FX.foeMid()}catch(e){}if(!c)return Promise.resolve(false);
- return new Promise(res=>{const a=(Math.random()<.5?-1:1)*(Math.PI/6+Math.random()*Math.PI/5),L=Math.max(150,Math.min(c.w*.8,320)),dx=Math.cos(a)*L/2,dy=Math.sin(a)*L/2,x0=c.x-dx,y0=c.y-dy,x1=c.x+dx,y1=c.y+dy;
-  try{FX.slowMo&&FX.slowMo(CRACK_T,.2);FX.hitStop&&FX.hitStop(120)}catch(e){}
-  const d=document.createElement('div');d.id='crk83';d.innerHTML=`<svg width="${innerWidth}" height="${innerHeight}">${window.LITE?`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#7fe9ff" stroke-width="34" stroke-linecap="round" opacity=".28"/><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cg"/>`:`<defs><filter id="crg"><feGaussianBlur stdDeviation="6"/></filter></defs><line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cg" filter="url(#crg)"/>`}<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" class="cl"/><circle cx="${x0}" cy="${y0}" r="10" class="cs"/></svg><b style="left:${c.x}px;top:${Math.min(innerHeight-60,c.y+L*.35+40)}px">${TX('ปัดป้องตามรอยร้าว!')} ${GEM}+1</b><i class="ct"><u></u></i>`;document.body.appendChild(d);
-  let st=null,done=0;const fin=ok=>{if(done)return;done=1;clearTimeout(t);d.removeEventListener('pointerdown',pd);d.removeEventListener('pointerup',pu);d.classList.add(ok?'ok':'no');
-   if(ok){F.crk=1;P.mat.cry=(P.mat.cry||0)+1;saveP();try{FX.flash('#9ff3ff',.5);SFX.crit&&SFX.crit()}catch(e){}rq(GEM+' +1','blue')}setTimeout(()=>{d.remove();res(ok)},ok?380:120)};
-  const pd=e=>{st=[e.clientX,e.clientY]},pu=e=>{if(!st)return;const vx=e.clientX-st[0],vy=e.clientY-st[1],l=Math.hypot(vx,vy);if(l<L*.4){st=null;return}const cs=Math.abs((vx*dx+vy*dy)/(l*Math.hypot(dx,dy)));
-   /* along the crack (either way) and starting near it */const near=Math.abs((st[0]-c.x)*dy-(st[1]-c.y)*dx)/Math.hypot(dx,dy)<70;fin(cs>.82&&near)};
-  d.addEventListener('pointerdown',pd);d.addEventListener('pointerup',pu);const t=setTimeout(()=>fin(false),CRACK_T)})}
-window.__beatRing=beatRing;window.__endCrack=endCrack;
-/* v84 HUD3 (TUM 9 Dec): opt-in fight HUD. Team HP (pulse line only), Energy, hand, Next cards, turn timer and End-turn sit in ONE strip at the foot of the
-   battle view, so the eyes stay near the cards; the right column is gone and the battlefield is full width. Switch on with ?hud=3 (kept for the tab), off with ?hud=2.
-   Layout lives in css/battle-hud.src.css (landscape) and css/mobile-portrait.css (portrait), both under body.hud3. */
-/* v90 HUD4 (TUM 12 Dec, approved mockup hud-portrait-minimal): ?hud=4 = HUD3 + the minimal phone-portrait layout (css/hud4.css, js/src/39n-hud4.js) */
-const HUD4=(()=>{try{const q=new URLSearchParams(location.search).get('hud');if(q==='4')sessionStorage.setItem('drf-hud4','1');else if(q==='2'||q==='3')sessionStorage.removeItem('drf-hud4');return sessionStorage.getItem('drf-hud4')==='1'}catch(e){return false}})();
-const HUD3=(()=>{try{const q=new URLSearchParams(location.search).get('hud');if(q==='3'||q==='4')sessionStorage.setItem('drf-hud3','1');else if(q==='2')sessionStorage.removeItem('drf-hud3');return sessionStorage.getItem('drf-hud3')==='1'}catch(e){return false}})();
-if(HUD3&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('hud3')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
-/* the hand card that fits the blinking star (same role) gets a role-coloured glow + ★ */
-/* v87 (TUM fb: ★ on the purple star showed only on the star's own colour): ask zdPeek, the same rule the card will be played by, so a purple ✦ star (any card) tags every card that counts */
-const h3Match=(F,id)=>{if(!HUD3||!F||!F.zd||!CARDS[id]||!inCounter(F))return false;const pk=zdPeek(F,id);return !!(pk&&pk.on&&!pk.ew&&!pk.fev)};
+
+
+
 /* UI v2 Phase 3 (TUM-approved Gemini mockup ui-mockups/antigravity-v2/01-fight-hud.html), part 1: top telemetry row.
    PC / landscape (body.hud2): the mockup's 3-block top row: [stage chip + pause + O2] [foe bar: name, enrage timer, HP numbers,
    24 HP segments, 8 CORE BREAK cells] [ENEMY NEXT MOVE card]. Markup and class names copy the mockup; CSS lives in css/fight-v2.css.
    Live updaters keep working through the same hooks: .foeinfo .hpn / .foe-segs (hpUI), .brk (brkUI), #tlt #tlb (enrage clock),
    #itm #ftb #ftt (next-move clock). Active with HUD3 (?hud=3) in landscape; portrait keeps its own layout for now. */
-const V2=()=>!!(HUD3&&window.HUD2&&HUD2());
+const V2=()=>false;
 /* phone portrait (TUM 10 Dec): only the top row follows the mockup; the enemy HP bar keeps the current style with CORE BREAK beside it */
-const V2M=()=>!!(HUD3&&window.HUD2&&!HUD2());
-const V2SEG=24;
+
+
 /* HP: 24 segments of the current HP layer; cells lost in the last hit stay pale for a moment (.lg), like the old lag bar */
-function v2Segs(foe,type){const v=ehpVals(foe,type),lag=foe.lag!=null&&foe.lag>foe.hp?foe.lag:foe.hp,lv=ehpVals({hp:lag,max:foe.max},type),
-  on=foe.hp<=0?0:Math.max(1,Math.ceil(v.inL*V2SEG-1e-6)),lg=lv.li>v.li?V2SEG:Math.ceil(lv.inL*V2SEG-1e-6);
- return Array.from({length:V2SEG},(_,k)=>`<i class="${k<on?'on':k<lg?'lg':''}"></i>`).join('')+(v.L>1?`<b class="foe-segs__lx tech">×${v.li}</b>`:'')}
-function v2SegsUpd(fi,F){const s=fi&&fi.querySelector('.foe-segs');if(!s)return;const h=v2Segs(F.foe,F.type);if(s.__h!==h){s.__h=h;s.innerHTML=h}}
+
+
 /* CORE BREAK: 8 slanted cells + tag (the game's own Break count, so a 3-cell foe shows 3 cells) */
-function v2BrkIn(foe){const m=foe.bmax||0,b=Math.floor((foe.brk||0)+1e-6);
- return`<div class="break-cells" style="grid-template-columns:repeat(${Math.max(1,m)},1fr)">${Array.from({length:m},(_,k)=>`<i class="${foe.stun||k<b?'on':''}"></i>`).join('')}</div><span class="break-tag tech">${foe.stun?TX('ศัตรูมึน!'):`CORE BREAK ${b}/${m}`}</span>`}
+
 /* next move: the same facts as intentOf(), split into the mockup's damage / name / instruction slots */
-function v2Intent(F){const e=F.foe,it=intentOf(e);let dmg='',nm='';
- if(e.stun){dmg=TX('มึน!');nm=TX('ศัตรูมึน!')}
- else if(F.fl&&F.ph!=='assault'){dmg='×'+F.fl.n;nm=TX('โจมตีรัว')}
- else if(!e.pat){dmg=String(e.intent.dmg*HX)+(e.intent.blk?` · ${ICO.def}${e.intent.blk}`:'');nm=TX('ท่าชุดถัดไป')}
- else{const x=curMv(e)||{},hv=heavyNext(F);nm=x.nm?E(x.nm):hv?TX('ท่าหนัก'):'';
-  if(x.a)dmg=missDmg(e,x.a*(e.charged?2:1))+(x.h>1?'×'+x.h:'');else if(x.d){dmg=ICO.def+x.d;nm=nm||TX('ตั้งโล่')}else{dmg='×2';nm=nm||TX('ชาร์จ')}
-  if(x.ub)nm=TX('ท่าผสม')+' · '+nm}
- return{dmg,nm,sub:it.t.replace(/<[^>]+>/g,''),c:it.c}}
-const v2Chip=()=>{const run=S.run,pl=S.camp&&run?PLANETS[run.pi]:null;
- return S.isTut?`<span>${TX('บทเรียน')}</span>`:pl?`<span style="color:${ELEM[pl.el].c}">◆</span><span>${E(String(pl.id).toUpperCase())} · ${E(TX(pl.n))}</span><span class="layer tech">${TX('ชั้น')} ${run.at?run.at[0]+1:0}/${run.G.length}</span>`
-  :`<span style="color:#ff6a2a">◆</span><span>${E(ep().t)}</span>${run?`<span class="layer tech">${TX('ห้อง')} ${Math.min(run.room+1,7)}/7</span>`:''}`};
-const v2O2=()=>{const run=S.run;if(!(S.camp&&run&&!run.train&&!S.isTut))return'';const m=run.o2max||100,p=Math.min(100,Math.round(Math.max(0,run.o2||0)/m*100)),ov=o2Over(run),t=o2Tier(run),bad=t==='crit'||t==='empty';
- return`<div class="k-glass ${bad?'k-glass--danger':'k-glass--em'} o2-card o2-${t}" role="status" aria-label="O2 ${p}%"><span class="o2-card__ico">🫁</span><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:baseline"><small class="tech">O₂ OXYGEN</small><span class="o2-card__val tech">${p}%${ov?`<em class="o2ov">+${ov}</em>`:''}</span></div><div class="k-segs ${bad?'k-segs--cr':'k-segs--em'} o2-card__bar">${Array.from({length:10},(_,k)=>`<i class="${k<Math.ceil(p/10)?'on':''}"></i>`).join('')}</div></div></div>`};
-const v2Pause=()=>`<button class="k-ghost pause-btn ${S.paused?'on':''}" data-a="pause" aria-label="pause" title="${TX('หยุดพัก')}">${S.paused?'▶':'❚❚'}</button>`;
-function v2TimeChip(F){if(!isFinite(F.lim))return'';const rm=Math.max(0,F.lim-F.time);return`<span class="foe-bar__t tech ${F.od?'od':rm<10?'warn':''}"><i id="tlb" hidden></i>⏱ <b id="tlt">${F.od?TX('คลั่ง!'):Math.ceil(rm)+'s'}</b></span>`}
+
+
+
+
+
 /* phone portrait top row (mockup @media max-width 820px): [stage chip] [pause] [O2] in one line */
-const v2TopM=F=>`<header class="v2top v2m"><div class="tl-box"><div class="k-glass stage-chip">${v2Chip()}</div>${v2Pause()}${v2O2()}</div></header>`;
-function v2Top(F){const {foe}=F,type=F.type,ec=foe.el&&ELEM[foe.el]?ELEM[foe.el]:null,lth=lethalNext(F);
- const bar=`<section class="k-glass k-glass--danger foe-bar foeinfo" style="--ec:${ec?ec.c:'#ff2d55'}"><div class="foe-bar__head"><span class="foe-bar__ico">${ec?ec.i:'☠'}</span><span class="foe-bar__name">${E(foe.name)}</span>${type==='boss'?'<u class="foe-bar__tag tech">BOSS</u>':type==='elite'||type==='ghost'?'<u class="foe-bar__tag tech">ELITE</u>':''}${v2TimeChip(F)}<span class="foe-bar__hp tech hpn">${dHP(foe.hp)} / ${dHP(foe.max)}</span></div>
-  <div class="k-segs k-segs--foe foe-segs">${v2Segs(foe,type)}</div>${foe.bmax?`<div class="v2brk break-row ${brkCls(foe)}">${v2BrkIn(foe)}</div>`:''}${afxRow(foe)}${armRow(foe)}</section>`;
- let nx;if(sqOn(F))nx=`<aside class="k-glass k-glass--danger intent-card sq">${sqOrd(F)}</aside>`;
- else{const v=v2Intent(F);nx=`<aside class="k-glass k-glass--danger intent-card ${lth?'lethal':''}"><div class="intent-card__top tech"><span>ENEMY NEXT MOVE</span>${lth?`<span class="lethal-pill">⚠ ${TX('ท่าปลิดชีพ!')}</span>`:''}</div>
-  <div class="intent-card__main"><span class="intent-card__dmg tech">${v.dmg}</span><span class="intent-card__name">${v.nm}</span><span class="intent-card__cd tech" id="itm"></span></div><div class="intent-card__sub">${E(v.sub)}</div><div class="intent-bar ftimer"><i id="ftb"></i></div><span class="ftt" id="ftt" hidden></span></aside>`}
- return`<header class="v2top"><div class="tl-box"><div class="k-glass stage-chip">${v2Chip()}</div><div class="o2-row">${v2Pause()}${v2O2()}</div></div>${bar}${nx}</header>`}
+
+
 /* next-move clock text: v2 card shows just the seconds ("7.0s"); the old bubble keeps " ×N · 7.0 วิ" */
-const v2Itm=(n,t)=>V2()?Math.max(0,t).toFixed(1)+'s':` ×${n} · ${Math.max(0,t).toFixed(1)} ${TX('วิ')}`;
+
 /* rotating the phone/turning the window flips body.hud2: repaint the fight so the right HUD markup is used */
-if(typeof addEventListener!=='undefined')addEventListener('resize',()=>{if(!HUD3||typeof S==='undefined'||S.screen!=='fight'||!S.f)return;const h=V2()?2:V2M()?1:0;if(h!==v2Top.h){v2Top.h=h;try{render()}catch(e){}}});
+
 /* ===== Zodiac board, UI v2 (TUM 10 Dec: the mockup's ARIES panel, on the game's own see-through nebula gradient) =====
    Mockup 01 .aries-float: head "♈ ARIES · ★ i/n", stars as role-coloured rings with a dot, the star to play now is big and beats,
    the next stars carry "★1 โจมตี", "2 โล่", "3 ฟื้นฟู" (order from now + role). Same hooks as the old board, so zdState(),
    zdStarAt(), the chain-shot tap and every effect keep working: .zst[data-i|x|y] (.on .nx .dk .uk .fk .bf), .zcore, .zl, .zgd. */
-const V2ZN={atk:'โจมตี',def:'โล่',sup:'ฟื้นฟู',buf:'เสริม'};
-const v2On=()=>V2()||V2M();
+
+
 /* board layout (TUM 11 Dec: 6-9 star boards were squeezed into a 240x130 box, so the rings touched and the shape was lost).
    The board keeps the mockup width (240) and the mockup scale (×3 max) but grows taller for tall signs (up to ZV_HMAX),
    then any two stars still closer than ZV_SEP are pushed apart a little, so every star sits on its own and the sign still reads.
    Cached per constellation (z.v) so zdUI can size the panel before the SVG is built. */
-const ZV_W=240,ZV_H0=130,ZV_SEP=48,ZV_HMAX=()=>V2M()?178:typeof innerHeight!=='undefined'&&innerHeight<500?130:206;
-function zdV2Lay(z){const hm=ZV_HMAX();if(z.__lay&&z.__lay.v===z.v&&z.__lay.hm===hm)return z.__lay;const W=ZV_W,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,ALL=Zs?Zs[2]:z.pts,
-  xs=z.pts.map(p=>p[0]),ys=z.pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),xr=Math.max(1,x1-x0),yr=Math.max(1,y1-y0),
-  k=Math.min((W-(n>3?44:60))/xr,n>3?4:3),H=Math.round(Math.max(ZV_H0,Math.min(hm,yr*k+58))),ky=Math.min(k,(H-58)/yr),cx=(x0+x1)/2,cy=(y0+y1)/2,
-  Q=p=>[W/2+(p[0]-cx)*k,H/2-6+(p[1]-cy)*ky],A=ALL.map(Q);
- /* spread: a few passes that push apart any pair closer than ZV_SEP, inside the board (decor stars move with nothing) */
- for(let it=0;it<40;it++){let mv=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++){const dx=A[b][0]-A[a][0],dy=A[b][1]-A[a][1],d=Math.hypot(dx,dy)||.01;if(d>=ZV_SEP)continue;const f=(ZV_SEP-d)/2/d;A[a][0]-=dx*f;A[a][1]-=dy*f;A[b][0]+=dx*f;A[b][1]+=dy*f;mv=1}
-  for(let a=0;a<n;a++){A[a][0]=Math.max(20,Math.min(W-20,A[a][0]));A[a][1]=Math.max(22,Math.min(H-24,A[a][1]))}if(!mv)break}
- z.__lay={v:z.v,hm,H,A:A.map(p=>[+p[0].toFixed(1),+p[1].toFixed(1)])};return z.__lay}
-function zdV2SVG(z){const W=ZV_W,L=zdV2Lay(z),H=L.H,inV=p=>p[0]>=10&&p[0]<=W-10&&p[1]>=12&&p[1]<=H-8,Zs=typeof ZSIGN!=='undefined'?ZSIGN[z.key]:null,n=z.pts.length,A=L.A,u='zw'+(++zdSeq);
- /* TUM 11 Dec: the star dust is gone. zHash of 'key'+'d'+j only differs in the last digit, so the dots lined up in rows of ten
-    and read as stray dashes above the board title */
- const dust='';
- /* the game's nebula: dark violet core fading to fully transparent, a violet and a cyan glow (same colours as the old round board) */
- const neb=`<defs><radialGradient id="${u}b"><stop offset="0" stop-color="#1d1348" stop-opacity=".82"/><stop offset=".55" stop-color="#140c36" stop-opacity=".6"/><stop offset=".82" stop-color="#0e0928" stop-opacity=".22"/><stop offset="1" stop-color="#0a081e" stop-opacity="0"/></radialGradient><radialGradient id="${u}v"><stop offset="0" stop-color="#8a3cff" stop-opacity=".45"/><stop offset="1" stop-color="#8a3cff" stop-opacity="0"/></radialGradient><radialGradient id="${u}a"><stop offset="0" stop-color="#2de0ff" stop-opacity=".28"/><stop offset="1" stop-color="#2de0ff" stop-opacity="0"/></radialGradient></defs>
-  <g class="zneb3"><ellipse cx="${W/2}" cy="${H/2}" rx="${W*.6}" ry="${H*.68}" fill="url(#${u}b)"/><ellipse cx="${W*.36}" cy="${H*.42}" rx="${W*.3}" ry="${H*.32}" fill="url(#${u}v)"/><ellipse cx="${W*.66}" cy="${H*.62}" rx="${W*.26}" ry="${H*.28}" fill="url(#${u}a)"/><g class="zdust3">${dust}</g></g>`;
- const lines=Zs?Zs[3].map(([a,b])=>{const P=A[a],B=A[b];return a<n&&b<n?`<line class="zl" data-a="${a}" data-b="${b}" x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}"/>`:!inV(P)||!inV(B)?'':`<line class="zl zdec" x1="${P[0]}" y1="${P[1]}" x2="${B[0]}" y2="${B[1]}"/>`}).join('')
-  :A.slice(1,n).map((p,j)=>`<line class="zl" data-j="${j}" x1="${A[j][0]}" y1="${A[j][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('');
- const deco=Zs?A.slice(n).filter(inV).map(p=>`<circle class="zdo3" cx="${p[0]}" cy="${p[1]}" r="1.6"/>`).join(''):'';
- /* caption spot: below, above, right or left of the star, whichever is farthest from the other stars (static per board) */
- const S0=A.slice(0,n),SP=[[0,28,'middle'],[0,-21,'middle'],[19,5,'start'],[-19,5,'end']],lab=q=>{let best=SP[0],bd=-1;SP.forEach(o=>{const c=[q[0]+o[0]+(o[2]==='start'?18:o[2]==='end'?-18:0),q[1]+o[1]-4];if(c[1]<4||c[1]>H-2||c[0]<14||c[0]>W-14)return;const d=Math.min(...S0.filter(p=>p!==q).map(p=>Math.hypot(p[0]-c[0],p[1]-c[1])),99);if(d>bd+6){bd=d;best=o}});return best};
- const stars=S0.map((q,i)=>`<g class="zst" data-i="${i}" data-x="${q[0]}" data-y="${q[1]}" transform="translate(${q[0]} ${q[1]})" style="${zcol(z,i)}"><circle class="zhit" r="19"/><g class="zb3"><circle class="zr3" r="12"/><circle class="zcore" r="4.6"/><path class="za3" d="M0 -15 L3.6 -3.6 L15 0 L3.6 3.6 L0 15 L-3.6 3.6 L-15 0 L-3.6 -3.6 Z"/><circle class="zk3" r="16"/></g>${ZCH3}${(o=>`<text class="zt3" x="${o[0]}" y="${o[1]}" text-anchor="${o[2]}"></text>`)(lab(q))}</g>`).join('');
- return`<svg viewBox="0 0 ${W} ${H}" class="zsvg zv3" style="--zar:${(H/W).toFixed(4)}" preserveAspectRatio="xMidYMid meet">${neb}${lines}${deco}<line class="zgd" x1="0" y1="0" x2="0" y2="0"/><g class="zgx"><circle r="7"/><path d="M-3 -3L3 3M3 -3L-3 3"/></g>${stars}</svg>`}
+
+
+
 /* TUM 11 Dec (3C): a chained star wears two steel chains crossed over it + a red padlock (shown only on .dk) */
 const ZCH3=(()=>{const ln=(x1,y1,x2,y2,n)=>{let o='';const a=(Math.atan2(y2-y1,x2-x1)*180/Math.PI).toFixed(0);for(let i=0;i<=n;i++){const x=(x1+(x2-x1)*i/n).toFixed(1),y=(y1+(y2-y1)*i/n).toFixed(1),f=i%2===0;o+=`<ellipse cx="${x}" cy="${y}" rx="${f?4.6:3.8}" ry="${f?2.6:1.2}" transform="rotate(${a} ${x} ${y})"/>`}return o};
  return`<g class="zch3" aria-hidden="true"><g class="zch3l">${ln(-17,-17,17,17,6)}${ln(17,-17,-17,17,6)}</g><g class="zch3k" transform="translate(15 13)"><path d="M-4.5 -1.5 V-5 A4.5 4.5 0 0 1 4.5 -5 V-1.5"/><rect x="-6.5" y="-2" width="13" height="10" rx="2"/><circle cx="0" cy="2.4" r="1.6"/></g></g>`})();
 /* TUM 12 Dec (mockup B): our shield is one thin chamfered glass pane along the top of the dock. Lit width grows from the
    centre in proportion to the shield; a dashed guide shows the full wall. One static SVG (no looping animation, no filter). */
-let v2PaneK='',v2PaneS='';
-function v2Pane(f,up){const w=Math.round(1600*Math.max(.12,Math.min(1,f))),k=w+'|'+(up?1:0);if(k!==v2PaneK){v2PaneK=k;
- const x0=800-w/2,x1=800+w/2,c=Math.min(18,w/6),pts=`${x0+c},10 ${x1-c},10 ${x1},28 ${x1},64 ${x0},64 ${x0},28`,edge=`M${x0} 28 L${x0+c} 10 H${x1-c} L${x1} 28`;
- v2PaneS=`<div class="v2dome v2pane ${up?'up':''}" aria-hidden="true"><svg viewBox="0 0 1600 64" preserveAspectRatio="none"><defs><linearGradient id="v2pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ff1ff" stop-opacity=".42"/><stop offset=".35" stop-color="#3db9ff" stop-opacity=".16"/><stop offset="1" stop-color="#3db9ff" stop-opacity="0"/></linearGradient><pattern id="v2pp" width="14" height="64" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect width="1.2" height="64" fill="#bff6ff" opacity=".1"/></pattern></defs>
- <path class="pn-off" d="M0 10 H1600"/><g class="pn-g"><polygon points="${pts}" fill="url(#v2pg)"/><polygon points="${pts}" fill="url(#v2pp)"/><path class="pn-gl" d="${edge}"/><path class="pn-ln" d="${edge}"/></g></svg></div>`}return v2PaneS}
+
+
 /* the shield takes a hit: a flash + cracks where it landed on the pane, and a chip "🛡 โล่กันได้ −N" (+ red "−M ทะลุ" for what got through).
    Drawn in a short-lived fixed layer over the pane so a HUD re-render can't cut it off; removed after ~1.1s. */
-function v2WallHit(a,thru,broke){if(window.__auto||typeof document==='undefined')return;const d=document.querySelector('#app .v2bot .v2dome');if(!d)return;const r=d.getBoundingClientRect();if(r.width<10)return;
- const x=r.left+r.width*(.36+Math.random()*.28),y=r.top+Math.min(r.height*.2,12),el=document.createElement('div');el.className='v2wh'+(broke?' broke':'');el.style.left=x+'px';el.style.top=y+'px';
- el.innerHTML=`<i class="wh-fl"></i><i class="wh-bar"></i><svg class="wh-ck" viewBox="-40 -10 80 40" aria-hidden="true"><path d="M0 0 L-14 14 L-24 18 M0 0 L12 12 L26 15 M0 0 L-3 24"/></svg><span class="wh-chip tech"><span class="wh-ab"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1 L24 5 Q24 19 13 27 Q2 19 2 5Z"/></svg>${broke?TX('โล่แตก!')+' ':''}${TX('โล่กันได้')} <b>−${a}</b></span>${thru>0?`<span class="wh-th">−${thru} <small>${TX('ทะลุ')}</small></span>`:''}</span>`;
- document.body.appendChild(el);setTimeout(()=>el.remove(),1150)}
-const zdV2HTML=z=>`<div class="aries-head tech"><i class="zsym">${(ZSIGN[z.key]&&ZSIGN[z.key][4])||'✦'}</i><span class="zen">${E(String(z.en||'').toUpperCase())}</span><span class="zdot">·</span><b class="zprog"></b><span class="zmul"></span><span class="zew"></span></div>${zdV2SVG(z)}<div class="zdkh"></div>`;
+
+
 /* star captions: the star to play now = "★1 role", the next two = "2 role", "3 role"; a fork star shows both roles */
-function zdV2Lab(el,z){el.querySelectorAll('.zst').forEach(g=>{const i=+g.dataset.i,t=g.querySelector('.zt3');if(!t)return;const d=i-z.i;let s='';if(MULT){if(t.textContent)t.textContent='';return}
- if(d>=0&&d<3){const f=zFork(z,i),r=zdBs(z,i)?'buf':z.roles[i];const nm=f&&f.length>1?f.map(k=>V2ZN[RCP[k][0]]).join('/'):r?V2ZN[r]:'?';s=(d===0?'★1 ':(d+1)+' ')+TX(nm)}
- if(t.textContent!==s)t.textContent=s})}
+
 /* the ✦ button under the board (mockup .wild-orb-btn "✦ จุดดาวอิสระ C"). Same action as wildBtn(); the pips show how many ✦ are held
    (the mockup button has no count, but ✦ is a resource: 0-2). PC key C (D still works). */
-function v2Wild(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
- /* TUM 11 Dec (4A): "ดาวฟรี ×N" in big type + one plain line saying what a tap does; gold twinkle while it can be used */
- const sub=!n?TX('ปัดป้อง PERFECT เพื่อรับ'):ok?TX('กด = จุดดาวที่กระพริบทันที'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา');
- return`<button class="k-cta k-cta--cyan wild-orb-btn wf ${n?'has':'nil'} ${ok&&n?'ok':''} ${need?'need':''}" data-a="wild" aria-label="${TX('ดาวฟรี')} ${n}/${ECHO_MAX}" title="${E(sub)}"><span class="wf-i">★</span><span class="wf-t"><span class="wf-n">${TX('ดาวฟรี')} <b>×${n}</b></span><small>${sub}</small></span>${pc?'<kbd class="k-kbd">C</kbd>':''}<i class="wf-s s1"></i><i class="wf-s s2"></i></button>`}
-if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyC'||e.repeat||!WILD2||typeof S==='undefined'||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;wildUse()});
+
+
 /* ===== Part 2: bottom command dock (mockup 01 .bot-dock) =====
    [left: ARK-37 gun + TEAM ULT / TEAM HP (ECG) + ENERGY] [centre: 4 hero cards Q W E R (+ the DOUBLE slot, kept)] [right: end turn early F, NEXT 2, turn clock | room for the sword]
    Live hooks kept: #ammoui (ammoUI), [data-a=sync], #ent + #enb (energy), #phs #phl #phb #pht (turn clock), .hand [data-a=play] + .chg (tickUI). */
-const V2RC=['#a4b7d9','#c280ff','#ffd466','#38f2ff','#ff8a3d'],V2RO={atk:'#ff4468',def:'#38c0ff',sup:'#2cf5ac',buf:'#b975ff'};
-const V2ECG={normal:'M0 18 L48 18 L56 14 L63 18 L74 18 L80 5 L87 27 L94 13 L101 18 L156 18 L164 14 L171 18 L182 18 L188 5 L195 27 L202 13 L209 18 L260 18',
- mid:'M0 18 L28 18 L34 13 L40 18 L48 18 L53 3 L59 29 L65 11 L71 18 L112 18 L118 13 L124 18 L132 18 L137 3 L143 29 L149 11 L155 18 L196 18 L202 13 L208 18 L216 18 L221 3 L227 29 L233 11 L239 18 L260 18',
- low:'M0 18 L16 18 L21 2 L27 30 L33 10 L38 18 L64 18 L69 2 L75 30 L81 10 L86 18 L112 18 L117 2 L123 30 L129 10 L134 18 L160 18 L165 2 L171 30 L177 10 L182 18 L208 18 L213 2 L219 30 L225 10 L230 18 L260 18'};
-const v2HpMode=p=>{const fr=Math.max(0,p.hp)/p.max;return fr<=.25?'low':fr<=.5?'mid':'normal'};
-const v2Pc=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
+
+
+
+
 /* card face value, from the same numbers as outChips(): the main effect big, the ตรงดาว (LINK) bonus on the star line */
-function v2Val(id){const c=CARDS[id],e=cardVal(id,lvl(id));if(MULT)return mcSideTxt(id);if(c.bf)return TX(c.bt[0]);
- if(e.dmg)return`⚔ ${fmtC(e.dmg*DK)}${e.hits?'×'+e.hits:''}`;if(e.blk)return`🛡 +${e.blk} ${TX('โล่')}`;if(e.heal)return`❤ +${e.heal}`;if(e.buff)return`💪 +${e.buff}`;if(e.weak)return TX('ศัตรูอ่อนแรง');if(e.en)return`⚡ ${TX('เร่งชาร์จ')}`;if(e.draw)return`🃏 ${TX('จั่ว')} ${e.draw}`;return''}
-function v2Card(F,p,id,k,tut){const c=CARDS[id],foe=F.foe,adv=foe.el&&c.role==='atk'?EL.adv(c.el,foe.el):'',mod=pmod(p)[id],jam=pjam(p)[id],ch=p.ch[k]||0,full=ch>=1,
-  zm=h3Match(F,id),star=foe.stun&&F.con&&!F.con.done&&F.con.ro&&F.con.ro[F.con.i]===c.role,dis=cardDis(p,k,tut);
- const lk=MULT?mcLine(id):c.bf?TX(c.bt[1]):`★ ${TX('ตรงดาว')} ${linkText(c.lk.e)||''}`;
- return`<div class="slot ${zm?'on-star':''}" data-keep><span class="star-crown tech">★ ON STAR</span>${v2Pc()?`<kbd class="k-kbd k-kbd--solid slot__key">${'QWER'[k]||''}</kbd>`:''}
- <button class="k-card v2c r${c.r} ${full?'full':'nen'} ${star?'ready':''} ${tut&&tut.need===id?'tutpick':''} ${S.playing===k?'go':''} ${zm?'zon':''}" data-keep data-a="play" data-i="${k}" style="--rar-color:${V2RC[c.r]||'#c280ff'};--role-color:${V2RO[c.role]||'#ff4468'}" ${dis?'disabled':''} aria-label="${E(c.n)} ${RWROLE[c.role]||''}">
-  <span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ecost(p,id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||'')}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
-  ${adv?`<span class="v2c-tag adv">${TX('ชนะทาง')} ${adv}</span>`:''}${mod?`<span class="v2c-tag gild" title="${E(GILD[mod].n)}">✦ ${GILD[mod].i}</span>`:''}${jam?'<span class="v2c-tag jam">JAM +1</span>':''}
-  <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span>${v2Val(id)?`<span class="k-card__val">${v2Val(id)}</span>`:''}<span class="k-card__star">${lk}</span></span>
-  <span class="chg" style="--ch:${ch.toFixed(3)}"></span></button></div>`}
-function v2Bot(F,full){const p=F.p,run=S.run,sy=Math.min(100,run.sync||0),lv=Math.floor(sy/25),hm=v2HpMode(p),pc=v2Pc(),tut=tutStep(),foe=F.foe;
- const seg=Math.max(0,Math.ceil(Math.max(0,p.hp)/p.max*12-1e-6)),ce=MULT?F.ph==='counter'&&isFinite(F.phT)&&(!foe.stun||mcAny(F)):F.ph==='counter'&&!foe.stun&&isFinite(F.phT),st=foe.stun?'fev':F.ph==='assault'?'asl':'ctr';
- const left=`<section class="left-dock"><div class="gun-ult">${v2AmmoPlate(F,pc)}
-  <button class="k-glass ult-plate ${full?'full':''}" data-a="sync" ${full&&!S.busy?'':'disabled'}><span class="ult-plate__top tech"><span class="ult-rainbow-txt">✦ TEAM ULT · ${full?'MAX':lv+'/4'}</span>${pc?'<kbd class="k-kbd k-kbd--solid">SPACE</kbd>':''}</span><span class="k-segs ult-segs">${[0,1,2,3].map(j=>`<i class="${sy>=(j+1)*25?'on':''}"></i>`).join('')}</span></button></div>
-  <div class="vitals"><div class="k-glass ${hm==='low'?'k-glass--danger':'k-glass--em'} hp-plate hp-${hm} ${p.blk?'hasblk':''}"><div class="vital-top"><span class="vital-lbl tech">${hm==='low'?`⚠ ${TX('HP วิกฤต!')}`:hm==='mid'?`TEAM HP · ${TX('ระวัง')}`:'TEAM HP'}</span>${p.blk?`<em class="v2blk2 tech ${S.wallT&&Date.now()-S.wallT<900?'up':''}" title="${TX('โล่ของทีม: กันดาเมจได้เท่านี้')}"><svg viewBox="0 0 26 28" aria-hidden="true"><path d="M13 1 L24 5 Q24 19 13 27 Q2 19 2 5Z"/></svg><b>${p.blk}</b><small>${TX('โล่')}</small></em>`:''}<span class="vital-val tech">${Math.max(0,p.hp)}<small>/${p.max}</small></span></div>
-   <div class="ecg-wrap"><span class="ecg-bpm">${hm==='low'?158:hm==='mid'?112:72} BPM</span><svg class="ecg-svg" viewBox="0 0 260 32" preserveAspectRatio="none"><path class="ecg-base" d="${V2ECG[hm]}"/><path class="ecg-live" d="${V2ECG[hm]}"/></svg></div>
-   <div class="k-segs ${hm==='low'?'k-segs--cr':hm==='mid'?'k-segs--gold':'k-segs--em'} hp-segs">${Array.from({length:12},(_,j)=>`<i class="${j<seg?'on':''}"></i>`).join('')}</div></div>
-  <div class="k-glass k-glass--gold en-plate"><div class="vital-top"><span class="vital-lbl tech">⚡ ENERGY</span><span class="vital-val tech"><b id="ent">${Math.floor(p.en||0)}</b><small>/${EN_MAX}</small></span></div>
-   <div class="en-cells" id="enb">${[0,1,2,3,4].map(j=>{const f=Math.max(0,Math.min(1,(p.en||0)-j));return`<b class="pc${f>=1?' on':f>0?' chg':''}" style="--f:${f.toFixed(3)}"><i></i></b>`}).join('')}</div></div></div></section>`;
- const cards=p.hand.map((id,k)=>v2Card(F,p,id,k,tut)).join(''),dbl=echoSlot(F,p);
- const hand=`<section class="hand v2hand ${inCounter(F)?'':'asl'}" style="--n:${p.hand.length+(dbl?1:0)}">${cards}${dbl?`<div class="slot v2dbl">${dbl}</div>`:''}</section>`;
- const nx=p.draw.slice(-2).reverse();
- const right=`<section class="right-dock"><div class="turn-stack"><button class="k-cta k-cta--cyan end-cta" data-a="endctr" ${ce?'':'disabled'}><span>${MULT?TX('ปล่อยพลัง!'):TX('จบเทิร์นไว')+' (+1⚡)'}</span>${pc?'<kbd class="k-kbd">F</kbd>':''}</button>
-  <div class="next-turn"><button class="k-glass next-plate" data-a="nxpeek" aria-label="next"><span class="tech next-plate__h">NEXT 2</span><span class="next-thumbs">${nx.map(id=>`<span class="next-thumb" style="--c:${V2RO[CARDS[id].role]}">${heroArt(id)}</span>`).join('')||'—'}</span></button>
-  <div class="k-glass turn-plate st-${st}"><div id="phs" class="phstrip ${st}"><span class="turn-plate__lbl" id="phl">${phLabel(F)}</span><div class="turn-plate__time tech" id="pht"></div><div class="turn-bar"><i id="phb"></i></div></div></div></div></div><div class="sword-box" aria-hidden="true"></div></section>`;
- /* our energy shield: a chamfered glass pane along the top of the dock (v2Pane); it sweeps open from the centre when a shield card lands */
- const dome=p.blk>0?v2Pane(Math.min(1,p.blk/Math.max(10,F.blkMax||p.blk)),S.wallT&&Date.now()-S.wallT<900):'';
- return`<footer class="v2bot hp-${hm}">${dome}${hm==='low'?'<div class="v2vig" aria-hidden="true"></div>':''}${V2M()?`<div class="v2wm">${v2Wild(F)}</div>`:''}${left}${hand}${right}</footer>`}
+
+
+
 /* TUM 12 Dec: the plate is drawn filled on every HUD render (it used to start empty and only gunStep() filled it during the
    counter phase, so it vanished whenever the HUD re-rendered in assault/QTE). data-k matches ammoUI()'s key so live updates still work. */
-function v2AmmoPlate(F,pc){const mag=gunMag(),oc=(F.oc||0)>0,n=oc?mag:Math.max(0,GUN.ammo|0),gd=Math.min(n,GUN.gold||0);
- return`<div class="k-glass gun-plate ${oc?'oc':n<=0?'empty':n<=2?'low':''}" id="ammoui" data-k="${n+'/'+mag+'/'+gd+(oc?'o':'')}" title="${gunHow()}">${v2Ammo(n,mag,oc)}</div>`}
+
 /* ammo plate (mockup .gun-plate): written by ammoUI() into #ammoui */
-const v2Ammo=(n,mag,oc)=>`<img src="art/ark/gun_holo.webp" alt="" draggable="false"><span class="gun-plate__txt"><span class="gun-plate__k tech">ARK-37${v2Pc()?' <kbd class="k-kbd">RMB</kbd>':''}</span><span class="gun-plate__ammo tech">${oc?'∞':n}<small>/${mag}</small></span></span>`;
+
 /* ===== Part 3: COMMANDER callout (mockup .callout): the game's own speaker box #bark (hero barks, No.37, NOVA hints) in the mockup frame.
    PC only (the mockup hides it on phones). Sits on the left, 20px above the bottom dock; red frame while TEAM HP is critical. */
 let v2BotTop=null;if(typeof addEventListener==='function')addEventListener('resize',()=>{v2BotTop=null});
@@ -2146,36 +1429,12 @@ function v2Callout(el){const bot=V2()&&document.querySelector('#app .v2bot'),on=
  if(v2BotTop!=null&&bot===v2Callout._b){apply(v2BotTop);return}
  const go=()=>{if(!bot.isConnected)return;const d=bot.getBoundingClientRect();if(d.height>0){v2BotTop=d.top;v2Callout._b=bot;apply(d.top)}};
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(go);else go()}
-/* ✦ Wildcard v2 (TUM 9 Dec): the player TAPS ✦ to light the blinking star, no card needed. Off by default: ?star=1 turns it on for this tab, ?star=0 turns it off.
-   Rule in one line: PERFECT parry/dodge (or a core intercept) = ✦ +1 (holds 2). Tap ✦ (PC: D) in your turn = the next star lights up. Costs no ⚡, adds no multiplier.
-   The old rule (✦ spends itself only on a wrong card at the last star of a segment) is skipped while this is on. */
-const WILD2=(()=>{if(MULT)return false;try{const sp=new URLSearchParams(location.search),q=sp.get('star'),qb=sp.get('build');/* builds need the ✦ button */if(qb==='1'||(qb!=='0'&&sessionStorage.getItem('drf-builds')==='1'))return true;if(q==='1')sessionStorage.setItem('drf-wild2','1');else if(q==='0')sessionStorage.setItem('drf-wild2','0');const v=sessionStorage.getItem('drf-wild2');
- /* TUM 11 Dec: HUD v3 (the approved mockup) has the "✦ จุดดาวอิสระ" button under the board, so ✦ is the tap/key version there by default
-    (TUM pressed D and nothing happened: the old passive ✦ had no key). ?star=0 still turns it off. */
- return v==='1'||(v!=='0'&&typeof HUD3!=='undefined'&&HUD3)}catch(e){return false}})();
-if(WILD2&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('wild2')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
-/* why ✦ cannot be used right now ('' = it can) */
-function wildWhy(F){const z=F&&F.zd;if(!WILD2||!z||S.isTut||echoLocked())return'off';if(!(F.ew>0))return'none';if(!inCounter(F))return'foe';if(F.foe.stun)return'stun';if(z.dark>0)return'dark';if(z.i>=z.roles.length||!zdWants(F).length)return'end';return''}
-const wildNeed=F=>!wildWhy(F)&&!F.p.hand.some(id=>id&&zdMatch(F,id));/* nothing in hand fits the star: the button asks to be used */
-function wildUse(){const F=S.f;if(!WILD2||!F||S.screen!=='fight'||S.paused||S.busy||(typeof qteOn!=='undefined'&&qteOn))return;const why=wildWhy(F);
- if(why){if(why!=='off'&&!window.__auto){SFX.deny();FX.bigNum(why==='none'?TX('ยังไม่มี ✦ · ปัดป้อง PERFECT เพื่อรับ'):why==='dark'?TX('ดาวโดนล็อก ยิงโซ่ก่อน'):why==='foe'?TX('ใช้ ✦ ได้ตอนตาเรา'):TX('ตอนนี้ใช้ ✦ ไม่ได้'),'red')}return}
- const z=F.zd,cp=z.i%3===2,pk={on:1,cp,lk:z.i%3>0,ew:1,w2:1,role:zdWants(F)[0],r:0};F.ew--;F.ewU=(F.ewU||0)+1;F.ewT=Date.now();S.log.push(`<b>✦ ${TX('ดาวแทน')}</b> ${TX('จุดดาวแทนการ์ด')}`);
- const k=cp?zdKey(F):null;zdApply(F,pk);
- if(!window.__auto){SFX.link&&SFX.link();FX.bigNum(`✦ ${TX('จุดดาวแล้ว!')}`,'gold')}
- if(k&&F.foe.hp>0)setTimeout(()=>S.f===F&&rcpFire(F,k),500);F.idle=0;F.dirty=1;check()||render()}
-/* the button on the stage. Always visible once ✦ is unlocked, so the player learns where ✦ lives */
-function wildBtn(F){if(!WILD2||!F||!F.zd||S.isTut||echoLocked())return'';const n=F.ew||0,why=wildWhy(F),ok=!why,need=ok&&wildNeed(F),pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches,gain=F.ewT&&Date.now()-F.ewT<900;
- return`<button class="wildb ${n?'has':'nil'} ${ok?'ok':''} ${need?'need':''} ${gain?'gain':''}" data-a="wild" aria-label="${TX('ดาวแทน')} ${n}/${ECHO_MAX}"><i class="wb-i">✦</i><span class="wb-t"><b>${TX('ดาวแทน')} <u>×${n}</u></b><small>${!n?TX('ปัดป้อง PERFECT เพื่อรับ'):need?TX('ในมือไม่มีสีที่ดาวต้องการ · แตะเลย'):ok?TX('แตะ = จุดดาวถัดไป'):why==='dark'?TX('ยิงโซ่ก่อน'):TX('ใช้ได้ตอนตาเรา')}</small>${typeof bldProg==='function'?bldProg(F):''}</span><span class="wb-p">${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span>${pc?'<kbd class="wb-k">D</kbd>':''}</button>`}
-if(WILD2){try{SOFT.ewc.t=()=>'★ ดาวฟรี: <b>กดปุ่ม ★ ดาวฟรี</b>'+(typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?' (กด <b>C</b> หรือ <b>D</b>)':'')+' เพื่อจุดดาวที่กะพริบ ไม่ต้องลงการ์ด';SOFT.ewc.k='ได้จากปัดป้อง PERFECT · เก็บได้ 2';SOFT.ewc.at=()=>sEl('#app .wildb')||sEl('#app .wild-orb-btn')||sStar();
-  TCARD.ewc=[['★ ดาวฟรี',`<div class="tpe">✦ <i class="on"></i><i></i></div>`,'ปัดป้อง/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>★ ดาวฟรี</b> (เก็บได้ 2)<br><b>กดปุ่ม ★ ดาวฟรี</b> (PC: C หรือ D) ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด ไม่เสีย ⚡<br>ดาวที่จุดด้วยดาวฟรี ไม่เพิ่มตัวคูณ']];
-  TUTX.ewc=['★ ดาวฟรี','ปัดป้อง/หลบ <b>PERFECT</b> หรือยิงสกัดสำเร็จ = ได้ <b>★ ดาวฟรี</b> (เก็บได้ 2)<br><b>กดปุ่ม ★ ดาวฟรี</b> ตอนตาเรา = จุดดาวที่กะพริบ 1 ดวง ไม่ต้องลงการ์ด']}catch(e){}
- if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(e.code!=='KeyD'||e.repeat||S.screen!=='fight'||S.busy||(window.QX&&QX.busy()))return;wildUse()})}
 /* Builds phase 1 (TUM 9 Dec): สายบุก (blitz) + สายโล่ (bastion), picked on the deck screen. Off by default: ?build=1 turns it on for this tab (it also turns the ✦ tap button on), ?build=0 turns it off.
    Every build earns ✦ from its own main move and reuses the deck-style numbers that already exist (STY / styM / incM / addBreak):
    - สายบุก: every BLD.atkN attack cards = ✦ +1 · attack cards hit at ×BLD.atkM on a star instead of ×ZD_CARD · Momentum +8%/card (max 5), stun gauge +50% · takes +15% damage
    - สายโล่: an enemy assault that costs no HP while the shield soaked a hit = ✦ +1 · BLD.shM of the shield left at the end of the assault hits the enemy · card damage ×0.85
    No build picked = no deck style at all (the old "style from the recipe you close most" is skipped while the switch is on). */
-const BUILDS=(()=>{try{const q=new URLSearchParams(location.search).get('build');if(q==='1')sessionStorage.setItem('drf-builds','1');else if(q==='0')sessionStorage.removeItem('drf-builds');return sessionStorage.getItem('drf-builds')==='1'}catch(e){return false}})();
+
 const BLD={atkN:3,atkM:.9,shM:.6};
 const BUILD={blitz:{n:'สายบุก',c:'#ff4d6d',mode:'atk',p:'ลงการ์ดแดงรัวๆ ยิ่งรัวยิ่งแรง',cap:['scarlet','vesper'],
   ic:'<svg viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l4 0 22 22-4 4L9 11z" fill="currentColor" fill-opacity=".25"/><path d="M39 7l-4 0-22 22 4 4L39 11z" fill="currentColor" fill-opacity=".25"/><path d="M28 36l8-8M20 36l-8-8M34 34l6 6M14 34l-6 6"/></g></svg>',
@@ -2183,70 +1442,35 @@ const BUILD={blitz:{n:'สายบุก',c:'#ff4d6d',mode:'atk',p:'ลงก�
  bastion:{n:'สายโล่',c:'#3db9ff',mode:'def',p:'ตั้งโล่ไว้ โล่ที่เหลือกลายเป็นดาเมจ',cap:['granite'],
   ic:'<svg viewBox="0 0 48 48"><path d="M24 4l17 6v13c0 11-7.5 18-17 22C14.5 41 7 34 7 23V10z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 14v20M15 22h18" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>',
   rows:()=>[['do',`<span class="pips sh"><i></i></span><span class="tx">${TX('โล่กันศัตรูบุกได้หมด')}</span><span class="arw">▶</span><span class="gain">✦ +1</span>`],['get',`<span class="ic up">▲</span><span class="tx">${TX('โล่ที่เหลือ')} <b class="n g">${Math.round(BLD.shM*100)}%</b> ${TX('เป็นดาเมจ')}</span>`],['lose',`<span class="ic dn">▼</span><span class="tx">${TX('การ์ดตีเบาลง')} <b class="n">−15%</b></span>`]]}};
-const BLD_NONE={n:'ไม่เลือกสาย',c:'#9fb4d8',p:'เล่นแบบสมดุลเหมือนเดิม',ic:'<svg viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M24 5l19 19-19 19L5 24z" fill="currentColor" fill-opacity=".15"/><path d="M24 15l9 9-9 9-9-9z"/></g><circle cx="24" cy="24" r="2.6" fill="currentColor"/></svg>'};
-const bldOpen=()=>!!(BUILDS&&typeof P!=='undefined'&&P.camp&&P.camp.clear&&P.camp.clear.length>0);/* unlocked once planet 1 is cleared */
+
+const bldOpen=()=>false;/* unlocked once planet 1 is cleared */
 const bldCur=()=>bldOpen()&&BUILD[P.build]?P.build:'';
-const bldSty=()=>{const k=bldCur();return k?{k,t:1,b:1}:null};
-const bldOf=F=>F&&F.sty&&F.sty.b?F.sty.k:'';
+
+
 /* สายบุก: count attack cards, ✦ every BLD.atkN */
-function bldCard(F,c){if(bldOf(F)!=='blitz'||!c||c.role!=='atk')return;F.bN=(F.bN||0)+1;F.dirty=1;if(F.bN>=BLD.atkN){F.bN=0;echoAdd(F,1)}}
+
 /* สายโล่: called when the last hit of an assault has landed, before the shield is cleared */
-function bldAssaultEnd(F){if(bldOf(F)!=='bastion')return;const p=F.p,foe=F.foe,left=p.blk||0;
- if(p.hp>=(F.asHp||0)&&(F.asBlk||0)>left)echoAdd(F,1);
- if(left>0&&foe.hp>0){const v=Math.max(1,Math.round(left*BLD.shM));window.__dk='bld';const d=hit(p,foe,v);window.__dk=null;F.bShD=(F.bShD||0)+d;S.log.push(`<b>${TX('สายโล่')}</b> ${TX('โล่ที่เหลือกลายเป็นดาเมจ')} ${dDmg(d)}`);if(!window.__auto)setTimeout(()=>{if(S.f!==F)return;FX.bigNum(`⛨ ${TX('โล่สวนกลับ')} ${dDmg(d)}`,'blue');SFX.shield&&SFX.shield()},350)}}
+
 /* the progress line under ✦ on the fight button */
-function bldProg(F){const k=bldOf(F);if(!k)return'';if(k==='blitz'){const n=F.bN||0;return`<em class="wb-b" style="--bc:${BUILD.blitz.c}">⚔ ${TX('สายบุก')} <span class="wb-bp">${Array.from({length:BLD.atkN},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span> ${TX('อีก')} ${BLD.atkN-n} ${TX('ใบ')}</em>`}
- return`<em class="wb-b" style="--bc:${BUILD.bastion.c}">⛨ ${TX('สายโล่')} · ${TX('โล่กันหมด')} = ✦</em>`}
-const bldChip=F=>{const k=bldOf(F);return k?`<span class="chip sty bldc" style="--sc:${BUILD[k].c}">${k==='blitz'?'⚔':'⛨'} ${TX(BUILD[k].n)}</span>`:''};
+
+
 /* deck screen: the build selector takes the place of the three auto-deck buttons */
-function bldSel(){const cur=bldCur(),cap=typeof capId==='function'?capId():'',rows=k=>BUILD[k].rows().map(([t,h])=>`<span class="br"><em class="t ${t}">${TX(t==='do'?'ทำ':t==='get'?'ได้':'เสีย')}</em>${h}</span>`).join(''),
-  opt=(k,B,i)=>`<span class="bwrap ${cur===k?'on':''}" style="--bc:${B.c}"><span class="btag">${TX('เลือกอยู่')}</span><button class="bopt ${cur===k?'on':''}" style="--bc:${B.c}" data-a="bld" data-k="${k}"><span class="bi">${B.ic}</span><span><b>${TX(B.n)}${k&&B.cap&&B.cap.includes(cap)?`<span class="cm">👑 ${TX('กัปตันเข้าคู่')}</span>`:''}</b><small>${TX(B.p)}</small></span><span class="bk">${i}</span>${k?`<span class="bx">${rows(k)}</span>`:'<span class="bx"></span>'}</button></span>`;
- return`<div class="bsel"><div class="bh"><span>${TX('สายของรันนี้')}</span><b>${TX('เลือก 1')}</b></div>${opt('',BLD_NONE,1)}${opt('blitz',BUILD.blitz,2)}${opt('bastion',BUILD.bastion,3)}
- ${cur?`<div class="bdet"><span class="bdh"><b>${TX(BUILD[cur].n)}</b> ${TX(BUILD[cur].p)}</span>${rows(cur)}</div>`:''}<div class="block"><span>🔒 ${TX('สายพลัง')}<em>${TX('เร็วๆ นี้')}</em></span><span>🔒 ${TX('สายปืน')}<em>${TX('เร็วๆ นี้')}</em></span><span>🔒 ${TX('สายปัดป้อง')}<em>${TX('เร็วๆ นี้')}</em></span></div>
- <span class="bwrapA"><button class="bauto" data-a="dauto" data-m="${cur?BUILD[cur].mode:'bal'}"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="10" height="14" rx="1.5" transform="rotate(-8 9 12)"/><rect x="10" y="5" width="10" height="14" rx="1.5" transform="rotate(8 15 12)" fill="currentColor" fill-opacity=".25"/></svg></span><span class="al"><b>${TX('จัดเด็คให้เลย')}</b><small>${TX('เลือกการ์ดที่เข้ากับ')} <u>${TX(cur?BUILD[cur].n:'เด็คสมดุล')}</u></small></span><span class="ak">A</span><span class="ach">▶</span></button></span>${S.dkPrev?`<button class="btn sm" data-a="dundo">${TX("↩ ย้อนกลับ")}</button>`:''}</div>`}
-function bldPick(k){if(!bldOpen())return;P.build=BUILD[k]?k:'';saveP();SFX.rare&&SFX.rare();render()}
-if(BUILDS&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('blds')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
-if(BUILDS){try{TCARD.bld_blitz=[['⚔ '+'สายบุก','<div class="tpi">⚔</div>',`ลง<b>การ์ดแดง (จู่โจม) ครบ ${BLD.atkN} ใบ</b> = ได้ <b>✦ ดาวแทน +1</b><br>การ์ดแดงตีแรงขึ้น และยิ่งลงติดกันยิ่งแรง<br><b style="color:#ff8a94">ข้อเสีย:</b> โดนตีเจ็บขึ้น 15%`]];
-  TCARD.bld_bastion=[['⛨ '+'สายโล่','<div class="tpi">⛨</div>',`ตั้งโล่ก่อนศัตรูบุก ถ้า<b>โล่กันได้หมดจนไม่เสีย HP</b> = ได้ <b>✦ ดาวแทน +1</b><br>โล่ที่เหลือ <b>${Math.round(BLD.shM*100)}%</b> กลายเป็นดาเมจใส่ศัตรู<br><b style="color:#ff8a94">ข้อเสีย:</b> การ์ดตีเบาลง 15%`]]}catch(e){}
- if(typeof window!=='undefined'){window.__autoDeck=m=>autoDeck(m);if(window.addEventListener)window.addEventListener('keydown',e=>{if(S.screen!=='deck'||e.repeat||!bldOpen()||!document.querySelector('#app .bsel'))return;const k=({Digit1:'',Digit2:'blitz',Digit3:'bastion'})[e.code];if(k!=null)bldPick(k);else if(e.code==='KeyA'){const b=document.querySelector('#app .bauto');b&&b.click()}})}}
+
+
+;
+;
 /* v87 (TUM fb): build stamp on the title screen. It is read back from the ?v= of the game.js tag the browser really loaded
    (tools/build.mjs bumps that stamp on every build), so the number on screen is the build being played.
    The title also asks the live index.html (no cache) for its stamp; if it is newer, a "new version, tap to reload" chip shows. */
 const BUILD_V=(()=>{try{const t=document.querySelector('script[src*="js/game.js"]'),m=t&&t.getAttribute('src').match(/[?&]v=(\d{8}[a-z]*)/);return m?m[1]:''}catch(e){return''}})();
 const verDate=v=>{const m=/^(\d{4})(\d\d)(\d\d)/.exec(v||'');if(!m)return'';const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const th=!window.LANG||LANG==='th';return `${+m[3]} ${(th?TH:EN)[+m[2]-1]} ${m[1]}`};
 let verLive=null;
-function verCheck(){if(verCheck.t||window.__auto||typeof fetch!=='function'||location.protocol==='file:')return;verCheck.t=1;
+function verCheck(){if(verCheck.t||typeof fetch!=='function'||location.protocol==='file:')return;verCheck.t=1;
  fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/js\/game\.js\?v=(\d{8}[a-z]*)/);
   if(m&&BUILD_V&&verNewer(m[1],BUILD_V)){verLive=m[1];const el=document.querySelector('.ttl-ver');if(el)el.outerHTML=verTag()}}).catch(()=>{})}
 const verNewer=(a,b)=>a.slice(0,8)!==b.slice(0,8)?a.slice(0,8)>b.slice(0,8):(a.length-8)!==(b.length-8)?a.length>b.length:a>b;
 function verTag(){setTimeout(verCheck,600);if(!BUILD_V)return'';
  return `<div class="ttl-ver"><b>v${BUILD_V}</b><small>${verDate(BUILD_V)}</small>${verLive?`<button class="ttl-vnew" data-a="verreload">${TX('มีเวอร์ชันใหม่')} v${verLive} · ${TX('แตะเพื่อโหลด')}</button>`:''}</div>`}
-/* v87 (TUM fb 10 Dec): show WHICH star ✦ will light, and the สายบุก progress next to the captain chip.
-   - the star the ✦ tap would light wears a blinking rainbow ring (only while ✦ can be used right now)
-   - PC (mouse, landscape): a dashed rainbow line runs from the ✦ button to that star
-   - touch: a small "✦ จุดได้" tag sits beside the star instead, so no line crosses the enemy
-   Drawn on its own fixed layer (#wildaim, no pointer events); re-placed at most once a frame and only when something moved. */
-let waK='';
-function wildAim(){if(!WILD2||window.__auto||typeof requestAnimationFrame!=='function'||wildAim.q)return;wildAim.q=1;requestAnimationFrame(()=>{wildAim.q=0;try{wildAimDo()}catch(e){}})}
-function wildAimDo(){const F=S.f,z=F&&F.zd,zx=document.getElementById('zdx');let ov=document.getElementById('wildaim');
- const on=!!(z&&zx&&S.screen==='fight'&&(F.ew||0)>0&&!wildWhy(F)&&!document.getElementById('qx'));
- zx&&zx.querySelectorAll('.zst.wt').forEach(g=>{if(!on||+g.dataset.i!==z.i)g.classList.remove('wt')});
- const g=on&&zx.querySelector(`.zst[data-i="${z.i}"]`);if(!g){if(ov)ov.remove();waK='';return}g.classList.add('wt');
- const b=document.querySelector('#app .wildb,#app .wild-orb-btn'),pc=!!(typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&innerWidth>innerHeight),
-  sp=g.querySelector('.zsp')||g,gr=sp.getBoundingClientRect(),br=b&&b.offsetWidth?b.getBoundingClientRect():null;
- const cx=gr.left+gr.width/2,cy=gr.top+gr.height/2,R=Math.round(Math.max(24,Math.min(44,gr.width*1.25)));
- const key=[z.i,cx|0,cy|0,R,br?br.left|0:'',br?br.top|0:'',pc,innerWidth,innerHeight].join();if(ov&&waK===key)return;waK=key;
- if(!ov){ov=document.createElement('div');ov.id='wildaim';ov.setAttribute('aria-hidden','true');document.body.appendChild(ov)}
- let h=`<i class="wa-r wf" style="left:${(cx-R).toFixed(0)}px;top:${(cy-R).toFixed(0)}px;width:${2*R}px;height:${2*R}px"></i>`;
- if(pc&&br){const bx=br.left+br.width*.5,by=br.top,dx=cx-bx,dy=cy-by,d=Math.hypot(dx,dy)||1,ex=cx-dx/d*(R+4),ey=cy-dy/d*(R+4);
-  h+=`<svg class="wa-s" width="${innerWidth}" height="${innerHeight}"><defs><linearGradient id="wag" gradientUnits="userSpaceOnUse" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><line class="wa-l" x1="${bx.toFixed(0)}" y1="${by.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}" stroke="url(#wag)"/><circle class="wa-d" cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="4"/></svg>`}
- /* TUM 11 Dec (4A): the tag says the same word as the button, on PC too */
- {const left=cx>innerWidth*.6;h+=`<b class="wa-t wf ${left?'lf':''}" style="${left?`right:${(innerWidth-cx+R+4).toFixed(0)}px`:`left:${(cx+R+4).toFixed(0)}px`};top:${(cy-11).toFixed(0)}px">★ ${TX('ดาวฟรี!')}</b>`}
- ov.innerHTML=h}
-if(WILD2&&typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{waK='';wildAim()});
-/* สายบุก chip beside the captain chip: 3 card icons fill per attack card, then "อีก N ใบ ✦" */
-function bldChipP(F){const k=bldOf(F);if(k!=='blitz')return bldChip(F);const n=F.bN||0,left=BLD.atkN-n;
- return`<span class="chip sty bldc bldp" style="--sc:${BUILD.blitz.c}">⚔ ${TX('สายบุก')}<span class="bcs">${Array.from({length:BLD.atkN},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span><b>${TX('อีก')} ${left} ${TX('ใบ')} ✦</b></span>`}
 /* DEV (TUM playtest, 11 Dec 2026): "เลือกดาวเริ่มเล่น" in Options. Starts a normal run on any playable star
    without clearing the earlier ones. Save/meta progress is untouched (only the run itself is new).
    TO HIDE FROM PLAYERS: set DEV_STAR=false below (the row disappears and campStart's bypass is off). */
@@ -2254,7 +1478,7 @@ const DEV_STAR=true;
 const devStarOk=pi=>DEV_STAR&&!!PLANETS[pi]&&!PLANETS[pi].lock;
 /* Developer Drawer (Gemini open-question Q / Intelfy 1.7, TUM 15 Dec "phase 4"): dev tools live in one drawer, opened with F9 or ?dev=1.
    Options keeps one button to open it. Steam demo build: DEV_STAR=false hides the button, F9 and ?dev=1. */
-function devStarBody(){return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p>${HOARD?`<h2>🎲 ${TX('ทดสอบ: กระดานทอยเต๋า (Trial)')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devtbd" data-p="${i}">🎲 ${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('เริ่ม Trial กระดานทอยเต๋าที่ดาวนั้นทันที ไม่ต้องปลด Trial ก่อน · ใช้กฎ Trial ข้อแรก')}</p>`:''}<div class="row">${['0>1','1>2','2>3'].map(k=>`<button class="btn gold" data-a="devwarp" data-p="${k}">🚀 WARP ${k.replace('>',' → ').replace(/\d/g,d=>+d+1)}</button>`).join('')}</div>`}
+function devStarBody(){return`<h2>🛠 ${TX('ทดสอบ: เลือกดาวเริ่มเล่น')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devstar" data-p="${i}">${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('สำหรับทดสอบเท่านั้น · เริ่มภารกิจใหม่ที่ดาวนั้นทันที ไม่ต้องเคลียร์ดาวก่อนหน้า · เซฟและความคืบหน้าเดิมไม่ถูกลบ')}</p>${`<h2>🎲 ${TX('ทดสอบ: กระดานทอยเต๋า (Trial)')}</h2><div class="row">${PLANETS.map((pl,i)=>pl.lock?'':`<button class="btn" data-a="devtbd" data-p="${i}">🎲 ${i+1} · ${E(TX(pl.n))}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('เริ่ม Trial กระดานทอยเต๋าที่ดาวนั้นทันที ไม่ต้องปลด Trial ก่อน · ใช้กฎ Trial ข้อแรก')}</p>`}<div class="row">${['0>1','1>2','2>3'].map(k=>`<button class="btn gold" data-a="devwarp" data-p="${k}">🚀 WARP ${k.replace('>',' → ').replace(/\d/g,d=>+d+1)}</button>`).join('')}</div>`}
 function devStarRow(){if(!DEV_STAR)return'';return`<h2>🛠 Developer</h2><div class="row"><button class="k-btn k-btn--secondary" data-a="devdr">🛠 ${TX('เปิดแผงนักพัฒนา')} <kbd>F9</kbd></button></div>`}
 function devDrawer(on){if(!DEV_STAR)return;let d=document.getElementById('devdr');if(on===undefined)on=!d;if(!on){if(d)d.remove();return}
  if(!d){d=document.createElement('aside');d.id='devdr';d.className='devdr';document.body.appendChild(d);
@@ -2281,41 +1505,17 @@ if(typeof document!=='undefined'&&document.addEventListener){
    parent (new compositor layer) and the gun panel, foe info and HUD inside were re-created in the same frame. The hand cards were rebuilt too
    (on-star / zon / hintme class changes when the board completes and when the next board appears), re-creating each card picture.
    Those three are now data-keep: same look, same classes, just patched in place. */
-function domMorph(root,html){const t=document.createElement('template');t.innerHTML=html;mphKids(root,t.content)}
+
 /* v89: children are matched in order, but a child with an id (#slot holds the Pixi canvas) is matched by its id, so a panel that appears or
    goes away before it (the FEVER banner inside the battlefield) is inserted/removed around it instead of shifting it onto another node */
-function mphKids(o,n){const nc=[...n.childNodes],nid=new Set();for(const c of nc)if(c.nodeType===1&&c.id)nid.add(c.id);
- let cur=o.firstChild;
- for(const c of nc){
-  if(cur&&cur.nodeType===1&&cur.id&&nid.has(cur.id)&&!(c.nodeType===1&&c.id===cur.id)){o.insertBefore(c,cur);continue}// new node before a kept id
-  if(c.nodeType===1&&c.id&&!(cur&&cur.nodeType===1&&cur.id===c.id)){let ex=null;for(let k=cur;k;k=k.nextSibling)if(k.nodeType===1&&k.id===c.id){ex=k;break}
-   if(ex){while(cur!==ex){const x=cur;cur=cur.nextSibling;x.remove()}}}// old nodes before the kept id are gone
-  if(!cur){o.appendChild(c);continue}
-  const nx=cur.nextSibling;mphNode(cur,c);cur=nx}
- while(cur){const x=cur;cur=cur.nextSibling;x.remove()}}
-function mphNode(o,n){
- if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){o.replaceWith(n);return}
- if(o.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
- if(o.getAttribute('data-id')!==n.getAttribute('data-id')||o.getAttribute('id')!==n.getAttribute('id')){o.replaceWith(n);return}
- if(o.getAttribute('class')!==n.getAttribute('class')){if(!(o.hasAttribute('data-keep')&&n.hasAttribute('data-keep'))){o.replaceWith(n);return}
-  /* data-keep: only the state classes changed, so patch it in place (no new canvas parent / <img>); drop the _cache flags that
-     tickUI/zdCard keep on it, as a fresh node would have none, so they re-apply their classes in this same render */
-  for(const k of Object.keys(o))if(k[0]==='_')delete o[k]}
- const na=n.attributes;for(let i=0;i<na.length;i++){const a=na[i];if(o.getAttribute(a.name)!==a.value)o.setAttribute(a.name,a.value)}
- const oa=o.attributes;for(let i=oa.length-1;i>=0;i--){const a=oa[i];if(!n.hasAttribute(a.name))o.removeAttribute(a.name)}
- if(o.id==='slot')return;
- mphKids(o,n)}
+
+
 
 // ---- rwWarm: the 3 reward cards are drawn from the run seed, so they are known before the fight ends ----
 // Fetch and decode them (and the MVP / backdrop pictures) while the fight runs; the reward screen then shows them in the first frame.
-const RWW=new Map();
-function rwWarmUrl(u){if(!u||RWW.has(u)||typeof Image==='undefined')return;if(RWW.size>48)RWW.clear();const im=new Image();im.decoding='async';try{im.fetchPriority='low'}catch(e){}im.src=u;RWW.set(u,im);if(im.decode)im.decode().catch(()=>{})}
-function rwWarm(){try{if(window.__auto||typeof document==='undefined'||!S.f||!S.run||S.isTut)return;const F=S.f,run=S.run,type=F.type;
- if(type!=='boss'&&!S.prac){// campWin() may move run.room before rewardOpts() runs, so warm both rooms (same pictures most of the time)
-  const rr=S.rrN,rm=run.room;S.rrN=0;const ids=new Set();try{for(const d of [0,1]){run.room=rm+d;for(const id of rewardOpts(type))ids.add(id)}}finally{run.room=rm;S.rrN=rr}
-  for(const id of ids)rwWarmUrl(heroImg(id))}
- const p=F.p,deck=[...new Set([...(p.deck||[]),...(p.hand||[])])];for(const id of deck)rwWarmUrl(heroImg(id,{full:1}));// the MVP is the last hero who played
- const pl=S.camp&&PLANETS[run.pi];rwWarmUrl('art/bg/'+(pl&&pl.el||'fire')+'.webp')}catch(e){console.warn('rwWarm',e&&e.message)}}
+
+
+
 
 // ---- service worker: art + audio from the local cache (stale-while-revalidate, see sw.js) ----
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/[?&]sw=0\b/.test(location.search)){
@@ -2335,7 +1535,7 @@ const warpOk=(a,b)=>WARP_ON&&!!WARP_ROUTES[a+'>'+b]&&!!window.WARP;
    (incl. hull 0; the in-game ⏩ skip was removed, TUM 16 Dec). Old saves: a route whose briefing was seen counts as flown (migrated once).
    DEV_STAR (devstar) and the playtest bot (window.__auto) are never blocked. */
 const warpDoneMap=()=>{if(!P.warpDone){P.warpDone={};if(P.warpSeen)P.warpDone['0>1']=1;const r=P.warpSeenR||{};for(const k in WARP_ROUTES)if(r[WARP_ROUTES[k]])P.warpDone[k]=1;saveP()}return P.warpDone};
-const warpNeed=to=>{if(!WARP_ON||!window.WARP||window.__auto||!P.camp)return null;const from=Object.keys(WARP_ROUTES).map(k=>k.split('>').map(Number)).find(([f,t])=>t===to);
+const warpNeed=to=>{if((!WARP_ON||!window.WARP)||!P.camp)return null;const from=Object.keys(WARP_ROUTES).map(k=>k.split('>').map(Number)).find(([f,t])=>t===to);
  if(!from||warpDoneMap()[from[0]+'>'+to])return null;const pf=PLANETS[from[0]];return pf&&P.camp.clear.includes(pf.id)?from[0]:null};
 const WARP_STORY=[[NOVA,'แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น','thinking'],
  [NOVA,'ระหว่างทางเป็นวงแหวนเพลิง มีเศษอุกกาบาตกับโดรนโบราณเต็มไปหมด ระบบนำร่องอัตโนมัติก็ยังพังอยู่...','worried'],
@@ -2360,7 +1560,7 @@ const WARP_STORY_R={
 function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
  const fin=r=>{try{window.__audioHold&&window.__audioHold(false)}catch(e){}r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;warpDoneMap()[from+'>'+to]=1;saveP();
   S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
- if(window.__auto)return fin(null);
+ ;
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
   WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
@@ -2392,188 +1592,15 @@ const PERFM=(()=>{let on=false;try{const q=new URLSearchParams(location.search).
    if(el){const mins=Math.max(1/60,(t-st.t0)/60000);el.textContent=`${st.fps} fps (${st.hz}Hz)  p95 ${st.p95.toFixed(1)}ms\nlong ${st.long} (${(st.long/mins).toFixed(1)}/min)  anim ${st.anims}\nnodes ${st.nodes}  gfx ${tier()}`;el.style.color=st.p95>20||st.anims>12?'#ffb3be':'#d7ffe9'}}
   requestAnimationFrame(tick)};
  requestAnimationFrame(tick);return st})();
-/* v90 HUD4 (TUM 12 Dec): phase sync for the minimal phone-portrait HUD (css/hud4.css). Cheap: it only writes when something changed.
-   body[data-ph] = assault | counter | fever drives the slide of the hand; the round ULT button gets its gauge as --ult (0..1) and its count as data-n;
-   the strip shown while the cards are down gets its line as data-lock. A tap on a card in the first 150 ms after the hand slides up is ignored
-   (the finger was still swiping the last parry). */
-const H4={ph:'',t:0,ult:-1};
-if(HUD4&&typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('hud4')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}
-function h4Sync(){if(!HUD4||typeof document==='undefined'||!document.body)return;const F=S.f,b=document.body;
- const ph=!F||S.screen!=='fight'?'':F.foe&&F.foe.stun?'fever':F.ph==='assault'?'assault':'counter';
- if(ph!==H4.ph){H4.ph=ph;H4.t=performance.now();if(ph)b.dataset.ph=ph;else delete b.dataset.ph}
- if(!ph)return;{const u=String(unlStage());if(b.dataset.unl!==u)b.dataset.unl=u}const ft=document.querySelector('footer.v2bot');if(ft&&ft.dataset.lock===undefined)ft.dataset.lock='🔒 '+TX('ลงการ์ดได้ตอนเทิร์นเรา');
- const up=document.querySelector('footer.v2bot .ult-plate');if(up){const sg=up.querySelectorAll('.ult-segs i'),n=[...sg].filter(i=>i.classList.contains('on')||i.className.trim()).length,u=sg.length?n/sg.length:0;
-  if(u!==H4.ult||up.style.getPropertyValue('--ult')===''){H4.ult=u;up.style.setProperty('--ult',u.toFixed(3))}const tp=up.querySelector('.ult-plate__top'),nn=`${n}/${sg.length||4}`;if(tp&&tp.dataset.n!==nn)tp.dataset.n=nn}}
-if(HUD4){const t0=tickUI;tickUI=function(){const r=t0.apply(this,arguments);try{h4Sync()}catch(e){}return r};
- const p0=playCard;playCard=function(){if(H4.ph==='counter'&&performance.now()-H4.t<150)return;return p0.apply(this,arguments)}}
-/* the bottom HUD floats over the battlefield: everything that places itself by the stage box (the free sword arm, QTE rings, the #cue line)
-   gets the visible part only, i.e. it ends where the bottom HUD starts. The footer's top is cached (it does not move between phases, the hand only slides). */
-const h4Port=()=>{try{return matchMedia('(orientation:portrait) and (max-width:560px)').matches}catch(e){return false}};
-const H4B={top:0,at:0};if(typeof addEventListener==='function')addEventListener('resize',()=>{H4B.at=0});
-if(HUD4&&typeof window!=='undefined'&&window.FX&&FX.stageBox){const sb0=FX.stageBox;FX.stageBox=function(){const b=sb0.apply(this,arguments);if(!b||!h4Port()||!document.body.classList.contains('hud4'))return b;
- const now=performance.now();if(now-H4B.at>400){const ft=document.querySelector('footer.v2bot');H4B.top=ft&&ft.offsetHeight?ft.getBoundingClientRect().top+22:0;H4B.at=now}
- return H4B.top&&H4B.top<b.b?{l:b.l,t:b.t,r:b.r,b:H4B.top}:b}}
-/* v90 parry energy (TUM 12 Dec, chose "energy from the parry + energy on the cards"): every PERFECT parry while the foe attacks adds +1 to the
-   energy of our next turn (base EN_BASE, at most EN_PF extra; see startCounter). pfOrb shows it: a gold orb flies from the foe to the energy pips
-   with a "+1⚡" label; only transform/opacity animate. The pips show the energy that is coming as pending (dim gold) until the turn starts. */
-function pfOrb(F){if(window.__auto||typeof document==='undefined'||!document.body||!document.body.appendChild)return;
- if(!(P.tips&&P.tips.pfE)&&typeof cue==='function'){P.tips=P.tips||{};P.tips.pfE=1;saveP();cue(TX('ปัดป้อง PERFECT = ⚡ +1 ในเทิร์นเรา!'),2600)}
- requestAnimationFrame(()=>{const eb=document.getElementById('enb'),b=window.FX&&FX.stageBox&&FX.stageBox();if(!eb||!b)return;const r=eb.getBoundingClientRect();if(!r.width)return;
-  const x0=(b.l+b.r)/2,y0=b.t+(b.b-b.t)*.45,k=Math.min(EN_MAX-1,(F.p.en||0)+EN_BASE+(F.pfE||1)-1),x1=r.left+r.width*Math.min(1,(k+.5)/EN_MAX),y1=r.top+r.height/2;
-  const o=document.createElement('i');o.className='pforb';o.style.left=x0+'px';o.style.top=y0+'px';document.body.appendChild(o);
-  const t=document.createElement('b');t.className='pfpop';t.textContent=TX('+1⚡ · ปัดป้อง PERFECT');t.style.left=x0+'px';t.style.top=(y0-28)+'px';document.body.appendChild(t);
-  const dx=x1-x0,dy=y1-y0;o.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.18},{transform:`translate(calc(-50% + ${dx*.45}px),calc(-50% + ${dy*.25-40}px)) scale(1)`,opacity:1,offset:.55},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5)`,opacity:.9}],{duration:620,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{o.remove();try{eb.animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}catch(e){}};
-  t.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-10px) scale(1.1)',opacity:1,offset:.25},{transform:'translate(-50%,-26px) scale(1)',opacity:0}],{duration:820,easing:'ease-out'}).onfinish=()=>t.remove()})}
-if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`.pforb{position:fixed;z-index:60;width:22px;height:22px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,#ffe08a 38%,rgba(255,179,0,.85) 60%,rgba(255,179,0,0) 72%)}
-.pfpop{position:fixed;z-index:61;pointer-events:none;font:800 18px/1 'Chakra Petch',Kanit,sans-serif;color:#ffd166;text-shadow:0 2px 0 #3a2600;white-space:nowrap}`;document.head.appendChild(st)}
-/* v90 unlock ladder (TUM 12 Dec, plan "เปิดระบบทีละขั้น"): a new player meets one new thing per fight.
-   Stage from real fights won (P.fw) and planets cleared; a player who already cleared a planet has everything (stage 6).
-     0 first fight: cards + parry only (the tutorial no longer teaches the gun)   1 fight 2: gun (ammo shown, gun tip)
-     2 fight 3: PERFECT rewards (✦ free star)    3 fights 4-5: LINK combo    4 from fight 6: TEAM ULT    5 boss    6 after the first planet: everything
-   ?unl=0..6 forces a stage for testing (kept for the tab), ?unl=x clears it. In HUD4 the bottom HUD hides what is not unlocked yet (body[data-unl]). */
-const UNLQ=(()=>{try{const q=new URLSearchParams(location.search).get('unl');if(q!=null&&/^[0-6]$/.test(q))sessionStorage.setItem('drf-unl',q);else if(q!=null)sessionStorage.removeItem('drf-unl');const v=sessionStorage.getItem('drf-unl');return v==null?null:+v}catch(e){return null}})();
-function unlStage(){if(UNLQ!=null)return UNLQ;const fw=P.fw||0,cl=(P.camp&&P.camp.clear||[]).length;if(cl>0||P.skipTut&&fw>=8)return 6;return fw<1?0:fw<2?1:fw<3?2:fw<5?3:fw<8?4:5}
-/* TUM 12 Dec (wording doc "สรุปจบเทิร์น"): one line, 1.5 s, at the end of each turn, in the cue slot (never over the cards).
-     end of our turn:   "ดาเมจ 31,700 · ต่อดาว 2/3 · ⚡ เหลือ 1"
-     end of enemy turn: "ปัดป้องได้ 2/3 · PERFECT 2 · โดน 6"   (cards-only first floor: "🛡 ทีมกันให้ · โดน 6")
-   startCounter / startAssault / echoHit (30-combat-live) feed it. */
-const tsFoeHp=F=>F.foes&&F.foes.length>1?F.foes.reduce((a,x)=>a+Math.max(0,x.hp||0),0):Math.max(0,F.foe.hp||0);
-const tsEN=()=>typeof LANG!=='undefined'&&LANG!=='th';
-function tsHit(F,res){if(!F||F.ph!=='assault'||res==null)return;F.asR=(F.asR||0)+1;if(res!=='miss')F.asOK=(F.asOK||0)+1;if(res==='perfect')F.asPF=(F.asPF||0)+1}
-function tsCtrEnd(F){if(!F||S.isTut||window.__auto||F.ctr0==null)return;const dm=Math.max(0,F.ctr0-tsFoeHp(F)),dk=Math.round(dm*DK).toLocaleString('en-US'),z=F.zd,en=Math.floor(F.p.en||0);F.ctr0=null;if(F.foe.hp<=0)return;
- const st=z&&z.roles?`${Math.min(z.i,z.roles.length)}/${z.roles.length}`:'';
- cue(tsEN()?`${dk} dmg${st?` · stars ${st}`:''} · ${en} ⚡ left`:`ดาเมจ ${dk}${st?` · ต่อดาว ${st}`:''} · ⚡ เหลือ ${en}`,1500)}
-function tsAslEnd(F){if(!F||S.isTut||window.__auto)return;const took=Math.max(0,Math.round((F.asHp||0)-F.p.hp)),n=F.asR||0,ok=F.asOK||0,pf=F.asPF||0;F.asR=F.asOK=F.asPF=0;if(F.p.hp<=0||F.foe.hp<=0)return;
- const en=tsEN();let t;if(qteOff(F))t=en?`🛡 Team guarded · took ${took}`:`🛡 ทีมกันให้ · โดน ${took}`;else if(n)t=en?`Parried ${ok}/${n} · ${pf} PERFECT · took ${took}`:`ปัดป้องได้ ${ok}/${n} · PERFECT ${pf} · โดน ${took}`;else t=en?`Took ${took}`:`โดน ${took}`;
- setTimeout(()=>S.f===F&&cue(t,1500),200)}
-/* Multiplier combo mode, fight logic + UI (switch, scales and card table: 05-mult.js; styles: css/mult.css). Spec v2 rules in one place:
-   - a card multiplies the equation of its colour (red ⚔ 100 · blue 🛡 30 · green ✚ 20); side effects (draw, ⚡, weak) and gold ammo act at once
-   - "ปล่อยพลัง!" (F / button / turn time out) releases shield → heal → damage, then the equations reset
-   - purple: one per turn, joins the biggest equation (tap another colour to move it), has a drawback
-   - constellation = meter: each released equation ×4/×8/×16/×32 lights 1/2/3/4 stars, 2+ colours = +1; a full board = NOVA as before
-   - red ×4+ breaks 1 armour plate, ×16+ 2, before the damage lands · one release deals at most 30% boss / 45% elite HP (ALL-IN: 50%) */
-const MC_COL={atk:'#ff4468',def:'#38c0ff',sup:'#2cf5ac',buf:'#b975ff'},MC_IC={atk:'⚔',def:'🛡',sup:'✚',buf:'★'},MC_K3=['atk','def','sup'];
-const mcNew=()=>({eq:{atk:{x:1,n:0,xs:[]},def:{x:1,n:0,xs:[]},sup:{x:1,n:0,xs:[]}},pur:null,bash:0,cnt:0});
-const mcSt=F=>F.mc||(F.mc=mcNew());
-const mcAny=F=>!!(F&&F.mc&&MC_K3.some(k=>F.mc.eq[k].n>0));
-const mcFmt=n=>Math.round(n).toLocaleString('en-US');
-/* captain skills in this mode (spec table); other captains keep their CPTK passives that still apply (gun, ammo, guard...) */
-function mcCapM(F,k){const c=typeof UNL==='function'&&UNL().cap?capId():null;if(!c||S.isTut)return 1;const E=mcSt(F).eq;
- if(c==='scarlet'&&k==='atk'&&E.atk.n>=2)return 1.25;if(c==='granite'&&k==='def')return 2;if(c==='vesper'&&k==='atk'&&F.foe.hp<F.foe.max*.3)return 1.5;return 1}
-/* which equation the purple card sits in: the one the player tapped, else the biggest (ties: red, blue, green) */
-function mcPurK(F){const M=mcSt(F),u=M.pur;if(!u)return null;if(u.k&&M.eq[u.k].n>0)return u.k;const live=MC_K3.filter(k=>M.eq[k].n>0);if(!live.length)return null;return live.reduce((a,k)=>M.eq[k].x>M.eq[a].x?k:a,live[0])}
-const mcX=(F,k)=>{const M=mcSt(F),e=M.eq[k];if(!e.n)return 0;return e.x*(mcPurK(F)===k?M.pur.x:1)};
-const mcCapOf=F=>{const c=MC_CAP[F.type];if(!c)return 0;const M=mcSt(F);return M.pur&&M.pur.id==='bf_all'?Math.max(c,.5):c};
-function mcRaw(F,k){const X=mcX(F,k);return X?MC_BASE[k]*X*mcCapM(F,k):0}
-function mcVal(F,k){let v=mcRaw(F,k);if(!v)return 0;if(k==='atk'){const cp=mcCapOf(F);if(cp)v=Math.min(v,F.foe.max*cp)}return Math.round(v)}
-const mcCapped=F=>{const cp=mcCapOf(F);return!!(cp&&mcRaw(F,'atk')>F.foe.max*cp)};
-const mcStarN=X=>X>=32?4:X>=16?3:X>=8?2:X>=4?1:0;
-function mcLive(F){return MC_K3.filter(k=>mcSt(F).eq[k].n>0&&!(trOn('chain')&&mcX(F,k)<4))}
-function mcStars(F){const L=mcLive(F);let s=L.reduce((a,k)=>a+mcStarN(mcX(F,k)),0);if(L.length>=2)s++;if(bldOf(F)==='blitz'&&mcSt(F).eq.atk.n>=3)s++;return s}
-/* card text */
-const mcBadge=id=>{const m=mcOf(id),c=CARDS[id];if(!m)return'';return`<b class="mcx ${c.bf?'pur':''}" style="--mc:${MC_COL[c.bf?'buf':c.role]}">×${m.x}</b>`};
-function mcSideTxt(id){const c=CARDS[id],m=mcOf(id);if(!m)return'';return`${c.bf?'★':MC_IC[c.role]} ×${m.x}`}
-function mcLine(id){const c=CARDS[id];if(c.bf){const u=MC_PUR[id];return u?`<i class="mcrisk">${TX(u.t)}</i>`:''}const e=c.e||{},t=[];if(e.weak)t.push(TX('ศัตรูอ่อนแรง'));if(e.draw)t.push(`${TX('จั่ว')} ${e.draw}`);if(e.en)t.push(`⚡ +${e.en}`);if(e.bash)t.push(TX('โล่เป็นดาเมจ'));if(c.role==='atk')t.push(`${TX('กระสุน')} +${CAMMO.atk}`);return t.join(' · ')}
-/* ---- play a card ---- */
-async function mcPlay(idx){const F=S.f;if(!F)return;const {p,foe,r}=F,id=p.hand[idx],ts=tutStep();if(!id)return;const c=CARDS[id],m=mcOf(id)||{x:1,c:1},M=mcSt(F);
- if(ts&&ts.need!=='free'&&ts.need!==id){SFX.deny();return}const ec=ecost(p,id);
- if(!inCounter(F)||(p.en||0)<ec||(trOn('noshield')&&c.role==='def')){SFX.deny();if(trOn('noshield')&&c.role==='def'&&!window.__auto)FX.bigNum(TX('กฎ: ไม่มีโล่'),'red');return}
- if(c.bf&&M.pur){SFX.deny();if(!window.__auto)FX.bigNum(TX('การ์ดม่วงลงได้ตาละ 1 ใบ'),'red');return}
- if(trOn('free')&&M.cnt>=3){SFX.deny();if(!window.__auto)FX.bigNum(TX('กฎ: ลงได้ 3 ใบต่อตา'),'red');return}
- const en0=p.en||0;p.en-=ec;enDrain(p,en0,ec);if(!S.isTut)softDone('ffc');if(F.cdisc&&F.echoFree!==id&&!trOn('free'))F.cdisc=0;
- if(c.role==='atk'){const add=CAMMO.atk+(CK().ammo||0);GUN.ammo=Math.min(gunMag(),GUN.ammo+add);GUN.gold=Math.min(GUN.ammo,(GUN.gold||0)+add);if(!window.__auto&&add)setTimeout(()=>S.f===F&&FX.bigNum(`+${add} ${TX('กระสุนทอง · การ์ดโจมตี')}`,'gold'),120)}
- S.busy=true;S.playing=idx;render();if(c.r>=1&&!c.bf&&!window.__auto){SFX.banner();await FX.skillBanner('cut'+id,heroSrc(id,{px:512,nobg:1}),c.n,c.sk,ROLE[c.role].h)}
- if(S.f!==F){S.busy=false;S.playing=null;return}
- if(c.role==='atk')p.lastHero=id;handOut(p,idx);const e=cardVal(id,1);M.cnt++;
- if(c.bf){const u=MC_PUR[id]||{};M.pur={id,x:m.x,k:null};if(u.dot){F.mcDot=F.mcDot||[];F.mcDot.push({v:u.dot,n:2})}F.mcPurN=(F.mcPurN||0)+1}
- else{const q=M.eq[c.role];q.x*=m.x;q.n++;q.xs.push(m.x);
-  if(e.weak)foe.weak=(foe.weak||0)+e.weak;if(e.draw)drawN(p,e.draw,r);if(e.en)enAdd(e.en);if(e.bash)M.bash=1;
-  if(c.role==='atk'){F.mom=Math.min(5,(F.mom||0)+1);if(foe.hp>0)addBreak(1+(CK().brk||0))}
-  if(c.role==='sup'&&capFx('sup'))addSync(capFx('sup'))}
- if(foe.stun&&F.con&&!F.con.done&&foe.hp>0)conClose(F,'card',F.con.ro?F.con.ro[F.con.i]:c.role);/* FEVER weak points: any colour closes the lit one */
- delete pmod(p)[id];delete pjam(p)[id];if(p.swp)delete p.swp[id];
- if(F.echoFree===id){F.echoFree=null}else{p.disc.push(id);if(F.echo&&!F.echo.id&&!c.bf){F.echo.id=id;if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(TX('เบิ้ลฟรี พร้อม!'),'gold'),700)}}
- F.ctrN=(F.ctrN||0)+1;p.st[c.role]=(p.st[c.role]||0)+1;
- S.log.push(`<b>${E(c.n)}</b> ${c.bf?'★':MC_IC[c.role]} ×${m.x}`);
- if(!window.__auto){FX.bigNum(`${c.bf?'★':MC_IC[c.role]} ×${m.x}`,c.role==='atk'?'red':'gold');(c.role==='atk'?SFX.swish:c.role==='def'?SFX.shield:SFX.magic)();S.mcPop=Date.now()}
- F.idle=0;F.refill=Math.max(F.refill,.45);if(ts)tutAdvance();S.busy=false;S.playing=null;F.dirty=1;check()||render()}
-/* ---- release ---- */
-function mcRelease(F,why){const M=F&&F.mc;if(!M||!mcAny(F))return false;softDone('zd1');const {p,foe}=F,L=mcLive(F),X={},out=[];L.forEach(k=>X[k]=mcX(F,k));
- let stars=mcStars(F);const capd=mcCapped(F),pk=mcPurK(F),u=M.pur&&MC_PUR[M.pur.id],arr=[];MC_K3.forEach(k=>{for(let j=0;j<mcStarN(X[k]||0);j++)arr.push(k)});
- if(X.def){const v=mcVal(F,'def');p.blk+=v;F.blkMax=Math.max(F.blkMax||0,p.blk);S.wallT=Date.now();out.push(`🛡 +${mcFmt(v)}`);
-  if(M.bash&&foe.hp>0){window.__dk='mc';const d=hit(p,foe,Math.round(v*MC_K/HX));window.__dk=null;F.mcD=(F.mcD||0)+d;out.push(`${TX('โล่เป็นดาเมจ')} ${mcFmt(d)}`)}}
- if(X.sup){const h=Math.max(0,Math.min(p.max-p.hp,mcVal(F,'sup')));p.hp+=h;if(h&&!window.__auto)healFx(h);out.push(`✚ +${mcFmt(h)}`)}
- if(X.atk&&foe.hp>0){const br=X.atk>=16?2:X.atk>=4?1:0;if(br&&foe.arm>0)armHit(F,br);const D=mcVal(F,'atk'),nh=Math.max(1,Math.min(6,M.eq.atk.n)),per=Math.max(1,Math.round(D/nh));let dealt=0;window.__dk='mc';
-  for(let k=0;k<nh&&foe.hp>0;k++){const d=hit(p,foe,per);dealt+=d;if(!window.__auto){const last=k===nh-1;setTimeout(()=>{if(S.f!==F)return;FX.hitFoe(d,'p','atk',{crit:last&&X.atk>=16,dx:(k-(nh-1)/2)*36});(last&&X.atk>=8?SFX.crit:SFX.big)()},140+k*110)}}
-  window.__dk=null;afxThorns(p,foe,dealt);F.mcD=(F.mcD||0)+dealt;out.unshift(`⚔ ${mcFmt(dealt)}${capd?' MAX!':''}`)}
- const mx=Math.max(0,...L.map(k=>X[k]));F.mcMax=Math.max(F.mcMax||0,mx);F.mcRel=(F.mcRel||0)+1;
- if(u&&pk){if(u.burn){F.mcBurn=1;F.carry=(F.carry||0)-1}if(u.allin){p.hp=1;F.lsUsed=(F.asId||0)+1}}
- F.mc=mcNew();F.dirty=1;
- if(stars>0){if(L.length>=2&&arr.length<stars)arr.push(...Array(stars-arr.length).fill(L[0]));mcLight(F,stars,arr)}
- S.log.push(`<b>${TX('ปล่อยพลัง!')}</b> ${out.join(' · ')}${stars?` · ★+${stars}`:''}`);
- if(!window.__auto){bigText(TX('ปล่อยพลัง!'),X.atk?'red':X.def?'blue':'gold',out.join(' · ')+(stars?` · ★ +${stars}`:''));FX.flash(MC_COL[L[0]]||'#ffffff',.22);SFX.link&&SFX.link();
-  if(L.length>=2)mcOnce('mix',TX('ประสานสี! ปล่อย 2 สีขึ้นไป = ดาว +1'));if(stars>0&&!firstFight(F))setTimeout(()=>S.f===F&&tutShow('zds'),1500);if(u&&pk&&u.allin)setTimeout(()=>S.f===F&&FX.bigNum(TX('เดิมพันสุดท้าย! HP เหลือ 1'),'red'),700)}
- return true}
-/* light n stars of the board in the colour of the equation that filled them; a full board = NOVA (35-link-core) */
-function mcLight(F,n,arr){const z=F.zd;if(!z||S.isTut)return;let k=0;for(;k<n&&z.i<z.roles.length;k++){z.roles[z.i]=arr[k]||arr[0]||'atk';z.i++;zdFx(F,z.i-1,false)}addSync(5*k);F.dirty=1;if(z.i>=z.roles.length)fcNova(F)}
-/* start of our turn (also after FEVER): leftovers from FEVER release, purple drawbacks tick */
-function mcTurnStart(F){const p=F.p;if(mcAny(F))mcRelease(F,'fever');F.mcBurn=0;F.mc=mcNew();
- if(F.mcDot&&F.mcDot.length){let t=0;F.mcDot.forEach(d=>{t+=Math.round(p.max*d.v);d.n--});F.mcDot=F.mcDot.filter(d=>d.n>0);const v=Math.min(t,Math.max(0,p.hp-1));if(v>0){p.hp-=v;S.log.push(`<b>★ ${TX('ผลเสียการ์ดม่วง')}</b> HP −${v}`);if(!window.__auto)setTimeout(()=>S.f===F&&FX.bigNum(`★ HP −${v}`,'red'),650)}}}
-/* ---- bot / helper: pick the card a careful player would ---- */
-function mcBest(p){const F=S.f,M=mcSt(F),foe=F.foe;let b=-1,bs=-1e9;const thr=foe.stun?0:threatOf(F),need=Math.max(0,thr-mcVal(F,'def')),miss=p.max-p.hp-mcVal(F,'sup'),low=p.hp<p.max*.5;
- const big=Math.max(0,...MC_K3.map(k=>mcX(F,k)));
- p.hand.forEach((id,k)=>{if((p.ch[k]||0)<1)return;const c=CARDS[id],m=mcOf(id)||{x:1,c:1},cost=Math.max(1,ecost(p,id));let sc;
-  if(c.bf){if(M.pur)return;const u=MC_PUR[id]||{};if(big<4)return;if(u.allin&&(p.hp>p.max*.5||thr>0))return;if(u.dot&&p.hp<p.max*(u.dot*2+.25))return;if(u.burn&&thr*1.5>=p.hp)return;sc=2.5+Math.log2(m.x)/cost}
-  else{const g=Math.log2(Math.max(1.05,m.x))/cost,R=c.role;let w=R==='atk'?1.2:R==='def'?(need>0?(need>=p.hp*.5?2.6:1.8):.15):(miss>p.max*.15?(low?2.2:1):.1);if(M.eq[R].n>0)w+=.25;sc=w*g+(id==='quaoar'?2:0)+((c.e||{}).draw?.2:0)}
-  if(sc>bs){bs=sc;b=k}});return b}
-/* ---- one-time lines + tutorials ---- */
-function mcOnce(k,t){P.tips=P.tips||{};if(P.tips['mc_'+k]||window.__auto)return;P.tips['mc_'+k]=1;saveP();if(typeof cue==='function')cue(t,3200);else FX.bigNum(t,'gold')}
-if(MULT){try{
- const pc=()=>typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
- SOFT.zd1.t=()=>S.f&&firstFight(S.f)?TX('ลงการ์ดหลายใบ ตัวเลขคูณกัน แล้วกด ปล่อยพลัง!'):TX('ลงการ์ดสีเดียวกัน ตัวเลขคูณกัน · ปล่อยพลัง')+(pc()?' (F)':'');SOFT.zd1.k=TX('ระบบตัวคูณ');SOFT.zd1.at=()=>sEl('#mcq')||sUp('#app .v2hand')||sUp('#app .hand');
- SOFT.zds.t=()=>TX('ปล่อยสมการ ×4 = ดาว 1 ดวง · ×8 = 2 · ×16 = 3 · ปล่อย 2 สี = +1');SOFT.zds.k=TX('ต่อดาวครบรูป = ดาวระเบิด');
- TCARD.zd1=[['ตัวคูณ = ชนะ','<div class="tpi">×</div>','การ์ดแต่ละสีคูณเข้า<b>สมการของสีตัวเอง</b><br>⚔ แดง 100 · 🛡 ฟ้า 30 · ✚ เขียว 20<br>กด <b>ปล่อยพลัง!</b> (F) หรือรอหมดเวลา = ปล่อยทุกสีพร้อมกัน']];
- TCARD.zds=[['ดาวเป็นเกจ','<div class="tpi">★</div>','สมการ <b>×4</b> = ดาว 1 ดวง · <b>×8</b> = 2 · <b>×16</b> = 3 · <b>×32</b> = 4<br>ปล่อย 2 สีขึ้นไปในตาเดียว = <b>+1 ดวง</b><br>ครบรูป = <b>ดาวระเบิด</b>']];
- SOFT.zbf={t:()=>TX('การ์ดม่วง ★ ตัวคูณสูง เข้าสมการที่ใหญ่สุดเอง · ตาละ 1 ใบ · มีผลเสีย'),k:TX('แตะกล่องสีอื่นเพื่อย้าย'),at:()=>sUp('#app .k-card .mcx.pur')||sEl('#mcq')};
- TCARD.zbf=[['การ์ดม่วง ★','<div class="tpi">★</div>','ตัวคูณสูง เข้า<b>สมการที่ใหญ่สุด</b>เอง (แตะกล่องสีอื่นเพื่อย้าย)<br>ลงได้<b>ตาละ 1 ใบ</b> · ทุกใบมี<b>ผลเสีย</b> (บรรทัดสีแดงบนการ์ด)']];
- delete TCARD.zd5;delete TCARD.hintoff;delete TCARD.ewc;
- if(typeof TUTX!=='undefined'){delete TUTX.hintoff;delete TUTX.ewc;delete TUTX.fc;delete TUTX.rcp}
- }catch(e){}
- /* auto deck may take the captain card (spec v2: TUM 12 Dec) */
- const _ad=autoDeck;autoDeck=function(mode){const d=_ad(mode);try{const c=capId();if(c&&CARDS[c]&&CARDS[c].cpt&&P.own[c]&&UNL().cap&&!d.some(x=>CARDS[x]&&CARDS[x].cpt)){let j=-1,lo=99;d.forEach((x,i)=>{const q=CARDS[x];if(q.role===CARDS[c].role&&!q.bf&&(q.r||0)<lo){lo=q.r||0;j=i}});if(j<0)j=d.length-1;d[j]=c;if(typeof AUTOWHY!=='undefined'&&AUTOWHY)AUTOWHY[c]=TX('การ์ดกัปตัน')}}catch(e){}return d};
- const _rd=render;render=function(...a){const v=_rd.apply(this,a);try{mcUI()}catch(e){}return v};
- if(typeof document!=='undefined'){const on=()=>{try{document.body.classList.add('mult')}catch(e){}};if(document.body)on();else addEventListener('DOMContentLoaded',on)}}
-const mcBfPool=type=>type==='boss'?['bf_crit','bf_all']:type==='elite'||type==='ghost'?['bf_atk','bf_crit']:type==='chest'?['bf_atk']:['bf_mul'];
-/* ---- equation panel (#mcq): sits over the hand, one row per colour, the purple card shows inside its row ---- */
-function mcUI(){if(typeof document==='undefined'||window.__nr)return;let el=document.getElementById('mcq');const F=S.f,ok=MULT&&F&&S.screen==='fight'&&!S.isTut&&F.foe&&F.foe.hp>0&&F.p.hp>0;
- if(!ok){if(el)el.remove();return}
- if(!el){el=document.createElement('div');el.id='mcq';document.body.appendChild(el);el.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-mk]');if(!b)return;e.preventDefault();const f=S.f,M=f&&f.mc;if(!M||!M.pur)return;M.pur.k=b.dataset.mk;SFX.click&&SFX.click();render()})}
- const M=mcSt(F),pk=mcPurK(F),live=MC_K3.filter(k=>M.eq[k].n>0),ic=inCounter(F);
- if(F.p.hand.some(id=>CARDS[id]&&CARDS[id].bf))setTimeout(()=>S.f===F&&!S.busy&&tutShow('zbf'),600);
- const row=k=>{const q=M.eq[k],X=mcX(F,k),v=mcVal(F,k),cm=mcCapM(F,k),mv=M.pur&&!!q.n&&pk!==k;
-  return`<button class="mcq-r ${q.n?'':'dim'} ${pk===k?'haspur':''} ${mv?'mv':''}" style="--c:${MC_COL[k]}" ${mv?`data-mk="${k}"`:'tabindex="-1"'}><span class="ic">${MC_IC[k]}</span>${q.n?`<span class="b">${MC_BASE[k]}</span>${q.xs.map(x=>`<span class="m">×${x}</span>`).join('')}${pk===k?`<span class="m p">★×${M.pur.x}</span>`:''}${cm>1?`<span class="m c">👑×${cm}</span>`:''}<span class="eq">=</span><span class="t">${mcFmt(v)}</span>${k==='atk'&&mcCapped(F)?'<em class="max">MAX</em>':''}${mcStarN(X)?`<em class="st">★${mcStarN(X)}</em>`:''}`:'<span class="t">—</span>'}</button>`};
- const st=mcStars(F),thr=ic&&!F.foe.stun?threatOf(F):0,sh=mcVal(F,'def'),cov=(F.p.blk||0)+sh;
- const th=thr>0||F.p.blk?`<div class="mcq-th"><span>${TX('ศัตรูจะตี')} <b>${mcFmt(thr+(F.p.blk||0))}</b></span><span class="sh ${cov>=thr+(F.p.blk||0)&&cov>0?'ok':''}">🛡 <b>${mcFmt(cov)}</b>${cov>=thr+(F.p.blk||0)&&cov>0?` ✓ ${TX('กันอยู่!')}`:''}</span></div>`:'';
- const pend=M.pur&&!pk?`<div class="mcq-pp">★ ×${M.pur.x} ${TX('รอใส่สมการ')}</div>`:'';
- const hint=!live.length&&!M.pur?`<div class="mcq-h">${TX('ลงการ์ด ตัวเลขคูณกัน แล้วปล่อยพลัง!')}</div>`:'';
- const html=`${th}<div class="mcq-rows">${MC_K3.map(row).join('')}</div>${pend}${hint}${st?`<div class="mcq-st">${TX('ปล่อยตอนนี้')} ★ +${st}${live.length>=2?` <small>(${TX('ประสานสี')} +1)</small>`:''}</div>`:''}`;
- if(el.__h!==html){el.__h=html;el.innerHTML=html}el.classList.toggle('asl',!ic);el.classList.toggle('pur',!!M.pur);
- mcPlace()}
-function mcPlace(){if(mcPlace.q||typeof requestAnimationFrame!=='function')return;mcPlace.q=1;requestAnimationFrame(()=>{mcPlace.q=0;const el=document.getElementById('mcq');if(!el)return;
- const cs=[...document.querySelectorAll('#app [data-a="play"]')].map(c=>c.getBoundingClientRect()).filter(r=>r.width>0);const W=innerWidth,H=innerHeight;
- if(!cs.length){el.style.visibility='hidden';return}el.style.visibility='';const l=Math.min(...cs.map(r=>r.left)),r=Math.max(...cs.map(r=>r.right)),t=Math.min(...cs.map(r=>r.top));
- const w=el.offsetWidth,h=el.offsetHeight,port=H>W;let top=t;if(port)['.hp-plate','.en-plate','.end-cta','.vitals'].forEach(q=>{const e=document.querySelector('#app '+q);if(!e)return;const b=e.getBoundingClientRect();if(b.width&&b.top>H*.5&&b.top<top)top=b.top});const x=port?Math.max(6,Math.min(W-w-6,(l+r)/2-w/2)):Math.max(6,Math.min(W-w-6,(l+r)/2-w/2));
- el.style.transform=`translate(${Math.round(x)}px,${Math.round(Math.max(4,top-h-(port?6:10)))}px)`})}
-if(MULT&&typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{try{mcPlace()}catch(e){}});
-if(MULT&&typeof window!=='undefined')window.__mc={mcOf,mcVal,mcX,mcStars,mcRelease,mcBest,mcPurK};
 
-// ----- Star Hoard gameplay inside the main game (on by default; ?hoard=0 = old card fights for this tab, ?hoard=1 back on) -----
+// ----- Star Hoard gameplay: the only fight in the main game -----
 // The fight runs in proto/star-hoard/ (iframe, main=1). Story, map, O₂, menus stay in the main game.
 // The fight reports back with postMessage {t:'hoard-end',win,hp}: hp is in pips (out of pmax), mapped to the run's HP.
 // Crew = up to 3 equipped orbit-star perks (P.hteam), captain = ring ultimate (P.cap), star chips = per-run passives
 // picked after normal fights (S.run.chips), sword upgrades = permanent (P.hsw, replaces the ARK-37 gun upgrades).
-const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.removeItem('hoard');if(q==='0')sessionStorage.setItem('hoard','0');return sessionStorage.getItem('hoard')!=='0'}catch(e){return false}})();
-if(HOARD&&typeof document!=='undefined'&&document.body)document.body.classList.add('hoard');
+/* 20 Dec 2026: the old card fight (?hoard=0) was removed from the game. Archived on branch archive/card-fight (main at v20261220a). */
+try{sessionStorage.removeItem('hoard')}catch(e){}
+if((typeof document!=='undefined')&&document.body)document.body.classList.add('hoard');
 // ?wide=1 / ?wide=0 (kept per tab): P1 widescreen layouts for PC (fight HUD wings, 2-column map and blade page). Mockup stage: off by default until TUM OKs it
 const WIDE2=(()=>{try{if(typeof location==='undefined')return false;const q=new URLSearchParams(location.search).get('wide');if(q==='0')sessionStorage.setItem('wide2','0');if(q==='1')sessionStorage.removeItem('wide2');return sessionStorage.getItem('wide2')!=='0'}catch(e){return true}})();/* TUM OK 14 Dec: on by default */
 if(WIDE2&&typeof document!=='undefined'&&document.body)document.body.classList.add('wide2');
@@ -2614,7 +1641,7 @@ const HSK={io:['ignite','fire','จุดไฟ','ฟันประชิด = 
 // squads: colour, name, Chain Burst name, 👑 squad ult line (captain + chain of the same squad)
 const HSQ={scarlet:['#ff8a3d','หน่วยสการ์เล็ต','เพลิงโลกันต์!','เลื่อยเพลิงแรง ×1.25 ไฟติดเร็ว ×2'],tempest:['#5fffc8','หน่วยเทมเพสต์','พายุหมุนดาว!','ดาวที่ได้เป็นดาวทองทั้งหมด พายุแรง ×1.25'],linda:['#ffe14d','หน่วยลินดา','สนามสายฟ้า!','โดรน 5 ตัว ช็อตแรง ×1.3'],granite:['#d6a56b','หน่วยแกรนิต','ภูผาสะท้อน!','สะท้อนแรง ×2 หินตอนโล่แตก ×1.5'],riptide:['#4da3ff','หน่วยริปไทด์','กระแสน้ำลึก!','ยิงแล้วศัตรูมึน 2 วิ'],solaris:['#fff3c4','หน่วยโซลาริส','แสงอรุณคู่!','ทุก PERFECT ได้ดาวทอง +2'],vesper:['#b98cff','หน่วยเวสเปอร์','ราตรีนิรันดร์!','ฟันไม่ร้อน + ได้ดาว 1 ดวงต่อครั้ง ฟันรัว ×1.3'],ark:['#9fb3cc','ลูกเรือทั่วไป','','']};
 /* no gacha: hide the N/SR/SSR/UR labels everywhere in this mode (shop tiles, cards); the squad emblem replaces them */
-if(HOARD&&typeof RAR!=='undefined')for(let i=0;i<4;i++){RAR[i][0]='';RAR[i][1]='#8fb3d9'}
+if(typeof RAR!=='undefined')for(let i=0;i<4;i++){RAR[i][0]='';RAR[i][1]='#8fb3d9'}
 const HSQO=['scarlet','tempest','linda','granite','riptide','solaris','vesper','ark'];
 const hSq=id=>(typeof SQUAD!=='undefined'&&SQUAD[id])||'ark';
 // the squad that chains in this team (2+ members of one captain's squad), or null; full = its captain is the captain
@@ -2652,7 +1679,7 @@ const hSwCost=k=>{const lv=hSw()[k];return lv>=HSW[k][2]?null:SHIPC[lv]};
 const hSuit=()=>{if(P.hsuit==null)P.hsuit=(P.ship&&P.ship.med)||0;return P.hsuit};/* old saves: Body Suit level = the shared level it used to be */
 const hPmax=()=>6+hSuit()+Math.min(2,Math.floor(Math.max(0,((P.camp&&P.camp.clone)||37)-37)/5));
 const HRULE={chain:'one',tri:'grav2',onesword:'blade',noshield:'noparry',free:'glass',gunner:'auto9',hourglass:'rush'};
-if(HOARD){Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัดป้อง','ปัดป้องพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
+{Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัดป้อง','ปัดป้องพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
 function hoardImg(foe){const a=foeArt(foe),s=a&&a[1];if(typeof s==='string'&&/^art\/.+\.webp$/.test(s))return s;const f=foe.face;return f?`art/heroes/${f}_full.webp`:'art/foes/hornet.webp'}
 function hLes(F){const fw=P.fw||0;return F.type==='fight'?Math.min(2,P.hles||0):9}
 function hFrame(q,done){try{MUS.stop(true)}catch(e){}/* TUM 16 Dec sound audit: the main game's sound / music switches reach the fight frame */try{if(P.mute)q.set('snd','0');else if(!P.music)q.set('snd','m')}catch(e){}window.__hoard=1;/* build stamp: the fight asks for anim.json with it (no stale strip data from the cache) */try{if(BUILD_V&&!q.has('v'))q.set('v',BUILD_V)}catch(e){}const fr=document.createElement('iframe');fr.id='hoardfr';fr.src='proto/star-hoard/?'+q;fr.allow='autoplay; fullscreen';fr.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#03060d');fr.addEventListener('load',()=>{try{fr.focus()}catch(e){}});document.body.appendChild(fr);
@@ -2755,7 +1782,7 @@ function hMapSide(run){const tm=hTeam(),cp=hCap(),ch=run.chips||[];
  <h3>POWER UP <i>${ch.length}</i></h3><div class="hmch">${ch.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)} ${E(TX(HCHIP[k][1]))}</span>`).join('')||`<p class="sub">${TX('ชนะไฟต์ทั่วไป = เลือก Power Up 1 อัน')}</p>`}</div></section>`}
 // returns true when the action was handled here
 function hChainTip(){const tm=hTeam(),q=hChain(tm);if(q&&!P.hchn){P.hchn=1;saveP();bigText('🔗 CHAIN!','gold',TX('ลูกเรือ')+TX(HSQ[q][1])+' 2 '+TX('คน เสริมพลังกัน · ใส่กัปตันหน่วยนั้นด้วย = 👑 หน่วยเต็ม'))}}
-function hoardAct(a,b){if(!HOARD)return false;
+function hoardAct(a,b){;
  if(a==='deck'){S={screen:'hteam'};hTeam();render();return true}
  if(a==='gun'){S={screen:'hsword'};render();return true}
  if(a==='hf'){S.hf=b.k||'all';S.hpend=null;S.msg=null;SFX.click();render();return true}
@@ -2781,36 +1808,36 @@ function hoardAct(a,b){if(!HOARD)return false;
  if(a==='hsuit'){const lv=hSuit(),c=lv>=SHIPMAX?null:SHIPC[lv];if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;P.hsuit=lv+1;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรด Body Suit แล้ว!'),'gold',`${TX('ช่องเลือด')} ${hPmax()}`);return true}
  if(a==='hswup'){const k=+b.k,c=hSwCost(k);if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;hSw()[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดดาบแล้ว!'),'gold',TX(HSW[k][0])+' LV '+hSw()[k]);return true}
  return false}
-if(HOARD&&typeof TUTSTORY!=='undefined'&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'ฉันจะสอนทีละขั้น ทำตามกล่องสอนข้างจอได้เลยค่ะ ระหว่างสอนเวลาจะช้าลงรอ และไม่เสียเลือดจริง','happy'];
+if((typeof TUTSTORY!=='undefined')&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'ฉันจะสอนทีละขั้น ทำตามกล่องสอนข้างจอได้เลยค่ะ ระหว่างสอนเวลาจะช้าลงรอ และไม่เสียเลือดจริง','happy'];
 function hTutDone(){return`<section class="glass tdone"><h2 class="shout clear">${TX('ฝึกเสร็จแล้ว!')}</h2><p class="sub">${TX('สรุปสั้นๆ จำแค่นี้พอ')}</p>${hHowTo()}<p class="sub">${TX('ลำแสง ฟันประชิด โล่หน้า และวาดทางดาว จะสอนสั้นๆ ตอนเจอครั้งแรกในภารกิจ')}</p><div class="row"><button class="btn main big" data-a="tutgo">${TX(P.tutCamp?'เริ่มภารกิจแรก ▶':'ไปห้องควบคุม ▶')}</button></div></section>`}
 const hHowTo=()=>`<ol class="tsum"><li>${TX('🕹 <b>ขยับ</b>: PC เลื่อนเมาส์ · มือถือ ลากนิ้วซ้าย')}</li><li>${TX('⭐ <b>เก็บดาว</b>: ฟันตอนกระสุนเข้าใกล้ กระสุนจะกลายเป็นดาววนรอบตัว')}</li><li>${TX('💥 <b>ปล่อยดาว</b>: ยิ่งถือเยอะยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น โดนแล้วดาวแตก รีบเก็บดาวเงินคืน')}</li><li>${TX('⚔ <b>ศัตรูพุ่งฟัน</b>: ฟันตอนวงแดงหดถึงวงทอง (คลิกซ้าย / มือถือปุ่ม ฟัน) = ปัดป้อง · ตรงเป๊ะ = PERFECT ได้ดาวทอง · กดก่อนไม่เสียอะไร')}</li><li>${TX('👥 <b>ลูกเรือ 3 คน</b> ให้พลังพิเศษ · <b>กัปตัน</b> ให้ท่าไม้ตาย จัดได้ที่ จัดทีม')}</li></ol>`;
 /* TUM 14 Dec (tutorial leftovers): Options › วิธีเล่น shows the star-ring basics, the lesson library keeps only O₂ (its other pages teach card play) */
 function hHelpView(){return`<section class="glass tdone"><h2>${TX('วิธีเล่นใน 30 วินาที')}</h2>${hHowTo()}<p class="sub">${TX('ลำแสง ฟันประชิด โล่หน้า และวาดทางดาว จะสอนสั้นๆ ตอนเจอครั้งแรกในภารกิจ')}</p><div class="row"><button class="btn main" data-a="closehelp">${TX('ปิด')}</button></div></section>`}
-if(HOARD&&typeof TLIB!=='undefined')TLIB.splice(0,TLIB.length,'o2');
+if(typeof TLIB!=='undefined')TLIB.splice(0,TLIB.length,'o2');
 // ----- HP in pips everywhere (P0 audit 14 Dec): the run's HP is the fight's Body Suit pips, so map, O₂, rest stop, events and fight show one number -----
-if(HOARD){O2HURT=1;O2GAIN.gate=25}
-if(HOARD&&typeof TCARD!=='undefined'&&TCARD.o2&&TCARD.o2[2])TCARD.o2[2]=['เติม O₂',`<div class="tpo2"><div class="o2g"><span>⏱<b>+25</b><small>${TX('ประตูเวลา')}</small></span><span>✚<b>+15</b><small>${TX('จุดพัก')}</small></span><span>✉<b>?</b><small>${TX('เหตุการณ์')}</small></span></div></div>`,'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧'];
+{O2HURT=1;O2GAIN.gate=25}
+if((typeof TCARD!=='undefined')&&TCARD.o2&&TCARD.o2[2])TCARD.o2[2]=['เติม O₂',`<div class="tpo2"><div class="o2g"><span>⏱<b>+25</b><small>${TX('ประตูเวลา')}</small></span><span>✚<b>+15</b><small>${TX('จุดพัก')}</small></span><span>✉<b>?</b><small>${TX('เหตุการณ์')}</small></span></div></div>`,'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧'];
 /* P2: time gate = win within HGATE s of fight time: O₂ +25, later: +10 (campWin) */const HGATE=45;
 // card-era HP amounts (O₂ 8, events 5/6/8/10, boon 6) become 1 pip each in Star Hoard
-function HPU(v){return HOARD?Math.max(1,Math.round(v/(8*HX))):v}
+function HPU(v){return Math.max(1,Math.round(v/(8*HX)))}
 // a run saved before this change still holds card-era HP (50+): convert it once, keeping the same fraction
-function hpPipFix(o){if(!HOARD||!o||!(o.max>14))return;const m=hPmax();o.hp=o.hp>0?Math.max(1,Math.round(m*o.hp/o.max)):0;o.max=m}
+function hpPipFix(o){if((!o)||!(o.max>14))return;const m=hPmax();o.hp=o.hp>0?Math.max(1,Math.round(m*o.hp/o.max)):0;o.max=m}
 const hPips=(hp,mx)=>`<i class="hpips ${hp<=Math.max(1,mx*.25)?'low':''}">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</i>`;
 // TUM 14 Dec: event choices with no effect in Star Hoard (clone data +1, team gauge +40, team attack +1) are cut.
 // An event left with no choice is never picked for new maps (ev.off); an old saved map that still points at it gets one plain "walk on".
-if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
-if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ',DEATH[2][2]];/* TUM 19 Dec: no "data carried over" talk on death (Star Hoard has no per-death carry-over; only +1 HP pip every 5 bodies) */
+if(typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
+if((typeof DEATH!=='undefined')&&DEATH[2])DEATH[2]=[DEATH[2][0],'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ',DEATH[2][2]];/* TUM 19 Dec: no "data carried over" talk on death (Star Hoard has no per-death carry-over; only +1 HP pip every 5 bodies) */
 // TUM 14 Dec: Med Bay (ARK) no longer equals Body Suit. Lv1+: heal 1 HP pip on reaching floor 5 and on stepping onto the boss (Lv3+: 2 pips)
 const hMedHeal=()=>{const lv=(P.ship&&P.ship.med)||0;return lv<1?0:lv>=3?2:1};
-function hMedStep(run,k,n){if(!HOARD||!run||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
-if(HOARD&&typeof SHIP!=='undefined'&&SHIP.med)SHIP.med[1]='ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)';
+function hMedStep(run,k,n){if((!run)||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
+if((typeof SHIP!=='undefined')&&SHIP.med)SHIP.med[1]='ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)';
 // ----- TUM 14 Dec: rewards and the rest stop in Star Hoard (no cards, no deck) -----
 // Rewards = crew only (no Buff cards like Crit Lens, no captains), each shown with its star-ring perk. Every pick joins the
 // roster for good (a crew member already owned = Galaxy Coin +20, as grant() does) and fills an empty squad slot.
 // A rescued-crew fight (ghost) adds no pick: the rescued crew member is the reward. The rest stop has no deck to thin.
-if(HOARD)rewardOpts=function(type){if(type==='ghost')return[];const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[],bi=PLANETS.map(p=>p.boss);
+{rewardOpts=function(type){if(type==='ghost')return[];const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[],bi=PLANETS.map(p=>p.boss);
  for(let n=0;o.length<3&&n<200;n++){let pool=IDS.filter(k=>isCrew(k)&&HSK[k]&&(!bi.includes(k)||P.own[k]));
-  const nw=pool.filter(k=>!P.own[k]);if(nw.length&&r()<.75)pool=nw;if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}return o};
+  const nw=pool.filter(k=>!P.own[k]);if(nw.length&&r()<.75)pool=nw;if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}return o};}
 function hTake(id){if(!CARDS[id]||!isCrew(id))return;const g=grant(id),tm=hTeam();if(tm.length<HTEAM_N&&!tm.includes(id))tm.push(id);saveP();
  SFX.rare();if(g&&g.note)bigText(E(CARDS[id].n),'gold',g.isNew?TX('เข้าคลังลูกเรือแล้ว'):g.note)}
 function hRewardView(L,top,side,pl){const ids=S.rew||[],cry=P.mat.cry||0,rr=S.camp&&!S.free&&ids.length;
@@ -3045,7 +2072,7 @@ const JR_PL={ignis:{bg0:'fire_crater',
   boss:[['ป้อมสการ์เล็ต','fire_crater']]}};
 const JR_WHAT={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['★','ช่วยลูกเรือ'],rest:['✚','จุดพัก'],boss:['⬢','บอส']};
 const JR_COL={fight:['#ff3d7a','#ffb23a','#ff7ae0'],elite:['#ff2e3e','#ff9a3a','#ffd0a0'],gate:['#8a4dff','#5ad8ff','#d68bff'],crew:['#ffd23a','#fff3a0','#ff9a3a'],rest:['#2ee8a0','#bfffe0','#38f2ff'],boss:['#ff2e3e','#ffb23a','#a03cff']};
-const jrPlanet=pi=>{const pl=PLANETS[pi];return HOARD&&JR_Q.get('jr')!=='0'&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
+const jrPlanet=pi=>{const pl=PLANETS[pi];return (JR_Q.get('jr')!=='0')&&pl&&JR_PL[pl.id]?JR_PL[pl.id]:null};
 const jrOn=run=>!!(run&&!run.train&&run.jr&&jrPlanet(run.pi));
 const JR_FL=()=>{const v=+JR_Q.get('fl');return v>=4&&v<=14?Math.round(v):10};
 const JR_DUR=()=>{const v=+JR_Q.get('jrd');return v>=3&&v<=60?v:15+Math.round(Math.random()*5)};/* TUM 17 Dec 21:50: 15-20 s, random each leg (was 20-30) */
@@ -3063,7 +2090,7 @@ function jrGenMap(seed,pi){const r=R(seed,31),G=[],bossIds=PLANETS.map(p=>p.boss
   b.forEach((_,m)=>{if(!a.some(n=>n.nx.includes(m))){let bj=0,bd=9;a.forEach((n,j)=>{const d=Math.abs(n.x-b[m].x);if(d<bd){bd=d;bj=j}});a[bj].nx.push(m)}})}
  const L=jrPlanet(pi),used={};
  G.forEach(row=>row.forEach(n=>{if(n.t==='crew')n.face=lost[ci++%lost.length];const l=L[n.t]||L.fight,u=used[n.t]=used[n.t]||shuffle(r,l.map((_,i)=>i)),p=l[u.length?u.shift():Math.floor(r()*l.length)];n.nm=p[0];n.bg=p[1]}));return G}
-{const g0=genMap;genMap=function(seed,pi,train){if(!train&&jrPlanet(pi)&&!window.__auto){const G=jrGenMap(seed,pi);G.jr=1;return G}return g0.apply(this,arguments)}}
+{const g0=genMap;genMap=function(seed,pi,train){if(!train&&jrPlanet(pi)){const G=jrGenMap(seed,pi);G.jr=1;return G}return g0.apply(this,arguments)}}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run;if(run&&run.G&&run.G.jr&&run.pi===pi&&!run.train)run.jr=1;return out}}
 /* fight scene = the place you flew to */
 {const b0=hBgPick;hBgPick=function(el,type){const run=S.run;if(run&&run.jbg){const v=run.jbg;run.jbg=null;return run.bgl=v}return b0.apply(this,arguments)}}
@@ -3253,7 +2280,7 @@ function jrArrive(o){const run=S.run,n=o.n,pl=PLANETS[run.pi],w=JR_WHAT[n.t]||JR
  setTimeout(go,foe?2300:1500);el.addEventListener('pointerdown',()=>setTimeout(go,200))}
 {const f0=startFight;startFight=function(){if(JR_HOLD){const a=arguments,t=this;JR_HOLD.push(()=>f0.apply(t,a));return}return f0.apply(this,arguments)}}
 /* hooks: tap a lit node / ออกเดินทาง / SPACE on the map = fly */
-{const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'&&!window.__auto){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
+{const a0=act;act=function(a,b){if(S.run&&jrOn(S.run)&&S.screen==='cmap'){if(a==='cnode'){jrFly(+b.j);return}if(a==='jrgo'){jrFly(b&&b.j!=null?+b.j:null);return}}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||JF||S.screen!=='cmap'||!S.run||!jrOn(S.run)||document.getElementById('jrarr'))return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();jrFly(null)});
 
 /* medic kit: white case, red cross, thick ink outline + hard shadow (UI rule), soft green halo in several shades */
@@ -3484,7 +2511,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
  run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0};exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
- if(run&&run.pi===pi&&!run.train&&HOARD&&!window.__auto&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
+ if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
 const exSeals=x=>x.o.filter(o=>o.seal&&o.done).length,exLock=x=>exSeals(x)<3;
 const exZoneW=(W,y)=>{const L=W.walls||[];let z=0;for(const w of L)if(y<w)z++;return z};
@@ -3938,6 +2965,7 @@ const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
 const bsvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BRI[k]}</svg>`;
 const backBar=t=>`<div class="bkbar"><button class="btn sm" data-a="${S.from==='title'?'title':'home'}">${S.from==='title'?TX('← กลับ'):TX('← ห้องควบคุม')}</button><b>${E(t)}</b>${S.screen==='settings'?'':`<button class="btn sm bkgear" data-a="settings" aria-label="${TX('ตั้งค่า')}">${bsvg('gear')}</button>`}</div>`;
+const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}${o.sq&&typeof HSQ!=='undefined'?`;--sqc:${HSQ[hSq(id)][0]}`:''}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}${own?starsHTML(id)+armChip(id):''}${own&&!o.noi?`<span class="tinfo" data-a="card" data-id="${id}">i</span>`:''}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span>${o.sq&&typeof hEmb!=='undefined'?`${hEmb(hSq(id),'tsq')}<span class="ts tsqn" style="color:${HSQ[hSq(id)][0]}">${E(TX(HSQ[hSq(id)][1]))}</span>`:''}<span class="ts ${o.sq?'tsq0':''}">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:TX('ยังไม่มี')}</span></button>`};
 // Captain heroines hang out on the bridge next to No.37 and get flustered now and then
 const brMates=()=>{const own=CPT_IDS.filter(k=>P.own[k]&&AVM[k]),c=capId();own.sort((a,b)=>(b===c)-(a===c));return own.slice(0,2)};
 const SHY=['ห-หันมามองทำไมคะ...','อย่าจ้องนานสิ ผู้บัญชาการ!','...วันนี้ดูดีนะ (พูดเบาๆ)','ไม่ได้เขินนะ! แค่ห้องมันร้อน','ร่างใหม่นี่... ก็ไม่เลวนะ','ถ้าตายอีกรอบ ฉันโกรธจริงนะ!'];
@@ -3960,35 +2988,27 @@ function layoutMates(){const st=document.querySelector('#app .br-stage'),c=st&&s
 (()=>{let t;const go=()=>{if(S.screen!=='home')return;clearTimeout(t);t=setTimeout(layoutMates,60)};addEventListener('resize',go);addEventListener('orientationchange',go);const a=document.getElementById('app');if(a&&window.MutationObserver)new MutationObserver(go).observe(a,{childList:true,subtree:true});else setInterval(layoutMates,1500)})();
 // v53 Echo card = 5th slot at the right of the hand (cyan Lumen glow, key T); faint dashed slot while not earned
 // v58 (TUM #3): ENCORE frame shows its state at a glance: empty / charging (PERFECT x/y while the enemy attacks) / ready.
-const ENC_ZD=false;// true = the star gauge also charges ENCORE (waiting on TUM)
-const encOn=F=>!!F&&!S.isTut&&echoOn()&&!echoLocked();
-function encState(F){if(F.echo)return{k:'rdy',f:1};if(F.ph==='assault'&&!F.foe.stun&&!F.echX&&(F.ech||0)>0&&(F.aT||0)>=2)return{k:'chg',f:Math.min(1,F.ech/F.aT),n:F.ech,m:F.aT};return{k:'emp',f:0}}
+// true = the star gauge also charges ENCORE (waiting on TUM)
+
+
 /* v81 phone portrait (TUM mockup 8 Dec): one row of thumb buttons replaces the PC key hints (css/mobile-portrait.css shows it, hides .enrow) */
-function mActRow(F,full){if(S.isTut)return'';const z=F.zd,sy=Math.min(100,S.run.sync||0),es=encOn(F)?encState(F):null,er=!!(F.echo&&F.echo.id&&inCounter(F)),ce=F.ph==='counter'&&!F.foe.stun&&isFinite(F.phT);
- return`<div class="mact">${z?`<span class="ma ms"><b>★</b>${Math.min(z.i,z.roles.length)}/${z.roles.length}</span>`:''}<button class="ma mult ${full?'rdy':''}" data-a="sync" style="--ul:${Math.min(100,Math.max(0,sy))}%" ${full&&!S.busy?'':'disabled'}><i class="mu-fill"></i><i class="mu-pips">${[0,1,2,3].map(k=>`<em class="${sy>=(k+1)*25?'on':''}"></em>`).join('')}</i><b>✦</b>ULT<small>${Math.floor(sy/25)}/4</small></button>${es?`<button class="ma mdbl ${er?'rdy':''}" data-a="echo" ${er?'':'disabled'}><b>♪</b>DOUBLE<small>${es.k==='rdy'?TX('พร้อม'):es.k==='chg'?es.n+'/'+es.m:TX('ว่าง')}</small></button>`:''}<button class="ma mend" data-a="endctr" ${ce?'':'disabled'}><b>⏩</b>${MULT?TX('ปล่อยพลัง!'):TX('จบเร็ว')}<small>${MULT?'F':'+1⚡'}</small></button></div>`}
-function encFrame(F){if(!encOn(F))return'';const s=encState(F),e=F.echo,id=e&&e.id,rdy=!!(id&&inCounter(F)),tag=rdy?'button':'div';
- return`<${tag} class="encf2 ${s.k}" ${rdy?'data-a="echo"':'aria-hidden="true"'} style="--ef:${Math.round(s.f*100)}%"><i class="eff"></i><i class="efg"></i><b class="efl">${TX('เบิ้ลฟรี')}</b>${id?`<i class="eca">${heroArt(id)}</i>`:`<span class="efi">${s.k==='rdy'?'▶':'♪'}</span>`}<span class="efn">${s.k==='chg'?`PERFECT ${s.n}/${s.m}`:s.k==='rdy'?(id?E(CARDS[id].n)+' · 0⚡':TX('ลงการ์ดใบแรก = ร่ายซ้ำฟรี')):TX('PERFECT ทุกฮิต')}</span><em class="efs">${s.k==='rdy'?TX('พร้อมใช้!'):s.k==='chg'?TX('กำลังชาร์จ'):TX('ว่าง')}</em>${rdy?'<kbd class="pck">T</kbd>':''}</${tag}>`}
-function encGauge(F){const z=F&&F.zd;if(!z||S.isTut)return'';const n=z.roles.length;
- return`<div class="encg2 ${z.i>=n?'full':''}"><b class="egl">${ENC_ZD?'ENCORE <br>GAUGE':TX('กลุ่ม<br>ดาว')}</b><span class="egs">${z.roles.map((r,i)=>`<i class="${i<z.i?'on':''}" style="--c:${i<z.i&&r?(zdBs(z,i)?ZROLE_C.buf:ZROLE_C[r]):'#9aa3b5'}">★</i>`).join('')}</span><b class="egn">${z.i}<small>/${n}</small></b></div>`}
-const encLegend=()=>`<div class="enleg"><span class="emp"><i></i><b>${TX('ว่าง')}</b></span><span class="chg"><i></i><b>${TX('ชาร์จ')}</b></span><span class="rdy"><i></i><b>${TX('พร้อมใช้')}</b></span></div>`;
-function encUI(){const F=S.f;if(!F||S.screen!=='fight'||window.__auto)return;const g=encGauge(F),f=encFrame(F),st=encState(F).k;
- document.querySelectorAll('#app .encw-g').forEach(el=>{if(el.dataset.k!==g){el.dataset.k=g;el.innerHTML=g}});
- document.querySelectorAll('#app .encw').forEach(el=>{if(el.dataset.k!==f){el.dataset.k=f;el.innerHTML=f}});
- document.querySelectorAll('#app .enleg').forEach(el=>{['emp','chg','rdy'].forEach(k=>{const x=el.querySelector('.'+k);if(x)x.classList.toggle('cur',k===st)})})}
-const echoSlot=(F,p)=>{if(S.isTut||p.hand.length>4||window.__auto||!encOn(F))return'';const f=encFrame(F);return`<div class="encw" data-k="${E(f)}">${f}</div>`};
+
+
+
+
+
+
 // v58 (TUM #7): oxygen status box (phone: strip under the header · PC: compact box top-right)
-function o2Box(){const run=S.run;if(!S.camp||!run||run.train||S.isTut)return'';const m=run.o2max||100,v=Math.max(0,run.o2||0),p=Math.min(100,Math.round(v/m*100)),ov=o2Over(run),t=o2Tier(run),
-  st=t==='crit'||t==='empty'?'CRITICAL!':t==='low'||t==='warn'?'OXYGEN LOW!':'STABLE';
- return`<div class="o2x o2-${t}" role="status" aria-label="O2 ${p}% ${st}"><span class="o2l">OXYGEN LEVEL</span><span class="o2s">ARK LIFE SUPPORT</span><i class="o2i"><svg class="o2lu" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 6V34M50 34Q44 40 38 42M50 34Q56 40 62 42M40 22C22 20 8 42 8 64C8 80 18 86 30 84C40 82 44 74 44 62V36M60 22C78 20 92 42 92 64C92 80 82 86 70 84C60 82 56 74 56 62V36"/><path class="o2lb" d="M28 50Q22 58 22 68M72 50Q78 58 78 68"/></svg><em>O₂</em></i><b class="o2v"><span>O₂ </span>${p}%${ov?`<em class="o2ov">+${ov}</em>`:''}</b><em class="o2t">${st}</em><span class="o2c">${Array.from({length:10},(_,k)=>`<i class="${k<Math.ceil(p/10)?'on':''}"></i>`).join('')}</span><small class="o2h">${TX('ก้าวละ')} ${O2STEP} · ${TX('ไม่พอ')} HP −${O2HURT}</small></div>`}
+
 const qsCan=()=>!!(S.camp&&S.run&&!S.run.train&&S.qsNode&&S.screen==='fight');
 /* UI-18 (Gemini v2, TUM 16 Dec): Control Room menu icons (SVG, stroke = currentColor) */
-const BR18={stars:'<circle cx="12" cy="12" r="9"/><polygon points="12 5 14.2 9.8 19 12 14.2 14.2 12 19 9.8 14.2 5 12 9.8 9.8 12 5" fill="currentColor"/>',deck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',gun:'<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>',clogv:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',crewv:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',shop:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>',ark:'<polygon points="12 2 22 19 12 15 2 19 12 2"/>',riftv:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',gear:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'};
-const brSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BR18[k]||''}</svg>`;
+
+
 /* 4 hero blades + 2×2 prism shards; colour per item = mockup UI-18 */
 function brDisc(){const i=window.MPL&&MPL.info?MPL.info():{n:0,N:0,t:'',on:false};return`<button class="br-disc br-mus k-chamfer ${i.on?'on':''}" data-a="mplayer" aria-label="${TX('เครื่องเล่นเพลง')}" title="${TX('เครื่องเล่นแผ่นเพลง')} [M]"><span class="dv" aria-hidden="true"><i></i></span><span class="da" aria-hidden="true"></span><span class="deq"><i></i><i></i><i></i></span><span class="di"><small>♫ DISC DECK · ${i.n}/${i.N}</small><b>${i.t?E(i.t):TX('ยังไม่มีเพลง')}</b></span><em class="dn">♫ ${i.n}/${i.N}</em><kbd>M</kbd></button>`}
 /* M = open / close the disc deck on the Control Room */
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key!=='m'&&e.key!=='M')||e.repeat||e.ctrlKey||e.metaKey||e.altKey||S.screen!=='home'||!document.body||document.body.dataset.view!=='bridge')return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;e.preventDefault();window.MPL&&MPL.toggle()});
-const BR_BL={stars:['#38f2ff',0],deck:['#38f2ff',10],gun:['#2cf5ac',18],clogv:['#ffd466',10]},BR_SH={crewv:'#b975ff',shop:'#2cf5ac',ark:'#38f2ff',riftv:'#ff3858'};
+
 const BB_IC={home:['linear-gradient(150deg,#ffd27a,#ff9a1f)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/><path d="M7 12l3-3 2 2 4-4"/></svg>'],stars:['linear-gradient(150deg,#9ff6ff,#27b6e8)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="6"/><path d="M5.6 15.2C2.6 17 1.6 18.6 2.4 19.4c1.4 1.4 7.4-1 13.3-5.6S23.9 4.6 22.5 3.2c-.8-.8-2.6-.1-5 1.6"/><path d="M8.5 9.5a3.5 3.5 0 0 1 3-1.6"/></svg>'],deck:['linear-gradient(150deg,#dfe4ff,#8f9ce8)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.2 5 2.6 5 5.8"/></svg>'],gun:['linear-gradient(150deg,#8ff8ff,#1fa6c8)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3.5l-9.5 9.5M20 3.5v4l-8 8M20 3.5h-4l-8 8"/><path d="M6 14l4 4M4.5 19.5l3-3"/></svg>'],shop:['linear-gradient(150deg,#7dffd2,#12c98a)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="13" height="10" rx="2"/><path d="M7.5 11V7.5a4 4 0 0 1 7.6-1.8"/><circle cx="10.5" cy="16" r="1.4" fill="currentColor"/><path d="M18.5 4l2-1.5M19.5 8h2.5M18 6.2l2.3.6"/></svg>'],crewv:['linear-gradient(150deg,#c9f0ff,#5aa8e0)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg>'],clogv:['linear-gradient(150deg,#fff0a0,#f2b51e)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 21h7M9.5 17h5v4h-5z"/></svg>'],ark:['linear-gradient(150deg,#ffe48a,#f0a81c)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c3 2.6 4.5 6 4.5 10v4h-9v-4c0-4 1.5-7.4 4.5-10z"/><circle cx="12" cy="10" r="1.8"/><path d="M7.5 13.5l-3 3v3l3-1.5M16.5 13.5l3 3v3l-3-1.5M10 20.5h4"/></svg>'],riftv:['linear-gradient(150deg,#d8b0ff,#8a4ae0)','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4" transform="rotate(8 12 12)"/><circle cx="8.6" cy="8.6" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.2" fill="currentColor"/></svg>']};
 function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.clear.length>0,done=LS.get('ddr3-run-'+TODAY);
  let ni=PLANETS.findIndex((pl,i)=>planetOpen(i)&&!C.clear.includes(pl.id));if(ni<0){ni=0;PLANETS.forEach((pl,i)=>{if(planetOpen(i))ni=i})}
@@ -3997,17 +3017,17 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  // UI v2 (TUM-approved Gemini mockup 03-control-room.html). One menu list:
  // [key, PC rail label, phone bar label ('' = not in the phone bar), glyph, badge, rail colour]. PC = right rail, phone = bottom bar (+ small chips row).
  const lkOf=k=>(k==='ark'&&!UNL().ark)||(k==='riftv'&&!rift);
- const nav=[['home','',TX('สะพาน'),'⌂',''],['stars',TX('แผนที่ดาว'),TX('แผนที่'),'✦',E(TX(pl.n))],HOARD?['deck',TX('จัดทีม & กัปตัน'),TX('จัดทีม'),'▤',hTeam().length+' / '+HTEAM_N]:['deck',TX('จัดทีม & เลือกสาย'),TX('จัดทีม'),'▤',dn+' / 8'],HOARD?['gun',TX('อัปเกรดดาบ / Body Suit'),TX('ดาบ/ชุด'),'⚔','LV.'+hSw().reduce((x,y)=>x+y,0)]:['gun',TX('อัปเกรดปืน ARK-37'),TX('ปืน'),'◎','LV.'+gl],
+ const nav=[['home','',TX('สะพาน'),'⌂',''],['stars',TX('แผนที่ดาว'),TX('แผนที่'),'✦',E(TX(pl.n))],['deck',TX('จัดทีม & กัปตัน'),TX('จัดทีม'),'▤',hTeam().length+' / '+HTEAM_N],['gun',TX('อัปเกรดดาบ / Body Suit'),TX('ดาบ/ชุด'),'⚔','LV.'+hSw().reduce((x,y)=>x+y,0)],
   ['crewv',TX('บันทึกลูกเรือ'),TX('บันทึก'),'◈',sn?'◆ '+sn:crew+' / 37','v'],['clogv',TX('ความสำเร็จกัปตัน'),'','★',cr?TX('รับ')+' '+GEM+' '+cr:''],['shop',TX('ไถ่ตัวลูกเรือ'),TX('ไถ่ตัว'),'✚',''],
   ['ark',TX('ยาน ARK-0'),'','⟁',''],['riftv',TX('บททดสอบดาว'),'','⧗',rift?weekRules().map(k=>TRULES[k][2]).join(' '):'','v']];
  const lkd=nav.filter(([k])=>lkOf(k)).map(n=>n[1]),more=nav.filter(([k,,m])=>!m&&k!=='home'&&!lkOf(k));
- const nova=S.msg?E(S.msg):`${E(TX(pl.n))} ${HOARD?TX('พร้อมลงจอดแล้วค่ะผู้บัญชาการ เช็กทีมกับดาบแล้วออกลุยกันเลย!'):TX('พร้อมลงจอดแล้วค่ะผู้บัญชาการ เช็กเด็คแล้วออกลุยกันเลย!')}`;
+ const nova=S.msg?E(S.msg):`${E(TX(pl.n))} ${TX('พร้อมลงจอดแล้วค่ะผู้บัญชาการ เช็กทีมกับดาบแล้วออกลุยกันเลย!')}`;
  // Layout: every panel is a grid area of .br-ui (css/control-room.css). Check with: node tools/layout/check.mjs
  // UI Guideline 19 Dec (TUM OK 20:43, mockup /mnt/project-files/ui-guideline-v2/mock-4/v2): one 9-button menu (PC 2 columns, phone 3x3), line icons,
  // rainbow aura = the button under the mouse/finger, white outline = this page. Bottom left keeps the original NOVA + COMMANDER panels on a stacked plate.
  const bbN=[['home',TX('ห้องควบคุม'),TX('ห้องควบคุม'),TX('คุณอยู่ที่นี่'),''],['stars',TX('แผนที่ดาว'),TX('แผนที่ดาว'),TX('เลือกดาวต่อไป'),''],
-  ['deck',TX('จัดทีม'),TX('จัดทีม'),TX('เลือกลูกเรือออกรบ'),HOARD?hTeam().length+'/'+HTEAM_N:dn+'/8'],
-  ['gun',HOARD?TX('อัปเกรดดาบ/ชุด'):TX('อัปเกรดปืน'),HOARD?TX('ดาบ/ชุด'):TX('ปืน'),HOARD?TX('ดาบ + Body Suit'):'ARK-37','LV.'+(HOARD?hSw().reduce((x,y)=>x+y,0):gl)],
+  ['deck',TX('จัดทีม'),TX('จัดทีม'),TX('เลือกลูกเรือออกรบ'),(hTeam().length+'/'+HTEAM_N)],
+  ['gun',TX('อัปเกรดดาบ/ชุด'),TX('ดาบ/ชุด'),TX('ดาบ + Body Suit'),'LV.'+(hSw().reduce((x,y)=>x+y,0))],
   ['shop',TX('ไถ่ตัวลูกเรือ'),TX('ไถ่ตัว'),TX('ช่วยลูกเรือที่ถูกจับ'),''],['crewv',TX('บันทึกลูกเรือ'),TX('บันทึก'),`${crew} / 37 ${TX('คน')}`,sn?'◆ '+sn:''],
   ['clogv',TX('ความสำเร็จกัปตัน'),TX('ความสำเร็จ'),TX('ภารกิจของกัปตัน'),cr?TX('รับ')+' ◆'+cr:''],['ark',TX('อัปเกรดยาน'),TX('อัปเกรดยาน'),TX('ยาน ARK LUMEN'),''],
   ['riftv','Trial','Trial',TX('กระดานท้าทาย'),rift?weekRules().map(k=>TRULES[k][2]).join(' '):'']];
@@ -4021,7 +3041,7 @@ function bridge(){const C=P.camp,cap=capId()||'mercury',cc=CARDS[cap],rift=C.cle
  ${autoRun()?`<button class="bb-resume" data-a="resume" data-box><b>▶ ${TX('เล่นต่อรัน')}</b><span>${E(autoLabel(autoRun()))}</span></button>`:''}
  <div class="br-colL bb-bl">
  <div class="br-toast br-nova k-chamfer msg" data-box data-cut><i class="br-av"><img src="art/nova/happy.webp" alt="" draggable="false"></i><span><small>NOVA · AI NAVIGATOR</small><b>${nova}</b></span></div>
- <section class="br-cap k-chamfer" data-box data-cut><div class="cl"><span class="k">COMMANDER UNIT<i> · CLONE V${VER()}</i></span><span class="n">NO.37</span></div><div class="br-load"><button class="br-gun" data-a="gun">${HOARD?`⚔ ${TX('ดาบ')} LV.${hSw().reduce((x,y)=>x+y,0)}`:`ARK-37 LV.${gl}`}</button>${UNL().cap?`<button class="br-capt" data-a="deck">★ ${E(cc.n)}</button>`:''}</div></section></div>
+ <section class="br-cap k-chamfer" data-box data-cut><div class="cl"><span class="k">COMMANDER UNIT<i> · CLONE V${VER()}</i></span><span class="n">NO.37</span></div><div class="br-load"><button class="br-gun" data-a="gun">${`⚔ ${TX('ดาบ')} LV.${hSw().reduce((x,y)=>x+y,0)}`}</button>${UNL().cap?`<button class="br-capt" data-a="deck">★ ${E(cc.n)}</button>`:''}</div></section></div>
  <div class="br-sortie bb-mis ${C.clear.length?'':'first'}" data-box><span class="bb-orb"></span><span class="bb-mt"><span class="k">${TX('ภารกิจต่อไป')}</span><b>${E(TX(pl.n))}</b><small>${E(TX(pl.sub))}</small></span><button class="go bb-go" data-a="planet" data-p="${ni}">${TX('ออกเดินทาง!')}<kbd>ENTER</kbd></button></div>
  </div>`}
 // UI v2: Enter launches the Next Mission from the Control Room (badge on the button). Ignored while typing or when a button has focus.
@@ -4032,109 +3052,68 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if((e.key!=='Enter'&&e.code!=='Space')||e.repeat||S.screen!=='title')return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(a.tagName))return;const b=document.querySelector('#app .ttl-mi.main');if(b){e.preventDefault();b.click()}});
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||S.screen!=='cend'||S.alive)return;const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(a.tagName))return;const b=document.querySelector('#app .dx-go');if(b){e.preventDefault();b.click()}});
 // Control-room menu: ransom-note style letters (uneven size/tilt/colour), split by grapheme so Thai marks stay attached
-const jag=(t,seed)=>{let g;try{g=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(x=>x.segment)}catch(e){g=Array.from(t)}let h=0;for(const ch of String(seed||t))h=(h*31+ch.charCodeAt(0))>>>0;return g.map((c,i)=>c===' '?'<i class="jsp"> </i>':`<i class="j${i===0?'f':(h>>(i%13))%4}">${E(c)}</i>`).join('')};
+
 // v20261202k: big NEXT 2 panel beside the short HP/Energy bars. Shows each coming card, its LINK←role, and whether your hand can set that LINK up
-const nextBig=p=>{const nx=p.draw.slice(-2).reverse(),lr=p.lastRole,hr=new Set(p.hand.map(id=>CARDS[id].role)),hole=(p.holes||[]).slice().sort((a,b)=>a-b),KY='QWER';
- return`<div class="nxb"><div class="nxh"><b>${TX('การ์ดถัดไป')}</b>${lr?`<span>${TX('ใบล่าสุด')} <b style="color:${ROLE[lr].h}">${ICO[lr]}${ROLE[lr].n}</b></span>`:''}</div><div class="nxl">${nx.map((id,i)=>{const c=CARDS[id],af=c.lk&&c.lk.after,can=linkReady(p,id),slot=hole[i]!=null&&!P.fillR?KY[Math.min(3,hole[i])]:'';
-  return`<div class="nxc ${can?'can':''}" style="--c:${ROLE[c.role].h};--lc:${af?ROLE[af].h:'#888'}"><i class="nxa">${heroArt(id)}</i><span class="nxn"><small>${i?TX('ใบที่ 2'):TX('ใบต่อไป')}${slot?` → ${slot}`:''}</small><b>${E(c.n)}</b><em>${ICO[c.role]}${ROLE[c.role].n}</em>${can?`<u>LINK ✓</u>`:''}</span></div>`}).join('')||'<span class="sub">—</span>'}</div></div>`};
-const nextMini=p=>{const nx=p.draw.slice(-2).reverse(),hr=new Set(p.hand.map(id=>CARDS[id].role)),lr=p.lastRole;return`<button class="nxm" data-a="nxpeek" aria-label="next"><small>${TX('ถัดไป')}</small>${nx.map(id=>{const c=CARDS[id],af=c.lk&&c.lk.after,can=linkReady(p,id);return`<span class="nxmc ${can?'can':''}" style="--c:${ROLE[c.role].h}"><i class="nqa">${heroArt(id)}</i><b>${ICO[c.role]}</b></span>`}).join('')||'—'}</button>`};
+
+
 // v47 HUD: split HP bar (enemy left red / team right blue) + status zone (rainbow Ultimate, slanted Energy, turn timer | next 2 cards)
-function hudTop(F,m){/* m = UI v2 phone portrait: no pause (it moved to the top row), enrage clock in the name line, v2 CORE BREAK cells */const {p,foe}=F,type=F.type,ec=foe.el&&ELEM[foe.el]?ELEM[foe.el]:null,fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#3de0ff':fr>.25?'#ffb22e':'#ff6b4f',lag=p.lag!=null&&p.lag>p.hp?p.lag:p.hp,ht=S.healT?Date.now()-S.healT:9999;
- return`<div class="hx hx1 ${m?'v2m':''}"><div class="hx-e foeinfo ${sqOn(F)&&!HUD3?'sq':''}" style="--ec:${ec?ec.c:'#ff2d55'}">${(()=>{const l=`<div class="hx-l"><b>ENEMY</b><i>•</i>${type==='boss'?'<u>BOSS</u>':type==='elite'||type==='ghost'?'<u>ELITE</u>':''}<span>${E(foe.name)}</span></div>`,r=`<div class="hx-r"><span class="hx-orb">${ec?ec.i:'☠'}</span><div class="hx-bw">${ehp(foe,type)}</div></div>`,v=`<div class="hx-v"><span>HP ${TX('ศัตรู')}</span><b class="hpn">${dHP(foe.hp)} / ${dHP(foe.max)}</b></div>`;
-  /* v2 phone: line 1 = name · affixes · armour · enrage clock · HP numbers, line 2 = HP bar (2/3) + CORE BREAK (1/3) */
-  return m?`<div class="v2l1">${l}${afxRow(foe)}${armRow(foe)}${v2TimeChip(F)}${v}</div>${r}${foe.bmax?`<div class="v2brk break-row ${brkCls(foe)}">${v2BrkIn(foe)}</div>`:''}`
-   :`${l}${afxRow(foe)}${armRow(foe)}${r}${foe.bmax?`<div class="brk hxbrk ${brkCls(foe)}">${brkIn(foe)}</div>`:''}${v}`})()}${sqTabs(F)}</div>
- ${m?'':`<button class="hx-pz pz2 ${S.paused?'on':''}" data-a="pause" aria-label="pause"><i>${S.paused?'▶':'❚❚'}</i><small>${S.paused?TX('เล่นต่อ'):TX('หยุดพัก')}</small></button>`}</div>`}
-function hudMid(p,full){const sy=Math.min(100,S.run.sync),lv=Math.floor(sy/25),ch=S.f.chain,fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#3de0ff':fr>.25?'#ffb22e':'#ff6b4f',lag=p.lag!=null&&p.lag>p.hp?p.lag:p.hp,ht=S.healT?Date.now()-S.healT:9999;
- return`<div class="ustat sx sx3"><div class="sx-l"><div class="sync sx-u ${full?'full':''}"><b class="sx-ul">${TX('ทีม')}</b><b class="sx-ul2">TEAM · ULTIMATE</b><div class="sx-ub"><div class="sx-in"><i class="sx-sh"></i><i class="sx-cv" style="width:${100-sy}%"></i><i class="sx-tk"></i></div><span class="sx-uc">${full?TX('⚡ ท่าไม้ตายพร้อม!'):ch?`CHAIN ×${ch}`:TX('ต่อดาวเพื่อเติม')}</span></div><b class="sx-un">${full?'MAX':lv+'/4'}</b></div>
- <div class="sx-e"><span class="sx-el"><i>⚡</i><b id="ent">${Math.floor(p.en||0)}</b><small>/${EN_MAX}</small></span>${enCells(p)}</div></div><div class="sx-m php ${fr<=.3?'low':''} ${fr<=.5?'hpm':''} ${p.blk?'hasblk':''} ${ht<1300?'healing':''}" style="--hd:-${Math.min(ht,1300)}ms;--wc:${col};--ws:${(0.5+1.6*fr).toFixed(2)}s;--hp:${(fr*100).toFixed(1)}%"><div class="hx-l"><b>PLAYER</b><i>•</i><span>HP ${TX('ทีมเรา')}</span>${HUD3&&p.blk?`<em class="h3sh">${ICO.def} ${p.blk}</em>`:''}</div><div class="hx-r"><div class="hx-bw"><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(lag/p.max*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div><span class="hx-wave"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${WAVE}"/><path d="${WAVE}" transform="translate(200 0)"/></svg></span></div><b class="hx-n">${Math.max(0,p.hp)}<small>/${p.max}</small></b></div></div>${nextDuo(p)}${phStrip(S.f)}</div>`}
-const nextDuo=p=>{const nx=p.draw.slice(-2).reverse(),hr=new Set(p.hand.map(id=>CARDS[id].role)),lr=p.lastRole;
- return`<div class="sx-r"><b class="sx-nh">${TX('การ์ดถัดไป')}</b><div class="sx-nl">${nx.map((id,i)=>{const c=CARDS[id],af=c.lk&&c.lk.after,can=linkReady(p,id);return`<span class="sx-nc ${i?'n2':''} ${can?'can':''}" style="--c:${ROLE[c.role].h}"><i class="sx-na">${heroArt(id)}</i><b class="sx-ncost">${ecost(p,id)}</b><em class="sx-nr">${ICO[c.role]}</em>${typeof mvBadge==='function'?mvBadge(id):''}<small>${ROLE[c.role].n}</small></span>`}).join('')||'<span class="sub">—</span>'}</div></div>`};
-const nextQ=p=>{const nx=p.draw.slice(-2).reverse(),lr=p.lastRole;return`<div class="nextq"><span class="nql">${TX('การ์ดถัดไป')}</span>${nx.map((id,i)=>{const c=CARDS[id];return`<span class="nqc ${i?'n2':''}" style="--c:${ROLE[c.role].h}"><i class="nqa">${heroArt(id)}</i><b>${ICO[c.role]}</b></span>`}).join('')||'<span class="sub">—</span>'}<span class="sp"></span>${lr?`<span class="nqlast">${TX('ใบล่าสุด')} <b style="color:${ROLE[lr].h}">${ICO[lr]}${ROLE[lr].n}</b><small>${TX('การ์ดเรืองทอง = ตรงดาว')}</small></span>`:`<span class="nqlast"><small>${TX('ลงการ์ดตามดาวที่กะพริบเพื่อเพิ่มพลัง')}</small></span>`}</div>`};
+
+
+
+
 // Card outcome chips: what pressing this card does, in big numbers (damage / shield / heal / utility)
 const outChips=e=>{const t=[];if(e.dmg)t.push(`<i class="o-atk"><s>⚔</s>${fmtC(e.dmg*DK)}${e.hits?'<u>×'+e.hits+'</u>':''}</i>`);if(e.blk)t.push(`<i class="o-def"><s>🛡</s>+${e.blk}</i>`);if(e.heal)t.push(`<i class="o-hp"><s>❤</s>+${e.heal}</i>`);if(e.weak)t.push(`<i class="o-ut">${TX('ศัตรูอ่อนแรง')}</i>`);if(e.buff)t.push(`<i class="o-ut">💪 ${TX('ทีม')} +${e.buff}</i>`);if(e.en)t.push(`<i class="o-ut">⚡ ${TX('เร่งชาร์จ')}</i>`);if(e.draw)t.push(`<i class="o-ut">🃏 ${TX('จั่ว')} ${e.draw}</i>`);return t.join('')};
 // v43 cost orb: lightning arcs (SVG, animated by CSS transform/opacity only)
 const COSTZ='<svg class="ezap" viewBox="0 0 100 100" aria-hidden="true"><g class="ez1"><ellipse cx="50" cy="50" rx="47" ry="20" transform="rotate(-25 50 50)"/></g><g class="ez2"><ellipse cx="50" cy="50" rx="46" ry="24" transform="rotate(35 50 50)"/></g><path class="ez3" d="M8 40 L18 44 L14 50 L24 55 M80 18 L76 28 L84 30 L78 40 M70 88 L74 78 L66 76 L70 68"/><path class="ez4" d="M88 60 L80 64 L86 70 L78 76 M20 14 L26 22 L18 26 L24 34 M34 92 L40 84 L32 82"/></svg>';
 function cardHTML(id,attr,o={}){const c=CARDS[id],ro=ROLE[c.role],lv=lvl(id),e=cardVal(id,lv),adv=o.foeEl&&c.role==='atk'?EL.adv(c.el,o.foeEl):'',fb=o.field&&o.field===c.el;return`<button class="card r${c.r} ${stars(id)>=10?'aw':stars(id)>=5?'s5':''} ${adv?'eadv':''} ${fb?'efield':''} ${o.ready||o.star?'ready':o.lsoon?'lsoon':''} ${o.full?'full':''} ${o.tut?'tutpick':''} ${o.go?'go':''} ${o.mod?'gild':''} ${o.jam?'jam':''} ${o.zm?'zm':''}" style="--c:${ro.h};--rc:${RAR[c.r][1]}" ${attr} ${o.dis?'disabled':''} aria-label="${c.n} ${ro.n}">
- <span class="art">${heroArt(id)}</span>${o.pop&&heroImg(id,{full:1})?`<span class="popw" aria-hidden="true"><img class="pop" src="${heroImg(id,{full:1})}" alt="" draggable="false" loading="lazy"></span>`:''}${EL.badge(c.el,'onc')}${starsHTML(id)}${armChip(id)}${adv?`<span class="advl" style="--ec:${ELEM[c.el].c}">${TX("ชนะทาง")} ${adv}</span>`:fb?`<span class="advl fl" style="--ec:${ELEM[c.el].c}">${TX("สนาม +10%")}</span>`:''}<span class="ecost" title="Energy">${COSTZ}<b>${o.cost??ccost(id)}</b><i class="ebolt">⚡</i></span>${o.mod?`<b class="gbadge" title="${GILD[o.mod].n}">✦ ${GILD[o.mod].i}</b>`:''}${o.jam?'<b class="jbadge">JAM +1</b>':''}${o.rcp&&o.rcp.length?`<b class="rcpb" title="${TX('ปิดสูตร LINK')}">${o.rcp.map(k=>RCPI[k].i).join('')}</b>`:''}${o.star?'<b class="rcpb star">✦</b>':''}${o.zm?`<b class="h3mt">★ ${TX('ตรงดาว')}</b>`:''}${o.chg!=null?`<span class="chg" style="--ch:${o.chg.toFixed(3)}"></span>`:''}<span class="role">${ICO[c.role]}${ro.n}</span>${o.lka?`<span class="lka" style="--lc:${ROLE[c.lk.after].h}" title="${TX('LINK เมื่อเล่นต่อจาก')} ${ROLE[c.lk.after].n}">LINK←${ICO[c.lk.after]}</span>`:''}<span class="rar">${RAR[c.r][0]}</span>${MULT&&S.screen==='fight'?mcBadge(id):''}<span class="frm"></span>${o.tag||''}
+ <span class="art">${heroArt(id)}</span>${o.pop&&heroImg(id,{full:1})?`<span class="popw" aria-hidden="true"><img class="pop" src="${heroImg(id,{full:1})}" alt="" draggable="false" loading="lazy"></span>`:''}${EL.badge(c.el,'onc')}${starsHTML(id)}${armChip(id)}${adv?`<span class="advl" style="--ec:${ELEM[c.el].c}">${TX("ชนะทาง")} ${adv}</span>`:fb?`<span class="advl fl" style="--ec:${ELEM[c.el].c}">${TX("สนาม +10%")}</span>`:''}<span class="ecost" title="Energy">${COSTZ}<b>${o.cost??ccost(id)}</b><i class="ebolt">⚡</i></span>${o.mod?`<b class="gbadge" title="${GILD[o.mod].n}">✦ ${GILD[o.mod].i}</b>`:''}${o.jam?'<b class="jbadge">JAM +1</b>':''}${o.rcp&&o.rcp.length?`<b class="rcpb" title="${TX('ปิดสูตร LINK')}">${o.rcp.map(k=>RCPI[k].i).join('')}</b>`:''}${o.star?'<b class="rcpb star">✦</b>':''}${o.zm?`<b class="h3mt">★ ${TX('ตรงดาว')}</b>`:''}${o.chg!=null?`<span class="chg" style="--ch:${o.chg.toFixed(3)}"></span>`:''}<span class="role">${ICO[c.role]}${ro.n}</span>${o.lka?`<span class="lka" style="--lc:${ROLE[c.lk.after].h}" title="${TX('LINK เมื่อเล่นต่อจาก')} ${ROLE[c.lk.after].n}">LINK←${ICO[c.lk.after]}</span>`:''}<span class="rar">${RAR[c.r][0]}</span>${''}<span class="frm"></span>${o.tag||''}
  <span class="bd"><span class="nm">${c.n}${NOMETA?'':`<small>Lv${lv}</small>`}</span><span class="tx oc">${c.bf?`<i class="o-bf">${TX(c.bt[0])}</i>`:outChips(e)}</span>${c.bf?`<span class="lk bfl">${TX(c.bt[1])}</span><span class="lks bfl" style="--lc:#b46cff"><b>${TX(c.bt[1])}</b></span>`:`<span class="lk"><b style="color:var(--gold)">${TX('ตรงดาว')}</b> ${linkText(c.lk.e)}</span><span class="lks" style="--lc:var(--gold)">🔗 ${TX('ตรงดาว')} <b>${linkText(c.lk.e)||''}</b></span>`}</span></button>`}
-const ehpL=type=>type==='boss'?3:type==='elite'||type==='ghost'?2:1,HPC=['#ff2d55','#ff7a2e','#c43dff','#ff4fa8','#ffb22e'];
-function ehpVals(foe,type){const L=ehpL(type),per=foe.max/L,hp=Math.max(0,foe.hp),li=Math.max(1,Math.ceil(hp/per-1e-9)),inL=hp<=0?0:(hp-(li-1)*per)/per;return{L,li,inL,per}}
-function ehp(foe,type){const v=ehpVals(foe,type),lag=foe.lag!=null&&foe.lag>foe.hp?foe.lag:foe.hp,lv=ehpVals({hp:lag,max:foe.max},type),lagP=lv.li>v.li?1:lv.inL,fr=foe.hp/foe.max,
- col=v.L>1?HPC[(v.li+1)%HPC.length]:'#ff2d55',under=v.L>1&&v.li>1?HPC[v.li%HPC.length]:'#2a1117';
- return`<div class="ehp ${type}" style="--p:${(v.inL*100).toFixed(1)}%;--lag:${(lagP*100).toFixed(1)}%;--hc:${col};--uc:${under}"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i>${v.L>1?`<b class="lx">×${v.li}</b>`:''}</div>`}
+
+
+
 const WAVE=(()=>{let d='M0 20';for(let x=0;x<=200;x+=2){const k=x%100,amp=k>40&&k<60?(k===50?17:k===48||k===52?11:6):k>20&&k<30||k>70&&k<80?3:1.2;d+=` L${x} ${(20+(x%4?-amp:amp)).toFixed(1)}`}return d})();
-function php(p,en){const lag=p.lag!=null&&p.lag>p.hp?p.lag:p.hp,fr=Math.max(0,p.hp)/p.max,col=fr>.5?'#2ee6c8':fr>.25?'#ffb22e':'#ff6b4f',ht=S.healT?Date.now()-S.healT:9999;
- return`<div class="php tpanel ${fr<=.3?'low':''} ${p.blk?'hasblk':''} ${ht<1300?'healing':''}" style="--ec:#2ee6c8;--hd:-${Math.min(ht,1300)}ms;--wc:${col};--ws:${(0.5+1.6*fr).toFixed(2)}s"><div class="tp-top"><span class="tp-lbl">HP <b>${TX('ทีมเรา')}</b></span><span class="tp-wave"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="${WAVE}"/><path d="${WAVE}" transform="translate(200 0)"/></svg></span><span class="tp-num"><b>${Math.max(0,p.hp)}</b>/${p.max}</span></div><div class="ehp me" style="--p:${(fr*100).toFixed(1)}%;--lag:${(lag/p.max*100).toFixed(1)}%;--hc:${col};--uc:rgba(255,255,255,.06)"><i class="u"></i><i class="lg"></i><i class="f"></i><i class="sg"></i></div>${en||''}</div>`}
-function foeMeter(foe,type){const ec=foe.el&&ELEM[foe.el]?ELEM[foe.el]:null,wk=ec&&!EL.off?Object.keys(ELEM).filter(e=>EL.mul(e,foe.el)>=1.3):[];
- return`<div class="hpm foe ${type}" style="--ec:${ec?ec.c:'#ff2d55'}"><span class="hpb" title="${ec?TX('ธาตุ')+ec.n:''}">${ec?ec.i:'☠'}</span><div class="hpt">${ehp(foe,type)}<div class="hpv"><span class="blab bl-foe">HP ${TX('ศัตรู')}</span>${ec?`<span class="hel"><b>${TX('ธาตุ')}${TX(ec.n)}</b>${wk.length?` · ${TX('แพ้ทาง')} ${wk.map(e=>ELEM[e].i).join('')}`:''}</span>`:''}<span class="hpn">${dHP(foe.hp)} / ${dHP(foe.max)}</span></div></div></div>`}
-function ammoUI(n,mag,rl,oc){const el=document.getElementById('ammoui');if(!el||!el.dataset||window.__auto)return;const gd=Math.min(n,GUN.gold||0),k=n+'/'+mag+'/'+gd+(oc?'o':'');if(el.dataset.k===k)return;el.dataset.k=k;
- el.classList.toggle('oc',!!oc);el.classList.toggle('empty',!oc&&n<=0);el.classList.toggle('low',!oc&&n>0&&n<=2);
- if(el.classList.contains('gun-plate')){el.innerHTML=v2Ammo(n,mag,oc);return}
- el.innerHTML=`<span class="glv">${TX('ปืน')} · LV ${typeof gunTot==='function'?gunTot():1}</span><span class="lmb"><svg viewBox="0 0 40 56" aria-hidden="true"><rect x="3" y="3" width="34" height="50" rx="17"/><path d="M20 3V24M3 24H37"/><path class="lmf" d="${matchMedia('(pointer:coarse)').matches?'M5 22V20A15 15 0 0 1 18 5V22Z':'M35 22V20A15 15 0 0 0 22 5V22Z'}"/></svg><b>${matchMedia('(pointer:coarse)').matches?TX('แตะ = ยิง'):TX('คลิกขวา = ยิง')}</b></span><span class="ahol" aria-hidden="true"><img src="art/ark/gun_holo.webp" alt="" draggable="false"></span><svg class="agun" viewBox="0 0 72 44" aria-hidden="true"><path d="M5 9 H54 L62 13 V20 H46 L42 24 H33 L28 39 H17 L21 24 H10 L5 19 Z"/><path d="M33 24 Q34 32 41 31 L43 24" /><path d="M9 13 H50 M56 14 V19 M24 28 H27"/></svg><div class="apips">${Array.from({length:mag},(_,i)=>`<i class="${oc||i<n?'on':''} ${!oc&&i<gd?'gold':''}"></i>`).join('')}</div><b class="anum">${oc?'∞':n}<small>/${mag}</small></b>`}
-function phpLag(){const F=S.f;if(!F||!F.p)return;const p=F.p;if(p.lag==null||p.lag<=p.hp){p.lag=p.hp;return}clearTimeout(phpLag.t);phpLag.t=setTimeout(()=>{p.lag=p.hp;const el=document.querySelector('#app .ehp.me');if(el)el.style.setProperty('--lag',(Math.max(0,p.hp)/p.max*100).toFixed(1)+'%')},420)}
-function ehpLag(){const F=S.f;if(!F||!F.foe)return;const foe=F.foe;if(foe.lag==null||foe.lag<=foe.hp){foe.lag=foe.hp;return}clearTimeout(ehpLag.t);ehpLag.t=setTimeout(()=>{foe.lag=foe.hp;v2SegsUpd(document.querySelector('#app .foeinfo'),F);const el=document.querySelector('#app .foeinfo .ehp');if(el){const v=ehpVals(foe,F.type);el.style.setProperty('--lag',(v.inL*100).toFixed(1)+'%')}},380)}
+
+
+
+
+
 const bar=(v,m,cls)=>`<div class="bar ${cls||''}"><i style="width:${Math.max(0,Math.min(1,v/m))*100}%"></i></div>`;
-const meter=(l,v,t)=>`<div class="meter"><span>${l}</span>${bar(v,1,'gold')}<span>${t}</span></div>`;
-const style=h=>h.aggr>.62?TX('สายบุก: มักโจมตีหนัก'):h.aggr<.45?TX('สายตั้งรับ: โล่หนา เจาะด้วยดาเมจก้อนใหญ่'):TX('สายสมดุล');
+
+
 // v50 #8: live Combo Rank (S/A/B/C from LINK, recipes, PERFECT, hits taken) + the 3 LINK recipe trackers
-const armRow=foe=>foe.armMax>0?`<div class="hxarm ${foe.arm>0?'':'gone'}" title="${TX('เกราะ: ลดดาเมจ 50% · ทุบด้วยการต่อดาว')}"><span>${TX('เกราะ')}</span>${Array.from({length:foe.armMax},(_,k)=>`<i class="${k<foe.arm?'on':''}"></i>`).join('')}</div>`:'';
-const comboBox=F=>{if(!F||!F.p)return'';const p=F.p,rp=p.rp||{},rk=formRank(F),d=F.rdone||{};
- return`<div class="sui combo rk-${rk}"><div class="cbh"><b class="cbr">${rk}</b><span><i>COMBO</i><small>LINK ×${F.chain||0}</small></span></div>${Object.keys(RCP).map(k=>{const R=RCP[k],n=rp[k]||0,I=RCPI[k];
-  return`<div class="cbrow ${d[k]?'done':''}" style="--rc:${I.c}" title="${E(I.n+': '+TX(I.t))}"><b>${k}</b>${R.map((r,j)=>`<i class="${j<n?'on':''} ${n>0&&j===n?'nx':''}" style="--c:${ROLE[r].h}">${ICO[r]}</i>`).join('')}${d[k]?'<em>✓</em>':''}</div>`}).join('')}${F.fc?`<div class="cbfc" title="${TX('กลุ่มดาวศัตรู: ปิดสูตรตามลำดับ = SUPERNOVA')}"><b>★</b>${F.fc.seq.map((k,j)=>`<i class="${j<F.fc.i?'on':j===F.fc.i?'nx':''}" style="--rc:${RCPI[k].c}">${RCPI[k].i}</i>`).join('<u>›</u>')}</div>`:''}${F.fc?`<div class="cbew" title="${TX('✦ ดาวแทน: เติมช่องสุดท้ายของสูตรที่ค้าง 2/3')}">✦ ${Array.from({length:ECHO_MAX},(_,j)=>`<i class="${j<(F.ew||0)?'on':''}"></i>`).join('')}</div>`:''}${F.cons?'<div class="cbcons">✦ ×1.5</div>':''}</div>`};
-const habitBox=h=>`<div class="sub">${style(h)}</div>`+meter(TX('ชอบบุก'),h.aggr,Math.round(h.aggr*100)+'%')+meter(TX('ชอบต่อลิงก์'),h.linky,Math.round(h.linky*100)+'%');
+
+
+
 const NODE={fight:[TX('ปกติ'),'atk','n'],elite:[TX('หัวหน้า'),'skull','e'],rest:[TX('พัก'),'rest','r'],chest:[TX('ซองฟรี'),'chest','c'],ghost:[TX('มินิบอส'),'ghost','m'],boss:[TX('บอส'),'crown','b']};
 const track=mini=>{if(S.camp)return campHead();if(S.run&&S.run.bd&&S.trial)return'';const run=S.run,cur=run.room,left=6-cur;return`<section class="miles ${mini?'mini':''}"><div class="mhead"><b>${E(ep().t)}</b><span class="sub">${TX("ภารกิจ:")} ${E(ep().goal||'')}</span><span class="sp"></span><span class="mprog">${TX("ห้อง")} ${Math.min(cur+1,7)}/7</span></div>
  <div class="mtrack"><div class="mline"><i style="width:${Math.min(1,cur/6)*100}%"></i></div>${run.path.map((t,i)=>{const fixed=i===0||i===3||i===6,n=t?NODE[t]:null,st=i<cur?'done':i===cur?'on':'next';
   const fe=run.field&&run.field[i];return`<div class="mn ${st} k-${n?n[2]:'q'}"><span class="mc">${n?ICO[n[1]]:'?'}</span>${fe?`<i class="mfe" style="--ec:${ELEM[fe].c}" title="${TX("สนาม")}${ELEM[fe].f}">${ELEM[fe].i}</i>`:''}<small>${n?(S.trial&&t==='chest'?'Power Up':n[0]):TX('เลือกทาง')}</small></div>`}).join('')}</div>
  <div class="mfoot">${left>0?`${TX("อีก")} <b>${left}</b> ${TX("ห้องถึง")} <b class="bossw">${TX("บอส")}</b>`:`<b class="bossw">${TX("ห้องบอส!")}</b> ${TX("สู้ให้สุด")}`} ${TX("· ห้อง 4 คือ")} <b class="minw">${TX("มินิบอส (เอคโค่)")}</b></div></section>`};
-function board(score){const r=R(S.seed||TODAY,50),rows=GP.slice(0,8).map(g=>[g.n,Math.round(500+r()*1600)]);if(score!=null)rows.push([TX('คุณ'),score]);rows.sort((a,b)=>b[1]-a[1]);
- return`<table>${rows.map((x,i)=>`<tr class="${x[0]===TX('คุณ')?'mine':''}"><td><span class="rank">${i+1}</span> ${E(x[0])}</td><td>${x[1].toLocaleString()}</td></tr>`).join('')}</table><div class="note">${TX("อันดับจำลองของด่านนี้")}</div>`}
-const squad=()=>`<div class="squad">${ALLIDS.filter(id=>P.own[id]).map(id=>`<div class="mem" style="--rc:${RAR[CARDS[id].r][1]}">${heroArt(id)}<div><b>${CARDS[id].n}</b> <span class="sub">Lv${lvl(id)} · ${RAR[CARDS[id].r][0]}</span>${bar(xpBar(id),1,'gold')}</div></div>`).join('')}</div>`;
+
+
 /* How to play (TUM 12 Dec, wording doc "หน้าวิธีเล่น"; numbers from the code constants). Gun, Locked ✦ stars and Boost stars are taught when they unlock, not here. */
-const guide=()=>{const en=typeof LANG!=='undefined'&&LANG!=='th',c=(v,t)=>`<b style="color:${v}">${t}</b>`,pc=typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches;
- const L=en?[`<b>Your Turn:</b> ${CTR_T} s, +${EN_BASE} ⚡ (+1 per PERFECT last turn, up to +${EN_PF}; max ${EN_MAX}). Each card costs the ⚡ on its corner.`,
-  `${c('var(--atk)','Red')} = attack · ${c('var(--def)','Blue')} = defend · ${c('var(--sup)','Green')} = support · ${c('#b46cff','Purple ★')} = Boost Star`,
-  `Match the blinking star's colour (<b>ON STAR</b>). Finish the shape for <b>NOVA BLAST!</b>`,
-  `<b>Enemy Turn:</b> parry on the beat. <b>PERFECT</b> = no damage.`,
-  `${c('#ff1a3c','☠ LETHAL!')} = a miss this turn wipes the team. Shield up first.`,
-  `Enemy HP 0 = win · Team HP 0 = lose · Win fast to refill O₂`]
- :[`<b>ตาเรา</b> ${CTR_T} วิ ได้ ⚡ ${EN_BASE} (ปัดป้อง PERFECT ตาก่อนได้เพิ่ม +1 ต่อครั้ง สูงสุด +${EN_PF} · เก็บได้ ${EN_MAX}) ลงการ์ดตาม ⚡ บนมุมการ์ด`,
-  `${c('var(--atk)','แดง')} = โจมตี · ${c('var(--def)','ฟ้า')} = ป้องกัน · ${c('var(--sup)','เขียว')} = สนับสนุน · ${c('#b46cff','ม่วง ★')} = ดาวเสริมพลัง`,
-  `ลงการ์ดสีตรงดาวที่กะพริบ = <b>ตรงดาว</b> ต่อครบรูป = <b>ดาวระเบิด!</b>`,
-  `<b>ตาศัตรู:</b> ปัดป้องให้ทันจังหวะ <b>PERFECT</b> = ไม่โดนเลย`,
-  `${c('#ff1a3c','☠ ท่าอันตราย!')} = ปัดป้องพลาดตานี้ทีมล้ม ตั้งโล่ไว้ก่อน`,
-  `ศัตรู HP หมด = ชนะ · ทีม HP หมด = แพ้ · ชนะเร็วได้ O₂ คืน`];
- const K=en?'<b>Keys:</b> 1–4 / QWER play a card · Space end turn early / parry · U Ultimate · T Double Cast · S Swap · I see how · P/Esc pause':'<b>ปุ่ม:</b> 1–4/QWER ลงการ์ด · Space จบตาก่อน/ปัดป้อง · U ท่าไม้ตาย · T เบิ้ลฟรี · S สลับ · I ดูวิธี · P/Esc หยุด';
- return`<ol class="guide">${L.map(x=>`<li>${x}</li>`).join('')}</ol>${pc?`<p class="sub">${K}</p>`:''}`};
+
 // ----- meta: gacha, deck, daily missions, login -----
 function grant(id){const had=P.own[id]||0;let note;
  if(NOMETA&&had){P.own[id]=had+1;P.mat.scrap+=20;note='Galaxy Coin +20'}else if(had>=STARMAX+1){P.xp[id]=(P.xp[id]||0)+30;note='Galaxy Coin +20';P.mat.scrap+=20}else{P.own[id]=had+1;if(!had)note=TX('เข้าร่วมทีมแล้ว!');else{const a=syncRolls(id),x=a[a.length-1],n=stars(id);note=x.k==='s5'?`★${n} ${TX("กรอบทอง! ท่าไม้ตาย +10%")}`:x.k==='s10'?`${TX("★10 ตื่นรู้! พลังโจมตี +10%")}`:`★${n} ${STN[x.k]} +${x.v}%`}}return{id,note,isNew:!had}}
 // ===== v41 recruit guide: strengths/weaknesses derived from card data + what the current deck lacks =====
-const deckRoles=()=>{const d=deckOk(P.deck)?P.deck:DEF_DECK,n={atk:0,def:0,sup:0};d.forEach(id=>{const c=CARDS[id];if(c&&n[c.role]!=null)n[c.role]++});return n};
-const rNeed=()=>{const n=deckRoles();return n.def<2?'def':n.sup<1?'sup':n.atk<3?'atk':null};
-function rGuide(id){const c=CARDS[id],e=c.e||{},pro=[],con=[];
- if(e.dmg&&e.hits>=3)pro.push(TX('ตีหลายครั้ง เติมเกจมึนเร็ว'));else if(e.dmg>=8)pro.push(TX('ดาเมจต่อครั้งสูง'));else if(e.dmg)pro.push(TX('โจมตีเร็ว ใช้ได้บ่อย'));
- if(e.weak)pro.push(TX('ทำศัตรูอ่อนแรง ลดดาเมจที่เราโดน'));if(e.blk>=9)pro.push(TX('โล่หนามาก รับท่าหนักได้'));else if(e.blk)pro.push(TX('ตั้งโล่กันดาเมจ'));if(e.bash)pro.push(TX('เปลี่ยนโล่เป็นดาเมจ'));
- if(e.heal>=7)pro.push(TX('ฟื้นเลือดเยอะ'));else if(e.heal)pro.push(TX('ฟื้นเลือด'));if(e.buff)pro.push(TX('เพิ่มพลังโจมตีทั้งทีม'));if(e.en)pro.push(TX('เร่งชาร์จการ์ดใบอื่น'));if(e.draw)pro.push(TX('จั่วการ์ดเพิ่ม'));if(e.gun)pro.push(TX('ปืนแรงขึ้น'));
- if(c.r>=3)con.push(TX('ชาร์จนาน')+' '+CHG[c.r]+TX('วิ'));else if(c.r===0)con.push(TX('พลังน้อย เหมาะช่วงแรก'));
- if(c.role==='atk'&&!e.weak)con.push(TX('ไม่ช่วยป้องกัน'));if(c.role==='def')con.push(TX('ไม่ลดเลือดศัตรู'));if(c.role==='sup'&&!e.dmg)con.push(TX('ไม่ทำดาเมจเอง'));
- const need=rNeed()===c.role;return`<div class="rguide">${need?`<span class="rec">${TX('แนะนำ: ทีมยังขาด')}${ROLE[c.role].n}</span><br>`:''}<b class="pro">+</b> ${pro.slice(0,2).join(' · ')||ROLE[c.role].d}${con.length?`<br><b class="con">−</b> ${con.slice(0,2).join(' · ')}`:''}<br><b>${TX('ตรงดาว')}</b> ${linkText(c.lk.e)}</div>`}
-function rHelp(){const n=deckRoles(),need=rNeed();return`<b>${TX('เลือกใครดี?')}</b> ${TX('ทีมที่ดีควรมี')} <b style="color:${ROLE.atk.h}">${ROLE.atk.n} 3-4</b> · <b style="color:${ROLE.def.h}">${ROLE.def.n} 2</b> · <b style="color:${ROLE.sup.h}">${ROLE.sup.n} 1-2</b> ${TX('(เด็ค 8 ใบ)')}<br>${TX('ทีมคุณตอนนี้')}: ${ROLE.atk.n} ${n.atk} · ${ROLE.def.n} ${n.def} · ${ROLE.sup.n} ${n.sup}${need?` → <b>${TX('ควรเพิ่ม')}${ROLE[need].n}</b>`:` → ${TX('สมดุลดีแล้ว เลือกระดับสูงขึ้นหรือธาตุที่ชนะทางบอสดาวถัดไป')}`}<br><span class="sub">${TX('ระดับสูง (SSR/UR) แรงกว่าแต่ชาร์จนานกว่า · ระดับต่ำชาร์จไว ใช้บ่อย')}</span>`}
+
+
+
+
 // ===== v20 recruit terminal (replaces gacha): pick exactly who you want, pay scrap =====
-const SHOPC=[100,250,500,1000],shopCost=id=>(HOARD?300:SHOPC[CARDS[id].r])*((P.own[id]||0)?.6:1)*(dealOn(id)?.5:1)|0;
+const SHOPC=[100,250,500,1000],shopCost=id=>(300)*((P.own[id]||0)?.6:1)*(dealOn(id)?.5:1)|0;
 // Paw-Shop daily deal: one SR+ recruit at -50%, once per day (P.deal = day it was used)
-const dealId=()=>{const pool=IDS.filter(id=>shopOK(id)&&(HOARD||CARDS[id].r>=1)&&!(NOMETA&&P.own[id]));return pool.length?pool[hsh('deal'+TODAY)%pool.length]:null},dealOn=id=>id===dealId()&&P.deal!==TODAY;
+const dealId=()=>{const pool=IDS.filter(id=>shopOK(id)&&!(NOMETA&&P.own[id]));return pool.length?pool[hsh('deal'+TODAY)%pool.length]:null},dealOn=id=>id===dealId()&&P.deal!==TODAY;
 const shopOK=id=>{const c=CARDS[id];if(!c||c.cpt)return false;const bossIds=PLANETS.map(p=>p.boss);return!bossIds.includes(id)||!!P.own[id]};
 function buy(id){if(!shopOK(id)||(NOMETA&&P.own[id])||(P.own[id]||0)>=STARMAX+1){SFX.deny();return}const c=shopCost(id);if((P.mat.scrap||0)<c){SFX.deny();S.msg=TX('Galaxy Coinไม่พอ · ออกภารกิจบนดาวเพื่อเก็บเพิ่ม');render();return hw('deny')}
  const dl=dealOn(id);P.mat.scrap-=c;if(dl)P.deal=TODAY;const g=grant(id);if(g.isNew)g.note=TX('เป็นอิสระแล้ว! กลับมาร่วมทีม');saveP();S.shopRes=g;S.msg=null;(CARDS[id].r>=2?SFX.rare:SFX.card)();render();hw(dl?'deal':'free')}
 // v49 Captain's Log: achievements that pay Stellar Crystals (replaces the 7-day login + daily quests; nothing to do daily)
 const CLOG=[['fw1','ชนะการต่อสู้ครั้งแรก',()=>P.fw||0,1,1],['fw10','ชนะการต่อสู้ 10 ครั้ง',()=>P.fw||0,10,2],['fw50','ชนะการต่อสู้ 50 ครั้ง',()=>P.fw||0,50,3],
  ['pf10','ปัดป้อง PERFECT 10 ครั้ง',()=>(P.lg||{}).perf||0,10,1],['pf100','ปัดป้อง PERFECT 100 ครั้ง',()=>(P.lg||{}).perf||0,100,2],['pf500','ปัดป้อง PERFECT 500 ครั้ง',()=>(P.lg||{}).perf||0,500,3],
- ...(HOARD?[['sn20','ปล่อย SUPERNOVA 20 ครั้ง',()=>(P.lg||{}).nova||0,20,1],['sn200','ปล่อย SUPERNOVA 200 ครั้ง',()=>(P.lg||{}).nova||0,200,2]]/* UI AAA (UI-09): no LINK in Star Hoard */
-  :[['lk20','ต่อ LINK 20 ครั้ง',()=>(P.lg||{}).link||0,20,1],['lk200','ต่อ LINK 200 ครั้ง',()=>(P.lg||{}).link||0,200,2]]),
+ ...([['sn20','ปล่อย SUPERNOVA 20 ครั้ง',()=>(P.lg||{}).nova||0,20,1],['sn200','ปล่อย SUPERNOVA 200 ครั้ง',()=>(P.lg||{}).nova||0,200,2]]),
  ['pl1','เคลียร์ดาวดวงแรก',()=>P.camp.clear.length,1,2],['pl3','เคลียร์ดาว 3 ดวง',()=>P.camp.clear.length,3,3],['pl7','เคลียร์ดาวครบ 7 ดวง',()=>P.camp.clear.length,7,5],
- ['tr1','ผ่าน Trial ครั้งแรก',()=>HOARD?trClrN():Object.keys(P.trw||{}).length,1,1],['tr5','ผ่าน Trial 5 กฎ',()=>HOARD?trClrN():Object.keys(P.trw||{}).length,5,2],
+ ['tr1','ผ่าน Trial ครั้งแรก',()=>trClrN(),1,1],['tr5','ผ่าน Trial 5 กฎ',()=>trClrN(),5,2],
  ['cr12','มีลูกเรือ 12 คน',()=>IDS.filter(id=>P.own[id]).length,12,2],['cr20','มีลูกเรือ 20 คน',()=>IDS.filter(id=>P.own[id]).length,20,3]];
 const clogReady=()=>CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g).length;
 function clogAll(){const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g);if(!rd.length)return SFX.deny&&SFX.deny();P.clog=P.clog||{};let n=0;rd.forEach(x=>{P.clog[x[0]]=1;n+=x[4]});P.mat.cry=(P.mat.cry||0)+n;saveP();SFX.rare();try{FX.bigNum(`+💎${n}`,'gold')}catch(e){}render()}
@@ -4167,11 +3146,11 @@ const CLGEM='<img class="gem clgem" src="art/ui_gem.svg" alt="" draggable="false
 const clogView=()=>{const rd=CLOG.filter(([k,,v,g])=>!(P.clog||{})[k]&&v()>=g),sum=rd.reduce((a,x)=>a+x[4],0);
  return`${backBar("Captain Achievements")}<section class="glass clog clog2"><div class="clhead"><h2>🏆 ${TX('ภารกิจกัปตัน')}</h2><div class="clhave2">${CLGEM}<b>${P.mat.cry||0}</b><small>${TX('มีอยู่')}</small></div></div>
  <div class="clhelp2"><p class="clrule">${TX('ทำภารกิจครบ')} <span class="clarr">→</span> ${TX('กดรับ')} ${CLGEM}<small>${TX('(รับได้ครั้งเดียว)')}</small></p>
- <div class="cluse"><span class="cluse-t">${CLGEM} ${TX('ใช้ทำอะไร?')}</span><span class="clu"><i>❤</i>${TX('ชุบชีวิตทีมตอนแพ้')}<b>${CLGEM}3</b></span><span class="clu">${HOARD?`<i>✦</i>${TX('สุ่ม Power Up ใหม่')}`:`<i>🎴</i>${TX('สุ่มการ์ดรางวัลใหม่')}`}<b>${CLGEM}1</b></span><span class="clu"><i>🏕</i>${TX('สุ่มของที่จุดพักใหม่')}<b>${CLGEM}1</b></span></div>
+ <div class="cluse"><span class="cluse-t">${CLGEM} ${TX('ใช้ทำอะไร?')}</span><span class="clu"><i>❤</i>${TX('ชุบชีวิตทีมตอนแพ้')}<b>${CLGEM}3</b></span><span class="clu">${`<i>✦</i>${TX('สุ่ม Power Up ใหม่')}`}<b>${CLGEM}1</b></span><span class="clu"><i>🏕</i>${TX('สุ่มของที่จุดพักใหม่')}<b>${CLGEM}1</b></span></div>
  <button class="btn gold clall" data-a="clogall" ${rd.length?'':'disabled'}>${rd.length?`${TX('รับทั้งหมด')} <b>+${CLGEM}${sum}</b>`:TX('ยังไม่มีรางวัลให้รับ')}</button></div>
  <div class="clg">${CLOG.map(([k,n,v,g,r])=>{const c=Math.min(g,v()),got=(P.clog||{})[k],ok=c>=g;return`<div class="clr ${got?'got':ok?'ok':''}"><div><b>${TX(n)}</b>${bar(c,g,'gold')}<small class="sub">${c} / ${g}</small></div>${got?`<span class="clgot">✓ ${TX('รับแล้ว')}</span>`:`<button class="btn ${ok?'gold':''} clbtn" data-a="clog" data-k="${k}" ${ok?'':'disabled'}>${ok?`<small>${TX('รับ')}</small>`:''}${CLGEM}<b>${r}</b></button>`}</div>`}).join('')}</div></section>`};
 const statLine=(id,a,b)=>{const x=cardVal(id,a),y=cardVal(id,b),t=[];for(const [k,n] of [['dmg',TX('ดาเมจ')],['blk',TX('โล่')],['heal',TX('ฟื้น')]])if(x[k]!==y[k])t.push(`${n} ${x[k]} → <b>${y[k]}</b>`);return t.join(' · ')};
-const tile=(id,o={})=>{const c=CARDS[id],own=P.own[id]||0;return`<button class="tile r${c.r} ${own?'':'lock'} ${o.cls||''}" style="--rc:${RAR[c.r][1]};--c:${ROLE[c.role].h}${o.sq&&typeof HSQ!=='undefined'?`;--sqc:${HSQ[hSq(id)][0]}`:''}" ${o.attr||''} ${o.dis?'disabled':''}>${heroArt(id)}${EL.badge(c.el,'ont')}${own?starsHTML(id)+armChip(id):''}${own&&!o.noi?`<span class="tinfo" data-a="card" data-id="${id}">i</span>`:''}<span class="tr">${RAR[c.r][0]}</span><span class="tn">${c.n}</span>${o.sq&&typeof hEmb!=='undefined'?`${hEmb(hSq(id),'tsq')}<span class="ts tsqn" style="color:${HSQ[hSq(id)][0]}">${E(TX(HSQ[hSq(id)][1]))}</span>`:''}<span class="ts ${o.sq?'tsq0':''}">${own?`Lv${lvl(id)} · ${ROLE[c.role].n}${o.cnt!=null?` · ${o.cnt}`:''}`:TX('ยังไม่มี')}</span></button>`};
+
 // ----- ARK screen (Paw-Shop layout): ship hotspots, Upgrade Lineup + Upgrade Hub, Hewie's kiosk -----
 const ARKHS={o2:[35,30.6,35,38.8,50],med:[72,26,72,34.2,55],trn:[94,53.4,87.3,61.9,100],slv:[73.2,81,73.2,89.3,55]};// label x,y / icon x,y (% of ship art) / label anchor %
 const BRIc=k=>`<svg class="bri" viewBox="0 0 24 24">${BRI[k]}</svg>`;
@@ -4198,10 +3177,9 @@ title(){const cont=!!(P.camp&&P.camp.open);// v68: text-free cover art + logo an
 bye(){return`<section class="ttl bye"><div class="byebox"><b>${TX('ปิดเกมแล้ว')}</b><p>${TX('บันทึกความคืบหน้าแล้ว · เบราว์เซอร์ไม่อนุญาตให้เกมปิดแท็บเอง กด Ctrl+W (Mac: ⌘+W) หรือปิดแท็บนี้')}</p><button class="btn main" data-a="title">${TX('← กลับเมนูหลัก')}</button></div></section>`},
 intro(){return`<section class="intro"><video id="introv" src="art/title/intro.mp4" playsinline preload="auto"></video><button class="btn intro-snd" data-a="introsnd" hidden>${TX('🔊 แตะเพื่อเปิดเสียง')}</button><button class="btn cr-skip" data-a="introend">${TX('ข้าม ⏭')}</button></section>`},
 home(){const C=P.camp,done=LS.get('ddr3-run-'+TODAY),g=LS.get('ddr3-ghost'),rift=C.clear.length>0;
- const tog=`<label class="toggle"><input type="checkbox" data-a="assist" ${P.assist?'checked':''}> ${TX("โหมดช่วยกดจังหวะ (ได้ GOOD อัตโนมัติ เหมาะกับเล่นบนรถ)")}</label>`;
  if(!C.open)return`<section class="hero"><div class="three">${['neptune','uranus','pluto'].map((i,k)=>`<div class="hp${k}">${heroArt(i)}</div>`).join('')}</div>
  <div class="ep"><small>ARK LUMEN · 2099</small><b>ECHOES OF LUMEN</b><span class="sub">${TX("ยาน ARK LUMEN หายไปในหลุมดำ ลูกเรือ 29 คนกระจายอยู่บนดาว 7 ดวง")}</span>
- <div class="row cta"><button class="btn main big" data-a="opening">${TX("▶ เริ่มการเดินทาง")}</button>${P.tut?'':`<button class="btn" data-a="tut">${TX("บทเรียน Part 1 (1 นาที)")}</button>`}</div>${tog}</div></section>`;
+ <div class="row cta"><button class="btn main big" data-a="opening">${TX("▶ เริ่มการเดินทาง")}</button>${P.tut?'':`<button class="btn" data-a="tut">${TX("บทเรียน Part 1 (1 นาที)")}</button>`}</div></div></section>`;
  return bridge()},
 stars(){const C=P.camp;
  // Star map in UI Guideline style B (TUM OK 19 Dec 2026): full-bleed map, UI only top-left + bottom-right, dark sci-fi navy panels.
@@ -4214,13 +3192,13 @@ stars(){const C=P.camp;
  const btn=(xy,i)=>{if(!PLANETS[i])return'';const{pl,open,ok,cls}=st(i),prv=PLANETS[i-1];
   return`<button class="smb-pl ${cls}" style="left:${xy[0]}%;top:${xy[1]}%;width:${xy[2]}%" data-a="${open?'smsel':'noop'}" data-p="${i}" ${open?'':'disabled'} aria-label="${E(TX(pl.n))}"></button>
   <span class="smb-tag ${cls}" style="left:${xy[3]}%;top:${xy[4]}%;--r:${[-1.5,1.2,-1,1,-1.5,1.4,-1][i]||0}deg"><b>${E(TX(pl.n))}</b><small>${ok?'✓ '+TX('เคลียร์แล้ว'):open?E(TX(pl.sub)):'🔒 '+(pl.lock?TX('เร็วๆ นี้'):prv?TX('เคลียร์')+E(TX(prv.n)).replace(TX('ดาว'),'')+TX('ก่อน'):'')}</small>${ok?'<i class="st">✓</i>':open&&i===nxt?`<i class="st">${TX('ถัดไป!')}</i>`:''}</span>`};
- const{pl,ok}=st(si),ec=ELEM[pl.el]||{n:'',i:'',c:'#7fe9ff'},bs=CARDS[pl.boss],bimg=bs&&heroImg(pl.boss),bon=HOARD?Math.min(2,Math.floor(Math.max(0,VER()-1)/5)):0;
+ const{pl,ok}=st(si),ec=ELEM[pl.el]||{n:'',i:'',c:'#7fe9ff'},bs=CARDS[pl.boss],bimg=bs&&heroImg(pl.boss),bon=Math.min(2,Math.floor(Math.max(0,VER()-1)/5));
  const mis=typeof EXW!=='undefined'&&EXW[pl.id]?TX('สำรวจดาว ปลดผนึก 3 จุด แล้วบุกบอส'):TX('เลือกเส้นทางขึ้นไปหาบอส');
  if(S.smScroll!==si){S.smScroll=si;setTimeout(()=>{const m=document.querySelector('#app .smb-map');if(m&&m.scrollWidth>m.clientWidth+4)m.scrollLeft=m.scrollWidth*SPOS[si][0]/100-m.clientWidth/2},0)}
  return`<section class="smb">${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<div class="smb-map"><div class="smb-in">${SPOS.map(btn).join('')}</div></div>
  <div class="smb-tl"><div class="r1"><button class="smb-back dk" data-a="${S.from==='title'?'title':'home'}">${S.from==='title'?TX('← กลับ'):TX('← ห้องควบคุม')} <kbd>ESC</kbd></button><h1>${TX('แผนที่ดวงดาว')}</h1></div>
- <div class="r2"><span class="pill dk">${TX('หมายเลข 37')} · Version <b>${VER()}</b></span><span class="pill dk">${HOARD?`❤ ${TX('เลือดโบนัส')} <b>+${bon}</b>`:`${TX('ข้อมูลโคลน')} <b>${C.frag}</b>`}</span></div>
- <div class="nv"><img src="art/nova/friendly.webp" alt="" draggable="false"><p class="bx dk"><small>NOVA</small>${TX('ช่วยลูกเรือแล้ว')} ${ALLIDS.filter(id=>P.own[id]).length}/37 ${TX('คน')} · ${HOARD?TX('ตายแล้วกลับมาเป็น Version ถัดไป ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)'):TX('ตายแล้วจะกลับมาเป็นหมายเลขถัดไป')}</p></div></div>
+ <div class="r2"><span class="pill dk">${TX('หมายเลข 37')} · Version <b>${VER()}</b></span><span class="pill dk">${`❤ ${TX('เลือดโบนัส')} <b>+${bon}</b>`}</span></div>
+ <div class="nv"><img src="art/nova/friendly.webp" alt="" draggable="false"><p class="bx dk"><small>NOVA</small>${TX('ช่วยลูกเรือแล้ว')} ${ALLIDS.filter(id=>P.own[id]).length}/37 ${TX('คน')} · ${TX('ตายแล้วกลับมาเป็น Version ถัดไป ทุก 5 ร่าง ช่องเลือด +1 (สูงสุด +2)')}</p></div></div>
  <aside class="smb-br dk" style="--ec:${ec.c};${(()=>{const[x,y,d]=SPOS[si],dy=d*2000/1055;return`--ob:url(${new URL("art/maps/starmap.webp",location.href).href}) ${((x-d/2)/(100-d)*100).toFixed(2)}% ${((y-dy/2)/(100-dy)*100).toFixed(2)}%/${(10000/d).toFixed(1)}% ${(10000/dy).toFixed(1)}%`})()}"><span class="tag2">★ ${TX('ดาวที่')} ${si+1} · ${TX('ธาตุ')}${E(TX(ec.n))} ${ec.i||''}</span>
  <div class="top2"><i class="orb"></i><div><h2>${E(TX(pl.n))}</h2><p>${ok?'✓ '+TX('เคลียร์แล้ว · เล่นซ้ำได้'):E(TX(pl.sub))}</p></div></div>
  <div class="rws">${bs?`<div class="rw2">${bimg?`<img src="${bimg}" alt="" draggable="false">`:'<span class="ic">☠</span>'}<div><small>${TX('บอสของดาว')}</small>${E(TX(bs.n))}</div></div>`:''}${typeof PLMAP!=='undefined'&&PLMAP[pl.id]?`<div class="rw2"><span class="ic">🎵</span><div><small>${TX('ผ่านแล้วได้')}</small>${TX('แผ่นเพลงใหม่')}</div></div>`:''}<div class="rw2 w"><span class="ic">🗺</span><div><small>${TX('ภารกิจ')}</small>${mis}</div></div></div>
@@ -4228,18 +3206,8 @@ stars(){const C=P.camp;
 riftv(){return trialView()},
 clogv(){return clogView()},
 crewv(){return crewView()},
-gun(){const g=gunP(),sc=P.mat.scrap||0,bd=Math.round(.0009*(1+.18*g.pw)*(g.sp>=2?1.3:1)*10000)/100;
- const NI={pw:'<path d="M13 2 5 14h6l-1 8 8-12h-6z"/>',mg:'<path d="M5 9a2 2 0 0 1 4 0v11H5zM10 7a2 2 0 0 1 4 0v13h-4zM15 9a2 2 0 0 1 4 0v11h-4z"/>',sp:'<path d="M12 2 4 9l3 13h10l3-13zm0 4 4 4-2 8h-4l-2-8z"/>'},NC={pw:'#ff6a2e',mg:'#ffc23d',sp:'#4fe6ff'};
- const row=k=>{const [nm,ds,mx]=GUNUP[k],lv=g[k],c=gunCost(k);return`<div class="gup" style="--nc:${NC[k]}"><div class="gi"><b>${nm()} <span class="glv">LV ${lv}/${mx}</span></b><p class="sub">${ds(lv)}</p></div>
- <span class="gnode"><svg viewBox="0 0 24 24" fill="currentColor">${NI[k]}</svg></span><div class="gbarw"><span class="glv">LV ${lv} / ${mx}</span><i class="gbar"><i style="width:${lv/mx*100}%"></i></i></div>
- ${c==null?'<span class="gbtn max">MAX</span>':`<button class="gbtn ${sc>=c?'':'poor'}" data-a="gunup" data-k="${k}" ${sc>=c?'':'disabled'}><b>${TX('อัปเกรด')}</b><span>${bsvg('scrap')} ${c}</span></button>`}</div>`};
- const gunS=`<img src="art/ark/gun_holo.webp" alt="" draggable="false">`;
- return`${backBar(TX('ปืนของผู้บัญชาการ'))}<div class="gunpg"><div class="gtop"><div class="gcap"><div class="gglass"><span class="ggun">${gunS}</span></div><span class="msn-ped"></span></div>
- <div class="ginfo"><h2>${TX('ปืนพก ARK-37')}</h2><p class="sub">${TX('การ์ดโจมตี = กระสุนทอง +3')+' · '+gunHow()+' · '+TX('จุดเรืองแสง ×3')}</p>
- <div class="gstats"><div class="gst" style="--sc:#ff7a3a"><b>${TX('ต่อนัด')}</b><span><em>${bd}%</em> ${TX('ของเลือดศัตรู')}</span></div><div class="gst" style="--sc:#ffc23d"><b>${TX('กระสุน')}</b><span class="big">▮ ${gunMag()}</span></div><div class="gst" style="--sc:#4fe6ff"><b>${TX('วัตถุดิบ')}</b><span>${bsvg('scrap')} ${sc.toLocaleString()} · ${bsvg('cry')} ${P.mat.cry||0}</span></div></div></div></div>
- <section class="gpanel">${['pw','mg','sp'].map(row).join('')}</section></div>`},
-settings(){const tog=`<label class="toggle"><input type="checkbox" data-a="assist" ${P.assist?'checked':''}> ${TX("โหมดช่วยกดจังหวะ (ได้ GOOD อัตโนมัติ เหมาะกับเล่นบนรถ)")}</label><label class="toggle"><input type="checkbox" data-a="slowall" ${P.slowAll?'checked':''}> ${TX('Slow-mo ตอนปัดป้องดาบทุกระดับ (Assist)')}</label>${HOARD?'':`<label class="toggle"><input type="checkbox" data-a="fillr" ${P.fillR?'checked':''}> ${TX('การ์ดใหม่ต่อท้ายทางขวาสุด (แบบเดิม)')}</label><p class="sub" style="margin:.2em 0 .6em 2em">${TX('ปิด (ค่าเริ่มต้น): การ์ดใบใหม่จะเข้ามาแทนที่ช่องของการ์ดที่เพิ่งใช้ ตำแหน่งการ์ดอื่นไม่ขยับ จำปุ่ม Q W E R ได้ง่าย · เปิด: การ์ดที่เหลือเลื่อนไปทางซ้าย แล้วการ์ดใหม่ต่อท้ายทางขวาสุด')}</p>`}`;
- return`${backBar(TX('ตัวเลือกเกม'))}<section class="glass setl"><div class="row"><button class="btn" data-a="fwd" data-t="mus">${P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด')}</button><button class="btn" data-a="fwd" data-t="snd">${P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด')}</button></div>${tog}${HOARD?'':`<h2>${TX('Aura LINK บนการ์ด')}</h2><div class="row">${[['auto',TX('อัตโนมัติ (แนะนำ)')],['on',TX('เปิดตลอด (Normal · ป้าย Assist)')],['off',TX('ปิดทั้งหมด')]].map(([o,t])=>`<button class="btn ${(P.aura==null?'auto':P.aura?'on':'off')===o?'gold':''}" data-a="setaura" data-o="${o}">${t}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('อัตโนมัติ = ดาว 1 ชั้น 1–4 ออร่าเต็ม · ชั้น 5–7 เหลือไอคอนสูตร · หลังจากนั้นปิด ให้ฝึกต่อ LINK เอง (แนะนำเพื่อความสนุก) · เปิดตลอดใช้ได้เฉพาะ Normal และผลจบภารกิจจะมีป้าย Assist')}</p>`}<h2>${TX('บันทึกเกม')}</h2><div class="row"><button class="btn main" data-a="sv_open" data-m="save">💾 ${TX('บันทึกเกม')}</button><button class="btn svld" data-a="sv_open" data-m="load">📂 ${TX('โหลดเกม')}</button>${SVCK?`<button class="btn gold" data-a="sv_resume">▶ ${TX('กลับไปเล่นภารกิจต่อ')}</button>`:''}</div><h2>${TX('การแสดงผล')}</h2><div class="row">${[['auto',TX('อัตโนมัติ')],['portrait',TX('📱 แนวตั้ง (มือถือ)')],['landscape',TX('🖥 แนวนอน (คอม 16:9)')]].map(([o,t])=>`<button class="btn ${(localStorage.getItem('ddr3-orient')||window.__oriDef||'auto')===o?'gold':''}" data-a="setori" data-o="${o}">${t}</button>`).join('')}</div><h2>${TX('คุณภาพกราฟิก')}</h2><div class="row">${[['auto',TX('อัตโนมัติ')],['high',TX('✨ สูง (PC)')],['lite',TX('🔋 ประหยัดแบต')],['low',TX('🐢 ลื่นสุด (เครื่องสเปกต่ำ)')]].map(([o,t])=>`<button class="btn ${(localStorage.getItem('ddr3-gfx')||'auto')===o?'gold':''}" data-a="setgfx" data-o="${o}">${t}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('ตอนนี้ใช้')}: ${({high:TX('✨ สูง (PC)'),lite:TX('🔋 ประหยัดแบต'),low:TX('🐢 ลื่นสุด (เครื่องสเปกต่ำ)')})[window.GFX]||''} · ${TX('ลื่นสุด = 30fps ลดความละเอียดและเอฟเฟกต์ เหมาะกับมือถือที่กระตุก')}</p><h2>${TX('ภาษา')}</h2><div class="row">${Object.keys(typeof LANGS!=='undefined'?LANGS:{}).map(c=>`<button class="btn ${typeof LANG!=='undefined'&&c===LANG?'gold':''}" data-a="setlng" data-l="${c}">${c.toUpperCase()}</button>`).join('')}</div><h2>${TX('วิธีสอนเล่น')}</h2><div class="row">${[['guide',TX('📘 สอนทีละขั้น')],['self',TX('💡 Hint จาก Nova')],['off',TX('🔕 ปิดทั้งหมด')]].map(([o,t])=>`<button class="btn ${tutModeOf()===o?'gold':''}" data-a="tutmode" data-o="${o}">${t}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('ทีละขั้น = หยุดเกมสอนเมื่อเจอระบบใหม่ · Hint = เกมไม่หยุด Nova กระซิบสั้นๆ ที่มุมซ้ายล่าง · บทเรียนทุกบทอยู่ใน 📖 สอนเล่น')}</p><h2>${TX('อื่นๆ')}</h2><div class="row"><button class="btn" data-a="fwd" data-t="hlp">${TX('วิธีเล่น')}</button><button class="btn" data-a="tutlib">${TX('📖 สอนเล่น')}${tutNew()?`<i class="tlnew">${tutNew()}</i>`:''}</button><button class="btn" data-a="tut">${TX('ทวนบทเรียน')}</button><button class="btn" data-a="opening">${TX('ดูบทนำอีกครั้ง')}</button></div>${devStarRow()}<h2>New Game</h2><div class="row"><button class="btn ${S.wipeAsk?'main':''}" style="${S.wipeAsk?'background:#ff2d55;color:#fff':''}" data-a="wipe">${S.wipeAsk?'⚠ '+TX('ยืนยัน: ลบเซฟทั้งหมดและเริ่มใหม่?'):'🗑 New Game / '+TX('ลบเซฟทั้งหมด')}</button>${S.wipeAsk?`<button class="btn" data-a="wipeno">${TX('ยกเลิก')}</button>`:''}</div></section>`},
+settings(){/* 20 Dec 2026 (TUM): the rhythm-assist and slow-mo-parry toggles were removed: they only changed the card-fight QTE */
+ return`${backBar(TX('ตัวเลือกเกม'))}<section class="glass setl"><div class="row"><button class="btn" data-a="fwd" data-t="mus">${P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด')}</button><button class="btn" data-a="fwd" data-t="snd">${P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด')}</button></div>${''}<h2>${TX('บันทึกเกม')}</h2><div class="row"><button class="btn main" data-a="sv_open" data-m="save">💾 ${TX('บันทึกเกม')}</button><button class="btn svld" data-a="sv_open" data-m="load">📂 ${TX('โหลดเกม')}</button>${SVCK?`<button class="btn gold" data-a="sv_resume">▶ ${TX('กลับไปเล่นภารกิจต่อ')}</button>`:''}</div><h2>${TX('การแสดงผล')}</h2><div class="row">${[['auto',TX('อัตโนมัติ')],['portrait',TX('📱 แนวตั้ง (มือถือ)')],['landscape',TX('🖥 แนวนอน (คอม 16:9)')]].map(([o,t])=>`<button class="btn ${(localStorage.getItem('ddr3-orient')||window.__oriDef||'auto')===o?'gold':''}" data-a="setori" data-o="${o}">${t}</button>`).join('')}</div><h2>${TX('คุณภาพกราฟิก')}</h2><div class="row">${[['auto',TX('อัตโนมัติ')],['high',TX('✨ สูง (PC)')],['lite',TX('🔋 ประหยัดแบต')],['low',TX('🐢 ลื่นสุด (เครื่องสเปกต่ำ)')]].map(([o,t])=>`<button class="btn ${(localStorage.getItem('ddr3-gfx')||'auto')===o?'gold':''}" data-a="setgfx" data-o="${o}">${t}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('ตอนนี้ใช้')}: ${({high:TX('✨ สูง (PC)'),lite:TX('🔋 ประหยัดแบต'),low:TX('🐢 ลื่นสุด (เครื่องสเปกต่ำ)')})[window.GFX]||''} · ${TX('ลื่นสุด = 30fps ลดความละเอียดและเอฟเฟกต์ เหมาะกับมือถือที่กระตุก')}</p><h2>${TX('ภาษา')}</h2><div class="row">${Object.keys(typeof LANGS!=='undefined'?LANGS:{}).map(c=>`<button class="btn ${typeof LANG!=='undefined'&&c===LANG?'gold':''}" data-a="setlng" data-l="${c}">${c.toUpperCase()}</button>`).join('')}</div><h2>${TX('วิธีสอนเล่น')}</h2><div class="row">${[['guide',TX('📘 สอนทีละขั้น')],['self',TX('💡 Hint จาก Nova')],['off',TX('🔕 ปิดทั้งหมด')]].map(([o,t])=>`<button class="btn ${tutModeOf()===o?'gold':''}" data-a="tutmode" data-o="${o}">${t}</button>`).join('')}</div><p class="sub" style="margin:.2em 0 .6em">${TX('ทีละขั้น = หยุดเกมสอนเมื่อเจอระบบใหม่ · Hint = เกมไม่หยุด Nova กระซิบสั้นๆ ที่มุมซ้ายล่าง · บทเรียนทุกบทอยู่ใน 📖 สอนเล่น')}</p><h2>${TX('อื่นๆ')}</h2><div class="row"><button class="btn" data-a="fwd" data-t="hlp">${TX('วิธีเล่น')}</button><button class="btn" data-a="tutlib">${TX('📖 สอนเล่น')}${tutNew()?`<i class="tlnew">${tutNew()}</i>`:''}</button><button class="btn" data-a="tut">${TX('ทวนบทเรียน')}</button><button class="btn" data-a="opening">${TX('ดูบทนำอีกครั้ง')}</button></div>${devStarRow()}<h2>New Game</h2><div class="row"><button class="btn ${S.wipeAsk?'main':''}" style="${S.wipeAsk?'background:#ff2d55;color:#fff':''}" data-a="wipe">${S.wipeAsk?'⚠ '+TX('ยืนยัน: ลบเซฟทั้งหมดและเริ่มใหม่?'):'🗑 New Game / '+TX('ลบเซฟทั้งหมด')}</button>${S.wipeAsk?`<button class="btn" data-a="wipeno">${TX('ยกเลิก')}</button>`:''}</div></section>`},
 cmap(){const run=S.run,G=run.G,RH=WIDE2&&innerWidth>=1200&&innerWidth>innerHeight*1.3?Math.max(52,Math.min(76,Math.floor((innerHeight-56)/G.length))):76/* P1 wide map: all 10 floors in one screen */,H=G.length*RH,a=run.at,tr=run.trail.map(x=>x.join(':'));const Y=k=>(G.length-1-k)*RH+RH/2;
  const lines=[];G.forEach((row,k)=>row.forEach((n,j)=>n.nx.forEach(m=>{const on=tr.includes(k+':'+j)&&tr.includes((k+1)+':'+m),go=a&&a[0]===k&&a[1]===j;lines.push(`<line x1="${n.x*100}" y1="${Y(k)}" x2="${G[k+1][m].x*100}" y2="${Y(k+1)}" class="${on?'on':go?'go':''} ${k+2===G.length?'bs':''}"/>`)})));
  return campHead()+`${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}<p class="sub center">${run.train?TX('เขตฝึก 4 ชั้น · จบที่หัวหน้า · ตายในเขตฝึกไม่เสียร่าง'):TX('เลือกเส้นทางขึ้นไปหาบอส')+' · '+o2StepTxt(run)}</p>${run.train?'':o2Fore(run)}${WIDE2?hMapSide(run):''}
@@ -4248,10 +3216,10 @@ cmap(){const run=S.run,G=run.G,RH=WIDE2&&innerWidth>=1200&&innerWidth>innerHeigh
  <div class="row"><button class="btn sm" data-a="cquit">${run.train?TX('ออกจากเขตฝึก'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></div>`},
 cend(){const run=S.run,pl=PLANETS[run.pi],fl=Math.min(run.trail.length,run.G.length),tot=run.G.length||1,first=S.alive&&S.firstClear&&!run.train;
  if(!S.alive)return cendFail(run,pl,fl,tot);
- if(HOARD&&!run.train&&typeof pclView==='function')return pclView(run,pl,fl,tot,first);/* UI-04 dark debrief */
+ if((!run.train)&&typeof pclView==='function')return pclView(run,pl,fl,tot,first);/* UI-04 dark debrief */
  const rows=[['🪐',TX(pl.n),''],['🧭',TX('ชั้นที่ผ่าน'),`${fl}/${tot}`]];
  if(first&&!CARDS[pl.boss].cpt)rows.push(['🤝',`${TX("ลูกเรือกลับมา")} ${CARDS[pl.boss].n}`,'+1']);if(first&&S.newCap)rows.push(['👑',`${TX('กัปตันเข้าร่วมทีม!')} ${CARDS[S.newCap].n}`,'CPT']);if(S.unlMain)rows.push(['🔓',TX('ปลดล็อกระบบใหม่!'),'NEW']);
- if(!S.alive)rows.push(['🧬',TX("ร่างถัดไป"),'Version '+VER()],['❤',TX("ข้อมูลโคลน"),String(P.camp.frag)],['❤️',`HP ${TX("สูงสุด")}`,HOARD?`${hPmax()} ${TX('ช่อง')}`:String(HX*(50+Math.min(20,P.camp.frag*2)))]);
+ if(!S.alive)rows.push(['🧬',TX("ร่างถัดไป"),'Version '+VER()],['❤',TX("ข้อมูลโคลน"),String(P.camp.frag)],['❤️',`HP ${TX("สูงสุด")}`,`${hPmax()} ${TX('ช่อง')}`]);
  const ttl=run.train?(S.alive?'TRAINING CLEAR!':'TRAINING FAILED'):S.alive?'PLANET CLEAR!':'MISSION FAILED';let nxp=S.alive&&!run.train?PLANETS.findIndex((p2,i)=>i>run.pi&&planetOpen(i)&&!P.camp.clear.includes(p2.id)):-1;if(S.alive&&!run.train&&nxp<0&&planetOpen(run.pi+1))nxp=run.pi+1;
  return`${first&&S.newCap&&!S.capShown?capReveal(S.newCap):''}<div class="mcl-wrap ${S.alive?'':'fail'}"><div class="mc-top">${E(TX(pl.n))} · ${TX('ชั้น')} ${fl}/${tot}${astTag()}</div><h2 class="mc-title">${ttl}</h2><div class="mc-grid"><div class="mc-left">
  <section class="mcpan"><h3>${TX("สรุปภารกิจ")}</h3><ul class="mcrows">${rows.map(([i,l,v])=>`<li><span class="mi">${i}</span><span class="ml">${E(l)}</span><b>${E(v)}</b></li>`).join('')}</ul>
@@ -4295,95 +3263,60 @@ story(){const s=S.story,[who,txt]=s.lines[s.i];if(s.voI!==s.i){s.voI=s.i;voPlay(
 map(){const run=S.run,i=run.room,opts=run.opts[i]||[run.path[i]];return track()+`
  <div class="stats"><span>${TX("เลือด")} <b>${run.hp}/${run.max}</b></span><span>${TX("หน่วย")} <b>${run.deck.length}</b> ${TX("ใบ")}</span><span>SYNC <b>${run.sync}%</b></span><span>${TX("คะแนน")} <b class="goldt">${run.score}</b></span></div>
  <h2>${TX("ห้องที่")} ${i+1}: ${opts.length>1?TX('เลือกเส้นทาง'):TX('ประตูเดียว')}</h2>${run.field&&run.field[i]?(fe=>`<div class="fieldnote" style="--ec:${ELEM[fe].c}"><b>${ELEM[fe].i} ${TX("สนาม")}${ELEM[fe].f}</b> ${TX("ตัวละครธาตุ")}${ELEM[fe].n}${TX("แรงขึ้น 10% · ในเด็คคุณมี")} ${run.deck.filter(k=>CARDS[k].el===fe).length} ${TX("ใบ")}</div>`)(run.field[i]):''}<div class="doors">${opts.map(t=>`<button class="door d-${t}" data-a="enter" data-t="${t}"><span class="dico">${ICO[DOORICO[t]]}</span><b>${TY[t][0]}</b><span class="sub">${TY[t][1]}</span></button>`).join('')}</div>`},
-fight(){const {p,foe}=S.f,ghost=!foe.pat,it=intentOf(foe),lth=lethalNext(S.f),tut=tutStep(),full=S.run.sync>=100;
- const st=f=>[f.blk?`<span class="chip blue chblk">${ICO.def} ${f.blk}</span>`:'',f.weak?`<span class="chip">${TX("อ่อนแรง")} ${f.weak}</span>`:'',f.buff?`<span class="chip red">${TX("ทีม +")}${f.buff}</span>`:'',f.charged?`<span class="chip gold">${TX("ชาร์จอยู่")}</span>`:'',f.str?`<span class="chip red">${TX("คลั่ง +")}${f.str}</span>`:''].join(' ');
- let hd=S.isTut?'':track(1);if(!(HUD3&&window.HUD2&&HUD2())&&isFinite(S.f.lim)&&/<div class="o2bar"><i[^>]*><\/i><\/div>/.test(hd)){const rm=Math.max(0,S.f.lim-S.f.time);hd=hd.replace(/<div class="o2bar"><i[^>]*><\/i><\/div>/,`<span class="tlc ${S.f.od?'od':''}"><b class="tli">⏱</b><b id="tlt">${S.f.od?TX('คลั่ง!'):Math.ceil(rm)+TX(' วิ')}</b><span class="tlw"><i id="tlb" style="width:${rm/S.f.lim*100}%"></i></span></span>`)}
- const v2=V2(),v2m=V2M();if(v2||v2m)hd=v2m?v2TopM(S.f):'';
- return hd+`${!v2&&!v2m&&isFinite(S.f.lim)&&!hd.includes('class="tlc')?`<div class="tlim ${S.f.od?'od':''}"><b class="tli">⏱</b><div class="tlw"><i id="tlb" style="width:${Math.max(0,S.f.lim-S.f.time)/S.f.lim*100}%"></i></div><b id="tlt">${S.f.od?TX('คลั่ง!'):Math.ceil(Math.max(0,S.f.lim-S.f.time))+TX(' วิ')}</b></div>`:''}${v2||v2m?'':o2Box()}<div class="fx-l"><div class="zdslot"></div>${v2?v2Wild(S.f):''}${!window.__auto&&!S.isTut?`<div class="encp"><div class="encw-g">${encGauge(S.f)}</div>${encOn(S.f)?`<div class="encw">${encFrame(S.f)}</div>${encLegend()}`:''}</div>`:''}</div>${v2?v2Top(S.f):hudTop(S.f,v2m)}<section class="stagewrap ${foe.stun?'fev':''} ${S.f.ph==='assault'&&!foe.stun?'asl':'ctrph'}" data-keep>${foe.stun?`<div class="fever"><b>${TX('ศัตรูมึน!')}</b><span>${TX("แตะศัตรูรัวๆ")} <b id="fvc">${S.f.taps||0}</b> HIT${S.f.fmax?' · MAX!':` · ${FVMAX} = MAX`}</span></div>`:''}${v2||v2m?'':'<div id="ammoui" class="ammoui" aria-label="ammo"></div>'}<div id="slot" class="slot ${FX.ok?'':'nofx'}">${FX.ok?'':`<div class="fallback">${ghost?heroArt(foe.face,{tint:1}):foeArtHTML(foe.m)}</div>`}</div>
- <div class="sui top"><div class="foest"><div class="row tight">${st(foe)}</div></div>
- ${v2?'':sqOn(S.f)?sqOrd(S.f):`<div class="bubble${lth?' lethal':''}">${lth&&!(P.tips&&P.tips.n_lethal)?(setTimeout(()=>tutShow('lethal'),0),''):''}<span class="blab bl-int">${lth?`☠ ${TX('ท่าอันตราย!')}`:TX('ท่าต่อไปของศัตรู')}</span><span class="intent" style="--c:${it.c}">${it.h}<em class="itm" id="itm"></em></span><span class="isub">${it.t}</span><div class="ftimer ${foe.stun?'stun':''}"><i id="ftb" style="width:${Math.min(1,foe.stun?foe.stunT/STUN:foe.t/(foe.T||6))*100}%"></i></div><span class="ftt" id="ftt"></span></div>`}</div>
- ${S.isTut?`<button class="btn sm tutskipb" data-a="tutskip">${TX('ข้ามบทเรียน ⏭')}</button>`:''}${EL.cur?`<div class="fieldfx" style="--fc:${ELEM[EL.cur].c}"></div><div class="sui fieldbar" style="--ec:${ELEM[EL.cur].c}">${ELEM[EL.cur].i} ${TX("สนาม")}${ELEM[EL.cur].f} ${TX("· ธาตุ")}${ELEM[EL.cur].n} +10%</div>`:''}${p.blk?shWall(p.blk):''}<div class="sui ticker">${S.log.slice(-2).join('<br>')}</div>${S.elPop?`<div class="elpop">${TX("ธาตุชนะทาง")} ${S.elPop}</div>`:''}${S.linkPop?`<div class="linkpop">LINK${S.linkPop>1?' ×'+S.linkPop:''}!</div>`:''}<div class="sui mechips">${S.f.sty&&STY[S.f.sty.k]?(S.f.sty.b?bldChipP(S.f):styChip(S.f.sty)):''}${capId()&&!S.isTut&&UNL().cap&&!v2&&!v2m?`<span class="chip capc" title="${E(capTxt(capId()))}">👑 ${CARDS[capId()].n}</span>`:''}${S.f.sty&&S.f.sty.k==='blitz'&&S.f.mom?`<span class="chip red">MOMENTUM ×${S.f.mom}</span>`:''}${S.f.sty&&S.f.sty.k==='bastion'?`<span class="chip blue">COUNTER ${S.f.cc||0}/3</span>`:''}${st(p)}</div></section>
- ${tut?`<div class="coach tutc ${tut.hl==='.foeinfo'||tut.hl==='#slot'?'bot':''}">${novaAv(tut.m)}<div><small class="tstep">${TX('ขั้น')} ${S.tut+1}/${TUT.length}</small>${tut.t}${tut.next?`<div><button class="btn main sm" data-a="tutnext">${TX('เข้าใจแล้ว')} ▶</button></div>`:''}</div></div>`:''}
- ${v2||v2m?v2Bot(S.f,full):WILD2?hudMid(p,full).replace('<div class="ustat sx sx3">','<div class="ustat sx sx3">'+wildBtn(S.f)):hudMid(p,full)}
- <section class="me hz">${v2||v2m?'':`<div class="enrow"><div class="encw-g">${encGauge(S.f)}</div><small class="enh">${TX('ทิ้งการ์ด')}: ⬇ / R-click +0.5⚡<span class="pckeys"> · <kbd>Space</kbd> ${TX('ท่าไม้ตาย')} · <kbd>F</kbd> ${TX('จบเร็ว')} · <kbd>T</kbd> ${TX('เบิ้ลฟรี')} · <kbd>P</kbd> ${TX('หยุดพัก')}</span></small>${S.f.ph==='counter'&&!foe.stun&&isFinite(S.f.phT)?`<button class="btn sm ctrend" data-a="endctr">${MULT?TX('⚡ ปล่อยพลัง!'):TX('⏩ จบเร็ว +1⚡ รอบหน้า')}<kbd class="pck">F</kbd></button>`:''}</div>${mActRow(S.f,full)}
- <div class="hand fan ${echoSlot(S.f,p)?'h5':''} ${inCounter(S.f)?'':'asl'}">${p.hand.map((id,k)=>cardHTML(id,`data-a="play" data-i="${k}"`,{mod:pmod(p)[id],jam:pjam(p)[id],cost:ecost(p,id),dis:cardDis(p,k,tut),star:foe.stun&&S.f.con&&!S.f.con.done&&S.f.con.ro&&S.f.con.ro[S.f.con.i]===CARDS[id].role,tut:tut&&tut.need===id,go:S.playing===k,chg:p.ch[k]||0,foeEl:foe.el,field:EL.cur,full:(p.ch[k]||0)>=1,zm:h3Match(S.f,id)})).join('')}${echoSlot(S.f,p)}</div>`}
- ${S.les?lesBox():''}${S.revAsk?`<div class="pausebox revbox"><b>${TX('ทีมล้ม!')}</b><p>${TX('ชุบชีวิต HP 50%')} · ${TX('1 ครั้ง/รัน')}<br><small>${TX('มี')} ${GEM}${P.mat.cry}</small></p><button class="btn main big" data-a="revive">${GEM}${REVC} ${TX('ชุบชีวิต')}</button><button class="btn" data-a="giveup">${TX('ยอมแพ้')}</button></div>`:''}${S.paused&&!S.les&&!S.revAsk&&!tutBusy()?`<div class="pausebox"><b>${TX("หยุดชั่วคราว")}</b><button class="btn main big" data-a="pause">${TX("▶ เล่นต่อ")}</button>${qsCan()?`<button class="btn gold big pzqs ${S.qsOk?'ok':''}" data-a="pzsave">${S.qsOk?TX("✓ บันทึกแล้ว"):TX("💾 Quick Save")}</button>`:''}<button class="btn big" data-a="tutlib">${TX('📖 สอนเล่น')}${tutNew()?`<i class="tlnew">${tutNew()}</i>`:''}</button><button class="btn big pzhome" data-a="pzhome">${S.pzq?TX("แตะอีกครั้งเพื่อยืนยัน"):TX("🏠 ออกไปเมนูหลัก")}</button><button class="btn big pzquit" data-a="pzquit">${S.pzx?TX("แตะอีกครั้งเพื่อยืนยัน"):TX("⏏ ออกจากเกม")}</button><small class="pznote">${qsCan()?TX("ออกตอนนี้ระบบบันทึกให้อัตโนมัติ · กด \"เล่นต่อรัน\" ที่ห้องควบคุม (เริ่มไฟต์นี้ใหม่)"):TX("ไฟต์นี้จะไม่นับ")}</small></div>`:''}</section>`},
 reward(){/* UI v2 (TUM-approved Gemini mockup 02-victory-reward.html): left = MVP stage (watermark, quote above the stat ribbon), right = pick 1 of 3 k-cards.
  Hotkeys 1/2/3, S skip, R reroll. Cards size with container queries (css/victory-v2.css), so nothing is measured in JS. */
  const perm=S.rewPerm,rr=S.camp&&!S.free,run=S.run,F=S.f,p=F&&F.p,pl=S.camp&&run&&PLANETS[run.pi];
- const side=(S.rescued?rescueBox(S.rescued):'')+(S.armDrop?`<div class="rescue arm"><span class="aico">${ARMS[S.armDrop.t].i}</span><div><b>${TX("ได้อาวุธจากหัวหน้า!")}</b> ${ARMS[S.armDrop.t].n} ${'★'.repeat(S.armDrop.r+1)} <span class="sub">${S.armDrop.note}</span></div></div>`:'')+(S.gateOk!=null?`<p class="center rwGate"><b>${HOARD?TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10'):S.gateOk?TX('ผ่านประตูเวลา! O₂ +20'):TX('ไม่ทันเวลา ประตูปิดแล้ว')}</b></p>`:'');
+ const side=(S.rescued?rescueBox(S.rescued):'')+(S.armDrop?`<div class="rescue arm"><span class="aico">${ARMS[S.armDrop.t].i}</span><div><b>${TX("ได้อาวุธจากหัวหน้า!")}</b> ${ARMS[S.armDrop.t].n} ${'★'.repeat(S.armDrop.r+1)} <span class="sub">${S.armDrop.note}</span></div></div>`:'')+(S.gateOk!=null?`<p class="center rwGate"><b>${TX(S.gateOk?'ผ่านประตูเวลา! O₂ +25':'ไม่ทันเวลา · O₂ +10')}</b></p>`:'');
  // top telemetry
- const hp=p?Math.max(0,p.hp):run?run.hp:0,hm=p?p.max:run?run.max:1,hsn=HOARD&&hm<=14?hm:10,seg=HOARD&&hm<=14?hp:Math.round(Math.min(1,hp/Math.max(1,hm))*10);
+ const hp=p?Math.max(0,p.hp):run?run.hp:0,hm=p?p.max:run?run.max:1,hsn=(hm<=14)?hm:10,seg=(hm<=14)?hp:Math.round(Math.min(1,hp/Math.max(1,hm))*10);
  const top=S.free||!run?'':`<header class="k-glass vx-top"><div class="vx-tl"><span class="vx-dia" style="color:${pl?ELEM[pl.el].c:'#ff6a2a'}">◆</span><span>${pl?E(String(pl.id).toUpperCase()):E(ep().t)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:Math.min((run.room||0)+1,7)}/${run.G?run.G.length:7}</span><small>${TX('โคลน')} No.37 V${VER()} · ${run.train?TX('เขตฝึกวัตถุดิบ'):(d=>d?TX(d):runD(run).n)({Normal:'ระดับปกติ',Hard:'ระดับยาก',Nightmare:'ระดับฝันร้าย'}[runD(run).n])}</small></div>
-  <div class="vx-tr">${S.camp?`<span>O₂ <b class="em">${Math.min(100,Math.round(run.o2/(run.o2max||100)*100))}%</b>${o2Over(run)?`<em class="o2ov">+${o2Over(run)}</em>`:''}</span>`:''}<div class="vx-hp"><span>${TX('HP ทีม')}</span><div class="k-segs k-segs--em vx-segs">${Array.from({length:hsn},(_,i)=>`<i class="${i<seg?'on':''}"></i>`).join('')}</div><b class="hpn">${hp}/${hm}</b></div>${HOARD?'':`<span>SYNC <b class="cy">${Math.min(100,run.sync||0)}%</b></span>`}</div></header>`;
+  <div class="vx-tr">${S.camp?`<span>O₂ <b class="em">${Math.min(100,Math.round(run.o2/(run.o2max||100)*100))}%</b>${o2Over(run)?`<em class="o2ov">+${o2Over(run)}</em>`:''}</span>`:''}<div class="vx-hp"><span>${TX('HP ทีม')}</span><div class="k-segs k-segs--em vx-segs">${Array.from({length:hsn},(_,i)=>`<i class="${i<seg?'on':''}"></i>`).join('')}</div><b class="hpn">${hp}/${hm}</b></div>${''}</div></header>`;
  // left: MVP stage
  const cap=UNL().cap&&capId(),mvp=(p&&p.lastHero)||cap||'mercury',mc=CARDS[mvp]||{},msrc=heroImg(mvp,{full:1}),st=(p&&p.st)||{};
  const L=S.free?'':`<section class="k-glass k-glass--gold vx-mvp"><div class="vx-wm" aria-hidden="true">VICTORY</div><div class="vx-mh"><div><div class="vx-k">COMBAT CLEARED</div><div class="vx-title">VICTORY</div></div><span class="vx-pill">★ MVP</span></div>
   ${msrc?`<img class="vx-hero" src="${msrc}" alt="" draggable="false">`:`<span class="vx-hero vx-art">${heroArt(mvp)}</span>`}
   <div class="vx-bottom">${side?`<div class="vx-side">${side}</div>`:''}${mc.q?`<div class="vx-quote">“${E(TX(mc.q))}”<small>— ${E(rwName(mvp).toUpperCase())}</small></div>`:''}
-  <div class="k-glass vx-rib">${S.isTut?'':`<div class="vx-cell"><small>RANK</small><b class="gd">${formRank(F)}</b></div>`}${HOARD?'':`<div class="vx-cell"><small>CHAIN</small><b class="cy">${st.link||0}</b></div>`}<div class="vx-cell"><small>TIME</small><b>${F&&(F.time||F.hT)?Math.round(F.time||F.hT)+'s':'-'}</b></div>${S.camp&&S.loot?`<div class="vx-cell"><small>LOOT</small><b class="gd">${GCI}+${S.loot.sc}</b></div>`:''}</div></div></section>`;
+  <div class="k-glass vx-rib">${S.isTut?'':`<div class="vx-cell"><small>RANK</small><b class="gd">${formRank(F)}</b></div>`}${''}<div class="vx-cell"><small>TIME</small><b>${F&&(F.time||F.hT)?Math.round(F.time||F.hT)+'s':'-'}</b></div>${S.camp&&S.loot?`<div class="vx-cell"><small>LOOT</small><b class="gd">${GCI}+${S.loot.sc}</b></div>`:''}</div></div></section>`;
  // right: pick
- if(HOARD)return hRewardView(L,top,side,pl);
- const rec=rwRec(S.rew),tag=perm?`★ <b>${TX('ได้ถาวร')}</b> · ${TX('ใช้ได้ทุกภารกิจ')}`:`⏳ <b>${TX('เฉพาะภารกิจนี้')}</b> · ${TX('ยืมช่วยรบจนจบดาว')}`;
- const cards=S.rew.map((id,i)=>{const c=CARDS[id],h=rwHint(id),rc=['#a4b7d9','#c280ff','#ffd466','#38f2ff','#ff8a3d'][c.r]||'#c280ff',ro={atk:'#ff4468',def:'#38c0ff',sup:'#2cf5ac',buf:'#b975ff'}[c.role]||'#ff4468';
-  return`<div class="vx-col"><div class="vx-syn ${i===rec?'ssr':''}">${i===rec?`★ ${TX('แนะนำ')} · ${h.pill.replace(/^\S+\s/,'')}`:h.pill}</div>
-  <button class="k-card vx-card" data-a="take" data-id="${id}" style="--rar-color:${rc};--role-color:${ro}"><span class="k-card__art">${heroArt(id)}</span><span class="k-card__scrim"></span><span class="k-card__cost">${ccost(id)}</span><span class="k-card__role">${TX(RWROLE[c.role]||ROLE[c.role].n)}</span><span class="k-card__rar">${RAR[c.r][0]}</span>
-  <span class="k-card__body"><span class="k-card__name">${E(rwName(id))}</span><span class="k-card__val">${h.val}</span><span class="k-card__star">★ ${h.star}</span></span></button>
-  <button class="k-cta k-cta--cyan vx-cta" data-a="take" data-id="${id}" data-k="${i+1}"><kbd class="k-kbd k-kbd--solid">${i+1}</kbd><span>${TX('เลือก')} ${E(rwName(id))}</span></button></div>`}).join('');
- const foot=`<footer class="vx-foot"><button class="k-ghost" data-a="skip"><kbd class="k-kbd k-kbd--solid">S</kbd><span>${TX('ข้ามการรับการ์ด')}</span><span class="vx-note">(${TX('เด็คเล็กจั่วตัวหลักไวขึ้น')})</span></button>${rr?`<button class="k-ghost" data-a="reroll" ${(P.mat.cry||0)>=1?'':'disabled'}><kbd class="k-kbd">R</kbd><span>${TX('สุ่มใหม่')} · 1 ${GEM} (${TX('มี')} ${P.mat.cry||0})</span></button>`:''}</footer>`;
- const R=`<section class="k-glass vx-pick"><div class="vx-ph"><div><div class="vx-k">${S.free?'FREE SUPPLY':'STARLIGHT REINFORCEMENT'}</div><h1>${S.free?TX('ซองฟรี!')+' ':''}${perm?TX('หัวหน้าปล่อยตัวลูกเรือ เลือก 1 คนเข้าทีมถาวร'):TX('เลือกกำลังเสริม 1 นายเข้าสู่เด็ค')}</h1></div><div class="vx-tag ${perm?'perm':''}">${tag}</div></div>${S.free&&side?`<div class="vx-side">${side}</div>`:''}<div class="vx-row">${cards}</div>${foot}</section>`;
- return`<div class="vx ${S.free?'free':''}" style="--vbg:url(${new URL('art/bg/'+(pl&&pl.el||'fire')+'.webp',location.href).href})">${top}<main class="vx-grid ${L?'':'noL'}">${L}${R}</main></div>`},
+ {return hRewardView(L,top,side,pl);}},
 
-rest(){const run=S.run,bo=RBOON[S.rb==null?0:S.rb];if(HOARD)return hRestView(run,bo);return track()+`<h2>${TX("จุดพัก")}</h2><div class="row"><button class="btn main big" data-a="heal">${TX("ฟื้นเลือด +")}${Math.round(run.max*.3)}</button><button class="btn gold big" data-a="boon">${bo.i} ${TX(bo.t)}</button>${S.camp?`<button class="btn" data-a="rreroll" ${(P.mat.cry||0)>=1?'':'disabled'}>🔄 ${TX('สุ่มใหม่')} ${GEM}1 <small>(${TX('มี')} ${P.mat.cry||0})</small></button>`:''}</div><h2>${TX('หรือ ทิ้งการ์ดที่ไม่ต้องการใช้ออกจากเด็ค (เพิ่มโอกาสได้การ์ดที่ดี)')}</h2><div class="hand">${run.deck.map((id,k)=>cardHTML(id,`data-a="remove" data-i="${k}"`)).join('')}</div>`},
+rest(){const run=S.run,bo=RBOON[S.rb==null?0:S.rb];{return hRestView(run,bo);}},
 tutdone(){return`<section class="glass tdone"><h2 class="shout clear">${TX('ฝึกเสร็จแล้ว!')}</h2><p class="sub">${TX('สรุปสั้นๆ จำแค่นี้พอ')}</p><ol class="tsum"><li>${TX('🟢 <b>สวนกลับ</b>: ลงการ์ด และกดค้างที่ศัตรูเพื่อยิง')}</li><li>${TX('🔴 <b>ศัตรูบุก</b>: รอวงแดงเข้าวงทอง แล้วปัดป้องตามลูกศร')}</li><li>${TX('<b class="rc-atk">โจมตี</b> = ดาเมจ + กระสุน · <b class="rc-def">ป้องกัน</b> = โล่ · <b class="rc-sup">สนับสนุน</b> = ฮีล/บัฟ')}</li><li>${TX('🔗 <b>ต่อดาว</b>: ลงการ์ดตามสีดาวที่กะพริบ จะสอนตอนเล่นจริง')}</li></ol><p class="sub">${TX('Part 2 (ต่อดาว · ท่าไม้ตาย) และ Part 3 (ศัตรูมึน · หลบ · ท่าพิเศษบอส) จะสอนสั้นๆ ระหว่างภารกิจ เมื่อคุณชนะไปเรื่อยๆ')}</p><div class="row"><button class="btn main big" data-a="tutgo">${TX('ไปห้องควบคุม ▶')}</button></div></section>`},
-end(){const run=S.run;if(HOARD&&typeof trialEndView==='function')return trialEndView(run);/* TUM 16 Dec: Trial result = PLANET CLEAR look */
+end(){const run=S.run;if(typeof trialEndView==='function')return trialEndView(run);/* TUM 16 Dec: Trial result = PLANET CLEAR look */
  const wins=S.report.filter(x=>x.win).length,cleared=S.alive?7:Math.min(7,run.room),crT=S.crG.reduce((a,x)=>a+x[1],0);
  const ico=l=>l.startsWith(TX('ชนะ'))?'⚔️':l.startsWith(TX('เวลา'))?'⏱️':l.startsWith('LINK')?'🔗':l.startsWith('PERFECT')?'✨':l.startsWith(TX('เลือดเหลือ'))?'❤️':'⭐';
 
  return`<div class="mcl-wrap ${S.alive?'':'fail'}"><div class="mc-top">${S.prac?TX('ฝึกซ้อม'):'TRIAL'}${S.trial?' · '+trName(S.trial):''}${S.prac?'':` · ${TX("ห้อง")} ${cleared}/7`}</div><h2 class="mc-title">${S.alive?'MISSION CLEAR!':`${TX("ถอยทัพที่ห้อง")} ${run.room+1}`}</h2><div class="mc-grid"><div class="mc-left">
  <section class="mcpan"><h3>${TX("การให้คะแนน")}</h3><ul class="mcrows">${run.parts.map(([l,v])=>`<li><span class="mi">${ico(l)}</span><span class="ml">${E(l)}</span><b>+${v.toLocaleString()}</b></li>`).join('')}</ul>
  <div class="mcprog"><i style="width:${cleared/7*100}%"></i><img src="art/nova/${S.alive?'happy':'crying'}.webp" alt="" style="left:${cleared/7*100}%"><span>${TX("ห้อง")} ${cleared}/7</span></div>
- <div class="mctot"><span>${TX("รวม")}</span><b>⭐ ${run.score.toLocaleString()}</b></div>${S.trCry?`<div class="mctot sm"><span>${TX(HOARD?'ผ่านกฎนี้ครั้งแรก':'ผ่าน Trial ครั้งแรกของสัปดาห์')}</span><b>${GEM} +${S.trCry}</b></div>`:''}</section>
+ <div class="mctot"><span>${TX("รวม")}</span><b>⭐ ${run.score.toLocaleString()}</b></div>${S.trCry?`<div class="mctot sm"><span>${TX('ผ่านกฎนี้ครั้งแรก')}</span><b>${GEM} +${S.trCry}</b></div>`:''}</section>
  <section class="mcpan"><h3>${TX("รางวัลภารกิจ")}</h3><ul class="mcrows sm">${S.crG.map(([l,v])=>`<li><span class="mi">${GCI}</span><span class="ml">${E(l)}</span><b>${GCI} +${v}</b></li>`).join('')}</ul><div class="mctot sm"><span>${TX("รวม")} <small>(${TX("มีอยู่")} ${(P.mat.scrap||0).toLocaleString()})</small></span><b>${GCI} +${crT.toLocaleString()}</b></div></section></div>
  <div class="mc-right">${S.growth.length?`<section class="mcpan"><h3>${TX("การเติบโตของหน่วย")}</h3><div class="mccards">${S.growth.map(mcCard).join('')}</div></section>`:''}
  <button class="mcnext" data-a="home">▶ ${TX("ภารกิจต่อไป")}</button></div></div>
  </div>`},
-deck(){const d=S.dk;const dpanel=(id,k)=>{if(!id)return`<div class="dpan empty" style="--k:${k}"><span class="dpe">+</span><small class="dpe">${TX('ว่าง')}</small></div>`;const c=CARDS[id],cap=UNL().cap&&capId()===id;
- return`<button class="dpan r${c.r} ${cap?'cap':''}" style="--k:${k};--c:${ROLE[c.role].h};--rc:${RAR[c.r][1]}" data-a="drem" data-i="${k}"><div class="dpi">${focusImg(id,1.3)}</div><i class="dpg"></i><span class="dpr">${RAR[c.r][0]}</span>${cap?'<span class="dpc">👑 CAPTAIN</span>':''}<span class="tinfo" data-a="card" data-id="${id}">i</span><div class="dpn"><small class="dpo">${String(k+1).padStart(2,'0')}</small><b>${E(c.n)}</b><small>Lv${lvl(id)} · ${ROLE[c.role].n}</small></div></button>`};const capBox=()=>{const c=capId();return`<section class="glass capbox ${S.capPick?'pick':''}"><div class="capl">${c?tile(c,{cls:'capt'}):`<div class="tile empty">👑</div>`}</div><div class="capr"><b>👑 ${TX('กัปตัน')}${c?` · ${CARDS[c].n}`:''}</b><p class="sub">${c?`${TX('ท่าไม้ตาย')}: <b>${CARDS[c].sk}</b><br>${capTxt(c)}`:TX('ยังไม่ได้เลือกกัปตัน')}</p><p class="sub capnote">${TX('กัปตันไม่ลงมาในมือ แต่เป็นเจ้าของท่าไม้ตายและให้สกิลพิเศษทั้งทีม')}</p><button class="btn sm ${S.capPick?'gold':''}" data-a="cappick">${S.capPick?TX('แตะการ์ดในคลังด้านล่างเพื่อเลือก'):TX('👑 เปลี่ยนกัปตัน')}</button></div></section>`};const cnt=id=>d.filter(x=>x===id).length;const RIC={atk:'⚔',def:'⛨',sup:'✚'},SL=[[33.8,80.1,56.2,8.2,1],[66.5,80.1,56.2,8.2,1],[25.1,72.9,50.5,7.4,1],[75.4,72.9,50.5,7.4,1],[32.6,62.5,43.6,6.2,0],[67.7,62.5,43.6,6.2,0],[40.3,58.6,40.6,5.8,0],[60,58.6,40.6,5.8,0]];
- const capsule=(id,k)=>{const [x,by,ty,w,f]=SL[k],pos=`left:${x}%;top:${ty}%;width:${w}%;height:${by-ty}%`,tg=f?`left:${x}%;top:${by+.8}%`:`left:${x}%;bottom:${100-ty+(k<6?10:1)}%`;if(!id)return`<div class="tcap empty ${f?'fr':'bk'} ${S.dFlash===k?'tnew':''}" style="${pos}"><span class="tpl">+</span></div><span class="ttag empty ${f?'fr':'bk'}" style="${tg}">${TX('ว่าง')}</span>`;const c=CARDS[id],src=heroImg(id,{full:1});
- return`<button class="tcap ${f?'fr':'bk'} r${c.r} ${S.dSel===k?'tsel':''} ${S.dFlash===k?'tnew':''}" style="${pos};--c:${ROLE[c.role].h};--k:${k}" data-a="drem" data-i="${k}">${S.dSel===k?'<b class="tselb">🔁</b>':''}${src?`<img src="${src}" alt="" draggable="false">`:heroArt(id)}<i class="tro">${RIC[c.role]}</i></button><span class="ttag ${f?'fr':'bk'}" style="${tg};--c:${ROLE[c.role].h};--rc:${RAR[c.r][1]}"><b>${E(c.n)}</b><small>${S.dkWhy&&AUTOWHY[id]?E(AUTOWHY[id]):ROLE[c.role].n}</small><i class="tri">${RIC[c.role]}</i><span class="tinfo" data-a="card" data-id="${id}">i</span></span>`};
- const cid=UNL().cap?capId():null,cs=cid&&heroImg(cid,{full:1});
- return`${backBar(TX('ลูกเรือ'))}<div class="tteam"><div class="tsw"><div class="tstage">${Array.from({length:8},(_,k)=>capsule(d[k],k)).join('')}
- ${cid?`<button class="tcpt ${S.capNew?'tnew':''}" data-a="cappick"><span class="tcb">⚡ CAPTAIN</span><i class="tcau"></i>${cs?`<img src="${cs}" alt="" draggable="false">`:heroArt(cid)}${Array.from({length:12},(_,k)=>`<i class="tcsp" style="--x:${8+(k*37)%84}%;--b:${6+(k*53)%80}%;--s:${10+(k%4)*5}px;--d:${(k*.19).toFixed(2)}s"></i>`).join('')}</button>`:`<div class="tcpt lock"><span class="tcb">${UNL().cap?'👑 '+TX('ยังไม่มีกัปตัน'):'🔒 CAPTAIN'}</span></div>`}</div></div>
- <div class="tui"><div class="thead"><h2>${TX("จัดเด็ค (")}${d.length}/8)</h2><div class="tlg"><span style="--c:${ROLE.atk.h}"><i>${RIC.atk}</i>${ROLE.atk.n}</span><span style="--c:${ROLE.def.h}"><i>${RIC.def}</i>${ROLE.def.n}</span><span style="--c:${ROLE.sup.h}"><i>${RIC.sup}</i>${ROLE.sup.n}</span></div></div>
- <div class="tright">${BUILDS&&bldOpen()?bldSel():`<div class="tbtns"><small class="sub">${TX("จัดอัตโนมัติ")}</small><button class="btn gold" data-a="dauto" data-m="bal">⚖ ${TX("สมดุล")}</button><button class="btn" data-a="dauto" data-m="atk">⚔ ${TX("เน้นบุก")}</button><button class="btn" data-a="dauto" data-m="def">🛡 ${TX("เน้นอึด")}</button>${S.dkPrev?`<button class="btn sm" data-a="dundo">${TX("↩ ย้อนกลับ")}</button>`:''}</div>`}
- ${UNL().cap?`<section class="tcmd ${S.capPick?'pick':''}"><div class="tch">Captain Command</div>${cid?`<div class="tsk"><span class="tski">${heroArt(cid)}</span><div><small>${TX('ท่าไม้ตาย')}</small><b>${E(CARDS[cid].sk)}</b></div></div><p>${capTxt(cid)}</p>`:`<p>${TX('ยังไม่ได้เลือกกัปตัน')}</p>`}<p class="tcn">${TX('กัปตันไม่ลงมาในมือ แต่เป็นเจ้าของท่าไม้ตายและให้สกิลพิเศษทั้งทีม')}</p><button class="btn sm ${S.capPick?'gold':''}" data-a="cappick">${S.capPick?TX('แตะการ์ดในคลังด้านล่างเพื่อเลือก'):TX('👑 เปลี่ยนกัปตัน')}</button></section>`:`<p class="sub lockl tcmd">🔒 ${TX('การ์ดกัปตันปลดล็อกเมื่อเคลียร์ดาวอิกนิส')}</p>`}</div></div></div>
- ${S.dkNote?`<p class="toastm">${S.dkNote}</p>`:''}<ol class="dguide"><li class="${S.dSel==null&&!S.capPick?'on':''}">${TX('แตะลูกเรือบนยาน (หรือกัปตัน) ที่อยากเปลี่ยน')}</li><li class="${S.dSel!=null||S.capPick?'on':''}">${TX('แตะการ์ดในคลังด้านล่าง เพื่อสลับเข้าไปแทน')}</li><li class="${d.length===8&&S.dSel==null&&!S.capPick?'on':''}">${TX('กด บันทึกเด็ค')}</li></ol><p class="sub dphint">${TX('แตะ i เพื่อดูรายละเอียด · ช่วยลูกเรือคนเดิมซ้ำจะได้ดาว (สูงสุด ★10)')}</p>
- <div class="row"><button class="btn main big" data-a="dsave" ${d.length===8?'':'disabled'}>${TX("บันทึกเด็ค")}</button><button class="btn" data-a="home">${TX("กลับ")}</button>${S.msg?`<span class="sub">${E(S.msg)}</span>`:''}</div>
- ${S.dSel!=null&&d[S.dSel]?`<div class="dbar"><span class="dbi">${heroArt(d[S.dSel])}</span><div><b>🔁 ${TX('กำลังเปลี่ยน')} ${E(CARDS[d[S.dSel]].n)}</b><small>${TX('แตะการ์ดในคลังด้านล่าง เพื่อสลับเข้าไปแทน')} ⬇</small></div><button class="btn sm" data-a="dout">${TX('นำออก')}</button><button class="btn sm" data-a="dcancel">✕</button></div>`:S.capPick?`<div class="dbar cap"><span class="dbi">👑</span><div><b>${TX('เลือกกัปตันคนใหม่')}</b><small>${TX('แตะการ์ดในคลังด้านล่าง (เฉพาะที่มีแล้ว)')} ⬇</small></div><button class="btn sm" data-a="cappick">✕</button></div>`:''}
- <h2 id="dcoll">${S.capPick?TX('👑 แตะเพื่อตั้งเป็นกัปตัน'):S.dSel!=null?TX('🔁 แตะเพื่อสลับเข้าเด็ค'):TX("คลังการ์ด (แตะเพื่อใส่เด็ค)")}</h2><div class="coll ${S.capPick?'cappk':''} ${S.dSel!=null?'swpk':''}">${ALLIDS.slice().sort((a,b)=>(P.own[b]?1:0)-(P.own[a]?1:0)||bp(b)-bp(a)).map(id=>tile(id,{attr:`data-a="dadd" data-id="${id}"`,cls:(cnt(id)?'used ':'')+(S.capPick?(P.own[id]?'pk':'dim'):!P.own[id]||(d.length>=8&&S.dSel==null)||cnt(id)>=deckLim(id)?'dim':'pk'),cnt:P.own[id]&&cnt(id)?TX('อยู่ในเด็ค'):null})).join('')}</div>`},
 card(){const id=S.cid,c=CARDS[id],st=cardStats(id),n=stars(id),rl=P.rolls[id]||[],fav=favArm(id),cur=P.eq[id],keys=Object.keys(P.arms).sort((a,b)=>armVal(b,id)-armVal(a,id));
  return`<div class="row"><button class="btn sm" data-a="${S.back||'deck'}">${TX("← กลับ")}</button><h2>${c.n}</h2>${NOMETA?'':`<span class="bpchip">BP <b>${bp(id).toLocaleString()}</b></span>`}</div>
  <section class="glass cdet"><div class="cdl">${cardHTML(id,'')}</div><div class="cdr">${NOMETA?`<p class="sub">${effText(cardVal(id,1))}</p>`:`<div class="starrow">${Array.from({length:10},(_,k)=>`<i class="${k<n?'on':''} ${k===4||k===9?'big':''}">★</i>`).join('')}</div><p class="sub">${TX("ดาว")} ${n}${TX("/10 · ได้การ์ดซ้ำอีก")} ${Math.max(0,10-n)} ${TX("ใบจะเต็ม · ทุกดาวพลังโจมตี +4% · ดาว 5 กรอบทองและท่าไม้ตาย +10% · ดาว 10 ตื่นรู้ พลังโจมตี +10%")}</p>
  <table class="stt">${Array.from({length:n},(_,k)=>({k:k===4?'s5':k===9?'s10':'atk',v:4})).map((x,k)=>`<tr><td>★${k+1}</td><td>${x.k==='s5'?TX('กรอบทอง · ท่าไม้ตาย +10%'):x.k==='s10'?TX('ตื่นรู้ · พลังโจมตี +10%'):`${STN[x.k]} +${x.v}%`}</td></tr>`).join('')||TX('<tr><td colspan=2 class="sub">ยังไม่มีดาว</td></tr>')}</table>
  <h3>${TX("ค่าพลังรวม")}</h3><div class="sttags">${['atk','crc','crd','chg','lnk'].map(k=>`<span class="chip">${STN[k]} +${Math.round(st[k]*1000)/10}%</span>`).join('')}</div>`}</div></section>
  ${NOMETA?'':`<section class="glass"><h2>${TX("อุปกรณ์")}</h2><p class="sub">${TX("อาวุธ เกราะ และแกนพลังงานอัปเกรดได้ที่ยาน ARK")} · ${ARMS[fav].i} ${ARMS[fav].n} +${(P.gear[id]||{}).w||0}</p>${UNL().ark?`<button class="btn gold" data-a="ark">${TX("ไปยาน ARK")}</button>`:''}</section>`}`},
+/* Paw-Shop: redeem crew (live: Control Room menu 'ไถ่ตัว' and the ARK daily deal) */
 shop(){const f=S.sf||'all',r=S.shopRes,ids=IDS.filter(id=>shopOK(id)&&(f==='all'||(f==='new'?!P.own[id]:CARDS[id].role===f))).sort((a,b)=>dealOn(b)-dealOn(a)||(P.own[a]?1:0)-(P.own[b]?1:0)||CARDS[a].r-CARDS[b].r||shopCost(a)-shopCost(b));
  const fb=(k,t)=>`<button class="btn sm ${f===k?'on':''}" data-a="sfilt" data-f="${k}">${t}</button>`;
  return`${backBar(TX('ไถ่ตัวลูกเรือ'))}<section class="glass pawv pawtop">${pawShop()}</section><section class="glass shopv"><div class="row"><h2>${TX('ไถ่ตัวลูกเรือ')}</h2><span class="sp"></span><span class="chip gold">${GCI} ${(P.mat.scrap||0).toLocaleString()}</span></div>
  <p class="sub">${TX('ลูกเรือของเราถูกโจรอวกาศจับไปขายเป็นทาส ใช้Galaxy Coinไถ่ตัวให้เป็นอิสระ แล้วเธอจะกลับมาร่วมทีม · บางคนไม่ได้ถูกจับหรอก แค่หลงความน่ารักของ Hewie จนไม่ยอมกลับยาน · ลูกเรือระดับบอสต้องช่วยบนดาวก่อน · กัปตัน CPT ได้จากการเคลียร์ดาวเท่านั้น')}</p>
- ${HOARD?'':`<div class="rhelp">${rHelp()}</div>`}<div class="row sfil">${fb('all',TX('ทั้งหมด'))}${fb('new',TX('ยังไม่มี'))}${HOARD?'':`${fb('atk',ICO.atk+ROLE.atk.n)}${fb('def',ICO.def+ROLE.def.n)}${fb('sup',ICO.sup+ROLE.sup.n)}`}</div>
+ <div class="row sfil">${fb('all',TX('ทั้งหมด'))}${fb('new',TX('ยังไม่มี'))}</div>
  ${r?`<div class="shopres"><div class="srart">${heroArt(r.id)}</div><div><b>${E(CARDS[r.id].n)}</b> <span class="chip gold">${E(r.note)}</span></div></div>`:''}
- <div class="shopg">${ids.map(id=>{const c=shopCost(id),mx=NOMETA?!!P.own[id]:(P.own[id]||0)>=STARMAX+1,can=(P.mat.scrap||0)>=c&&!mx;return`<div class="shopi ${dealOn(id)?'deal':''}">${dealOn(id)?'<span class="dribbon">-50%</span>':''}${tile(id,{sq:1})}${HOARD?(()=>{const p=hPow(id);return p?`<div class="rguide hsk">${hPowTag(p)}<small>${E(p.d)}</small></div>`:''})():rGuide(id)}<button class="btn sm ${can?'main':''}" data-a="buy" data-id="${id}" ${can?'':'disabled'}>${mx?(NOMETA?TX('อยู่ในทีมแล้ว ✓'):TX('ดาวเต็ม')):`${P.own[id]?'★+1':TX('ไถ่ตัว')} · ${GCI}${c.toLocaleString()}`}</button></div>`}).join('')}</div></section>`},
-help(){if(HOARD)return hHelpView();return`<section class="glass"><h2>${TX("วิธีเล่นใน 30 วินาที")}</h2>${guide()}<h2>${TX("ธาตุ")}</h2>${EL.chart()}<p class="sub">${TX("ไม่ชอบกดจังหวะ? เปิด")} "${TX("โหมดช่วยกดจังหวะ")}" ${TX("ในหน้าแรก")}</p><div class="row"><button class="btn main" data-a="closehelp">${TX("ปิด")}</button></div></section>`}};
+ <div class="shopg">${ids.map(id=>{const c=shopCost(id),mx=NOMETA?!!P.own[id]:(P.own[id]||0)>=STARMAX+1,can=(P.mat.scrap||0)>=c&&!mx;return`<div class="shopi ${dealOn(id)?'deal':''}">${dealOn(id)?'<span class="dribbon">-50%</span>':''}${tile(id,{sq:1})}${(()=>{const p=hPow(id);return p?`<div class="rguide hsk">${hPowTag(p)}<small>${E(p.d)}</small></div>`:''})()}<button class="btn sm ${can?'main':''}" data-a="buy" data-id="${id}" ${can?'':'disabled'}>${mx?(NOMETA?TX('อยู่ในทีมแล้ว ✓'):TX('ดาวเต็ม')):`${P.own[id]?'★+1':TX('ไถ่ตัว')} · ${GCI}${c.toLocaleString()}`}</button></div>`}).join('')}</div></section>`},
+help(){{return hHelpView();}}};
 // ----- v16 intro video: NEW GAME's click is the gesture that lets it play with sound; if the browser still blocks it, play muted + offer a tap -----
-function introRun(){try{if(!P.mute&&!introRun.vo){introRun.vo=new Audio('audio/vo/crawl_en.mp3?v=20261207c');introRun.vo.preload='auto';introRun.vo.load()}}catch(e){}/* warm the crawl voice while the intro video plays */const v=document.querySelector&&document.querySelector('#introv');if(!v||window.__auto)return act('introend');
+function introRun(){try{if(!P.mute&&!introRun.vo){introRun.vo=new Audio('audio/vo/crawl_en.mp3?v=20261207c');introRun.vo.preload='auto';introRun.vo.load()}}catch(e){}/* warm the crawl voice while the intro video plays */const v=document.querySelector&&document.querySelector('#introv');if(!v)return act('introend');
  v.muted=!!P.mute;v.onended=v.onerror=()=>act('introend');const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>act('introend'));const b=document.querySelector('#app .intro-snd');if(b&&!P.mute)b.hidden=false})}
 function introStop(){const v=document.querySelector&&document.querySelector('#introv');if(v){v.onended=v.onerror=null;v.pause();v.removeAttribute('src');v.load()}}
 // ----- v15 opening crawl: size the scroll to the text, then hand over to the story -----
 function fadeAu(a,step){if(!a)return;let v=auGet(a);const t=setInterval(()=>{v-=step||.05;if(v<=0){clearInterval(t);try{a.pause()}catch(e){}}else try{auLvl(a,v)}catch(e){clearInterval(t)}},50)}
 function crawlStop(){clearTimeout(crawlRun.t);try{const au=crawlRun.au;if(au){crawlRun.au=null;au.onloadedmetadata=au.onerror=null;au.pause();au.removeAttribute('src');au.load()}const bg=crawlRun.bg;if(bg){crawlRun.bg=null;fadeAu(bg,.02)}}catch(e){}}
-function crawlRun(){crawlStop();crawlRun.on=1;const el=document.querySelector&&document.querySelector('#app .cr-text');if(!el||window.__auto){crawlRun.t=setTimeout(()=>act('crawlend'),window.__auto?10:0);return}
+function crawlRun(){crawlStop();crawlRun.on=1;const el=document.querySelector&&document.querySelector('#app .cr-text');if(!el){crawlRun.t=setTimeout(()=>act('crawlend'),0);return}
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,h=el.offsetHeight,vh=innerHeight,dist=h+vh*1.35,endD=h+vh*.45;
  // #1 tighter ending: cut to NOVA as soon as the last line reaches the upper screen; the English NOVA voiceover sets the pace when sound is on
  const go=voDur=>{const sp=voDur?endD/Math.max(20,voDur-5.4):34,dur=Math.max(30,dist/sp),endT=voDur?voDur+.8:5+endD/sp+1.2;el.style.setProperty('--cr-d',(-dist)+'px');el.style.animationDuration=dur+'s';clearTimeout(crawlRun.t);crawlRun.t=setTimeout(()=>{const c=document.querySelector('#app .crawl');if(c)c.classList.add('out');setTimeout(()=>act('crawlend'),600)},rm?60000:endT*1000)};
@@ -4399,7 +3332,7 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
   const v=.025+Math.random()*.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+3.2);o.connect(g);o2.connect(g);g.connect(dl);g.connect(bus);o.start(t);o2.start(t);o.stop(t+3.3);o2.stop(t+3.3)}
  function tick(){if(!AC||!bus)return;const t=AC.currentTime;while(nextC<t+1.2){const[r,v]=CH[ci++%4];pad(nextC,r,v);nextC+=8}
   while(nextB<t+1.2){bell(nextB);nextB+=1.6+Math.random()*3.4}}
- const want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__mpOn&&!window.__alertOn&&!window.__auto;
+ const want=()=>(gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__mpOn&&!window.__alertOn);
  return{playing:()=>!!timer,start(){if(timer||!want())return;const a=ac();if(!a)return;
    bus=a.createGain();bus.gain.value=0;bus.gain.linearRampToValueAtTime(.5,a.currentTime+3);bus.connect(a.destination);
    lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=4;lp.connect(bus);
@@ -4410,13 +3343,13 @@ const AMB=(()=>{let bus=null,lp=null,dl=null,lfo=null,timer=null,nextC=0,nextB=0
   sync(){want()?this.start():this.stop()}}})();
 /* TUM 15 Dec: Auto Dialog = story lines move on by themselves once the text is fully typed and the voice line (if any) has ended,
    after a short read pause that grows with the line length. Choice lines ('?') always wait for the player. Saved in P.autoDlg. */
-function sAutoT(){if(!P.autoDlg||window.__auto||S.screen!=='story'||!S.story){sAutoT.k='';return}const s=S.story,ln=s.lines[s.i];if(!ln||ln[0]==='?'){sAutoT.k='';return}
+function sAutoT(){if((!P.autoDlg)||S.screen!=='story'||!S.story){sAutoT.k='';return}const s=S.story,ln=s.lines[s.i];if(!ln||ln[0]==='?'){sAutoT.k='';return}
  const au=voPlay.au,talking=au&&!au.ended&&!au.paused;if(typeOn.busy||talking){sAutoT.k='';return}
  const k=s.i+'|'+s.lines.length;if(sAutoT.k!==k){sAutoT.k=k;/* TUM 15 Dec: voiced lines flow on almost at once (0.35 s); silent lines get a short read pause */sAutoT.at=performance.now()+(au&&au.ended?350:Math.min(1600,450+String(TX(ln[1])).length*14));return}
  if(performance.now()>=sAutoT.at){sAutoT.k='';act('snext',{})}}
 if(typeof setInterval!=='undefined')setInterval(sAutoT,150);
 // ----- typewriter story text with retro blips -----
-function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||typeof document==='undefined'||!document.querySelector)return;const el=document.querySelector('#app .vnbox p');if(!el)return;
+function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if((typeof document==='undefined')||!document.querySelector)return;const el=document.querySelector('#app .vnbox p');if(!el)return;
  const full=el.textContent,seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(full)].map(x=>x.segment):[...full];
  const who=S.story&&S.story.lines[S.story.i]&&S.story.lines[S.story.i][0],pf=who===SYS?330:who==='nex'?160:who===NOVA?1250:620+((hsh(String(who))%5)*55),wf=who==='nex'?'sawtooth':who===SYS?'triangle':'square';
  let k=0;el.textContent='';el.classList.add('typing');typeOn.busy=true;
@@ -4425,7 +3358,7 @@ function typeOn(){clearInterval(typeOn.t);typeOn.busy=false;if(window.__auto||ty
 /* TUM 15 Dec: rescue box on the victory screen. The captain's line types on with the same blips as unvoiced story dialogue,
    the Truth Shard "decodes" from scrambled glyphs with a soft scan sound, then NOVA's hint fades in. Tap the box to show it all.
    Only on the first paint of a rescue (.rs-in); stops by itself when the box leaves the screen (card picked). */
-function rsType(){clearInterval(rsType.t);const box=typeof document!=='undefined'&&document.querySelector&&document.querySelector('#app .rescue.rs-in');if(!box||window.__auto)return;
+function rsType(){clearInterval(rsType.t);const box=typeof document!=='undefined'&&document.querySelector&&document.querySelector('#app .rescue.rs-in');if(!box)return;
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const segs=t=>typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];
  const rows=[...box.querySelectorAll(':scope>div>div')];if(!rows.length)return;
@@ -4492,22 +3425,12 @@ VIEWS.slots=function(){const q=S.svq,m=S.svm,AT=LS.get('ddr3-autot'),md=S.svmode
   ${k?ask(i,k):m===i?`<div class="svmenu">${SV&&LD?`<button class="btn sm main" data-a="sv_save" data-i="${i}">💾 ${TX('บันทึกทับ')}</button>`:''}<button class="btn sm" data-a="sv_exp" data-i="${i}">⬇ ${TX('ส่งออกไฟล์')}</button><button class="btn sm" data-a="sv_imp" data-i="${i}">⬆ ${TX('นำเข้าไฟล์')}</button><button class="btn sm" data-a="sv_del" data-i="${i}">🗑 ${TX('ลบ')}</button></div>`:''}</div>`)}
  return`<div class="bkbar svbar"><button class="btn sm" data-a="sv_back">${TX('← กลับ')}</button><b>${md==='save'?TX('บันทึกเกม'):md==='load'?TX('โหลดเกม'):TX('บันทึก / โหลดเกม')}</b></div><section class="svl">${S.msg?`<div class="toastm">${E(S.msg)}</div>`:''}${top}<h3 class="svh3">MANUAL SAVES</h3>${rows.join('')}<p class="sub">${SVCK?TX('กำลังอยู่ในภารกิจ: เซฟจะเก็บจุดเริ่มห้องปัจจุบัน · '):''}${TX('แต่ละ Slot เก็บแยกกันในเบราว์เซอร์นี้ · กดเฟืองเพื่อส่งออกเป็นไฟล์ .json')}</p></section>`};
 // #4 tutorial: draw a glowing arrow from NOVA's box to the highlighted thing, with a "tap here" tag, kept in place every frame
-function tutArrow(){const t=S.screen==='fight'&&S.isTut&&!S.help?tutStep():null;let sv=document.getElementById('tutar');
- if(!t||!t.hl||!document.body){if(sv)sv.remove();const tg0=document.getElementById('tutag');if(tg0)tg0.remove();cancelAnimationFrame(tutArrow.r);return}
- if(!sv){sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.id='tutar';sv.innerHTML='<defs><marker id="tah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker></defs><path class="tal0"/><path class="tal" marker-end="url(#tah)"/><circle class="tar" r="10"/>';document.body.appendChild(sv);const tg=document.createElement('div');tg.id='tutag';document.body.appendChild(tg)}
- const tag=document.getElementById('tutag'),txt=t.hl.includes('tutpick')?TX('👆 แตะการ์ดใบนี้!'):t.hl==='#slot'?TX('👆 ตรงนี้!'):t.hl==='.sync'?TX('👆 ปุ่มท่าไม้ตายอยู่ตรงนี้'):TX('👀 ดูตรงนี้');if(tag.textContent!==txt)tag.textContent=txt;
- cancelAnimationFrame(tutArrow.r);const step=()=>{const el=document.querySelector('#app .tuthl'),co=document.querySelector('#app .coach.tutc');const sv2=document.getElementById('tutar');if(!sv2)return;
-  if(!el||!co){sv2.style.display='none';tag.style.display='none';tutArrow.r=requestAnimationFrame(step);return}sv2.style.display='';tag.style.display='';
-  const a=co.getBoundingClientRect(),b=el.getBoundingClientRect(),down=b.top+b.height/2>a.top+a.height/2;
-  const x0=Math.min(a.right-30,Math.max(a.left+30,b.left+b.width/2)),y0=down?a.bottom+2:a.top-2,x1=b.left+b.width/2,y1=down?b.top-8:b.bottom+8,cx=(x0+x1)/2+(x1>x0?-60:60),cy=(y0+y1)/2;
-  const d=`M${x0},${y0} Q${cx},${cy} ${x1},${y1}`;sv2.querySelector('.tal').setAttribute('d',d);sv2.querySelector('.tal0').setAttribute('d',d);const c=sv2.querySelector('.tar');c.setAttribute('cx',x0);c.setAttribute('cy',y0);
-  const tw=tag.offsetWidth||120;tag.style.left=Math.max(6,Math.min(innerWidth-tw-6,x1-tw/2))+'px';tag.style.top=(down?Math.max(y0+6,y1-44):Math.min(innerHeight-40,y1+12))+'px';
-  tutArrow.r=requestAnimationFrame(step)};step()}
+
 // v58e Victory jingle: plays through Web Audio (already unlocked by the first tap) so iOS Safari cannot block it when the
 // result screen appears without a fresh tap, and it never fights other <audio> elements. Fallback: <audio>; if that is
 // refused it retries on the next tap. A watchdog always clears __vicOn so the menu music can never stay silent.
 let VICB=null;function vicLoad(){const a=AC;if(VICB||vicLoad.on||!a||typeof fetch!=='function')return;vicLoad.on=1;fetch('audio/music/victory.mp3?v=58e').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{VICB=buf}).catch(()=>{vicLoad.on=0})}
-function vicJingle(){if(P.mute||!P.music||window.__auto)return;const view=S.help?'help':S.screen;let fin=0;const h={v:view,stop:null};
+function vicJingle(){if(P.mute||!P.music)return;const view=S.help?'help':S.screen;let fin=0;const h={v:view,stop:null};
  const done=()=>{if(fin)return;fin=1;clearTimeout(h.wd);if(vicJingle.au!==h)return;vicJingle.au=null;window.__vicOn=0;AMB.sync()};
  const arm=ms=>{clearTimeout(h.wd);h.wd=setTimeout(done,ms)};
  window.__vicOn=1;AMB.stop();vicJingle.au=h;vicJingle.v=view;arm(9000);
@@ -4522,11 +3445,11 @@ vicJingle.stop=()=>{const h=vicJingle.au;if(!h)return;vicJingle.au=null;clearTim
 function quitGame(){try{saveP()}catch(e){}const w=window;try{if(w.electronAPI&&w.electronAPI.quit)return w.electronAPI.quit();if(w.nw&&w.nw.App)return w.nw.App.quit();if(w.__TAURI__){const t=w.__TAURI__;return(t.process&&t.process.exit?t.process.exit(0):t.window&&t.window.getCurrent().close())}}catch(e){}
  try{w.close()}catch(e){}try{w.open('','_self');w.close()}catch(e){}try{if(w.top!==w)w.top.close()}catch(e){}setTimeout(()=>{if(w.closed)return;S={screen:'bye'};render()},300)}
 // Battle backdrop per environment: planet.bg overrides, else art/bg/<planet element>.webp; daily run uses the field element
-/* v84c: the stage's element (planet element, else the daily field element): the dodge danger zone floods in as it */const stageEl=()=>{try{const r=S.run;if(S.isTut||!r)return'';const pl=S.camp&&r.pi!=null&&PLANETS[r.pi];return pl?pl.el||'':EL.cur&&ELEM[EL.cur]?EL.cur:''}catch(e){return''}};
-const stageBg=()=>{const r=S.run;if(S.isTut||!r)return'';const pl=S.camp&&r.pi!=null&&PLANETS[r.pi];if(pl)return pl.bg||`art/bg/${pl.el}.webp`;return EL.cur&&ELEM[EL.cur]?`art/bg/${EL.cur}.webp`:''};
+/* v84c: the stage's element (planet element, else the daily field element): the dodge danger zone floods in as it */
+
 // v58f UI polish: result screens rise in one piece at a time (50ms apart), only when the screen is first entered (CSS .sgi in css/ui-motion.css)
 const SGSEL={cend:'.mf-in>*,.mf-nova,.mc-top,.mc-title,.mcpan,.mcrows li,.mcprog,.mctot,.mcnext,.mcalt,.dx-clone,.dx-deb>*',reward:'.vx-top,.vx-mvp,.vx-ph,.vx-col,.vx-foot'};SGSEL.end=SGSEL.cend;
-function uiEnter(view){if(view===uiEnter.lv)return;uiEnter.lv=view;const q=SGSEL[view];if(!q||window.__auto)return;try{app.querySelectorAll(q).forEach((e,i)=>{e.style.setProperty('--sd',Math.min(i,12));e.classList.add('sgi')});app.classList.add('sgon');clearTimeout(uiEnter.t);uiEnter.t=setTimeout(()=>app.classList.remove('sgon'),1500)}catch(e){}}
+function uiEnter(view){if(view===uiEnter.lv)return;uiEnter.lv=view;const q=SGSEL[view];if(!q)return;try{app.querySelectorAll(q).forEach((e,i)=>{e.style.setProperty('--sd',Math.min(i,12));e.classList.add('sgi')});app.classList.add('sgon');clearTimeout(uiEnter.t);uiEnter.t=setTimeout(()=>app.classList.remove('sgon'),1500)}catch(e){}}
 /* Motion & Juice: numbers marked data-cu count up over 380ms when a view opens (LOW: shown at once) */
 function kCountUp(){const els=[...document.querySelectorAll('#app [data-cu]')];if(!els.length)return;const D=380,t0=performance.now(),it=els.map(e=>{const s=e.textContent,m=s.match(/\d[\d,]*/);return m?{e,s,m:m[0],v:+m[0].replace(/,/g,'')}:null}).filter(x=>x&&x.v>0);const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D))/* the first rAF time can be before t0: a negative k gave negative numbers for one frame */,q=1-Math.pow(1-k,3);for(const x of it)if(x.e.isConnected)x.e.textContent=x.s.replace(x.m,Math.round(x.v*q).toLocaleString());if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 /* TUM 16 Dec: alert BGM in the opening (picked "Rift Boss" = audio/music/boss.mp3). Starts on the first voiced line (OPENING[2], NOVA; was the radar
@@ -4536,29 +3459,22 @@ function kCountUp(){const els=[...document.querySelectorAll('#app [data-cu]')];i
    Lines are matched by identity, so any slice of OPENING works. */
 const ALERT_A=2,ALERT_B=6,ALERT_VO=.16,ALERT_LOUD=.32;
 alertBgm.prime=()=>{if(alertBgm.au||alertBgm.pre||P.mute||!P.music)return;try{const a=alertBgm.pre=new Audio('audio/music/boss.mp3');a.loop=true;a.preload='auto';a.muted=true;const p=a.play();const un=()=>{if(alertBgm.au===a)return;try{a.pause();a.currentTime=0}catch(e){}a.muted=false};if(p&&p.then)p.then(un,()=>{a.muted=false});else un()}catch(e){}};
-function alertBgm(){const s=S.story,ix=S.screen==='story'&&s&&s.lines&&!S.help?OPENING.indexOf(s.lines[s.i]):-1,on=ix>=ALERT_A&&ix<=ALERT_B&&P.music&&!P.mute&&!window.__auto;
+function alertBgm(){const s=S.story,ix=S.screen==='story'&&s&&s.lines&&!S.help?OPENING.indexOf(s.lines[s.i]):-1,on=(ix>=ALERT_A&&ix<=ALERT_B&&P.music&&!P.mute);
  let a=alertBgm.au;if(!on){if(a){alertBgm.au=null;window.__alertOn=0;const t0=Date.now(),v0=a.__v||0;const f=()=>{const k=1-(Date.now()-t0)/700;if(k<=0){try{a.pause()}catch(e){}return}auLvl(a,v0*k);setTimeout(f,50)};f()}return}
  window.__alertOn=1;if(!a){if(alertBgm.pre){a=alertBgm.au=alertBgm.pre;alertBgm.pre=null;a.muted=false}else try{a=alertBgm.au=new Audio('audio/music/boss.mp3');a.loop=true;a.preload='auto'}catch(e){return}}
  auLvl(a,a.__v=ix===ALERT_B?ALERT_LOUD:ALERT_VO);if(a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}
-function render(){if(window.__nr&&window.__auto&&S.screen==='fight'&&S.f&&!S.les)return;/* v85: the bot skips fight repaints (--fast); menus still render */ckRun();const run=S.run;EL.off=MULT||HOARD||!UNL().el;document.getElementById('hdr').textContent=S.isTut?TX('บทเรียน'):S.camp?`${TX(PLANETS[run.pi].n)} · ${TX("ชั้น")} ${run.at?run.at[0]+1:0}/${run.G.length}`:!run?'ECHOES OF LUMEN':`${TX("ด่าน #")}${S.seed||TODAY}${S.practice?TX(' · โหมดซ้อม'):''}${run&&S.screen!=='home'?` ${TX("· ห้อง")} ${Math.min(run.room+1,7)}/7`:''}`;
- const sb=document.getElementById('snd');sb.textContent=P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด');sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด');mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help||window.__hoard)MUS.stop();else{loadMus();if(!MUS.playing())MUS.start(musKind())}alertBgm();AMB.sync();const view=S.help?'help':S.screen;/* Motion & Juice: 240ms enter only when the view changes (not on in-place repaints) */if(render.vw!==view&&view!=='fight'&&!(document.documentElement.classList.contains('low'))){app.classList.remove('vin');void app.offsetWidth;app.classList.add('vin');clearTimeout(render.vt);render.vt=setTimeout(()=>app.classList.remove('vin'),420);setTimeout(kCountUp,0)}render.vw=view;app.dataset.view=view;if(document.body&&document.body.dataset)document.body.dataset.view=view==='home'&&P.camp.open?'bridge':view;{const h=VIEWS[view]();/* v88 perf: inside a fight, patch the HUD in place instead of rebuilding it (see domMorph in 39k-perf.js) */if(view==='fight'&&render.lv==='fight'&&app.firstElementChild&&!window.__noMorph)domMorph(app,h);else app.innerHTML=h;render.lv=view}uiEnter(view);barkHandoff(view);{const w=app.querySelector('.tsw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}{const ho=app.querySelector&&app.querySelector('.holo');if(ho&&ho.scrollWidth>ho.clientWidth+4){const n=ho.querySelector('.hpl.next');if(n)ho.scrollLeft=parseFloat(n.style.left)/100*ho.scrollWidth-ho.clientWidth/2}}S.linkPop=0;S.elPop=0;
+function render(){ckRun();const run=S.run;EL.off=true;document.getElementById('hdr').textContent=S.isTut?TX('บทเรียน'):S.camp?`${TX(PLANETS[run.pi].n)} · ${TX("ชั้น")} ${run.at?run.at[0]+1:0}/${run.G.length}`:!run?'ECHOES OF LUMEN':`${TX("ด่าน #")}${S.seed||TODAY}${S.practice?TX(' · โหมดซ้อม'):''}${run&&S.screen!=='home'?` ${TX("· ห้อง")} ${Math.min(run.room+1,7)}/7`:''}`;
+ const sb=document.getElementById('snd');sb.textContent=P.mute?TX('🔇 เสียง: ปิด'):TX('🔊 เสียง: เปิด');sb.setAttribute('aria-pressed',String(!P.mute));const mb=document.getElementById('mus');if(mb){mb.textContent=P.music&&!P.mute?TX('🎵 เพลง: เปิด'):TX('🎵 เพลง: ปิด');mb.setAttribute('aria-pressed',String(P.music&&!P.mute));mb.classList.toggle('off',!P.music||P.mute)}sb.classList.toggle('off',P.mute);if(S.screen!=='fight'||S.help||window.__hoard)MUS.stop();else{loadMus();if(!MUS.playing())MUS.start(musKind())}alertBgm();AMB.sync();const view=S.help?'help':S.screen;/* Motion & Juice: 240ms enter only when the view changes (not on in-place repaints) */if(render.vw!==view&&view!=='fight'&&!(document.documentElement.classList.contains('low'))){app.classList.remove('vin');void app.offsetWidth;app.classList.add('vin');clearTimeout(render.vt);render.vt=setTimeout(()=>app.classList.remove('vin'),420);setTimeout(kCountUp,0)}render.vw=view;app.dataset.view=view;if(document.body&&document.body.dataset)document.body.dataset.view=view==='home'&&P.camp.open?'bridge':view;{app.innerHTML=VIEWS[view]();render.lv=view}uiEnter(view);barkHandoff(view);{const w=app.querySelector('.tsw');if(w&&w.scrollWidth>w.clientWidth)w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}{const ho=app.querySelector&&app.querySelector('.holo');if(ho&&ho.scrollWidth>ho.clientWidth+4){const n=ho.querySelector('.hpl.next');if(n)ho.scrollLeft=parseFloat(n.style.left)/100*ho.scrollWidth-ho.clientWidth/2}}S.linkPop=0;S.elPop=0;
  if(view==='story')typeOn();rsType();if(view==='crawl')crawlRun();else if(crawlRun.on){crawlRun.on=0;crawlStop()}if(vicJingle.au&&view!==vicJingle.v)vicJingle.stop();if(view==='intro')introRun();
- if(view==='fight'&&S.les&&document.querySelector){const st=LES[S.les.p].s[S.les.i],el=st&&st.hl&&document.querySelector('#app '+st.hl);if(el)el.classList.add('tuthl')}
- if(view==='fight'&&S.isTut){const t=tutStep();if(t&&t.hl&&document.querySelector){const el=document.querySelector('#app '+t.hl);if(el){el.classList.add('tuthl');if(el.scrollIntoView&&S.tutHl!==S.tut){S.tutHl=S.tut;el.scrollIntoView({block:'center',behavior:'smooth'})}}}}
- tutArrow();if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
- if(view==='fight'){if(FX.ok){FX.mount(document.getElementById('slot'));FX.setBg&&FX.setBg(stageBg())}ehpLag();phpLag();tickUI()}else if(FX.ok&&FX.sleep)FX.sleep();gunLoop(view==='fight');if(view==='reward')rwFit();zdUI();sqUI();swapUI();
- if(view==='map')bdFit();if(view==='riftv'&&HOARD)tcFit();o2Fx(view);if(view==='cmap'&&!window.__auto&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
+ if((view==='end'||view==='cend')&&S.alive&&!S.vicPlayed){S.vicPlayed=1;vicJingle()}if(view==='cend'&&S.newCap&&S.firstClear&&!S.capShown&&!S.capSfx){S.capSfx=1;try{SFX.ur()}catch(e){}}
+ if(FX.ok&&FX.sleep)FX.sleep();/* the main page's Pixi stage only served the card fight; the Star Hoard fight draws in its own frame */if(view==='reward')rwFit();
+ if(view==='map')bdFit();if(view==='riftv')tcFit();o2Fx(view);if((view==='cmap')&&typeof setTimeout==='function')setTimeout(()=>{const el=document.querySelector&&document.querySelector('.cn.can');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
 // v86 reward screen: zoom the 3 cards to fill the right panel (PC/landscape), size the 1/2/3 bars to match, hotkeys 1/2/3, S, R
 function rwFit(){}/* UI v2: reward cards size with CSS container queries (css/victory-v2.css) */
 // UI v2 reward card texts (TUM 10 Dec): pill above the card + ★ line under the value, built from the card's own effects
 // TUM 10 Dec (mockup 02): result cards show the English hero name and the mockup's role words
-const rwName=id=>{const n=CARDS[id].n;if(MULT&&CARDS[id].bf)return n;return(window.I18N&&I18N.en&&I18N.en[n])||n},RWROLE={atk:'โจมตี',def:'ป้องกัน',sup:'สนับสนุน',buf:MULT?'เสี่ยง':'เสริม'};
-function rwHint(id){const c=CARDS[id],e=cardVal(id,lvl(id))||{},v=[],w=[];
- if(c.bf)return{pill:'✦ '+TX('การ์ดเสริมดาว'),val:E(TX(c.bt[0])),star:E(TX(c.bt[1])).replace(/^★\s*/,'')};
- if(e.dmg)v.push(`⚔ ${fmtC(e.dmg*DK)}${e.hits?'×'+e.hits:''}`);if(e.blk)v.push(`🛡 +${e.blk} ${TX('โล่')}`);if(e.heal)v.push(`${v.length?'':'✚ '}+${e.heal} HP`);if(e.buff)v.push(`${v.length?'':'💪 '}${TX('ทีม')} +${e.buff}`);if(e.en&&v.length<2)v.push(`${v.length?'':'⚡ '}${TX('เร่งชาร์จ')}`);if(e.draw&&v.length<2)v.push(`${v.length?'':'🃏 '}${TX('จั่ว')} ${e.draw}`);if(e.weak&&!v.length)v.push(TX('ศัตรูอ่อนแรง'));
- if(e.hits)w.push(`${TX('ยิงรัว')} ${e.hits} ${TX('นัด Break ไว')}`);else if(e.dmg)w.push(TX('ดาเมจหนัก'));if(e.bash)w.push(TX('โจมตีเท่าค่าโล่'));else if(e.blk)w.push(TX('สร้างโล่'));if(e.heal)w.push(TX('ฟื้นฟู'));if(e.buff)w.push(TX('บัฟพลังทีม'));if(e.en)w.push(TX('เร่งชาร์จพลังงาน'));if(e.draw)w.push(TX('จั่วการ์ดเพิ่ม'));if(e.weak)w.push(TX('ศัตรูอ่อนแรง'));
- const pill=c.role==='atk'?(e.hits||e.weak?'⚡ '+TX('เร่ง Core Break'):'⚔ '+TX('ดาเมจหนัก')):c.role==='def'?(e.bash?'🛡 '+TX('โล่ + สะท้อนดาเมจ'):e.heal?'🛡 '+TX('โล่ + ฟื้นฟู'):'🛡 '+TX('โล่กันดาเมจ')):e.heal?'✚ '+TX('ฮีลทั้งทีม'):e.buff?'💪 '+TX('บัฟพลังทีม'):e.en?'⚡ '+TX('เร่งชาร์จพลังงาน'):e.draw?'🃏 '+TX('จั่วการ์ดเพิ่ม'):'✦ '+ROLE[c.role].n;
- return{pill,val:v.slice(0,2).join(' · '),star:w.slice(0,2).join(' + ')}}
+const rwName=id=>{const n=CARDS[id].n;;return(window.I18N&&I18N.en&&I18N.en[n])||n};
+
 // UI v2 defeat screen (TUM-approved Gemini mockup 04-defeat.html): clone capsule on the left, debrief on the right.
 // The taunt box shows one of 4 lines at random (Star Hoard lines talk about the ปัดป้อง! parry and losing stars; TUM 15 Dec: no shields in the new gameplay); the pills under it switch lines.
 /* TUM 16 Dec (Hangover Hook): the closest real upgrade on the defeat screen. Coins are kept after a loss, so the number is true:
@@ -4566,42 +3482,26 @@ function rwHint(id){const c=CARDS[id],e=cardVal(id,lvl(id))||{},v=[],w=[];
    No timer, no pressure: it only points at the upgrade page. Hidden when everything is maxed. */
 /* cheapest sword/suit upgrade and the coins still missing (Mission Failed style B) */
 function dxNeed(){const sc=P.mat.scrap||0,o=[];[0,1,2].forEach(k=>{const c=hSwCost(k);if(c!=null)o.push(c)});{const lv=hSuit();if(lv<SHIPMAX)o.push(SHIPC[lv])}if(!o.length)return null;return{need:Math.min(...o)-sc}}
-function dxBait(run){const sc=P.mat.scrap||0,o=[];[0,1,2].forEach(k=>{const c=hSwCost(k);if(c!=null)o.push({n:TX(HSW[k][0])+' LV '+(hSw()[k]+1),c})});{const lv=hSuit();if(lv<SHIPMAX)o.push({n:'Body Suit LV '+(lv+1),c:SHIPC[lv]})}
- if(!o.length)return'';o.sort((a,b)=>a.c-b.c);const t=o[0],need=t.c-sc,per=Math.max(1,Math.round(15*runD(run).l*(1+.1*((P.ship&&P.ship.slv)||0)))),got=run&&run.loot?run.loot.scrap|0:0;
- return`<div class="k-glass k-glass--gold dx-bait">${need<=0?`<b>✦ ${TX('Galaxy Coin พอแล้ว!')}</b> <span>${TX('อัปเกรด')} <em>${E(t.n)}</em> ${TX('ได้เลย')} (${bsvg('scrap')} ${t.c})</span>`:`<b>🎯 ${TX('ขาดอีก')} ${need} ${bsvg('scrap')}</b> <span>→ ${TX('ได้')} <em>${E(t.n)}</em> · ≈ ${TX('ชนะอีก {n} ไฟต์').replace('{n}',Math.ceil(need/per))}</span>`}${got?`<small>${TX('รอบนี้เก็บได้')} +${got} ${bsvg('scrap')} ${TX('(เก็บไว้แล้ว ไม่หาย)')}</small>`:''}</div>`}
+
 function cendFail(run,pl,fl,tot){/* playtest 19 Dec: explore mode has no floors (it showed "ชั้น 0/10") = count seals instead: 3 seals, the boss fight = 4/4 */const EXM=typeof exOn==='function'&&exOn(run);if(EXM){const bs=S.f&&S.f.type==='boss';fl=bs?4:exSeals(run.ex);tot=4}
- const C=P.camp,v=VER(),hpN=HOARD?hPmax():HX*(50+Math.min(20,C.frag*2)),up=!HOARD&&C.frag*2<=20,F=S.f,foe=F&&F.foe,fn=foe&&foe.name?E(foe.name):TX('ศัตรู'),ft=F&&F.type,
+ const C=P.camp,v=VER(),hpN=hPmax(),up=false,F=S.f,foe=F&&F.foe,fn=foe&&foe.name?E(foe.name):TX('ศัตรู'),ft=F&&F.type,
  fa=foe?(()=>{try{return foeArt(foe)[1]}catch(e){return null}})():null,pn=E(TX(pl.n)),pct=Math.round(fl/tot*100),seg=Math.max(fl?1:0,Math.round(fl/tot*10));
  const T=[{img:'art/nova/scheming.webp',who:TX('NOVA · แซวผู้บัญชาการ'),pill:EXM?(fl>=4?TX('แพ้ที่บอส'):`${TX('ผนึก')} ${fl}/3`):`${TX('แพ้ชั้น')} ${fl||1}`,q:EXM?`${TX(fl>=4?'ไปถึงบอสแล้วนะผู้บัญชาการ! เดี๋ยวปลุกร่าง':'ยังไม่ทันถึงบอสเลยนะผู้บัญชาการ… เดี๋ยวปลุกร่าง')} <b>V${v}</b> ${TX('ให้ก็ได้ แต่รอบนี้อย่าเผลอหลับตอนศัตรูง้างมือล่ะ')} 😏`:fl<=1?`${TX('แพ้ตั้งแต่ชั้น 1 เลยเหรอผู้บัญชาการ? ไม่เป็นไร… เดี๋ยวปลุกร่าง')} <b>V${v}</b> ${TX('ให้ก็ได้ แต่รอบนี้อย่าเผลอหลับตอนศัตรูง้างมือล่ะ')} 😏`:`${TX('ไปได้ถึงชั้น')} ${fl} ${TX('เองเหรอผู้บัญชาการ? ไม่เป็นไร… เดี๋ยวปลุกร่าง')} <b>V${v}</b> ${TX('ให้ก็ได้ แต่รอบนี้อย่าเผลอหลับตอนศัตรูง้างมือล่ะ')} 😏`},
-  {img:fa||'art/nova/shocked.webp',who:`${fn.toUpperCase()} · ${TX('สัญญาณเยาะเย้ยจากศัตรู')}`,pill:`${fn} ${TX('เยาะเย้ย')}`,q:HOARD?`${TX('[BZZT] ตรวจพบความเร็วปัดป้องดาบระดับเต่าคลาน… ส่งโคลน')} <b>No.37</b> ${TX('ตัวถัดไปลงมาให้ฟันเล่นอีกสิ!')}`:`${TX('[BZZT] ตรวจพบความเร็วปัดป้องระดับเต่าคลาน… ส่งโคลน')} <b>No.37</b> ${TX('ตัวถัดไปลงมาให้ยิงเล่นอีกสิ!')}`},
-  {img:'art/nova/annoyed.webp',who:TX('NOVA · โหมดบ่นจริงจัง'),pill:HOARD?TX('ปัดป้องไม่ทัน'):TX('ลืมกางโล่'),q:HOARD?`${TX('ศัตรูพุ่งเข้ามาทีไรต้องกด ปัดป้อง! ตอนวงแดงหดถึงวงทองนะ! โคลน')} <b>V${Math.max(1,v-1)}</b> ${TX('โดนฟันจนดาวร่วงหมดเพราะความห้าวแท้ๆ เลยนะเนี่ย!')}`:`${TX('ศัตรูง้างมือทีไรต้องกางโล่หรือปัดป้องนะ! โคลน')} <b>V${Math.max(1,v-1)}</b> ${TX('ปลิวเพราะความห้าวแท้ๆ เลยนะเนี่ย!')}`},
+  {img:fa||'art/nova/shocked.webp',who:`${fn.toUpperCase()} · ${TX('สัญญาณเยาะเย้ยจากศัตรู')}`,pill:`${fn} ${TX('เยาะเย้ย')}`,q:`${TX('[BZZT] ตรวจพบความเร็วปัดป้องดาบระดับเต่าคลาน… ส่งโคลน')} <b>No.37</b> ${TX('ตัวถัดไปลงมาให้ฟันเล่นอีกสิ!')}`},
+  {img:'art/nova/annoyed.webp',who:TX('NOVA · โหมดบ่นจริงจัง'),pill:TX('ปัดป้องไม่ทัน'),q:`${TX('ศัตรูพุ่งเข้ามาทีไรต้องกด ปัดป้อง! ตอนวงแดงหดถึงวงทองนะ! โคลน')} <b>V${Math.max(1,v-1)}</b> ${TX('โดนฟันจนดาวร่วงหมดเพราะความห้าวแท้ๆ เลยนะเนี่ย!')}`},
   {img:'art/captains/c37/gah.webp',who:`${TX('COMMANDER NO.37 · ร่างโคลน')} V${v} ${TX('ตื่นแล้ว')}`,pill:TX('No.37 ฮึดเอาคืน'),q:`${TX('ชิ… เมื่อกี๊แค่อุ่นเครื่อง ร่าง')} <b>V${v}</b> ${TX('พร้อมเต็มร้อยแล้ว ส่งฉันลงไปเอาคืนเดี๋ยวนี้!')}`}];
  if(S.tnt==null)S.tnt=Math.floor(Math.random()*(foe?4:3));if(!foe&&S.tnt===1)S.tnt=3;/* TUM 10 Dec: the taunt is picked at random, no visible dice button */const t=T[S.tnt%4];
- const tip=HOARD?(ft==='boss'||ft==='elite'?TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วจับจังหวะปัดป้องดาบให้ PERFECT'):TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วเก็บดาวให้มากก่อนปล่อย')):ft==='boss'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าบอส'):ft==='elite'?TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อรับมือหัวหน้า'):TX('อัปเกรดปืน ARK-37 หรือจัดสายป้องกันเพื่อสวนท่าศัตรู');
- if(HOARD){/* TUM OK 19 Dec 22:23 (playtest: screen too busy): style B MISSION FAILED, info on top, one big Retry, two small buttons */
+ const tip=ft==='boss'||ft==='elite'?TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วจับจังหวะปัดป้องดาบให้ PERFECT'):TX('อัปเกรดดาบลำแสงหรือ Body Suit แล้วเก็บดาวให้มากก่อนปล่อย');
+ {/* TUM OK 19 Dec 22:23 (playtest: screen too busy): style B MISSION FAILED, info on top, one big Retry, two small buttons */
   const nd=dxNeed(),tch=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,ti=TX(tch?'วงแดงหดถึงวงทอง = กด ฟัน ตอนนั้น':'วงแดงหดถึงวงทอง = คลิกซ้าย ตอนนั้น');
   return`<div class="mf"><img class="mf-hero" src="art/heroes/c37_full.webp" alt="" draggable="false"><div class="mf-nova"><img src="${t.img}" alt="" draggable="false" onerror="this.src='art/nova/scheming.webp'"><div class="mf-bub">${t.q}</div></div>
   <main class="mf-in"><span class="mf-tag">MISSION FAILED</span><div><h1>${TX('ภารกิจล้มเหลว')}</h1><p class="mf-sub">${pn} · ${TX('ร่างโคลน')} ${v>1?`V${v-1} → `:''}V${v}</p></div><div class="mf-sp"></div>
   <div class="mf-tiles"><div class="mf-tile"><small>${TX(EXM?'ทำลายผนึก':'ไปถึงชั้น')}</small><b>${EXM?(fl>=4?TX('ถึงบอส'):fl+' / 3'):fl+' / '+tot}</b></div><div class="mf-tile"><small>${TX('HP ร่างใหม่')}</small><b class="em">${hpN} ${TX('ช่อง')}</b></div></div>
   <div class="mf-tip"><b class="mf-tk">TIP</b><span>${ti}</span></div>
   <div class="mf-act"><button class="mf-go dx-go" data-a="retry" data-p="${run.pi}" data-d="${run.dif||0}" data-tr="${run.train||''}">${TX('ลงสนามใหม่')} ▸▸ <kbd>ENTER</kbd></button>
-  <div class="mf-row"><button class="mf-sec" data-a="gun">⚔ ${TX('อัปเกรดดาบ')}${nd?` <em>${nd.need<=0?TX('พร้อมอัปเกรด!'):TX('ขาด')+' '+nd.need+' '+bsvg('scrap')}</em>`:''}</button><button class="mf-sec ghost" data-a="home">← ${TX('แผนที่ดาว')}</button></div></div></main></div>`}
- return`<div class="dx"><div class="dx-alert" aria-hidden="true"></div><main class="dx-main">
- <section class="k-glass k-glass--danger dx-clone"><div class="dx-ck">⚠ SIGNAL TERMINATED · ${E(String(pl.id).toUpperCase())} ${EXM?'SEALS '+Math.min(fl,3)+'/3':'LAYER '+fl+'/'+tot}</div><img class="dx-art" src="art/heroes/c37_full.webp" alt="" draggable="false">
-  <div class="dx-pill"><div><small>NEXT CLONE BODY</small><b>NO.37 · V${Math.max(1,v-1)} → V${v}</b></div><span>${up?'+2 ':''}MAX HP (${hpN})</span></div></section>
- <section class="dx-deb"><div><div class="dx-kick"><i></i> MISSION FAILED · ${HOARD?'CLONE REBOOT':'CLONE DATA UPLOADED'}</div><h1 class="dx-title">${TX('ภารกิจล้มเหลว')}</h1></div>
-  <div class="k-glass k-glass--danger dx-taunt"><img class="dx-av" src="${t.img}" alt="" draggable="false" onerror="this.src='art/nova/scheming.webp'"><div><div class="dx-tt"><span class="dx-who">${t.who}</span></div>
-  <p class="dx-q">“${t.q}”</p><div class="dx-pills">${T.map((x,i)=>`<button class="dx-tp ${i===S.tnt%4?'on':''}" data-a="tnt" data-i="${i}">${x.pill}</button>`).join('')}</div></div></div>
-  <div class="dx-sum"><div class="k-glass k-glass--danger dx-tile"><small>${TX(EXM?'ทำลายผนึก':'ไปถึงชั้น')}</small><b class="gd">${EXM?Math.min(fl,3)+' / 3':fl+' / '+tot}</b></div>${HOARD?(()=>{/* TUM 19 Dec: Star Hoard has no per-death Clone Data; the only carry-over is +1 HP pip every 5 bodies (max +2, hPmax) */const d=Math.max(0,v-1),bn=Math.min(2,Math.floor(d/5)),gain=d>0&&d<=10&&d%5===0;
-   return`<div class="k-glass dx-tile"><small>${TX('ช่องเลือดโบนัส')}</small><b class="cy">+${bn}</b><em class="dx-sub">${gain?TX('ได้ +1 ช่องร่างนี้!'):bn>=2?TX('เต็มแล้ว (สูงสุด +2)'):TX('อีก {n} ร่าง → +1 ช่อง').replace('{n}',5-d%5)}</em></div><div class="k-glass dx-tile"><small>${TX('HP สูงสุดร่าง')} V${v}</small><b class="em">${hpN} ${TX('ช่อง')}</b></div>`})():`<div class="k-glass dx-tile"><small>${TX('Clone Data สะสม')}</small><b class="cy">+1</b></div><div class="k-glass dx-tile"><small>${TX('HP สูงสุดร่าง')} V${v}</small><b class="em">${hpN} HP</b></div>`}</div>
-  <div class="k-glass k-glass--danger dx-prog"><div class="dx-ph"><span>${TX('ความคืบหน้าดาว')} <b>${E(String(pl.id).toUpperCase())} · ${E(TX(pl.sub))}</b></span><span class="dx-pct">${pct}% · ${EXM?(fl>=4?TX('ถึงบอส'):TX('ผนึก')+' '+fl+'/3'):TX('ชั้น')+' '+fl+'/'+tot}</span></div>
-  <div class="k-segs k-segs--cr dx-bar">${Array.from({length:10},(_,i)=>`<i class="${i<seg?'on':''}"></i>`).join('')}</div><div class="dx-tip">💡 ${TX('เคล็ดลับเอาคืน:')} ${tip}</div></div>
-  <div class="dx-act"><button class="k-cta dx-go" data-a="retry" data-p="${run.pi}" data-d="${run.dif||0}" data-tr="${run.train||''}"><span>${TX('ล้างตาเดี๋ยวนี้! ลงสนามใหม่')} ▸▸</span><kbd class="k-kbd">ENTER</kbd></button>
-  ${HOARD?dxBait(run):''}${HOARD?`<button class="k-cta k-cta--cyan" data-a="gun"><span>⚔ ${TX('อัปเกรดดาบ / Body Suit')}</span></button>`:`<button class="k-cta k-cta--cyan" data-a="ark"><span>◎ ${TX('อัปเกรดปืน / ยาน ARK')}</span></button>`}<button class="k-chamfer dx-back" data-a="home">← ${TX('กลับแผนที่ดาว')}</button></div></section></main></div>`}
+  <div class="mf-row"><button class="mf-sec" data-a="gun">⚔ ${TX('อัปเกรดดาบ')}${nd?` <em>${nd.need<=0?TX('พร้อมอัปเกรด!'):TX('ขาด')+' '+nd.need+' '+bsvg('scrap')}</em>`:''}</button><button class="mf-sec ghost" data-a="home">← ${TX('แผนที่ดาว')}</button></div></div></main></div>`}}
 // recommended pick: a heal card when team HP is under half, otherwise the highest rarity (first one on a tie)
-function rwRec(ids){if(!ids||!ids.length)return -1;const run=S.run,F=S.f,p=F&&F.p,fr=p?p.hp/p.max:run?run.hp/Math.max(1,run.max):1;
- if(fr<.5){const k=ids.findIndex(id=>{const e=cardVal(id,lvl(id))||{};return e.heal>0});if(k>=0)return k}
- let b=0;ids.forEach((id,i)=>{if(CARDS[id].r>CARDS[ids[b]].r)b=i});return b}
+
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('resize',()=>{if(S.screen==='reward')rwFit()});
  window.addEventListener('keydown',e=>{if(S.screen!=='reward'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;let b=null;
   if(/^Digit[1-3]$|^Numpad[1-3]$/.test(e.code))b=app.querySelector(`.vx-cta[data-k="${e.code.slice(-1)}"]`);else if(e.code==='KeyS')b=app.querySelector('.vx-foot [data-a="skip"]');else if(e.code==='KeyR')b=app.querySelector('.vx-foot [data-a="reroll"]:not([disabled])');
@@ -4611,92 +3511,54 @@ function askTilt(){try{const D=window.DeviceOrientationEvent;if(askTilt.done||!D
 const REVC=3;
 // v49 rest stop: a random 3rd choice that can be rerolled for 1 Stellar Crystal
 const RBOON=[{k:'mhp',i:'❤',t:'HP สูงสุด +6 (รอบนี้)'},{k:'sync',i:'⚡',t:'เกจทีม +50%'},{k:'o2',i:'🫧',t:'O₂ +25',camp:1},{k:'coin',i:'🪙',t:'Galaxy Coin +40',camp:1}];
-const rbPick=cur=>{const ok=RBOON.map((b,i)=>i).filter(i=>i!==cur&&(!RBOON[i].camp||S.camp)&&!(HOARD&&RBOON[i].k==='sync'));return ok[Math.floor(Math.random()*ok.length)]};
+const rbPick=cur=>{const ok=RBOON.map((b,i)=>i).filter(i=>i!==cur&&(!RBOON[i].camp||S.camp)&&!(RBOON[i].k==='sync'));return ok[Math.floor(Math.random()*ok.length)]};
 const UI_NOSND=['play','sync','echo','introsnd','assist','lesnext'];
-async function act(a,b){ac();if(!window.__auto&&!UI_NOSND.includes(a))SFX.ui(a,b);if(trialAct(a,b))return;if(hoardAct(a,b))return;
+async function act(a,b){ac();if(!UI_NOSND.includes(a))SFX.ui(a,b);if(trialAct(a,b))return;if(hoardAct(a,b))return;
  if(a==='rreroll'){if((P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rb=rbPick(S.rb);saveP();SFX.rare();render();return}
  if(a==='boon'){const run=S.run,bo=RBOON[S.rb||0];if(bo.k==='mhp'){run.max+=HPU(6*HX);run.hp+=HPU(6*HX)}else if(bo.k==='sync')run.sync=Math.min(100,(run.sync||0)+50);else if(bo.k==='o2')run.o2=Math.min(run.o2max||100,(run.o2||0)+25);else if(bo.k==='coin'){P.mat.scrap=(P.mat.scrap||0)+40;saveP()}SFX.heal&&SFX.heal();nextRoom();return}
  if(a==='revive'||a==='giveup'){if(!S.revAsk||!S.f)return;S.revAsk=false;const p=S.f.p;/* v83 (TUM fb2): the box closes on the tap itself; the save, re-render and result screen load a frame later */const bx=document.querySelector('.revbox');if(bx)bx.remove();
   if(a==='revive'&&P.mat.cry>=REVC){P.mat.cry-=REVC;S.run.revUsed=1;p.hp=Math.round(p.max*.5);SFX.heal&&SFX.heal();if(S.f.hd){saveP();return hoardFight()}requestAnimationFrame(()=>{render();FX.flash&&FX.flash('#9ff3ff',.5);setTimeout(saveP,250)});return}
   S.busy=true;SFX.lose();setTimeout(()=>{S.run.hp=0;merge(p);render();setTimeout(()=>{S.busy=false;finish(false)},400)},30);return}
- if(a==='tnt'){S.tnt=(+b.i||0)%4;render();return}
+ 
  if(a==='reroll'){if(!S.rew||(P.mat.cry||0)<1)return SFX.deny&&SFX.deny();P.mat.cry--;S.rrN=(S.rrN||0)+1;S.rew=rewardOpts(S.rewType||'fight');saveP();SFX.rare();render();return}
- if(a==='tgt')return sqPick(+b.i);if(a==='wild')return wildUse();if(a==='play'){if(S.busy)return;if(S.swapSel)return swapDo(+b.i);return playCard(+b.i)}if(a==='swap'){if(S.busy)return;return swapToggle()}if(a==='endctr'){const F=S.f;if(MULT&&F&&F.foe.stun&&!S.busy&&mcAny(F)){mcRelease(F,'key');render();return}if(F&&F.ph==='counter'&&!S.busy&&!F.foe.stun&&isFinite(F.phT)){F.carry=(F.carry||0)+1;startAssault(F);SFX.click();render()}return}if(a==='nxpeek'){S.nxOpen=!S.nxOpen;SFX.click();return render()}if(a==='pzhome'||a==='pzquit'){if(!S.paused)return;const sv=qsCan();if(!sv){if(a==='pzhome'&&!S.pzq){S.pzq=1;SFX.click();return render()}if(a==='pzquit'&&!S.pzx){S.pzx=1;SFX.click();return render()}}if(sv)QS.save();try{MUS.stop(true)}catch(e){}try{FX.reset&&FX.reset()}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;saveP();S={screen:'home',msg:sv?TX('บันทึกแล้ว · กด "เล่นต่อรัน" เพื่อกลับไปที่ไฟต์นี้'):null};SFX.click();if(a==='pzquit')return quitGame();return render()}if(a==='pzsave'){if(!S.paused||!qsCan())return;S.qsOk=QS.save()?1:0;(S.qsOk?SFX.good:SFX.deny)();return render()}/* pause menu: quit to main menu (escape hatch) */if(a==='pause'){if(S.busy||tutBusy())return;S.paused=!S.paused;S.pzq=0;S.pzx=0;S.qsOk=0;try{MUS.muffle&&MUS.muffle(S.paused)}catch(e){}SFX.click();return render()}if(a==='sync')return syncStrike();SFX.click();
+ if(a==='pzhome'||a==='pzquit'){if(!S.paused)return;const sv=qsCan();if(!sv){if(a==='pzhome'&&!S.pzq){S.pzq=1;SFX.click();return render()}if(a==='pzquit'&&!S.pzx){S.pzx=1;SFX.click();return render()}}if(sv)QS.save();try{MUS.stop(true)}catch(e){}try{FX.reset&&FX.reset()}catch(e){}saveP();S={screen:'home',msg:sv?TX('บันทึกแล้ว · กด "เล่นต่อรัน" เพื่อกลับไปที่ไฟต์นี้'):null};SFX.click();if(a==='pzquit')return quitGame();return render()}if(a==='pzsave'){if(!S.paused||!qsCan())return;S.qsOk=QS.save()?1:0;(S.qsOk?SFX.good:SFX.deny)();return render()}/* pause menu: quit to main menu (escape hatch) */if(a==='pause'){if(S.busy||tutBusy())return;S.paused=!S.paused;S.pzq=0;S.pzx=0;S.qsOk=0;try{MUS.muffle&&MUS.muffle(S.paused)}catch(e){}SFX.click();return render()}SFX.click();
  if(['start','practice','random','tut','camp','rift','opening','newgame'].includes(a))askTilt();
- if(a==='start'||a==='rift')newRun(TODAY,false);else if(a==='camp')campStart(+b.p,{dif:+b.d||0,train:b.tr||null});else if(a==='retry')campStart(+b.p,{dif:+b.d||0,train:b.tr||null,quick:1});else if(a==='devdr'){devDrawer(true)}else if(a==='devstar'){if(devStarOk(+b.p))campStart(+b.p,{dev:1})}else if(a==='planet'){S={screen:'planet',pi:+b.p};render()}else if(a==='ark'){S={screen:'ark'};render()}else if(a==='gearup')gearUp(b.id,b.s);else if(a==='arkm'){S.arkm=b.k;render()}else if(a==='lsel'){S.lsel=b.id;render()}else if(a==='hsec'){S.hsec=b.k;render()}else if(a==='pawdeal'){S={screen:'shop',sf:'all'};render();window.scrollTo&&window.scrollTo({top:0})}else if(a==='shipup')shipUp(b.k);else if(a==='cnode')enterNode(+b.k,+b.j);else if(a==='noop')return;else if(a==='verreload'){location.reload();return}
+ if(a==='start'||a==='rift')newRun(TODAY,false);else if(a==='camp')campStart(+b.p,{dif:+b.d||0,train:b.tr||null});else if(a==='retry')campStart(+b.p,{dif:+b.d||0,train:b.tr||null,quick:1});else if(a==='devdr'){devDrawer(true)}else if(a==='devstar'){if(devStarOk(+b.p))campStart(+b.p,{dev:1})}else if(a==='planet'){S={screen:'planet',pi:+b.p};render()}else if(a==='ark'){S={screen:'ark'};render()}else if(a==='gearup')gearUp(b.id,b.s);else if(a==='arkm'){S.arkm=b.k;render()}else if(a==='lsel'){S.lsel=b.id;render()}else if(a==='hsec'){S.hsec=b.k;render()} else if(a==='shipup')shipUp(b.k);else if(a==='cnode')enterNode(+b.k,+b.j);else if(a==='noop')return;else if(a==='verreload'){location.reload();return}
  else if(a==='opening'){S={screen:'crawl'};render()}
  else if(a==='newgame'){S={screen:'intro'};render()}else if(a==='introend'){if(S.screen!=='intro')return;introStop();S={screen:'crawl'};render()}
  else if(a==='introsnd'){const v=document.querySelector('#introv');if(v){v.muted=false;v.play().catch(()=>{})}const b=document.querySelector('#app .intro-snd');if(b)b.hidden=true}
  else if(a.startsWith('sv_'))return slotAct(a,b);else if(a==='ttlcont'){if(!resumeRun()){S={screen:'home'};render()}}else if(a==='resume'){resumeRun()}else if(a==='ttlopt'){S={screen:'settings',from:'title'};render()}else if(a==='title'){S={screen:'title'};render()}else if(a==='exitgame'){try{MUS.stop()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}/* TUM 15 Dec: let the Success sound be heard before the window closes */setTimeout(quitGame,700)}
- else if(a==='crawlend'){if(S.screen!=='crawl')return;crawlRun.on=0;crawlStop();const first0=!P.camp.open&&!P.tut&&!P.skipTut;if(first0){P.camp.op2=1;saveP()}story(first0?OPENING.slice(2,12):OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut&&!P.skipTut){tutPick(m=>{P.tut=1;/* TUM 16 Dec: in Star Hoard the step-by-step pick plays the 4-step dummy lesson first, then the first mission */if(HOARD&&m==='guide'){P.tutCamp=1;saveP();startTutorial();return}saveP();campStart(0,{dif:0})})}else{S={screen:'home'};render()}});}
- else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();else if(a==='tutlib'){tutLib();return}else if(a==='softfull'){softFull(b.k);return}else if(a==='skiptut'){P.skipTut=P.skipTut?0:1;if(!P.skipTut)P.tips={};saveP();render();return}else if(a==='tutmode'){setTutMode(b.o);render();return}else if(a==='tutskip'){if(!S.isTut)return;P.tut=1;P.tutP=Math.max(P.tutP||0,1);saveP();try{MUS.stop(true)}catch(e){}if(window.QX)try{QX.cancel()}catch(e){}qteOn=false;S={screen:'home'};render();return}
- else if(a==='assist'){P.assist=!P.assist;saveP();return}else if(a==='echo'){echoPlay();return}else if(a==='heat'){const k=b.k;P.heatSel=(P.heatSel||[]).includes(k)?P.heatSel.filter(x=>x!==k):[...(P.heatSel||[]),k];saveP();render();return}else if(a==='setaura'){const v=b.o;P.aura=v==='on'?true:v==='off'?false:null;saveP();render();return}else if(a==='slowall'){P.slowAll=!P.slowAll;saveP();return}else if(a==='fillr'){P.fillR=!P.fillR;saveP();return}
- else if(a==='wipe'){if(!S.wipeAsk){S.wipeAsk=1;return render()}try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!=='drf-lang'&&k!=='ddr3-orient')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));sessionStorage&&sessionStorage.clear()}catch(e){}window.__wiped=1;location.reload();return}
+ else if(a==='crawlend'){if(S.screen!=='crawl')return;crawlRun.on=0;crawlStop();const first0=!P.camp.open&&!P.tut&&!P.skipTut;if(first0){P.camp.op2=1;saveP()}story(first0?OPENING.slice(2,12):OPENING.slice(2),()=>{const first=!P.camp.open;P.camp.open=1;saveP();if(first&&!P.tut&&!P.skipTut){tutPick(m=>{P.tut=1;/* TUM 16 Dec: in Star Hoard the step-by-step pick plays the 4-step dummy lesson first, then the first mission */if(m==='guide'){P.tutCamp=1;saveP();startTutorial();return}saveP();campStart(0,{dif:0})})}else{S={screen:'home'};render()}});}
+ else if(a==='cquit'){S.done=false;campFinish(false)}else if(a==='practice')newRun(TODAY,true);else if(a==='random')newRun(Math.floor(Math.random()*1e8),true);else if(a==='tut')startTutorial();else if(a==='tutlib'){tutLib();return}else if(a==='softfull'){softFull(b.k);return}else if(a==='skiptut'){P.skipTut=P.skipTut?0:1;if(!P.skipTut)P.tips={};saveP();render();return}else if(a==='tutmode'){setTutMode(b.o);render();return} else if(a==='heat'){const k=b.k;P.heatSel=(P.heatSel||[]).includes(k)?P.heatSel.filter(x=>x!==k):[...(P.heatSel||[]),k];saveP();render();return}else if(a==='setaura'){const v=b.o;P.aura=v==='on'?true:v==='off'?false:null;saveP();render();return} else if(a==='wipe'){if(!S.wipeAsk){S.wipeAsk=1;return render()}try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!=='drf-lang'&&k!=='ddr3-orient')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));sessionStorage&&sessionStorage.clear()}catch(e){}window.__wiped=1;location.reload();return}
  else if(a==='wipeno'){S.wipeAsk=0;return render()}
  else if(a==='setgfx'){try{localStorage.setItem('ddr3-gfx',b.o);localStorage.removeItem('ddr3-lite');if(b.o==='auto')localStorage.removeItem('ddr3-gfx-auto')}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}else if(a==='setori'){try{localStorage.setItem('ddr3-orient',b.o)}catch(e){}try{(/[?&]emb=1/.test(location.search)?parent:window).location.reload()}catch(e){location.reload()}return}
  else if(a==='mplayer'){window.MPL&&window.MPL.toggle()}
  else if(a==='smsel'){S.sel=+b.p;render()}else if(a==='stars'||a==='riftv'||a==='settings'||a==='gun'||a==='clogv'||a==='crewv'){S={screen:a};render()}
- else if(a==='crewtab'){S.ctab=b.t;render()}
- else if(a==='gunup'){const k=b.k,g=gunP(),c=gunCost(k);if(c==null||(P.mat.scrap||0)<c)return;P.mat.scrap-=c;g[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดปืนแล้ว!'),'gold',GUNUP[k][0]()+' LV '+g[k]);return}
- else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
+ else if(a==='crewtab'){S.ctab=b.t;render()} else if(a==='locked'){if(b&&b.k==='home')return;SFX.deny();S.msg=b.k==='ark'?TX('ยาน ARK ปลดล็อกเมื่อเคลียร์ดาวอิกนิส'):TX('รอยแยกปลดล็อกเมื่อเคลียร์ดาวอิกนิส');render()}
  else if(a==='fwd'){const el=document.getElementById(b.t);if(el)el.click();return}
  else if(a==='setlng'){if(typeof setLang==='function')setLang(b.l);return}
  else if(a==='choose'){const s=S.story,o=s.lines[s.i][2][+b.k],run=S.run,cp=!!S.camp,x=o[1];if(cp){const hp=v=>{run.hp=Math.max(1,Math.min(run.max,run.hp+v))},o2=v=>{run.o2=Math.max(0,Math.min(run.o2max||100,run.o2+v))};
   if(x==='atk'){run.atk=(run.atk||0)+1;o2(-10)}else if(x==='sync'){hp(-HPU(5*HX));run.sync=Math.min(100,run.sync+40)}else if(x==='frag'){P.camp.frag++;saveP();if(/HP -/.test(o[2]))hp(-HPU(8*HX))}else if(x==='o2')o2(15);else if(x==='o2b')o2(30);else if(x==='heal')hp(Math.round(run.max*.3));else if(x==='arm'){P.mat.scrap+=40;saveP();hp(-HPU(6*HX));S.msg=`${TX('ได้Galaxy Coin')} +40`}}
-  else if(x==='atk')run.atk=1;else if(x==='def'){run.max+=HPU(10*HX);run.hp+=HPU(10*HX)}else if(x==='sync')run.sync=40;s.lines.splice(s.i+1,0,[o[3],o[4]]);s.i++;SFX.link();render()}
- else if(a==='deck'){S={screen:'deck',dk:S.screen==='card'&&S.dkKeep?S.dkKeep:P.deck.slice()};}
- else if(a==='cappick'){S.capPick=!S.capPick;S.dSel=null;render();if(S.capPick)dScroll()}
- else if(a==='mateshy'){mateShy(b.id,1);return}
+  else if(x==='atk')run.atk=1;else if(x==='def'){run.max+=HPU(10*HX);run.hp+=HPU(10*HX)}else if(x==='sync')run.sync=40;s.lines.splice(s.i+1,0,[o[3],o[4]]);s.i++;SFX.link();render()} else if(a==='mateshy'){mateShy(b.id,1);return}
  else if(a==='capset'){if(P.own[b.id]){P.cap=b.id;saveP();SFX.rare()}S.capShown=1;render()}
- else if(a==='capclose'){S.capShown=1;SFX.click();render()}
- else if(a==='dcancel'){S.dSel=null;render()}
- else if(a==='dout'){if(S.dSel!=null){S.dk.splice(S.dSel,1);S.dSel=null;SFX.click()}render()}
- else if(a==='dadd'&&S.capPick){const id=b.id;if(P.own[id]){P.cap=id;saveP();S.capPick=0;SFX.rare();S.msg=TX('ตั้งกัปตันแล้ว');S.capNew=1;setTimeout(()=>{S.capNew=0},1200);dTop()}else SFX.deny();render()}
- else if(a==='dadd'&&S.dSel!=null){const id=b.id,k=S.dSel,old=S.dk[k];if(!P.own[id]||id===old){SFX.deny();return}if(CARDS[id].cpt&&S.dk.some((x,j)=>j!==k&&CARDS[x].cpt)){SFX.deny();S.msg=TX('ใส่การ์ดกัปตัน (CPT) ได้ 1 ใบต่อเด็ค');render();return}if(S.dk.filter((x,j)=>j!==k&&x===id).length>=deckLim(id)){SFX.deny();S.msg=TX('ตัวละครนี้อยู่ในเด็คแล้ว');render();return}S.dk[k]=id;S.dSel=null;S.dFlash=k;S.msg=null;SFX.rare();setTimeout(()=>{S.dFlash=null},1200);render();dTop();return}
- else if(a==='dadd'){const id=b.id;if(CARDS[id]&&CARDS[id].cpt&&S.dk.some(x=>x!==id&&CARDS[x].cpt)){SFX.deny();S.msg=TX('ใส่การ์ดกัปตัน (CPT) ได้ 1 ใบต่อเด็ค');render();return}if(S.dk.length<8&&S.dk.filter(x=>x===id).length<deckLim(id))S.dk.push(id);else SFX.deny();S.msg=null;render()}
- else if(a==='drem'){const k=+b.i;S.dSel=S.dSel===k?null:k;S.capPick=0;S.msg=null;SFX.click();render();if(S.dSel!=null)dScroll()}
- else if(a==='dsave'){if(deckOk(S.dk)){P.deck=S.dk.slice();saveP();S.msg=TX('บันทึกแล้ว เด็คนี้จะใช้ในภารกิจถัดไป');SFX.rare()}render()}
- else if(a==='gacha'||a==='shop'){S={screen:'shop',sf:S.sf||'all'};}else if(a==='sfilt'){S.sf=b.f;S.shopRes=null;render();return}
+ else if(a==='capclose'){S.capShown=1;SFX.click();render()} else if(a==='gacha'||a==='shop'){S={screen:'shop',sf:S.sf||'all'};}else if(a==='pawdeal'){S={screen:'shop',sf:'all'};render();window.scrollTo&&window.scrollTo({top:0})} else if(a==='sfilt'){S.sf=b.f;S.shopRes=null;render();return}
  else if(a==='buy'){return buy(b.id)}
  else if(a==='card'){const back=S.screen==='card'?S.back:S.screen;S.dkKeep=S.dk;S={...S,screen:'card',cid:b.id,back:back==='shop'?'shop':'deck'};render();return}
- else if(a==='equip'){for(const k in P.eq)if(P.eq[k]===b.k)delete P.eq[k];P.eq[b.id]=b.k;saveP();SFX.shield();render();return}else if(a==='unequip'){delete P.eq[b.id];saveP();SFX.click();render();return}
- else if(a==='bld'){return bldPick(b.k||'')}else if(a==='dauto'){S.dkPrev=S.dk.slice();S.dk=autoDeck(b.m);S.dkWhy=1;S.dkNote=`${TX(b.m==='atk'?'เน้นบุก':b.m==='def'?'เน้นอึด':'สมดุล')}: ${TX('สมดุลบทบาทให้ต่อ LINK ได้ · ธาตุชนะทางดาวถัดไป · การ์ด Energy ต่ำ')} · ${TX('กดบันทึกเพื่อใช้')}`;SFX.rare();render();return}
- else if(a==='dundo'){S.dk=S.dkPrev;S.dkPrev=null;S.dkNote=null;render();return}
- 
- else if(a==='clog'){return clogClaim(b.k)}else if(a==='clogall'){return clogAll()}
+ else if(a==='equip'){for(const k in P.eq)if(P.eq[k]===b.k)delete P.eq[k];P.eq[b.id]=b.k;saveP();SFX.shield();render();return}else if(a==='unequip'){delete P.eq[b.id];saveP();SFX.click();render();return} else if(a==='clog'){return clogClaim(b.k)}else if(a==='clogall'){return clogAll()}
  else if(a==='snext'){if(typeOn.busy){typeOn.finish();return}S.story.i++;if(S.story.i>=S.story.lines.length){voStop();S.story.then()}else render()}else if(a==='sskip'){voStop();S.story.then()}else if(a==='sauto'){P.autoDlg=!P.autoDlg;saveP();sAutoT.k='';/* TUM 15 Dec: no full re-render here (it re-typed the current line); just flip the button */const bt=document.querySelector('#app [data-a="sauto"]');if(bt){bt.classList.toggle('on',!!P.autoDlg);bt.setAttribute('aria-pressed',P.autoDlg?'true':'false');bt.textContent='Auto Dialog '+(P.autoDlg?'✓':'▶')}else render()}
- else if(a==='tutgo'){if(P.tutCamp){P.tutCamp=0;saveP();campStart(0,{dif:0});return}S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()}
- else if(a==='tutnext'){tutAdvance();render()}
- else if(a==='lesnext'){if(!S.les)return;S.les.i++;if(S.les.i>=LES[S.les.p].s.length){P.tutP=Math.max(P.tutP||0,S.les.p);saveP();S.les=null;S.paused=false}render()}
- else if(a==='lestry'){if(window.QX&&!QX.busy())QX.run('sigil',{n:2,slow:1.5,label:TX('ลองตัดผนึก!'),pos:stagePos()}).then(r=>{SFX[r]&&SFX[r]()})}
- else if(a==='enter')enterRoom(b.t);else if(a==='rinfo'&&HOARD){hRwInfo(b)}else if(a==='take'&&HOARD){hTake(b.id);nextRoom()}else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm&&!CARDS[b.id].bf){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
- else if(a==='heal'){S.run.hp=Math.min(S.run.max,S.run.hp+Math.round(S.run.max*.3));SFX.heal();nextRoom()}
- else if(a==='remove'){S.run.deck.splice(+b.i,1);nextRoom()}else if(a==='home'){S={screen:'home'};saveP();render()}else if(a==='closehelp'){S.help=false;render()}
+ else if(a==='tutgo'){if(P.tutCamp){P.tutCamp=0;saveP();campStart(0,{dif:0});return}S={screen:'home',msg:P.camp.clear.length?null:TX('กดปุ่ม ออกเดินทาง ด้านล่าง เพื่อเริ่มภารกิจแรก')};render()} else if(a==='enter')enterRoom(b.t);else if(a==='rinfo'){hRwInfo(b)}else if(a==='take'){hTake(b.id);nextRoom()}else if(a==='take'){S.run.deck.push(b.id);if(S.rewPerm&&!CARDS[b.id].bf){grant(b.id);saveP();S.rewPerm=false}if(CARDS[b.id].r>=2)(CARDS[b.id].r===3?SFX.ur:SFX.rare)();nextRoom()}else if(a==='skip')nextRoom();
+ else if(a==='heal'){S.run.hp=Math.min(S.run.max,S.run.hp+Math.round(S.run.max*.3));SFX.heal();nextRoom()} else if(a==='home'){S={screen:'home'};saveP();render()}else if(a==='closehelp'){S.help=false;render()}
  if(['deck','gacha','shop'].includes(a))render();if(window.scrollTo&&['planet','ark','rift','cnode','opening','start','practice','random','tut','enter','home','take','skip','heal','remove','deck','gacha','shop'].includes(a))window.scrollTo({top:0})}
-/* controls (TUM 12 Dec): mouse right button (hold) = gun, left drag = sword (js/qte.js). Touch (TUM 12 Dec mobile fb): tap the enemy = one shot, swipe = sword.
-   A touch that moves more than 12 px is a swipe (js/qte.js starts the sword), so it never fires. */let tGun=null;
-app.addEventListener('pointerdown',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('#slot'))return;if(t.closest('button'))return;if(S.isTut&&S.f&&S.f.foe.stun)feverTap();if(ev.pointerType==='mouse'){if(ev.button===2)gunDown(ev);return}tGun={id:ev.pointerId,x:ev.clientX,y:ev.clientY}});
-window.addEventListener('pointermove',ev=>{const g=tGun;if(!g||ev.pointerId!==g.id)return;if(Math.hypot(ev.clientX-g.x,ev.clientY-g.y)>12)tGun=null},{passive:true});
-window.addEventListener('pointerup',ev=>{const g=tGun;if(!g||ev.pointerId!==g.id)return;tGun=null;if(Math.hypot(ev.clientX-g.x,ev.clientY-g.y)<=12)gunTap(g.x,g.y)},true);
-window.addEventListener('pointercancel',ev=>{if(tGun&&ev.pointerId===tGun.id)tGun=null},true);
-window.addEventListener('pointermove',ev=>{if(GUN.hold&&ev.pointerId===GUN.pid)gunPos(ev)},{passive:true});['pointerup','pointercancel'].forEach(e=>window.addEventListener(e,ev=>{if(ev.pointerId===GUN.pid)gunUp()}));window.addEventListener('blur',()=>gunUp());
-app.addEventListener('contextmenu',ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#slot'))ev.preventDefault()});
-/* v58e battery: the 30Hz gun loop only runs on the battle screen */let gunT=null;function gunLoop(on){if(window.__auto)return;if(on&&!gunT){GUN.t=performance.now();gunT=setInterval(()=>{const n=performance.now(),dt=Math.min(.1,(n-(GUN.t||n))/1000);GUN.t=n;if(!pageOn)return;try{gunStep(dt)}catch(e){console.warn('gun',e)}},33);if(gunT&&gunT.unref)gunT.unref()}else if(!on&&gunT){clearInterval(gunT);gunT=null;try{gunStep(0)}catch(e){}}}
+/* v58e battery: the 30Hz gun loop only runs on the battle screen */
 /* v86: revive / give up answer on pointerdown, so the tap works at once */app.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.revbox [data-a]');if(!b||(ev.pointerType==='mouse'&&ev.button!==0))return;ev.preventDefault();ev.stopPropagation();act(b.dataset.a,b.dataset)},true);
-app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='play'&&Date.now()-(S.dSw||0)<400)return;return act(b.dataset.a,b.dataset)});
-// v2 Energy: hold a hand card = 50% bullet time; swipe it down (touch) or right-click (PC) = discard
-{let cd=null;app.addEventListener('pointerdown',ev=>{const b=ev.target.closest&&ev.target.closest('.hand [data-a="play"]');if(!b||S.screen!=='fight')return;cd={i:+b.dataset.i,y:ev.clientY,x:ev.clientX};S.cHold=1});
- const up=ev=>{S.cHold=0;if(!cd)return;const c=cd;cd=null;if(ev.type==='pointerup'&&ev.clientY-c.y>45&&Math.abs(ev.clientY-c.y)>Math.abs(ev.clientX-c.x)){S.dSw=Date.now();discardCard(c.i)}};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
- app.addEventListener('contextmenu',ev=>{const b=ev.target.closest&&ev.target.closest('.hand [data-a="play"]');if(!b)return;ev.preventDefault();discardCard(+b.dataset.i)})}
-if(window.addEventListener){window.addEventListener('keydown',e=>{if(S.screen!=='fight'||S.busy)return;if(window.QX&&QX.busy())return;if(e.repeat)return;const n=({KeyQ:1,KeyW:2,KeyE:3,KeyR:4})[e.code]||+e.key;if(n>=1&&n<=4&&S.f.p.hand[n-1]&&(S.f.p.ch[n-1]||0)>=1)act('play',{i:n-1});else if(e.code==='Space'||e.code==='KeyU'){e.preventDefault();if(!S.paused&&S.run&&S.run.sync>=100)act('sync',{})}else if(e.code==='KeyF'){const F=S.f;if(!S.paused&&F&&F.ph==='counter'&&!F.foe.stun&&isFinite(F.phT))act('endctr',{})}else if(e.code==='KeyT'){if(!S.paused&&S.f&&S.f.echo&&S.f.echo.id&&inCounter(S.f))act('echo',{})}else if(e.code==='KeyP'||e.key==='Escape')act('pause',{})});
- window.addEventListener('resize',()=>{if(S.screen==='fight'&&FX.ok)FX.mount(document.getElementById('slot'))})}
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;return act(b.dataset.a,b.dataset)});
 document.getElementById('snd').addEventListener('click',()=>{P.mute=!P.mute;saveP();if(!P.mute){ac();SFX.click();if(S.screen==='fight')MUS.start(musKind())}else MUS.stop(true);render()});
 const mbtn=document.getElementById('mus');if(mbtn)mbtn.addEventListener('click',()=>{P.music=!P.music;saveP();ac();if(P.music&&S.screen==='fight')MUS.start(musKind());else MUS.stop(true);render()});
 document.getElementById('hlp').addEventListener('click',()=>{S.help=!S.help;ac();SFX.click();render();window.scrollTo&&window.scrollTo({top:0})});
 // ----- failsafe: if the game stays locked for 10s (no QTE waiting), clear effects and hand control back -----
-let busyMs=0;const wdT=setInterval(()=>{if(!S.busy||qteOn||window.__auto){busyMs=0;return}busyMs+=500;if(busyMs>=10000){busyMs=0;recover()}},500);if(wdT&&wdT.unref)wdT.unref();
-function recover(){console.warn('watchdog: recovering from a stuck state');try{FX.reset&&FX.reset()}catch(e){}qEl.classList.remove('on');S.busy=false;S.playing=null;
- if(S.screen==='fight'&&S.f){const {p,foe,r}=S.f;if(foe.hp<=0||p.hp<=0){if(check())return}if(p.hand.length<HAND)drawN(p,HAND-p.hand.length,r);if(window.QX)QX.cancel();qteOn=false;S.log.push(TX('ระบบกู้คืนเกมอัตโนมัติ เล่นต่อได้เลย'))}render()}
+let busyMs=0;const wdT=setInterval(()=>{if(!S.busy){busyMs=0;return}busyMs+=500;if(busyMs>=10000){busyMs=0;recover()}},500);if(wdT&&wdT.unref)wdT.unref();
+function recover(){console.warn('watchdog: recovering from a stuck state');try{FX.reset&&FX.reset()}catch(e){}S.busy=false;S.playing=null;
+ if(S.screen==='fight'&&S.f){const {p,foe}=S.f;if(foe.hp<=0||p.hp<=0){if(check())return}}render()}
 // ----- battle music: synth loops for normal fights (random variant), heavy-rock sample loop for bosses -----
 // v20 planet tracks (ImagineArt): loop points in seconds, intro plays once then loops [ls,le]. menu_late = late-game menu theme (4+ planets cleared)
 const MLOOP={ignis_battle:[5.4567,69.4512],ignis_boss:[10.2864,77.4883],zephyra_battle:[11.1224,75.1186],zephyra_boss:[11.4474,85.4372],menu_late:[9.7292,67.3340],menu_early:[2.3452,170.3781],team:[20.9676,125.3195]};
@@ -4718,7 +3580,7 @@ function loadMus(){const a=AC;if(!a||typeof fetch!=='function')return;loadMus.do
  for(const k of Object.keys(MUSB))if(!w.includes(k)&&k!==cur)delete MUSB[k];
  for(let i=MUSQ.length-1;i>=0;i--)if(!w.includes(MUSQ[i]))MUSQ.splice(i,1);
  for(const k of w)if(!MUSB[k]&&musL!==k&&!MUSQ.includes(k))MUSQ.push(k);musPump()}
-function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;if(S.busy||(typeof document!=='undefined'&&document.getElementById('qx'))){setTimeout(musPump,400);return}const n=musL=MUSQ.shift();
+function musPump(){const a=AC;if(musL||!a||!MUSQ.length)return;if(S.busy){setTimeout(musPump,400);return}const n=musL=MUSQ.shift();
  fetch('audio/music/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[n]=buf;autoLoop(n,buf);if(MUS.synthOn&&S.screen==='fight'&&!S.help&&(MUS.synthOn()||(MUS.cur&&MUS.cur()!==musKind()))){MUS.stop(true);setTimeout(()=>MUS.start(musKind()),200)}}).catch(()=>{}).then(()=>{musL=null;musPump()})}
 // mp3 files have encoder padding (silence) at both ends: a plain loop then gaps/stutters every lap. For tracks without MLOOP, loop only the audible part.
 function autoLoop(n,buf){if(MLOOP[n])return;const c=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.floor(sr*.2);let i=0,j=c.length-1;while(i<lim&&Math.abs(c[i])<1e-4)i++;while(c.length-1-j<lim&&Math.abs(c[j])<1e-4)j--;if(j>i)MLOOP[n]=[i/sr,(j+1)/sr]}
@@ -4727,7 +3589,7 @@ const BEATS={"bgm/dark_battle_Midnight_Gambit":[159.205,0.1],"bgm/dark_boss_The_
 {const o={start:MUS.start.bind(MUS),stop:MUS.stop.bind(MUS),playing:MUS.playing.bind(MUS)};let src=null,g=null,kk=null,t0=0,mf=null;
  // ms to add so that something happening in `ms` lands on the music grid (ph=0 on the beat, .5 = off-beat). Grid = 1 beat, or 2 beats when the beat is under 0.42 s
  MUS.grid=()=>{const b=src&&kk&&BEATS[kk];if(!b||!AC)return 0;const p=60/b[0];return p<.42?p*2:p};
- MUS.beatIn=(ms,ph)=>{const b=src&&kk&&BEATS[kk];if(!b||!AC||window.__auto)return 0;const p=60/b[0],gr=p<.42?p*2:p,lp=MLOOP[kk],lat=(AC.outputLatency||AC.baseLatency||0);let e=AC.currentTime-t0-lat+ms/1000;
+ MUS.beatIn=(ms,ph)=>{const b=src&&kk&&BEATS[kk];if(!b||!AC)return 0;const p=60/b[0],gr=p<.42?p*2:p,lp=MLOOP[kk],lat=(AC.outputLatency||AC.baseLatency||0);let e=AC.currentTime-t0-lat+ms/1000;
   if(lp&&e>=lp[1])e=lp[0]+(e-lp[1])%(lp[1]-lp[0]);const bm=window.BEATMAP&&BEATMAP[kk];if(bm&&bm.b.length>8){/* librosa beat map: land on the next real beat, prefer a strong hit (kick/snare) within ~1 grid */const em=e*1000,B=bm.b;let i=B.findIndex(x=>x>=em-15);if(i>=0){if(ph){const j=i+1<B.length?i+1:i;return Math.max(0,Math.round((B[i]+(B[j]-B[i])*ph)-em))}let k=i;for(let q=i;q<B.length&&B[q]-B[i]<=gr*1000*1.05;q++)if(bm.a[q]){k=q;break}return Math.max(0,Math.round(B[k]-em))}}const f=(((e-b[1])/gr-(ph||0))%1+1)%1;return Math.round((f<.02?0:(1-f))*gr*1000)};
  MUS.pos=()=>{if(!src||!kk||!AC)return null;const lp=MLOOP[kk];let e=AC.currentTime-t0-(AC.outputLatency||AC.baseLatency||0);if(lp&&e>=lp[1])e=lp[0]+(e-lp[1])%(lp[1]-lp[0]);return{e:e*1000,k:kk}};// v51 Lumen pulse (js/lumen.js)
  MUS.beatPer=ms=>{const gr=MUS.grid();if(!gr)return ms;const k=Math.max(1,Math.round(ms/1000/gr));return Math.round(k*gr*1000)};
@@ -4744,7 +3606,7 @@ const BEATS={"bgm/dark_battle_Midnight_Gambit":[159.205,0.1],"bgm/dark_boss_The_
 // ----- music only after the player interacts, and paused whenever the game is not on screen -----
 // v20 menu themes (replace synth ambience): menu_early.mp3 (Suno, lonely) until 4+ planets cleared, then menu_late.mp3; team.mp3 on deck/card screens; <planet>_map.mp3 on that planet's path-select/run screens; synth only while loading/fallback
 {const o={start:AMB.start.bind(AMB),stop:AMB.stop.bind(AMB),playing:AMB.playing.bind(AMB)};let src=null,g=null;
- const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__mpOn&&!window.__alertOn&&!window.__auto;
+ const late=()=>!!(P.camp&&P.camp.clear&&P.camp.clear.length>=4),mk=()=>{if(S.screen==='deck'||S.screen==='card')return 'team';const pl=S.camp&&S.run&&S.run.pi!=null&&PLANETS[S.run.pi];if(pl&&PLMAP[pl.id]&&!['story','cend','crawl'].includes(S.screen))return pl.id+'_map';return late()?'menu_late':'menu_early'},want=()=>(gestured&&pageOn&&P.music&&!P.mute&&S.screen!=='fight'&&S.screen!=='intro'&&S.screen!=='crawl'&&!window.__vicOn&&!window.__opOn&&!window.__mpOn&&!window.__alertOn);
  const ld={};function loadMenu(a,k){if(ld[k]||typeof fetch!=='function')return;/* keep one decoded menu/map song besides the one playing (a 3 min song is ~60 MB of PCM) */for(const x of Object.keys(ld))if(x!==k&&x!==sk){delete ld[x];delete MUSB[x]}ld[k]=1;fetch('audio/music/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{MUSB[k]=buf;autoLoop(k,buf);if((o.playing()||src)&&mk()===k){o.stop();AMB.start()}}).catch(()=>{})}
  let sk=null;AMB.start=()=>{if(!want())return;const k=mk();if(src&&sk===k)return;const a=ac();if(!a)return;loadMenu(a,k);const buf=MUSB[k];if(!buf){if(!src)o.start();return}if(src)AMB.stop();o.stop();sk=k;
   g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.3,a.currentTime+2);g.connect(a.destination);src=a.createBufferSource();src.buffer=buf;src.loop=true;const lp=MLOOP[k];if(lp[1]<=buf.duration){src.loopStart=lp[0];src.loopEnd=lp[1]}src.connect(g);src.start()};
@@ -4830,11 +3692,11 @@ window.MPL=(()=>{const sub=(e,b)=>{const el=ELEM[e],pl=PLANETS.find(x=>x.el===e)
  return{toggle(){open=!open;if(open)draw();else{el&&el.remove();el=null}setOn()},sync,on:live,info(){const L=lib(),t=TR.find(x=>x.k===cur&&M.lib[x.k])||L[0];return{n:L.length,N:TRV().length,t:t?t.t:'',on:live()}},
   won(){const k=MUS.cur&&MUS.cur();if(k&&TR.some(t=>t.k===k)&&!M.lib[k]){M.lib[k]=1;saveP()}}}})();
 {const r0=render;render=function(){r0.apply(this,arguments);try{MPL.sync()}catch(e){}}}
-window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.__zdbg={zdNew,zdDark,zdShoot};window.__audioHold=on=>{window.__opOn=on?1:0;try{if(on){AMB.stop();if(MUS.playing&&MUS.playing())MUS.stop(true)}else AMB.sync()}catch(e){}};window.__tick=tick;window.__check=()=>check();window.__best=bestCard;window.__tutNeed=()=>{const t=tutStep();return t&&t.need};window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;window.__dbg={deckBP,teamHP,DEF_DECK,TH,lvl,recBP};
+window.__recover=recover;window.__render=render;window.__tutShow=tutShow;window.__audioHold=on=>{window.__opOn=on?1:0;try{if(on){AMB.stop();if(MUS.playing&&MUS.playing())MUS.stop(true)}else AMB.sync()}catch(e){}};window.__check=()=>check();window.__page=()=>({pageOn,gestured,mus:MUS.playing(),amb:AMB.playing(),ac:AC&&AC.state});window.__act=act;window.__P=P;window.__S=()=>S;
 // v57 crash trail: last error + last screen, read on the next boot (window.__lastCrash) to tell a JS error from an iOS tab reload
 {const k='ddr3-lasterr';try{const prev=LS.get(k),cr=LS.get('ddr3-crumb');window.__lastCrash={err:prev,crumb:cr};if(cr&&cr.s&&cr.s!=='title')console.warn('last session ended on',cr.s,prev||'(no JS error: likely the browser reloaded the tab)')}catch(e){}
  addEventListener('error',e=>{LS.set(k,{m:String(e.message||e.error||'?').slice(0,300),s:S&&S.screen,t:Date.now()})});addEventListener('unhandledrejection',e=>{LS.set(k,{m:'promise: '+String(e.reason&&e.reason.message||e.reason).slice(0,300),s:S&&S.screen,t:Date.now()})});
  const r1=render;render=function(){const out=r1.apply(this,arguments);try{localStorage.setItem('ddr3-crumb',JSON.stringify({s:S.screen,t:Date.now()}))}catch(e){}return out}}
-if(HOARD){{const cm=VIEWS.map;VIEWS.map=()=>S.run&&S.run.bd&&S.trial?bdView():cm()}/* Trial dice board */{const cc=VIEWS.cmap;VIEWS.cmap=()=>S.run&&exOn(S.run)?exView():cc()}/* planet explore (18 Dec) */VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone;const cf=VIEWS.fight;VIEWS.fight=()=>S.f&&S.f.hd?hFightView():cf()}/* Star Hoard screens (39s-hoard.js) */
+{{const cm=VIEWS.map;VIEWS.map=()=>S.run&&S.run.bd&&S.trial?bdView():cm()}/* Trial dice board */{const cc=VIEWS.cmap;VIEWS.cmap=()=>S.run&&exOn(S.run)?exView():cc()}/* planet explore (18 Dec) */VIEWS.hteam=hTeamView;VIEWS.hchip=hChipView;VIEWS.hsword=hSwordView;VIEWS.tutdone=hTutDone;VIEWS.fight=hFightView}/* Star Hoard screens (39s-hoard.js) */
 pendBoot();render();if(FX.ready)FX.ready.then(()=>{if(S.screen==='fight')startFight();else render()});
 }

@@ -233,7 +233,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .coach svg{width:58px;height:58px;border-radius:50%;border:2px solid var(--mag)}
 .guide{padding-left:1.3em;margin:4px 0}.guide li{margin:4px 0}
 /* QTE fallback (no WebGL) */
-#qte{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(5,8,21,.6)}#qte.on{display:grid}
+
 .qbox{position:relative;width:240px;height:240px;display:grid;place-items:center}.qtgt{position:absolute;width:124px;height:124px;border-radius:50%;border:5px solid #fff}
 .qring{position:absolute;width:124px;height:124px;border-radius:50%;border:7px solid var(--qc)}.qlbl{position:absolute;top:-56px;width:340px;text-align:center;font:italic 800 26px Kanit}
 .qres{position:absolute;font:italic 800 44px Kanit;color:var(--gold)}
@@ -339,9 +339,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 .enbar s{position:absolute;top:0;bottom:0;width:2px;background:rgba(5,8,21,.85)}
 .card.hintme{outline:3px solid #fff;animation:bob .6s infinite alternate}.card.hintme::before{content:'👆';position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);font-size:26px;z-index:5;animation:bob .6s infinite alternate}
 .pausebox .pzhome{font-size:18px;opacity:.9}.pausebox .pznote{font:500 13px Kanit;opacity:.65;margin-top:-6px}
-.pausebox{position:fixed;inset:0;z-index:45;display:grid;place-content:center;gap:14px;text-align:center;background:rgba(5,8,21,.78);font:800 30px Kanit}
-#qx{position:fixed;inset:0;z-index:60;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at center,rgba(5,8,21,0) 55%,rgba(5,8,21,.42));animation:qxin .15s ease-out}/* v69: no dark backdrop, the foe animation stays visible; arrows/trails get a dark outline instead */#qx .qxsvg{filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(0,0,0,.6))}.low #qx .qxsvg{filter:drop-shadow(0 0 2px #000)}
-@keyframes qxin{from{opacity:0}}#qx.done{pointer-events:none}#qx.done .qxsvg g{opacity:.25;transition:opacity .2s}
+.pausebox{position:fixed;inset:0;z-index:45;display:grid;place-content:center;gap:14px;text-align:center;background:rgba(5,8,21,.78);font:800 30px Kanit}/* v69: no dark backdrop, the foe animation stays visible; arrows/trails get a dark outline instead */
+@keyframes qxin{from{opacity:0}}
 .qxsvg{position:absolute;inset:0;overflow:visible}.qxlbl{position:absolute;left:0;right:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .qxlbl b{font:italic 800 28px Kanit;color:#fff;text-shadow:0 0 18px var(--qc),0 2px 0 #000}.qxhint{font:600 16px Kanit;color:#e9edff;background:rgba(5,9,22,.7);padding:3px 14px;border-radius:12px;border:1px solid var(--qc)}
 .qxtime{display:block;width:220px;height:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}.qxtime u{display:block;height:100%;background:var(--qc);transform-origin:left;box-shadow:0 0 10px var(--qc)}
@@ -352,7 +351,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 /* v79 per-blow parry pop */.qxbpop{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;text-align:center;white-space:nowrap;animation:qxbpop .8s cubic-bezier(.2,1.5,.4,1) forwards}.qxbpop b{display:block;font:italic 900 34px Kanit,system-ui,sans-serif;color:#ffd166;text-shadow:0 0 18px #ffb400,0 0 6px #fff,0 3px 0 #000;-webkit-text-stroke:1px #5a3a00}.qxbpop i{display:block;font:700 16px Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #000;font-style:normal}.qxbpop.gd b{font-size:24px;color:#bff6ff;text-shadow:0 0 14px #3dc8ff,0 2px 0 #000;-webkit-text-stroke:0}@keyframes qxbpop{0%{transform:translate(-50%,-50%) scale(2);opacity:0}18%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-110%) scale(.95);opacity:0}}.qxpff{position:fixed;inset:0;z-index:9998;pointer-events:none;background:radial-gradient(circle,rgba(255,240,190,.35),rgba(255,255,255,0) 70%);animation:qxpff .26s ease-out forwards}@keyframes qxpff{to{opacity:0}}@media (max-width:560px){.qxbpop b{font-size:26px}.qxbpop.gd b{font-size:19px}}
 @keyframes qxp{to{opacity:.6}}.qxres{position:absolute;left:0;right:0;text-align:center;font:italic 900 52px Kanit;pointer-events:none;animation:qxr .45s cubic-bezier(.2,1.6,.4,1)}
 .qxres.perfect{color:#ffd166;text-shadow:0 0 24px #ffb400,0 3px 0 #000}.qxres.good{color:#fff;text-shadow:0 0 18px var(--qc),0 3px 0 #000}.qxres.miss{color:#8a93b5;font-size:40px}
-@keyframes qxr{from{transform:scale(2.2) rotate(-6deg);opacity:0}}#qx.shake{animation:qxs .25s}@keyframes qxs{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes qxr{from{transform:scale(2.2) rotate(-6deg);opacity:0}}@keyframes qxs{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 @media (max-width:560px){.ftimer{width:110px}.qxlbl b{font-size:22px}.qxhint{font-size:14px}.qxres{font-size:40px}}
 
 .vnscene .vnchar{width:auto;max-width:92%;top:3%}.vnscene .vnchar img.artimg{aspect-ratio:auto;width:auto;max-width:100%;height:min(54vh,440px);object-fit:contain;object-position:top;margin:0 auto;filter:drop-shadow(0 0 22px rgba(255,61,154,.35)) drop-shadow(0 6px 12px rgba(0,0,0,.6))}
@@ -529,9 +528,7 @@ html[lang=ja] body,html[lang=zh] body{font-family:'Kanit','Noto Sans JP','Noto S
 .tlim #tlt{font-size:13px;min-width:44px;text-align:right;color:#fff}
 .tlim.warn .tlw i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}.tlim.warn{animation:tlp .5s infinite alternate;border-color:#ff4d6d}
 .tlim.od{border-color:#ff1a40;background:rgba(80,0,15,.85)}.tlim.od #tlt{color:#ff4d6d;font-weight:900;letter-spacing:.5px}.tlim.od .tlw i{width:100%!important;background:repeating-linear-gradient(45deg,#ff1a40 0 8px,#7a0016 8px 16px)}
-@keyframes tlp{to{box-shadow:0 0 16px #ff4d6d}}
-body.slowmo #app{filter:saturate(.8) contrast(1.05);transition:filter .25s}/* v71: slow-mo no longer darkens the scene, the foe animation must stay readable (TUM) */
-body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 62%,rgba(120,0,20,.32) 100%);animation:smv 1.2s infinite alternate}
+@keyframes tlp{to{box-shadow:0 0 16px #ff4d6d}}/* v71: slow-mo no longer darkens the scene, the foe animation must stay readable (TUM) */
 @keyframes smv{to{opacity:.6}}
 .qx.k-slashes .qxlbl b{color:#ff4d6d}
 .stagewrap.fev .slot{cursor:pointer;box-shadow:0 0 0 3px #ffd166,0 0 28px #ffb347;position:relative}
@@ -539,7 +536,7 @@ body.slowmo::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 @keyframes fevp{from{opacity:0}to{opacity:1}}
 .fever{position:absolute;left:50%;transform:translateX(-50%);bottom:24%;white-space:nowrap;z-index:7;text-align:center;pointer-events:none;contain:layout style}
 .fever>b{display:block;font-size:clamp(30px,7vw,52px);font-weight:900;font-style:italic;letter-spacing:2px;background:linear-gradient(90deg,#ffd166,#ff6bd5,#3de0ff,#ffd166);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fevt .8s linear infinite;filter:drop-shadow(0 3px 0 #000)}
-.fever span{font-weight:800;color:#fff;text-shadow:0 2px 4px #000}.fever #fvc{font-size:22px;color:#ffd166}
+.fever span{font-weight:800;color:#fff;text-shadow:0 2px 4px #000}
 @keyframes fevt{to{background-position:300% 0}}/* kept: the rainbow flowing through FEVER is the look; it is one short word, shown only during fever */
 .chip.sty{background:color-mix(in srgb,var(--sc) 22%,transparent);border:1px solid var(--sc);color:#fff;font-weight:800}
 .stybox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}.stybox .stytxt{flex-basis:100%}
@@ -1266,12 +1263,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;-webkit-touch-
 @keyframes qxpop{from{transform:scale(.2);opacity:0}}
 .qxag{color:#ffd166;font-size:1.15em}.qxhit{animation:qxhit .65s ease-out forwards}@keyframes qxhit{to{opacity:0;transform:translateY(-14px)}}
 /* #4 tutorial pointer arrow */
-#tutar{position:fixed;inset:0;width:100vw;height:100vh;z-index:46;pointer-events:none;overflow:visible}
-#tutar .tal0{fill:none;stroke:rgba(0,0,0,.55);stroke-width:9;stroke-linecap:round}
-#tutar .tal{fill:none;stroke:#ffd166;stroke-width:5;stroke-linecap:round;stroke-dasharray:12 9;animation:tald .6s linear infinite;filter:drop-shadow(0 0 6px #ffb400)}
 @keyframes tald{to{stroke-dashoffset:-21}}
-#tutar .tar{fill:#ffd166;stroke:#fff;stroke-width:3;r:7}
-#tutag{position:fixed;z-index:47;pointer-events:none;padding:5px 12px;border-radius:999px;background:#ffd166;color:#1a0d2e;font:900 15px Kanit;white-space:nowrap;box-shadow:0 0 0 3px #fff,0 6px 18px rgba(0,0,0,.5);animation:tutag .55s ease-in-out infinite alternate}
 @keyframes tutag{to{transform:translateY(-6px) scale(1.05)}}
 /* #8 team screen: select-then-swap with clear highlight */
 .tcap.tsel{outline:4px solid #ffd166;outline-offset:2px;filter:brightness(1.25) drop-shadow(0 0 14px #ffd166);animation:tsel .6s ease-in-out infinite alternate;z-index:5}
@@ -1415,8 +1407,7 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 @keyframes mateshy{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 
 /* v41: clearer parry/dodge timing + boss seal QTE + tutorial parts + temp-card tags + recruit guide */
-#qx .qxarrow{transition:opacity .12s}#qx.qx-wait .qxarrow{opacity:.28;filter:saturate(.15)}#qx.qx-go .qxarrow{animation:qxgo .22s infinite alternate}#qx.qx-pf .qxarrow{filter:drop-shadow(0 0 14px #ffd166)}
-@keyframes qxgo{to{opacity:.6}}.qxcue{paint-order:stroke;stroke:#000;stroke-width:4px;letter-spacing:1px}#qx.qx-pf .qxcue{fill:#ffd166}#qx.qx-pf .qxband{opacity:.75}
+@keyframes qxgo{to{opacity:.6}}.qxcue{paint-order:stroke;stroke:#000;stroke-width:4px;letter-spacing:1px}
 .qxseal{transform-box:fill-box;transform-origin:center;animation:qxsin .22s cubic-bezier(.2,1.5,.4,1)}@keyframes qxsin{from{transform:scale(.4);opacity:0}}
 .qxseal.cut{animation:qxscut .32s forwards}@keyframes qxscut{to{transform:scale(1.35);opacity:0}}.qxseal.fail{animation:qxsfail .3s forwards}@keyframes qxsfail{to{transform:scale(.6);opacity:0}}
 .qxtk.off{opacity:.12}.qx.k-sigil .qxlbl b{color:#ff4d6d}
@@ -1664,25 +1655,19 @@ body[data-view=cend]{background:transparent!important}body[data-view=cend] main{
 @keyframes pcw{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 .pcshard{position:fixed;width:6px;height:6px;z-index:120;pointer-events:none;background:#ffe08a;border-radius:1px;box-shadow:0 0 8px #ffae3c,0 0 2px #fff}
 .tpanel .tp-en .enbar.pcc{height:40px!important;padding:5px 12px!important}
-/* v46 QTE: arrow first, Echo */
-#qx.qx-lead .qxbig{animation:qxlead .35s ease-in-out infinite alternate}@keyframes qxlead{from{transform-origin:center;opacity:.75}to{opacity:1}}
-/* v75b attack warning */#qx .qxwarn .qxwn-s{fill:rgba(255,59,92,.6);stroke:#ff3b5c;stroke-width:4;filter:drop-shadow(0 0 8px #ff3b5c);animation:qxwnp .32s ease-in-out infinite alternate}#qx .qxwarn .qxwn-c{fill:rgba(255,122,60,.25);stroke:#ff7a3c;stroke-width:4;animation:qxwnp .32s ease-in-out infinite alternate}#qx .qxwarn .qxwn-d{fill:#ffd0a0}#qx .qxwarn .qxwn-n{fill:#fff;font-weight:900;paint-order:stroke;stroke:#000;stroke-width:4px}@keyframes qxwnp{from{opacity:.45}to{opacity:1}}#qx .qxwarnb{position:absolute;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;text-align:center;padding:8px 22px;background:rgba(40,4,12,.88);border:2px solid #ff3b5c;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);animation:qxwb .3s ease-out;font-family:Kanit}#qx .qxwarnb b{display:block;font:900 26px/1.15 Kanit;color:#fff;letter-spacing:.5px;text-shadow:0 0 10px #ff3b5c}#qx .qxwarnb i{font:700 15px Kanit;font-style:normal;color:#ffb3c0}#qx .qxwarnb.shot{border-color:#ff7a3c}#qx .qxwarnb.shot b{text-shadow:0 0 10px #ff7a3c}#qx .qxwarnb.go{opacity:0;transition:opacity .25s}@keyframes qxwb{from{transform:translateX(-50%) scale(1.5);opacity:0}}@media (max-height:500px){#qx .qxwarnb b{font-size:19px}#qx .qxwarnb i{font-size:12px}}
-/* v76 sword control badge */#mcsword .mcsw-lb{position:absolute;display:flex;align-items:center;gap:.4em;padding:.25em .7em .25em .3em;color:#cff6ff;font:700 13px/1.2 system-ui,sans-serif;background:linear-gradient(90deg,rgba(6,30,48,.85),rgba(6,30,48,.55));border:1px solid rgba(61,224,255,.55);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);text-shadow:0 1px 2px #000;opacity:.9}#mcsword .mcsw-lb i{font-style:normal;padding:.1em .45em;background:#3de0ff;color:#031520;font-weight:900;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
-/* v78 nova predict */#qx .qxsl-au{fill:none;stroke:#3de0ff;stroke-linecap:round}#qx .qxsl-pg{fill:none;stroke:#c8fbff;stroke-linecap:round}#qx .qxsl-pt{fill:#bff6ff;font-weight:800;font-family:system-ui,sans-serif;letter-spacing:.08em;paint-order:stroke;stroke:#03202c;stroke-width:3px}#qx.qx-pred .qxsl-t,#qx.qx-pred .qxsl-gh,#qx.qx-pred .qxsl-ar,#qx.qx-pred .qxsl-n,#qx.qx-pred .qxsl-tk{display:none}#qx.qx-pred .qxsl.gold .qxsl-au{stroke:#ffc533}
-/* v78b */.qxscar2{position:fixed;inset:0;z-index:69;pointer-events:none}/* v78b counter-slash + star + holo dodge + bullet time */#qx.qx-pred .qxsl-r,#qx.qx-pred .qxsl-st,#qx.qx-pred .qxsl-em{display:none}#qx .qxsl-cv{fill:none;stroke:#bff6ff;stroke-linecap:round;stroke-linejoin:round;opacity:.3;animation:qxcv .9s linear infinite}@keyframes qxcv{0%,100%{opacity:.2}30%{opacity:.95}}#qx .qxsl-d0{fill:#ff2a55;filter:drop-shadow(0 0 6px #ff2a55)}#qx .qxsl-d1{fill:#3de0ff;stroke:#fff;stroke-width:2px;filter:drop-shadow(0 0 8px #3de0ff);animation:qxd1 .5s ease-in-out infinite alternate}@keyframes qxd1{from{opacity:.65}to{opacity:1}}#qx .qxsl-pb{fill:none;stroke:#e6fbff;stroke-linecap:round;filter:drop-shadow(0 0 8px #3de0ff)}#qx .qxsl-msh{fill:#ffe9a0;opacity:.35}#qx .qxsl-msg{fill:#ffc533;opacity:.6}#qx .qxsl-ms1{fill:#fff6d0;stroke:#fff;stroke-width:1.5px}#qx .qxsl-ms2{fill:#ffe9a0;opacity:.8}#qx .qxsl-msi{transform-box:fill-box;transform-origin:center;animation:qxtw .7s ease-in-out infinite alternate}@keyframes qxtw{from{transform:scale(.82) rotate(0);opacity:.8}to{transform:scale(1.15) rotate(8deg);opacity:1}}#qx .qxsl-msp{fill:#fff;opacity:0;animation:qxsp 1.6s ease-in-out infinite}@keyframes qxsp{0%,100%{opacity:0}50%{opacity:1}}#qx .qxsl.gold .qxsl-msi{animation-duration:.16s}#qx .qxsl.gold .qxsl-msg{opacity:1}#qx .qxsl.gold .qxsl-msh{opacity:.7}
+/* v46 QTE: arrow first, Echo */@keyframes qxlead{from{transform-origin:center;opacity:.75}to{opacity:1}}
+/* v75b attack warning */@keyframes qxwnp{from{opacity:.45}to{opacity:1}}@keyframes qxwb{from{transform:translateX(-50%) scale(1.5);opacity:0}}
+/* v76 sword control badge */
+/* v78 nova predict */
+/* v78b */.qxscar2{position:fixed;inset:0;z-index:69;pointer-events:none}/* v78b counter-slash + star + holo dodge + bullet time */@keyframes qxcv{0%,100%{opacity:.2}30%{opacity:.95}}@keyframes qxd1{from{opacity:.65}to{opacity:1}}@keyframes qxtw{from{transform:scale(.82) rotate(0);opacity:.8}to{transform:scale(1.15) rotate(8deg);opacity:1}}@keyframes qxsp{0%,100%{opacity:0}50%{opacity:1}}
 .qxholo{position:absolute;transform:translate(-50%,-50%);width:calc(300px*var(--hs));height:calc(130px*var(--hs));pointer-events:none;z-index:3;--c:#7ff3ff;background-color:rgba(60,220,255,.13);background-image:linear-gradient(rgba(160,240,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(160,240,255,.16) 1px,transparent 1px);background-size:14px 14px;border:calc(2.5px*var(--hs)) solid var(--c);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--hs));animation:qxhin .18s ease-out}@keyframes qxhin{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}}.qxholo-c{display:flex;gap:calc(26px*var(--hs))}.qxholo-c i{display:block;width:calc(30px*var(--hs));height:calc(30px*var(--hs));border-top:calc(11px*var(--hs)) solid var(--c);border-right:calc(11px*var(--hs)) solid var(--c);border-radius:3px;transform:rotate(45deg);filter:drop-shadow(0 0 6px var(--c));animation:qxhc .6s linear infinite}.qxholo-c i:nth-child(2){animation-delay:.15s}.qxholo-c i:nth-child(3){animation-delay:.3s}@keyframes qxhc{0%,100%{opacity:.3}40%{opacity:1}}.qxholo b{font:900 calc(24px*var(--hs)) Kanit,system-ui,sans-serif;color:#fff;text-shadow:0 0 6px var(--c),0 2px 0 #02202c;white-space:nowrap}.qxholo.gold{--c:#ffc533;background-color:rgba(255,190,40,.2);animation:qxhg .16s steps(2) infinite}@keyframes qxhg{50%{background-color:rgba(255,215,90,.42)}}.qxholo.ok{animation:qxhok .35s ease-out forwards}@keyframes qxhok{to{transform:translate(-50%,-50%) scale(1.25);opacity:0}}
-#slot{transition:filter .25s}body.bt-on #slot{filter:saturate(.25) contrast(1.15) brightness(.85);transition:filter .06s}.qxbt{position:fixed;inset:0;pointer-events:none;z-index:62}.qxbt::before{content:'';position:absolute;inset:0;background:rgba(20,255,140,.09);mix-blend-mode:screen}.qxbt .lb{position:absolute;left:0;right:0;height:7vh;background:#000;transition:transform .2s}.qxbt .lb.t{top:0;animation:qxlbt .14s ease-out}.qxbt .lb.b{bottom:0;animation:qxlbb .14s ease-out}@keyframes qxlbt{from{transform:translateY(-100%)}}@keyframes qxlbb{from{transform:translateY(100%)}}.qxbt.out{opacity:0;transition:opacity .25s}.qxbt.out .lb.t{transform:translateY(-100%)}.qxbt.out .lb.b{transform:translateY(100%)}.qxbt span{position:absolute;top:1.8vh;left:50%;transform:translateX(-50%);font:900 clamp(13px,2.4vh,26px) system-ui,sans-serif;letter-spacing:.2em;color:#9fffd0;text-shadow:0 0 8px #20ff90;white-space:nowrap}.qxbt em{position:absolute;width:0;height:0;border:2px solid #9fffd0;border-radius:50%;transform:translate(-50%,-50%);opacity:.85;animation:qxrip .5s ease-out forwards}@keyframes qxrip{to{width:70vmin;height:70vmin;opacity:0}}body.bt-pf .qxbt em{border-color:#ffc533}body.bt-pf .qxbt span{color:#ffe08a;text-shadow:0 0 8px #ffb020}
-/* v77 starfire */#qx .qxsl-st path{fill:#ff2a55;stroke:#fff;stroke-width:.08}#qx .qxsl.gold .qxsl-st path{fill:#fff3c4}#qx .qxsl-em{fill:#ff8a5c}#qx.qx-edge::after{content:'';position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 calc(40px + 3vmin) rgba(255,30,70,.55);animation:qxedge .32s ease-in-out infinite alternate}@keyframes qxedge{from{opacity:.45}to{opacity:1}}.low #qx.qx-edge::after{animation:none}
-/* v76 rig slash lines */#qx .qxsl path,#qx .qxsl line{fill:none;stroke-linecap:round;stroke-linejoin:round}#qx .qxsl-t{stroke:var(--slc);filter:drop-shadow(0 0 4px #ff1a40) drop-shadow(0 0 2px #000);animation:qxslm .5s linear infinite}@keyframes qxslm{to{stroke-dashoffset:-54}}#qx .qxsl-gh{stroke:var(--slc);stroke-dasharray:6 10}#qx .qxsl-tk{stroke:var(--slh);opacity:.7}#qx .qxsl-g{stroke:var(--slc)}#qx .qxsl-c{stroke:var(--slh)}#qx .qxsl-ar{stroke:var(--slc);filter:drop-shadow(0 0 3px #ff1a40)}#qx .qxsl-r{fill:none;stroke:var(--slc);stroke-width:4px;filter:drop-shadow(0 0 6px var(--slc))}#qx .qxsl-n path{fill:#ff1a40;stroke:#fff;stroke-width:2px}#qx .qxsl-n text{fill:#fff;font-weight:900;font-family:system-ui,sans-serif}#qx .qxsl.on .qxsl-t{animation-duration:.25s}#qx .qxsl.gold .qxsl-g,#qx .qxsl.gold .qxsl-ar,#qx .qxsl.gold .qxsl-t{stroke:#ffc533}#qx .qxsl.gold .qxsl-c{stroke:#fff8dc}#qx .qxsl.gold .qxsl-r{stroke:#ffc533;stroke-width:6px;filter:drop-shadow(0 0 10px #ffc533)}#qx .qxsl.gold .qxsl-n path{fill:#ffc533}#qx .qxsl-h{fill:none;stroke-linecap:round}#qx .qxsl-pf{fill:#ffe9a8;font-weight:900;font-style:italic;font-family:system-ui,sans-serif;paint-order:stroke;stroke:#5a3a00;stroke-width:4px}.qxscar{position:fixed;inset:0;z-index:69;pointer-events:none;animation:qxscar .9s ease-in forwards}@keyframes qxscar{0%{opacity:1;filter:brightness(2)}20%{opacity:1;filter:none}100%{opacity:0}}.low #qx .qxsl-t,.low #qx .qxsl-ar,.low #qx .qxsl-r{filter:none}
-/* v75 free sword + red hit flash */#mcsword{position:fixed;inset:0;pointer-events:none;z-index:4}#mcsword .qxarm img{position:absolute;left:0;top:0;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(61,224,255,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.6));will-change:transform,opacity;user-select:none;transition:opacity 70ms linear}.low #mcsword .qxarm img{filter:none}.qxredf{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,30,60,0) 35%,rgba(255,20,50,.55));animation:qxredf .42s ease-out forwards}@keyframes qxredf{from{opacity:1}to{opacity:0}}
-/* v74 first-person energy sword */#qx .qxarm,#qx .qxblade,#mcsword .qxarm,#mcsword .qxblade{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}#qx .qxarm img{position:absolute;left:0;top:0;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(61,224,255,.35)) drop-shadow(0 6px 10px rgba(0,0,0,.6));will-change:transform,opacity;user-select:none;transition:opacity 70ms linear}.low #qx .qxarm img{filter:none}#qx .qxlbl,#qx .qxtut,#qx .qxhand{z-index:3}.qxbl-g{fill:#2f7bff;opacity:.8}.qxbl-b{fill:#3de0ff}.qxbl-c{fill:#fff}.qxbl-s{fill:#6ec4ff}.qxbl-e{fill:#e6fbff}#qx.done .qxarm,#qx.done .qxblade{opacity:0;transition:opacity .3s}
-/* v70 parry cues on the weapon */#qx .qxhand{position:absolute;left:-26px;top:-10px;width:52px;height:52px;font-size:46px;line-height:52px;text-align:center;pointer-events:none;filter:drop-shadow(0 0 8px #7fe9ff) drop-shadow(0 2px 2px #000);opacity:0}#qx .qxhand::before{content:'👆'}
-#qx .qxtut{position:absolute;left:50%;transform:translateX(-50%);max-width:min(92vw,520px);box-sizing:border-box;padding:8px 16px;border:1.5px solid #ff3b5c;border-radius:6px;background:rgba(7,10,24,.9);font:600 17px/1.45 Kanit;color:#fff;text-align:center;pointer-events:none;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}#qx .qxtut i{display:block;font:800 13px Kanit;font-style:normal;color:#7fe9ff;letter-spacing:.5px}
-#qx.k-dodge .qxtut{border-color:#7dffb0}#qx.k-shoot .qxtut{border-color:#ffd166}#qx .qxglint{transition:opacity .06s}#qx.qx-wp .qxlbl b{font-size:19px}#qx.qx-tutc .qxlbl{display:none}#qx.qx-wp .qxlbl{gap:2px}#qx.qx-wp.qx-wait .qxarrow{opacity:.9;filter:none}
-@media (max-width:560px){#qx .qxtut{font-size:14px;padding:6px 10px}}
-#qx .qxecho{position:fixed;left:50%;top:14%;transform:translateX(-50%);font:900 28px/1 system-ui;color:#ffd166;letter-spacing:2px;text-shadow:0 0 14px #ffae3c,0 0 3px #fff;animation:qxeb .5s ease-out}
+#slot{transition:filter .25s}.qxbt{position:fixed;inset:0;pointer-events:none;z-index:62}.qxbt::before{content:'';position:absolute;inset:0;background:rgba(20,255,140,.09);mix-blend-mode:screen}.qxbt .lb{position:absolute;left:0;right:0;height:7vh;background:#000;transition:transform .2s}.qxbt .lb.t{top:0;animation:qxlbt .14s ease-out}.qxbt .lb.b{bottom:0;animation:qxlbb .14s ease-out}@keyframes qxlbt{from{transform:translateY(-100%)}}@keyframes qxlbb{from{transform:translateY(100%)}}.qxbt.out{opacity:0;transition:opacity .25s}.qxbt.out .lb.t{transform:translateY(-100%)}.qxbt.out .lb.b{transform:translateY(100%)}.qxbt span{position:absolute;top:1.8vh;left:50%;transform:translateX(-50%);font:900 clamp(13px,2.4vh,26px) system-ui,sans-serif;letter-spacing:.2em;color:#9fffd0;text-shadow:0 0 8px #20ff90;white-space:nowrap}.qxbt em{position:absolute;width:0;height:0;border:2px solid #9fffd0;border-radius:50%;transform:translate(-50%,-50%);opacity:.85;animation:qxrip .5s ease-out forwards}@keyframes qxrip{to{width:70vmin;height:70vmin;opacity:0}}
+/* v77 starfire */@keyframes qxedge{from{opacity:.45}to{opacity:1}}
+/* v76 rig slash lines */@keyframes qxslm{to{stroke-dashoffset:-54}}.qxscar{position:fixed;inset:0;z-index:69;pointer-events:none;animation:qxscar .9s ease-in forwards}@keyframes qxscar{0%{opacity:1;filter:brightness(2)}20%{opacity:1;filter:none}100%{opacity:0}}
+/* v75 free sword + red hit flash */.qxredf{position:fixed;inset:0;z-index:70;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,30,60,0) 35%,rgba(255,20,50,.55));animation:qxredf .42s ease-out forwards}@keyframes qxredf{from{opacity:1}to{opacity:0}}
+/* v74 first-person energy sword */.qxbl-g{fill:#2f7bff;opacity:.8}.qxbl-b{fill:#3de0ff}.qxbl-c{fill:#fff}.qxbl-s{fill:#6ec4ff}.qxbl-e{fill:#e6fbff}
+/* v70 parry cues on the weapon */
 @keyframes qxeb{from{transform:translateX(-50%) scale(1.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
-#qx.qx-echo .qxband{stroke:#fff3b0!important;opacity:.6!important}
 .echocard{position:relative;align-self:flex-end;min-width:86px;padding:10px 8px;border-radius:12px;border:2px solid #ffd166;background:radial-gradient(circle at 50% 30%,rgba(255,209,102,.35),rgba(20,16,40,.95));color:#fff;font-weight:900;text-align:center;box-shadow:0 0 18px #ffae3c;animation:echop 1.2s ease-in-out infinite alternate;cursor:pointer}
 .echocard small{display:block;font-weight:600;font-size:11px;opacity:.85}.echocard.wait{filter:saturate(.4) brightness(.75);animation:none;cursor:default}
 @keyframes echop{from{box-shadow:0 0 10px #ffae3c}to{box-shadow:0 0 26px #ffd166,0 0 4px #fff}}
@@ -1858,7 +1843,7 @@ body:not(.hud2) #bark.subt .bb span{display:-webkit-box!important;-webkit-box-or
 .novah.subt img,.novah.subt.mini img{width:42px;height:42px;border-width:2px;animation:none}
 .novah.subt .nvb,.novah.subt.mini .nvb{padding:0;background:none;box-shadow:none;color:#fff;font:800 13.5px/1.2 Kanit;display:flex;gap:6px;align-items:baseline}
 .novah.subt .nvb small{display:inline;color:#7ff3ff}.novah.subt .nvb::before{display:none}
-body.qx-on #bark,body.qx-on .novah,body:has(.ultra) #bark{opacity:0!important;visibility:hidden!important}
+body:has(.ultra) #bark{opacity:0!important;visibility:hidden!important}
 /* -- interception window: glowing target ring + short timer on the foe -- */
 .tgring{position:absolute;z-index:6;left:50%;top:48%;width:min(46%,210px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .tgring .tg1,.tgring .tg2{position:absolute;inset:0;border-radius:50%;border:3px solid #ff3b5c;box-shadow:0 0 18px #ff3b5c,inset 0 0 18px rgba(255,59,92,.5)}
@@ -2031,7 +2016,6 @@ body[data-view=fight] .hand.fan.asl .card:disabled{opacity:.8}
 /* v51 #12 Lumen pulse: one attribute flip per music beat (js/lumen.js); opacity/transform only for phones */
 .lbeat{position:fixed;inset:0;z-index:39;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(61,224,255,.22) 85%,rgba(255,107,213,.3));}
 body[data-beat=a] .lbeat{animation:lbA .42s ease-out}body[data-beat=b] .lbeat{animation:lbB .42s ease-out}
-body.bstr[data-beat] .lbeat{background:radial-gradient(120% 90% at 50% 45%,transparent 50%,rgba(255,209,102,.26) 82%,rgba(255,107,213,.38))}
 @keyframes lbA{0%{opacity:1}100%{opacity:0}}@keyframes lbB{0%{opacity:1}100%{opacity:0}}
 .hand .card .art::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.38) 47%,rgba(127,233,255,.25) 53%,transparent 70%)}
 body[data-beat=a] .hand .card:not(:disabled) .art::before{animation:shA .38s ease-out}body[data-beat=b] .hand .card:not(:disabled) .art::before{animation:shB .38s ease-out}
@@ -2075,10 +2059,6 @@ body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr)) min
 .qx .qxlock{animation:qxlk .9s linear infinite}@keyframes qxlk{to{stroke-dashoffset:-32}}
 .qx.qxboom{animation:qxbm .26s}@keyframes qxbm{20%{transform:translate(-10px,6px)}45%{transform:translate(9px,-7px)}70%{transform:translate(-5px,4px)}}
 /* v55 Zodiac overlay */
-#zdx{position:fixed;z-index:30;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:Kanit,sans-serif}
-#zdx .zcap{text-align:center;line-height:1.05;text-shadow:0 0 8px #000,0 0 14px rgba(120,170,255,.6)}
-#zdx .zcap b{display:block;font:800 clamp(12px,1.6vw,17px)/1.1 Kanit;color:#e8f1ff;letter-spacing:.5px}
-#zdx .zcap small{font:600 10px/1 Kanit;color:#9fb4dc;letter-spacing:2px;text-transform:uppercase}
 .zsvg{width:100%;flex:1;min-height:0;overflow:visible}
 .zsvg .zl{stroke:#9fb4dc;stroke-width:.9;stroke-dasharray:2 2.2;opacity:.45;transition:all .3s}
 .zsvg .zl.on{stroke:#fff6d0;stroke-width:1.8;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 2px #ffe9a8)}
@@ -2092,9 +2072,6 @@ body[data-view=fight] .hand.h5{grid-template-columns:repeat(4,minmax(0,1fr)) min
 .zst.pop .zsp{animation:zpop .45s ease-out}
 @keyframes zpulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.95;transform:scale(1.45)}}
 @keyframes zpop{0%{transform:scale(1)}40%{transform:scale(1.9)}100%{transform:scale(1)}}
-#zdx .zft{display:flex;gap:10px;align-items:center;font:800 12px/1 Kanit;color:#e8f1ff;text-shadow:0 0 6px #000}
-#zdx .zew{color:#ffd166}#zdx .zew i{display:inline-block;width:8px;height:8px;margin-left:3px;border-radius:50%;border:1.5px solid #ffd166}#zdx .zew i.on{background:#ffd166;box-shadow:0 0 6px #ffd166}
-#zdx.nova{animation:znova 1.2s ease-out}#zdx.brk{animation:zbrk .5s}
 @keyframes znova{0%{filter:none}20%{filter:brightness(2.4) drop-shadow(0 0 18px #fff)}100%{filter:none}}
 @keyframes zbrk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px);filter:hue-rotate(-40deg) saturate(2)}60%{transform:translateX(-4px)}}
 .zbeam{position:fixed;z-index:31;height:4px;margin-top:-2px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,var(--zc),#fff);box-shadow:0 0 10px var(--zc),0 0 3px #fff;border-radius:3px;animation:zbeam .6s ease-out forwards}
@@ -2157,8 +2134,6 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 @keyframes zfill{0%,100%{fill:var(--zc);filter:drop-shadow(0 0 3px var(--zc)) brightness(1.15)}50%{fill:rgba(255,255,255,.15);filter:none}}
 @keyframes zfk{0%{fill:var(--zc);filter:drop-shadow(0 0 3px var(--zc))}50%{fill:var(--zc2);filter:drop-shadow(0 0 3px var(--zc2))}}
 /* v57b: readable lines + soft dark backdrop behind the constellation on any background */
-#zdx{isolation:isolate}
-#zdx::before{content:'';position:absolute;inset:-6% -14% -4%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(6,10,28,.5) 0,rgba(6,10,28,.32) 55%,rgba(6,10,28,0) 100%);pointer-events:none}
 .zsvg .zl{stroke:#e6eeff;stroke-width:1.3;stroke-dasharray:2.4 2;opacity:.85;filter:drop-shadow(0 0 .8px #000) drop-shadow(0 0 1.6px rgba(0,0,0,.8))}
 .zsvg .zl.on{stroke:#fff6d0;stroke-width:2.2;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 .8px #000) drop-shadow(0 0 2.5px #ffb84d)}
 .zst.uk .zsp{fill:#9aa6c4;stroke:#cfd8ee;opacity:.5}
@@ -2175,15 +2150,12 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 .zst.dk .zxh path{stroke-dasharray:none;stroke-width:1.6}
 .zst.dk .znum{fill:#ff8a96}
 @keyframes zxspin{to{transform:rotate(360deg)}}
-#zdx.dark{filter:none}
-#zdx .zdkh{font:800 12px/1.2 Kanit;color:#ff8a96;text-shadow:0 0 6px #000;text-align:center;min-height:0}
 .ammoui.zdcall{animation:zdcall .6s ease-in-out infinite;border-radius:14px}
 @keyframes zdcall{0%,100%{box-shadow:0 0 0 2px #ff3b4e,0 0 14px #ff3b4e;filter:brightness(1.25)}50%{box-shadow:0 0 0 1px rgba(255,59,78,.25);filter:none}}
 .zlink{position:fixed;z-index:32;width:9px;height:5px;margin:-2.5px 0 0 -4.5px;border:2px solid #dfe3ec;border-radius:50%;pointer-events:none;box-shadow:0 0 4px #000;animation:zlink .7s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes zlink{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 .zflash{position:fixed;z-index:31;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffe9a8 30%,transparent 70%);animation:zflash .45s ease-out forwards}
 @keyframes zflash{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.6);opacity:0}}
-#zdx .zmul{color:#ffd166;font-weight:900}
 .tpm{position:absolute;right:12%;top:12%;font:900 22px Kanit;color:#ffd166;text-shadow:0 0 8px #000}.tpz{position:relative}
 /* v59 (TUM #5) purple Buff star ★ + Buff cards */
 :root{--buf:#b46cff}
@@ -2195,17 +2167,13 @@ body[data-view=fight] .hand .card.zon,.card.zon{box-shadow:0 0 0 3px var(--zc),0
 .card .o-bf{display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(180,108,255,.22);color:#f0e2ff;font-weight:800}
 .card .bfl b{color:#c98cff}.card .lks.bfl{color:#e6ccff}
 /* v66 (TUM): chained star blinks hard + gun panel flashes red */
-#zdkp{position:fixed;z-index:31;width:0;height:0;pointer-events:none}
-#zdkp i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:3px solid #ff2b40;box-shadow:0 0 14px #ff2b40,inset 0 0 10px rgba(255,43,64,.6);animation:zdkp 1s ease-out infinite}
-#zdkp i.r2{animation-delay:.5s}
-#zdkp b{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);white-space:nowrap;pointer-events:auto;cursor:crosshair;padding:4px 10px;border-radius:6px;background:#ff2b40;color:#fff;font:800 13px/1.1 Kanit,sans-serif;box-shadow:0 0 12px #ff2b40;animation:zdkb .6s steps(2) infinite}
 @keyframes zdkp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.6);opacity:0}}
 @keyframes zdkb{50%{background:#7a0d18;box-shadow:none}}
 .zst.dk,.zv2 .zst.dk{animation:zdkg .6s ease-in-out infinite}
 @keyframes zdkg{0%,100%{filter:drop-shadow(0 0 3px #ff2b40) drop-shadow(0 0 8px #ff2b40)}50%{filter:none}}
 body[data-view=fight] .ammoui.zdcall{outline:4px solid #ff2b40!important;outline-offset:-4px!important;animation:zdcall2 .6s steps(2) infinite!important}
 @keyframes zdcall2{50%{outline-color:transparent}}
-@media (prefers-reduced-motion:reduce){#zdkp i,#zdkp b,.zst.dk,body[data-view=fight] .ammoui.zdcall,.zst.nx .zsp,.zst.bf .zbfr,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,#zdx.nova,#zdx.brk,.tpq .r2{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.zst.dk,body[data-view=fight] .ammoui.zdcall,.zst.nx .zsp,.zst.bf .zbfr,.zst.fk .zsp,.zst.dk .zxh,.ammoui.zdcall,.zbeam,.tpq .r2{animation:none!important}}
 /* ===== v58 battle HUD (TUM set B: #3 Encore gauge · #5 PC layout · #6 Zodiac panel · #7 O2 · #10 enemy HP) ===== */
 /* #10 enemy HP: one red→orange→yellow gradient across the whole bar, lost cells dark, sci-fi neon frame */
 body[data-view=fight] .hx .foeinfo .ehp{border-color:#3a0d14!important;box-shadow:0 0 0 1px #ff6a5a,0 0 10px rgba(255,90,70,.55)!important}
@@ -2224,13 +2192,6 @@ body[data-view=fight] .hx .foeinfo .ehp .f{width:100%!important;clip-path:inset(
 .o2x .o2t{grid-column:4;grid-row:1/3;font:900 12px/1 Kanit;font-style:normal;letter-spacing:.5px;padding:4px 8px;border-radius:6px;background:var(--oc);color:#14060a;white-space:nowrap}
 body[data-view=fight] .chead .cstats>.o2{display:none}
 /* #6 Zodiac panel: space background, radar grid, title with sign icon, metallic grey idle stars */
-#zdx{border:1.5px solid rgba(120,190,255,.55);border-radius:12px;padding:4px 4px 2px;box-sizing:border-box;overflow:hidden;
- background:radial-gradient(ellipse at 58% 46%,rgba(120,70,200,.32),transparent 60%),radial-gradient(ellipse at 28% 78%,rgba(40,140,220,.22),transparent 55%),linear-gradient(160deg,rgba(6,10,30,.9),rgba(11,13,42,.88) 60%,rgba(5,6,15,.9));
- box-shadow:0 0 14px rgba(80,160,255,.35),inset 0 0 26px rgba(0,0,0,.55)}
-#zdx::before{display:none}
-#zdx .zcap{align-self:stretch;display:flex;align-items:center;gap:6px;text-align:left;padding:2px 4px 3px;margin:-4px -4px 0;background:linear-gradient(90deg,rgba(40,90,200,.55),rgba(40,90,200,0))}
-#zdx .zcap .zsym{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:normal 14px/1 "Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",sans-serif;color:#dff4ff;border:1.5px solid #9fd8ff;box-shadow:0 0 8px #3d9fff;text-shadow:0 0 6px #6cc8ff}
-#zdx .zcap span{min-width:0}#zdx .zcap b{font-size:14px}#zdx .zcap small{display:block;font-size:8.5px;color:#8fd6ff;letter-spacing:2px}
 .zsvg .zrad{fill:none;stroke:#5fb8ff;stroke-width:.5;opacity:.28}
 .zsvg .zsweep{fill:#3de0ff;opacity:.07;transform-box:view-box;transform-origin:50px 50px;animation:zsw 7s linear infinite}@keyframes zsw{to{transform:rotate(360deg)}}
 .zsvg .zl.zdec{stroke:#9fb0d0;stroke-width:.7;stroke-dasharray:1.6 1.8;opacity:.35;filter:none}
@@ -2238,8 +2199,6 @@ body[data-view=fight] .chead .cstats>.o2{display:none}
 .zst .zsp{fill:url(#zmet);stroke:var(--zc);stroke-width:.9;opacity:.95}
 .zst.uk .zsp{fill:url(#zmet);stroke:#3a404c;opacity:.75}
 .zst.on .zsp{filter:drop-shadow(0 0 3px var(--zc)) drop-shadow(0 0 6px var(--zc))}
-#zdx .zprog{display:none}
-#zdx .zft{align-self:stretch;justify-content:space-between;padding:0 4px;font-size:11px}
 /* #3 star gauge + ENCORE frame */
 .encg2{display:flex;align-items:center;gap:4px;font-family:Kanit,sans-serif}
 .encg2 .egl{font:800 8.5px/1.05 Kanit;letter-spacing:1px;color:#ffe08a;text-shadow:0 0 6px #ffb020;text-align:right}
@@ -2316,19 +2275,6 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
  body[data-view=fight] .stagewrap .ammoui{left:12px;right:auto;bottom:auto;top:128px}
 }
 /* ===== v61 (TUM) Zodiac = cosmic nebula orb: soft nebula core that melts into any scene, flare stars, plate caption under it ===== */
-#zdx.zv{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;padding:0;isolation:auto;justify-content:flex-start}
-#zdx.zv::before,#zdx.zv::after{display:none}
-#zdx.zv .zsvg{flex:none;width:100%;height:auto;aspect-ratio:1;min-height:0;overflow:visible;transform-origin:50% 50%}
-#zdx.zv .zplate{position:relative;margin-top:-7%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px 5px;background:rgba(10,8,30,.82);border:1px solid rgba(53,240,255,.45);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);font-family:'Chakra Petch',Kanit,sans-serif;white-space:nowrap}
-#zdx.zv .zcap{display:flex;align-items:baseline;gap:6px;margin:0;padding:0;background:none;text-align:center;text-shadow:0 0 8px #35f0ff;align-self:auto}
-#zdx.zv .zcap .zsym{width:auto;height:auto;border:0;box-shadow:none;font-size:14px;color:#8ff7ff;display:inline}
-#zdx.zv .zcap span{display:flex;align-items:baseline;gap:6px}
-#zdx.zv .zcap b{display:inline;font:700 15px/1.1 'Chakra Petch',Kanit,sans-serif;color:#8ff7ff;letter-spacing:.12em}
-#zdx.zv .zcap small{display:inline;font:500 11px/1 'Chakra Petch',Kanit,sans-serif;color:#c9f3ff;letter-spacing:.06em;text-shadow:none}
-#zdx.zv .zft{display:flex;align-self:auto;justify-content:center;gap:12px;padding:0;font:700 13px/1.15 'Chakra Petch',Kanit,sans-serif;color:#e9f7ff;text-shadow:none}
-#zdx.zv .zprog{display:inline;color:#8ff7ff}#zdx.zv .zmul{color:#fff;font-size:16px;font-weight:700;text-shadow:0 0 8px #35f0ff}#zdx.zv .zmul:empty{display:none}
-#zdx.zv .zew{color:#8ff7ff}#zdx.zv .zew:empty{display:none}#zdx.zv .zew i{border-color:#8ff7ff;width:7px;height:7px}#zdx.zv .zew i.on{background:#8ff7ff;box-shadow:0 0 6px #35f0ff}
-#zdx.zv .zdkh{margin-top:3px;font-family:'Chakra Petch',Kanit,sans-serif}
 .zv2 .zdust circle{fill:#d8e6ff}
 .zv2 .zrim{fill:none;stroke:#35f0ff;stroke-width:.6;stroke-dasharray:1 5;opacity:.28}
 .zv2 .zrnova{fill:none;stroke-width:2;opacity:0;transition:opacity .25s}
@@ -2372,24 +2318,14 @@ body[data-view=fight] .enrow .encw-g{margin-right:auto;min-width:0}
 @keyframes zpopf{0%{transform:scale(2.6);opacity:1}100%{transform:scale(1);opacity:.9}}
 @keyframes zspk{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .zv2 .zburst{opacity:0;transform-box:fill-box;transform-origin:center}.zv2 .zburst path{fill:#fff}
-#zdx.zv.nova{animation:none}
-#zdx.zv.nova .zrnova{opacity:.85}
-#zdx.zv.nova .zburst{animation:zbst 1.2s ease-out}
-#zdx.zv.nova .zcore{fill:#fff6d8}#zdx.zv.nova .zl{stroke:#ffe9a8;opacity:.9}
 @keyframes zbst{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.6)}}
-#zdx.zv.brk{animation:none}
-#zdx.zv.brk .zsvg{animation:zglx .5s steps(1)}
-#zdx.zv.brk .zred{animation:zred .5s ease-out}
 @keyframes zglx{0%{transform:translate(0)}15%{transform:translate(3px,-2px)}30%{transform:translate(-3px,1px)}45%{transform:translate(2px,0)}60%{transform:translate(0)}}
 @keyframes zred{0%,40%{opacity:.18}100%{opacity:0}}
 /* breathes with the music: one beat flip per beat (lumen.js, off on lite/low) */
-body[data-beat=a] #zdx.zv .zsvg{animation:zbr1 .38s ease-out}body[data-beat=b] #zdx.zv .zsvg{animation:zbr2 .38s ease-out}
 @keyframes zbr1{0%{transform:scale(1.014)}100%{transform:scale(1)}}@keyframes zbr2{0%{transform:scale(1.014)}100%{transform:scale(1)}}
 html.low .zv2 .zblob,html.low .zv2 .zdust{display:none}
-html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,html.low #zdx.zv .zsvg{animation:none!important}
-@media (prefers-reduced-motion:reduce){.zv2 .zgd,.zv2 .zhalo,.zv2 .zorb,.zv2 .zxr,#zdx.zv .zsvg,#zdx.zv .zburst{animation:none!important}}
-#zdx.zv:not(.pc) .zplate{margin-top:-14%;padding:3px 9px 4px}
-#zdx.zv:not(.pc) .zcap b{font-size:12px}#zdx.zv:not(.pc) .zcap small{font-size:9.5px}#zdx.zv:not(.pc) .zcap .zsym{font-size:12px}#zdx.zv:not(.pc) .zft{font-size:11px;gap:8px}#zdx.zv:not(.pc) .zmul{font-size:13px}
+html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr{animation:none!important}
+@media (prefers-reduced-motion:reduce){.zv2 .zgd,.zv2 .zhalo,.zv2 .zorb,.zv2 .zxr{animation:none!important}}
 /* tutorial pictures use the same stars */
 .tpz .zv2 .znum{font-size:11px}
 /* v72 (TUM mockup OK): first-run "how do you want to learn?" picker */
@@ -2419,8 +2355,7 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 @media (max-height:560px) and (min-width:641px){.lpk-w{gap:8px;padding:8px 24px}.lpk-n{max-width:none}.lpk-c.a{transform:none}.lpk-n img{width:60px;height:60px}.lpk-q b{font-size:17px}.lpk-in{padding:14px 18px}.lpk-ic{width:40px;height:40px;font-size:22px!important}.lpk-c h2{font-size:21px;margin-top:6px}.lpk-c p{font-size:14px}.lpk-c ul{font-size:13px;margin-top:6px}.lpk-k{margin-top:8px;font-size:14px;padding:6px 14px}.lpk-f{font-size:13px}}
 /* v73 wave parry */
 .qxwave .qxwv-g{fill:#ff3b5c;opacity:.6}.qxwave .qxwv-c{fill:#ff3b5c}.qxwave.gold .qxwv-g,.qxwave.gold .qxwv-c{fill:#ffc533}.qxwave.cut .qxwv-g,.qxwave.cut .qxwv-c{fill:#bff6ff}
-.qx-wave .qxtrail{display:none}.qxlz-b{animation:qxlzb .5s ease-in-out infinite alternate}@keyframes qxlzb{from{opacity:.55}to{opacity:1}}.qxlz-f.pass{transition:opacity .3s;opacity:0!important}.qx-lane .qxcue{opacity:.75}.qxwave{filter:drop-shadow(0 0 14px #ff3b5c)}.qxwave.gold{filter:drop-shadow(0 0 18px #ffc533)}.qxwave .qxwv-g,.qxwave .qxwv-c{fill:#ff1f3a}.qxwv-o{fill:#ff7a1a}.qxwv-y{fill:#ffd23a}.qxwave.gold .qxwv-o{fill:#ffe27a}.qxwave.gold .qxwv-y{fill:#fff}.qxwave.cut .qxwv-o,.qxwave.cut .qxwv-y{fill:#eaf9ff}.qxwv-gh .qxwv-c{fill:#ff5a1f}.qxwave.shot .qxwv-g,.qxwave.shot .qxwv-c{fill:#ff2d55}.qxwave.shot .qxwv-g{opacity:.38}.qxwave.sh-missile .qxwv-c{fill:#e0203f}.qxwave.sh-heavy .qxwv-c{fill:#9e0c36}.qxwave.sh-heavy .qxwv-g{fill:#ff2d55;opacity:.45}.qxwave.sh-needle .qxwv-g{opacity:.5}.qxsh-fl{fill:#ff8a2a;opacity:.9;animation:qxshf .09s steps(2) infinite alternate}@keyframes qxshf{to{opacity:.55}}.qxsh-fin{fill:#6e0c20}.qxsh-sm{fill:#c9c9d4;opacity:.7}.qxsh-core{animation:qxshc .28s ease-in-out infinite alternate}@keyframes qxshc{to{opacity:.55}}.qxwave.shot.rf .qxwv-g,.qxwave.shot.rf .qxwv-c{fill:#7fe9ff}.qxwave.shot.rf.pf .qxwv-g,.qxwave.shot.rf.pf .qxwv-c{fill:#ffd166}.qxwave.shot.rf .qxwv-r{stroke:#bff6ff}.qxwave.shot.rf{filter:drop-shadow(0 0 12px #7fe9ff)}.qxwave.shot.rf.pf{filter:drop-shadow(0 0 14px #ffd166)}html.low .qxwave.shot{filter:none}html.low .qxsh-fl,html.low .qxsh-core{animation:none}#qx .qxrfpop{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:3;font:900 22px Kanit;color:#7fe9ff;text-shadow:0 0 10px #0af,0 2px 0 #000;white-space:nowrap;animation:qxrfp .7s ease-out forwards}#qx .qxrfpop.pf{color:#ffd166;text-shadow:0 0 12px #ffb000,0 2px 0 #000}@keyframes qxrfp{0%{opacity:0;margin-top:10px;scale:.7}20%{opacity:1;margin-top:0;scale:1.1}100%{opacity:0;margin-top:-30px;scale:1}}#qx .qxwarnb.shot{border-color:#ff2d55}#qx .qxwarn.shot .qxwn-c{fill:rgba(255,45,85,.25);stroke:#ff2d55}#qx .qxwarn.shot .qxwn-d{fill:#ffc0cc}#qx .qxwarnb.shot b{text-shadow:0 0 10px #ff2d55}.qxwave.shot.gold .qxwv-g,.qxwave.shot.gold .qxwv-c{fill:#ffc533}.qxwv-r{fill:none;stroke:#ffe08a;stroke-width:7;stroke-dasharray:22 14}.qxwv-gh{filter:none}
-#qxscars{position:fixed;left:0;top:0;z-index:61;pointer-events:none}.qxsc-a{fill:#1f6bff;stroke:#1f6bff;stroke-width:10;stroke-linejoin:round;opacity:.9}.qxsc-b{fill:#5cd6ff}.qxsc-c{fill:#fff}.qxsc-h{fill:#eaf9ff}.qxsc-s{fill:none;stroke:#d8f4ff;stroke-linecap:round;stroke-linejoin:round;opacity:.9;filter:drop-shadow(0 0 4px #3de0ff)}.qxsc-p{fill:#bfeeff;filter:drop-shadow(0 0 5px #3d9bff);animation:qxspk .5s ease-out forwards}@keyframes qxspk{to{transform:translate(var(--dx),var(--dy));opacity:0}}.qxsc.fade{animation:qxscf .9s ease-in forwards}@keyframes qxscf{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
+.qx-wave .qxtrail{display:none}.qxlz-b{animation:qxlzb .5s ease-in-out infinite alternate}@keyframes qxlzb{from{opacity:.55}to{opacity:1}}.qxlz-f.pass{transition:opacity .3s;opacity:0!important}.qx-lane .qxcue{opacity:.75}.qxwave{filter:drop-shadow(0 0 14px #ff3b5c)}.qxwave.gold{filter:drop-shadow(0 0 18px #ffc533)}.qxwave .qxwv-g,.qxwave .qxwv-c{fill:#ff1f3a}.qxwv-o{fill:#ff7a1a}.qxwv-y{fill:#ffd23a}.qxwave.gold .qxwv-o{fill:#ffe27a}.qxwave.gold .qxwv-y{fill:#fff}.qxwave.cut .qxwv-o,.qxwave.cut .qxwv-y{fill:#eaf9ff}.qxwv-gh .qxwv-c{fill:#ff5a1f}.qxwave.shot .qxwv-g,.qxwave.shot .qxwv-c{fill:#ff2d55}.qxwave.shot .qxwv-g{opacity:.38}.qxwave.sh-missile .qxwv-c{fill:#e0203f}.qxwave.sh-heavy .qxwv-c{fill:#9e0c36}.qxwave.sh-heavy .qxwv-g{fill:#ff2d55;opacity:.45}.qxwave.sh-needle .qxwv-g{opacity:.5}.qxsh-fl{fill:#ff8a2a;opacity:.9;animation:qxshf .09s steps(2) infinite alternate}@keyframes qxshf{to{opacity:.55}}.qxsh-fin{fill:#6e0c20}.qxsh-sm{fill:#c9c9d4;opacity:.7}.qxsh-core{animation:qxshc .28s ease-in-out infinite alternate}@keyframes qxshc{to{opacity:.55}}.qxwave.shot.rf .qxwv-g,.qxwave.shot.rf .qxwv-c{fill:#7fe9ff}.qxwave.shot.rf.pf .qxwv-g,.qxwave.shot.rf.pf .qxwv-c{fill:#ffd166}.qxwave.shot.rf .qxwv-r{stroke:#bff6ff}.qxwave.shot.rf{filter:drop-shadow(0 0 12px #7fe9ff)}.qxwave.shot.rf.pf{filter:drop-shadow(0 0 14px #ffd166)}html.low .qxwave.shot{filter:none}html.low .qxsh-fl,html.low .qxsh-core{animation:none}@keyframes qxrfp{0%{opacity:0;margin-top:10px;scale:.7}20%{opacity:1;margin-top:0;scale:1.1}100%{opacity:0;margin-top:-30px;scale:1}}.qxwave.shot.gold .qxwv-g,.qxwave.shot.gold .qxwv-c{fill:#ffc533}.qxwv-r{fill:none;stroke:#ffe08a;stroke-width:7;stroke-dasharray:22 14}.qxwv-gh{filter:none}.qxsc-a{fill:#1f6bff;stroke:#1f6bff;stroke-width:10;stroke-linejoin:round;opacity:.9}.qxsc-b{fill:#5cd6ff}.qxsc-c{fill:#fff}.qxsc-h{fill:#eaf9ff}.qxsc-s{fill:none;stroke:#d8f4ff;stroke-linecap:round;stroke-linejoin:round;opacity:.9;filter:drop-shadow(0 0 4px #3de0ff)}.qxsc-p{fill:#bfeeff;filter:drop-shadow(0 0 5px #3d9bff);animation:qxspk .5s ease-out forwards}@keyframes qxspk{to{transform:translate(var(--dx),var(--dy));opacity:0}}.qxsc.fade{animation:qxscf .9s ease-in forwards}@keyframes qxscf{0%{opacity:1}35%{opacity:.85}100%{opacity:0}}
 /* TUM 15 Dec: story scene backgrounds (js/src/39t-story-bg.js) */
 .vnscene.sbg .vnbg{background:#0d1430 center/cover no-repeat}
 .vnscene.sbg .vnbg::before{content:none;animation:none}
@@ -2429,17 +2364,15 @@ html.low .zv2 .zgd,html.low .zv2 .zhalo,html.low .zv2 .zorb,html.low .zv2 .zxr,h
 .vnscene.sbg .vnbg::after{content:'';position:absolute;inset:0;background:radial-gradient(75% 65% at 50% 40%,transparent 45%,rgba(6,8,20,.5)),linear-gradient(180deg,rgba(6,8,20,.2),transparent 28%,transparent 55%,rgba(6,8,20,.72))}
 .vnscene.sbg .vnchar img.artimg{filter:drop-shadow(0 0 14px rgba(255,255,255,.2)) drop-shadow(0 8px 14px rgba(0,0,0,.7))}
 </style>
-<link rel="stylesheet" href="css/kinetic-v2.css?v=20261220a"><link rel="stylesheet" href="css/warp.css?v=20261220a"><link rel="stylesheet" href="css/control-room.css?v=20261220a"><link rel="stylesheet" href="css/bridge-b.css?v=20261220a"><link rel="stylesheet" href="css/planet-clear-b.css?v=20261220a"><link rel="stylesheet" href="css/ui-motion.css?v=20261220a"><link rel="stylesheet" href="css/battle-hud.css?v=20261220a">
-<link rel="stylesheet" href="css/mobile-portrait.css?v=20261220a"><link rel="stylesheet" href="css/fight-v83.css?v=20261220a"><link rel="stylesheet" href="css/victory-v2.css?v=20261220a"><link rel="stylesheet" href="css/mission-failed-b.css?v=20261220a"><link rel="stylesheet" href="css/fight-v2.css?v=20261220a"><link rel="stylesheet" href="css/parry-v2.css?v=20261220a">
-<link rel="stylesheet" href="css/hud4.css?v=20261220a"><link rel="stylesheet" href="css/mult.css?v=20261220a"><link rel="stylesheet" href="css/hoard.css?v=20261220a"><link rel="stylesheet" href="css/team-b.css?v=20261220a"><link rel="stylesheet" href="css/stars-b.css?v=20261220a"><link rel="stylesheet" href="css/sword-shop-b.css?v=20261220a"><link rel="stylesheet" href="css/group3-b.css?v=20261220a"><link rel="stylesheet" href="css/journey.css?v=20261220a"><link rel="stylesheet" href="css/explore.css?v=20261220a"><link rel="stylesheet" href="css/trial-board.css?v=20261220a">
+<link rel="stylesheet" href="css/kinetic-v2.css?v=20261220b"><link rel="stylesheet" href="css/warp.css?v=20261220b"><link rel="stylesheet" href="css/control-room.css?v=20261220b"><link rel="stylesheet" href="css/bridge-b.css?v=20261220b"><link rel="stylesheet" href="css/planet-clear-b.css?v=20261220b"><link rel="stylesheet" href="css/ui-motion.css?v=20261220b"><link rel="stylesheet" href="css/battle-hud.css?v=20261220b">
+<link rel="stylesheet" href="css/mobile-portrait.css?v=20261220b"><link rel="stylesheet" href="css/fight-v83.css?v=20261220b"><link rel="stylesheet" href="css/victory-v2.css?v=20261220b"><link rel="stylesheet" href="css/mission-failed-b.css?v=20261220b"><link rel="stylesheet" href="css/fight-v2.css?v=20261220b">
+<link rel="stylesheet" href="css/mult.css?v=20261220b"><link rel="stylesheet" href="css/hoard.css?v=20261220b"><link rel="stylesheet" href="css/team-b.css?v=20261220b"><link rel="stylesheet" href="css/stars-b.css?v=20261220b"><link rel="stylesheet" href="css/sword-shop-b.css?v=20261220b"><link rel="stylesheet" href="css/group3-b.css?v=20261220b"><link rel="stylesheet" href="css/journey.css?v=20261220b"><link rel="stylesheet" href="css/explore.css?v=20261220b"><link rel="stylesheet" href="css/trial-board.css?v=20261220b">
 </head>
 <body>
 <script>/* Display mode: force portrait (9:16 phone frame) or landscape (16:9, rotated on a portrait phone) by hosting the game in a sized iframe */
 (function(){var o;try{o=localStorage.getItem('ddr3-orient')}catch(e){}/* TUM 15 Dec (UI AAA, Gemini open question 5 = A): phones now default to portrait: the game follows how the phone is held (the 3:4 fight fits a portrait phone); Settings can still force landscape. (v59 had phones default to landscape) */window.__oriDef='auto';if(!o)o=window.__oriDef;/* TUM 12 Dec (iPhone): opened from a Home Screen icon the page is a web app with its own empty storage, so the phone default (landscape) sent it through
  window.stop() + a rotated iframe, and the app showed a blank page. A Home Screen app always runs the page itself (HUD4 portrait / HUD3 landscape fit the screen). */
 var sa=navigator.standalone===true;try{sa=sa||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches}catch(e){}window.__webApp=sa;
-/* TUM 13 Dec (Android): ?hud=4 is the phone-portrait layout, but a fresh phone still got the landscape default and the whole game showed sideways in a rotated iframe. HUD4 never rotates. */
-var h4=false;try{var hq=new URLSearchParams(location.search).get('hud');h4=hq==='4'||(hq!=='2'&&hq!=='3'&&sessionStorage.getItem('drf-hud4')==='1')}catch(e){}if(h4){window.__oriDef='auto';if(o==='landscape')o='auto'}
 if(sa||/[?&]emb=1/.test(location.search)||!o||o==='auto')return;var W=innerWidth,H=innerHeight,land=W>H;if((o==='portrait')!==land)return;
  window.stop&&window.stop();var u=location.pathname+(location.search?location.search+'&':'?')+'emb=1'+location.hash,st;
  if(o==='portrait')st='position:fixed;top:0;left:50%;transform:translateX(-50%);height:100vh;width:min(100vw,calc(100vh*9/16));border:0';
@@ -2451,21 +2384,20 @@ if(sa||/[?&]emb=1/.test(location.search)||!o||o==='auto')return;var W=innerWidth
 <div id="app"></div>
 <p class="note">ต้นแบบ v20 (PixiJS/WebGL) · ภาพตัวละครจากชุดภาพของผู้สร้างเกม · ศัตรูหุ่นยนต์และเนื้อเรื่องเป็นงานต้นแบบ · คู่แข่ง อันดับ และผลของผีเป็นข้อมูลจำลอง</p>
 </main>
-<div id="bark"></div><div id="qte"><div class="qbox"><div class="qlbl"></div><div class="qtgt"></div><div class="qring"></div></div></div>
-<script src="lib/pixi.min.js?v=20261220a"></script>
-<script src="js/data.js?v=20261220a"></script>
-<script src="js/elem.js?v=20261220a"></script><script src="js/foes.js?v=20261220a"></script><script src="js/story.js?v=20261220a"></script><script src="lang/en.js?v=20261220a"></script><script src="lang/ja.js?v=20261220a"></script><script src="lang/zh.js?v=20261220a"></script><script src="js/i18n.js?v=20261220a"></script>
-<script src="js/art.js?v=20261220a"></script>
-<script src="js/rig.js?v=20261220a"></script>
-<script src="js/aianim.js?v=20261220a"></script>
-<script src="js/fx.js?v=20261220a"></script><script src="js/depthbg.js?v=20261220a"></script>
-<script src="js/qte.js?v=20261220a"></script>
-<script src="js/beats.js?v=20261220a"></script><script src="js/warp.js?v=20261220a"></script><script src="js/game.js?v=20261220a"></script><script src="js/lumen.js?v=20261220a"></script>
-<script src="js/hewie.js?v=20261220a"></script>
-<script src="js/c37.js?v=20261220a"></script>
-<script src="js/mate-jiggle.js?v=20261220a"></script>
-<script src="js/orient.js?v=20261220a"></script>
-<script src="js/opening.js?v=20261220a"></script>
+<div id="bark"></div>
+<script src="lib/pixi.min.js?v=20261220b"></script>
+<script src="js/data.js?v=20261220b"></script>
+<script src="js/elem.js?v=20261220b"></script><script src="js/foes.js?v=20261220b"></script><script src="js/story.js?v=20261220b"></script><script src="lang/en.js?v=20261220b"></script><script src="lang/ja.js?v=20261220b"></script><script src="lang/zh.js?v=20261220b"></script><script src="js/i18n.js?v=20261220b"></script>
+<script src="js/art.js?v=20261220b"></script>
+<script src="js/rig.js?v=20261220b"></script>
+<script src="js/aianim.js?v=20261220b"></script>
+<script src="js/fx.js?v=20261220b"></script><script src="js/depthbg.js?v=20261220b"></script>
+<script src="js/beats.js?v=20261220b"></script><script src="js/warp.js?v=20261220b"></script><script src="js/game.js?v=20261220b"></script><script src="js/lumen.js?v=20261220b"></script>
+<script src="js/hewie.js?v=20261220b"></script>
+<script src="js/c37.js?v=20261220b"></script>
+<script src="js/mate-jiggle.js?v=20261220b"></script>
+<script src="js/orient.js?v=20261220b"></script>
+<script src="js/opening.js?v=20261220b"></script>
 <script>/* #13 no accidental zoom on phones (pinch, double-tap, iOS gesture) */(function(){const n=e=>{if(e.cancelable)e.preventDefault()};['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,n,{passive:false}));document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)n(e)},{passive:false});document.addEventListener('dblclick',n,{passive:false})})();</script>
 <script>/* v69: opened straight from disk (file://) the browser blocks every picture from going into WebGL, so the enemy and background never draw. Say so instead of showing a broken fight. */if(location.protocol==='file:')addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='fileWarn';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;padding:10px 16px;background:#7a0018;color:#fff;font:600 15px/1.45 Kanit,system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px #000';d.innerHTML='เปิดเกมจากไฟล์ตรงๆ (file://) ภาพศัตรูและฉากหลังจะไม่ขึ้น · ดับเบิลคลิก <b>play-local.command</b> (Mac) หรือ <b>play-local.bat</b> (Windows) ในโฟลเดอร์เกมแทน<br><small>Opened from a file: enemy and background art are blocked by the browser. Run play-local instead.</small>';document.body.appendChild(d)});</script>
 </body>

@@ -6,3 +6,8 @@
 - Show the diff, not the whole file.
 - Don't restate anything already decided in this session.
 - Keep answers short by default. Exception: image/visual review results and every difference from the mockup must still be reported in full.
+
+## Project rules
+กฎหลักของโปรเจกต์และกฎทำงานร่วมกับ Codex อยู่ใน AGENTS.md:
+
+@AGENTS.md

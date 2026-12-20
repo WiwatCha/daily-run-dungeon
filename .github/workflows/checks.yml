@@ -12,9 +12,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/build.mjs --check
       - run: node tools/perf/css-lint.mjs
       - run: node tools/playtest/vo-audit.mjs > /tmp/vo.txt || { grep FAIL /tmp/vo.txt; exit 1; }
       - run: python3 tools/anim/check-strips.py
+      # 20 Dec: fail a PR that brings back the removed card fight (archive/card-fight) or a tool that opens it (PR 232 fixed a screen players never see)
+      - run: node tools/guard/retired.mjs origin/${{ github.base_ref || 'main' }}
