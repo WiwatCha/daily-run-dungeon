@@ -1,0 +1,165 @@
+/* UI Guideline B group 3 (TUM OK mockup v2 20 Dec 2026 07:38) (UI Guideline B, dark sci-fi navy): Crew Log (crewv), Captain Achievements (clogv), ARK upgrade (ark), Settings (settings) */
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]){--tk:#0b0716;--td1:#22325f;--td2:#0c1228;--tplate:#1d3a78;--pu:min(calc(100vw / 1920),calc(100vh / 1080));
+ --pnl:linear-gradient(180deg,#1a2650,#0b1126);--pnlsh:inset 0 0 0 2px rgba(127,233,255,.28),8px 9px 0 var(--tplate)}
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) main{max-width:none!important}
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app{max-width:none!important;width:auto!important;padding:0 calc(48*var(--pu))!important}
+/* header (same as sword/shop) */
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar{gap:calc(18*var(--pu))!important;margin-bottom:calc(16*var(--pu))!important}
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar b{font:800 max(26px,calc(48*var(--pu))) Kanit,sans-serif!important;color:#fff!important;font-style:normal!important;letter-spacing:0!important;text-transform:none!important;text-shadow:3px 3px 0 var(--tk),-1px -1px 0 var(--tk),1px -1px 0 var(--tk),-1px 1px 0 var(--tk),5px 6px 0 var(--tplate)!important}
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar .btn{border:3px solid var(--tk)!important;border-radius:12px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;box-shadow:inset 0 0 0 2px #ffd466,5px 5px 0 var(--tplate)!important;clip-path:none!important;color:#eaf6ff!important;font-weight:700!important;min-height:40px;white-space:nowrap}
+@media (orientation:portrait){:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app{padding:0 10px!important}
+ :is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar{flex-wrap:nowrap!important;align-items:center!important}
+ :is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar b{font-size:clamp(16px,4.8vw,19px)!important;line-height:1.12!important;text-align:center;text-wrap:balance;flex:1;min-width:0}
+ :is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .bkbar .btn{font-size:13px!important;padding:0 10px!important;flex:none}}
+/* shared panel look; kill old chamfer + ring overlays */
+:is(body[data-view=crewv] .cv-pan,body[data-view=clogv] .clog2,body[data-view=ark] .arkx>.glass,body[data-view=settings] .setl){border:4px solid var(--tk)!important;border-radius:18px!important;clip-path:none!important;background:var(--pnl)!important;box-shadow:var(--pnlsh)!important;backdrop-filter:none!important}
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app :is(.glass,.btn,.cv-pan,.clr,.chip,.deal,.pawtag,.mpop,.cv-sh,.cv-lock,.cv-last)::after,
+:is(body[data-view=crewv],body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app :is(.glass,.cv-pan)::before{display:none!important}
+:is(body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app :is(.btn,.chip,.clr,.mpop){clip-path:none!important}
+/* buttons: normal = dark navy, primary = amber, selected = white outline + lift */
+:is(body[data-view=clogv],body[data-view=ark],body[data-view=settings]) #app .btn:not(.sm){border:3px solid var(--tk)!important;border-radius:12px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;color:#dbe7fb!important;box-shadow:4px 4px 0 var(--tplate)!important;font-family:Kanit,sans-serif!important;font-weight:700!important;text-shadow:none!important}
+:is(body[data-view=clogv],body[data-view=ark]) #app :is(.btn.gold,.btn.main):not(:disabled),body[data-view=settings] #app .btn.main{background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14)!important;color:#141022!important;box-shadow:5px 5px 0 #9a5a10!important}
+body[data-view=settings] #app .setl .btn.gold{outline:4px solid #fff;outline-offset:2px;transform:translateY(-2px);color:#fff!important;background:linear-gradient(180deg,#3a5aa8,#1b2c5e)!important}
+
+/* ===== CREW LOG ===== */
+body[data-view=crewv] .crewlog{height:calc(100dvh - 96px)}
+body[data-view=crewv] .cv-kpi>div{border:3px solid var(--tk)!important;border-radius:12px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;box-shadow:4px 4px 0 var(--tplate)!important;padding:4px 14px!important;clip-path:none!important}
+@media (min-width:701px){body[data-view=crewv] .cv-wrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;gap:calc(28*var(--pu))!important}}
+body[data-view=crewv] .cv-pan{padding:calc(18*var(--pu))!important;overflow:auto}
+body[data-view=crewv] .cv-pan h2,body[data-view=crewv] .cv-th{font:800 max(18px,calc(30*var(--pu))) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk)}
+body[data-view=crewv] .cv-sq{border:3px solid var(--tk);border-radius:14px;background:linear-gradient(90deg,rgba(61,74,143,.35),rgba(12,18,40,.6));box-shadow:4px 4px 0 var(--tplate);margin-bottom:12px;padding:8px;clip-path:none!important}
+body[data-view=crewv] .cv-sqs{display:flex;flex-direction:column}
+body[data-view=crewv] .cv-sqn{font:700 max(14px,calc(22*var(--pu))) Kanit!important}
+body[data-view=crewv] .cv-mem{border:3px solid var(--tk)!important;border-radius:10px!important;background:linear-gradient(180deg,#16224a,#0a1024)!important;box-shadow:3px 3px 0 #141a33!important;clip-path:none!important}
+body[data-view=crewv] .cv-cap{border:3px solid var(--tk);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--tplate)}
+body[data-view=crewv] .cv-sh{border-bottom:1px solid rgba(127,233,255,.15)}
+body[data-view=crewv] .cv-sh p{font:600 max(14px,calc(21*var(--pu))) Kanit!important;color:#c6d6f2!important;font-style:normal!important}
+body[data-view=crewv] .cv-sh .no{font:800 max(16px,calc(24*var(--pu))) Kanit!important}
+body[data-view=crewv] .cv-lock{border:3px solid var(--tk)!important;border-radius:12px!important;background:repeating-linear-gradient(135deg,rgba(255,212,102,.06) 0 10px,transparent 10px 20px),linear-gradient(180deg,#1d2440,#0c1228)!important;box-shadow:4px 4px 0 #3a3520!important;clip-path:none!important}
+body[data-view=crewv] .cv-last{border:3px solid var(--tk)!important;border-radius:12px!important;background:linear-gradient(180deg,#2a1a3a,#120a20)!important;box-shadow:inset 0 0 0 2px #ff5fb0,4px 4px 0 #5a1d4a!important;clip-path:none!important}
+body[data-view=crewv] .cv-tabs button.on{color:#fff!important;border-bottom-color:#fff!important}
+
+/* ===== CAPTAIN ACHIEVEMENTS ===== */
+body[data-view=clogv] .clog2{padding:calc(24*var(--pu))!important}
+body[data-view=clogv] .clog2 .clhead h2{font:800 max(22px,calc(40*var(--pu))) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk)}
+body[data-view=clogv] .clhave2{border:3px solid var(--tk)!important;border-radius:99px!important;background:linear-gradient(180deg,#3a2e10,#1a1206)!important;box-shadow:inset 0 0 0 2px #ffd466,4px 4px 0 #9a5a10!important;clip-path:none!important;padding:4px 16px!important}
+body[data-view=clogv] .clhelp2{border:3px solid var(--tk)!important;border-radius:14px!important;background:linear-gradient(180deg,#14204a,#0a1024)!important;box-shadow:inset 0 0 0 1.5px rgba(127,233,255,.25),5px 5px 0 #2a7f9a!important;clip-path:none!important}
+body[data-view=clogv] .clu{border:3px solid var(--tk)!important;border-radius:10px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;box-shadow:3px 3px 0 var(--tplate)!important;clip-path:none!important}
+body[data-view=clogv] .clr{border:3px solid var(--tk)!important;border-radius:14px!important;background:linear-gradient(180deg,#1d2a56,#0a1024)!important;box-shadow:5px 5px 0 var(--tplate)!important}
+body[data-view=clogv] .clr.ok{box-shadow:inset 0 0 0 2px #ffd466,0 0 16px rgba(255,212,102,.35),5px 5px 0 #9a5a10!important}
+body[data-view=clogv] .clr b{color:#fff!important;font-family:Kanit!important}
+body[data-view=clogv] .clr .bar{border-radius:99px;background:#0a0f22!important;border:2px solid var(--tk)}
+body[data-view=clogv] .clr .bar i{border-radius:99px;background:linear-gradient(90deg,#ffd466,#ffae2b)!important}
+body[data-view=clogv] .clbtn:disabled{background:linear-gradient(180deg,#2a3656,#141c38)!important;color:#8fa3c8!important;box-shadow:3px 3px 0 #141a33!important}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=clogv] .clog2{display:grid!important;grid-template-columns:calc(560*var(--pu)) 1fr;grid-template-rows:auto 1fr;column-gap:calc(28*var(--pu));align-items:start}
+ body[data-view=clogv] .clog2 .clhead{grid-column:1;grid-row:1}
+ body[data-view=clogv] .clog2 .clhelp2{grid-column:1;grid-row:2;margin-top:14px!important}
+ body[data-view=clogv] .clog2 .clg{grid-column:2;grid-row:1/3;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:calc(16*var(--pu))!important}
+ body[data-view=clogv] .clrule{font-size:calc(28*var(--pu))!important}body[data-view=clogv] .clu{font-size:calc(22*var(--pu))!important}
+ body[data-view=clogv] .clog2 .clr b{font-size:calc(22*var(--pu))!important}body[data-view=clogv] .clog2 .clr .sub{font-size:calc(19*var(--pu))!important}
+}
+
+/* ===== ARK ===== */
+body[data-view=ark] .arkx>.glass{padding:calc(20*var(--pu))!important}
+body[data-view=ark] .arkh h2{font:800 max(20px,calc(40*var(--pu))) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk)}
+body[data-view=ark] .curp{border:3px solid var(--tk)!important;border-radius:14px!important;background:linear-gradient(180deg,#3a2e10,#1a1206)!important;box-shadow:inset 0 0 0 2px #ffd466,4px 4px 0 #9a5a10!important;clip-path:none!important}
+body[data-view=ark] .shipv{border:3px solid var(--tk);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--tplate)}
+body[data-view=ark] .hsl{border:2px solid var(--tk)!important;border-radius:99px!important;background:linear-gradient(180deg,var(--td1),var(--td2))!important;clip-path:none!important}
+body[data-view=ark] .hsl.on{outline:3px solid #fff}
+body[data-view=ark] .mpop{border:3px solid var(--tk)!important;border-radius:14px!important;background:linear-gradient(180deg,#1d2a56,#0a1024)!important;box-shadow:inset 0 0 0 2px rgba(127,233,255,.3),5px 5px 0 var(--tplate)!important;color:#eaf6ff!important}
+body[data-view=ark] .mpop *{color:inherit}
+body[data-view=ark] .mbar{border-radius:99px;background:#0a0f22!important}body[data-view=ark] .mbar i{border-radius:99px;background:linear-gradient(90deg,#7fe9ff,#3a8bff)!important}
+body[data-view=ark] .mbuy{min-height:56px;font-size:max(16px,calc(26*var(--pu)))!important}
+body[data-view=ark] .pawv{border-color:var(--tk)!important;box-shadow:inset 0 0 0 2px #ff5fb0,8px 9px 0 #5a1d4a!important}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .arkx{grid-template-columns:1.5fr 1fr!important;gap:calc(30*var(--pu))!important;align-items:stretch!important}
+ body[data-view=ark] .mpop{font-size:calc(22*var(--pu))!important}
+ body[data-view=ark] .hsl{font-size:calc(20*var(--pu))!important}
+ body[data-view=ark] .pawv .paw{height:100%}
+}
+
+/* ===== SETTINGS ===== */
+body[data-view=settings] .setl{padding:calc(26*var(--pu))!important}
+body[data-view=settings] .setl h2{font:800 max(17px,calc(28*var(--pu))) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk);margin:calc(18*var(--pu)) 0 calc(8*var(--pu))!important;padding-bottom:6px;border-bottom:2px solid;border-image:linear-gradient(90deg,#7fe9ff,rgba(127,233,255,0)) 1}
+body[data-view=settings] .setl .btn{min-height:44px;font-size:max(14px,calc(21*var(--pu)))!important;margin:0 8px 8px 0!important}
+body[data-view=settings] .setl .sub,body[data-view=settings] .setl label.toggle{font:500 max(13px,calc(19*var(--pu)))/1.5 Kanit!important;color:#c6d6f2!important}
+body[data-view=settings] .setl .k-btn{border:3px solid var(--tk)!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(180deg,#123a4a,#0a1a26)!important;box-shadow:inset 0 0 0 2px #7fe9ff,4px 4px 0 #2a7f9a!important;color:#dff8ff!important}
+body[data-view=settings] #app .setl .btn[data-a=wipe]{background:linear-gradient(180deg,#5a1f30,#2a0c16)!important;box-shadow:inset 0 0 0 2px #ff6a8a,4px 4px 0 #8c2a44!important;color:#ffd6de!important}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=settings] .setl{columns:2;column-gap:calc(56*var(--pu));column-rule:2px solid rgba(127,233,255,.12)}
+ body[data-view=settings] .setl h2{break-after:avoid}
+ body[data-view=settings] .setl>*{break-inside:avoid}
+}
+
+body[data-view=ark] .arkh h2{white-space:nowrap}
+body[data-view=ark] .shipv{width:100%}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .arkx{grid-template-columns:2fr 1fr!important}
+ body[data-view=ark] .pawv{display:flex!important;flex-direction:column;justify-content:center}
+ body[data-view=ark] .pawv .paw{height:auto}
+ body[data-view=ark] .pawrow{flex-direction:column-reverse!important;align-items:center!important}
+ body[data-view=ark] .hwslot{width:calc(420*var(--pu))!important;height:calc(460*var(--pu))!important}
+ body[data-view=ark] .hwbub{font-size:calc(22*var(--pu))!important;max-width:none!important}
+}
+
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=crewv] .cv-sqs{display:flex!important;gap:calc(12*var(--pu));--h:calc(112*var(--pu))!important}
+ body[data-view=crewv] .cv-sq{margin:0!important;padding:calc(10*var(--pu))!important;gap:calc(12*var(--pu))!important}
+ body[data-view=crewv] .cv-sqn{width:calc(150*var(--pu))!important;font-size:calc(24*var(--pu))!important}
+ body[data-view=crewv] .cv-sqn small,body[data-view=crewv] .cv-sqn em{font-size:calc(17*var(--pu))!important}
+ body[data-view=crewv] .cv-mem i{font-size:calc(15*var(--pu))!important}
+ body[data-view=crewv] .cv-lock b,body[data-view=crewv] .cv-last b{font-size:calc(22*var(--pu))!important}
+ body[data-view=crewv] .cv-lock p,body[data-view=crewv] .cv-last{font-size:calc(18*var(--pu))!important}
+ body[data-view=crewv] .cv-sh .pf{width:calc(48*var(--pu));height:calc(48*var(--pu))}body[data-view=crewv] .cv-sh{grid-template-columns:calc(36*var(--pu)) calc(48*var(--pu)) 1fr!important}
+ body[data-view=crewv] .cv-kpi{top:calc(-78*var(--pu))!important;right:calc(80*var(--pu))!important}
+ body[data-view=crewv] .cv-kpi>div{font-size:calc(30*var(--pu))!important}body[data-view=crewv] .cv-kpi small{font-size:calc(16*var(--pu))!important}
+}
+
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .arkx{grid-template-columns:1.7fr 1fr!important}
+ body[data-view=ark] .arkship{display:grid!important;grid-template-columns:calc(700*var(--pu)) 1fr;grid-template-rows:auto 1fr;column-gap:calc(28*var(--pu))}
+ body[data-view=ark] .arkh{grid-column:1/-1}
+ body[data-view=ark] .shipv{grid-column:1;grid-row:2}
+ body[data-view=ark] .mpay{grid-column:2;grid-row:2;align-self:center;display:flex;flex-direction:column;gap:calc(18*var(--pu))}
+ body[data-view=ark] .mpay small{font:500 calc(20*var(--pu))/1.5 Kanit!important;color:#c6d6f2!important}
+ body[data-view=ark] .mbuy{min-height:calc(96*var(--pu))!important;font-size:calc(32*var(--pu))!important;width:100%}
+ body[data-view=ark] .curp{font-size:calc(22*var(--pu))!important}
+}
+@media (orientation:portrait){body[data-view=ark] .arkh{gap:8px}body[data-view=ark] .arkh h2{font-size:clamp(15px,4.6vw,20px)!important}body[data-view=ark] .curp{transform:scale(.9);transform-origin:right center}}
+@media (orientation:portrait) and (max-width:440px),(orientation:landscape) and (max-height:600px){body[data-view=ark] .arkh{display:flex!important;flex-wrap:wrap!important}body[data-view=ark] .arkh h2{flex:1 1 100%}body[data-view=ark] .curp{transform:none}}
+/* TUM 20 Dec 07:35: ARK PC fonts bigger + coin/crystal chip x2 */
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .curp{font-size:calc(40*var(--pu))!important;padding:calc(8*var(--pu)) calc(14*var(--pu))!important}
+ body[data-view=ark] .curp>span{gap:calc(12*var(--pu))!important;padding:calc(4*var(--pu)) calc(20*var(--pu))!important}
+ body[data-view=ark] .curp svg,body[data-view=ark] .curp img{width:calc(56*var(--pu))!important;height:calc(56*var(--pu))!important}
+ body[data-view=ark] .curp em{font-size:calc(40*var(--pu))!important;font-weight:800}
+ body[data-view=ark] .curp small{font-size:calc(22*var(--pu))!important}
+ body[data-view=ark] .hsl{font-size:calc(24*var(--pu))!important;padding:calc(6*var(--pu)) calc(18*var(--pu))!important}
+ body[data-view=ark] .mpop{width:calc(380*var(--pu))!important;padding:calc(16*var(--pu))!important}
+ body[data-view=ark] .mlv{font-size:calc(26*var(--pu))!important}
+ body[data-view=ark] .mdesc{font-size:calc(21*var(--pu))!important;background:rgba(127,233,255,.12)!important}
+ body[data-view=ark] .mpay small{font-size:calc(26*var(--pu))!important}
+ body[data-view=ark] .mbuy{min-height:calc(110*var(--pu))!important;font-size:calc(38*var(--pu))!important}
+ body[data-view=ark] .arkh h2{font-size:calc(48*var(--pu))!important}
+ body[data-view=ark] .hwbub{font-size:calc(24*var(--pu))!important}
+}
+body[data-view=settings] #app .setl .btn.svld{background:linear-gradient(180deg,#3a5aa8,#1b2c5e)!important;color:#fff!important;box-shadow:inset 0 0 0 2px #7fe9ff,5px 5px 0 var(--tplate)!important}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .curp em b{font-size:calc(40*var(--pu))!important;line-height:1.05}
+ body[data-view=ark] .curp em small{font-size:calc(22*var(--pu))!important}
+ body[data-view=ark] .mbuy{white-space:nowrap!important;display:flex!important;align-items:center}
+ body[data-view=ark] .mbuy b{font-size:inherit!important}
+ body[data-view=ark] .mbuy svg{width:calc(48*var(--pu))!important;height:calc(48*var(--pu))!important}
+ body[data-view=ark] .hwbub *{font-size:calc(24*var(--pu))!important;line-height:1.4}
+ body[data-view=ark] .pawv .deal{transform:scale(1.35);transform-origin:center top;margin-top:calc(10*var(--pu))}
+}
+@media (orientation:landscape) and (min-height:601px){
+ body[data-view=ark] .arkship{grid-template-columns:calc(640*var(--pu)) 1fr!important}
+ body[data-view=ark] .mbuy{font-size:calc(34*var(--pu))!important;padding:0 calc(18*var(--pu))!important;gap:calc(10*var(--pu))!important;min-width:0!important}
+ body[data-view=ark] .pawv .deal{transform:scale(1.2);transform-origin:right top;margin-right:calc(8*var(--pu))}
+}
+@media (orientation:landscape) and (min-height:601px){body[data-view=ark] .mpop{width:calc(300*var(--pu))!important;left:2%!important;bottom:2%!important}body[data-view=ark] .mdesc{font-size:calc(19*var(--pu))!important}}
+
+/* slots page: SAVE button in save-only mode = amber primary */
+.svl .svload.svsave{background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14)!important;color:#141022!important;border:3px solid #0b0716!important;box-shadow:4px 4px 0 #9a5a10!important}

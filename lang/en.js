@@ -970,3 +970,4 @@ Object.assign(window.I18N.en,{"ชนะผู้ถือผนึก":"Beat th
 Object.assign(window.I18N.en,{"ผนึก":"Seals"});
 Object.assign(window.I18N.en,{"วงแดงหดถึงวงทอง = กด ฟัน ตอนนั้น":"Red ring hits the gold ring = press Slash then","วงแดงหดถึงวงทอง = คลิกซ้าย ตอนนั้น":"Red ring hits the gold ring = left click then","HP ร่างใหม่":"New body HP","ลงสนามใหม่":"Go again","อัปเกรดดาบ":"Upgrade sword","พร้อมอัปเกรด!":"Ready to upgrade!","ขาด":"Need","แผนที่ดาว":"Star map","ร่างโคลน":"Clone body"});
 Object.assign(window.I18N.en,{"ลด":"−","ทุก":"every"});
+Object.assign(window.I18N.en,{"โหลดเกม":"Load game"});
