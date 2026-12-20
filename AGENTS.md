@@ -3,9 +3,32 @@
 Rules for any AI agent (Antigravity/Gemini, Claude, others) working in this repo.
 Owner: TUM. **Always reply to TUM in Thai**, short and direct, no preamble.
 
+## 0. Current game vs retired (read first; TUM 20 Dec 2026)
+
+Players play **Star Hoard**. The old card fight is retired: never fix, polish or measure it.
+
+| What players see now | Code |
+|---|---|
+| Title, Control Room, team, star map, sword/suit, shop, Crew Log, achievements, ARK, settings, save/load | `js/src/40-ui.js`, `39s-hoard.js` views, `css/*-b.css` (UI Guideline B) |
+| Planet explore map (walk, O₂, objects) | `js/src/39x-explore.js`, `39x-strike.js` (first strike), `css/explore.css` |
+| **The fight** | `proto/star-hoard/index.html`, opened by `hoardFight()` as a full-screen iframe `#hoardfr` (z-index 9000): nothing of the main page shows over it |
+| After a fight: Power Up (`hchip`), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
+
+**Retired (card fight):** anything reached only with `?hoard=0`: card hand, LINK A/B/C, HUD v2/v3/v4 (`?hud=`), card victory `.dx` / old defeat,
+`tools/guard/retired.mjs` lists the files (RETIRED = card fight only, MIXED = mostly card fight with a few live functions).
+
+Rules:
+1. Before fixing a screen, open the default build (no `?hoard=0`) and confirm players reach it. If a check fails on a retired screen, fix the **check**, not the game.
+2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, hchip, reward, pclear, mf). Drive fights with
+   `toExplore` / `startHoardFight` / `winHoardFight` in `tools/layout/scenes.mjs`; `toFight`/`mockFight`/`toReward`/`toDefeat` are the retired card fight.
+3. `node tools/guard/retired.mjs` (pre-push and GitHub checks) fails if a tool opens `?hoard=0` or a branch edits a RETIRED file without
+   `retired-ok: <reason>` in a commit message. Write `retired-ok` only when TUM asked for that change.
+4. Old tools still on the card fight (do not trust their results for the live game until moved): `tools/perf/budget.mjs`,
+   `tools/playtest/hit-cue-audit.mjs`, `tools/playtest/beat-audit.mjs`, `tools/layout/mock-compare.mjs`.
+
 ## 1. Project
 
-- **Echoes of Lumen: Starlight Counter**: card game + beat-timed action (QTE on music beats) + roguelite runs.
+- **Echoes of Lumen: Starlight Counter**: Star Hoard action fights (slash shots to hoard stars, parry lunges, release stars) + planet explore + roguelite runs. The card game is retired (section 0).
 - Plain HTML/CSS/JS + **PixiJS** (`lib/pixi.min.js`). No framework, no npm app build. Live on GitHub Pages from `main`:
   https://wiwatcha.github.io/daily-run-dungeon/
 - Run locally with `play-local.command` (Mac) or `play-local.bat` (Windows) -> http://localhost:8765/.
@@ -44,14 +67,15 @@ node tools/build.mjs --check   # fail if generated files are stale
 ```
 git config core.hooksPath tools/hooks   # once per clone: pre-push runs both checks below
 node tools/build.mjs --check
-node tools/layout/check.mjs             # 6 screen sizes, fails on overlap / off-screen / text spill / tap target <36px
+node tools/layout/check.mjs             # 8 screen sizes x live screens (bridge, Star Hoard fight, Power Up, crew rescue, PLANET CLEAR, Mission Failed); fails on overlap / off-screen / text spill / tap target <36px / anything over the fight
+node tools/guard/retired.mjs            # fails on edits to retired card-fight code or tools that open it (section 0)
 ```
 **Performance (TUM 12 Dec: phones got hot):** `node tools/perf/css-lint.mjs` runs in pre-push and fails if a file gains a `@keyframes` that animates
 anything but `transform` / `opacity` (filter, box-shadow, text-shadow, width, top... repaint every frame). Never add `backdrop-filter` to fight UI.
 Measure with `node tools/perf/budget.mjs` (phone sizes use a phone user agent, so the game picks the phone graphics tier; `--strip anim|filter|pixi`
 shows what each cost is worth). Compare with the last saved baseline in `tools/perf/out/` before and after a UI change.
 
-After any change to enemy attacks, QTEs or the fight HUD, also run `node tools/playtest/hit-cue-audit.mjs` (fails if the team
+After any change to enemy attacks, QTEs or the fight HUD of the **retired card fight** only, `node tools/playtest/hit-cue-audit.mjs` applies (fails if the team
 takes a hit with no visible cue on screen: no slash/parry graphic and no auto-guard line).
 **Battle animation strips** (`art/foes/anim/<id>/`, `art/heroes/anim/<id>/`, `art/heroes/c37_anim/`): after adding or changing any strip, run
 `python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
