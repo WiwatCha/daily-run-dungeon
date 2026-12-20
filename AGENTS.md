@@ -124,26 +124,48 @@ Example: `http://localhost:8765/?hud=3&star=1&build=1`
 ## 5. Collaboration rules (Claude + other agents share this repo)
 
 - **Never commit or push to `main`.** Work on a branch named after the agent: `antigravity/<topic>`, `claude/<topic>` or `codex/<topic>` (e.g. `antigravity/hud-energy-bar`).
-- Start each task TUM assigns from fresh main: `git checkout main && git pull`, then branch. TUM's assignment is the explicit command section 6 asks for; without one, don't switch branches.
+- Start each **write** task TUM assigns from the latest GitHub main without checking out `main` (it may be in use by another worktree):
+  `git fetch origin && git switch -c <prefix>/<topic> origin/main`, or `git worktree add ../<topic> -b <prefix>/<topic> origin/main` for parallel work.
+  Continuing a task on its existing branch or worktree is fine. TUM's write assignment is the explicit command section 6 asks for;
+  a Review-only assignment never allows switch, pull, commit or push.
 - One topic per branch. Open a **Pull Request** to `main` when done, with what changed + screenshots (4 sizes for UI).
-- **Never merge PRs on your own.** Claude reviews and runs `node tools/playtest/bot.mjs --quick`; checked PRs wait and are merged in a batch only when TUM says so.
+- **Never merge PRs on your own.** Claude reviews and, for PRs that change gameplay, runs `node tools/playtest/bot.mjs --quick`; checked PRs wait and are merged in a batch only when TUM says so.
 - **Don't touch balance numbers** (HP, damage, costs, rewards, drop rates, foe stats) unless TUM asks; any balance change
   must be checked with `node tools/playtest/bot.mjs --quick` (targets: normal fights 85-90% win, bosses 60-70%).
 - **Don't edit files that another open PR is changing.** Check open PRs first; if you must, tell TUM.
-- The editor always runs `node tools/build.mjs` and commits generated files (a Review-only agent never builds); never hand-edit `js/game.js` or `css/battle-hud.css`.
+- When game files change (js, css, html, art, audio, lang), the editor runs `node tools/build.mjs` and commits generated files (a Review-only agent never builds); never hand-edit `js/game.js` or `css/battle-hud.css`.
+  **Docs-only changes** (`*.md` only) skip the build (no version bump) and the gameplay playtests.
 - Keep commits small with clear messages. Don't commit secrets, `node_modules`, or `tools/layout/out/`.
 
 <!-- BEGIN SHARED AI RULES -->
 ## 6. Shared AI rules (Claude Code + Codex ใช้โฟลเดอร์เดียวกัน)
 
 - Root เดียวกัน: `/Users/wiwatm1max/Documents/daily-run-dungeon` (Local) โดย **Claude Code เป็นผู้พัฒนาหลัก** และ **Codex เริ่มในโหมดตรวจงาน (Review only) เท่านั้น** TUM เปลี่ยนผู้แก้ไขได้เมื่อคนเดิมหยุดแล้ว
-- ก่อนเริ่มทุกครั้ง: อ่าน `AI_HANDOFF.md` ตรวจ `git status --short --branch`, `git diff --stat`, `git diff --cached --stat` และไฟล์ใหม่ (untracked) ระวังงานเดิม ห้ามเขียนทับงานที่ยังไม่เสร็จ
+- ก่อนเริ่มทุกครั้ง: อ่าน `AI_HANDOFF.md` ของโฟลเดอร์/worktree ที่ทำงานอยู่ ตรวจ `git status --short --branch`, `git diff --stat`, `git diff --cached --stat` และไฟล์ใหม่ (untracked) ระวังงานเดิม ห้ามเขียนทับงานที่ยังไม่เสร็จ
 - หนึ่งโฟลเดอร์มีผู้เขียนครั้งละหนึ่งตัวเท่านั้น สถานะ `READY` ไม่ใช่การอนุญาตให้แก้อัตโนมัติ ต้องมีคำสั่งมอบหมายจาก TUM ด้วย ถ้าต้องพัฒนาพร้อมกันให้แยก Git worktree และตรวจผลก่อนรวมงาน
 - งาน Review only: ห้ามเขียนไฟล์ทุกชนิด รวมถึง handoff ห้ามรันคำสั่งที่สร้าง cache, build หรือแก้ไฟล์ (`node tools/build.mjs` แบบไม่มี `--check`, `tools/layout/*`, `tools/perf/budget.mjs`, `tools/playtest/*`, `tools/anim/mobile-strips.py` เขียนไฟล์ทั้งหมด) รายงานปัญหาตามระดับ Critical / High / Medium / Low พร้อมไฟล์ ตำแหน่ง ผลกระทบ และวิธีแก้
 - ผู้แก้ไข: ตรวจสถานะอีกครั้ง แล้วตั้ง `Status: IN_PROGRESS` พร้อม Active Editor และขอบเขตงานใน `AI_HANDOFF.md` ก่อนแก้ แก้เฉพาะงานที่ได้รับ ห้ามเปลี่ยน balance, save format, dependencies, assets หรือโครงสร้างที่ไม่อยู่ในคำสั่ง ผู้แก้ไขเป็นคนรัน build, layout, perf และ playtest ตามหัวข้อ 1 และ 5
 - ห้ามล้างงานเดิม ห้าม `git reset --hard`, `git clean` หรือ force push ห้าม stage, commit, merge, push หรือสลับ branch โดยไม่มีคำสั่งชัดเจนจาก TUM (เมื่อ TUM มอบหมายงานแล้ว ให้ทำ branch/PR ตามหัวข้อ 5 ได้)
 - หลังแก้: ตรวจ diff และทดสอบส่วนที่เกี่ยวข้อง แยกผล ผ่าน / ไม่ผ่าน / ยังไม่ได้ทดสอบ อัปเดต `AI_HANDOFF.md` เมื่อหยุดเขียน ตั้ง `READY` และ `Active Editor: None` เมื่อส่งต่อได้ หรือ `BLOCKED` พร้อมเหตุผลเมื่อมีปัญหาค้าง
 - `AI_HANDOFF.md` ไม่ใช่ระบบล็อก ถ้าไม่แน่ใจว่าอีกฝ่ายหยุดแล้ว ห้ามเริ่มเขียน
+- `AI_HANDOFF.md` เป็นไฟล์ประจำเครื่อง **ไม่ commit** (อยู่ใน `.gitignore`) แต่ละโฟลเดอร์/worktree มีของตัวเอง จึงไม่ชนกันข้าม PR ถ้ายังไม่มีให้สร้างจากแม่แบบด้านล่าง สรุป handoff ตอนจบงานให้ใส่ใน PR description ด้วย
+- Review only: ห้าม switch, pull, commit และ push ทุกกรณี แม้ TUM มอบหมายงานตรวจแล้วก็ตาม
+
+แม่แบบ `AI_HANDOFF.md`:
+
+```
+# AI Handoff
+
+- Status: READY | IN_PROGRESS | BLOCKED
+- Active Editor: None
+- Last Agent:
+- Task:
+- Base commit:
+- Changed files:
+- Checks and results:
+- Known issues:
+- Next task:
+```
 - ถ้ากฎในหัวข้อนี้ขัดกับหัวข้ออื่น ให้ใช้ข้อที่เข้มกว่า และแจ้ง TUM
 
 คำสั่งตรวจที่ Review only ใช้ได้ (อ่านอย่างเดียว):
