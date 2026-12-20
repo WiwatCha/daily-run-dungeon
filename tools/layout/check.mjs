@@ -61,7 +61,8 @@ const MEASURE=({minTap,mobile,scr})=>{
   for(let j=i+1;j<boxes.length;j++){const f=boxes[j];if(e.contains(f)||f.contains(e))continue;const q=R[j],ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>T&&oy>T)err.push(`overlap ${name(e)} x ${name(f)} (${ox|0}x${oy|0}px)`)}});
  // result screens: nothing left over from the fight may be drawn on top
  if(scr!=='bridge'){if(window.FX&&FX.cutBusy&&FX.cutBusy())err.push('fight cut-in (FINISH!/letterbox) still on screen');
-  for(const q of ['#bark','#cue','#hdr','.hud','.note']){const o=document.querySelector(q);if(o&&vis(o)){const r=o.getBoundingClientRect();if(R.some(b=>Math.min(r.right,b.right)-Math.max(r.left,b.left)>T&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>T))err.push(`${q} covers the ${scr} screen`)}}}
+  const RC=scr==='fight'?[...R,...[...document.querySelectorAll('#app .v2wm')].filter(vis).map(e=>e.getBoundingClientRect())]:R;/* fight: the free-star button on the stage edge counts too */
+  for(const q of ['#bark','#cue','#hdr','.hud','.note']){const o=document.querySelector(q);if(o&&vis(o)){const r=o.getBoundingClientRect();if(RC.some(b=>Math.min(r.right,b.right)-Math.max(r.left,b.left)>T&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>T))err.push(`${q} covers the ${scr} screen`)}}}
  return{err:[...new Set(err)],n:boxes.length}};
 
 let fail=0;
@@ -79,6 +80,10 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0
   report(S,'bridge',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'bridge'}),errs);await shot(page,'bridge');await ctx.close()}
  if(SCREENS.includes('fight')){const{ctx,page,errs}=await mk();
   try{await toFight(page,URL_+'?hud=3&star=1&build=1&hoard=0');await mockFight(page);
+   /* 20 Dec: show the speaker box (#bark) on purpose. Before, it was only measured when a hero bark happened to be on screen
+      at that moment, so the check passed or failed by timing (Android 360x640 failed on the Mac, passed here). */
+   await page.addStyleTag({content:'body #bark.on{opacity:1!important;visibility:visible!important}'});
+   await page.evaluate(()=>{if(typeof novaSay==='function')novaSay.until=0;if(typeof bark==='function')bark('c37','ทดสอบกล่องคำพูดยาวพอสมควร ให้เห็นว่ากล่องไม่บังศัตรูและปุ่มในไฟต์','happy')});await page.waitForTimeout(450);
    report(S,'fight',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'fight'}),errs);await shot(page,'fight')}
   catch(e){report(S,'fight',{err:['could not reach the fight: '+e.message]},errs)}
   await ctx.close()}
