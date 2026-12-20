@@ -65,7 +65,7 @@
 .jr-gain h3{margin:0 0 10px;font:800 32px var(--k-ui);color:var(--jr-gold)}.jr-gain div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 24px var(--k-ui);padding:6px 0}.jr-gain b{font:700 38px var(--k-tech)}.jr-gain b.g{color:#3dffa8}
 @media (max-width:1300px),(max-aspect-ratio:21/20){.jr-gain{left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;max-width:94vw;padding:8px 16px;display:flex;gap:16px;border-radius:99px}.jr-gain h3{display:none}.jr-gain div{flex-direction:column;align-items:center;font-size:12px;padding:0;gap:0}.jr-gain span{white-space:nowrap}.jr-gain b{font-size:20px}
  .jr-ttl small{font-size:15px}.jrarr .jr-nova{display:none}.jr-foe{top:60%;padding:12px 14px 16px}.jr-foe em{font-size:16px}}
-@keyframes jrIn{from{opacity:0}}@keyframes jrOut{to{opacity:0;transform:scale(1.15)}}
+@keyframes jrIn{from{opacity:0}}
 @media (max-height:560px){.jrfly .jr-nova,.jrarr .jr-nova{display:none}.jr-ttl{top:6%}.jr-ttl h1{font-size:34px}.jr-foe{top:58%;width:min(420px,60vw);padding:8px 14px 12px;gap:6px}.jr-foe .ph{width:110px;height:110px}.jr-foe b{font-size:24px}.jr-foe em{font-size:15px}.jr-gain{display:none!important}}
 /* heavy-slash button, touch only (TUM 17 Dec 22:25): coral, bold ink + hard shadow; bottom-right under the hero row so it never covers the lane */
 .jr-cut{display:none}

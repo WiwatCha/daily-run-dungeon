@@ -75,7 +75,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
  run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0};exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
- if(run&&run.pi===pi&&!run.train&&HOARD&&!window.__auto&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
+ if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
 const exSeals=x=>x.o.filter(o=>o.seal&&o.done).length,exLock=x=>exSeals(x)<3;
 const exZoneW=(W,y)=>{const L=W.walls||[];let z=0;for(const w of L)if(y<w)z++;return z};

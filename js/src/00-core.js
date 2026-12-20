@@ -8,7 +8,7 @@ const wpick=(r,items,wf)=>{const w=items.map(wf),t=w.reduce((x,y)=>x+y,0);let v=
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const dt=new Date(),TODAY=dt.getFullYear()*10000+(dt.getMonth()+1)*100+dt.getDate();
 const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>window.__auto?Promise.resolve():new Promise(r=>setTimeout(r,ms));
+
 const FX=window.FX;
 // ----- profile & growth -----
 /* TUM 15 Dec: ONE gem icon for Stellar Crystal on every screen (was 💠 / 💎 emoji / svg, differs per OS) */
@@ -20,7 +20,7 @@ const LVMAX=50,TH=Array.from({length:LVMAX},(_,i)=>Math.round(12*Math.pow(i,1.7)
 const NOMETA=true;// v2: no gacha levels / star stats / gear power (Steam build). Old save data kept untouched.
 const lvM=lv=>NOMETA?1:1+.05*((lv||1)-1);const lvl=id=>NOMETA?1:lvlOld(id),lvlOld=id=>{const x=P.xp[id]||0;let l=1;for(let i=1;i<TH.length;i++)if(x>=TH[i])l=i+1;return l};
 const xpBar=id=>{const l=lvl(id),x=P.xp[id]||0;return l>=LVMAX?1:(x-TH[l-1])/(TH[l]-TH[l-1])};
-const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'],DLIM=[3,2,1,1];
+const DEF_OWN={mercury:3,sedna:3,ceres:2,haumea:1},DEF_DECK=['mercury','mercury','mercury','sedna','sedna','sedna','ceres','haumea'];
 if(!P.own){P.own={...DEF_OWN};for(const id in P.xp)if(CARDS[id]&&!P.own[id])P.own[id]=1}
 for(const id in P.own)if(!CARDS[id])delete P.own[id];if(P.cr==null)P.cr=0;if(P.mat&&P.cr>0){P.mat.cry=(P.mat.cry||0)+P.cr;P.cr=0};if(P.pity==null)P.pity=0;if(P.runs==null)P.runs=0;
 const deckLim=id=>P.own[id]?1:0;
@@ -28,7 +28,7 @@ const deckOk=d=>Array.isArray(d)&&d.length===8&&d.every(id=>CARDS[id]&&d.filter(
 // ===== v12 phase B: stars, Arms, Battle Point, auto deck =====
 const STK=['atk','crc','crd','chg','lnk'],STN={atk:TX('พลังโจมตี'),crc:TX('โอกาสคริ'),crd:TX('คริดาเมจ'),chg:TX('ชาร์จเร็วขึ้น'),lnk:TX('โบนัสต่อดาว')};
 const ARMS={katana:{n:TX('ดาบคาตานะ'),i:'🗡️',k:'atk',v:.15,s:'slash'},bow:{n:TX('ธนู'),i:'🏹',k:'crc',v:.10,s:'arrow'},mg:{n:TX('ปืนกล'),i:'🔫',k:'chg',v:.20,s:'gun'},shuriken:{n:TX('ดาวกระจาย'),i:'✴️',k:'lnk',v:.15,s:'shuriken'},bazooka:{n:TX('บาซูก้า'),i:'💥',k:'crd',v:.30,s:'boom'}};
-const ARMK=Object.keys(ARMS),ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
+const ARMR=[.5,.75,1,1.3],FAVX=1.2,STARMAX=10;
 const hsh=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const favArm=id=>{const c=CARDS[id],h=hsh(id);return c.role==='atk'?['katana','bow','bazooka'][h%3]:c.role==='def'?['mg','katana'][h%2]:['shuriken','mg'][h%2]};
 const UNL=()=>{const C=P.camp||{clear:[]},c1=(C.clear||[]).length>0;return{el:c1,cap:c1,ark:c1,brk:c1||!!C.seenEl}};
@@ -45,13 +45,13 @@ function cardStats(id){const st={atk:0,crc:0,crd:0,chg:0,lnk:0,s5:0,s10:0};if(NO
 function bp(id){const c=CARDS[id],s=cardStats(id),lv=lvl(id);const gr=P.gear&&P.gear[id]||{};return Math.round((100+60*c.r)*lvM(lv)*(1+.03*(gr.a||0))*(1+s.atk)*(1+(.05+s.crc)*(.5+s.crd))/1.025*(1+s.chg*.8)*(1+s.lnk*.5)*(s.s5?1.05:1)*10)}
 const deckBP=d=>d.reduce((a,id)=>a+bp(id),0);
 const starsHTML=id=>{if(NOMETA)return'';const n=stars(id);return n?`<span class="stars ${n>=10?'s10':n>=5?'s5':''}">★${n}</span>`:''};
-const armChip=id=>'';const armChipOld=id=>{const k=P.eq[id];if(!k||!P.arms[k])return'';const [t,r]=k.split(':');return`<span class="armc" title="${ARMS[t].n}" style="--rc:${RAR[+r][1]}">${ARMS[t].i}</span>`};
+const armChip=id=>'';
 // deck: each character once, 8 different characters
 const STARTER=['mercury','sedna','ceres','haumea','eris','makemake','triton','phobos'];
 STARTER.forEach(id=>{if(CARDS[id]&&!P.own[id])P.own[id]=1});((P.camp&&P.camp.clear)||[]).forEach(pid=>{const cq=CPT_IDS.find(k=>CARDS[k].pl===pid);if(cq&&!P.own[cq])P.own[cq]=1});
 // Smart auto-deck (v51): 1) recipe completeness: every card that adds a full atk+def+sup set (= recipe A/B/C) scores high, 2) element that beats the next planet, 3) low Energy curve.
-// mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2). AUTOWHY[id] = short reason shown on the deck screen.
-let AUTOWHY={};
+// mode: bal (atk3 def3 sup2) | atk (atk5 def1 sup2) | def (atk2 def4 sup2).
+
 function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),cap=({atk:{atk:4,def:2,sup:2},def:{atk:2,def:4,sup:2}})[mode]||{atk:3,def:3,sup:2};
  const pl=(typeof PLANETS!=='undefined'&&PLANETS.find(p=>!P.camp.clear.includes(p.id)))||null,pe=pl&&pl.el;
  const adv=id=>pe&&typeof EL!=='undefined'&&EL.mul(CARDS[id].el,pe)>1,d=[],why={};
@@ -59,18 +59,23 @@ function autoDeck(mode){const own=ALLIDS.filter(id=>P.own[id]&&!CARDS[id].cpt),c
  const sc=(id,dk)=>{const c=CARDS[id];let v=(c.r||0)*6+(c.c<=1?8:c.c===2?3:0)+(adv(id)?10:0)+(rcpG(id,dk)?14:0);if(mode==='atk'&&c.role==='atk')v+=3;if(mode==='def'&&c.role==='def')v+=3;return v};
  const n=r=>d.filter(id=>CARDS[id].role===r).length;
  while(d.length<8){const pool=own.filter(id=>!d.includes(id)),ok=pool.filter(id=>n(CARDS[id].role)<cap[CARDS[id].role]),src=ok.length?ok:pool;if(!src.length)break;src.sort((a,b)=>sc(b,d)-sc(a,d));d.push(src[0])}
- const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});AUTOWHY=why;return d}
-const todayFields=()=>{const fr=R(TODAY,77);return Array.from({length:7},()=>ELIDS[Math.floor(fr()*7)])};
+ const ns=sets(d);d.forEach(id=>{const c=CARDS[id],pt=ns>0;why[id]=adv(id)?`${TX('ชนะทางธาตุ')} ${ELEM[pe].i} +30%`:pt?`${TX('ครบสูตร')} 🔺🔷🟢 ×${ns}`:c.c<=1?`${c.c}⚡ ${TX('ลงง่าย')}`:ROLE[c.role].n});return d}
+
 // Arms gacha
-const armTile=(key,o={})=>{const [t,r]=key.split(':'),a=P.arms[key],A=ARMS[t],who=Object.keys(P.eq).find(id=>P.eq[id]===key);return`<button class="atile r${r} ${o.on?'on':''}" style="--rc:${RAR[+r][1]}" ${o.attr||''}><span class="ai">${A.i}</span><b>${A.n}</b><span class="tr">${RAR[+r][0]}</span>${a&&a.ref?`<span class="aref">+${a.ref}</span>`:''}<span class="ae">${STN[A.k]} +${Math.round(armVal(key,o.for)*1000)/10}%</span>${who&&!o.noWho?`<span class="awho">${TX("ใส่:")} ${CARDS[who].n}</span>`:''}</button>`};
+
 
 if(!P.cap||!P.own[P.cap])P.cap=(P.deck||[]).find(id=>CARDS[id]&&CARDS[id].role==='atk')||null;if(!deckOk(P.deck)){const u=[...new Set(P.deck||[])].filter(id=>P.own[id]);P.deck=u.length?u:[];autoDeck('bal').forEach(id=>{if(P.deck.length<8&&!P.deck.includes(id))P.deck.push(id)})}
 
-function daily(){if(!P.daily||P.daily.d!==TODAY)P.daily={d:TODAY,prog:{perf:0,link:0,win:0},cl:[]};return P.daily}
+
 const dprog=(k,v=1)=>{if(S&&S.isTut)return;P.lg=P.lg||{};P.lg[k]=(P.lg[k]||0)+v};
-const cmdRank=()=>1+Math.floor(Object.values(P.xp).reduce((a,b)=>a+b,0)/120);
+
 // ----- sound (synthesized, no files) -----
+/* HX: team HP scale (was in the removed multiplier mode file 05-mult.js; 1 = HP as stored) */
+const HX=1;
 let AC=null,pageOn=true,gestured=false;const ac=()=>{if(!pageOn)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C()}catch(e){return null}}if(AC.state==='suspended')AC.resume();if(!loadSmp.done&&typeof loadSmp==='function'){loadSmp();loadMus()}return AC};
+// Music ducking: every fight BGM (sample + synth fallback) goes through duckOut() (moved here from the removed 38-ult-sfx.js, 20 Dec 2026)
+let DKN=null;
+function duckOut(a){if(!DKN||DKN.context!==a){DKN=a.createGain();DKN.gain.value=1;DKN.connect(a.destination)}return DKN}
 function tone(f,d,type,v,f2,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
 function noise(d,v,at){const a=ac();if(!a||P.mute)return;const t=a.currentTime+(at||0),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v||.2;s.connect(g).connect(a.destination);s.start(t)}
 const arp=(fs,d,ty,v,gap)=>fs.forEach((f,i)=>tone(f,d,ty,v,null,i*gap));

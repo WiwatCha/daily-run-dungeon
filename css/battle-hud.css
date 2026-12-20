@@ -10,406 +10,60 @@
 .brk .brn,.sx-ul2,.sx-st,.phstrip .phi,.phstrip .phh,.ammoui .glv,.ammoui .lmb,.ammoui .ahol,.card .popw,.o2x .o2lu{display:none}
 .o2x .o2i em{font-style:normal}
 
-body.hud2[data-view=fight]{--u:min(calc(100vw / 1920),calc(100vh / 1080));--cy:#35f0ff;--em:#29f2a8;--au:#ffc84a;--cr:#ff3a55;--pu:#b46bff;
- --ch:polygon(calc(12*var(--u)) 0,100% 0,100% calc(100% - calc(12*var(--u))),calc(100% - calc(12*var(--u))) 100%,0 100%,0 calc(12*var(--u)));overflow:hidden}
-body.hud2[data-view=fight] main{max-width:none!important;padding:0!important;margin:0!important}
-body.hud2[data-view=fight] main>.hud,body.hud2[data-view=fight] #hdr,body.hud2[data-view=fight] main>.note{display:none!important}
-body.hud2[data-view=fight] #app{display:block!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;padding:0!important;margin:0!important;overflow:hidden;gap:0!important}
-
 /* shared panel look: chamfered, bevelled, lifted */
-body.hud2[data-view=fight] :is(.chead,.o2x,.hx1 .foeinfo,.stagewrap .bubble,.sx3 .sx-u,.sx3 .sx-st,.sx3 .sx-m,.sx3 .sx-e,.sx3 .sx-r,.sx3 .phstrip,.ctrend,.stagewrap .ammoui,.stagewrap .sui.ticker,#bark .bb){
- clip-path:var(--ch);border-radius:0!important;background:linear-gradient(160deg,rgba(14,22,40,.88),rgba(6,10,22,.88));border:1px solid rgba(53,240,255,.35);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 calc(-4*var(--u)) 0 rgba(0,0,0,.6)!important}
 
 /* ===== battlefield ===== */
-body.hud2[data-view=fight] .stagewrap{position:absolute!important;left:0!important;top:0!important;bottom:0!important;right:calc(420*var(--u))!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:1;overflow:visible!important}
-body.hud2[data-view=fight] .stagewrap #slot{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:0!important}
-body.hud2[data-view=fight] .stagewrap::after{border-radius:0}
 
 /* ===== top-left: stage name + time, pause, O2 ===== */
-body.hud2[data-view=fight] .chead{position:absolute!important;left:calc(20*var(--u));top:calc(16*var(--u));width:auto!important;max-width:calc(520*var(--u));height:calc(52*var(--u));margin:0!important;padding:0 calc(18*var(--u)) 0 calc(16*var(--u))!important;display:flex!important;align-items:center;gap:calc(16*var(--u));z-index:8;transform:perspective(900px) rotateY(10deg);transform-origin:0 50%}
-body.hud2[data-view=fight] .chead .row{margin:0!important}body.hud2[data-view=fight] .chead .cpl{font:800 calc(20*var(--u))/1 Kanit!important;white-space:nowrap}
-body.hud2[data-view=fight] .chead .cstats{display:flex!important;align-items:center;gap:calc(14*var(--u));margin:0!important;font:600 calc(15*var(--u))/1 Kanit!important;white-space:nowrap;width:auto!important}
-body.hud2[data-view=fight] .chead .tlc{display:inline-flex!important;align-items:center;gap:calc(4*var(--u));width:auto!important;position:relative}
-body.hud2[data-view=fight] .chead .tlc #tlt{font:700 italic calc(22*var(--u))/1 'Chakra Petch',Kanit!important;color:var(--cy)}
-body.hud2[data-view=fight] .chead .tlc .tlw{position:absolute!important;left:0;right:0;bottom:calc(-6*var(--u));width:auto!important;height:calc(3*var(--u))!important}
-body.hud2[data-view=fight] .tlim{position:absolute!important;left:calc(340*var(--u));top:calc(22*var(--u));z-index:8;width:calc(260*var(--u))!important;margin:0!important}
-body.hud2[data-view=fight] .hx1 .hx-pz{position:fixed!important;left:calc(20*var(--u))!important;top:calc(76*var(--u))!important;right:auto!important;width:calc(46*var(--u))!important;height:calc(69*var(--u))!important;z-index:9;border-radius:0!important;clip-path:var(--ch)}
-body.hud2[data-view=fight] .hx1 .hx-pz i{font-size:calc(18*var(--u))!important}body.hud2[data-view=fight] .hx1 .hx-pz small{font-size:calc(10*var(--u))!important}
-
-body.hud2[data-view=fight] .o2x{position:absolute!important;left:calc(76*var(--u))!important;top:calc(76*var(--u))!important;right:auto!important;width:calc(300*var(--u))!important;height:auto!important;margin:0!important;padding:calc(6*var(--u)) calc(14*var(--u)) calc(10*var(--u))!important;z-index:8;
- display:grid!important;grid-template-columns:calc(64*var(--u)) 1fr;grid-template-areas:"l s" "i v" "i t";column-gap:calc(12*var(--u));align-items:center;
- --oc:#29f2a8;--ot:#7dffd0;--os:#bfffe8;color:var(--oc);border-color:rgba(41,242,168,.4)!important;background:linear-gradient(160deg,rgba(6,30,30,.9),rgba(3,12,16,.9))!important;transform:perspective(900px) rotateY(10deg);transform-origin:0 50%}
-body.hud2[data-view=fight] .o2x::before{content:'';position:absolute;inset:0;pointer-events:none;
- background:linear-gradient(var(--oc),var(--oc)) 0 0/calc(14*var(--u)) 2px no-repeat,linear-gradient(var(--oc),var(--oc)) 0 0/2px calc(14*var(--u)) no-repeat,linear-gradient(var(--oc),var(--oc)) 100% 0/calc(14*var(--u)) 2px no-repeat,linear-gradient(var(--oc),var(--oc)) 100% 0/2px calc(14*var(--u)) no-repeat,
-  linear-gradient(var(--oc),var(--oc)) 0 100%/calc(14*var(--u)) 2px no-repeat,linear-gradient(var(--oc),var(--oc)) 0 100%/2px calc(14*var(--u)) no-repeat,linear-gradient(var(--oc),var(--oc)) 100% 100%/calc(14*var(--u)) 2px no-repeat,linear-gradient(var(--oc),var(--oc)) 100% 100%/2px calc(14*var(--u)) no-repeat}
-body.hud2[data-view=fight] .o2x .o2l,body.hud2[data-view=fight] .o2x .o2s{position:static!important;display:block!important;font:700 calc(9*var(--u))/1.4 'Chakra Petch',Kanit!important;letter-spacing:.16em;color:var(--oc)!important;opacity:.85;border-bottom:1px solid color-mix(in srgb,var(--oc) 35%,transparent);padding-bottom:calc(3*var(--u))}
-body.hud2[data-view=fight] .o2x .o2l{grid-area:l}body.hud2[data-view=fight] .o2x .o2s{grid-area:s;text-align:right}
-body.hud2[data-view=fight] .o2x .o2i{grid-area:i;position:relative!important;left:auto!important;top:auto!important;width:calc(64*var(--u))!important;height:calc(58*var(--u))!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:grid!important;place-items:center;font-size:0!important}
-body.hud2[data-view=fight] .o2x .o2lu{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 calc(5*var(--u)) var(--oc))}
-body.hud2[data-view=fight] .o2x .o2lu .o2lb{opacity:.6}
-body.hud2[data-view=fight] .o2x .o2i em{position:absolute;font:900 calc(22*var(--u))/1 Kanit;color:currentColor;paint-order:stroke;-webkit-text-stroke:calc(5*var(--u)) #06100e;text-shadow:none;top:52%;left:50%;translate:-50% -50%}
-body.hud2[data-view=fight] .o2x .o2v{grid-area:v;position:static!important;font:800 calc(36*var(--u))/1 Kanit!important;color:var(--ot)!important;text-shadow:0 0 calc(12*var(--u)) var(--oc)!important;white-space:nowrap}
-body.hud2[data-view=fight] .o2x .o2v span{font-size:inherit!important;opacity:1!important}
-body.hud2[data-view=fight] .o2x .o2t{grid-area:t;position:static!important;font:800 calc(18*var(--u))/1.1 Kanit!important;color:var(--os)!important;letter-spacing:.04em;background:none!important;padding:0!important;text-shadow:0 0 calc(8*var(--u)) var(--oc)!important}
-body.hud2[data-view=fight] .o2x .o2c,body.hud2[data-view=fight] .o2x .o2h{display:none!important}
-body.hud2[data-view=fight] .o2x:is(.o2-low,.o2-warn,.o2-crit,.o2-empty){--oc:#ff6a2a;--ot:#ff3a3a;--os:#ffc23a;border-color:rgba(255,80,40,.65)!important;background:linear-gradient(160deg,rgba(50,8,8,.92),rgba(20,4,6,.92))!important;box-shadow:0 0 calc(24*var(--u)) rgba(255,60,30,.45),inset 0 0 calc(20*var(--u)) rgba(255,60,30,.2)!important}
-body.hud2[data-view=fight] .o2x:is(.o2-crit,.o2-empty){animation:h2pulse .8s ease-in-out infinite}
-@keyframes h2pulse{50%{box-shadow:0 0 calc(40*var(--u)) rgba(255,40,30,.8),inset 0 0 calc(26*var(--u)) rgba(255,60,30,.35)}}
 
 /* ===== top-centre: enemy HP (24 cells) + Core-Overload (8 cells) ===== */
-body.hud2[data-view=fight] .hx.hx1{position:absolute!important;left:calc(400*var(--u))!important;right:calc(820*var(--u))!important;top:calc(16*var(--u))!important;width:auto!important;margin:0!important;padding:0!important;display:block!important;z-index:8;background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important}
-body.hud2[data-view=fight] .hx1 .foeinfo{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l v" "a a" "r r" "b b";align-items:center;gap:calc(8*var(--u)) calc(12*var(--u));padding:calc(12*var(--u)) calc(18*var(--u)) calc(14*var(--u))!important;
- border-color:rgba(255,58,85,.6)!important;background:linear-gradient(160deg,rgba(40,8,16,.88),rgba(14,4,10,.88))!important;transform:perspective(1100px) rotateX(12deg);transform-origin:50% 0}
-body.hud2[data-view=fight] .hx1 .hx-l{grid-area:l;display:flex!important;align-items:baseline;gap:calc(8*var(--u));min-width:0;font:800 calc(22*var(--u))/1.1 Kanit!important;white-space:nowrap;overflow:hidden}
-body.hud2[data-view=fight] .hx1 .hx-l b{font:700 calc(14*var(--u))/1 'Chakra Petch',Kanit!important;letter-spacing:.12em;color:#ff8b9b!important}
-body.hud2[data-view=fight] .hx1 .hx-l span{overflow:hidden;text-overflow:ellipsis;color:#fff}
-body.hud2[data-view=fight] .hx1 .hx-v{grid-area:v;display:flex!important;gap:calc(8*var(--u));align-items:baseline;margin:0!important}
-body.hud2[data-view=fight] .hx1 .hx-v span{display:none}
-body.hud2[data-view=fight] .hx1 .hx-v .hpn{font:700 italic calc(24*var(--u))/1 'Chakra Petch',Kanit!important;color:#ff8b9b!important}
-body.hud2[data-view=fight] .hx1 .hxarm{grid-area:a}
-body.hud2[data-view=fight] .hx1 .hx-r{grid-area:r;display:flex!important;align-items:center;gap:calc(10*var(--u));margin:0!important}
-body.hud2[data-view=fight] .hx1 .hx-orb{flex:none;width:calc(34*var(--u))!important;height:calc(34*var(--u))!important;font-size:calc(20*var(--u))!important}
-body.hud2[data-view=fight] .hx1 .hx-bw{flex:1;min-width:0}
-body.hud2[data-view=fight] .hx .foeinfo .ehp{position:relative;height:calc(36*var(--u))!important;padding:0!important;margin:0!important;border:1.5px solid #ff5a3c!important;border-radius:0!important;transform:none!important;overflow:visible!important;
- background:repeating-linear-gradient(90deg,rgba(110,36,28,.55) 0 calc(100% / 24 - calc(4*var(--u))),transparent calc(100% / 24 - calc(4*var(--u))) calc(100% / 24)) calc(5*var(--u)) calc(5*var(--u))/calc(100% - calc(10*var(--u))) calc(100% - calc(10*var(--u))) no-repeat,rgba(30,6,8,.8)!important;
- box-shadow:inset 0 0 0 1px rgba(255,90,60,.25),inset 0 0 calc(14*var(--u)) rgba(255,60,40,.35),0 0 calc(10*var(--u)) rgba(255,80,50,.45)!important}
-body.hud2[data-view=fight] .hx .foeinfo .ehp :is(.f,.lg,.u){position:absolute!important;left:calc(5*var(--u))!important;right:calc(5*var(--u))!important;top:calc(5*var(--u))!important;bottom:calc(5*var(--u))!important;width:auto!important;height:auto!important;border-radius:0!important;
- -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 24 - calc(4*var(--u))),transparent calc(100% / 24 - calc(4*var(--u))) calc(100% / 24));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 24 - calc(4*var(--u))),transparent calc(100% / 24 - calc(4*var(--u))) calc(100% / 24))}
-body.hud2[data-view=fight] .hx .foeinfo .ehp .f{background:linear-gradient(rgba(255,255,255,.28),transparent 45%),linear-gradient(90deg,#8c1028,#e12828 35%,#ff6e28 60%,#ffbe3c 85%,#fff078)!important;box-shadow:none!important;filter:drop-shadow(0 0 calc(4*var(--u)) rgba(255,120,40,.8))}
-body.hud2[data-view=fight] .hx .foeinfo .ehp .f::after{content:'';position:absolute;top:0;bottom:0;left:calc(var(--p) - 100% / 24);width:calc(100% / 24);background:#fff6b0;box-shadow:0 0 calc(10*var(--u)) #ffe46a}
-body.hud2[data-view=fight] .hx .foeinfo .ehp .lg{background:rgba(255,230,200,.55)!important}
-body.hud2[data-view=fight] .hx .foeinfo .ehp .sg{display:none!important}
-body.hud2[data-view=fight] .hx .foeinfo .ehp::before{content:'';position:absolute;z-index:3;top:calc(-6*var(--u));bottom:calc(-6*var(--u));left:calc(calc(5*var(--u)) + (100% - calc(10*var(--u))) * var(--p) / 100%);width:calc(44*var(--u));translate:calc(-6*var(--u)) 0;pointer-events:none;
- background:radial-gradient(circle,#ffd46a 0 1.2px,transparent 1.8px) 0 0/calc(11*var(--u)) calc(9*var(--u)),radial-gradient(circle,#ff9a3a 0 1px,transparent 1.6px) calc(5*var(--u)) calc(4*var(--u))/calc(9*var(--u)) calc(13*var(--u));opacity:.9;animation:h2spark .35s steps(2) infinite}
-@keyframes h2spark{50%{opacity:.45;background-position:calc(3*var(--u)) calc(4*var(--u)),calc(1*var(--u)) calc(1*var(--u))}}
-body.hud2[data-view=fight] .hx .foeinfo .ehp .lx{font-size:calc(15*var(--u))!important;z-index:4}
-
-body.hud2[data-view=fight] .hx1 .brk.hxbrk{grid-area:b;display:flex!important;align-items:center;gap:calc(6*var(--u));height:auto!important;margin:calc(2*var(--u)) 0 0!important;padding:0 0 0 calc(6*var(--u))!important;background:none!important;border:0!important;box-shadow:none!important}
-body.hud2[data-view=fight] .hx1 .brk>span{display:none!important}
-body.hud2[data-view=fight] .hx1 .brk>i{position:relative;flex:1;height:calc(18*var(--u))!important;margin:0!important;transform:skewX(-35deg);border-radius:0!important;--c:color-mix(in srgb,#2fe6ff calc((1 - var(--k,0)) * 100%),#ff4fc0);
- background:color-mix(in srgb,var(--c) 14%,rgba(10,10,30,.7))!important;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)!important;box-shadow:inset 0 calc(3*var(--u)) calc(4*var(--u)) rgba(0,0,0,.6)!important}
-body.hud2[data-view=fight] .hx1 .brk>i:nth-of-type(n){--c:color-mix(in oklab,color-mix(in oklab,#2fe6ff,#9b5cff calc(var(--k,0) * 200%)),#ff4fc0 calc((var(--k,0) - .5) * 200%))}
-body.hud2[data-view=fight] .hx1 .brk>i.f{background:linear-gradient(rgba(255,255,255,.35),transparent 50%),var(--c)!important;border-color:#fff!important;box-shadow:0 0 calc(10*var(--u)) var(--c),0 0 calc(18*var(--u)) color-mix(in srgb,var(--c) 60%,transparent)!important}
-body.hud2[data-view=fight] .hx1 .brk>i.f::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' preserveAspectRatio='none'%3E%3Cpath d='M3 0L8 6L5 9L11 16M8 6L15 4L19 8' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #2fe6ff);opacity:.85}
-body.hud2[data-view=fight] .hx1 .brk>i.nw{animation:h2crk .5s ease-out}
-@keyframes h2crk{0%{filter:brightness(3);scale:1.25}100%{filter:none;scale:1}}
-body.hud2[data-view=fight] .hx1 .brk.hot>i{animation:h2shake .12s linear infinite}
-body.hud2[data-view=fight] .hx1 .brk.hot>i.f{box-shadow:0 0 calc(14*var(--u)) var(--c),0 0 calc(28*var(--u)) #ff4fc0!important}
-@keyframes h2shake{25%{translate:1px -1px}50%{translate:-1px 1px}75%{translate:1px 1px}}
-body.hud2[data-view=fight] .hx1 .brk .brn{display:block;flex:none;margin-left:calc(10*var(--u));padding:calc(3*var(--u)) calc(12*var(--u));font:700 italic calc(17*var(--u))/1.05 'Chakra Petch',Kanit;color:#fff;font-style:italic;text-align:center;border:1px solid rgba(47,230,255,.7);background:linear-gradient(90deg,rgba(47,230,255,.14),rgba(200,76,245,.14));clip-path:polygon(calc(7*var(--u)) 0,100% 0,calc(100% - calc(7*var(--u))) 100%,0 100%);box-shadow:inset 0 0 calc(10*var(--u)) rgba(47,230,255,.35);text-shadow:0 0 calc(8*var(--u)) #9b5cff}
-body.hud2[data-view=fight] .hx1 .brk .brn small{display:block;font:700 calc(9*var(--u))/1.2 'Chakra Petch',Kanit;letter-spacing:.18em;color:#9fefff;font-style:normal}
-body.hud2[data-view=fight] .hx1 .brk.on{justify-content:flex-start}
-body.hud2[data-view=fight] .hx1 .brk.on>b{font:900 calc(18*var(--u))/1 Kanit;color:#ffd84a}
 
 /* enemy next move (big) */
-body.hud2[data-view=fight] .stagewrap .sui.top{position:absolute!important;inset:0 0 auto 0!important;height:0!important;padding:0!important;margin:0!important;background:none!important;z-index:7;pointer-events:none}
-body.hud2[data-view=fight] .stagewrap .sui.top>*{pointer-events:auto}
-body.hud2[data-view=fight] .stagewrap .foest{position:absolute!important;left:calc(400*var(--u));top:calc(168*var(--u));margin:0!important}
-body.hud2[data-view=fight] .stagewrap .foest .chip{font-size:calc(15*var(--u))!important;padding:calc(3*var(--u)) calc(10*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .bubble{position:absolute!important;right:calc(16*var(--u))!important;left:auto!important;top:calc(16*var(--u))!important;width:calc(372*var(--u))!important;min-height:calc(124*var(--u));max-width:none!important;margin:0!important;padding:calc(12*var(--u)) calc(16*var(--u))!important;display:block!important;
- border-color:var(--cr)!important;background:linear-gradient(160deg,rgba(60,6,18,.92),rgba(20,4,10,.92))!important;box-shadow:0 0 calc(24*var(--u)) rgba(255,58,85,.4),inset 0 1px 0 rgba(255,255,255,.4)!important;transform:perspective(1000px) rotateY(-8deg) rotateX(8deg);transform-origin:100% 0}
-body.hud2[data-view=fight] .stagewrap .bubble .bl-int{position:static!important;display:block!important;padding:0!important;margin:0 0 calc(2*var(--u))!important;background:none!important;border:0!important;font:700 calc(16*var(--u))/1.2 'Chakra Petch',Kanit!important;letter-spacing:.12em;color:#ff8b9b!important;text-transform:uppercase}
-body.hud2[data-view=fight] .stagewrap .bubble .intent{display:flex!important;align-items:center;gap:calc(10*var(--u));padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;font:800 calc(38*var(--u))/1.15 Kanit!important;color:#ffd0d6!important;white-space:nowrap}
-body.hud2[data-view=fight] .stagewrap .bubble .intent svg{width:calc(36*var(--u))!important;height:calc(36*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .bubble .intent .mvn{flex:1 1 auto;min-width:0;font:800 calc(30*var(--u))/1.1 Kanit!important;color:#ffd0d6!important;overflow:hidden;text-overflow:ellipsis}
-body.hud2[data-view=fight] .stagewrap .bubble #itm{flex:none;font:700 italic calc(24*var(--u))/1 'Chakra Petch',Kanit!important;color:#ff6b80!important;white-space:nowrap}
-body.hud2[data-view=fight] .stagewrap .bubble .itm{font:700 italic calc(28*var(--u))/1 'Chakra Petch',Kanit!important;color:var(--cr)!important;margin-left:auto}
-body.hud2[data-view=fight] .stagewrap .bubble .isub{display:block!important;position:static!important;font:700 calc(17*var(--u))/1.3 Kanit!important;color:#fff!important;background:none!important;padding:0!important;margin:calc(2*var(--u)) 0 0!important;white-space:normal!important}
-body.hud2[data-view=fight] .stagewrap .bubble .ftimer{position:static!important;width:auto!important;height:calc(6*var(--u))!important;margin:calc(8*var(--u)) 0 0!important}
-body.hud2[data-view=fight] .stagewrap .bubble .ftt{font-size:calc(15*var(--u))!important}
 
 /* ===== Zodiac: hologram sphere right of the enemy ===== */
-body.hud2[data-view=fight] .fx-l{position:absolute!important;right:calc(425*var(--u))!important;top:calc(135*var(--u))!important;left:auto!important;width:calc(480*var(--u))!important;height:calc(560*var(--u))!important;display:block!important;z-index:2;pointer-events:none;background:none!important;border:0!important}
-body.hud2[data-view=fight] .fx-l .zdslot{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
-body.hud2[data-view=fight] .fx-l .encp{display:none!important}
 /* v61 (TUM): nebula orb 1.5× (look lives in index.html "v61 Zodiac"); caption plate under the orb */
-body.hud2 #zdx.pc{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;padding:0!important}
-body.hud2 #zdx.pc .zcap b{font-size:calc(21*var(--u))!important}body.hud2 #zdx.pc .zcap small{font-size:calc(15*var(--u))!important}body.hud2 #zdx.pc .zft{font-size:calc(18*var(--u))!important}body.hud2 #zdx.pc .zmul{font-size:calc(22*var(--u))!important}
 
 /* ===== right column: our stats ===== */
-body.hud2[data-view=fight] .ustat.sx3{position:absolute!important;right:calc(20*var(--u))!important;top:calc(16*var(--u))!important;left:auto!important;bottom:auto!important;width:calc(400*var(--u))!important;max-width:none!important;display:flex!important;flex-direction:column;gap:calc(10*var(--u))!important;padding:0!important;margin:0!important;
- background:none!important;border:0!important;box-shadow:none!important;clip-path:none!important;z-index:8;transform:perspective(1000px) rotateY(-10deg);transform-origin:100% 50%;filter:drop-shadow(calc(-8*var(--u)) calc(14*var(--u)) calc(12*var(--u)) rgba(0,0,0,.6))}
-body.hud2[data-view=fight] .ustat.sx3>*{width:100%!important;margin:0!important}
-body.hud2[data-view=fight] .sx3 .sx-l{display:contents!important}
-body.hud2[data-view=fight] .sx3 .sx-u{order:1!important}body.hud2[data-view=fight] .sx3 .sx-st{order:2!important}body.hud2[data-view=fight] .sx3 .sx-m{order:3!important}body.hud2[data-view=fight] .sx3 .sx-e{order:4!important}body.hud2[data-view=fight] .sx3 .sx-r{order:5!important}body.hud2[data-view=fight] .sx3 .phstrip{order:6!important}
 /* Ultimate: one long rainbow bar */
-body.hud2[data-view=fight] .sx3 .sx-u{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"t n" "b b";gap:calc(8*var(--u));padding:calc(12*var(--u)) calc(16*var(--u)) calc(10*var(--u))!important;height:auto!important;background:linear-gradient(160deg,rgba(30,16,50,.9),rgba(8,8,24,.9))!important;border-color:rgba(255,255,255,.3)!important}
-body.hud2[data-view=fight] .sx3 .sx-ul{display:none!important}
-body.hud2[data-view=fight] .sx3 .sx-ul2{display:block;grid-area:t;white-space:nowrap;font:700 calc(13*var(--u))/1.2 'Chakra Petch',Kanit!important;letter-spacing:.14em;background:linear-gradient(90deg,#ff7a8f,#ffd36b,#5ff7c0,#6be9ff,#c99bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.hud2[data-view=fight] .sx3 .sx-un{grid-area:n;font:700 italic calc(22*var(--u))/1 'Chakra Petch',Kanit!important;color:#fff!important}
-body.hud2[data-view=fight] .sx3 .sx-un::after{content:'SPACE';display:inline-grid;place-items:center;margin-left:calc(6*var(--u));height:calc(24*var(--u));padding:0 calc(6*var(--u));border-radius:calc(5*var(--u));background:#e8f2ff;color:#0a1020;font:700 calc(12*var(--u))/1 'Chakra Petch';font-style:normal;box-shadow:0 calc(3*var(--u)) 0 #6b7a90;vertical-align:middle}
-body.hud2[data-view=fight] .sx3 .sx-ub{grid-area:b;position:relative;height:calc(22*var(--u))!important;width:auto!important;min-width:0;clip-path:polygon(calc(10*var(--u)) 0,100% 0,calc(100% - calc(10*var(--u))) 100%,0 100%);border:0!important;border-radius:0!important;background:rgba(255,255,255,.08)!important}
-body.hud2[data-view=fight] .sx3 .sx-in{position:absolute!important;inset:0!important;border-radius:0!important;background:linear-gradient(90deg,#ff2448,#ff8a1f 20%,#ffe14a 40%,#38e07b 58%,#2fc6ff 76%,#a35bff 92%,#ff6bd5)!important}
-body.hud2[data-view=fight] .sx3 .sx-in .sx-cv{position:absolute!important;right:0;top:0;bottom:0;left:auto!important;background:#0b0a1c!important;opacity:.92}
-body.hud2[data-view=fight] .sx3 .sx-in .sx-tk{display:none!important}
-body.hud2[data-view=fight] .sx3 .sx-uc{position:absolute!important;inset:0!important;display:grid!important;place-items:center;font:800 calc(12*var(--u))/1 Kanit!important;color:#fff!important;text-shadow:0 1px calc(3*var(--u)) #000}
-body.hud2[data-view=fight] .sx3 .sx-u.full .sx-ub{box-shadow:0 0 calc(14*var(--u)) #ff6bd5}
-body.hud2[data-view=fight] .sx3 .sx-st{display:flex;gap:calc(10*var(--u));padding:calc(8*var(--u)) calc(16*var(--u)) calc(12*var(--u))!important;margin-top:calc(-10*var(--u))!important;clip-path:polygon(0 0,100% 0,100% calc(100% - calc(12*var(--u))),calc(100% - calc(12*var(--u))) 100%,0 100%)!important;border-top:0!important;background:linear-gradient(160deg,rgba(18,10,34,.9),rgba(8,8,24,.9))!important}
-body.hud2[data-view=fight] .sx3 .sx-st span{flex:1;padding:calc(5*var(--u)) calc(10*var(--u));background:rgba(255,255,255,.05);border-left:calc(3*var(--u)) solid var(--c)}
-body.hud2[data-view=fight] .sx3 .sx-st small{display:block;font:600 calc(11*var(--u))/1.2 Kanit;opacity:.75}
-body.hud2[data-view=fight] .sx3 .sx-st b{font:700 italic calc(26*var(--u))/1.05 'Chakra Petch',Kanit;color:#fff}
 /* HP + heartbeat */
-body.hud2[data-view=fight] .sx3 .sx-m{position:relative;display:grid!important;grid-template-columns:calc(150*var(--u)) 1fr;grid-template-areas:"w l" "w n" "b b";gap:calc(2*var(--u)) calc(12*var(--u))!important;padding:calc(12*var(--u)) calc(16*var(--u))!important;
- border-color:rgba(41,242,168,.7)!important;background:linear-gradient(160deg,rgba(6,40,36,.92),rgba(3,16,18,.92))!important;box-shadow:0 0 calc(22*var(--u)) rgba(41,242,168,.25),inset 0 1px 0 rgba(255,255,255,.4),inset 0 calc(-4*var(--u)) 0 rgba(0,0,0,.6)!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-l{grid-area:l!important;justify-self:end;font:700 calc(13*var(--u))/1.2 'Chakra Petch',Kanit!important;letter-spacing:.12em;color:#9ff5d6!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-l b,body.hud2[data-view=fight] .sx3 .sx-m .hx-l>i{display:inline!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-r{display:contents!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-n{grid-area:n!important;justify-self:end;font:700 italic calc(60*var(--u))/1 'Chakra Petch',Kanit!important;color:#7dffd0!important;text-shadow:0 0 calc(18*var(--u)) rgba(41,242,168,.7)!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-n small{font-size:calc(30*var(--u))!important;color:#7dffd0!important;opacity:.75}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-bw{grid-area:b!important;position:static!important;margin-top:calc(8*var(--u))}
-body.hud2[data-view=fight] .sx3 .sx-m .ehp.me{height:calc(12*var(--u))!important;transform:none!important;border:0!important;border-radius:0!important;background:rgba(41,242,168,.15)!important;box-shadow:inset 0 calc(3*var(--u)) calc(4*var(--u)) rgba(0,0,0,.55)!important;
- -webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 16 - calc(4*var(--u))),transparent calc(100% / 16 - calc(4*var(--u))) calc(100% / 16));mask:repeating-linear-gradient(90deg,#000 0 calc(100% / 16 - calc(4*var(--u))),transparent calc(100% / 16 - calc(4*var(--u))) calc(100% / 16))}
-body.hud2[data-view=fight] .sx3 .sx-m .ehp.me .f{background:linear-gradient(rgba(255,255,255,.3),transparent 50%),linear-gradient(#7dffd0,#18b884)!important}
-body.hud2[data-view=fight] .sx3 .sx-m .ehp.me .sg{display:none!important}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-wave{grid-area:w;position:absolute!important;left:calc(16*var(--u))!important;top:calc(18*var(--u))!important;width:calc(150*var(--u))!important;height:calc(64*var(--u))!important;inset:auto;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
-body.hud2[data-view=fight] .sx3 .sx-m .hx-wave path{stroke:#5dffc4!important;stroke-width:2.5!important;filter:drop-shadow(0 0 3px #29f2a8)!important}
-body.hud2[data-view=fight] .sx3 .sx-m.low{border-color:var(--cr)!important;background:repeating-linear-gradient(135deg,rgba(255,58,85,.18) 0 calc(12*var(--u)),rgba(40,4,10,.92) calc(12*var(--u)) calc(24*var(--u)))!important;box-shadow:0 0 calc(30*var(--u)) rgba(255,58,85,.7)!important;animation:h2pulse .9s ease-in-out infinite}
-body.hud2[data-view=fight] .sx3 .sx-m.low .hx-n{color:#ff8b9b!important;text-shadow:0 0 calc(18*var(--u)) var(--cr)!important}body.hud2[data-view=fight] .sx3 .sx-m.low .hx-n small{color:#ff8b9b!important}
-body.hud2[data-view=fight] .sx3 .sx-m.low .hx-l{color:#ffb3bd!important}body.hud2[data-view=fight] .sx3 .sx-m.low .hx-wave path{stroke:#ff5a70!important;filter:drop-shadow(0 0 3px #ff3a55)!important}
-body.hud2[data-view=fight] .sx3 .sx-m.low .ehp.me .f{background:linear-gradient(#ff8b9b,#c3102e)!important}
-body.hud2[data-view=fight] .sx3 .sx-m.low::before{content:'⚠ HP LOW';position:absolute;left:calc(16*var(--u));top:calc(6*var(--u));z-index:2;padding:calc(1*var(--u)) calc(10*var(--u));font:800 calc(12*var(--u))/1.4 Kanit;color:#fff;background:var(--cr);clip-path:polygon(calc(6*var(--u)) 0,100% 0,calc(100% - calc(6*var(--u))) 100%,0 100%)}
 /* Energy */
-body.hud2[data-view=fight] .sx3 .sx-e{display:flex!important;align-items:center;gap:calc(12*var(--u));padding:calc(10*var(--u)) calc(16*var(--u))!important;border-color:rgba(255,200,74,.6)!important;height:auto!important}
-body.hud2[data-view=fight] .sx3 .sx-el{display:flex!important;align-items:baseline;gap:calc(2*var(--u));font:700 italic calc(36*var(--u))/1 'Chakra Petch',Kanit!important;color:var(--au)!important;text-shadow:0 0 calc(12*var(--u)) rgba(255,200,74,.6)}
-body.hud2[data-view=fight] .sx3 .sx-el i{font-size:calc(30*var(--u))!important;font-style:normal}body.hud2[data-view=fight] .sx3 .sx-el b{font-size:calc(36*var(--u))!important}body.hud2[data-view=fight] .sx3 .sx-el small{font-size:calc(16*var(--u))!important;opacity:.8}
-body.hud2[data-view=fight] .sx3 .enbar.pcc{flex:1;height:calc(32*var(--u))!important;padding:0!important;gap:calc(6*var(--u))!important;background:none!important;border:0!important;box-shadow:none!important}
 /* Next 2: big and tilted */
-body.hud2[data-view=fight] .sx3 .sx-r{display:block!important;position:relative;height:calc(290*var(--u))!important;padding:calc(10*var(--u)) calc(14*var(--u))!important;perspective:calc(900*var(--u));border-color:rgba(53,240,255,.35)!important}
-body.hud2[data-view=fight] .sx3 .sx-nh{display:block!important;font:700 calc(13*var(--u))/1.2 'Chakra Petch',Kanit!important;letter-spacing:.14em;color:var(--cy)!important;text-transform:uppercase}
-body.hud2[data-view=fight] .sx3 .sx-nl{position:static!important;display:block!important;height:auto!important}
-body.hud2[data-view=fight] .sx3 .sx-nc{position:absolute!important;top:calc(44*var(--u))!important;left:calc(30*var(--u));width:calc(150*var(--u))!important;height:calc(212*var(--u))!important;aspect-ratio:auto!important;max-height:none!important;transform:rotateY(24deg) rotateZ(-4deg)!important;box-shadow:calc(-14*var(--u)) calc(16*var(--u)) calc(26*var(--u)) rgba(0,0,0,.6)!important;transition:scale .08s ease-out}
-body.hud2[data-view=fight] .ustat.sx3 .sx-r .sx-nc.n2{left:calc(205*var(--u))!important;top:calc(44*var(--u))!important;width:calc(150*var(--u))!important;height:calc(212*var(--u))!important;aspect-ratio:auto!important;margin:0!important;transform:rotateY(24deg) rotateZ(-4deg) translateZ(calc(-60*var(--u)))!important;opacity:.9}
-body.hud2[data-view=fight] .sx3 .sx-nc .sx-ncost{width:calc(40*var(--u))!important;height:calc(40*var(--u))!important;font-size:calc(22*var(--u))!important}
-body.hud2[data-view=fight] .sx3 .sx-nc small{font-size:calc(13*var(--u))!important}
-body.hud2[data-view=fight] .sx3 .sx-nc:active{scale:.93}
-body.hud2[data-view=fight] .sx3:has(.phstrip.asl) .sx-r{filter:saturate(.35) brightness(.6)}
 /* phase: whose turn, big */
-body.hud2[data-view=fight] .sx3 .phstrip{position:relative!important;display:grid!important;grid-template-columns:calc(72*var(--u)) auto 1fr;grid-template-areas:"i h h" "i l l" "t t w";gap:calc(4*var(--u)) calc(14*var(--u));align-items:center;height:auto!important;padding:calc(16*var(--u)) calc(20*var(--u)) calc(18*var(--u))!important;transform:none!important;
- --pc:#29f2a8;--pt:#7dffd0;border-color:rgba(41,242,168,.8)!important;background:linear-gradient(160deg,rgba(6,46,38,.92),rgba(3,18,18,.92))!important;font-size:inherit!important}
-body.hud2[data-view=fight] .sx3 .phstrip .phi{display:grid;grid-area:i;width:calc(72*var(--u));height:calc(72*var(--u));place-items:center;font:normal calc(38*var(--u))/1 "Segoe UI Symbol","Noto Sans Symbols",sans-serif;color:var(--pt);background:color-mix(in srgb,var(--pc) 22%,transparent);border:2px solid var(--pc);clip-path:polygon(calc(10*var(--u)) 0,100% 0,100% calc(100% - calc(10*var(--u))),calc(100% - calc(10*var(--u))) 100%,0 100%,0 calc(10*var(--u)));box-shadow:inset 0 0 calc(14*var(--u)) var(--pc)}
-body.hud2[data-view=fight] .sx3 .phstrip .phi::before{content:'⚔'}
-body.hud2[data-view=fight] .sx3 .phstrip .phh{display:block;grid-area:h;font:800 calc(52*var(--u))/1.05 Kanit;color:var(--pt);text-shadow:0 0 calc(16*var(--u)) var(--pc);white-space:nowrap}
-body.hud2[data-view=fight] .sx3 .phstrip .phh small{display:block;font:700 calc(12*var(--u))/1.3 'Chakra Petch';letter-spacing:.14em;color:var(--pt);opacity:.8}
-body.hud2[data-view=fight] .sx3 .phstrip .phh::after{content:attr(data-c)}
-body.hud2[data-view=fight] .sx3 .phstrip #phl{grid-area:l;display:block!important;font:700 calc(16*var(--u))/1.25 Kanit!important;color:#fff!important;opacity:.9;white-space:normal!important;overflow:hidden;max-height:2.6em}
-body.hud2[data-view=fight] .sx3 .phstrip #pht{grid-area:t;position:static!important;font:700 italic calc(72*var(--u))/1 'Chakra Petch',Kanit!important;color:#fff!important;text-shadow:0 0 calc(18*var(--u)) var(--pc)!important;white-space:nowrap;min-width:calc(150*var(--u))}
-body.hud2[data-view=fight] .sx3 .phstrip #pht:empty::before{content:'—';opacity:.4}
-body.hud2[data-view=fight] .sx3 .phstrip .phw{grid-area:w;position:static!important;width:auto!important;height:calc(20*var(--u))!important;background:color-mix(in srgb,var(--pc) 15%,rgba(0,0,0,.5))!important;box-shadow:inset 0 calc(3*var(--u)) calc(4*var(--u)) rgba(0,0,0,.6);clip-path:polygon(calc(8*var(--u)) 0,100% 0,calc(100% - calc(8*var(--u))) 100%,0 100%);border-radius:0!important}
-body.hud2[data-view=fight] .sx3 .phstrip #phb{display:block;height:100%!important;border-radius:0!important;background:linear-gradient(rgba(255,255,255,.4),transparent 45%),var(--pc)!important;box-shadow:0 0 calc(12*var(--u)) var(--pc)!important}
-body.hud2[data-view=fight] .sx3 .phstrip.asl{--pc:#ff3a55;--pt:#ffb3bd;border-color:#ff3a55!important;background:repeating-linear-gradient(135deg,rgba(255,58,85,.14) 0 calc(12*var(--u)),rgba(40,4,10,.92) calc(12*var(--u)) calc(24*var(--u)))!important}
-body.hud2[data-view=fight] .sx3 .phstrip.asl .phi::before{content:'⚠'}body.hud2[data-view=fight] .sx3 .phstrip.asl .phh::after{content:attr(data-a)}
-body.hud2[data-view=fight] .sx3 .phstrip.fev{--pc:#ffd84a;--pt:#fff1a8;border-color:#ffd84a!important}
-body.hud2[data-view=fight] .sx3 .phstrip.fev .phi::before{content:'✦'}body.hud2[data-view=fight] .sx3 .phstrip.fev .phh::after{content:attr(data-f)}
 /* end early: under the phase box */
-body.hud2[data-view=fight] section.me .enrow{display:contents!important}
-body.hud2[data-view=fight] section.me .enrow>:not(.ctrend){display:none!important}
-body.hud2[data-view=fight] .ctrend{position:fixed!important;right:calc(20*var(--u))!important;bottom:calc(20*var(--u))!important;left:auto!important;top:auto!important;width:calc(400*var(--u))!important;height:auto!important;margin:0!important;padding:calc(16*var(--u)) calc(20*var(--u))!important;display:flex!important;align-items:center;gap:calc(12*var(--u));z-index:9;
- font:800 calc(21*var(--u))/1.1 Kanit!important;white-space:nowrap;color:#fff!important;border-color:rgba(255,200,74,.6)!important;transform:perspective(1000px) rotateY(-10deg)!important;transform-origin:100% 50%;transition:scale .08s ease-out}
-body.hud2[data-view=fight] .ctrend .pck{order:-1;display:inline-grid!important;place-items:center;min-width:calc(38*var(--u));height:calc(34*var(--u));border-radius:calc(6*var(--u));background:#e8f2ff;color:#0a1020;font:700 calc(20*var(--u))/1 'Chakra Petch';box-shadow:0 calc(3*var(--u)) 0 #6b7a90;position:static!important}
-body.hud2[data-view=fight] .ctrend:active{scale:.95}
 
 /* ===== bottom: hand (arc fan) + ENCORE as card 5 + gun ===== */
-body.hud2[data-view=fight] section.me{position:absolute!important;right:calc(674*var(--u))!important;bottom:calc(40*var(--u))!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;z-index:6}
-body.hud2[data-view=fight] section.me .hand,body.hud2[data-view=fight] section.me .hand.fan{display:flex!important;align-items:flex-end;gap:calc(14*var(--u))!important;padding:0!important;margin:0!important;width:auto!important;filter:drop-shadow(0 calc(16*var(--u)) calc(14*var(--u)) rgba(0,0,0,.6))}
-body.hud2[data-view=fight] section.me .hand.fan.asl{transform:none!important;filter:saturate(.35) brightness(.6) drop-shadow(0 calc(16*var(--u)) calc(14*var(--u)) rgba(0,0,0,.6))!important;opacity:1!important}
-body.hud2[data-view=fight] section.me .hand .card{flex:none;width:calc(180*var(--u))!important;height:calc(252*var(--u))!important;max-height:none!important;max-width:none!important;aspect-ratio:auto!important;overflow:visible!important;transform-origin:50% 100%;transition:transform .18s,box-shadow .2s,scale .08s ease-out}
-body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(1){--rot:-4deg;--y:calc(16*var(--u))}body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(2){--rot:-1.5deg;--y:0px}
-body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(3){--rot:1.5deg;--y:0px}body.hud2[data-view=fight] section.me .hand.fan .card:nth-child(4){--rot:4deg;--y:calc(16*var(--u))}
-body.hud2[data-view=fight] section.me .hand .card:active:not(:disabled){scale:.93}
-body.hud2[data-view=fight] section.me .hand .card .art{border-radius:inherit;overflow:hidden}
 /* ENCORE frame = 5th card */
-body.hud2[data-view=fight] section.me .hand .encw{display:block!important;flex:none;width:calc(180*var(--u))!important;height:calc(252*var(--u))!important;rotate:3deg;translate:0 calc(18*var(--u));transform-origin:50% 100%}
-body.hud2[data-view=fight] section.me .hand .encw .encf2{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important}
-body.hud2[data-view=fight] section.me .hand .encw .efl{font-size:calc(20*var(--u))!important}body.hud2[data-view=fight] section.me .hand .encw .efi{font-size:calc(44*var(--u))!important}body.hud2[data-view=fight] section.me .hand .encw .efn{font-size:calc(13*var(--u))!important}body.hud2[data-view=fight] section.me .hand .encw .efs{font-size:calc(13*var(--u))!important}
 /* gun + ammo (same look as before, bigger) next to ENCORE */
-body.hud2[data-view=fight] .stagewrap .ammoui{position:absolute!important;left:auto!important;top:auto!important;right:calc(24*var(--u))!important;bottom:calc(40*var(--u))!important;width:calc(236*var(--u))!important;height:auto!important;padding:calc(12*var(--u)) calc(14*var(--u))!important;z-index:6;
- grid-template-columns:1fr auto!important;grid-template-areas:"lv lv" "gun gun" "num lmb" "pips pips"!important;row-gap:calc(8*var(--u))!important;column-gap:calc(8*var(--u))!important;align-items:center!important;border:1.5px solid #47c8ff55!important;
- background:linear-gradient(160deg,#07203aee,#04101eee)!important;rotate:5deg;translate:0 calc(10*var(--u));transform-origin:50% 100%}
-body.hud2[data-view=fight] .stagewrap .ammoui .glv{display:block;grid-area:lv;font:800 calc(15*var(--u))/1.2 Kanit;color:#a9d8ef;letter-spacing:.04em}
-body.hud2[data-view=fight] .stagewrap .ammoui .agun{display:none!important}
 /* v59d (TUM): gun = the hologram from the weapon-upgrade screen (art/ark/gun_holo.webp) */
-body.hud2[data-view=fight] .stagewrap .ammoui .ahol{display:block;grid-area:gun;position:relative;height:calc(124*var(--u));margin:calc(-4*var(--u)) calc(-6*var(--u)) 0;overflow:hidden;border-radius:calc(6*var(--u));
- background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(71,200,255,.35),transparent 70%),linear-gradient(rgba(71,200,255,.07) 1px,transparent 1px) 0 0/calc(14*var(--u)) calc(14*var(--u)),linear-gradient(90deg,rgba(71,200,255,.07) 1px,transparent 1px) 0 0/calc(14*var(--u)) calc(14*var(--u))}
-body.hud2[data-view=fight] .stagewrap .ammoui .ahol img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 calc(6*var(--u)) rgba(80,220,255,.8)) brightness(1.15);animation:h2holo 3.2s ease-in-out infinite}
-body.hud2[data-view=fight] .stagewrap .ammoui .ahol::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 calc(3*var(--u)),rgba(120,230,255,.12) calc(3*var(--u)) calc(4*var(--u))),linear-gradient(transparent 40%,rgba(160,240,255,.28) 50%,transparent 60%) 0 0/100% 300%;animation:h2scan 2.6s linear infinite}
-body.hud2[data-view=fight] .stagewrap .ammoui.empty .ahol img,body.hud2[data-view=fight] .stagewrap .ammoui.low .ahol img{filter:drop-shadow(0 0 calc(6*var(--u)) rgba(255,90,110,.8)) hue-rotate(160deg) brightness(1.1)}
-@keyframes h2holo{0%,100%{translate:0 0;opacity:.95}50%{translate:0 calc(-3*var(--u));opacity:1}92%{opacity:.95}94%{opacity:.6}96%{opacity:1}}
-@keyframes h2scan{from{background-position:0 0,0 100%}to{background-position:0 0,0 -200%}}
-body.hud2[data-view=fight] .stagewrap .ammoui .anum{font-size:calc(56*var(--u))!important;justify-self:start!important}body.hud2[data-view=fight] .stagewrap .ammoui .anum small{font-size:calc(24*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .ammoui .apips{gap:calc(5*var(--u))!important;justify-content:space-between!important;flex-wrap:wrap}
-body.hud2[data-view=fight] .stagewrap .ammoui .apips i{width:calc(15*var(--u))!important;height:calc(28*var(--u))!important;border-radius:calc(6*var(--u)) calc(6*var(--u)) calc(2*var(--u)) calc(2*var(--u))!important;border-width:2px!important}
-body.hud2[data-view=fight] .stagewrap .ammoui .lmb{display:flex;grid-area:lmb;align-items:center;gap:calc(8*var(--u));padding:calc(6*var(--u)) calc(10*var(--u));background:rgba(111,220,255,.12);border:1px solid #6fdcff88;border-radius:calc(8*var(--u))}
-body.hud2[data-view=fight] .stagewrap .ammoui .lmb svg{width:calc(30*var(--u));height:calc(42*var(--u));fill:none;stroke:#e9fbff;stroke-width:3;filter:drop-shadow(0 0 4px var(--ac))}
-body.hud2[data-view=fight] .stagewrap .ammoui .lmb .lmf{fill:var(--ac);stroke:none;animation:h2click 1.2s ease-in-out infinite}
-@keyframes h2click{50%{opacity:.25}}
-body.hud2[data-view=fight] .stagewrap .ammoui .lmb b{font:800 calc(15*var(--u))/1.15 Kanit;color:#fff;max-width:calc(90*var(--u))}
 
 /* ===== bottom-left: shield wall + gauge, captain line, log ===== */
-body.hud2[data-view=fight] .stagewrap .shwall{left:calc(20*var(--u))!important;right:calc(10*var(--u))!important;bottom:calc(250*var(--u))!important;top:auto!important;height:calc(110*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .shgauge{left:calc(40*var(--u))!important;bottom:calc(300*var(--u))!important;top:auto!important;width:calc(120*var(--u))!important;height:calc(120*var(--u))!important;transform:perspective(700px) rotateY(18deg);transform-origin:0 50%}
-body.hud2[data-view=fight] .stagewrap .shgauge text{font-size:28px!important}body.hud2[data-view=fight] .stagewrap .shgauge small{font-size:calc(12*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .sui.mechips{position:absolute!important;left:calc(20*var(--u))!important;top:calc(186*var(--u))!important;bottom:auto!important;right:auto!important;max-width:calc(520*var(--u));display:flex;flex-wrap:wrap;gap:calc(6*var(--u));z-index:7}
-body.hud2[data-view=fight] .stagewrap .sui.mechips .chip{font-size:calc(15*var(--u))!important;padding:calc(3*var(--u)) calc(10*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .sui.ticker{position:absolute!important;left:calc(20*var(--u))!important;bottom:calc(20*var(--u))!important;top:auto!important;right:auto!important;width:calc(262*var(--u))!important;max-width:none!important;padding:calc(10*var(--u)) calc(14*var(--u))!important;font:700 calc(19*var(--u))/1.45 Kanit!important;color:#fff!important;z-index:7;transform:perspective(900px) rotateY(12deg);transform-origin:0 50%}
 /* v72 (TUM mockup OK): bigger dialogue box, bottom-left in the empty column left of the hand. Text 20px at 1600x900, never under 18px. */
-body.hud2[data-view=fight] #bark{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;position:fixed!important;left:calc(20*var(--u))!important;bottom:calc(132*var(--u))!important;top:auto!important;right:auto!important;width:calc(405*var(--u))!important;min-width:300px;max-width:none!important;margin:0!important;transform:none!important;z-index:40}
-body.hud2[data-view=fight] #bark.on{display:flex!important;align-items:center;gap:calc(12*var(--u))}
-body.hud2[data-view=fight] #bark .bav,body.hud2[data-view=fight] #bark .bav.avm{flex:none;width:max(64px,calc(96*var(--u)))!important;height:max(64px,calc(96*var(--u)))!important;border-radius:50%!important;padding:0!important;background:#0a1630!important;border:3px solid #3de0ff!important;box-shadow:0 0 0 2px rgba(4,22,40,.9),0 0 calc(18*var(--u)) rgba(61,224,255,.55)!important;overflow:hidden;animation:none}
-body.hud2[data-view=fight] #bark .bav img,body.hud2[data-view=fight] #bark .bav svg{display:block;width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;object-fit:cover!important;object-position:50% 30%!important}
-body.hud2[data-view=fight] #bark .bb{flex:1;min-width:0;display:block!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;white-space:normal!important;overflow:hidden!important;padding:calc(10*var(--u)) calc(16*var(--u)) calc(12*var(--u))!important;background:linear-gradient(100deg,rgba(4,22,40,.94),rgba(4,22,40,.82))!important;border:0!important;border-left:4px solid #3de0ff!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
-body.hud2[data-view=fight] #bark .bb b{display:block;font:800 max(14px,calc(18*var(--u)))/1.2 Kanit!important;color:#ff9fd0!important;letter-spacing:.5px}
-body.hud2[data-view=fight] #bark.nv .bb b{color:#7ff3ff!important}
-body.hud2[data-view=fight] #bark .bb span{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;white-space:normal!important;text-overflow:clip!important;max-width:none!important;font:600 max(18px,calc(24*var(--u)))/1.35 Kanit!important;color:#fff!important;text-shadow:0 2px 4px #000}
 
 /* low-end phones: stop the decorative loops */
-html.low body.hud2 :is(.ammoui .lmb .lmf,.ammoui .ahol img,.ammoui .ahol::after,#zdx.pc .zst.nx .zsp){animation:none!important}
-html.low body.hud2[data-view=fight] .hx .foeinfo .ehp::before,html.low body.hud2[data-view=fight] .hx1 .brk.hot>i{animation:none!important}
-@media (prefers-reduced-motion:reduce){body.hud2[data-view=fight] *{animation-duration:.001s!important}}
 
 /* ===== phones in landscape (short screens): same layout, less text on the cards, no keyboard badges on touch ===== */
-@media (max-height:560px){
- body.hud2[data-view=fight] .hand .card .lk,body.hud2[data-view=fight] .hand .card .role,body.hud2[data-view=fight] .hand .card .rar{display:none!important}
- body.hud2[data-view=fight] #bark{min-width:0;width:max(250px,calc(405*var(--u)))!important}body.hud2[data-view=fight] #bark .bav,body.hud2[data-view=fight] #bark .bav.avm{width:max(40px,calc(96*var(--u)))!important;height:max(40px,calc(96*var(--u)))!important}body.hud2[data-view=fight] #bark .bb span{font-size:max(13px,calc(24*var(--u)))!important;-webkit-line-clamp:3}body.hud2[data-view=fight] #bark .bb b{font-size:max(11px,calc(18*var(--u)))!important}
- body.hud2[data-view=fight] .hand .card .nm{font-size:max(9px,calc(26*var(--u)))!important}
- body.hud2[data-view=fight] .hand .card .tx{font-size:max(10px,calc(28*var(--u)))!important;line-height:1.1!important}
- body.hud2[data-view=fight] .hand [data-a=play]::after{top:calc(-22*var(--u))!important;min-width:calc(40*var(--u))!important;height:calc(36*var(--u))!important;padding:0 calc(8*var(--u))!important;font-size:calc(20*var(--u))!important;line-height:calc(30*var(--u))!important;border-bottom-width:calc(4*var(--u))!important}
-}
-@media (pointer:coarse){body.hud2[data-view=fight] .hand [data-a=play]::after,body.hud2[data-view=fight] .sx3 .sx-un::after,body.hud2[data-view=fight] .ctrend .pck{display:none!important}}
 /* v75 (TUM): gun + ammo panel sits just left of the leftmost hand card (same look); the hand shifts right to make room and the Nova/MC hint box rises above the gun so nothing covers it */
-body.hud2[data-view=fight] section.me{right:calc(598*var(--u))!important}
-body.hud2[data-view=fight] .stagewrap .ammoui{right:auto!important;left:calc(256*var(--u))!important}
-body.hud2[data-view=fight] #bark{bottom:calc(345*var(--u))!important}
 
 /* ================= HUD3 (?hud=3, TUM 9 Dec): one decision strip at the foot of the fight, full-width battlefield =================
    left: Team Ultimate over [Team HP pulse | Energy] · centre: hand · right: [Next 2 | turn timer | End turn]. All under body.hud3. */
-body.hud3 .card .h3mt{display:none}
-body.hud3[data-view=fight] .hand .card.zm{filter:drop-shadow(0 0 calc(10*var(--u)) var(--c)) drop-shadow(0 0 calc(22*var(--u)) var(--c))}
-body.hud3[data-view=fight] .hand .card.zm .h3mt{display:block;position:absolute;z-index:6;left:50%;top:calc(-62*var(--u));translate:-50% 0;padding:calc(4*var(--u)) calc(14*var(--u));white-space:nowrap;font:800 calc(18*var(--u))/1.2 Kanit;color:#04101c;background:var(--c);clip-path:polygon(calc(8*var(--u)) 0,100% 0,calc(100% - calc(8*var(--u))) 100%,0 100%);pointer-events:none}
-body.hud3 .sqord.h3 .sqo{cursor:pointer}
-body.hud3 .sqord.h3 .sqo.wt{opacity:.62}
-body.hud3 .sqord.h3 .sqo.wt.tg{opacity:1}
-body.hud3 .sqord.h3 .sqo .sqhp{flex:none;width:44px}
-body.hud3 .sqord.h3 .sqo.tg{outline:1.5px solid #ffd166;outline-offset:1px;background:rgba(255,209,102,.14)}
-body.hud3 .sqord.h3 .sqtg{flex:none;text-decoration:none;font:800 10px/1 Kanit,sans-serif;color:#3a2100;background:#ffd166;padding:2px 6px;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
-body.hud3 .sqord.h3 .blab .sqk{margin-left:8px;vertical-align:middle}
 /* enemy HP: no ember dots at the edge, one bright line marks the current HP */
-body.hud3[data-view=fight] .ehp.fight::before{display:none!important;content:none!important}
-body.hud3[data-view=fight] .ehp.fight .f::after{content:''!important;position:absolute!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;width:3px!important;height:auto!important;background:#fff!important;box-shadow:0 0 6px #ffe08a,0 0 10px #ffb300!important;opacity:1!important;animation:none!important;transform:none!important}
 /* battlefield full width; zodiac hugs the right edge */
-body.hud2.hud3[data-view=fight] .stagewrap{right:0!important}
-body.hud2.hud3[data-view=fight] .fx-l{right:calc(150*var(--u))!important}
-body.hud2.hud3[data-view=fight] .hx.hx1{right:auto!important;width:calc(500*var(--u))!important}
-body.hud2.hud3[data-view=fight] .hx1 .hx-l>b,body.hud2.hud3[data-view=fight] .hx1 .hx-l>i{display:none!important}
-body.hud2.hud3[data-view=fight] .stagewrap .sui.ticker,body.hud2.hud3[data-view=fight] .stagewrap .shgauge,body.hud2.hud3[data-view=fight] .pckeys{display:none!important}
 /* enrage clock leaves the stage header and sits beside the enemy HP as a red tag */
-body.hud2.hud3[data-view=fight] .chead .o2bar{display:none!important}
-body.hud2.hud3[data-view=fight] .tlim{justify-content:flex-start;position:absolute!important;left:calc(912*var(--u))!important;top:calc(22*var(--u))!important;right:auto!important;bottom:auto!important;width:auto!important;height:calc(38*var(--u))!important;margin:0!important;display:flex!important;align-items:center;gap:calc(6*var(--u));padding:0 calc(16*var(--u)) 0 calc(14*var(--u))!important;border:0!important;border-radius:0!important;background:linear-gradient(100deg,#c2183a,#6b0f22)!important;clip-path:polygon(calc(8*var(--u)) 0,100% 0,calc(100% - calc(8*var(--u))) 100%,0 100%);z-index:9;box-shadow:none!important}
-body.hud2.hud3[data-view=fight] .tlim .tli{font-size:0!important}
-body.hud2.hud3[data-view=fight] .tlim .tli::before{content:'☠';font:700 calc(19*var(--u))/1 Kanit;color:#fff}
-body.hud2.hud3[data-view=fight] .tlim #tlt{font:700 calc(22*var(--u))/1 'Chakra Petch',Kanit!important;color:#ffd0d6!important;white-space:nowrap}
-body.hud2.hud3[data-view=fight] .tlim .tlw{display:none!important}
 /* O2: twice as tall as the old chip, number first */
-body.hud2.hud3[data-view=fight] .o2x{width:auto!important;min-width:calc(210*var(--u));height:calc(70*var(--u))!important;padding:calc(8*var(--u)) calc(20*var(--u)) calc(9*var(--u)) calc(10*var(--u))!important;display:grid!important;grid-template-columns:calc(50*var(--u)) auto;grid-template-areas:"i v" "i c";align-items:center;gap:calc(3*var(--u)) calc(10*var(--u))}
-body.hud2.hud3[data-view=fight] .o2x .o2l,body.hud2.hud3[data-view=fight] .o2x .o2s{display:none!important}
-body.hud2.hud3[data-view=fight] .o2x .o2i{width:calc(50*var(--u))!important;height:calc(46*var(--u))!important}
-body.hud2.hud3[data-view=fight] .o2x .o2i em{font-size:calc(17*var(--u))}
-body.hud2.hud3[data-view=fight] .o2x .o2v{font-size:calc(34*var(--u))!important}
-body.hud2.hud3[data-view=fight] .o2x.o2-ok .o2t{display:none!important}
-body.hud2.hud3[data-view=fight] .o2x:not(.o2-ok) .o2t{grid-area:c;font-size:calc(15*var(--u))!important}
-body.hud2.hud3[data-view=fight] .o2x.o2-ok .o2c{grid-area:c;display:flex!important;position:static!important;gap:calc(3*var(--u));height:calc(9*var(--u))!important;width:calc(130*var(--u))!important}
-body.hud2.hud3[data-view=fight] .stagewrap .sui.mechips{top:calc(160*var(--u))!important}
 /* the old right column becomes a free layer; each panel is placed on its own */
-body.hud2.hud3[data-view=fight] .ustat.sx3{left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:100%!important;max-height:none!important;display:block!important;transform:none!important;filter:none!important;pointer-events:none}
-body.hud2.hud3[data-view=fight] .ustat.sx3 :is(.sx-u,.sx-e,.sx-m,.sx-r,.phstrip){position:absolute!important;top:auto!important;margin:0!important;pointer-events:auto;filter:drop-shadow(0 calc(8*var(--u)) calc(10*var(--u)) rgba(0,0,0,.55))}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-u{left:calc(18*var(--u))!important;bottom:calc(147*var(--u))!important;width:calc(592*var(--u))!important;padding:calc(8*var(--u)) calc(16*var(--u)) calc(8*var(--u))!important;gap:calc(5*var(--u))}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-ub{height:calc(18*var(--u))!important}
 /* Team HP: big number + pulse line. The line is lit up to the HP left; amber at 50%, red (existing .low) at 30% */
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m{left:calc(18*var(--u))!important;bottom:calc(15*var(--u))!important;width:calc(330*var(--u))!important;height:calc(124*var(--u))!important;grid-template-columns:calc(52*var(--u)) minmax(0,1fr) auto;grid-template-areas:"i l n" "w w w";grid-template-rows:1fr auto;gap:0 calc(12*var(--u))!important;padding:calc(8*var(--u)) calc(16*var(--u)) calc(8*var(--u))!important;align-items:center}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m::after{content:'✚';grid-area:i;width:calc(52*var(--u));height:calc(52*var(--u));display:grid;place-items:center;font:700 calc(28*var(--u))/1 Kanit;color:#04201c;background:linear-gradient(180deg,#2de2c0,#0b7a70);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-l{justify-self:start;display:flex!important;align-items:center;gap:calc(8*var(--u));letter-spacing:0;font:700 calc(19*var(--u))/1.2 Kanit!important;white-space:nowrap}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-l>b,body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-l>i,body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-l>span{display:none!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .h3sh{font:700 calc(20*var(--u))/1.2 'Chakra Petch',Kanit;font-style:normal;color:#bfe6ff;background:rgba(77,184,255,.18);border:1px solid #4db8ff;padding:calc(1*var(--u)) calc(9*var(--u));white-space:nowrap}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-n{font-size:calc(66*var(--u))!important;font-style:normal!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-n small{font-size:calc(32*var(--u))!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-bw{grid-area:w!important;margin:0!important;height:calc(42*var(--u))!important;width:100%}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .ehp.me{display:none!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m .hx-wave{position:static!important;display:block!important;width:100%!important;height:calc(42*var(--u))!important;-webkit-mask:linear-gradient(90deg,#000 var(--hp,100%),rgba(0,0,0,.22) var(--hp,100%));mask:linear-gradient(90deg,#000 var(--hp,100%),rgba(0,0,0,.22) var(--hp,100%))}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m.hpm:not(.low) .hx-n,body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m.hpm:not(.low) .hx-n small{color:#ffc23d!important;text-shadow:0 0 calc(16*var(--u)) rgba(255,179,0,.7)!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m.hpm:not(.low) .hx-wave path{stroke:#ffc23d!important;filter:drop-shadow(0 0 3px #ffb300)!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-m.low::before{left:auto;right:calc(16*var(--u));top:calc(-2*var(--u))}
 /* Energy: big number next to the hand */
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-e{left:calc(354*var(--u))!important;bottom:calc(15*var(--u))!important;width:calc(256*var(--u))!important;height:calc(124*var(--u))!important;flex-direction:column;align-items:stretch!important;justify-content:space-between;gap:calc(4*var(--u))!important;padding:calc(8*var(--u)) calc(16*var(--u)) calc(12*var(--u))!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-el{align-items:center!important;gap:calc(4*var(--u))!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-el i{width:calc(52*var(--u));height:calc(52*var(--u));display:grid;place-items:center;margin-right:auto;font-size:calc(28*var(--u))!important;color:#3a2100;text-shadow:none;background:linear-gradient(180deg,#ffd166,#c77a00);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-el b{font-size:calc(66*var(--u))!important;font-style:normal;line-height:1}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-el small{font-size:calc(32*var(--u))!important;align-self:flex-end;margin-bottom:calc(6*var(--u))}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .enbar.pcc{flex:none!important;height:calc(22*var(--u))!important}
 /* Next 2: small, flat, beside the hand */
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-r{right:calc(384*var(--u))!important;bottom:calc(15*var(--u))!important;width:calc(140*var(--u))!important;height:calc(156*var(--u))!important;padding:calc(8*var(--u)) calc(12*var(--u))!important;perspective:none}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-r .sx-nc{top:calc(40*var(--u))!important;left:calc(8*var(--u))!important;width:calc(66*var(--u))!important;height:calc(92*var(--u))!important;transform:none!important;box-shadow:0 calc(4*var(--u)) calc(8*var(--u)) rgba(0,0,0,.5)!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-r .sx-nc.n2{left:calc(80*var(--u))!important;top:calc(54*var(--u))!important;width:calc(52*var(--u))!important;height:calc(72*var(--u))!important;transform:none!important;opacity:.7}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-nc .sx-ncost{width:calc(26*var(--u))!important;height:calc(26*var(--u))!important;font-size:calc(16*var(--u))!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .sx-nc small{display:none!important}
 /* turn timer */
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip{right:calc(178*var(--u))!important;bottom:calc(15*var(--u))!important;width:calc(200*var(--u))!important;height:calc(156*var(--u))!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h l" "t t" "w w";grid-template-rows:auto 1fr auto;gap:calc(2*var(--u)) calc(8*var(--u));padding:calc(10*var(--u)) calc(16*var(--u)) calc(14*var(--u))!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip .phi,body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip .phh small{display:none!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip .phh{font:800 calc(21*var(--u))/1.2 Kanit}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip #phl{font:600 calc(15*var(--u))/1.3 Kanit!important;white-space:nowrap!important;text-overflow:ellipsis;max-height:1.3em;opacity:.8}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip #pht{font-size:calc(54*var(--u))!important;font-style:normal!important;min-width:0;justify-self:start;color:var(--pt)!important}
-body.hud2.hud3[data-view=fight] .ustat.sx3 .phstrip .phw{height:calc(12*var(--u))!important}
 /* End turn: a wide button on top of the timer (the far-right corner stays free for the sword arm) */
-body.hud2.hud3[data-view=fight] .ctrend{right:calc(178*var(--u))!important;bottom:calc(177*var(--u))!important;width:calc(346*var(--u))!important;height:calc(50*var(--u))!important;justify-content:center;gap:calc(8*var(--u));padding:0 calc(10*var(--u))!important;white-space:nowrap!important;font:800 calc(18*var(--u))/1.2 Kanit!important;border-color:rgba(255,200,74,.8)!important;background:linear-gradient(180deg,#3a2a08,#1c1404)!important}
-body.hud2.hud3[data-view=fight] .ctrend .pck{min-width:calc(30*var(--u))!important;height:calc(28*var(--u))!important;font-size:calc(16*var(--u))!important}
 /* the hand (4 cards, or 4 + the echo slot) fits between the two side groups */
-body.hud2.hud3[data-view=fight] section.me{right:calc(530*var(--u))!important;bottom:calc(30*var(--u))!important}
-body.hud2.hud3[data-view=fight] section.me .hand .card,body.hud2.hud3[data-view=fight] section.me .hand .encw{width:calc(175*var(--u))!important;height:calc(245*var(--u))!important}
-body.hud2.hud3[data-view=fight] section.me .hand:has(>:nth-child(5)) .card,body.hud2.hud3[data-view=fight] section.me .hand:has(>:nth-child(5)) .encw{width:calc(138*var(--u))!important;height:calc(193*var(--u))!important}
 /* gun + ammo: with its hologram, parked above the left group; the hint box rises above it */
-body.hud2.hud3[data-view=fight] .stagewrap .ammoui{left:calc(18*var(--u))!important;right:auto!important;bottom:calc(226*var(--u))!important;width:calc(236*var(--u))!important}
 /* TUM 10 Dec: the hologram gun (same art as the gun upgrade screen) stays */
-body.hud2.hud3[data-view=fight] .stagewrap .ammoui .ahol{height:calc(104*var(--u))}
-body.hud2.hud3[data-view=fight] #bark{bottom:calc(476*var(--u))!important}
-@media (max-height:560px){body.hud2.hud3[data-view=fight] .o2x{left:max(calc(76*var(--u)),70px)!important}
- body.hud2.hud3[data-view=fight] .ctrend{height:max(calc(50*var(--u)),28px)!important;font-size:11px!important}
- body.hud2.hud3[data-view=fight] .ctrend .pck{display:none!important}
- body.hud2.hud3[data-view=fight] .card.zm .h3mt{font-size:9px!important}
- body.hud3 .sqord.h3 .sqtg{display:none}
- body.hud3 .sqord.h3 .sqo .sqhp{width:26px}
- body.hud3 .sqord.h3 .blab .sqk{display:none}}
 /* HUD3: the stage runs to the screen bottom, so side foes stand higher to stay clear of the hand */
-body.hud2.hud3 #sqx .sqside{top:33%}
 
 /* ================= ✦ Wildcard tap button (?star=1, TUM 9 Dec) ================= */
-body.wild2 .wildb{position:absolute;right:8px;bottom:calc(100% + 10px);z-index:5;display:flex;align-items:center;gap:8px;min-width:168px;height:46px;padding:0 12px 0 6px;border:0;cursor:pointer;color:#e9e4ff;text-align:left;font-family:Kanit,sans-serif;isolation:isolate;background:linear-gradient(90deg,#ff5a78,#ffd23d,#3dff9a,#3de0ff,#c08cff);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body.wild2 .wildb::before{content:'';position:absolute;inset:2px;z-index:-1;background:linear-gradient(160deg,#1c1640,#0d0b22);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
-body.wild2 .wildb .wb-i{flex:none;width:34px;height:34px;display:grid;place-items:center;font:700 20px/1 Kanit;font-style:normal;color:#fff;background:radial-gradient(circle at 50% 40%,#b79cff,#5a2fd6);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);text-shadow:0 0 8px #fff}
-body.wild2 .wildb .wb-t{display:flex;flex-direction:column;line-height:1.1;min-width:0}
-body.wild2 .wildb .wb-t b{font:800 15px/1.1 Kanit;white-space:nowrap}
-body.wild2 .wildb .wb-t u{text-decoration:none;font:800 19px/1 'Chakra Petch',Kanit;color:#ffe38a;margin-left:2px}
-body.wild2 .wildb .wb-t small{font:600 10.5px/1.2 Kanit;color:#c9c2ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
-body.wild2 .wildb .wb-p{display:flex;gap:3px;margin-left:auto}
-body.wild2 .wildb .wb-p i{width:8px;height:18px;transform:skewX(-20deg);background:rgba(255,255,255,.16)}
-body.wild2 .wildb .wb-p i.on{background:#ffe38a;box-shadow:0 0 8px #ffd23d}
-body.wild2 .wildb .wb-k{flex:none;margin-left:6px;min-width:20px;height:18px;padding:0 4px;display:grid;place-items:center;font:800 11px/1 'Chakra Petch',Kanit;color:#1b1400;background:#ffe9a8;border-radius:3px;box-shadow:0 2px 0 #8a6a12}
-body.wild2 .wildb.nil{filter:grayscale(.85) brightness(.7);opacity:.72}
-body.wild2 .wildb.has:not(.ok){filter:brightness(.75) saturate(.7)}
-body.wild2 .wildb.ok{filter:drop-shadow(0 0 8px rgba(192,140,255,.8))}
-body.wild2 .wildb.need{animation:wbneed .8s ease-in-out infinite alternate}
-body.wild2 .wildb.gain{animation:wbgain .7s ease-out}
-body.wild2 .wildb:active{transform:scale(.96)}
-@keyframes wbneed{from{filter:drop-shadow(0 0 6px rgba(255,210,61,.7))}to{filter:drop-shadow(0 0 16px #ffd23d) brightness(1.25)}}
-@keyframes wbgain{0%{transform:scale(1.35);filter:brightness(2)}100%{transform:scale(1)}}
-html.low body.wild2 .wildb.need{animation:none;filter:drop-shadow(0 0 10px #ffd23d)}
 /* HUD3 landscape: the stage runs under the bottom strip, so ✦ sits above End turn in the right group */
-body.wild2.hud2.hud3[data-view=fight] .ustat.sx3 .wildb{position:fixed!important;left:auto!important;top:auto!important;right:calc(178*var(--u))!important;bottom:calc(236*var(--u))!important;min-width:0;width:calc(346*var(--u))!important;height:calc(64*var(--u));pointer-events:auto}
-body.wild2.hud2.hud3[data-view=fight] .wildb .wb-t small{max-width:calc(210*var(--u))}
 /* old landscape HUD: clear of the swipe hint chip */
-body.wild2.hud2:not(.hud3)[data-view=fight] .wildb{position:fixed;right:calc(420*var(--u));bottom:calc(330*var(--u))}
-@media (max-height:560px){body.wild2.hud2.hud3[data-view=fight] .ustat.sx3 .wildb{height:30px;gap:5px;bottom:max(calc(236*var(--u)),96px)!important}
- body.wild2.hud2[data-view=fight] .wildb .wb-t small,body.wild2.hud2[data-view=fight] .wildb .wb-k{display:none}
- body.wild2.hud2[data-view=fight] .wildb .wb-i{width:22px;height:22px;font-size:13px}
- body.wild2.hud2[data-view=fight] .wildb .wb-t b{font-size:11px}body.wild2.hud2[data-view=fight] .wildb .wb-t u{font-size:13px}}
 
 /* ================= Builds phase 1 (?build=1, TUM 9 Dec): deck-screen selector (from mockup v4) + fight progress line ================= */
 .bsel{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
@@ -490,30 +144,12 @@ body.wild2.hud2:not(.hud3)[data-view=fight] .wildb{position:fixed;right:calc(420
 @media(min-width:561px){.bwrapA{grid-column:1/4}}
 @media(max-width:560px){.bauto{padding:14px 18px 14px 14px}.bauto .ai{width:42px;height:42px}.bauto .ai svg{width:24px;height:24px}.bauto .al b{font-size:24px}.bauto .al small{font-size:14px}.bauto .ak{display:none}}
 @media(max-height:480px) and (orientation:landscape){.bsel .bauto{display:flex!important;padding:7px 14px 7px 10px}.bwrapA{grid-column:1/4}.bauto .ak{display:none}.bauto .al{flex-direction:row;align-items:baseline;gap:10px}.bauto .al b{font-size:19px}}
-@media(min-width:900px){body.blds .tcmd .tcn{display:none}}
 
 .bsel .br .pips.sh i{width:14px;height:16px;background:#3db9ff;border-color:#bfe6ff;box-shadow:0 0 6px #3db9ff;clip-path:polygon(50% 0,100% 18%,100% 55%,50% 100%,0 55%,0 18%);border-radius:0}
 .bsel .br .n.g{color:#7dffb0}
 .bsel>.btn.sm{justify-self:start}
-body.wild2 .wildb .wb-b{display:block;font:700 10.5px/1.2 Kanit,sans-serif;font-style:normal;color:var(--bc);white-space:nowrap;margin-top:1px}
-body.wild2 .wildb .wb-bp{display:inline-flex;gap:2px;vertical-align:-1px;margin:0 2px}
-body.wild2 .wildb .wb-bp i{width:6px;height:10px;background:rgba(255,255,255,.18);transform:skewX(-14deg)}
-body.wild2 .wildb .wb-bp i.on{background:var(--bc);box-shadow:0 0 5px var(--bc)}
-body.blds.wild2 .wildb:has(.wb-b) .wb-t small{display:none}
 
 /* ================= v87 ✦ aim: rainbow ring on the star ✦ will light + PC dashed line / touch tag (TUM 10 Dec) ================= */
-#wildaim{position:fixed;inset:0;z-index:31;pointer-events:none}
-#wildaim .wa-r{position:fixed;border-radius:50%;background:conic-gradient(#ff5c8a,#ffd25c,#5cffb0,#5cc8ff,#c45cff,#ff5c8a);
- -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5.5px)),repeating-conic-gradient(#000 0 18deg,#0000 18deg 26deg);-webkit-mask-composite:source-in;
- mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5.5px)) intersect,repeating-conic-gradient(#000 0 18deg,#0000 18deg 26deg);
- filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(196,92,255,.7));animation:waspin 3s linear infinite,wablink .6s ease-in-out infinite alternate}
-@keyframes waspin{to{rotate:360deg}}@keyframes wablink{from{opacity:.6;scale:.94}to{opacity:1;scale:1.08}}
-#wildaim .wa-s{position:fixed;left:0;top:0;overflow:visible}
-#wildaim .wa-l{stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:round;fill:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.8));animation:wadash .8s linear infinite}
-#wildaim .wa-d{fill:#ffe38a;filter:drop-shadow(0 0 4px #ffd23d)}
-@keyframes wadash{to{stroke-dashoffset:-14}}
-#wildaim .wa-t{position:fixed;white-space:nowrap;padding:2px 8px;font:800 12px/18px Kanit,sans-serif;color:#1b1030;background:linear-gradient(90deg,#ffd25c,#5cffb0,#5cc8ff,#c45cff);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);box-shadow:0 0 10px #fff8;animation:wablink .6s ease-in-out infinite alternate}
-html.low #wildaim .wa-r{animation:wablink .6s ease-in-out infinite alternate}html.low #wildaim .wa-l{animation:none}
 /* สายบุก chip: 3 card icons + "อีก N ใบ ✦" */
 .chip.bldp{display:inline-flex!important;align-items:center;gap:6px}
 .chip.bldp .bcs{display:inline-flex;gap:3px}

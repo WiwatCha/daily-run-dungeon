@@ -1,11 +1,12 @@
 
-// ----- Star Hoard gameplay inside the main game (on by default; ?hoard=0 = old card fights for this tab, ?hoard=1 back on) -----
+// ----- Star Hoard gameplay: the only fight in the main game -----
 // The fight runs in proto/star-hoard/ (iframe, main=1). Story, map, O₂, menus stay in the main game.
 // The fight reports back with postMessage {t:'hoard-end',win,hp}: hp is in pips (out of pmax), mapped to the run's HP.
 // Crew = up to 3 equipped orbit-star perks (P.hteam), captain = ring ultimate (P.cap), star chips = per-run passives
 // picked after normal fights (S.run.chips), sword upgrades = permanent (P.hsw, replaces the ARK-37 gun upgrades).
-const HOARD=(()=>{try{if(typeof location==='undefined'||window.__auto)return false;const q=new URLSearchParams(location.search).get('hoard');if(q==='1')sessionStorage.removeItem('hoard');if(q==='0')sessionStorage.setItem('hoard','0');return sessionStorage.getItem('hoard')!=='0'}catch(e){return false}})();
-if(HOARD&&typeof document!=='undefined'&&document.body)document.body.classList.add('hoard');
+/* 20 Dec 2026: the old card fight (?hoard=0) was removed from the game. Archived on branch archive/card-fight (main at v20261220a). */
+try{sessionStorage.removeItem('hoard')}catch(e){}
+if((typeof document!=='undefined')&&document.body)document.body.classList.add('hoard');
 // ?wide=1 / ?wide=0 (kept per tab): P1 widescreen layouts for PC (fight HUD wings, 2-column map and blade page). Mockup stage: off by default until TUM OKs it
 const WIDE2=(()=>{try{if(typeof location==='undefined')return false;const q=new URLSearchParams(location.search).get('wide');if(q==='0')sessionStorage.setItem('wide2','0');if(q==='1')sessionStorage.removeItem('wide2');return sessionStorage.getItem('wide2')!=='0'}catch(e){return true}})();/* TUM OK 14 Dec: on by default */
 if(WIDE2&&typeof document!=='undefined'&&document.body)document.body.classList.add('wide2');
@@ -46,7 +47,7 @@ const HSK={io:['ignite','fire','จุดไฟ','ฟันประชิด = 
 // squads: colour, name, Chain Burst name, 👑 squad ult line (captain + chain of the same squad)
 const HSQ={scarlet:['#ff8a3d','หน่วยสการ์เล็ต','เพลิงโลกันต์!','เลื่อยเพลิงแรง ×1.25 ไฟติดเร็ว ×2'],tempest:['#5fffc8','หน่วยเทมเพสต์','พายุหมุนดาว!','ดาวที่ได้เป็นดาวทองทั้งหมด พายุแรง ×1.25'],linda:['#ffe14d','หน่วยลินดา','สนามสายฟ้า!','โดรน 5 ตัว ช็อตแรง ×1.3'],granite:['#d6a56b','หน่วยแกรนิต','ภูผาสะท้อน!','สะท้อนแรง ×2 หินตอนโล่แตก ×1.5'],riptide:['#4da3ff','หน่วยริปไทด์','กระแสน้ำลึก!','ยิงแล้วศัตรูมึน 2 วิ'],solaris:['#fff3c4','หน่วยโซลาริส','แสงอรุณคู่!','ทุก PERFECT ได้ดาวทอง +2'],vesper:['#b98cff','หน่วยเวสเปอร์','ราตรีนิรันดร์!','ฟันไม่ร้อน + ได้ดาว 1 ดวงต่อครั้ง ฟันรัว ×1.3'],ark:['#9fb3cc','ลูกเรือทั่วไป','','']};
 /* no gacha: hide the N/SR/SSR/UR labels everywhere in this mode (shop tiles, cards); the squad emblem replaces them */
-if(HOARD&&typeof RAR!=='undefined')for(let i=0;i<4;i++){RAR[i][0]='';RAR[i][1]='#8fb3d9'}
+if(typeof RAR!=='undefined')for(let i=0;i<4;i++){RAR[i][0]='';RAR[i][1]='#8fb3d9'}
 const HSQO=['scarlet','tempest','linda','granite','riptide','solaris','vesper','ark'];
 const hSq=id=>(typeof SQUAD!=='undefined'&&SQUAD[id])||'ark';
 // the squad that chains in this team (2+ members of one captain's squad), or null; full = its captain is the captain
@@ -84,7 +85,7 @@ const hSwCost=k=>{const lv=hSw()[k];return lv>=HSW[k][2]?null:SHIPC[lv]};
 const hSuit=()=>{if(P.hsuit==null)P.hsuit=(P.ship&&P.ship.med)||0;return P.hsuit};/* old saves: Body Suit level = the shared level it used to be */
 const hPmax=()=>6+hSuit()+Math.min(2,Math.floor(Math.max(0,((P.camp&&P.camp.clone)||37)-37)/5));
 const HRULE={chain:'one',tri:'grav2',onesword:'blade',noshield:'noparry',free:'glass',gunner:'auto9',hourglass:'rush'};
-if(HOARD){Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัดป้อง','ปัดป้องพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
+{Object.assign(TRULES,{chain:['ดาวเดียว','ถือดาวได้ 5 ดวง แต่ดาวแรง ×2','⭐'],tri:['แรงดึงคู่','แรงดึงดาว 2 เท่า กระสุนเลี้ยวเข้าหาตัวแรงขึ้น','🌀'],onesword:['ดาบเดียว','ปล่อยดาวไม่ได้ ฟันประชิดแรงขึ้นตามดาวที่ถือ','⚔'],noshield:['ไม่มีปัดป้อง','ปัดป้องพุ่งฟันไม่ได้ ต้องหลบออกห่าง','🚫'],free:['แก้วเปราะ','เลือด 3 ช่อง แต่ดาเมจ ×2','🎁'],gunner:['ปล่อยอัตโนมัติ','ครบ 9 ดวงปล่อยเอง แต่แรง ×1.5','🔫'],hourglass:['เร่งจังหวะ','ศัตรูยิงทุกบีต แต่ดาวแรง ×1.3','⏳']})}
 function hoardImg(foe){const a=foeArt(foe),s=a&&a[1];if(typeof s==='string'&&/^art\/.+\.webp$/.test(s))return s;const f=foe.face;return f?`art/heroes/${f}_full.webp`:'art/foes/hornet.webp'}
 function hLes(F){const fw=P.fw||0;return F.type==='fight'?Math.min(2,P.hles||0):9}
 function hFrame(q,done){try{MUS.stop(true)}catch(e){}/* TUM 16 Dec sound audit: the main game's sound / music switches reach the fight frame */try{if(P.mute)q.set('snd','0');else if(!P.music)q.set('snd','m')}catch(e){}window.__hoard=1;/* build stamp: the fight asks for anim.json with it (no stale strip data from the cache) */try{if(BUILD_V&&!q.has('v'))q.set('v',BUILD_V)}catch(e){}const fr=document.createElement('iframe');fr.id='hoardfr';fr.src='proto/star-hoard/?'+q;fr.allow='autoplay; fullscreen';fr.setAttribute('style','position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9000;background:#03060d');fr.addEventListener('load',()=>{try{fr.focus()}catch(e){}});document.body.appendChild(fr);
@@ -187,7 +188,7 @@ function hMapSide(run){const tm=hTeam(),cp=hCap(),ch=run.chips||[];
  <h3>POWER UP <i>${ch.length}</i></h3><div class="hmch">${ch.map(k=>`<span style="--fc:${HCFC[HCHF[k]][0]}" title="${E(TX(HCHIP[k][2]))}">${hChipIco(k)} ${E(TX(HCHIP[k][1]))}</span>`).join('')||`<p class="sub">${TX('ชนะไฟต์ทั่วไป = เลือก Power Up 1 อัน')}</p>`}</div></section>`}
 // returns true when the action was handled here
 function hChainTip(){const tm=hTeam(),q=hChain(tm);if(q&&!P.hchn){P.hchn=1;saveP();bigText('🔗 CHAIN!','gold',TX('ลูกเรือ')+TX(HSQ[q][1])+' 2 '+TX('คน เสริมพลังกัน · ใส่กัปตันหน่วยนั้นด้วย = 👑 หน่วยเต็ม'))}}
-function hoardAct(a,b){if(!HOARD)return false;
+function hoardAct(a,b){;
  if(a==='deck'){S={screen:'hteam'};hTeam();render();return true}
  if(a==='gun'){S={screen:'hsword'};render();return true}
  if(a==='hf'){S.hf=b.k||'all';S.hpend=null;S.msg=null;SFX.click();render();return true}
@@ -213,36 +214,36 @@ function hoardAct(a,b){if(!HOARD)return false;
  if(a==='hsuit'){const lv=hSuit(),c=lv>=SHIPMAX?null:SHIPC[lv];if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;P.hsuit=lv+1;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรด Body Suit แล้ว!'),'gold',`${TX('ช่องเลือด')} ${hPmax()}`);return true}
  if(a==='hswup'){const k=+b.k,c=hSwCost(k);if(c==null||(P.mat.scrap||0)<c)return true;P.mat.scrap-=c;hSw()[k]++;saveP();SFX.rare&&SFX.rare();render();bigText(TX('อัปเกรดดาบแล้ว!'),'gold',TX(HSW[k][0])+' LV '+hSw()[k]);return true}
  return false}
-if(HOARD&&typeof TUTSTORY!=='undefined'&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'ฉันจะสอนทีละขั้น ทำตามกล่องสอนข้างจอได้เลยค่ะ ระหว่างสอนเวลาจะช้าลงรอ และไม่เสียเลือดจริง','happy'];
+if((typeof TUTSTORY!=='undefined')&&TUTSTORY[2])TUTSTORY[2]=[NOVA,'ฉันจะสอนทีละขั้น ทำตามกล่องสอนข้างจอได้เลยค่ะ ระหว่างสอนเวลาจะช้าลงรอ และไม่เสียเลือดจริง','happy'];
 function hTutDone(){return`<section class="glass tdone"><h2 class="shout clear">${TX('ฝึกเสร็จแล้ว!')}</h2><p class="sub">${TX('สรุปสั้นๆ จำแค่นี้พอ')}</p>${hHowTo()}<p class="sub">${TX('ลำแสง ฟันประชิด โล่หน้า และวาดทางดาว จะสอนสั้นๆ ตอนเจอครั้งแรกในภารกิจ')}</p><div class="row"><button class="btn main big" data-a="tutgo">${TX(P.tutCamp?'เริ่มภารกิจแรก ▶':'ไปห้องควบคุม ▶')}</button></div></section>`}
 const hHowTo=()=>`<ol class="tsum"><li>${TX('🕹 <b>ขยับ</b>: PC เลื่อนเมาส์ · มือถือ ลากนิ้วซ้าย')}</li><li>${TX('⭐ <b>เก็บดาว</b>: ฟันตอนกระสุนเข้าใกล้ กระสุนจะกลายเป็นดาววนรอบตัว')}</li><li>${TX('💥 <b>ปล่อยดาว</b>: ยิ่งถือเยอะยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น โดนแล้วดาวแตก รีบเก็บดาวเงินคืน')}</li><li>${TX('⚔ <b>ศัตรูพุ่งฟัน</b>: ฟันตอนวงแดงหดถึงวงทอง (คลิกซ้าย / มือถือปุ่ม ฟัน) = ปัดป้อง · ตรงเป๊ะ = PERFECT ได้ดาวทอง · กดก่อนไม่เสียอะไร')}</li><li>${TX('👥 <b>ลูกเรือ 3 คน</b> ให้พลังพิเศษ · <b>กัปตัน</b> ให้ท่าไม้ตาย จัดได้ที่ จัดทีม')}</li></ol>`;
 /* TUM 14 Dec (tutorial leftovers): Options › วิธีเล่น shows the star-ring basics, the lesson library keeps only O₂ (its other pages teach card play) */
 function hHelpView(){return`<section class="glass tdone"><h2>${TX('วิธีเล่นใน 30 วินาที')}</h2>${hHowTo()}<p class="sub">${TX('ลำแสง ฟันประชิด โล่หน้า และวาดทางดาว จะสอนสั้นๆ ตอนเจอครั้งแรกในภารกิจ')}</p><div class="row"><button class="btn main" data-a="closehelp">${TX('ปิด')}</button></div></section>`}
-if(HOARD&&typeof TLIB!=='undefined')TLIB.splice(0,TLIB.length,'o2');
+if(typeof TLIB!=='undefined')TLIB.splice(0,TLIB.length,'o2');
 // ----- HP in pips everywhere (P0 audit 14 Dec): the run's HP is the fight's Body Suit pips, so map, O₂, rest stop, events and fight show one number -----
-if(HOARD){O2HURT=1;O2GAIN.gate=25}
-if(HOARD&&typeof TCARD!=='undefined'&&TCARD.o2&&TCARD.o2[2])TCARD.o2[2]=['เติม O₂',`<div class="tpo2"><div class="o2g"><span>⏱<b>+25</b><small>${TX('ประตูเวลา')}</small></span><span>✚<b>+15</b><small>${TX('จุดพัก')}</small></span><span>✉<b>?</b><small>${TX('เหตุการณ์')}</small></span></div></div>`,'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧'];
+{O2HURT=1;O2GAIN.gate=25}
+if((typeof TCARD!=='undefined')&&TCARD.o2&&TCARD.o2[2])TCARD.o2[2]=['เติม O₂',`<div class="tpo2"><div class="o2g"><span>⏱<b>+25</b><small>${TX('ประตูเวลา')}</small></span><span>✚<b>+15</b><small>${TX('จุดพัก')}</small></span><span>✉<b>?</b><small>${TX('เหตุการณ์')}</small></span></div></div>`,'<b>ประตูเวลา</b> ชนะใน 45 วิ = +25 (ช้ากว่านั้น +10) · <b>จุดพัก</b> +15<br>ดูแถบ <b>"ถึงบอสใช้ O₂"</b> ใต้หัวจอ ถ้าแดง = เลือกทางที่มี 🫧'];
 /* P2: time gate = win within HGATE s of fight time: O₂ +25, later: +10 (campWin) */const HGATE=45;
 // card-era HP amounts (O₂ 8, events 5/6/8/10, boon 6) become 1 pip each in Star Hoard
-function HPU(v){return HOARD?Math.max(1,Math.round(v/(8*HX))):v}
+function HPU(v){return Math.max(1,Math.round(v/(8*HX)))}
 // a run saved before this change still holds card-era HP (50+): convert it once, keeping the same fraction
-function hpPipFix(o){if(!HOARD||!o||!(o.max>14))return;const m=hPmax();o.hp=o.hp>0?Math.max(1,Math.round(m*o.hp/o.max)):0;o.max=m}
+function hpPipFix(o){if((!o)||!(o.max>14))return;const m=hPmax();o.hp=o.hp>0?Math.max(1,Math.round(m*o.hp/o.max)):0;o.max=m}
 const hPips=(hp,mx)=>`<i class="hpips ${hp<=Math.max(1,mx*.25)?'low':''}">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</i>`;
 // TUM 14 Dec: event choices with no effect in Star Hoard (clone data +1, team gauge +40, team attack +1) are cut.
 // An event left with no choice is never picked for new maps (ev.off); an old saved map that still points at it gets one plain "walk on".
-if(HOARD&&typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
-if(HOARD&&typeof DEATH!=='undefined'&&DEATH[2])DEATH[2]=[DEATH[2][0],'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ',DEATH[2][2]];/* TUM 19 Dec: no "data carried over" talk on death (Star Hoard has no per-death carry-over; only +1 HP pip every 5 bodies) */
+if(typeof EVENTS!=='undefined'){for(const ev of EVENTS){ev.c[2]=ev.c[2].filter(o=>!['frag','sync','atk'].includes(o[1]));for(const o of ev.c[2])o[2]=o[2].replace(/HP -\d+/,'HP -1 '+'ช่อง');if(!ev.c[2].length){ev.off=1;ev.c[2]=[['เดินผ่านไป','none','ไปต่อ','c37','...ไปกันเถอะ']]}}}
+if((typeof DEATH!=='undefined')&&DEATH[2])DEATH[2]=[DEATH[2][0],'Galaxy Coin ที่เก็บมายังอยู่ครบค่ะ เอาไปอัปเกรดดาบก่อนลงสนามใหม่นะคะ',DEATH[2][2]];/* TUM 19 Dec: no "data carried over" talk on death (Star Hoard has no per-death carry-over; only +1 HP pip every 5 bodies) */
 // TUM 14 Dec: Med Bay (ARK) no longer equals Body Suit. Lv1+: heal 1 HP pip on reaching floor 5 and on stepping onto the boss (Lv3+: 2 pips)
 const hMedHeal=()=>{const lv=(P.ship&&P.ship.med)||0;return lv<1?0:lv>=3?2:1};
-function hMedStep(run,k,n){if(!HOARD||!run||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
-if(HOARD&&typeof SHIP!=='undefined'&&SHIP.med)SHIP.med[1]='ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)';
+function hMedStep(run,k,n){if((!run)||run.train)return;const h=hMedHeal();if(!h||run.hp<=0||run.hp>=run.max)return;if(k===4||n.t==='boss'){const g=Math.min(h,run.max-run.hp);run.hp+=g;S.medHeal=g}}
+if((typeof SHIP!=='undefined')&&SHIP.med)SHIP.med[1]='ฟื้นเลือด +1 ช่อง ตอนถึงชั้น 5 และก่อนเข้าบอส (เลเวล 3+ = +2 ช่อง)';
 // ----- TUM 14 Dec: rewards and the rest stop in Star Hoard (no cards, no deck) -----
 // Rewards = crew only (no Buff cards like Crit Lens, no captains), each shown with its star-ring perk. Every pick joins the
 // roster for good (a crew member already owned = Galaxy Coin +20, as grant() does) and fills an empty squad slot.
 // A rescued-crew fight (ghost) adds no pick: the rescued crew member is the reward. The rest stop has no deck to thin.
-if(HOARD)rewardOpts=function(type){if(type==='ghost')return[];const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[],bi=PLANETS.map(p=>p.boss);
+{rewardOpts=function(type){if(type==='ghost')return[];const r=R(S.seed,700+S.run.room+1000*(S.rrN||0)),o=[],bi=PLANETS.map(p=>p.boss);
  for(let n=0;o.length<3&&n<200;n++){let pool=IDS.filter(k=>isCrew(k)&&HSK[k]&&(!bi.includes(k)||P.own[k]));
-  const nw=pool.filter(k=>!P.own[k]);if(nw.length&&r()<.75)pool=nw;if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}return o};
+  const nw=pool.filter(k=>!P.own[k]);if(nw.length&&r()<.75)pool=nw;if(!pool.length)continue;const id=pick(r,pool);if(!o.includes(id))o.push(id)}return o};}
 function hTake(id){if(!CARDS[id]||!isCrew(id))return;const g=grant(id),tm=hTeam();if(tm.length<HTEAM_N&&!tm.includes(id))tm.push(id);saveP();
  SFX.rare();if(g&&g.note)bigText(E(CARDS[id].n),'gold',g.isNew?TX('เข้าคลังลูกเรือแล้ว'):g.note)}
 function hRewardView(L,top,side,pl){const ids=S.rew||[],cry=P.mat.cry||0,rr=S.camp&&!S.free&&ids.length;
