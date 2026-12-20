@@ -1,25 +1,28 @@
-// Layout guard for the Control Room (bridge), victory (reward) and defeat (cend) screens.
+// Layout guard for the screens players really see: Control Room (bridge), the Star Hoard fight (hfight),
+// Power Up after a fight (hchip), crew rescue (reward), PLANET CLEAR (pclear) and Mission Failed (mf).
 // Opens the game headless at several screen sizes and fails if any two UI boxes overlap, a box leaves the
-// screen, a child sticks out of its box, a tap target is too small, or something from the fight
-// (FINISH! letterbox, NOVA hint, damage cue) is still drawn over a result screen.
-// Bridge uses a "busy" save (captain, Trial, achievements, resume run); reward/defeat go through a real fight.
+// screen, a child sticks out of its box, a tap target is too small, or something is drawn over the fight / a result screen.
+// Bridge uses a "busy" save; the other screens go through a real planet-1 run (explore map -> Star Hoard fights).
 // Screenshots go to tools/layout/out/<size>-<screen>.png.
 //
 //   node tools/layout/check.mjs                    # all sizes and screens, exit 1 on any problem
 //   node tools/layout/check.mjs --only pc          # one size
-//   node tools/layout/check.mjs --screens reward   # some screens (bridge,reward,cend,fight)
-//   fight = the UI v2 fight HUD top row (?hud=3) with the mockup's sample data; only the parts already on v2 are measured
+//   node tools/layout/check.mjs --screens hfight   # some screens (bridge,hfight,hchip,reward,pclear,mf)
+//
+// 20 Dec 2026 (TUM: "ไปแก้หน้าจอ gameplay แบบเก่า"): this check used to open the fight / victory / defeat screens with
+// the hoard-off URL flag = the RETIRED card fight. A failure there (#bark on Android) sent a session to fix code players never run (PR 232).
+// Never measure a retired screen here: see AGENTS.md "Current game vs retired"; tools/guard/retired.mjs fails a PR that tries.
 //
 // What counts as a "UI box": every visible <button> inside .br-ui and every element marked data-box.
 // The character stage (.br-stage) is decoration and may sit behind boxes.
 // RULE for new Control Room UI: put it in a grid area (see /* Control Room v53 */ in index.html),
 // mark panels with data-box, and run this before every deploy.
-import {toFight,mockFight,toReward,toDefeat} from './scenes.mjs';
+import {toExplore,startHoardFight,winHoardFight,BOOT_PROFILE} from './scenes.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out');
-const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,reward,cend,mf,fight':A[i+1]).split(',')})();
+const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,hfight,hchip,reward,pclear,mf':A[i+1]).split(',')})();
 export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
@@ -33,19 +36,35 @@ export const SIZES=[
 ];
 const MIN_TAP=36,LOCALE=(()=>{const i=A.indexOf('--lang');return i<0?'th-TH':A[i+1]})();// --lang en-US to check English
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
-const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);let f=path.join(ROOT,u==='/'?'index.html':u);if(f.startsWith(ROOT)&&fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html')/* the Star Hoard fight frame is /proto/star-hoard/ */;if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const URL_=`http://127.0.0.1:${srv.address().port}/index.html`;
 let browser;const L={headless:true,args:['--mute-audio']};try{browser=await pw.chromium.launch(L)}catch(e){browser=await pw.chromium.launch({...L,channel:'chrome'})}
 fs.mkdirSync(OUT,{recursive:true});
 
 // Runs in the page: list problems on the current Control Room.
+// Runs inside the Star Hoard fight frame: its HTML controls (pause, release, slash/parry, phone stick) must stay on screen,
+// big enough to tap and apart. The rest of the fight HUD is drawn on the canvas.
+const MEASURE_H=({minTap,mobile})=>{
+ const vw=innerWidth,vh=innerHeight,vis=e=>{for(let a=e;a&&a!==document.body;a=a.parentElement){const cs=getComputedStyle(a);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return false}const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+ const name=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'');
+ const boxes=[...document.querySelectorAll('button,[data-box]')].filter(vis),R=boxes.map(e=>e.getBoundingClientRect()),err=[],T=1;
+ boxes.forEach((e,i)=>{const r=R[i];if(r.left<-T||r.right>vw+T||r.top<-T||r.bottom>vh+T)err.push(`off-screen ${name(e)} [${r.left|0},${r.top|0},${r.right|0},${r.bottom|0}]`);
+  if(e.tagName==='BUTTON'&&mobile&&(r.width<minTap||r.height<minTap))err.push(`tap target ${name(e)} ${r.width|0}x${r.height|0} < ${minTap}`);
+  for(let j=i+1;j<boxes.length;j++){const f=boxes[j];if(e.contains(f)||f.contains(e))continue;const q=R[j],ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>T&&oy>T)err.push(`overlap ${name(e)} x ${name(f)} (${ox|0}x${oy|0}px)`)}});
+ return{err:[...new Set(err)],n:boxes.length}};
+// Runs in the main page while the fight frame is up: nothing of the main game may be drawn over the fight.
+const COVER_H=()=>{const fr=document.getElementById('hoardfr');if(!fr)return{err:['no Star Hoard fight frame (#hoardfr)']};const err=[];
+ for(let y=.04;y<1;y+=.12)for(let x=.04;x<1;x+=.12){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e&&e!==fr&&!fr.contains(e))err.push(`main-game element ${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/)[0]:''} is drawn over the fight`)}
+ return{err:[...new Set(err)]}};
+
+// Runs in the page: list problems on the current screen.
 const MEASURE=({minTap,mobile,scr})=>{
- const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],cend:['#app .dx'],mf:['#app .mf'],fight:['#app']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
- const scroll=ui.closest('#app')||ui,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
+ const ROOTS={bridge:['#app .br-ui','#app .bridge'],reward:['#app .vx'],hchip:['#app .hchip'],pclear:['#app .pcb'],mf:['#app .mf']},ui=ROOTS[scr].map(q=>document.querySelector(q)).find(Boolean);if(!ui)return{err:[`no ${scr} screen`]};
+ const app=ui.closest('#app')||ui,de=document.scrollingElement,docSc=de&&de.scrollHeight>innerHeight+2/* Star Hoard screens (Power Up) scroll the page itself */,scroll=docSc&&!(app.scrollHeight>app.clientHeight+2)?{scrollHeight:de.scrollHeight,clientHeight:innerHeight}:app,sy=scroll.scrollHeight>scroll.clientHeight+2;// result screens scroll on phones: only the page bottom counts
  const vw=innerWidth,vh=innerHeight,vis=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>1&&r.height>1&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0.05};
  const name=e=>(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase())+(e.dataset.k?`[${e.dataset.k}]`:e.dataset.a?`[${e.dataset.a}]`:'');
  const err0=[];if(scr==='reward'&&mobile&&vh>vw&&sy)err0.push(`reward screen scrolls (${scroll.scrollHeight}>${scroll.clientHeight}): must fit one phone screen`);
- const BOX=scr==='bridge'||scr==='mf'?'button,[data-box]':scr==='fight'?'.v2top .k-glass,.v2top button,.hx1.v2m .foeinfo,.v2bot .gun-ult>*,.v2bot .vitals>*,.v2bot .k-card,.v2bot .v2dbl,.v2bot .end-cta,.v2bot .next-turn>*,.fx-l .wild-orb-btn':'button,[data-box],.k-glass,.vx-syn';/* fight: only the parts already on UI v2 */
+ const BOX=scr==='reward'?'button,[data-box],.k-glass,.vx-syn':'button,[data-box]';
  const boxes=[...ui.querySelectorAll(BOX)].filter(e=>!e.closest('.br-stage')&&vis(e));
  const err=err0,R=boxes.map(e=>e.getBoundingClientRect()),T=1;
  boxes.forEach((e,i)=>{const r=R[i];
@@ -77,21 +96,25 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0
   await page.waitForSelector('#app .bridge',{timeout:10000}).catch(()=>{});
   await page.waitForTimeout(900);
   report(S,'bridge',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'bridge'}),errs);await shot(page,'bridge');await ctx.close()}
- if(SCREENS.includes('fight')){const{ctx,page,errs}=await mk();
-  try{await toFight(page,URL_+'?hud=3&star=1&build=1&hoard=0');await mockFight(page);
-   report(S,'fight',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'fight'}),errs);await shot(page,'fight')}
-  catch(e){report(S,'fight',{err:['could not reach the fight: '+e.message]},errs)}
-  await ctx.close()}
- if(SCREENS.includes('reward')||SCREENS.includes('cend')){const{ctx,page,errs}=await mk();
-  try{await toFight(page,URL_+'?hud=3&star=1&build=1&hoard=0');await toReward(page,false);
-   if(SCREENS.includes('reward')){report(S,'reward',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}),errs);await shot(page,'reward')}
-   if(SCREENS.includes('cend')){await toDefeat(page,false);report(S,'cend',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'cend'}),errs);await shot(page,'cend')}
-  }catch(e){report(S,'result',{err:['could not reach the result screens: '+e.message]},errs)}
+ // Star Hoard run on planet 1 (the game players play): fight -> Power Up -> crew rescue -> boss -> PLANET CLEAR
+ if(['hfight','hchip','reward','pclear'].some(x=>SCREENS.includes(x))){const{ctx,page,errs}=await mk();let at='explore';
+  try{await toExplore(page,URL_);at='fight';
+   let fr=await startHoardFight(page,'fight');
+   if(SCREENS.includes('hfight')){const m=await fr.evaluate(MEASURE_H,{minTap:MIN_TAP,mobile:!!S.mobile}),c=await page.evaluate(COVER_H);report(S,'hfight',{err:[...m.err,...c.err],n:m.n},errs);await shot(page,'hfight')}
+   at='Power Up';let sc=await winHoardFight(page,fr);
+   if(SCREENS.includes('hchip')){await page.waitForTimeout(900);report(S,'hchip',sc==='hchip'?await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'hchip'}):{err:[`expected Power Up after a fight, got ${sc}`]},errs);await shot(page,'hchip')}
+   await page.evaluate(()=>{const b=document.querySelector('#app [data-a=skip]');if(b)b.click()});await page.waitForTimeout(900);
+   at='crew rescue';fr=await startHoardFight(page,'crew');sc=await winHoardFight(page,fr);
+   if(SCREENS.includes('reward')){await page.waitForTimeout(1500);report(S,'reward',sc==='reward'?await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}):{err:[`expected crew rescue after a crew fight, got ${sc}`]},errs);await shot(page,'reward')}
+   if(SCREENS.includes('pclear')){for(let k=0;k<6&&await page.evaluate(()=>window.__S().screen)!=='cmap';k++){await page.evaluate(()=>{const b=document.querySelector('#app [data-a=skip]');if(b)b.click()});await page.waitForTimeout(700)}
+    at='boss';fr=await startHoardFight(page,'boss');sc=await winHoardFight(page,fr);
+    for(let k=0;k<8&&await page.evaluate(()=>document.querySelector('#app [data-a=capclose]')&&!document.querySelector('#app .pcb .pcb-b:not([disabled])'));k++){await page.evaluate(()=>{const b=document.querySelector('#app [data-a=capclose]');if(b)b.click()});await page.waitForTimeout(700)}
+    await page.waitForTimeout(1500);report(S,'pclear',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'pclear'}),errs);await shot(page,'pclear')}
+  }catch(e){report(S,'run',{err:[`could not reach ${at}: `+e.message.split('\n')[0]]},errs)}
   await ctx.close()}
  // Star Hoard Mission Failed (style B, css/mission-failed-b.css): the page players really see after dying in a run.
- // The old cend check above only reaches the card-era defeat page, which is why a clipped ENTER key cap here went unseen (19 Dec).
  if(SCREENS.includes('mf')){const{ctx,page,errs}=await mk();
-  try{await page.addInitScript(p=>{try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify(p));localStorage.setItem('ddr3-orient','auto')}catch(e){}window.__noOpening=1},{tut:1,tutP:3,fw:9,tips:{gun:1,am:1,dg:1}});
+  try{await page.addInitScript(p=>{try{localStorage.clear();localStorage.setItem('ddr3-prof',JSON.stringify(p));localStorage.setItem('ddr3-orient','auto')}catch(e){}window.__noOpening=1},BOOT_PROFILE);
    await page.goto(URL_,{waitUntil:'load'});await page.waitForFunction(()=>window.__S&&window.__act,null,{timeout:20000});
    await page.evaluate(()=>{window.__P.camp.open=1;window.__act('camp',{p:'0',d:'0'})});await page.waitForTimeout(1200);
    await page.evaluate(()=>{const S=window.__S();S.alive=false;S.done=true;S.screen='cend';window.__render()});await page.waitForTimeout(1200);

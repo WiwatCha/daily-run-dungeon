@@ -13,7 +13,17 @@ Rules for the Control Room (css/control-room.css is the only stylesheet for it):
 3. Mark new panels `data-box` so the check measures them (buttons are measured automatically).
 4. Characters live in `.br-stage` and are sized by `layoutMates()` to fit that cell.
 
-## Victory / defeat screens and mockup comparison
+## Screens after the Control Room (Star Hoard, 20 Dec 2026)
+
+`check.mjs` also plays planet 1 for real at each size: explore map -> a Star Hoard fight (`hfight`: the fight frame's own
+buttons, and nothing of the main page drawn over the fight) -> Power Up (`hchip`) -> crew rescue (`reward`) -> boss ->
+PLANET CLEAR (`pclear`), plus Mission Failed (`mf`). `--screens hfight,hchip` picks some.
+Helpers: `toExplore`, `startHoardFight`, `winHoardFight` in `scenes.mjs` (the fight frame gets `test=1`, so `window.__hoardT` drives it).
+
+The old card fight (`?hoard=0`: `toFight`, `mockFight`, `toReward`, `toDefeat`, the `.dx` defeat page) is retired and is no
+longer measured. `node tools/guard/retired.mjs` fails if a tool opens it again. `mock-compare.mjs` below still uses it (old mockups).
+
+## Mockup comparison (retired card-fight screens)
 
 `check.mjs` also measures the victory (reward) and defeat screens after a real fight (`--screens reward,cend`),
 and fails if anything from the fight (FINISH! letterbox, NOVA hint, damage cue) is still drawn over them.
