@@ -57,3 +57,9 @@
 @media (orientation:portrait) and (max-height:700px){.pcb-hero{height:30vh;top:13vh}.pcb-rank{top:112px;width:54px;height:54px;border-radius:12px}.pcb-rank b{font-size:30px}.pcb-rank small{font-size:10px}.pcb-stats,.pcb .pcb-acts{gap:9px}.pcb-in{gap:9px}.pcb-card b{font-size:26px}.pcb-card span{display:none}.pcb-sc b{font-size:30px}}
 @media (prefers-reduced-motion:reduce){.pcb-glow::before,.pcb-rwa::before{animation:none}}
 html.low .pcb-glow::before,html.low .pcb-rwa::before{animation:none}
+/* TUM 20 Dec: Trial result hero sits further right (was flush to the left edge) */
+@media (orientation:landscape){.pcb.trb .pcb-hero{left:7vw}.pcb.trb .pcb-glow{left:-3vw}}
+@media (orientation:portrait){.pcb.trb .pcb-hero{left:50%;transform:translateX(-50%);object-position:center bottom}.pcb.trb .pcb-glow{left:0}}
+/* TUM 20 Dec: short phones (Android 360x640) had the title over No.37's face: hero top-left, title block in the right column */
+@media (orientation:portrait) and (max-height:700px){.pcb.trb .pcb-hero{left:0;transform:none;top:0;height:28vh;object-position:left top}.pcb.trb .pcb-top{left:44%}.pcb.trb .pcb-h1{font-size:26px}.pcb.trb .pcb-sub{font-size:12.5px}}
+@media (orientation:portrait) and (max-height:700px){.pcb.trb .pcb-hero{left:9vw;top:6px;height:27vh}.pcb.trb .pcb-top{left:48%}}
