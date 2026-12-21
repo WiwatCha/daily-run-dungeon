@@ -191,6 +191,7 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <div class="k-glass wp-center"><div class="wp-route"><span class="wp-from">${o.from.ic} ${o.from.n}</span><span class="wp-mid">0% · ${CFG.dur}s</span><span class="wp-to">${o.to.ic} ${o.to.n}</span></div>
   <div class="wp-track"><div class="wp-fill"></div><div class="wp-dot">🚀</div></div></div>
  <div class="wp-right"><div class="k-glass wp-loot"><span class="wp-li wp-coin" style="color:var(--k-gold)"><img src="${coin}" alt=""><span>0</span></span><span class="wp-li wp-o2" style="color:var(--k-emerald)">+<span>0</span> O₂</span></div>
+  <button class="k-ghost wp-mini wp-pzb" title="${T('หยุดชั่วคราว')} (ESC)" aria-label="${T('หยุดชั่วคราว')}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" fill="currentColor"/></svg><kbd class="k-kbd">ESC</kbd></button>
   <button class="k-ghost wp-mini wp-mute" title="${T('เปิด/ปิดเสียง')}">🔊</button><!-- TUM 16 Dec: no skip button, everyone flies the warp (2 min) --></div>
 </header>
 <div class="k-glass wp-radio"><img alt="" src="art/nova/happy.webp"><div><div class="wp-who tech">NOVA · WARP COMMS</div><div class="wp-txt"></div></div></div>
@@ -210,6 +211,14 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <button class="k-cta wp-cta wp-go"><span>${T('ออกเดินทางสู่')} ${o.to.en} ▸▸</span><kbd class="k-kbd">SPACE</kbd></button>
  <div class="wp-tip"><b>PC:</b> ${T('ขยับเมาส์ หรือ WASD/ลูกศร · กด')} <b>SPACE</b> ${T('ใช้คลื่นแสงดาว')} &nbsp;|&nbsp; <b>${T('มือถือ:')}</b> ${T('ลาก 1 นิ้วตรงไหนก็ได้')}<br>${T('ชนได้ 3 ครั้ง · เกราะหมดก็ไม่แพ้ NOVA จะวาร์ปฉุกเฉินพร้อมของที่เก็บได้')}</div>
 </div></section>
+<section class="wp-pz hide" role="dialog" aria-label="${T('หยุดชั่วคราว')}"><div class="wp-pzin">
+ <h2 class="wp-pzt">${T('พักก่อน!')}</h2>
+ <p class="wp-pzs">${T('ยานลอยนิ่งรออยู่ เวลาไม่เดิน')}</p>
+ <button class="wp-pzbt main wp-pzr"><span>${T('เล่นต่อ!')}</span><kbd>ESC</kbd></button>
+ <button class="wp-pzbt wp-pzm"><span class="wp-pzml"></span></button>
+ <div class="wp-pzh"><span class="wp-pzpc"><b>PC</b> ${T('เมาส์ / WASD = ขยับ · SPACE = คลื่นแสงดาว · ESC / P = หยุด')}</span><span class="wp-pzmo"><b>${T('มือถือ')}</b> ${T('ลาก 1 นิ้ว = ขยับ · นิ้วที่ 2 หรือปุ่ม PULSE = คลื่นแสงดาว')}</span></div>
+</div></section>
+<div class="wp-rsm hide" aria-hidden="true"></div>
 <section class="wp-ov wp-end hide"><div class="k-glass k-glass--gold wp-modal">
  <div class="wp-kick tech wp-ek"></div><h1 class="wp-title wp-et"></h1>
  <div class="wp-ace wp-hide">★ ACE PILOT · ${T('โบนัสเกราะเริ่มด่าน +6!')}</div>
@@ -256,25 +265,39 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  /* controls */
  s.on=[];const on=(t,e,f,opt)=>{t.addEventListener(e,f,opt);s.on.push([t,e,f,opt])};
  on(window,'resize',resize);
- on(window,'keydown',e=>{e.stopPropagation();const k=e.code;s.keys[k]=true;
+ on(window,'keydown',e=>{e.stopPropagation();const k=e.code;
+  /* pause (TUM 21 Dec): ESC / P toggles while flying; while paused only ESC / P / Enter (resume) do anything */
+  if(k==='Escape'||k==='KeyP'){e.preventDefault();if(!e.repeat){if(s.pz)pauseOff();else pauseOn()}return}
+  if(s.pz){if(k==='Enter'&&!e.repeat){e.preventDefault();pauseOff()}else if(k==='Space')e.preventDefault();return}
+  s.keys[k]=true;
   if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
  },true);
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
- on(cv,'pointerdown',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
+ on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
    s.touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.ship.x,sy:s.ship.y}}else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
- on(cv,'pointermove',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
+ on(cv,'pointermove',e=>{if(s.state!=='playing'||s.pz)return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
   else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
  const up=e=>{if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
- on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.bgm){if(s.hid)s.bgm.pause();else bgmPlay()}});
+ on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.hid)pauseOn();if(s.bgm){if(s.hid)s.bgm.pause();else if(!s.pz)bgmPlay()}});
+ on(window,'blur',()=>pauseOn());/* PC: switching window = pause */
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
  /* TUM 16 Dec: on phones the PULSE button must fire while another finger is still dragging the ship. iOS drops 'click' during
     multi-touch, so fire on pointerdown (own pointer id, never touches s.touch); the later click is a no-op (pulse is back to 0). */
  on($(root,'.wp-pulse'),'pointerdown',e=>{e.preventDefault();e.stopPropagation();pulse()});
- const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){bgmVol();if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
+ const mb=$(root,'.wp-mute'),pzm=$(root,'.wp-pzml');s.muteLbl=()=>{mb.textContent=s.muted?'🔇':'🔊';pzm.textContent=(s.muted?'🔇 ':'🔊 ')+T(s.muted?'เสียง: ปิด':'เสียง: เปิด')};s.muteLbl();
+ const muteT=()=>{s.muted=!s.muted;s.muteLbl();if(s.bgm){bgmVol();if(!s.muted&&!s.pz)bgmPlay()}if(o.onMute)o.onMute(s.muted)};mb.onclick=muteT;$(root,'.wp-pzm').onclick=muteT;
+ $(root,'.wp-pzb').onclick=()=>{if(s.pz)pauseOff();else pauseOn()};$(root,'.wp-pzr').onclick=pauseOff;
  s.raf=requestAnimationFrame(loop);
  return s}
 
-function bgmPlay(){const s=A;if(!s||!s.bgm||s.muted||s.noMus)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
+/* pause (TUM 21 Dec): only while flying. Frozen clock (loop returns early, s.t does not move), music paused,
+   then a short 3-2-1 (RSM s) before play goes on, so the player gets their hand back on the ship first. */
+const RSM=1.5;
+function pauseOn(){const s=A;if(!s||s.pz||s.state!=='playing'||s.cine)return;s.pz=1;s.rsm=0;s.keys={};s.touch=null;
+ $(s.root,'.wp-rsm').classList.add('hide');$(s.root,'.wp-pz').classList.remove('hide');s.root.classList.add('paused');if(s.bgm)s.bgm.pause();s.muteLbl&&s.muteLbl();
+ try{$(s.root,'.wp-pzr').focus({preventScroll:true})}catch(e){}}
+function pauseOff(){const s=A;if(!s||!s.pz)return;s.pz=0;s.rsm=RSM;s.rsmN=0;$(s.root,'.wp-pz').classList.add('hide');s.root.classList.remove('paused');bgmPlay()}
+function bgmPlay(){const s0=A;if(s0&&s0.pz)return;const s=A;if(!s||!s.bgm||s.muted||s.noMus)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
 function bgmVol(){const s=A;if(!s||!s.bgm)return;const off=s.muted||s.noMus||!!s.cine;s.bgm.volume=off?0:s.vol;s.bgm.muted=off}
 function resize(){const s=A;if(!s)return;s.W=innerWidth;s.H=innerHeight;s.DPR=s.low?1:Math.min(devicePixelRatio||1,2);
  s.cv.width=Math.floor(s.W*s.DPR);s.cv.height=Math.floor(s.H*s.DPR);s.ctx.setTransform(s.DPR,0,0,s.DPR,0,0);
@@ -335,7 +358,7 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
-function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
+function pulse(){const s=A;if(!s||s.state!=='playing'||s.pz||s.rsm>0||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
  burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-64,'✦ NOVA PULSE!','#38f2ff',38);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:1.1,a0:Math.random()*6.28,bolts:Array.from({length:12},(_,i)=>i/12*6.283+Math.random()*.3)});s.stop=.08;s.zp=1;s.zx=s.ship.x;s.zy=s.ship.y;if(!s.low)s.inv=performance.now()+80;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
@@ -377,7 +400,8 @@ function hudTick(){const s=A,d=s.dom,p=s.ship,pct=Math.min(100,s.t/CFG.dur*100),
 
 /* ---------- main loop ---------- */
 function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);const raw0=(now-s.last)/1000,raw=Math.min(.04,raw0);s.last=now;
- if(s.t3){s.t3m=s.t3m||(window.tfxMeter&&window.tfxMeter());if(s.t3m&&s.t3m(raw0)){try{s.t3.dispose()}catch(e){}s.t3=null}}/* 3D too slow on this device: 2D space from here on (39x-three.js) */if(s.hid)return;
+ if(s.t3){s.t3m=s.t3m||(window.tfxMeter&&window.tfxMeter());if(s.t3m&&s.t3m(raw0)){try{s.t3.dispose()}catch(e){}s.t3=null}}/* 3D too slow on this device: 2D space from here on (39x-three.js) */if(s.hid||s.pz)return;
+ if(s.rsm>0){s.rsm-=Math.min(.25,raw0);const n=Math.max(1,Math.ceil(s.rsm/(RSM/3))),el=$(s.root,'.wp-rsm');if(s.rsm<=0){el.classList.add('hide');s.rsmN=0}else{if(n!==s.rsmN){s.rsmN=n;el.textContent=n;el.classList.remove('hide')}const seg=RSM/3,f=1-(s.rsm-(n-1)*seg)/seg,k=Math.min(1,f*3.3);el.style.opacity=Math.min(1,f*5).toFixed(2);el.style.transform=`translate(-50%,-50%) scale(${(1.6-.6*(1-(1-k)*(1-k))-.08*f).toFixed(3)})`}draw();return}
  if(s.stop>0){s.stop-=raw;draw();return}
  const play=s.state==='playing',dt=play?raw:raw*.35,p=s.ship,W=s.W,H=s.H,fin=s.t>=CFG.p3,spd=fin?1.85:p.od>0?1.55:1;
  const wx=s.wind&&s.wind.act>0?s.wind.dir*(260+0)*dt:0;
