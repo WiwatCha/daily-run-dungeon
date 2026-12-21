@@ -35,16 +35,16 @@ function discoFx(g,pw,ph,t,a){const r=Math.min(pw,ph)*.46;g.save();g.globalCompo
   for(const rot of [0,Math.PI/2]){g.save();g.translate(x,y);g.rotate(rot+.3);const q=g.createLinearGradient(-L,0,L,0);q.addColorStop(0,'rgba(255,240,220,0)');q.addColorStop(.5,`rgba(255,250,235,${a*.95*k})`);q.addColorStop(1,'rgba(255,240,220,0)');g.fillStyle=q;g.beginPath();g.moveTo(-L,0);g.lineTo(0,-w);g.lineTo(L,0);g.lineTo(0,w);g.closePath();g.fill();g.restore()}}
  g.restore()}
 const PROPS=[
- {id:'wreck',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
- {id:'sat',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
- {id:'junk',img:'warp/junk_1.webp',h:.14,sp:1.1,rot:.8,a:.85,w:2},
- {id:'saucer',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
- {id:'trike',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
- {id:'car',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
- {id:'iron',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
- {id:'disco',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
- {id:'fish',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
- {id:'selfie',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
+ {id:'wreck',ctx:'s',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
+ {id:'sat',ctx:'s',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
+ {id:'junk',ctx:'s',img:'warp/junk_1.webp',h:.14,sp:1.1,rot:.8,a:.85,w:2},
+ {id:'saucer',ctx:'b',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
+ {id:'trike',ctx:'b',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
+ {id:'car',ctx:'s',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
+ {id:'iron',ctx:'s',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
+ {id:'disco',ctx:'s',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
+ {id:'fish',ctx:'g',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
+ {id:'selfie',ctx:'s',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
 /* fire planet seen from orbit, drawn in code: black crust, ash patches, lava streams wandering in random directions (no centre, no rays) */
 let PTEX=null;function planetTex(){if(PTEX)return PTEX;const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#1a1210';x.fillRect(0,0,N,N);
  for(let i=0;i<70;i++){const px=Math.random()*N,py=Math.random()*N,r=R(20,80),g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,Math.random()<.5?'rgba(60,44,40,.55)':'rgba(8,6,6,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
@@ -81,6 +81,7 @@ V.back=function(g,o){if(!V.on||!V.ready)return false;try{draw(g,o);return true}c
 function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C.lt==null?0:T-C.lt;C.lt=T;dt=cl(0,.1,dt);C.t+=dt;const t=C.t;
  /* altitude cycle: 13 s orbit, 1.2 s dive, 6 s low pass, 1.2 s climb */
  if(!C.hr){C.cyc+=dt;const cy=C.cyc%21.4;C.altTo=cy<13?1:cy<14.2?1-(cy-13)/1.2:cy<20.2?0:(cy-20.2)/1.2}
+ {const cy=C.cyc%21.4,gn=cy>=13&&cy<20.2;if(gn!==C.gnd){C.gnd=gn;/* TUM 21 Dec: space things only in space, ground things only over the surface; a prop of the old place fades out */for(const p of C.props)if(p.d.ctx!=='b'&&p.d.ctx!==(gn?'g':'s'))p.life=Math.min(p.life,p.t+.7);if(gn&&!C.hr&&Math.random()<.6){spawnProp(o);C.nextProp=R(9,16)}}}
  C.alt+=(C.altTo-C.alt)*Math.min(1,dt*4);const alt=C.alt,low=1-alt;
  C.surge=Math.max(0,C.surge-dt*1.6);if(C.kb){C.kb.t+=dt;if(C.kb.t>C.kb.d)C.kb=null}
  let hrK=0;if(C.hr){C.hr.t+=dt;const h=C.hr.t;hrK=sm(0,.25,h)*(1-sm(1.3,1.9,h));if(h>1.6&&!C.hr.z){C.hr.z=1;nextZone(0)}if(h>1.2&&!C.hr.dp){C.hr.dp=1;say('No.37: "...ดวงจันทร์บุบ"','#f5ecd8')}if(h>2.6)C.hr=null}
@@ -115,8 +116,8 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  const vg=g.createRadialGradient(cx,fy+fh*.5,fw*.1,cx,fy+fh*.5,Math.max(fw,fh)*.7);vg.addColorStop(0,'rgba(4,6,14,.22)');vg.addColorStop(1,'rgba(4,6,14,0)');g.fillStyle=vg;g.fillRect(fx,fy,fw,fh);
  if(wide)for(const s of[-1,1]){const x0=s<0?fx:fx+fw,gr=g.createLinearGradient(x0,0,x0+s*Math.min(300,fx),0);gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(1,'rgba(2,4,10,.55)');g.fillStyle=gr;s<0?g.fillRect(0,0,fx,SH):g.fillRect(fx+fw,0,SW-fx-fw,SH)}
  V.state={alt,surge:C.surge,hr:!!C.hr,zone:cur,props:C.props.map(p=>p.d.id)}}
-function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const av=PROPS.filter(p=>ok(img[p.img])&&p.id!==C.lastCam);if(!av.length)return;let tot=0;for(const p of av)tot+=p.w;let r=Math.random()*tot,d=av[0];for(const p of av){r-=p.w;if(r<=0){d=p;break}}C.lastCam=d.id;
- const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
+function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const cx=C.gnd?'g':'s',av=PROPS.filter(p=>ok(img[p.img])&&p.id!==C.lastCam&&(p.ctx==='b'||p.ctx===cx));if(!av.length)return;let tot=0;for(const p of av)tot+=p.w;let r=Math.random()*tot,d=av[0];for(const p of av){r-=p.w;if(r<=0){d=p;break}}C.lastCam=d.id;
+ const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=C.gnd?R(5,6):R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
  const mxy=d.moon?{mx:fx+fw*R(.35,.65),my:y}:{};if(d.moon){/* the trike crosses the moon: slow, level path through its centre */}
  C.props.push({...mxy,d,t:0,life,x:x0,y,vx:(x1-x0)/life*d.sp*1.4,vy:R(-6,10),r0:R(-.2,.2)*d.rot,vr:R(-.12,.12)*d.rot,s:R(.85,1.15),fl,par:.15})}
 V._test={C,spawnProp,PROPS,zone(i){zi=i%C.zones.length;cur=C.zones[zi]}};
