@@ -2578,7 +2578,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไป')+TX(W.nm.boss)+TX('ได้เลย'):sn<=L?TX(W.nm.wallOff)+' '+TX('ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
  let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const busy=EXBUSY||JF||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
  /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?.62:F.clientWidth/W.w;
- if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),tx=(EXP.cx-r.left+EXST.cx)/sc,ty=(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
+ if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),q3=ex3Pick(EXP.cx,EXP.cy)/* 3D trial: steer through the 3D camera */,tx=q3?q3[0]:(EXP.cx-r.left+EXST.cx)/sc,ty=q3?q3[1]:(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
  if(ml>.05){const oy=x.p[1];x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+mx*spd*dt));x.p[1]=Math.max(60,Math.min(W.h-40,x.p[1]+my*spd*dt));EXST.ang=Math.atan2(mx,-my);
   /* closed lava wall: can't cross upward */(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&oy>=wy+30&&x.p[1]<wy+30){x.p[1]=wy+30;if(now-(EXST.wb||0)>1600){EXST.wb=now;try{JRS.hit()}catch(e){}exPop(wd,x.p[0],wy-20,TX(W.nm.wall)+'! '+TX('ต้องทำลายผนึกก่อน'),'#ffb14d')}}})}
@@ -2620,7 +2620,8 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   v.querySelectorAll('.ex-hpn').forEach(n=>n.textContent=`${run.hp}/${run.max}`);v.querySelectorAll('.ex-pips').forEach(n=>n.outerHTML=exPips(run.hp,run.max))}
  const nv=exNova(x,run),key=nv.join('|');if(key!==EXNV){EXNV=key;const h=`<div class="ex-nova"><img src="art/nova/${nv[0]}.webp" alt=""><p>${E(TX(nv[1]))}</p></div>`;v.querySelectorAll('.ex-novaw,.ex-pnova').forEach(n=>n.innerHTML=h)}
  exFireWalls(x,W,busy?1/60:dt,now);exHz(x,W,run,dt,now,wd,v);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
- if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}}
+ if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}
+ ex3Tick(v,x,W,F,wd,me,dt,now,ml)/* 3D HD-2D trial (?ex3d=1, 39x-explore3d.js) */}
 /* phone free band [top,bottom] in field px: under the top strip, above the bottom sheet (when something is near) or the NOVA line */
 function exSafe(v,fh){const k=fh+'|'+EXNEAR;if(EXST.sk===k)return EXST.sa;const pt=v.querySelector('.ex-ptop'),ps=document.getElementById('exps'),nv=v.querySelector('.ex-pnova');
  const t0=pt&&pt.offsetHeight?pt.offsetTop+pt.offsetHeight+6:0;let t1=fh;if(ps&&ps.classList.contains('on')&&ps.offsetHeight)t1=ps.offsetTop-6;else if(nv&&nv.offsetHeight)t1=nv.offsetTop-6;
@@ -2795,6 +2796,56 @@ function exHz(x,W,run,dt,now,wd,v){const k=exHzK(W),cv=document.getElementById('
    else{const a=Math.max(0,h.t/.5),rr=r*(1.6-a*.6),rg=g.createRadialGradient(p.x,p.y,0,p.x,p.y,rr);rg.addColorStop(0,`rgba(235,205,150,${.7*a})`);rg.addColorStop(.6,`rgba(170,130,80,${.45*a})`);rg.addColorStop(1,'rgba(120,90,50,0)');g.fillStyle=rg;g.beginPath();g.arc(p.x,p.y,rr,0,7);g.fill()}}}}
 function exHzHit(x,run,wd,hit,px,py){try{SFX.boom?SFX.boom():JRS.hit()}catch(e){}if(!hit){exPop(wd,px,py-80,TX('หลบได้!'),'#8ff0ff');return}
  run.o2=Math.max(0,run.o2-6);try{JRS.hit()}catch(e){}exPop(wd,x.p[0],x.p[1]-90,'O₂ −6','#ff6a5a');const me=document.getElementById('exme');if(me){me.classList.remove('hurt');void me.offsetWidth;me.classList.add('hurt')}}
+/* 3D HD-2D EXPLORE TRIAL (TUM 21 Dec 2026, thread "Prototype 3D HD-2D explore on Ignis"). OFF by default.
+   ?ex3d=1 turns it on for the tab (sessionStorage drf-ex3d), ?ex3d=0 off. Only Ignis for now (EX3W), never on html.low.
+   The explore rules, numbers and DOM HUD stay exactly as in 39x-explore.js; this only swaps the painted map + DOM sprites for a Three.js scene
+   (lib/ex3d.min.js, source tools/three/ex3d-src.js, loaded only when the switch is on):
+   real height field from the map, 3D fortress / crystals / spires / rift portals / power crystal / chests, lava light + sun shadows,
+   No.37 hovering with a real shadow, foes as standing 2D billboards, camera that leans with sideways flight.
+   Slow device: under 30 fps for ~2.4 s (tfxMeter) = back to the 2D map on the spot, remembered (localStorage drf-3dslow).
+   Hooks in 39x-explore.js: ex3Pick (mouse steer through the 3D camera) and ex3Tick (end of exFrame). exPop is wrapped so pops show on the 3D view. */
+const EX3_ON=(()=>{try{if(window.LOW)return false;const q=new URLSearchParams(location.search).get('ex3d');if(q==='1'||q==='0')sessionStorage.setItem('drf-ex3d',q);
+ return sessionStorage.getItem('drf-ex3d')==='1'}catch(e){return false}})();
+/* props stand where the painting had them (cut-outs measured for the 21 Dec HD-2D mockup: x/base y/size in map px) */
+const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',fortress:[540,240],
+ props:[['spire',448,365,150],['spire',860,404,140],['spire',232,393,128],['spire',316,456,70],['spire',48,731,300],['spire',1025,679,160],
+  ['crystal',997,948,300,'p'],['crystal',839,850,120,'o'],['crystal',897,813,70,'p'],['crystal',1035,1016,60,'p'],['crystal',1005,1144,95,'o'],['crystal',1053,1139,62,'o'],
+  ['crystal',32,1448,250,'p'],['crystal',1008,1441,215,'p'],['crystal',88,1409,150,'o'],['crystal',146,1392,70,'p'],['crystal',78,1476,75,'o'],
+  ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p']].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
+const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
+function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
+ EX3.req=new Promise(res=>{const s=document.createElement('script');const v=(document.querySelector('script[src*="js/game.js?v="]')||{}).src||'';s.src='lib/ex3d.min.js'+(v.includes('?v=')?'?v='+v.split('?v=')[1]:'');
+  s.onload=()=>res(window.EX3D||null);s.onerror=()=>res(null);document.head.appendChild(s)});return EX3.req}
+if(EX3_ON)ex3Load();
+function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=null;if(EX3.ov)EX3.ov.remove();EX3.ov=null;if(v)v.classList.remove('ex3','ex3-boot')}
+/* mouse steer: screen point -> map point through the 3D camera */
+function ex3Pick(cx,cy){if(!EX3.on||!EX3.sc)return null;const r=EX3.sc.el.getBoundingClientRect();return EX3.sc.pick(cx-r.left,cy-r.top)}
+function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
+ if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
+ if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
+  const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ground:C.ground,hlg:C.hlg,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
+    fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot')})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
+   F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
+   EX3.fv=-1;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
+ if(!EX3.on||!EX3.sc)return;
+ const sc=EX3.sc,fw=F.clientWidth,fh=F.clientHeight;if(EX3.w!==fw||EX3.h!==fh){EX3.w=fw;EX3.h=fh;sc.resize(fw,fh)}
+ if(EX3.fv!==x.fogv){EX3.fv=x.fogv;sc.setFog(x.fw,x.fh,x.fog)}
+ const im=me.querySelector('.rot img');
+ const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?1:0}else if(el)delete el.dataset.x3h;
+  const foe=EXFOE(o);return{id:o.id,t:o.t,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
+   ic:o.sk&&EXSK[o.sk]?EXSK[o.sk].i:'',img:foe||o.t==='crew'?exImg(o):o.t==='boss'?exBossFace():'',lock:o.t==='boss'&&exLock(x),
+   hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
+ const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
+ const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
+ sc.frame({dt,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+  objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
+ /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */
+ if(EX3.meter&&dt>0&&EX3.meter(dt)){EX3.slow=1;ex3Off(v);try{bigText(TX('สลับเป็นแผนที่ 2D'),'gold',TX('เครื่องนี้เล่น 3D ไม่ลื่น'))}catch(e){}}}
+/* pops (O₂ +5, "หลบได้!" ...) are drawn inside the hidden 2D world: in 3D, put them on the overlay at the projected spot */
+{const _p=exPop;exPop=function(wd,x,y,t,c){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+80);
+ const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${q[0]}px;top:${q[1]}px;color:${c}`;d.textContent=t;EX3.ov.appendChild(d);setTimeout(()=>d.remove(),1100)}}
 /* ===== Explore: slacking foes, map slash, sword duel (TUM 19 Dec 2026, playable prototype https://claude.ai/artifact/KkNesih5N41rMrteNxRqLV) =====
    - Plain foes on the map (fight / gate) take turns slacking off, each with its own random habit: sleep, slurp noodles or play with a rubber duck.
      A slacking foe stands still under a gold bubble; it does not see you.

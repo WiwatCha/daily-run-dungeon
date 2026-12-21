@@ -388,3 +388,9 @@
 .ex-wing .ex-h:has(+.ex-goal){color:var(--gold,#ffd34d)}
 @media (max-aspect-ratio:21/20){.ex-pgl{margin:2px -4px 0;padding:3px 9px;border:3px solid var(--ink,#0b0716);border-radius:9px;background:linear-gradient(180deg,#ffd76a,#ffae2b 60%,#f59a14);color:#1a0f02;font-weight:800;box-shadow:3px 3px 0 #9a5a10}.ex-pgl b{color:#7a1020}.ex-pgl small{color:#4a2a08;font-weight:700}}
 @media (prefers-reduced-motion:reduce){.ex-goal>div:first-child::after{animation:none}}
+/* 3D HD-2D explore trial (?ex3d=1, js/src/39x-explore3d.js): the WebGL view replaces the painted map + DOM sprites; HUD, near card and sheets stay DOM */
+.ex3 .ex-world{visibility:hidden!important}
+.ex3-cv{position:absolute;left:0;top:0;z-index:0;display:block;transition:opacity .35s}
+.ex3-boot .ex3-cv{opacity:0}.ex3 .ex-field{background:radial-gradient(ellipse at 50% 40%,#5a1a1c,#1a0810 70%)}
+.ex3-ov{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.ex3 .ex-field:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 55%,rgba(20,4,10,.28) 82%,rgba(14,2,8,.55))}
