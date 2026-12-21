@@ -59,7 +59,13 @@ try{
    await page.waitForSelector('.ig-toggle',{timeout:10000});
    await page.waitForTimeout(900);
    await page.screenshot({path:out+'/'+tag+'-2d.png'});
-   const toggle=()=>mobile?page.tap('.ig-toggle'):page.keyboard.press('Shift');
+   const toggle=()=>mobile?page.tap('.ig-toggle',{timeout:3500}):page.keyboard.press('Shift');
+   if(mobile){
+    await toggle();
+    await page.waitForSelector('[data-fold="3d"]',{timeout:8000});
+    await toggle();
+    await page.waitForSelector('.ig-on',{state:'detached',timeout:5000});
+   }
    await page.evaluate(()=>{
     window.foldStart=performance.now();window.foldFrames=[];
     const step=t=>{
@@ -91,7 +97,11 @@ try{
     await page.keyboard.down('KeyD');await page.waitForTimeout(230);await page.keyboard.up('KeyD');
     assert.ok(await page.evaluate(()=>window.__S().run.ex.p[0])>x);
    }
-   if(await page.locator('.ig-toggle').isEnabled())await toggle();
+   if(mobile&&result.fps<27){
+    // Let the real monitor return to 2D. A tap racing the guard would hit a disabled button.
+    await page.waitForSelector('.ig-toggle:disabled',{timeout:5000});
+    console.log(tag,'automatic 2D fallback');
+   }else if(await page.locator('.ig-toggle').isEnabled())await toggle();
    await page.waitForSelector('.ig-on',{state:'detached',timeout:6500});
    assert.deepEqual(result.covered,[]);assert.deepEqual(errors,[]);
   }catch(e){

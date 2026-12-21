@@ -36,7 +36,7 @@ export function monitor(){
 }
 
 function terrain(img,W){
- const nx=180,nz=323,c=canvas();c.width=nx+1;c.height=nz+1;
+ const nx=135,nz=242,c=canvas();c.width=nx+1;c.height=nz+1;
  const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
  ctx.drawImage(img,0,0,c.width,c.height);
  const pixels=ctx.getImageData(0,0,c.width,c.height).data;
@@ -105,17 +105,22 @@ function terrain(img,W){
   for(let i=0;i<=54;i++)spire(20*i,z+6*Math.cos(i*1.6),17,86+37*Math.sin(i*7.3),
    5+j,gem,12*Math.sin(i*3),5,height(i*20,z)-18);
  });
- const start=vertices.length/7;
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
-  const x=i*W.w/nx,z=j*W.h/nz;
+ // A sloping apron beyond the playable edge fills the foreground at the landing site.
+ // Only the inside of the map participates in navigation and height queries.
+ const start=vertices.length/7,margin=15;
+ const border=(i,n)=>clamp(i,0,n)*W.w/n+(i-clamp(i,0,n))*52;
+ for(let j=0;j<=nz+margin;j++)for(let i=-margin;i<=nx+margin;i++){
+  const x=border(i,nx),z=j<=nz?j*W.h/nz:W.h+(j-nz)*52;
+  const edge=Math.max(0,-x,x-W.w,z-W.h);
   let shade=0;
   for(const [u,v,a,b] of shadows){
    if(Math.abs(x-u)>a||Math.abs(z-v)>b)continue;
    shade=Math.max(shade,clamp(1-((x-u)/a)**2-((z-v)/b)**2)**2);
   }
-  add(x,heights[index(i,j)],z,0,0,blur(heat,i,j),shade);
-  if(i<nx&&j<nz){
-   const a=start+index(i,j),b=a+c.width;
+  const y=mix(heights[index(i,j)],-92+22*Math.sin(x*.02+z*.03),ease(clamp(edge/170)));
+  add(x,y,z,0,edge,blur(heat,i,j),shade);
+  if(i<nx+margin&&j<nz+margin){
+   const stride=c.width+margin*2,a=start+j*stride+i+margin,b=a+stride;
    indices.push(a,b,a+1,b,b+1,a+1);
   }
  }
@@ -158,7 +163,8 @@ uniform float seconds;
 out vec4 frag;
 void main(){
  vec2 uv=world.xz/vec2(1080.,1935.);
- vec3 art=texture(painting,uv).rgb;
+ vec2 tile=1.-abs(mod(uv,2.)-1.);
+ vec3 art=texture(painting,tile).rgb;
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  if(n.y<0.)n=-n;
  float k=focus.w,m=info.x,t=info.y;
@@ -191,7 +197,13 @@ void main(){
   }
   color=mix(art,color,smoothstep(.0,.62,k));
  }
- color=mix(art,color,k);
+ if(m<.5&&t>0.){
+  float edge=smoothstep(0.,340.,t);
+  color=mix(color,vec3(.115,.027,.064),edge*.84);
+  color*=1.-.43*smoothstep(0.,120.,t);
+  color=mix(vec3(.07,.025,.065),color,smoothstep(.0,.34,k));
+ }
+ color=mix(art,color,(m<.5&&t>0.)?1.:k);
  float fog=texture(veil,uv).a;
  color=mix(color,vec3(.054,.019,.058),fog*(1.-.48*k));
  color=mix(color,vec3(.31,.098,.115),smoothstep(260.,1350.,-depth)*k*.79);
@@ -206,7 +218,7 @@ void main(){
 }`;
 const lens=`#version 300 es
 precision highp float;
-uniform sampler2D scene;
+uniform sampler2D scene,painting;
 uniform float fold;
 in vec2 uv;
 out vec4 frag;
@@ -220,7 +232,11 @@ void main(){
        +texture(scene,uv+vec2(-d.x,d.y)).rgb+texture(scene,uv+vec2(d.x,-d.y)).rgb)/6.;
  }
  // At the cliffs, fade into the ash below the floating plateau.
- if(center.a<.01)color=mix(vec3(.07,.025,.065),vec3(.36,.095,.097),uv.y*fold);
+ if(center.a<.01){
+  vec2 skyUV=vec2(.04+.33*uv.x,.01+.13*(1.-uv.y));
+  vec3 sky=textureLod(painting,skyUV,2.5).rgb;
+  color=mix(vec3(.07,.025,.065),sky*.84+vec3(.1,.025,.02),uv.y*fold);
+ }
  frag=vec4(color,1.);
 }`;
 
@@ -237,8 +253,8 @@ function renderer(cv,img,mesh){
   for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
    const s=gl.createShader(type);
    gl.shaderSource(s,source);gl.compileShader(s);
-   gl.attachShader(p,s);gl.deleteShader(s);
    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(p,s);gl.deleteShader(s);
   }
   gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
@@ -268,7 +284,7 @@ function renderer(cv,img,mesh){
  let fogVersion=null,lastFog=null,size='';
  function draw(cam,now,fog,x,walls,phone){
   const [[,,,k],,[w,h]]=cam.uniforms;
-  const dpr=Math.min(devicePixelRatio,phone?1.25:1.5,Math.sqrt(1750000/(w*h)));
+  const dpr=Math.min(devicePixelRatio,phone?1.15:1.35,Math.sqrt(1350000/(w*h)));
   gl.bindFramebuffer(fb,target);
   if(size!==[w,h,dpr].join()){
    size=[w,h,dpr].join();cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
@@ -299,7 +315,7 @@ function renderer(cv,img,mesh){
 
 export function createFold(img,W,wallOpen,phone,busy){
  let root,field,world,actors,fog,cam,mesh,gpu,button,portrait;
- let k=0,target=0,previous=0,slow=false;
+ let k=0,target=0,previous=0,slow=false,altitude;
  const cv=canvas(),sample=monitor();
  cv.className='ig-scene';cv.setAttribute('aria-hidden','true');
  cv.addEventListener('webglcontextlost',()=>{slow=true;target=k=0;reset();label()});
@@ -332,6 +348,9 @@ export function createFold(img,W,wallOpen,phone,busy){
   for(const el of actors){
    el.style.removeProperty('transform');el.style.removeProperty('visibility');
   }
+  for(const wall of world.querySelectorAll('.ex-wall')){
+   wall.style.removeProperty('transform');wall.style.removeProperty('transform-origin');
+  }
   for(const el of world.querySelectorAll('.ex-pop'))el.style.removeProperty('translate');
  }
  function steer(mouse,st){
@@ -345,14 +364,17 @@ export function createFold(img,W,wallOpen,phone,busy){
   if(ph!==portrait)place(ph);
   const elapsed=previous?now-previous:0;
   previous=now;
-  if(!k&&!target)return;
-  if(busy()){sample(0);return}
-  if(!gpu){
-   mesh=terrain(img,W);gpu=renderer(cv,img,mesh);
-   previous=0;
-  }
+  if(!k&&!target&&(gpu||slow))return;
+  if(busy()){sample(0);previous=0;return}
+  // Prime shaders in the opt-in top-down view, before the first timed camera move.
+  const warm=!gpu;
+  if(warm){mesh=terrain(img,W);gpu=renderer(cv,img,mesh)}
   k=clamp(k+(target?1:-1)*elapsed/600);
-  if(!k){reset();return}
+  if(!k&&!warm){
+   reset();
+   if(slow){gpu.dispose();gpu=null;mesh=null}
+   return;
+  }
   if(k===1&&phone()&&sample(elapsed)){
    slow=true;target=0;label();
   }
@@ -361,12 +383,21 @@ export function createFold(img,W,wallOpen,phone,busy){
   const pt=root.querySelector('.ex-ptop');
   const sheet=root.querySelector('.ex-psheet.on')||root.querySelector('.ex-pnova');
   const top=ph?pt.offsetTop+pt.offsetHeight+10:0,bottom=ph?sheet.offsetTop-10:h;
-  const ground=mesh.height(...x.p)+56;
+  const [mx,mz]=x.p;
+  const surface=(mesh.height(mx-22,mz)+mesh.height(mx+22,mz)+mesh.height(mx,mz-22)+mesh.height(mx,mz+22))*.25;
+  altitude=mix(altitude??surface,surface,1-Math.exp(-elapsed/135));
+  const ground=altitude+56;
   cam=camera(w,h,s,st.cx,st.cy,x.p,ground,f,top,bottom);
   gpu.draw(cam,now,fog,x,W.walls.map((_,i)=>wallOpen(x,i)?0:1),phone());
+  if(!k){cam=null;return}
   field.classList.add('ig-on');
   field.dataset.fold=k===1?'3d':target?'down':'up';
   field.style.setProperty('--ig-fade',String(1-f));
+  for(const wall of world.querySelectorAll('.ex-wall')){
+   const z=parseFloat(wall.style.top);
+   wall.style.transformOrigin='0 0';
+   wall.style.transform='translate('+(-st.cx)+'px,'+(z*(s-1)-st.cy)+'px) scale('+s+')';
+  }
   // DOM billboards are composited after the lens pass. Keep the original nodes
   // for the slash flipbook, behaviour indicators, pickups and encounter zoom.
   const occupied=[];
@@ -374,10 +405,11 @@ export function createFold(img,W,wallOpen,phone,busy){
    const hero=el.id==='exme',o=hero?null:x.o[+el.dataset.o];
    if(o&&(o.done&&o.t!=='core'||el.classList.contains('fog')))continue;
    const foe=hero||['fight','gate','elite','boss'].includes(o.t);
-   const [u,v]=hero?x.p:[o.x,o.y],size=hero&&ph||o?.t==='elite'?190:150;
+   const [u,v]=hero?x.p:[o.x,o.y];
+   const size=(hero&&ph)||o?.t==='elite'?190:150;
    const [px,py,scale,depth]=cam.project(u,v,hero?ground:mesh.height(u,v)+(foe?62:32));
    const zoom=mix(scale,clamp(scale*.77,s*.50,s*1.03),f);
-   const r=(foe?size*.44:36)*zoom;
+   const r=(foe?size*.51:36)*zoom;
    if(!hero&&(depth>690||px<-r||px>w+r||py<top-r||py>bottom+r)){
     el.style.visibility='hidden';continue;
    }

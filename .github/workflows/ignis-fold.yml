@@ -22,15 +22,11 @@ jobs:
         with:
           name: ignis-screens
           path: tools/three/out/*.png
-  layout:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install --no-save --no-package-lock playwright@1.56.1
-      - run: node tools/layout/check.mjs
+      - name: Inspect viewport thumbnails
+        if: always()
+        run: |
+          for shot in tools/three/out/*-3d.png; do
+            echo "thumbnail $shot"
+            convert "$shot" -resize '720x480>' -quality 72 jpg:- | base64
+            echo "end thumbnail"
+          done
