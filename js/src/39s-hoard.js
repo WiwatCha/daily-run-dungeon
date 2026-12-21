@@ -105,8 +105,8 @@ function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[
  /* TUM 16 Dec (2-Sec Retry): every enemy of this fight met before (win or lose) = short fight intro (?ei=s): enemy cards + this stage's rules + start button only */
  const fk=bf?[o.img]:foes.map(hoardImg);if(!Array.isArray(P.hfs))P.hfs=[];if(fk.every(k=>P.hfs.includes(k)))o.ei='s';
  S.hres=null;{/* UI-01 (Gemini AAA): stage strip + O₂ chip in the fight HUD, real run data */const pl=PLANETS[run.pi||0];if(pl){const ty=F.type==='boss'?'BOSS':F.type==='elite'?'ELITE':'NORMAL';/* TUM 18 Dec: Trial has no floor map (dice board) = show the board cell, as on the board; practice = one fight */o.stg=S.prac?`${TX(pl.n)} · ${TX('ฝึกซ้อม')} · ${ty}`:run.bd?`${TX(pl.n)} · TRIAL · ${TX('ช่อง')} ${run.bd.pos}/${run.bd.n} · ${ty}`:`${TX(pl.n)} · ${TX('ชั้น')} ${run.at?run.at[0]+1:(run.room||0)+1}/${run.G?run.G.length:'?'} · ${ty}`};if(run.o2!=null&&run.o2max)o.o2=String(Math.round(100*run.o2/run.o2max))}
- F.hd=1;S.screen='fight';render();hWarmAfter(F);
- hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;
+ F.hd=1;S.screen='fight';render();hWarmAfter(F);const ga1=!S.prac&&!S.trial&&!(S.run&&S.run.bd);if(ga1)gaFight1('start');
+ hFrame(new URLSearchParams(o),d=>{if(S.f!==F)return;if(ga1)gaFight1('end',!!d.win);
   {let ch=0;for(const k of fk)if(!P.hfs.includes(k)){P.hfs.push(k);ch=1}if(ch)saveP()}
   F.hT=+d.T||0;/* fight stats (PERFECT parries, SUPERNOVAs, hits taken): Captain's Log totals + kept on the fight for the result screen */
   const st=d.st&&typeof d.st==='object'?d.st:null;F.hst=st;if(st){P.lg=P.lg||{};P.lg.perf=(P.lg.perf||0)+(st.pf|0);P.lg.nova=(P.lg.nova||0)+(st.nova|0)}
@@ -120,7 +120,7 @@ function hWarmAfter(F){try{const run=S.run||{},pl=PLANETS[run.pi||0];if(S.rescue
 function hAfter(F){if(check())return;if(S.f===F&&F.p.hp>0&&!S.revAsk)return hoardFight();render()}
 function hFightView(){return`<section class="hwait">${S.revAsk?`<div class="pausebox revbox"><b>${TX('ทีมล้ม!')}</b><p>${TX('ชุบชีวิต HP 50%')} · ${TX('1 ครั้ง/รัน')}<br><small>${TX('มี')} ${GEM}${P.mat.cry}</small></p><button class="btn main big" data-a="revive">${GEM}${REVC} ${TX('ชุบชีวิต')}</button><button class="btn" data-a="giveup">${TX('ยอมแพ้')}</button></div>`:''}</section>`}
 // first-time tutorial: an easy Star Hoard fight instead of the card lesson
-function hoardTut(){const F=S.f;F.hd=1;S.screen='fight';render();hFrame(new URLSearchParams({embed:'1',main:'1',tut:'1',type:'fight',pi:'0',fl:'0',img:'art/foes/hornet.webp',nm:TX('หุ่นฝึกซ้อม'),mus:'ignis_battle',pmax:'6',php:'6',les:'0'}),d=>{if(S.f!==F)return;if(d.win){F.foe.hp=0;check()}else hoardTut()})}
+function hoardTut(){const F=S.f;F.hd=1;gaStep('07_tut_fight_start');S.screen='fight';render();hFrame(new URLSearchParams({embed:'1',main:'1',tut:'1',type:'fight',pi:'0',fl:'0',img:'art/foes/hornet.webp',nm:TX('หุ่นฝึกซ้อม'),mus:'ignis_battle',pmax:'6',php:'6',les:'0'}),d=>{if(S.f!==F)return;gaStep(d.win?'08_tut_fight_win':'08_tut_fight_lose');if(d.win){F.foe.hp=0;check()}else hoardTut()})}
 // ----- screens -----
 // ----- team screen v2 (TUM 14 Dec: "readable in 2 seconds"): 3 crew slots + captain on top, pool below grouped by what the power does -----
 // Each crew = ONE power: big icon + big number. Tap a crew below = add (team full: then tap who leaves). Tap ✕ on a team slot = remove.
