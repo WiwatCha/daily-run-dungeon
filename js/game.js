@@ -2581,7 +2581,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),q3=ex3Pick(EXP.cx,EXP.cy)/* 3D trial: steer through the 3D camera */,tx=q3?q3[0]:(EXP.cx-r.left+EXST.cx)/sc,ty=q3?q3[1]:(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
  if(ml>.05){const oy=x.p[1];x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+mx*spd*dt));x.p[1]=Math.max(60,Math.min(W.h-40,x.p[1]+my*spd*dt));EXST.ang=Math.atan2(mx,-my);
-  /* closed lava wall: can't cross upward */(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&oy>=wy+30&&x.p[1]<wy+30){x.p[1]=wy+30;if(now-(EXST.wb||0)>1600){EXST.wb=now;try{JRS.hit()}catch(e){}exPop(wd,x.p[0],wy-20,TX(W.nm.wall)+'! '+TX('ต้องทำลายผนึกก่อน'),'#ffb14d')}}})}
+  /* closed lava wall: can't cross upward */(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&oy>=wy+30&&x.p[1]<wy+30){x.p[1]=wy+30;if(now-(EXST.wb||0)>1600){EXST.wb=now;try{JRS.hit()}catch(e){}exPop(wd,x.p[0],wy-20,TX(W.nm.wall)+'! '+TX('ต้องทำลายผนึกก่อน'),'#ffb14d')}}});ex3Block(x,run)}
  /* O₂ drain by time */if(dt>0){x.t+=dt;const a=Math.floor(x.t/exO2s());if(a>(x.ta||0)){x.ta=a;if(run.o2>0){run.o2=Math.max(0,run.o2-EXO2N);if(run.o2===0)SFX.deny&&SFX.deny()}else{x.dmg=(x.dmg||0)+exO2s();if(x.dmg>=4){x.dmg=0;run.hp--;try{JRS.hit()}catch(e){}if(run.hp<=0){run.hp=0;EXBUSY=1;S.done=false;campFinish(false);return}}}}}
  if(dt>0&&exReveal(x))EXST.fv=-1;
  /* patrol & chase: plain foes wander round home, see you within 300 (outside the fog) and chase at 60% of your speed, leash 460 from home; seal keepers and elites hold their ground */
@@ -2824,6 +2824,15 @@ function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req
   s.onload=()=>res(window.EX3D||null);s.onerror=()=>res(null);document.head.appendChild(s)});return EX3.req}
 if(EX3_ON)ex3Load();
 function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=null;if(EX3.ov)EX3.ov.remove();EX3.ov=null;if(v)v.classList.remove('ex3','ex3-boot')}
+/* TUM 22 Dec: in 3D the crystals, spires, rocks and the fortress are solid. Circles (rect for the fortress) push No.37 out;
+   a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
+const EX3SOL={k:'',c:[]};
+function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
+ if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:.38);
+   x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
+ for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
+ const f=C.fortress;if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
+   const m=[px-L,R-px,py-T,B-py],i=m.indexOf(Math.min(...m));if(i===0)x.p[0]=L;else if(i===1)x.p[0]=R;else if(i===2)x.p[1]=T;else x.p[1]=B}}}
 /* mouse steer: screen point -> map point through the 3D camera */
 function ex3Pick(cx,cy){if(!EX3.on||!EX3.sc)return null;const r=EX3.sc.el.getBoundingClientRect();return EX3.sc.pick(cx-r.left,cy-r.top)}
 function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;

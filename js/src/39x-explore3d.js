@@ -26,6 +26,15 @@ function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req
   s.onload=()=>res(window.EX3D||null);s.onerror=()=>res(null);document.head.appendChild(s)});return EX3.req}
 if(EX3_ON)ex3Load();
 function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=null;if(EX3.ov)EX3.ov.remove();EX3.ov=null;if(v)v.classList.remove('ex3','ex3-boot')}
+/* TUM 22 Dec: in 3D the crystals, spires, rocks and the fortress are solid. Circles (rect for the fortress) push No.37 out;
+   a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
+const EX3SOL={k:'',c:[]};
+function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
+ if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:.38);
+   x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
+ for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
+ const f=C.fortress;if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
+   const m=[px-L,R-px,py-T,B-py],i=m.indexOf(Math.min(...m));if(i===0)x.p[0]=L;else if(i===1)x.p[0]=R;else if(i===2)x.p[1]=T;else x.p[1]=B}}}
 /* mouse steer: screen point -> map point through the 3D camera */
 function ex3Pick(cx,cy){if(!EX3.on||!EX3.sc)return null;const r=EX3.sc.el.getBoundingClientRect();return EX3.sc.pick(cx-r.left,cy-r.top)}
 function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
