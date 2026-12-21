@@ -301,7 +301,8 @@ export function mount(host,O){
   const bob=Math.sin(T*3.1)*5,alt=hy+62+bob+(H.dash?10:0);hero.g.position.set(wx(H.x),alt,wz(H.y));
   /* TUM 21 Dec: flying toward the camera looked squashed (sprite lay flat and tipped away). Now the top-down sprite spins in its own plane to the heading
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
-  hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-(H.ang||0));
+  hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
+   const a=H.ang||0,ln=Math.sin(a)*.52;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean)}
   hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
   heroLight.position.set(wx(H.x),alt+50,wz(H.y)+40);heroLight.intensity=low?0:(H.dash?3.4:2.2);
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
