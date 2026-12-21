@@ -158,9 +158,11 @@ export function mount(host,O){
  const props3=new Group();S.add(props3);const anim=[];
  function shard(r,h,m){const g=new LatheGeometry([new Vector2(0,0),new Vector2(r,h*.06),new Vector2(r*.92,h*.72),new Vector2(0,h)],6);const s=new Mesh(g,m);s.castShadow=true;return s}
  function crystal(mx,my,sz,col,seed){const r=rnd(seed),G=new Group(),n=3+(r()*4|0);for(let i=0;i<n;i++){const h=sz*(i?(.45+r()*.45):1),s=shard(h*.16,h,crysM[col]);
-  s.position.set((r()-.5)*sz*.5,-4,(r()-.5)*sz*.3);s.rotation.set((r()-.5)*.7,r()*6,(r()-.5)*.7);G.add(s)}G.position.set(wx(mx),hAt(mx,my),wz(my));props3.add(G);return G}
+  s.position.set((r()-.5)*sz*.5,-4,(r()-.5)*sz*.3);s.rotation.set((r()-.5)*.7,r()*6,(r()-.5)*.7);G.add(s)}G.position.set(wx(mx),hAt(mx,my),wz(my));props3.add(G);
+  const cm=M['crystal_'+col];if(cm)glb(cm,sc=>{G.clear();const c=sc.clone(),k=sz/100;c.scale.set(k*(.9+r()*.2),k,k*(.9+r()*.2));c.rotation.y=r()*6.28;c.position.y=-k*4;G.add(c)});return G}
  function spire(mx,my,sz,seed){const r=rnd(seed),g=new ConeGeometry(sz*.22,sz,7,3);const p=g.attributes.position;for(let i=0;i<p.count;i++){if(p.getY(i)<sz*.49){p.setX(i,p.getX(i)*(.8+r()*.5));p.setZ(i,p.getZ(i)*(.8+r()*.5))}}g.computeVertexNormals();
-  const m=new Mesh(g,r()<.5?rockM:rockM2);m.castShadow=m.receiveShadow=true;const out=mx<0||mx>WS[0]||my<0||my>WS[1];m.position.set(wx(mx),(out?-125:hAt(mx,my))+sz*.42,wz(my));m.rotation.set((r()-.5)*.35,r()*6,(r()-.5)*.35);props3.add(m);return m}
+  const m=new Mesh(g,r()<.5?rockM:rockM2);m.castShadow=m.receiveShadow=true;const out=mx<0||mx>WS[0]||my<0||my>WS[1];m.position.set(wx(mx),(out?-125:hAt(mx,my))+sz*.42,wz(my));m.rotation.set((r()-.5)*.35,r()*6,(r()-.5)*.35);props3.add(m);
+  if(M.spire){const k=sz/100,sx=.9+r()*.3,rz=(r()-.5)*.25;swapIn(props3,m,M.spire,c=>{c.scale.set(k*sx,k,k*sx);c.rotation.set(0,m.rotation.y,rz);c.position.set(m.position.x,(out?-125:hAt(mx,my))-k*3,m.position.z)})}return m}
  /* item 8 (TUM 21 Dec): Blender-made models (.glb, baked colour+AO and lava glow), the code-built shape shows until the file loads */
  const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=.6;m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
   e.sc?cb(e.sc):e.q.push(cb)};

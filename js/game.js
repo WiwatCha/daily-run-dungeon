@@ -2805,13 +2805,14 @@ function exHzHit(x,run,wd,hit,px,py){try{SFX.boom?SFX.boom():JRS.hit()}catch(e){
    Slow device: under 30 fps for ~2.4 s (tfxMeter) = back to the 2D map on the spot, remembered (localStorage drf-3dslow).
    Hooks in 39x-explore.js: ex3Pick (mouse steer through the 3D camera) and ex3Tick (end of exFrame). exPop is wrapped so pops show on the 3D view. */
 const EX3_ON=(()=>{try{if(window.LOW)return false;const q=new URLSearchParams(location.search).get('ex3d');if(q==='1'||q==='0')sessionStorage.setItem('drf-ex3d',q);
- return sessionStorage.getItem('drf-ex3d')==='1'}catch(e){return false}})();
+ /* TUM 21 Dec 22:24: 3D is the default on Ignis; ?ex3d=0 = old 2D (slow devices still fall back to 2D on their own) */
+ return sessionStorage.getItem('drf-ex3d')!=='0'}catch(e){return false}})();
 /* props stand where the painting had them (cut-outs measured for the 21 Dec HD-2D mockup: x/base y/size in map px) */
 /* ?ex3t=0 = old painted ground (A/B compare for item 10) */
 /* ?ex3m=0 = old code-built fortress/rocks (item 8 compare) */
 const EX3_MOD=!/[?&]ex3m=0/.test(location.search);
 const EX3_DET=!/[?&]ex3t=0/.test(location.search);
-const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb'},rock:'art/maps/ignis3d/rock.webp',lava:'art/maps/ignis3d/lava.webp',fortress:[540,240],
+const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb',crystal_p:'art/models/ignis/crystal_p.glb',crystal_o:'art/models/ignis/crystal_o.glb',spire:'art/models/ignis/spire.glb'},rock:'art/maps/ignis3d/rock.webp',lava:'art/maps/ignis3d/lava.webp',fortress:[540,240],
  props:[['spire',448,365,150],['spire',860,404,140],['spire',232,393,128],['spire',316,456,70],['spire',48,731,300],['spire',1025,679,160],
   ['crystal',997,948,300,'p'],['crystal',839,850,120,'o'],['crystal',897,813,70,'p'],['crystal',1035,1016,60,'p'],['crystal',1005,1144,95,'o'],['crystal',1053,1139,62,'o'],
   ['crystal',32,1448,250,'p'],['crystal',1008,1441,215,'p'],['crystal',88,1409,150,'o'],['crystal',146,1392,70,'p'],['crystal',78,1476,75,'o'],
