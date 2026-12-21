@@ -23,7 +23,7 @@ const C={t:0,off:0,alt:1,altTo:1,cyc:0,surge:0,bank:0,hr:null,kb:null,pf:0,props
 function im(path){if(img[path])return img[path];const i=new Image();i.src=base+path;img[path]=i;return i}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 V.init=function(o){try{base=o.base||'../../art/';K=SUB[o.bgk]?o.bgk:'fire';const list=SUB[K].slice(),first=o.bgv&&list.includes(o.bgv)?o.bgv:list[0];zi=0;C.zones=[first].concat(list.filter(z=>z!==first));C.zones.forEach(z=>im('bg/fight/'+z+'.webp'));cur=C.zones[0];
- im('bg/'+K+'.webp');['warp/rock_1','warp/rock_2','warp/rock_3','warp/lava_1','warp/lava_2','warp/junk_1','warp/junk_2'].forEach(p=>im(p+'.webp'));
+ im('bg/'+K+'.webp');if(PSURF[K])im(PSURF[K]);if(K==='fire')['fx/vfx/glow.webp','fx/vfx/smoke.webp','fx/vfx/boom.webp'].forEach(im);['warp/rock_1','warp/rock_2','warp/rock_3','warp/lava_1','warp/lava_2','warp/junk_1','warp/junk_2'].forEach(p=>im(p+'.webp'));
  for(const p of PROPS)if(p.img)im(p.img);V.ready=true}catch(e){V.on=false}};
 /* background props. art/space/* arrive from the Z-Image batch; until a file loads the prop is skipped */
 /* disco ball station: tile glints twinkle + soft coloured reflection spots wheel around it (dots only, no rays) */
@@ -35,23 +35,38 @@ function discoFx(g,pw,ph,t,a){const r=Math.min(pw,ph)*.46;g.save();g.globalCompo
   for(const rot of [0,Math.PI/2]){g.save();g.translate(x,y);g.rotate(rot+.3);const q=g.createLinearGradient(-L,0,L,0);q.addColorStop(0,'rgba(255,240,220,0)');q.addColorStop(.5,`rgba(255,250,235,${a*.95*k})`);q.addColorStop(1,'rgba(255,240,220,0)');g.fillStyle=q;g.beginPath();g.moveTo(-L,0);g.lineTo(0,-w);g.lineTo(L,0);g.lineTo(0,w);g.closePath();g.fill();g.restore()}}
  g.restore()}
 const PROPS=[
- {id:'wreck',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
- {id:'sat',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
- {id:'junk',img:'warp/junk_1.webp',h:.14,sp:1.1,rot:.8,a:.85,w:2},
- {id:'saucer',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
- {id:'trike',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
- {id:'car',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
- {id:'iron',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
- {id:'disco',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
- {id:'fish',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
- {id:'selfie',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
-/* fire planet seen from orbit, drawn in code: black crust, ash patches, lava streams wandering in random directions (no centre, no rays) */
-let PTEX=null;function planetTex(){if(PTEX)return PTEX;const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#1a1210';x.fillRect(0,0,N,N);
- for(let i=0;i<70;i++){const px=Math.random()*N,py=Math.random()*N,r=R(20,80),g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,Math.random()<.5?'rgba(60,44,40,.55)':'rgba(8,6,6,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
- x.lineCap='round';x.lineJoin='round';for(let i=0;i<34;i++){let px=Math.random()*N,py=Math.random()*N,a=Math.random()*6.28;const pts=[[px,py]];for(let k=0;k<14;k++){a+=R(-.7,.7);px+=Math.cos(a)*R(10,22);py+=Math.sin(a)*R(10,22);pts.push([px,py])}
-  for(const [lw,col] of[[9,'rgba(255,90,30,.18)'],[4.5,'rgba(255,120,40,.55)'],[1.6,'rgba(255,220,140,.95)']]){x.strokeStyle=col;x.lineWidth=lw*R(.6,1.2);for(const ox of[-N,0,N])for(const oy of[-N,0,N]){x.beginPath();pts.forEach(([a1,b1],j)=>j?x.lineTo(a1+ox,b1+oy):x.moveTo(a1+ox,b1+oy));x.stroke()}}}
- for(let i=0;i<26;i++){const px=Math.random()*N,py=Math.random()*N,r=R(5,16);x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle='rgba(120,90,80,.5)';x.lineWidth=1.5;x.beginPath();x.arc(px-1,py-1,r,3.4,5.6);x.stroke()}
- return PTEX=c}
+ {id:'wreck',ctx:'s',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
+ {id:'sat',ctx:'s',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
+ {id:'junk',ctx:'s',img:'warp/junk_1.webp',h:.14,sp:1.1,rot:.8,a:.85,w:2},
+ {id:'saucer',ctx:'b',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
+ {id:'trike',ctx:'b',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
+ {id:'car',ctx:'s',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
+ {id:'iron',ctx:'s',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
+ {id:'disco',ctx:'s',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
+ {id:'fish',ctx:'g',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
+ {id:'selfie',ctx:'s',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
+/* TUM 21 Dec: the code-drawn fire surface (thin lava lines everywhere) read as spaghetti/cobweb, not a planet.
+   Now a painted seamless texture seen straight down (dark basalt, glowing lava pools in patches, a few big fissures), tiled on the disc
+   and turned with the orbit. Until it loads, the disc is plain dark rock (no lines). */
+const PSURF={fire:'space/planet_fire.webp'};
+/* TUM 21 Dec "ภูเขาไฟปะทุ เดือดๆ" + "VFX ลาวาปะทุเบาๆ จาก VFX ที่มี ไม่กวนสายตา": small eruptions on the visible surface, made from the
+   fight's own VFX textures (art/fx/vfx: glow, smoke, boom sheet 5x3). A hot spot swells, embers arc up and fall back, a thin smoke puff
+   rises; one in four is bigger with a small dimmed explosion. Kept quiet: at most 3 at once, far-layer size, dimmer than the fight,
+   kept off the middle where No.37 flies, no rays. Off in lite mode. */
+const TNT={};function tnt(path,c){const k=path+c;if(TNT[k])return TNT[k];const i=im(path);if(!ok(i))return null;const v=document.createElement('canvas');v.width=i.naturalWidth;v.height=i.naturalHeight;const x=v.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=c;x.fillRect(0,0,v.width,v.height);return TNT[k]=v}
+function erupt(g,dt,cx,pcy,pr,fw,fh,alt){const s=fh/800;C.ner=(C.ner==null?1:C.ner)-dt;if(!C.er)C.er=[];
+ if(C.ner<=0&&C.er.length<3&&alt>.5){C.ner=R(1,2.4);const x=cx+(Math.random()<.5?-1:1)*R(.13,.48)*fw,dp=R(.04,.24)*fh,big=Math.random()<.25,n=big?10:6,ps=[];
+  for(let i=0;i<n;i++)ps.push({vx:R(-45,45)*s,vy:-R(110,big?300:200)*s,r:R(5,big?11:8)*s,d:R(0,.2)});C.er.push({x,dp,t:0,T:big?2.6:1.9,big,ps})}
+ const gl=tnt('fx/vfx/glow.webp','#ff8a2a'),gh=tnt('fx/vfx/glow.webp','#ffe0a0'),sk=tnt('fx/vfx/smoke.webp','#3a2a26'),bm=im('fx/vfx/boom.webp');
+ for(let i=C.er.length-1;i>=0;i--){const e=C.er[i];e.t+=dt;const dx=e.x-cx;if(e.t>e.T||Math.abs(dx)>=pr){C.er.splice(i,1);continue}
+  const y0=pcy-Math.sqrt(pr*pr-dx*dx)+e.dp,depth=1-e.dp/(fh*.3),a=alt*(.5+.4*depth),k=e.t/e.T,sw=Math.sin(Math.min(1,e.t/.35)*Math.PI*.5)*(1-sm(.55,1,k));
+  if(sk){const u=sm(.1,1,k),z=(e.big?70:46)*s*(.6+u);g.globalAlpha=.28*a*Math.sin(Math.min(1,k*1.3)*Math.PI);g.drawImage(sk,e.x-z/2+u*10*s,y0-z*.75-u*40*s,z,z)}
+  g.save();g.globalCompositeOperation='lighter';
+  if(gl){const z=(e.big?110:70)*s*(.5+.6*sw);g.globalAlpha=.75*a*sw;g.drawImage(gl,e.x-z/2,y0-z/2,z,z);if(gh){const z2=z*.4;g.drawImage(gh,e.x-z2/2,y0-z2/2,z2,z2)}}
+  if(e.big&&ok(bm)&&k<.55){const fwb=bm.naturalWidth/5,fhb=bm.naturalHeight/3,fi=Math.min(12,Math.floor(k/.55*13)),z=70*s;g.globalAlpha=.55*a*(1-sm(.35,.55,k));g.drawImage(bm,(fi%5)*fwb,Math.floor(fi/5)*fhb,fwb,fhb,e.x-z/2,y0-z*.8,z,z)}
+  if(gl)for(const p of e.ps){const tt=e.t-p.d-.12;if(tt<=0)continue;const px=e.x+p.vx*tt,py=y0+p.vy*tt+240*s*tt*tt;if(py>y0+2)continue;const r=p.r*(1.3-.5*k);g.globalAlpha=a*.9*(1-sm(.6,1,k));g.drawImage(gl,px-r,py-r,r*2,r*2);if(gh)g.drawImage(gh,px-r*.35,py-r*.35,r*.7,r*.7)}
+  g.restore()}
+ g.globalAlpha=1}
 function makeSky(w,h){const c=document.createElement('canvas');c.width=w;c.height=h*2;const x=c.getContext('2d'),T=TINT[K]||TINT.fire;x.fillStyle=T.sky;x.fillRect(0,0,w,h*2);
  for(let i=0;i<12;i++){const cx=Math.random()*w,cy=Math.random()*h*2,r=R(120,360);for(const dy of[-h*2,0,h*2]){const g=x.createRadialGradient(cx,cy+dy,0,cx,cy+dy,r);g.addColorStop(0,i%2?T.n1:T.n2);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy+dy-r,r*2,r*2)}}
  const n=w*h/1300;for(let i=0;i<n;i++){const a=Math.random();x.fillStyle=`rgba(255,${230+Math.random()*25|0},${210+Math.random()*45|0},${.25+a*.7})`;const s=a>.97?2.4:a>.85?1.6:1;x.fillRect(Math.random()*w,Math.random()*h*2,s,s)}return c}
@@ -81,6 +96,7 @@ V.back=function(g,o){if(!V.on||!V.ready)return false;try{draw(g,o);return true}c
 function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C.lt==null?0:T-C.lt;C.lt=T;dt=cl(0,.1,dt);C.t+=dt;const t=C.t;
  /* altitude cycle: 13 s orbit, 1.2 s dive, 6 s low pass, 1.2 s climb */
  if(!C.hr){C.cyc+=dt;const cy=C.cyc%21.4;C.altTo=cy<13?1:cy<14.2?1-(cy-13)/1.2:cy<20.2?0:(cy-20.2)/1.2}
+ {const cy=C.cyc%21.4,gn=cy>=13&&cy<20.2;if(gn!==C.gnd){C.gnd=gn;/* TUM 21 Dec: space things only in space, ground things only over the surface; a prop of the old place fades out */for(const p of C.props)if(p.d.ctx!=='b'&&p.d.ctx!==(gn?'g':'s'))p.life=Math.min(p.life,p.t+.7);if(gn&&!C.hr&&Math.random()<.6){spawnProp(o);C.nextProp=R(9,16)}}}
  C.alt+=(C.altTo-C.alt)*Math.min(1,dt*4);const alt=C.alt,low=1-alt;
  C.surge=Math.max(0,C.surge-dt*1.6);if(C.kb){C.kb.t+=dt;if(C.kb.t>C.kb.d)C.kb=null}
  let hrK=0;if(C.hr){C.hr.t+=dt;const h=C.hr.t;hrK=sm(0,.25,h)*(1-sm(1.3,1.9,h));if(h>1.6&&!C.hr.z){C.hr.z=1;nextZone(0)}if(h>1.2&&!C.hr.dp){C.hr.dp=1;say('No.37: "...ดวงจันทร์บุบ"','#f5ecd8')}if(h>2.6)C.hr=null}
@@ -94,10 +110,11 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  let mx=0,my=0,ms=0;if(C.hr){const h2=C.hr.t;mx=fx+fw*cl(.2,.8,o.ex01==null?.5:o.ex01)-fw*.25*sm(.8,2.4,h2);my=fy+fh*Math.max(.1,(o.ey01==null?.3:o.ey01)-.42)-fh*.02;ms=fw*(.3+.06*sm(0,.6,h2));const m=im('warp/lava_2.webp');if(ok(m)){g.globalAlpha=1-sm(1.9,2.4,h2);const sh=h2>.55&&h2<.8?Math.sin(h2*90)*6:0;g.save();g.translate(mx+sh,my);g.rotate(h2*.15);g.drawImage(m,-ms/2,-ms/2,ms,ms);g.restore();g.globalAlpha=1}
   if(h2>.5&&h2<1.1){const k=1-(h2-.5)/.6,r=ms*.7*(1.3-k*.3),gr=g.createRadialGradient(mx,my,0,mx,my,r);gr.addColorStop(0,`rgba(255,240,200,${k})`);gr.addColorStop(.4,`rgba(255,150,70,${k*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(mx-r,my-r,r*2,r*2)}}
  /* planet: horizon low in the field when high, rises off the top as we dive */
- const pr=Math.max(fw,fh)*2.2,pb=bottom+pr-fh*.28,pcy=pb-low*(fh*1.45),pt=K==='fire'?planetTex():im('bg/'+K+'.webp');
- if(alt>.02&&(pt.getContext||ok(pt))){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);if(pt.getContext){if(!C.pat||C.patG!==g){C.pat=g.createPattern(pt,'repeat');C.patG=g}const sc=pr*.32/512;if(C.pat.setTransform)C.pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0]));g.fillStyle=C.pat;g.globalAlpha=.8;g.fillRect(-pr,-pr,pr*2,pr*2)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}g.globalAlpha=1;g.rotate(-off*.00012);
+ const pr=Math.max(fw,fh)*2.2,pb=bottom+pr-fh*.28,pcy=pb-low*(fh*1.45),pt=PSURF[K]?im(PSURF[K]):im('bg/'+K+'.webp'),tile=!!PSURF[K];
+ if(alt>.02){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);g.fillStyle='#1a1210';g.fillRect(-pr,-pr,pr*2,pr*2);if(ok(pt)){if(tile){if(!C.pat||C.patG!==g||C.patI!==pt){C.pat=g.createPattern(pt,'repeat');C.patG=g;C.patI=pt}const sc=pr*.28/pt.naturalWidth;if(C.pat.setTransform)C.pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0]));g.fillStyle=C.pat;g.globalAlpha=.92;g.fillRect(-pr,-pr,pr*2,pr*2)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}}g.globalAlpha=1;g.rotate(-off*.00012);
   const ng=g.createLinearGradient(-pr,0,pr,0);ng.addColorStop(0,'rgba(3,2,10,.7)');ng.addColorStop(.5,'rgba(3,2,10,.4)');ng.addColorStop(1,'rgba(3,2,10,.25)');g.fillStyle=ng;g.fillRect(-pr,-pr,pr*2,pr*2);g.restore();
   const L=(TINT[K]||TINT.fire).limb;for(let i=0;i<5;i++){g.strokeStyle=`rgba(${L[0]},${L[1]+i*12>255?255:L[1]+i*12},${L[2]},${(.2-i*.035)*alt})`;g.lineWidth=3+i*5;g.beginPath();g.arc(cx,pcy,pr+i*3,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
+ if(K==='fire'&&!LT)erupt(g,dt,cx,pcy,pr,fw,fh,alt);
  /* low pass: the place painting fades in over the field, sliding with the cruise */
  if(low>.01){const pi=im('bg/fight/'+cur+'.webp');if(ok(pi)){const pw=wide?fw*1.24:fw*1.06,ph=fh*1.12,c=feathered(pi,pw,ph,wide),drift=((off*.06)%(fh*.06));g.globalAlpha=low*.78;g.drawImage(c,cx-pw/2,fy+(fh-ph)/2+drift-fh*.03,pw,ph);g.globalAlpha=1}}
  /* props and cameos: one at a time on the far layer, never over the HUD wings' centre panels (they cross the field area) */
@@ -115,8 +132,8 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  const vg=g.createRadialGradient(cx,fy+fh*.5,fw*.1,cx,fy+fh*.5,Math.max(fw,fh)*.7);vg.addColorStop(0,'rgba(4,6,14,.22)');vg.addColorStop(1,'rgba(4,6,14,0)');g.fillStyle=vg;g.fillRect(fx,fy,fw,fh);
  if(wide)for(const s of[-1,1]){const x0=s<0?fx:fx+fw,gr=g.createLinearGradient(x0,0,x0+s*Math.min(300,fx),0);gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(1,'rgba(2,4,10,.55)');g.fillStyle=gr;s<0?g.fillRect(0,0,fx,SH):g.fillRect(fx+fw,0,SW-fx-fw,SH)}
  V.state={alt,surge:C.surge,hr:!!C.hr,zone:cur,props:C.props.map(p=>p.d.id)}}
-function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const av=PROPS.filter(p=>ok(img[p.img])&&p.id!==C.lastCam);if(!av.length)return;let tot=0;for(const p of av)tot+=p.w;let r=Math.random()*tot,d=av[0];for(const p of av){r-=p.w;if(r<=0){d=p;break}}C.lastCam=d.id;
- const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
+function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const cx=C.gnd?'g':'s',av=PROPS.filter(p=>ok(img[p.img])&&p.id!==C.lastCam&&(p.ctx==='b'||p.ctx===cx));if(!av.length)return;let tot=0;for(const p of av)tot+=p.w;let r=Math.random()*tot,d=av[0];for(const p of av){r-=p.w;if(r<=0){d=p;break}}C.lastCam=d.id;
+ const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=C.gnd?R(5,6):R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
  const mxy=d.moon?{mx:fx+fw*R(.35,.65),my:y}:{};if(d.moon){/* the trike crosses the moon: slow, level path through its centre */}
  C.props.push({...mxy,d,t:0,life,x:x0,y,vx:(x1-x0)/life*d.sp*1.4,vy:R(-6,10),r0:R(-.2,.2)*d.rot,vr:R(-.12,.12)*d.rot,s:R(.85,1.15),fl,par:.15})}
 V._test={C,spawnProp,PROPS,zone(i){zi=i%C.zones.length;cur=C.zones[zi]}};
