@@ -114,7 +114,7 @@
 .ex-gobtn{border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:14px;background:var(--coral);color:var(--cream);font:800 28px var(--k-ui,Kanit);padding:8px 14px;text-shadow:3px 3px 0 var(--ink);cursor:pointer;white-space:nowrap}
 .ex-gobtn kbd{margin:0 0 0 10px;text-shadow:none}
 /* phone-only parts hidden on PC */
-.ex-ptop,.ex-stick,.ex-pnova,.ex-psheet,.ex-slh{display:none}
+.ex-ptop,.ex-stick,.ex-pnova,.ex-psheet,.ex-slh,.ex-slb{display:none}
 /* short PC screens */
 @media (min-aspect-ratio:21/20) and (max-height:820px){.ex-wing{gap:10px;padding:14px 16px}.ex-pl{font-size:28px}.ex-o2l b{font-size:28px}.ex-hpr{font-size:22px}.ex-goal{font-size:17px}.ex-nova img{width:76px;height:76px}.ex-nova p{font-size:17px}.ex-h{font-size:22px}
  .ex-card .top img{width:84px;height:84px}.ex-card b{font-size:24px}.ex-card .scene{height:80px}.ex-card>small{font-size:16px}.ex-gobtn{font-size:22px}.ex-mini{width:min(200px,100%)}.ex-keys{font-size:15px}}
@@ -142,6 +142,12 @@
  .ex-stick:not(.on){right:auto;left:22px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  .ex-slh{display:block;position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;font:800 15px var(--k-ui,Kanit);color:var(--ink,#120a10);background:linear-gradient(#fff6b8,#ffd466 55%,#ffa83a);border:3px solid var(--ink,#120a10);border-radius:12px;box-shadow:3px 3px 0 var(--ink,#120a10);padding:3px 10px 5px;transform:rotate(1.5deg)}
  .exv.near .ex-slh{display:none}
+ /* TUM 21 Dec (IMG_3774): a real slash button bottom-right that is never covered: when the near-sheet slides up, the button sits above it */
+ .ex-slb{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:11;width:78px;height:78px;padding:0;border-radius:50%;border:4px solid var(--ink,#120a10);background:radial-gradient(circle at 50% 35%,#fff6b8,#ffd466 55%,#ffa83a);box-shadow:4px 4px 0 var(--ink,#120a10);color:var(--ink,#120a10);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:bottom .2s}
+ .ex-slb i{font:400 32px/1 var(--k-ui,Kanit);font-style:normal}.ex-slb b{font:800 15px/1.05 var(--k-ui,Kanit)}
+ .ex-slb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink,#120a10)}
+ .exv.near .ex-slb{bottom:calc(8px + var(--psh,0px) + 12px + env(safe-area-inset-bottom,0px));animation:exSlbN .9s ease-in-out infinite}
+ body:has(.exd) .ex-slb{display:none}
  .ex-psheet{display:block;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:10;transform:translateY(140%);transition:transform .2s}.ex-psheet.on{transform:none}
  .ex-ps{display:flex;gap:10px;align-items:center;padding:10px 12px;border-width:3px!important;box-shadow:4px 4px 0 var(--ink)!important;transform:rotate(-1deg)}
  .ex-ps img{width:64px;height:64px;object-fit:contain;background:radial-gradient(#5a1a28,#2a0c14);border:3px solid var(--ink);border-radius:10px;flex:none}.ex-ps .pi{width:56px;height:56px;font-size:28px;border-width:3px}
@@ -388,3 +394,5 @@
 .ex-wing .ex-h:has(+.ex-goal){color:var(--gold,#ffd34d)}
 @media (max-aspect-ratio:21/20){.ex-pgl{margin:2px -4px 0;padding:3px 9px;border:3px solid var(--ink,#0b0716);border-radius:9px;background:linear-gradient(180deg,#ffd76a,#ffae2b 60%,#f59a14);color:#1a0f02;font-weight:800;box-shadow:3px 3px 0 #9a5a10}.ex-pgl b{color:#7a1020}.ex-pgl small{color:#4a2a08;font-weight:700}}
 @media (prefers-reduced-motion:reduce){.ex-goal>div:first-child::after{animation:none}}
+
+@keyframes exSlbN{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
