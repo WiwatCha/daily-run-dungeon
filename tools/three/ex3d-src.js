@@ -210,7 +210,9 @@ export function mount(host,O){
  const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old)host.remove(old);host.add(c)});
  function boulder(mx,my,sz,seed){const r=rnd(seed),g=new IcosahedronGeometry(sz/2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.75+r()*.45;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();
   const m=new Mesh(g,rockM);m.castShadow=m.receiveShadow=true;m.position.set(wx(mx),hAt(mx,my)+sz*.12,wz(my));props3.add(m);
-  if(M.rock)swapIn(props3,m,M.rock,c=>{const k=sz/100;c.scale.set(k*(.9+r()*.25),k*(.8+r()*.3),k*(.9+r()*.25));c.rotation.y=r()*6.28;c.position.set(wx(mx),hAt(mx,my)-sz*.08,wz(my))});return m}
+  /* TUM 22 Dec: Poly Haven rocks a-d (CC0, colour matched) mixed so they read as one natural family; falls back to the Blender rock */
+   const RK=['rock_a','rock_b','rock_c','rock_d'].filter(k=>M[k]),rk=RK.length?M[RK[Math.floor(r()*RK.length*.999)]]:M.rock;
+   if(rk)swapIn(props3,m,rk,c=>{const k=sz/100;c.scale.set(k*(.9+r()*.25),k*(.8+r()*.3),k*(.9+r()*.25));c.rotation.y=r()*6.28;c.position.set(wx(mx),hAt(mx,my)-sz*.08,wz(my))});return m}
  /* the fortress, built from blocks: keep, four spiked towers, battlements, glowing red windows, two lava falls */
  function fortress(mx,my){const G=new Group(),y0=hAt(mx,my);const box=(w,h,d,x,y,z,m)=>{const b=new Mesh(new BoxGeometry(w,h,d),m||metalM);b.position.set(x,y+h/2,z);b.castShadow=b.receiveShadow=true;G.add(b);return b};
   box(300,70,150,0,0,0,trimM);box(240,170,120,0,60,-10);box(150,90,90,0,220,-20);
@@ -244,14 +246,18 @@ export function mount(host,O){
   for(let i=0;i<12;i++){if(i===0||i===11)continue;const a=i/12*6.28+Math.PI/2+.26,b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(Math.cos(a)*58,64,Math.sin(a)*58);b.castShadow=true;G.add(b)}
   const door=new Group();door.position.set(Math.cos(Math.PI/2-.26)*58,0,Math.sin(Math.PI/2-.26)*58);for(let k=0;k<3;k++){const b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(-k*15,64,k*4);door.add(b)}G.add(door);
   const gl=glow('#ffd466',170);gl.position.y=60;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={door};props3.add(G);return G}
+ /* ancient ruin (TUM 22 Dec): weathered statue model (Poly Haven gothic_statue, CC0), leaning a little, sunk into the rock */
+ function ruin(mx,my,sz,seed){if(!M.ruin)return;const r=rnd(seed),g=new Group();g.position.set(wx(mx),hAt(mx,my)-sz*.05,wz(my));props3.add(g);
+  glb(M.ruin,sc=>{const c=sc.clone(),k=sz/100;c.scale.setScalar(k);c.rotation.set((r()-.5)*.16,r()*6.28,(r()-.5)*.16);g.add(c)});return g}
  /* rest camp: stone fire ring, flickering fire, a small survival tent */
  const flameT=canvasTex(64,128,(g,w,h)=>{const gr=g.createRadialGradient(32,96,2,32,80,60);gr.addColorStop(0,'rgba(255,250,210,1)');gr.addColorStop(.25,'rgba(255,200,80,.95)');gr.addColorStop(.55,'rgba(255,90,20,.6)');gr.addColorStop(1,'rgba(160,20,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(32,4);g.quadraticCurveTo(64,80,32,124);g.quadraticCurveTo(0,80,32,4);g.fill()});
- function camp(mx,my){const G=new Group(),y0=hAt(mx,my),r=rnd(Math.round(mx+my));for(let i=0;i<9;i++){const a=i/9*6.28,st=new Mesh(new IcosahedronGeometry(9,0),rockM2);st.position.set(Math.cos(a)*30,4,Math.sin(a)*30);st.scale.y=.7;st.castShadow=true;G.add(st)}
-  for(let i=0;i<3;i++){const l=new Mesh(new CylinderGeometry(4,4,46,5),toon('#5a3418'));l.rotation.z=Math.PI/2;l.rotation.y=i*1.05;l.position.y=6;G.add(l)}
+ function camp(mx,my){const G=new Group(),y0=hAt(mx,my),r=rnd(Math.round(mx+my));const ring=new Group();G.add(ring);for(let i=0;i<9;i++){const a=i/9*6.28,st=new Mesh(new IcosahedronGeometry(9,0),rockM2);st.position.set(Math.cos(a)*30,4,Math.sin(a)*30);st.scale.y=.7;st.castShadow=true;ring.add(st)}
+  for(let i=0;i<3;i++){const l=new Mesh(new CylinderGeometry(4,4,46,5),toon('#5a3418'));l.rotation.z=Math.PI/2;l.rotation.y=i*1.05;l.position.y=6;ring.add(l)}
+  /* TUM 22 Dec: stone fire pit model (Poly Haven, CC0) replaces the code-built ring */if(M.firepit)swapIn(G,ring,M.firepit,c=>{c.scale.setScalar(.85);c.rotation.y=r()*6.28;c.position.y=-1})
   const fl=[];for(let i=0;i<3;i++){const f=new Sprite(new SpriteMaterial({map:flameT,transparent:true,depthWrite:false,blending:AdditiveBlending}));f.position.set((i-1)*8,26,0);G.add(f);fl.push(f)}
   const tent=new Mesh(new ConeGeometry(48,64,4),toon('#6a4232'));tent.position.set(-78,32,-30);tent.rotation.y=.6;tent.castShadow=true;G.add(tent);
   const gl=glow('#ffb040',140);gl.position.y=24;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={fl};props3.add(G);return G}
- function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5)});
+ function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5);else if(p.k==='ruin')ruin(p.x,p.y,p.s,i*19+11)});
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-220-r()*240:side===1?WS[0]+220+r()*240:t*WS[0],my=side===2?-220-r()*200:200+t*(WS[1]-200);spire(mx,my,380+r()*320,500+i)}}
  /* ---- fire walls ---- */
@@ -300,6 +306,7 @@ export function mount(host,O){
   if(o.t==='crew'){a.mdl=cage(o.x,o.y);a.blob=blob(120)}
   if(o.t==='rift'){a.mdl=portal(o.x,o.y)}
   if(o.t==='core'){a.mdl=coreCrystal(o.x,o.y)}
+  /* models made before the height map finished loading sat at y=0 (under raised rock): keep their offset and re-seat them every frame (22 Dec) */if(a.mdl)a.mdl.userData.dy=a.mdl.position.y-hAt(o.x,o.y);
   if(o.t==='boss'){const s=ui(new Sprite(new SpriteMaterial({transparent:true,depthTest:false})));s.scale.set(110,110,1);s.renderOrder=25;a.ic=s;a.g.add(s);a.face='';const l=ui(new Sprite(new SpriteMaterial({map:icon('lock'),transparent:true,depthTest:false})));l.scale.set(48,48,1);l.renderOrder=26;l.position.set(42,-38,0);a.lk=l;a.g.add(l)}
   if(['fight','elite','gate'].includes(o.t)){const b=ui(new Sprite(new SpriteMaterial({transparent:true,depthTest:false})));b.scale.set(52,52,1);b.renderOrder=24;a.bd=b;a.g.add(b)}
   return a}
@@ -404,7 +411,7 @@ export function mount(host,O){
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.position.set(wx(H.x),alt+100+Math.sin(T*6)*5,wz(H.y)+20);
   /* actors */const seenIds={};
-  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;const gy=hAt(o.x,o.y),vis=!o.hide;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
+  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.m.scale.set(a.w,a.w*ar,1);a.hh=a.w*ar})}
     const hh=a.hh||a.w,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.x=Math.abs(a.m.scale.x)*(o.fl?-1:1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));

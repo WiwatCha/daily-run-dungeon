@@ -16,15 +16,19 @@ const EX3_LAVA=(()=>{try{const q=new URLSearchParams(location.search).get('lava'
 /* ?ex3m=0 = old code-built fortress/rocks (item 8 compare) */
 const EX3_MOD=!/[?&]ex3m=0/.test(location.search);
 const EX3_DET=!/[?&]ex3t=0/.test(location.search);
-const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',lavaDist:'art/maps/ignis3d/lavadist.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb',crystal_p:'art/models/ignis/crystal_p.glb',crystal_o:'art/models/ignis/crystal_o.glb',spire:'art/models/ignis/spire.glb'},rock:'art/maps/ignis3d/rock.webp',lava:'art/maps/ignis3d/lava.webp',fortress:[540,240],
+const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',lavaDist:'art/maps/ignis3d/lavadist.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb',crystal_p:'art/models/ignis/crystal_p.glb',crystal_o:'art/models/ignis/crystal_o.glb',spire:'art/models/ignis/spire.glb',
+  /* TUM 22 Dec picks (Poly Haven, CC0): rocks a-d mixed, ancient statue ruins, stone fire pit for the rest camp */
+  rock_a:'art/models/ignis/rock_a.glb',rock_b:'art/models/ignis/rock_b.glb',rock_c:'art/models/ignis/rock_c.glb',rock_d:'art/models/ignis/rock_d.glb',ruin:'art/models/ignis/ruin_statue.glb',firepit:'art/models/ignis/camp_firepit.glb'},rock:'art/maps/ignis3d/rock.webp',lava:'art/maps/ignis3d/lava.webp',fortress:[540,240],
  props:[['spire',448,365,150],['spire',860,404,140],['spire',232,393,128],['spire',316,456,70],['spire',48,731,300],['spire',1025,679,160],
   ['crystal',997,948,300,'p'],['crystal',839,850,120,'o'],['crystal',897,813,70,'p'],['crystal',1035,1016,60,'p'],['crystal',1005,1144,95,'o'],['crystal',1053,1139,62,'o'],
   ['crystal',32,1448,250,'p'],['crystal',1008,1441,215,'p'],['crystal',88,1409,150,'o'],['crystal',146,1392,70,'p'],['crystal',78,1476,75,'o'],
   ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p'],
   /* 22 Dec bigger map: extra rocks/crystals/spires on bare rock plates (picked off hlg.png: not lava, away from spots, bubbles and walls) */
-  ['rock',47,307,88],['spire',127,1801,96],['crystal',689,1003,107,'o'],['crystal',267,216,91,'o'],['spire',922,289,121],['crystal',982,165,106,'o'],['spire',649,1898,126],['rock',94,429,80],['crystal',204,951,63,'o'],['crystal',80,962,83,'p'],['rock',413,1016,88],['crystal',41,567,101,'p'],['crystal',1010,375,110,'o'],['rock',418,1545,66],['crystal',329,577,64,'p'],['rock',282,1896,82],['crystal',549,1713,109,'p'],['crystal',444,1350,118,'p'],['crystal',510,898,58,'o'],['rock',317,1670,76],['spire',781,1892,98],['rock',48,151,90]].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+  ['rock',47,307,88],['ruin',127,1801,150],['crystal',689,1003,107,'o'],['crystal',267,216,91,'o'],['ruin',922,289,160],['crystal',982,165,106,'o'],['spire',649,1898,126],['rock',94,429,80],['ruin',204,951,130],['crystal',80,962,83,'p'],['rock',413,1016,88],['crystal',41,567,101,'p'],['crystal',1010,375,110,'o'],['rock',418,1545,66],['crystal',329,577,64,'p'],['rock',282,1896,82],['crystal',549,1713,109,'p'],['crystal',444,1350,118,'p'],['crystal',510,898,58,'o'],['rock',317,1670,76],['spire',781,1892,98],['rock',48,151,90]].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
 /* positions follow the map scale (EXW.ignis.ms); prop sizes stay, so the world feels roomier */
-{const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k}
+{const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k;
+ /* rocks come in natural clusters: one big rock with 2-4 small ones around it (TUM 22 Dec: mixed, blended, natural) */
+ let z=7;const rr=()=>(z=(z*16807)%2147483647)/2147483647;C.props.filter(p=>p.k==='rock').forEach(p=>{p.s=Math.round(p.s*1.5);const n=2+(rr()*3|0);for(let i=0;i<n;i++){const a=rr()*6.28,d=p.s*(.45+rr()*.35);C.props.push({k:'rock',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.8,s:p.s*(.18+rr()*.3),sat:1})}})}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
 const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
@@ -36,7 +40,7 @@ function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=nul
    a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
 const EX3SOL={k:'',c:[]};
 function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
- if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:.38);
+ if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:.38);
    x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
  for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
  const f=C.fortress;if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){

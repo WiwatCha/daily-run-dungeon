@@ -12,7 +12,7 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://127.0.0.1:${srv.address().port}/index.html`;
 const browser=await pw.chromium.launch({headless:true,args:['--mute-audio','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const SIZES=[{k:'pc',w:1920,h:1080,dpr:1},{k:'iphone',w:390,h:844,mobile:true,dpr:3},{k:'android',w:360,h:800,mobile:true,dpr:3},{k:'land',w:844,h:390,mobile:true,dpr:2}];
-const SPOTS={crew:'crew',start:[540,1700],mid:[380,1150],fort:[700,540],rift:[260,900],lava:[170,1550]};
+const SPOTS={crew:'crew',start:[540,1700],mid:[380,1150],fort:[700,540],rift:[260,900],lava:[170,1550],rocks:[413,1110],rest:'rest',ruin:[922,400]};
 const only=(arg('--only')||'pc,iphone').split(','),spots=(arg('--spots')||'start,mid,fort').split(','),modes=(arg('--modes')||'3d,2d').split(',');
 for(const S of SIZES.filter(s=>only.includes(s.k)))for(const m of modes){
  const ctx=await browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleFactor:S.dpr,isMobile:!!S.mobile,hasTouch:!!S.mobile});const page=await ctx.newPage();
