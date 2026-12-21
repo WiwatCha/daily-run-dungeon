@@ -13,8 +13,8 @@ let pref=QS.get('voy');try{if(pref!=null)sessionStorage.setItem('drf-voy',pref);
 const V=window.VOY={on:pref!=='0',err:0};
 const R=(a,b)=>a+Math.random()*(b-a),cl=(a,b,v)=>v<a?a:v>b?b:v,sm=(a,b,t)=>{t=cl(0,1,(t-a)/(b-a));return t*t*(3-2*t)};
 function lite(){try{return document.documentElement.classList.contains('low')||(parent!==window&&parent.LOW)}catch(e){return false}}
-const SUB={fire:['fire_crater','fire_forge','fire_ruins'],wind:['wind_canyon','wind_village','wind_towers'],thunder:['thunder_city','thunder_plain','thunder_spires'],earth:['earth_chasm','earth_jungle','earth_coast']};
-const NAME={fire_crater:'ปล่องลาวา',fire_forge:'โรงหลอม',fire_ruins:'ซากเมือง',wind_canyon:'หุบเขาลม',wind_village:'หมู่บ้านลม',wind_towers:'หอคอยลม',thunder_city:'เมืองสายฟ้า',thunder_plain:'ทุ่งฟ้าผ่า',thunder_spires:'ยอดสายฟ้า',earth_chasm:'เหวผืนดิน',earth_jungle:'ป่าดึกดำบรรพ์',earth_coast:'ชายฝั่ง'};
+const SUB={fire:['fire_crater','fire_forge','fire_lava_sea','fire_ruins','fire_obsidian','fire_night'],wind:['wind_canyon','wind_village','wind_towers'],thunder:['thunder_city','thunder_plain','thunder_spires'],earth:['earth_chasm','earth_jungle','earth_coast']};
+const NAME={fire_crater:'ปล่องลาวา',fire_forge:'โรงหลอม',fire_ruins:'ซากเมือง',fire_lava_sea:'ทะเลลาวา',fire_obsidian:'ป่าหินออบซิเดียน',fire_night:'ด้านมืด',wind_canyon:'หุบเขาลม',wind_village:'หมู่บ้านลม',wind_towers:'หอคอยลม',thunder_city:'เมืองสายฟ้า',thunder_plain:'ทุ่งฟ้าผ่า',thunder_spires:'ยอดสายฟ้า',earth_chasm:'เหวผืนดิน',earth_jungle:'ป่าดึกดำบรรพ์',earth_coast:'ชายฝั่ง'};
 /* tint of space + horizon glow per planet */
 const TINT={fire:{sky:'#120406',n1:'rgba(150,40,20,.32)',n2:'rgba(90,20,60,.28)',limb:[255,150,90]},wind:{sky:'#03100f',n1:'rgba(20,140,130,.3)',n2:'rgba(40,80,160,.28)',limb:[150,255,220]},thunder:{sky:'#080414',n1:'rgba(110,40,190,.32)',n2:'rgba(40,90,190,.28)',limb:[190,160,255]},earth:{sky:'#0c0a04',n1:'rgba(150,110,40,.3)',n2:'rgba(60,110,40,.26)',limb:[255,220,150]}};
 let base='',K='fire',img={},sky=null,skyW=0,skyH=0,feather={},cur=null,zi=0;
@@ -27,7 +27,7 @@ V.init=function(o){try{base=o.base||'../../art/';K=SUB[o.bgk]?o.bgk:'fire';const
  for(const p of PROPS)if(p.img)im(p.img);V.ready=true}catch(e){V.on=false}};
 /* background props. art/space/* arrive from the Z-Image batch; until a file loads the prop is skipped */
 const PROPS=[
- {id:'wreck',img:'warp/junk_2.webp',h:.42,sp:.5,rot:.15,a:.7,w:3},
+ {id:'wreck',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
  {id:'sat',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
  {id:'junk',img:'warp/junk_1.webp',h:.14,sp:1.1,rot:.8,a:.85,w:2},
  {id:'saucer',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
@@ -37,6 +37,13 @@ const PROPS=[
  {id:'durian',img:'space/p_durian_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1},
  {id:'fish',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
  {id:'selfie',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
+/* fire planet seen from orbit, drawn in code: black crust, ash patches, lava streams wandering in random directions (no centre, no rays) */
+let PTEX=null;function planetTex(){if(PTEX)return PTEX;const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#1a1210';x.fillRect(0,0,N,N);
+ for(let i=0;i<70;i++){const px=Math.random()*N,py=Math.random()*N,r=R(20,80),g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,Math.random()<.5?'rgba(60,44,40,.55)':'rgba(8,6,6,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)}
+ x.lineCap='round';x.lineJoin='round';for(let i=0;i<34;i++){let px=Math.random()*N,py=Math.random()*N,a=Math.random()*6.28;const pts=[[px,py]];for(let k=0;k<14;k++){a+=R(-.7,.7);px+=Math.cos(a)*R(10,22);py+=Math.sin(a)*R(10,22);pts.push([px,py])}
+  for(const [lw,col] of[[9,'rgba(255,90,30,.18)'],[4.5,'rgba(255,120,40,.55)'],[1.6,'rgba(255,220,140,.95)']]){x.strokeStyle=col;x.lineWidth=lw*R(.6,1.2);for(const ox of[-N,0,N])for(const oy of[-N,0,N]){x.beginPath();pts.forEach(([a1,b1],j)=>j?x.lineTo(a1+ox,b1+oy):x.moveTo(a1+ox,b1+oy));x.stroke()}}}
+ for(let i=0;i<26;i++){const px=Math.random()*N,py=Math.random()*N,r=R(5,16);x.fillStyle='rgba(0,0,0,.5)';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle='rgba(120,90,80,.5)';x.lineWidth=1.5;x.beginPath();x.arc(px-1,py-1,r,3.4,5.6);x.stroke()}
+ return PTEX=c}
 function makeSky(w,h){const c=document.createElement('canvas');c.width=w;c.height=h*2;const x=c.getContext('2d'),T=TINT[K]||TINT.fire;x.fillStyle=T.sky;x.fillRect(0,0,w,h*2);
  for(let i=0;i<12;i++){const cx=Math.random()*w,cy=Math.random()*h*2,r=R(120,360);for(const dy of[-h*2,0,h*2]){const g=x.createRadialGradient(cx,cy+dy,0,cx,cy+dy,r);g.addColorStop(0,i%2?T.n1:T.n2);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy+dy-r,r*2,r*2)}}
  const n=w*h/1300;for(let i=0;i<n;i++){const a=Math.random();x.fillStyle=`rgba(255,${230+Math.random()*25|0},${210+Math.random()*45|0},${.25+a*.7})`;const s=a>.97?2.4:a>.85?1.6:1;x.fillRect(Math.random()*w,Math.random()*h*2,s,s)}return c}
@@ -79,8 +86,8 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  let mx=0,my=0,ms=0;if(C.hr){const h2=C.hr.t;mx=fx+fw*cl(.2,.8,o.ex01==null?.5:o.ex01)-fw*.25*sm(.8,2.4,h2);my=fy+fh*Math.max(.1,(o.ey01==null?.3:o.ey01)-.42)-fh*.02;ms=fw*(.3+.06*sm(0,.6,h2));const m=im('warp/lava_2.webp');if(ok(m)){g.globalAlpha=1-sm(1.9,2.4,h2);const sh=h2>.55&&h2<.8?Math.sin(h2*90)*6:0;g.save();g.translate(mx+sh,my);g.rotate(h2*.15);g.drawImage(m,-ms/2,-ms/2,ms,ms);g.restore();g.globalAlpha=1}
   if(h2>.5&&h2<1.1){const k=1-(h2-.5)/.6,r=ms*.7*(1.3-k*.3),gr=g.createRadialGradient(mx,my,0,mx,my,r);gr.addColorStop(0,`rgba(255,240,200,${k})`);gr.addColorStop(.4,`rgba(255,150,70,${k*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(mx-r,my-r,r*2,r*2)}}
  /* planet: horizon low in the field when high, rises off the top as we dive */
- const pr=Math.max(fw,fh)*2.2,pb=bottom+pr-fh*.28,pcy=pb-low*(fh*1.45),pt=im('bg/'+K+'.webp');
- if(alt>.02&&ok(pt)){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th);g.globalAlpha=1;g.rotate(-off*.00012);
+ const pr=Math.max(fw,fh)*2.2,pb=bottom+pr-fh*.28,pcy=pb-low*(fh*1.45),pt=K==='fire'?planetTex():im('bg/'+K+'.webp');
+ if(alt>.02&&(pt.getContext||ok(pt))){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);if(pt.getContext){if(!C.pat||C.patG!==g){C.pat=g.createPattern(pt,'repeat');C.patG=g}const sc=pr*.32/512;if(C.pat.setTransform)C.pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0]));g.fillStyle=C.pat;g.globalAlpha=.8;g.fillRect(-pr,-pr,pr*2,pr*2)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}g.globalAlpha=1;g.rotate(-off*.00012);
   const ng=g.createLinearGradient(-pr,0,pr,0);ng.addColorStop(0,'rgba(3,2,10,.7)');ng.addColorStop(.5,'rgba(3,2,10,.4)');ng.addColorStop(1,'rgba(3,2,10,.25)');g.fillStyle=ng;g.fillRect(-pr,-pr,pr*2,pr*2);g.restore();
   const L=(TINT[K]||TINT.fire).limb;for(let i=0;i<5;i++){g.strokeStyle=`rgba(${L[0]},${L[1]+i*12>255?255:L[1]+i*12},${L[2]},${(.2-i*.035)*alt})`;g.lineWidth=3+i*5;g.beginPath();g.arc(cx,pcy,pr+i*3,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
  /* low pass: the place painting fades in over the field, sliding with the cruise */
@@ -104,5 +111,5 @@ function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const av=PROPS.filter(p=>ok(img[p
  const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
  const mxy=d.moon?{mx:fx+fw*R(.35,.65),my:y}:{};if(d.moon){/* the trike crosses the moon: slow, level path through its centre */}
  C.props.push({...mxy,d,t:0,life,x:x0,y,vx:(x1-x0)/life*d.sp*1.4,vy:R(-6,10),r0:R(-.2,.2)*d.rot,vr:R(-.12,.12)*d.rot,s:R(.85,1.15),fl,par:.15})}
-V._test={C,spawnProp,PROPS};
+V._test={C,spawnProp,PROPS,zone(i){zi=i%C.zones.length;cur=C.zones[zi]}};
 })();
