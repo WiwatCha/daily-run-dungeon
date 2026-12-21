@@ -149,7 +149,7 @@ export function mount(host,O){
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-60-r()*140:side===1?WS[0]+60+r()*140:t*WS[0],my=side===2?-80-r()*160:200+t*(WS[1]-200);spire(mx,my,220+r()*260,500+i)}}
  /* ---- fire walls ---- */
  const walls=(O.walls||[]).map(wy=>{const m=new Mesh(new PlaneGeometry(WS[0]+240,150,1,1),new ShaderMaterial({uniforms:{uT:U.uT,uOpen:{value:0}},vertexShader:FIRE_V,fragmentShader:FIRE_F,transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide}));
-  m.position.set(0,75+4,wz(wy));S.add(m);const l=new Sprite(new SpriteMaterial({depthTest:false,transparent:true}));l.renderOrder=20;S.add(l);
+  m.position.set(0,75+4,wz(wy));S.add(m);const l=new Sprite(new SpriteMaterial({depthTest:false,transparent:true,sizeAttenuation:false}));/* fixed size on screen: never huge near the camera */l.renderOrder=20;S.add(l);
   return{m,l,wy,op:0,key:''}});
  /* ---- embers ---- */
  const NE=low?0:phone?140:260,eg=new BufferGeometry(),ep=new Float32Array(NE*3),ev=new Float32Array(NE);const er=rnd(5);for(let i=0;i<NE;i++){ep[i*3]=(er()-.5)*1200;ep[i*3+1]=er()*400;ep[i*3+2]=(er()-.5)*1200;ev[i]=20+er()*45}
@@ -197,7 +197,7 @@ export function mount(host,O){
   hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
   heroLight.position.set(wx(H.x),alt+50,wz(H.y)+40);heroLight.intensity=low?0:(H.dash?3.4:2.2);
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
-  hero.you.visible=!!H.you;hero.you.position.set(wx(H.x),alt+70+Math.sin(T*6)*5,wz(H.y)+40);
+  hero.you.visible=!!H.you;hero.you.position.set(wx(H.x),alt+100+Math.sin(T*6)*5,wz(H.y)+20);
   /* actors */const seenIds={};
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;const gy=hAt(o.x,o.y),vis=!o.hide;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.m.scale.set(a.w,a.w*ar,1);a.hh=a.w*ar})}
@@ -215,11 +215,12 @@ export function mount(host,O){
   for(const id in act)if(!seenIds[id])act[id].g.visible=false;
   /* walls */walls.forEach((w,i)=>{const open=st.walls&&st.walls[i]&&st.walls[i].open;w.op+=((open?1:0)-w.op)*Math.min(1,dt*1.5);w.m.material.uniforms.uOpen.value=w.op;w.m.visible=w.op<.98;
    w.m.position.y=hAt(H.x,w.wy)*.3+70;
-   const lab=st.walls&&st.walls[i]&&st.walls[i].label||'';if(lab!==w.key){w.key=lab;if(lab){const t=labelTex(lab,['#5a1420','#2a0a10']);w.l.material.map=t;w.l.material.needsUpdate=true;w.l.scale.set(t.userData.a*34,34,1)}}
-   w.l.visible=!!lab&&w.op<.5;w.l.position.set(wx(Math.max(260,Math.min(WS[0]-260,H.x))),150,wz(w.wy))});
+   const lab=st.walls&&st.walls[i]&&st.walls[i].label||'';if(lab!==w.key){w.key=lab;if(lab){const t=labelTex(lab,['#5a1420','#2a0a10']);w.l.material.map=t;w.l.material.needsUpdate=true;{const k=phone?.05:.042;w.l.scale.set(t.userData.a*k,k,1)}}}
+   w.l.visible=!!lab&&w.op<.5;w.l.position.set(CAM.fx,150,wz(w.wy))});
   /* embers drift up around the hero */if(NE){const p=eg.attributes.position;for(let i=0;i<NE;i++){let y=p.getY(i)+ev[i]*dt;if(y>420)y=0;p.setY(i,y)}p.needsUpdate=true;embers.position.set(wx(H.x),hy,wz(H.y))}
   /* camera: follow with lag, small yaw from sideways speed, FOV kick on dash; phone keeps the hero in the band between the top bar and the bottom sheet */
-  const tx=wx(H.x),tz=wz(H.y)-(phone?40:70);if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
+  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?330:250,ez=fh>fw?300:380;
+  const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(tx-CAM.fx)*k;CAM.fz+=(tz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
   CAM.yaw+=(Math.max(-.16,Math.min(.16,-CAM.vx*.0009))-CAM.yaw)*Math.min(1,dt*2.5);
   const fovT=(phone?46:38)+(H.dash?7:0);cam.fov+=(fovT-cam.fov)*Math.min(1,dt*6);
