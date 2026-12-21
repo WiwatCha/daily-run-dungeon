@@ -19,8 +19,8 @@ for(const S of SIZES.filter(s=>only.includes(s.k)))for(const m of modes){
  page.on('pageerror',e=>console.log('ERR',S.k,m,e.message));page.on('console',c=>{if(/ex3d|tfx|error/i.test(c.text()))console.log('LOG',c.text())});
  await toExplore(page,BASE+(m==='3d'?'?ex3d=1&three=1':'?ex3d=0'));
  if(m==='3d')await page.waitForFunction(()=>!document.querySelector('.ex3-boot')&&document.querySelector('.ex3-cv'),null,{timeout:60000}).catch(()=>console.log('3d not ready',S.k));
- for(const sp of spots){await page.evaluate(p=>{const x=window.__S().run.ex;if(typeof p==='string'){const o=x.o.find(o=>o.t===p);p=[o.x,o.y+170]}x.p=[p[0],p[1]];x.gr=999;if(p[1]<1250)x.o.forEach(o=>{if(o.seal)o.done=1});x.o.forEach(o=>{if(['fight','elite','gate'].includes(o.t)&&Math.hypot(o.x-p[0],o.y-p[1])<300){o.x=o.x<540?o.x-260:o.x+260;o.hx=o.x;o.hy=o.y}});/* reveal fog around */},SPOTS[sp]);await page.waitForTimeout(2500);
-  await page.screenshot({path:path.join(OUT,`ex3d-${S.k}-${sp}-${m}.jpg`),type:'jpeg',quality:82});console.log('shot',S.k,sp,m)}
+ for(const sp of spots){await page.evaluate(p=>{const x=window.__S().run.ex;if(typeof p==='string'){const o=x.o.find(o=>o.t===p);p=[o.x,o.y+170]}x.p=[p[0],p[1]];x.gr=999;if(p[1]<1250)x.o.forEach(o=>{if(o.seal)o.done=1});x.o.forEach(o=>{if(['fight','elite','gate'].includes(o.t)&&Math.hypot(o.x-p[0],o.y-p[1])<300){o.x=o.x<540?o.x-260:o.x+260;o.hx=o.x;o.hy=o.y}});/* reveal fog around */},SPOTS[sp]);if(arg('--key')){await page.waitForTimeout(800);for(const k of arg('--key').split('+'))await page.keyboard.down(k);await page.waitForTimeout(350);for(const k of arg('--key').split('+'))await page.keyboard.up(k)}await page.waitForTimeout(2500);
+  await page.screenshot({path:path.join(OUT,`ex3d-${S.k}-${sp}-${m}${arg('--key')?'-'+arg('--key'):''}.jpg`),type:'jpeg',quality:82});console.log('shot',S.k,sp,m)}
  if(FPS){const f=await page.evaluate(()=>new Promise(r=>{let n=0;const t0=performance.now();const k=()=>{n++;if(performance.now()-t0<4000)requestAnimationFrame(k);else r(n/((performance.now()-t0)/1000))};requestAnimationFrame(k)}));console.log('FPS',S.k,m,f.toFixed(1))}
  await ctx.close()}
 await browser.close();srv.close();

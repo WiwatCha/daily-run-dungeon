@@ -206,7 +206,7 @@ export function mount(host,O){
  function camp(mx,my){const G=new Group(),y0=hAt(mx,my),r=rnd(Math.round(mx+my));for(let i=0;i<9;i++){const a=i/9*6.28,st=new Mesh(new IcosahedronGeometry(9,0),rockM2);st.position.set(Math.cos(a)*30,4,Math.sin(a)*30);st.scale.y=.7;st.castShadow=true;G.add(st)}
   for(let i=0;i<3;i++){const l=new Mesh(new CylinderGeometry(4,4,46,5),toon('#5a3418'));l.rotation.z=Math.PI/2;l.rotation.y=i*1.05;l.position.y=6;G.add(l)}
   const fl=[];for(let i=0;i<3;i++){const f=new Sprite(new SpriteMaterial({map:flameT,transparent:true,depthWrite:false,blending:AdditiveBlending}));f.position.set((i-1)*8,26,0);G.add(f);fl.push(f)}
-  const tent=new Mesh(new ConeGeometry(48,64,4),toon('#3e6a58'));tent.position.set(-78,32,-30);tent.rotation.y=.6;tent.castShadow=true;G.add(tent);
+  const tent=new Mesh(new ConeGeometry(48,64,4),toon('#6a4232'));tent.position.set(-78,32,-30);tent.rotation.y=.6;tent.castShadow=true;G.add(tent);
   const gl=glow('#ffb040',140);gl.position.y=24;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={fl};props3.add(G);return G}
  function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5)});
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
@@ -228,7 +228,7 @@ export function mount(host,O){
  /* ---- actors ---- */
  const blobT=BLOB(),bubT=BUBBLE(),cresT=CRES(),o2T=O2T(),bubGeo=new SphereGeometry(27,28,18);
  const blob=s=>{const m=new Mesh(new PlaneGeometry(s,s*.6),new MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;S.add(m);return m};
- const hero={g:new Group(),src:''};{const m=new Mesh(new PlaneGeometry(215,215),actorMat(.35));m.castShadow=true;hero.m=m;hero.g.add(m);m.rotation.x=-Math.PI/2;
+ const hero={g:new Group(),src:''};{const m=new Mesh(new PlaneGeometry(215,215),actorMat(.35));m.castShadow=true;hero.m=m;S.add(m);m.rotation.x=-Math.PI/2;
   const cr=new Mesh(new PlaneGeometry(270,270),new MeshBasicMaterial({map:cresT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));cr.rotation.x=-Math.PI/2;cr.position.y=-4;hero.cr=cr;hero.g.add(cr);
   hero.blob=blob(120);S.add(hero.g);
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;S.add(you)}
@@ -299,7 +299,9 @@ export function mount(host,O){
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
   if(H.src!==hero.src){hero.src=H.src;tex(H.src,t=>{if(hero.src===H.src){hero.m.material.map=t;hero.m.material.normalMap=heroNm(H.src);hero.m.material.needsUpdate=true}})}
   const bob=Math.sin(T*3.1)*5,alt=hy+62+bob+(H.dash?10:0);hero.g.position.set(wx(H.x),alt,wz(H.y));
-  hero.m.rotation.set(-Math.PI/2+.28,0,0);hero.g.rotation.set(0,-(H.ang||0),0);/* nose lifted toward the camera a little */
+  /* TUM 21 Dec: flying toward the camera looked squashed (sprite lay flat and tipped away). Now the top-down sprite spins in its own plane to the heading
+     and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
+  hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-(H.ang||0));
   hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
   heroLight.position.set(wx(H.x),alt+50,wz(H.y)+40);heroLight.intensity=low?0:(H.dash?3.4:2.2);
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
