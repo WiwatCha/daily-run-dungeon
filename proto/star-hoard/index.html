@@ -479,12 +479,14 @@ const FAR=()=>IM.B.naturalWidth?IM.B.naturalWidth/IM.B.naturalHeight:1.2;
 const CRAB={L:[{c:2,pv:[.21,.51],sg:1,a:.2,ph:0},{c:4,pv:[.8,.5],sg:-1,a:.2,ph:2},{c:0},{c:1,pv:[.39,.57],sg:1,a:.26,ph:1,f:1},{c:3,pv:[.63,.58],sg:-1,a:.26,ph:3,f:1}],im:null,cv:null};
 function crabRig(){if(LV.foe!=='crab')return null;if(!CRAB.im){CRAB.im=new Image();CRAB.im.src=AROOT+'rig/crab_layers.webp'}const im=CRAB.im;if(!im.complete||!im.naturalWidth)return null;
  const N=448,PD=64;if(!CRAB.cv){CRAB.cv=document.createElement('canvas');CRAB.cv.width=CRAB.cv.height=N+2*PD}const cv=CRAB.cv,c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+ /* ?lit=1: the same rig drawn again from the normal-map sheet (cells 384) into CRAB.ncv, so lit.js can light the crab */
+ if(LIT.on&&!CRAB.nim){CRAB.nim=new Image();CRAB.nim.crossOrigin='anonymous';CRAB.nim.src=AROOT+'rig/n/crab_layers.webp'}const ni=LIT.on&&CRAB.nim&&CRAB.nim.complete&&CRAB.nim.naturalWidth?CRAB.nim:null,nc=ni?(CRAB.ncv||(CRAB.ncv=Object.assign(document.createElement('canvas'),{width:N+2*PD,height:N+2*PD}))).getContext('2d'):null,ns=ni?ni.naturalHeight:0;if(nc){nc.setTransform(1,0,0,1,0,0);nc.clearRect(0,0,N+2*PD,N+2*PD)}const both=f=>{f(c,im,768);if(nc)f(nc,ni,ns)};
  const m=E.mel&&!E.mel.done?E.mel:null,u=m?Math.min(1,Math.max(0,1-m.t/m.d)):0,stun=E.stun>0,w=T*2*Math.PI/2.6;
  const lift=m?(u<.78?.62*(u/.78):.62*Math.max(-.25,1-(u-.78)/.12)):0,bob=1+.016*Math.sin(w)+(m&&u>.9?-.05:0);
- for(const L of CRAB.L){c.save();if(L.c===0){c.translate(PD+N*.5,PD+N*.86);c.scale(1,bob);c.translate(-(PD+N*.5),-(PD+N*.86));c.drawImage(im,0,0,768,768,PD,PD,N,N);c.restore();continue}
+ for(const L of CRAB.L){if(L.c===0){both((c,im,cs)=>{c.save();c.translate(PD+N*.5,PD+N*.86);c.scale(1,bob);c.translate(-(PD+N*.5),-(PD+N*.86));c.drawImage(im,0,0,cs,cs,PD,PD,N,N);c.restore()});continue}
   let r=.025*Math.sin(w+L.ph)*(L.f?1:.8);if(stun)r=-.16+.04*Math.sin(T*9+L.ph);else if(L.f)r+=lift;else if(m)r+=.12*u;
-  const px=PD+L.pv[0]*N,py=PD+L.pv[1]*N;c.translate(px,py);c.rotate(L.sg*r);c.translate(-px,-py);c.drawImage(im,L.c*768,0,768,768,PD,PD,N,N);c.restore()}
- return{cv,k:PD/N}}
+  const px=PD+L.pv[0]*N,py=PD+L.pv[1]*N;both((c,im,cs)=>{c.save();c.translate(px,py);c.rotate(L.sg*r);c.translate(-px,-py);c.drawImage(im,L.c*cs,0,cs,cs,PD,PD,N,N);c.restore()})}
+ return{cv,k:PD/N,ncv:nc?CRAB.ncv:null}}
 const CLIP={pods:{im:'ai/hornet_pods',fw:384,cols:7,n:14,sr:[53.4,92.4,276.6]},hurt:{im:'ai/hornet_hurt',fw:384,cols:7,n:14,sr:[53.4,92.4,276.6]}};
 const ZN=()=>ZP.map(q=>[E.x+(q[0]-52)*3.2,E.y+(q[1]-46)*3.2]);const ZP=[[88,30],[64,38],[50,46],[44,58],[30,66],[16,60],[72,20],[24,40],[56,72]],ZE=[[0,1],[1,2],[2,3],[3,4],[4,5],[0,6],[5,7],[3,8]];
 const BT={n:{sp:1,r:9,v:1,nm:'PLASMA'},mis:{sp:.77,r:8,v:2,nm:'MISSILE'},ndl:{sp:1.47,r:5,v:1,nm:'NEEDLE'},shl:{sp:.65,r:18,v:3,nm:'NOVA SHELL'},eat:{sp:.7,r:13,v:0}};let seen={},TS=1;
@@ -1514,7 +1516,7 @@ if(E.snc>0){g.save();g.globalAlpha=Math.min(1,E.snc);g.strokeStyle='#ffd76a';g.l
 g.save();if(DIE&&E.hp<=0)g.globalAlpha=Math.max(0,1-Math.max(0,DIE.t-DIE.boom)/.3);if(E.fl>0)g.filter=VFX.on&&E.flc>performance.now()?'brightness(1.5) sepia(1) hue-rotate(150deg) saturate(3.5)':'brightness(2.2)';if(E.hp<E.max*.4){g.shadowColor='#ff2e4d';g.shadowBlur=25+15*pulse}
 let drawn=0;const c0=E.clip&&CLIP[E.clip.n],ci=c0&&IM[c0.im],c=ci?c0:null;if(LV.boss){g.shadowColor=E.p2?'#ff2e4d':'#b04dff';g.shadowBlur=30+15*pulse}
 const CR=!c&&crabRig(),GE=!CR&&gaEnemy();if(GE){const {r,f}=GE,a=r.a,j=r.o.j,k=EW/j.sr[2],q=r.i.naturalWidth/(a.n*a.fw),qy=r.i.naturalHeight/a.fh;eDI(r.i,f*a.fw*q,0,a.fw*q,a.fh*qy,x0+(a.ox-j.sr[0])*k,y0+(a.oy-j.sr[1])*k,a.fw*k,a.fh*k);drawn=1}
-else if(CR){const pw=EW*CR.k,ph=EH*CR.k;g.drawImage(CR.cv,x0-pw,y0-ph,EW+2*pw,EH+2*ph);drawn=1}
+else if(CR){const pw=EW*CR.k,ph=EH*CR.k,cw=CR.cv.width;if(!(LIT.on&&CR.ncv&&LIT.draw(g,CR.cv,0,0,cw,cw,x0-pw,y0-ph,EW+2*pw,EH+2*ph,CR.ncv)))g.drawImage(CR.cv,x0-pw,y0-ph,EW+2*pw,EH+2*ph);drawn=1}
 else if(E.mel&&!E.mel.done&&IM.L.complete&&IM.L.naturalWidth){const L=IM.L,lh=EH*1.15,lw=lh*L.naturalWidth/L.naturalHeight;eDI(L,ex-lw/2,ey-lh/2,lw,lh);drawn=1}
 else if(E.stun>0&&IM.D.complete&&IM.D.naturalWidth){if(LV.foe==='scarlet'||LV.hero){g.save();g.translate(ex,ey);g.rotate(.18*Math.sin(T*6));eDI(IM.D,-EW/2,-EH/2,EW,EH);g.restore()}else eDI(IM.D,x0,y0,EW,EH);drawn=1}
 else if(c&&ci.complete&&ci.naturalWidth){const f=Math.min(c.n-1,Math.floor(E.clip.t*12)),k=EW/c.sr[2];eDI(ci,(f%c.cols)*c.fw,Math.floor(f/c.cols)*c.fw,c.fw,c.fw,x0-c.sr[0]*k,y0-c.sr[1]*k,c.fw*k,c.fw*k);drawn=1}

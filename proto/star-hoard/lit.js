@@ -4,7 +4,8 @@
    with settings tuned for HD art:
      No.37: art/heroes/c37_top/n/*.webp (16 flight/slash frames) + lit.json (sword light position per frame)
      enemies/bosses: art/foes/anim/<id>/n/<anim>.webp, art/heroes/anim/<scarlet|tempest>/n/<anim>.webp (0.6x, same layout as the strip;
-       remake them when a strip is redrawn), stills without strips: art/foes/n/(arielboss|ioboss)*.webp, art/heroes/n/linda_full.webp (0.5x)
+       remake them when a strip is redrawn), stills without strips: art/foes/n/(arielboss|ioboss)*.webp, art/heroes/n/linda_full.webp (0.5x),
+       crab boss rig: art/foes/rig/n/crab_layers.webp (cells 384), drawn by crabRig() into a second canvas with the same leg moves
    OFF by default. ?lit=1 turns it on (kept for the tab in sessionStorage drf-lit, also read from the main game's URL), ?lit=0 off.
    ?liti=<n> light strength (default 1), ?lita=<n> ambient on No.37 (default .8), ?litea=<n> on foes (default .95). Never on low graphics (html.low / parent.LOW) or without WebGL.
    How: one small WebGL canvas lights the frame (colour * (ambient + sum of N.L lights) + a little shine), copies it to a 2D canvas,
@@ -25,7 +26,8 @@ const AMB=parseFloat(arg('lita'))||.8,EAMB=parseFloat(arg('litea'))||.95,MAXL=8,
 let META=null;fetch(ROOT+'lit.json').then(r=>r.json()).then(j=>{META=j}).catch(()=>{});
 const NM={};
 for(const k of['fl0','fl1','fl2','fl3','fl4','fl5','fl6','fl7','sl0','sl1','sl2','sl3','sl4','sl5','sl6','sl7']){const i=new Image();i.crossOrigin='anonymous';i.decoding='async';i.src=ROOT+k+'.webp';NM[k]=i}
-const ok=i=>i&&i.complete&&i.naturalWidth>0;
+const isCv=im=>typeof HTMLCanvasElement!=='undefined'&&im instanceof HTMLCanvasElement;
+const ok=i=>i&&(i.complete&&i.naturalWidth>0||isCv(i)&&i.width>0);
 /* normal map for a foe picture, found from its address; loaded the first time it is asked for */
 const ENM=new Map();
 function nmFor(im){const s=im&&im.src;if(!s)return null;let n=ENM.get(s);if(n!==undefined)return n;
@@ -53,7 +55,7 @@ gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.disable(gl.BLEND);
 const MAXT=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
 /* image -> texture, made once; the oldest is dropped past 48 (strips are big) */
 const TX=new Map();
-function tex(im){let t=TX.get(im);if(t){TX.delete(im);TX.set(im,t);return t}if(im.naturalWidth>MAXT||im.naturalHeight>MAXT)return null;t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+function tex(im){let t=TX.get(im);if(t){TX.delete(im);TX.set(im,t);/* a canvas (crab rig) changes every frame: upload it again */if(isCv(im)){gl.bindTexture(gl.TEXTURE_2D,t);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){return null}}return t}if((im.naturalWidth||im.width)>MAXT||(im.naturalHeight||im.height)>MAXT)return null;t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)}catch(e){gl.deleteTexture(t);return null}TX.set(im,t);
@@ -90,8 +92,8 @@ const LIT={on:true,sw:null,
    try{const q=M0.inverse().transformPoint(lo.M.transformPoint(new DOMPoint(sv[0]*w-w/2,sv[1]*w-w/2)));LIT.sw={x:q.x,y:q.y,k:sw}}catch(e){}}
   return render(im,nm,[0,0,1,1],sz,sz,lo.L,ex,AMB)},
  /* foes: draws the lit picture and returns true, or returns false (no normal map yet) so the caller draws it plain */
- draw(g,im,sx,sy,sw,sh,dx,dy,dw,dh){if(!M0||!ok(im)||!(dw>0&&dh>0))return false;const nm=nmFor(im);if(!ok(nm))return false;
-  const lo=local(g,dx,dy,dw,dh,1);if(!lo)return false;const k=Math.hypot(lo.M.a,lo.M.b),W=im.naturalWidth,H=im.naturalHeight;
+ draw(g,im,sx,sy,sw,sh,dx,dy,dw,dh,nmx){if(!M0||!ok(im)||!(dw>0&&dh>0))return false;const nm=nmx||nmFor(im);if(!ok(nm))return false;
+  const lo=local(g,dx,dy,dw,dh,1);if(!lo)return false;const k=Math.hypot(lo.M.a,lo.M.b),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   let ow=q32(dw*k),oh=q32(dh*k);const f=Math.min(1,640/Math.max(ow,oh));ow=Math.max(32,Math.round(ow*f));oh=Math.max(32,Math.round(oh*f));
   const o=render(im,nm,[sx/W,sy/H,sw/W,sh/H],ow,oh,lo.L,null,EAMB);if(!o)return false;g.drawImage(o,dx,dy,dw,dh);return true},
  _ls:()=>LS};
