@@ -67,15 +67,9 @@ try{
     await page.screenshot({path:out+'/fold-off.png'});continue;
    }
    await page.waitForSelector('.ig-toggle',{timeout:10000});
-   await page.waitForTimeout(900);
+   await page.waitForTimeout(380);
    await page.screenshot({path:out+'/'+tag+'-2d.png'});
    const toggle=()=>mobile?page.tap('.ig-toggle',{timeout:3500}):page.keyboard.press('Shift');
-   if(mobile){
-    await toggle();
-    await page.waitForSelector('[data-fold="3d"]',{timeout:8000});
-    await toggle();
-    await page.waitForSelector('.ig-on',{state:'detached',timeout:5000});
-   }
    await page.evaluate(()=>{
     window.foldStart=performance.now();window.foldFrames=[];
     const step=t=>{
@@ -87,8 +81,7 @@ try{
    await toggle();
    await page.waitForSelector('[data-fold="3d"]',{timeout:10000});
    const fold=await page.evaluate(()=>[foldFrames.length,Math.round(foldFrames.at(-1)[0]-foldFrames[0][0])]);
-   await page.screenshot({path:out+'/'+tag+'-3d.png'});
-   const result=await page.evaluate(async()=>{
+   const measurement=page.evaluate(async()=>{
     const field=document.querySelector('#exf');
     const hud=[...document.querySelectorAll('.ig-toggle,.ex-ptop,.ex-psheet.on,.ex-pnova')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
     const covered=[...document.querySelectorAll('#exme,.ex-fight:not(.fog),.ex-gate:not(.fog),.ex-elite:not(.fog),.ex-boss')].filter(el=>{
@@ -98,9 +91,13 @@ try{
     }).map(e=>e.className);
     const frames=[];
     do{frames.push(await new Promise(requestAnimationFrame))}
-    while(frames.at(-1)-frames[0]<2000&&field.dataset.fold==='3d');
+    while(frames.at(-1)-frames[0]<1600&&field.isConnected&&field.dataset.fold==='3d');
+    if(!field.isConnected||field.dataset.fold!=='3d')return null;
     return {covered,fps:+((frames.length-1)*1000/(frames.at(-1)-frames[0])).toFixed(1),frames:frames.length};
    });
+   await page.screenshot({path:out+'/'+tag+'-3d.png'});
+   const result=await measurement;
+   assert.ok(result,'The 3D exploration scene ended before a complete sample');
    console.log(tag,JSON.stringify({fold,...result,errors}));
    if(!mobile){
     const x=await page.evaluate(()=>window.__S().run.ex.p[0]);
@@ -111,9 +108,19 @@ try{
     // Let the real monitor return to 2D. A tap racing the guard would hit a disabled button.
     await page.waitForSelector('.ig-toggle:disabled',{timeout:5000});
     console.log(tag,'automatic 2D fallback');
-   }else if(await page.locator('.ig-toggle').isEnabled())await toggle();
+   }else await toggle();
    await page.waitForSelector('.ig-on',{state:'detached',timeout:6500});
    assert.deepEqual(result.covered,[]);assert.deepEqual(errors,[]);
+   if(width===390){
+    // Test the manual return separately from the sustained low FPS fallback.
+    await toExplore(page,url+'?fold=1');
+    await page.waitForSelector('.ig-toggle');
+    await toggle();
+    await page.waitForSelector('[data-fold="3d"]',{timeout:8000});
+    await toggle();
+    await page.waitForSelector('.ig-on',{state:'detached',timeout:5000});
+    assert.ok(await page.locator('.ig-toggle').isEnabled());
+   }
   }catch(e){
    process.exitCode=1;console.error(tag,e.message,errors);await page.screenshot({path:out+'/'+tag+'-error.png'});
   }finally{await ctx.close()}
