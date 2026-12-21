@@ -37,7 +37,7 @@ const srv=http.createServer((req,res)=>{
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const url='http://127.0.0.1:'+srv.address().port+'/index.html',out='tools/three/out';
 fs.mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--mute-audio']});
+const browser=await chromium.launch({channel:process.env.CI?'chrome':undefined,args:['--enable-unsafe-swiftshader','--mute-audio']});
 try{
  for(const [index,[width,height]] of [[390,844],...sizes].entries()){
   const mobile=width<1000,tag=width+'x'+height;
