@@ -114,7 +114,7 @@ function bdView(){hpPipFix(S.run);const run=S.run,bd=run.bd,pl=PLANETS[run.pi||0
  let ttl;if(srun)ttl=`<div class="tb-ttl storm">${TX(sg.big)}<small>${TX(sg.cell)} ${bd.mark.length} ${TX('ช่อง')}</small></div>`;
  else if(bd.card)ttl=`<div class="tb-ttl">Random Event</div>`;
  else if(bd.adj===9)ttl=`<div class="tb-ttl">${TX('ปรับแต้ม')} <em>±1</em><small>${TX('กด ← หรือ →')}</small></div>`;
- else if(markN&&bd.d)ttl=`<div class="tb-ttl storm">${TX('ระวัง')}${TX(sg.cell)}!<small>${TX('เหยียบแล้ว เลือด −1')}</small></div>`;
+ else if(markN&&bd.d)ttl=`<div class="tb-ttl storm">${TX('ระวัง{c}!').replace('{c}',TX(sg.cell))}<small>${TX('เหยียบแล้ว เลือด −1')}</small></div>`;
  else if(bd.d)ttl=`<div class="tb-ttl">${dv[0]===dv[1]?`${TX('ทอยได้')} <em>${dv[0]}</em> ${TX('ทั้งคู่!')}`:`${TX('เลือกเดิน')} <em>${dv[0]}</em> ${TX('หรือ')} <em>${dv[1]}</em> ${TX('ช่อง!')}`}</div>`;
  else ttl=`<div class="tb-ttl">${TX('กำลังเดิน...')}</div>`;
  /* dice cards / Random Event card + buttons */
