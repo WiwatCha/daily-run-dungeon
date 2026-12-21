@@ -30,13 +30,14 @@ export function monitor(){
   if(dt<=0){frames=ms=bad=0;return false}
   frames++;ms+=dt;
   if(ms<1000)return false;
-  bad=frames*1000<30*ms?bad+1:0;frames=ms=0;
+  // Round the measured window to 1 ms so 30 × (1000/30) does not trip the guard.
+  bad=frames*1000<30*Math.round(ms)?bad+1:0;frames=ms=0;
   return bad>=3;
  };
 }
 
 function terrain(img,W){
- const nx=135,nz=242,c=canvas();c.width=nx+1;c.height=nz+1;
+ const nx=120,nz=215,c=canvas();c.width=nx+1;c.height=nz+1;
  const ctx=c.getContext('2d');ctx.imageSmoothingQuality='high';
  ctx.drawImage(img,0,0,c.width,c.height);
  const pixels=ctx.getImageData(0,0,c.width,c.height).data;
@@ -163,8 +164,7 @@ uniform float seconds;
 out vec4 frag;
 void main(){
  vec2 uv=world.xz/vec2(1080.,1935.);
- vec2 tile=1.-abs(mod(uv,2.)-1.);
- vec3 art=texture(painting,tile).rgb;
+ vec3 art=texture(painting,uv).rgb;
  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
  if(n.y<0.)n=-n;
  float k=focus.w,m=info.x,t=info.y;
@@ -277,14 +277,16 @@ function renderer(cv,img,mesh){
  for(let i=0;i<3;i++){
   gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(tex,alloc('Texture'));
   gl.texParameteri(tex,gl.TEXTURE_MIN_FILTER,i?gl.LINEAR:gl.LINEAR_MIPMAP_LINEAR);
-  for(const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(tex,edge,gl.CLAMP_TO_EDGE);
+  for(const edge of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(tex,edge,i?gl.CLAMP_TO_EDGE:gl.MIRRORED_REPEAT);
   if(!i){gl.texImage2D(tex,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(tex)}
  }
  const color=gl.getParameter(gl.TEXTURE_BINDING_2D),target=alloc('Framebuffer'),depth=alloc('Renderbuffer');
  let fogVersion=null,lastFog=null,size='';
- function draw(cam,now,fog,x,walls,phone){
+ function draw(cam,now,fog,x,walls,phone,reduced){
   const [[,,,k],,[w,h]]=cam.uniforms;
-  const dpr=Math.min(devicePixelRatio,phone?1.15:1.35,Math.sqrt(1350000/(w*h)));
+  // Scale the backdrop alone on slow renderers. DOM sprites stay at native resolution.
+  const budget=reduced?(phone?145000:380000):1350000;
+  const dpr=Math.min(devicePixelRatio,phone?1.15:1.35,Math.sqrt(budget/(w*h)));
   gl.bindFramebuffer(fb,target);
   if(size!==[w,h,dpr].join()){
    size=[w,h,dpr].join();cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
@@ -315,7 +317,7 @@ function renderer(cv,img,mesh){
 
 export function createFold(img,W,wallOpen,phone,busy){
  let root,field,world,actors,fog,cam,mesh,gpu,button,portrait;
- let k=0,target=0,previous=0,slow=false,altitude;
+ let k=0,target=0,previous=0,slow=false,altitude,late=0,reduced=false;
  const cv=canvas(),sample=monitor();
  cv.className='ig-scene';cv.setAttribute('aria-hidden','true');
  cv.addEventListener('webglcontextlost',()=>{slow=true;target=k=0;reset();label()});
@@ -369,6 +371,10 @@ export function createFold(img,W,wallOpen,phone,busy){
   // Prime shaders in the opt-in top-down view, before the first timed camera move.
   const warm=!gpu;
   if(warm){mesh=terrain(img,W);gpu=renderer(cv,img,mesh)}
+  if(k>0&&!reduced){
+   late=elapsed>38?late+1:0;
+   if(late>=3)reduced=true;
+  }
   k=clamp(k+(target?1:-1)*elapsed/600);
   if(!k&&!warm){
    reset();
@@ -388,7 +394,7 @@ export function createFold(img,W,wallOpen,phone,busy){
   altitude=mix(altitude??surface,surface,1-Math.exp(-elapsed/135));
   const ground=altitude+56;
   cam=camera(w,h,s,st.cx,st.cy,x.p,ground,f,top,bottom);
-  gpu.draw(cam,now,fog,x,W.walls.map((_,i)=>wallOpen(x,i)?0:1),phone());
+  gpu.draw(cam,now,fog,x,W.walls.map((_,i)=>wallOpen(x,i)?0:1),phone(),reduced);
   if(!k){cam=null;return}
   field.classList.add('ig-on');
   field.dataset.fold=k===1?'3d':target?'down':'up';

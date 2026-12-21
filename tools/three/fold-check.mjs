@@ -18,7 +18,17 @@ for(const [w,h] of sizes){
   assert.ok(Math.abs(x-610)+Math.abs(y-1030)<1e-6);
  }
 }
+for(const [w,h,top,bottom] of [[1106,1080,0,1080],[390,844,155,724],[360,640,155,520],[414,390,0,390]]){
+ for(const x of [40,90,540,990,1040])for(const z of [60,340,430,1260,1830,1895]){
+  const c=camera(w,h,1,0,0,[x,z],85,1,top,bottom);
+  const [a,b,k]=c.project(x,z,85);
+  const r=95*k*.77;
+  assert(a>=r&&a+r<w&&b-top>r&&b+r<bottom);
+ }
+}
 const sample=monitor();
+for(let i=0;i<600;i++)assert(!sample(1000/30));
+sample(0);
 for(let i=0;i<40;i++)assert.equal(sample(50),false);
 for(let i=0;i<150;i++)assert.equal(sample(20),false);
 for(let i=0;i<59;i++)assert.equal(sample(50),false);

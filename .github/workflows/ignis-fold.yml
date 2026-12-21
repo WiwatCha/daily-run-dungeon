@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 sharp@0.34.5
       - run: node tools/three/fold-check.mjs
       - if: always()
         uses: actions/upload-artifact@v4
@@ -27,6 +27,6 @@ jobs:
         run: |
           for shot in tools/three/out/*-3d.png; do
             echo "thumbnail $shot"
-            convert "$shot" -resize '720x480>' -quality 72 jpg:- | base64
+            node -e 'require("sharp")(process.argv[1]).resize(720,480,{fit:"inside"}).jpeg({quality:75}).pipe(process.stdout)' "$shot" | base64
             echo "end thumbnail"
           done
