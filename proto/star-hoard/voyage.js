@@ -26,6 +26,14 @@ V.init=function(o){try{base=o.base||'../../art/';K=SUB[o.bgk]?o.bgk:'fire';const
  im('bg/'+K+'.webp');['warp/rock_1','warp/rock_2','warp/rock_3','warp/lava_1','warp/lava_2','warp/junk_1','warp/junk_2'].forEach(p=>im(p+'.webp'));
  for(const p of PROPS)if(p.img)im(p.img);V.ready=true}catch(e){V.on=false}};
 /* background props. art/space/* arrive from the Z-Image batch; until a file loads the prop is skipped */
+/* disco ball station: tile glints twinkle + soft coloured reflection spots wheel around it (dots only, no rays) */
+const DSP=[[255,120,200],[90,230,255],[255,215,110],[180,130,255]];
+function discoFx(g,pw,ph,t,a){const r=Math.min(pw,ph)*.46;g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<14;i++){const an=i*2.39996+t*.35,rr=r*(1.25+.55*((i*.618)%1)),x=Math.cos(an)*rr,y=Math.sin(an)*rr*.8,c=DSP[i%4],sz=r*(.12+.08*((i*.37)%1)),al=a*.85*(.6+.4*Math.sin(t*2.3+i));
+  const q=g.createRadialGradient(x,y,0,x,y,sz);q.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${al})`);q.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);g.fillStyle=q;g.fillRect(x-sz,y-sz,sz*2,sz*2)}
+ for(let i=0;i<7;i++){const ph2=(t*1.7+i*.83)%1.6;if(ph2>1)continue;const k=Math.sin(ph2*Math.PI),an=i*2.1+1,rr=r*(.25+.6*((i*.53)%1)),x=Math.cos(an)*rr,y=Math.sin(an)*rr*.9,L=r*.34*k,w=L*.14;
+  for(const rot of [0,Math.PI/2]){g.save();g.translate(x,y);g.rotate(rot+.3);const q=g.createLinearGradient(-L,0,L,0);q.addColorStop(0,'rgba(255,240,220,0)');q.addColorStop(.5,`rgba(255,250,235,${a*.95*k})`);q.addColorStop(1,'rgba(255,240,220,0)');g.fillStyle=q;g.beginPath();g.moveTo(-L,0);g.lineTo(0,-w);g.lineTo(L,0);g.lineTo(0,w);g.closePath();g.fill();g.restore()}}
+ g.restore()}
 const PROPS=[
  {id:'wreck',img:'space/p_wreck.webp',h:.34,sp:.5,rot:.15,a:.7,w:3},
  {id:'sat',img:'space/p_satellite.webp',h:.2,sp:.8,rot:.4,a:.85,w:3},
@@ -34,7 +42,7 @@ const PROPS=[
  {id:'trike',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
  {id:'car',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
  {id:'iron',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
- {id:'disco',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1},
+ {id:'disco',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
  {id:'fish',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
  {id:'selfie',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];
 /* fire planet seen from orbit, drawn in code: black crust, ash patches, lava streams wandering in random directions (no centre, no rays) */
@@ -97,7 +105,7 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  for(let i=C.props.length-1;i>=0;i--){const p=C.props[i];p.t+=dt;p.x+=p.vx*dt*(1+C.surge*2+hrK*4);p.y+=p.vy*dt*(1+C.surge*2+hrK*4)+dt*(C.surge*300+hrK*900)*p.par;
   const pi=im(p.d.img);if(p.t>p.life||!ok(pi)){C.props.splice(i,1);continue}const ph=fh*p.d.h*p.s*.7,pw=ph*pi.naturalWidth/pi.naturalHeight,fade=Math.min(1,p.t*1.5,(p.life-p.t)*1.5);
   if(p.d.moon){const mr=ph*1.25,mg=g.createRadialGradient(p.mx,p.my,mr*.2,p.mx,p.my,mr*1.35);mg.addColorStop(0,`rgba(255,236,205,${.9*fade})`);mg.addColorStop(.72,`rgba(250,215,170,${.85*fade})`);mg.addColorStop(.74,`rgba(250,200,150,${.25*fade})`);mg.addColorStop(1,'rgba(250,200,150,0)');g.fillStyle=mg;g.fillRect(p.mx-mr*1.4,p.my-mr*1.4,mr*2.8,mr*2.8)}
-  g.save();g.globalAlpha=p.d.a*fade*(p.d.moon?1:.72*(.6+.4*alt));/* far layer: smaller + dimmer than the fight */g.translate(p.x,p.y+(p.d.bob?Math.sin(p.t*3)*ph*.06:0));g.rotate(p.r0+p.t*p.vr);if(p.fl)g.scale(-1,1);g.drawImage(pi,-pw/2,-ph/2,pw,ph);g.restore()}
+  g.save();g.globalAlpha=p.d.a*fade*(p.d.moon?1:.72*(.6+.4*alt));/* far layer: smaller + dimmer than the fight */g.translate(p.x,p.y+(p.d.bob?Math.sin(p.t*3)*ph*.06:0));g.rotate(p.r0+p.t*p.vr);if(p.fl)g.scale(-1,1);g.drawImage(pi,-pw/2,-ph/2,pw,ph);if(p.d.disco)discoFx(g,pw,ph,p.t,fade);g.restore()}
  /* rocks drifting past at the field's sides */
  const rk=['warp/rock_1','warp/lava_1','warp/rock_3','warp/lava_2'],n=LT?4:8;for(let i=0;i<n;i++){const ri=im(rk[i%4]+'.webp');if(!ok(ri))continue;const sd=i%2?1:-1,seed=Math.sin(i*91.7)*43758.5,fr=seed-Math.floor(seed),x=cx+sd*fw*(.36+fr*.2),sz=fh*(.05+fr*.07),y=((fr*h*3+off*(.6+fr*.5)*(1+low))%(h*3))-h;g.globalAlpha=.85;g.save();g.translate(x,y);g.rotate(off*.002*(fr-.5));g.drawImage(ri,-sz/2,-sz/2,sz,sz);g.restore()}g.globalAlpha=1;
  g.restore();
