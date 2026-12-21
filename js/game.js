@@ -2475,7 +2475,14 @@ const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,
  rifts:[{p:[80,1650],to:[520,1050]},{p:[1000,1250],to:[560,770]}],
  spots:[[260,1500],[560,1480],[800,1520],[160,1620],[880,1620],[420,1640],[680,1650],[300,1000],[620,990],[420,1150],[760,1150],[300,1280],[640,1280],[340,780],[760,790]],
  bubs:[[400,1780],[660,1800],[300,1580],[760,1600],[520,1560],[150,1420],[900,1420],[400,1250],[640,1180],[820,1300],[250,1100],[500,920],[720,950],[300,650]]}};
-const EX_SP=320,EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_NEAR=250,EX_FC=30/* fog cell px */;
+/* TUM 22 Dec 2026 (card "ใหญ่ 4 เท่า บินเร็วขึ้น"): Ignis explore map 4x the area (2x per side) + flight 1.5x faster, more O2 bubbles on the way.
+   Coordinates above stay as read off the painting; exScaleW multiplies them once here. W.ms = scale, W.vw = old width
+   (2D fallback keeps the old on-screen size on PC and pans sideways), W.spd = flight speed factor (foes scale with it, so chase odds are unchanged) */
+function exScaleW(W,k,spd,more){const s=p=>[p[0]*k,p[1]*k];if(more)W.bubs=W.bubs.concat(more);W.ms=k;W.vw=W.w;W.spd=spd;W.w*=k;W.h*=k;['start','boss','core','guard'].forEach(n=>W[n]=s(W[n]));
+ W.seal0=W.seal0.map(v=>v*k);W.walls=W.walls.map(v=>v*k);W.rifts=W.rifts.map(f=>({p:s(f.p),to:s(f.to)}));W.spots=W.spots.map(s);W.bubs=W.bubs.map(s)}
+exScaleW(EXW.ignis,2,1.5,[[788,213],[146,229],[153,522],[948,571],[189,1630],[949,1581],[391,1847],[691,1502],[891,1857],[132,1059]]);
+const EX_SP0=320;let EX_SP=EX_SP0;/* EX_SP = EX_SP0 x W.spd, set each frame in exFrame */
+const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_NEAR=250,EX_FC=30/* fog cell px */;
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
 const exO2s=()=>{const v=+EX_Q.get('exo');return v>=.3&&v<=10?v:1};/* TUM 19 Dec 22:26: "ลด 2 ทุก 1 วินาที" (was 1 per 1.5 s, too chill) */
 const EXO2N=2;
@@ -2509,7 +2516,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC);
  /* the fire walls are seen from afar: their band is never fogged */
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
- run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0};exReveal(run.ex)}
+ run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1};exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
  if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
@@ -2547,7 +2554,12 @@ function exGoals(x){const rl=x.o.filter(o=>o.t==='rift'&&!o.done).length;return`
    rotating box, sprite preloaded and placed from the first paint; while it decodes the halo + marker still show where you are */
 const EXHERO='art/heroes/c37_top/fl0.webp';try{new Image().src=EXHERO}catch(e){}
 const exMeHtml=x=>`<div class="ex-me" id="exme" style="left:${x.p[0]}px;top:${x.p[1]}px;--a:${EXST.ang||0}rad"><span class="halo"></span><div class="rot"><span class="trail"></span><img src="${EXHERO}" alt=""><i class="jet a"></i><i class="jet b"></i><b class="pt p1"></b><b class="pt p2"></b><b class="pt p3"></b><b class="pt p4"></b></div><span class="you"><b>${TX('คุณ')}</b><i></i></span></div>`;
-function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);
+/* a save made before the map grew (22 Dec): scale its positions and fog to the new map once */
+function exMig(x,W){const k=(W.ms||1)/(x.ms||1);if(k===1)return;const s=v=>v==null?v:v*k;x.p=[x.p[0]*k,x.p[1]*k];
+ x.o.forEach(o=>{o.x=s(o.x);o.y=s(o.y);o.hx=s(o.hx);o.hy=s(o.hy);if(o.to)o.to=[o.to[0]*k,o.to[1]*k]});
+ const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC),f=[];for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const oi=Math.min(x.fw-1,Math.floor(i/k)),oj=Math.min(x.fh-1,Math.floor(j/k));f.push(x.fog[oj*x.fw+oi]||'0')}
+ x.fog=f.join('');x.fw=fw;x.fh=fh;x.ms=W.ms||1}
+function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);exMig(x,W);
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b>🫧 O₂ <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด')} ${EXO2N} ${TX('ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
  const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>F</kbd><kbd>J</kbd>/${TX('คลิก')} ${TX('ฟัน')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
@@ -2577,7 +2589,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   x.gr=2.5/* no chasing for 2.5 s after landing or coming back from a fight */;
   /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไป')+TX(W.nm.boss)+TX('ได้เลย'):sn<=L?TX(W.nm.wallOff)+' '+TX('ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
  let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const busy=EXBUSY||JF||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
- /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?.62:F.clientWidth/W.w;
+ /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?.62:F.clientWidth/(W.vw||W.w);EX_SP=EX_SP0*(W.spd||1);
  if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),q3=ex3Pick(EXP.cx,EXP.cy)/* 3D trial: steer through the 3D camera */,tx=q3?q3[0]:(EXP.cx-r.left+EXST.cx)/sc,ty=q3?q3[1]:(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
  if(ml>.05){const oy=x.p[1];x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+mx*spd*dt));x.p[1]=Math.max(60,Math.min(W.h-40,x.p[1]+my*spd*dt));EXST.ang=Math.atan2(mx,-my);
@@ -2839,7 +2851,11 @@ const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/h
  props:[['spire',448,365,150],['spire',860,404,140],['spire',232,393,128],['spire',316,456,70],['spire',48,731,300],['spire',1025,679,160],
   ['crystal',997,948,300,'p'],['crystal',839,850,120,'o'],['crystal',897,813,70,'p'],['crystal',1035,1016,60,'p'],['crystal',1005,1144,95,'o'],['crystal',1053,1139,62,'o'],
   ['crystal',32,1448,250,'p'],['crystal',1008,1441,215,'p'],['crystal',88,1409,150,'o'],['crystal',146,1392,70,'p'],['crystal',78,1476,75,'o'],
-  ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p']].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+  ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p'],
+  /* 22 Dec bigger map: extra rocks/crystals/spires on bare rock plates (picked off hlg.png: not lava, away from spots, bubbles and walls) */
+  ['rock',47,307,88],['spire',127,1801,96],['crystal',689,1003,107,'o'],['crystal',267,216,91,'o'],['spire',922,289,121],['crystal',982,165,106,'o'],['spire',649,1898,126],['rock',94,429,80],['crystal',204,951,63,'o'],['crystal',80,962,83,'p'],['rock',413,1016,88],['crystal',41,567,101,'p'],['crystal',1010,375,110,'o'],['rock',418,1545,66],['crystal',329,577,64,'p'],['rock',282,1896,82],['crystal',549,1713,109,'p'],['crystal',444,1350,118,'p'],['crystal',510,898,58,'o'],['rock',317,1670,76],['spire',781,1892,98],['rock',48,151,90]].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+/* positions follow the map scale (EXW.ignis.ms); prop sizes stay, so the world feels roomier */
+{const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
 const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
@@ -2862,7 +2878,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}

@@ -22,7 +22,7 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
    1 colour by distance from the shore + two-phase warped Voronoi glow seams, 2 stepped ripples + glints that fade in steps,
    3 fortress/crystal reflections bent by the waves, 4 cooled crust rings along the shore and around the big props,
    6 two-arm wake behind No.37 (an offscreen WakeField pass in map space, sampled once here). ?lava=1 turns it on. */
-const LFX_H=`uniform float uFX,uL6,uWipe;uniform vec4 uLA;uniform vec2 uRes;uniform sampler2D uLD,uRefl,uWake;uniform vec4 uPosts[12];
+const LFX_H=`uniform float uFX,uL6,uWipe;uniform vec4 uLA;uniform vec2 uRes;uniform float uMS;uniform sampler2D uLD,uRefl,uWake;uniform vec4 uPosts[12];
  float lhs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float lvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lhs(i),lhs(i+vec2(1,0)),f.x),mix(lhs(i+vec2(0,1)),lhs(i+vec2(1,1)),f.x),f.y);}
  float lbl(float x){float u=1.-min(1.,x*x*.0625);u*=u;u*=u;u*=u;return u*u;}
@@ -33,7 +33,7 @@ const LFX_H=`uniform float uFX,uL6,uWipe;uniform vec4 uLA;uniform vec2 uRes;unif
   float r=sqrt(d2)-sqrt(d1);return .48*lbl(10.4*r)+.36*lbl(r*4.65);}
 `;
 const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
-   vec2 mp=vWp.xz+uWS*.5;float sd=texture2D(uLD,vec2(mu.x,1.-mu.y)).r*72.;float t=uT;
+   vec2 mp=vWp.xz+uWS*.5;float sd=texture2D(uLD,vec2(mu.x,1.-mu.y)).r*72.*uMS;float t=uT;
    float h1=lvn(mp*.018+vec2(.32,-.43)*t),h2=lvn(mp*.045+vec2(-.43,.6)*t),h3=lvn(mp*.11+vec2(.17,-1.12)*t);
    float hw=sin(.047*mp.x+.09*mp.y-1.5*t+3.45*h1)+.52*sin(.15*mp.y-.038*mp.x+1.3*t+3.*h2);float rip=.52*hw+.78*(h2-.5)+.6*(h3-.5);
    vec3 L=diffuseColor.rgb;
@@ -143,7 +143,7 @@ const BUB_F='varying vec3 vN;varying vec3 vV;uniform float uA;void main(){vec3 N
  'vec3 c=mix(vec3(.35,.75,1.)*.35,vec3(.75,.97,1.),f)+vec3(1.)*sp*1.4+vec3(1.,.6,.3)*sp2;float a=(.1+f*.8+sp+sp2)*uA;gl_FragColor=vec4(c,clamp(a,0.,1.));}';
 const O2T=()=>canvasTex(128,128,(g,w,h)=>{g.font='800 60px Kanit,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(233,251,255,.95)';g.shadowColor='rgba(0,60,120,.9)';g.shadowBlur=6;g.fillText('O₂',64,68)});
 export function mount(host,O){
- const phone=!!O.phone,low=!!O.low,WS=[O.w,O.h],HM=O.hmax||150;
+ const phone=!!O.phone,low=!!O.low,WS=[O.w,O.h],MS=O.ms||1/* map scale (22 Dec: Ignis 2x per side) */,HM=O.hmax||150*(MS>1?1.35:1)/* taller relief so a stretched map is not flatter */;
  const R=new WebGLRenderer({antialias:!phone&&!low,powerPreference:'high-performance',alpha:false});
  R.setPixelRatio(Math.min(devicePixelRatio||1,low?1:phone?1.5:1.75));R.shadowMap.enabled=true;R.shadowMap.type=PCFShadowMap;
  R.domElement.className='ex3-cv';host.appendChild(R.domElement);
@@ -151,7 +151,7 @@ export function mount(host,O){
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
  const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},
-  uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
+  uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uMS:{value:MS},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
  const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
  /* fog-of-war texture */
@@ -170,7 +170,7 @@ export function mount(host,O){
  const lavaAt=(mx,my)=>{if(!hlgData)return 0;const i=((Math.max(0,Math.min(hh-1,my/WS[1]*hh|0)))*hw+Math.max(0,Math.min(hw-1,mx/WS[0]*hw|0)))*4;return hlgData[i+1]/255};
  const wx=mx=>mx-WS[0]/2,wz=my=>my-WS[1]/2;
  const gMat=lavaPatch(new MeshLambertMaterial({color:'#ffffff'}),U,'ground');
- const segX=low?110:phone?160:216,segY=Math.round(segX*WS[1]/WS[0]);
+ const segX=Math.round((low?110:phone?160:216)*(MS>1?(phone||low?1.25:1.5):1)),segY=Math.round(segX*WS[1]/WS[0]);
  const PAD=140;/* item 9 (TUM 21 Dec): the map ends in cliffs that drop into a lava sea */
  const gGeo=new PlaneGeometry(WS[0]+PAD*2,WS[1]+PAD*2,segX+Math.round(segX*PAD*2/WS[0]),segY+Math.round(segY*PAD*2/WS[1]));gGeo.rotateX(-Math.PI/2);
  {const uv=gGeo.attributes.uv,p=gGeo.attributes.position;for(let i=0;i<uv.count;i++){uv.setXY(i,(p.getX(i)+WS[0]/2)/WS[0],1-(p.getZ(i)+WS[1]/2)/WS[1])}}
@@ -258,7 +258,7 @@ export function mount(host,O){
 
  /* ---- smoke + heat haze rising from the lava (soft sprites, a few dozen) ---- */
  const smokeT=canvasTex(128,128,(g,w,h)=>{for(let i=0;i<14;i++){const x=40+Math.random()*48,y=40+Math.random()*48,r=18+Math.random()*26,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}});
- const smoke=[];function mkSmoke(){if(low||!hlgData)return;const r=rnd(77);let n=0,tries=0;const N=phone?22:40;while(n<N&&tries<4000){tries++;const mx=r()*WS[0],my=r()*WS[1];if(lavaAt(mx,my)<.8)continue;n++;
+ const smoke=[];function mkSmoke(){if(low||!hlgData)return;const r=rnd(77);let n=0,tries=0;const N=Math.round((phone?22:40)*MS);while(n<N&&tries<4000){tries++;const mx=r()*WS[0],my=r()*WS[1];if(lavaAt(mx,my)<.8)continue;n++;
    for(let k=0;k<2;k++){const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,color:k?'#ff8a50':'#5a3438',blending:k?AdditiveBlending:NormalBlending,opacity:0}));m.userData={mx,my,t:r()*6,sp:.12+r()*.1,k};S.add(m);smoke.push(m)}}}
  function stepSmoke(dt){for(const m of smoke){const u=m.userData;u.t+=dt*u.sp;const f=u.t%1;const y=hAt(u.mx,u.my)+10+f*260;m.position.set(wx(u.mx)+Math.sin(u.t*3+u.mx)*20*f,y,wz(u.my));const sc=(u.k?60:90)+f*(u.k?60:200);m.scale.set(sc,sc,1);
    m.material.opacity=(u.k?.35:.5)*Math.sin(f*Math.PI)*(u.k?1-f:1)}}

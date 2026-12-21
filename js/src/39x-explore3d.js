@@ -20,7 +20,11 @@ const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/h
  props:[['spire',448,365,150],['spire',860,404,140],['spire',232,393,128],['spire',316,456,70],['spire',48,731,300],['spire',1025,679,160],
   ['crystal',997,948,300,'p'],['crystal',839,850,120,'o'],['crystal',897,813,70,'p'],['crystal',1035,1016,60,'p'],['crystal',1005,1144,95,'o'],['crystal',1053,1139,62,'o'],
   ['crystal',32,1448,250,'p'],['crystal',1008,1441,215,'p'],['crystal',88,1409,150,'o'],['crystal',146,1392,70,'p'],['crystal',78,1476,75,'o'],
-  ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p']].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+  ['spire',1049,1816,250],['rock',950,1726,70],['rock',62,1917,200],['crystal',60,1700,90,'o'],['crystal',1040,1300,80,'p'],
+  /* 22 Dec bigger map: extra rocks/crystals/spires on bare rock plates (picked off hlg.png: not lava, away from spots, bubbles and walls) */
+  ['rock',47,307,88],['spire',127,1801,96],['crystal',689,1003,107,'o'],['crystal',267,216,91,'o'],['spire',922,289,121],['crystal',982,165,106,'o'],['spire',649,1898,126],['rock',94,429,80],['crystal',204,951,63,'o'],['crystal',80,962,83,'p'],['rock',413,1016,88],['crystal',41,567,101,'p'],['crystal',1010,375,110,'o'],['rock',418,1545,66],['crystal',329,577,64,'p'],['rock',282,1896,82],['crystal',549,1713,109,'p'],['crystal',444,1350,118,'p'],['crystal',510,898,58,'o'],['rock',317,1670,76],['spire',781,1892,98],['rock',48,151,90]].map(([k,x,y,s,c])=>({k,x,y,s,c}))}};
+/* positions follow the map scale (EXW.ignis.ms); prop sizes stay, so the world feels roomier */
+{const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
 const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
@@ -43,7 +47,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
