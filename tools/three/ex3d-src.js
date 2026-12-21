@@ -7,7 +7,7 @@
    - No.37 flies as a flat sprite a little above the ground (its art is drawn from above) with its real shadow; foes stand up as 2D billboards (HD-2D)
    - camera looks down at ~50 deg, follows, turns a little with sideways flight, kicks FOV on dash.
    Art rules kept: glows are multi-shade gradients, no radial light rays. */
-import {RepeatWrapping,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeometry,BufferGeometry,Float32BufferAttribute,ConeGeometry,CylinderGeometry,BoxGeometry,
+import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeometry,BufferGeometry,Float32BufferAttribute,ConeGeometry,CylinderGeometry,BoxGeometry,
  IcosahedronGeometry,LatheGeometry,TorusGeometry,CircleGeometry,SphereGeometry,MeshLambertMaterial,MeshToonMaterial,MeshBasicMaterial,ShaderMaterial,
  TextureLoader,CanvasTexture,DataTexture,RedFormat,UnsignedByteType,LinearFilter,SRGBColorSpace,Color,Vector2,Vector3,Fog,HemisphereLight,DirectionalLight,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
@@ -18,11 +18,45 @@ function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q
  const e=TEX[src]={q:cb?[cb]:[],ready:0};e.t=TL.load(src,t=>{e.ready=1;e.q.forEach(f=>f(t));e.q=[]});e.t.colorSpace=SRGBColorSpace;e.t.anisotropy=4;return e.t}
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
+/* ---- lava as living liquid (TUM 22 Dec, techniques from the MIT pixel-summer-harbor water study, kept HD, no pixel look):
+   1 colour by distance from the shore + two-phase warped Voronoi glow seams, 2 stepped ripples + glints that fade in steps,
+   3 fortress/crystal reflections bent by the waves, 4 cooled crust rings along the shore and around the big props,
+   6 two-arm wake behind No.37 (an offscreen WakeField pass in map space, sampled once here). ?lava=1 turns it on. */
+const LFX_H=`uniform float uFX,uL6,uWipe;uniform vec4 uLA;uniform vec2 uRes;uniform sampler2D uLD,uRefl,uWake;uniform vec4 uPosts[12];
+ float lhs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float lvn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lhs(i),lhs(i+vec2(1,0)),f.x),mix(lhs(i+vec2(0,1)),lhs(i+vec2(1,1)),f.x),f.y);}
+ float lbl(float x){float u=1.-min(1.,x*x*.0625);u*=u;u*=u;u*=u;return u*u;}
+ float lcau(vec2 m,float t){float u=m.x*.03+.28*sin(.042*m.x+.067*m.y+1.23*t)+.18*sin(.093*m.x-.039*m.y-.89*t);
+  float v=m.y*.04+.19*sin(m.x*.071-m.y*.023+.93*t)+.21*sin(.11*m.y+.048*m.x+1.4*t);vec2 c=floor(vec2(u,v));float d1=9.,d2=10.;
+  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=c+vec2(i,j);vec2 o=g+.5+.31*vec2(sin(t*1.35+lhs(g)*6.283),cos(t*1.17+lhs(g+17.)*6.283));
+   float d=dot(o-vec2(u,v),o-vec2(u,v));d2=min(d2,max(d,d1));d1=min(d1,d);}
+  float r=sqrt(d2)-sqrt(d1);return .48*lbl(10.4*r)+.36*lbl(r*4.65);}
+`;
+const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
+   vec2 mp=vWp.xz+uWS*.5;float sd=texture2D(uLD,vec2(mu.x,1.-mu.y)).r*72.;float t=uT;
+   float h1=lvn(mp*.018+vec2(.32,-.43)*t),h2=lvn(mp*.045+vec2(-.43,.6)*t),h3=lvn(mp*.11+vec2(.17,-1.12)*t);
+   float hw=sin(.047*mp.x+.09*mp.y-1.5*t+3.45*h1)+.52*sin(.15*mp.y-.038*mp.x+1.3*t+3.*h2);float rip=.52*hw+.78*(h2-.5)+.6*(h3-.5);
+   vec3 L=diffuseColor.rgb;
+   if(uLA.x>.5){float dp=smoothstep(3.,38.,sd);vec3 dc=mix(mix(vec3(.62,.1,.03),vec3(1.,.36,.06),smoothstep(0.,.5,dp)),vec3(1.,.6,.16),smoothstep(.5,1.,dp));
+    float ca=mix(lcau(mp,t*.6),lcau(mp*1.27+vec2(37.,11.),t*.6+2.7),.5+.5*sin(t*.35));
+    L=mix(L,dc*(.82+.3*(h1-.5)),.42)*(.8+.1*dp)+vec3(1.,.62,.18)*ca*(.1+.32*dp);}
+   if(uLA.y>.5){float q=floor(rip*2.5+.5)/2.5;L*=1.+q*.13;
+    vec2 gc=floor(mp/24.),go=fract(mp/24.)-.5-(vec2(lhs(gc+3.),lhs(gc+7.))-.5)*.5;float hh=lhs(gc);
+    float ph=floor((sin(t*1.3+hh*40.)*.5+.5)*4.)/4.;L+=vec3(1.,.95,.72)*(1.-step(.085,length(go)))*ph*step(.7,hh)*smoothstep(4.,14.,sd);}
+   if(uLA.z>.5){vec2 su=gl_FragCoord.xy/uRes+vec2(rip*.007,(h3-.5)*.008);vec4 rf=texture2D(uRefl,su);
+    L=mix(L,rf.rgb*1.1+L*.3,rf.a*.6*smoothstep(1.,7.,sd));}
+   if(uLA.w>.5){float pd=99.;for(int i=0;i<12;i++){vec4 P=uPosts[i];if(P.z>0.)pd=min(pd,length(mp-P.xy)-P.z);}float rad=min(sd,max(pd,0.));
+    float fr=rad-1.6-(1.9+1.65*sin(t*2.83+2.2*h1+mp.x*.016))*smoothstep(.18,.7,h2)*2.-(h3-.5)*3.;float m=smoothstep(30.,0.,rad);
+    float cr=lbl(fr/2.4)*(.35+.6*h3)+m*max(0.,sin(rad*.46-2.4*t+2.4*h1))*.22;float lap=mod(rad-4.*t,14.)-7.;cr+=lbl(lap/1.5)*m*.45*smoothstep(.2,.77,h2);
+    cr=clamp(cr,0.,1.);L=mix(L,vec3(.12,.035,.03)+vec3(.5,.1,.02)*smoothstep(.6,1.,cr),min(1.,cr*1.1));}
+   if(uL6>.5){vec4 wk=texture2D(uWake,vec2(mu.x,1.-mu.y));float a=floor(wk.r*5.+.5)/5.;L+=vec3(1.,.72,.32)*a*.95;L=mix(L,vec3(.3,.08,.04),wk.g*.3);}
+   diffuseColor.rgb=mix(diffuseColor.rgb,L,lv);}`;
+
 /* shared lava light + fog-of-war, added to Lambert / Toon materials (onBeforeCompile) */
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
   float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
@@ -32,6 +66,7 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
    vec2 fu=vWp.xz/360.+vec2(uT*.018,-uT*.011);vec3 lt=texture2D(uLavaT,fu).rgb;lt=mix(lt,texture2D(uLavaT,vWp.xz/610.-vec2(uT*.01,uT*.016)).rgb,.4);
    float lm=smoothstep(.18,.62,hl.g);float crust=smoothstep(.05,.3,hl.g)*(1.-smoothstep(.3,.62,hl.g));
    vec3 g=mix(rock,lt*1.05,lm*inMap);g=mix(g,vec3(.32,.07,.03),crust*.55*inMap);diffuseColor.rgb=mix(pc,g,inMap);lv=lm*inMap;}
+  ${LFX_B}
   diffuseColor.rgb*=mix(1.,hl.a*hl.a,.9*inMap);
   float fl=.82+.18*sin(uT*1.7+vWp.x*.045+vWp.z*.03)*sin(uT*1.1-vWp.z*.05);
   totalEmissiveRadiance+=diffuseColor.rgb*lv*1.35*fl+mix(uLavaB,uLavaA,glow)*glow*glow*(1.-lv)*.32;
@@ -115,7 +150,9 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0}};
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},
+  uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
+ const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
  /* fog-of-war texture */
  let fow=null;const setFog=(fw,fh,str)=>{if(!fow||fow.image.width!==fw){fow=new DataTexture(new Uint8Array(fw*fh),fw,fh,RedFormat,UnsignedByteType);fow.unpackAlignment=1;fow.magFilter=LinearFilter;fow.minFilter=LinearFilter;U.uFOW.value=fow;U.uFowOn.value=1}
@@ -148,7 +185,8 @@ export function mount(host,O){
   const t=new CanvasTexture(c);t.flipY=true;t.premultiplyAlpha=false;U.uHLG.value=t;
   const p=gGeo.attributes.position,cr=rnd(31);for(let i=0;i<p.count;i++){const mx=p.getX(i)+WS[0]/2,my=p.getZ(i)+WS[1]/2,dx=Math.max(0,-mx,mx-WS[0]),dy=Math.max(0,-my,my-WS[1]),d=Math.hypot(dx,dy);
    const h0=hAt(Math.max(0,Math.min(WS[0],mx)),Math.max(0,Math.min(WS[1],my)));p.setY(i,d<=0?h0:h0+(-130-h0)*Math.min(1,Math.pow(d/70,.6))+(d>0&&d<120?(cr()-.5)*26:0))}p.needsUpdate=true;gGeo.computeVertexNormals();
-  props();mkSmoke();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++;if(ready===2)onReady()};im.src=O.hlg;
+  {let n=0,sum=0;for(let i=0;i<hlgData.length;i+=4)if(hlgData[i+1]>150){sum+=hlgData[i];n++}LF.LY=n?sum/n/255*HM:10}
+  props();mkSmoke();lfxSetup();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++;if(ready===2)onReady()};im.src=O.hlg;
  gMat.map=tex(O.ground,()=>{ready++;gMat.needsUpdate=true;if(ready===2)onReady()});
  /* ---- props ---- */
  const toon=(c,em,kind)=>lavaPatch(new MeshToonMaterial({color:c,emissive:em||'#000000',flatShading:true}),U,kind||'rock');
@@ -295,6 +333,46 @@ export function mount(host,O){
  function project(mx,my,y){v3.set(wx(mx),y,wz(my)).project(cam);return[(v3.x*.5+.5)*fw,(-v3.y*.5+.5)*fh,v3.z<1]}
  function pick(sx,sy){/* screen px (field) -> map px, ray against the ground height at the hero */const nx=sx/fw*2-1,ny=-(sy/fh*2-1);const p=new Vector3(nx,ny,.5).unproject(cam).sub(cam.position).normalize();
   const gy=CAM.gy||0,t=(gy-cam.position.y)/p.y;if(!(t>0))return null;return[cam.position.x+p.x*t+WS[0]/2,cam.position.z+p.z*t+WS[1]/2]}
+ /* ---- lava FX passes (?lava=1): mirrored props for reflections (quarter res) + WakeField in map space */
+ const LFR={};
+ function lfxSetup(){if(!LF.on)return;const t=tex(O.lavaDist);t.colorSpace='';U.uLD.value=t;U.uFX.value=1;
+  const posts=[];if(O.fortress){const [fx,fy]=O.fortress;posts.push([fx-95,fy+40,95],[fx+95,fy+40,95],[fx,fy+60,110])}
+  (O.props||[]).filter(p=>p.k!=='rock'&&p.s>=80).sort((a,b)=>b.s-a.s).forEach(p=>{if(posts.length<12)posts.push([p.x,p.y,p.s*(p.k==='spire'?.22:.3)])});
+  posts.forEach((q,i)=>U.uPosts.value[i].set(q[0],q[1],q[2],0));
+  LFR.refl=new WebGLRenderTarget(1,1,{depthBuffer:true});U.uRefl.value=LFR.refl.texture;
+  LFR.wake=new WebGLRenderTarget(Math.round(WS[0]/6),Math.round(WS[1]/6),{depthBuffer:false});U.uWake.value=LFR.wake.texture;
+  LFR.wm=new ShaderMaterial({uniforms:{uP:{value:Array.from({length:40},()=>new Vector4())},uN:{value:0},uWS:{value:new Vector2(WS[0],WS[1])}},depthTest:false,depthWrite:false,
+   vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`varying vec2 vU;uniform vec4 uP[40];uniform float uN;uniform vec2 uWS;
+    float bl(float x){float u=1.-min(1.,x*x*.0625);u*=u;u*=u;u*=u;return u*u;}
+    void main(){vec2 q=vec2(vU.x*uWS.x,(1.-vU.y)*uWS.y);float arm=0.,wash=0.;
+     for(int i=0;i<40;i++){if(float(i)>=uN)break;vec4 P=uP[i];if(P.w<1.)continue;float d=length(q-P.xy),a=P.z,R=a*P.w*.38+5.;float fd=1.-smoothstep(.15,2.2,a);
+      arm=max(arm,bl((d-R)/(4.+a*5.))*fd);wash=max(wash,bl(d/(9.+a*12.))*fd);}
+     gl_FragColor=vec4(arm,wash,0.,1.);}`});
+  LFR.qs=new Scene();const qm=new Mesh(new PlaneGeometry(2,2),LFR.wm);qm.frustumCulled=false;LFR.qs.add(qm);LFR.oc=new OrthographicCamera(-1,1,1,-1,0,1);
+  if(O.lavaDbg){lfxDebug();window.__lfx={LF,LFR,U}}}
+ function lfxDebug(){/* test tools: keys 1-6 toggle layers (5 = buoyancy: not used on lava), slider = before/after */
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;background:rgba(10,6,12,.82);color:#ffe6b0;font:600 13px Kanit,sans-serif;padding:6px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;pointer-events:auto';
+  const lab=document.createElement('span');const sl=document.createElement('input');sl.type='range';sl.min=0;sl.max=100;sl.value=0;sl.style.width='180px';
+  const on=[1,1,1,1,0,1],names=['1 สี/ลาย','2 ระลอก','3 เงาสะท้อน','4 ขอบเปลือก','5 -','6 รอยแยก'];
+  const draw=()=>{lab.textContent=names.map((n,i)=>(on[i]?'●':'○')+n).join('  ');U.uLA.value.set(on[0],on[1],on[2],on[3]);U.uL6.value=on[5]};draw();
+  sl.addEventListener('input',()=>{U.uWipe.value=sl.value/100});
+  LF.keys=e=>{const k=+e.key;if(k>=1&&k<=6&&k!==5){on[k-1]^=1;draw()}};window.addEventListener('keydown',LF.keys);
+  const t=document.createElement('span');t.textContent='ก่อน|หลัง';box.append(t,sl,lab);host.appendChild(box);LFR.dbg=box}
+ function lfxFrame(H,dt){if(!LFR.wm)return;
+  /* wake path: one point every 60 ms while moving over lava (speed in map px/s), 40 kept */
+  LF.acc+=dt;if(LF.acc>=.06){const sp=LF.lx==null?0:Math.hypot(H.x-LF.lx,H.y-LF.ly)/LF.acc;LF.lx=H.x;LF.ly=H.y;LF.acc=0;
+   LF.pts.unshift([H.x,H.y,T,sp>40&&lavaAt(H.x,H.y)>.45?sp:0]);if(LF.pts.length>40)LF.pts.length=40}
+  const P=LFR.wm.uniforms.uP.value;let n=0,live=0;for(const q of LF.pts){const a=T-q[2];P[n].set(q[0],q[1],a,q[3]);if(q[3]>0&&a<2.4)live=1;n++}LFR.wm.uniforms.uN.value=n;
+  if(live||LF.wl){LF.wl=live;R.setRenderTarget(LFR.wake);R.render(LFR.qs,LFR.oc)}
+  /* reflections: props mirrored about the lava level, same camera, quarter res */
+  const v=new Vector2();R.getDrawingBufferSize(v);U.uRes.value.copy(v);
+  if(U.uLA.value.z>.5){const w=Math.max(1,v.x>>2),h=Math.max(1,v.y>>2);if(LFR.refl.width!==w||LFR.refl.height!==h)LFR.refl.setSize(w,h);
+   const hid=[];S.children.forEach(o=>{if(o!==props3&&!o.isLight&&o.visible){o.visible=false;hid.push(o)}});const bg=S.background;S.background=null;
+   const cc=new Color();R.getClearColor(cc);const ca=R.getClearAlpha();const su=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+   props3.scale.y=-1;props3.position.y=2*LF.LY;cam.layers.set(0);R.setRenderTarget(LFR.refl);R.setClearColor(0x000000,0);R.clear();R.render(S,cam);
+   props3.scale.y=1;props3.position.y=0;R.setClearColor(cc,ca);R.shadowMap.autoUpdate=su;S.background=bg;hid.forEach(o=>o.visible=true)}
+  R.setRenderTarget(null)}
  let T=0;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
   const H=st.hero,hy=hAt(H.x,H.y);CAM.gy=hy;
@@ -343,7 +421,8 @@ export function mount(host,O){
   cam.updateProjectionMatrix();
   S.fog.near=D*.8;S.fog.far=D*2.3;PP.focus=cam.position.distanceTo(hero.g.position);
   sun.position.set(CAM.fx-900,hy+780,CAM.fz-380);/* low evening sun = long shadows that show the relief */sun.target.position.set(CAM.fx,hy,CAM.fz-120);
+  if(LF.on)lfxFrame(H,dt);
   if(PP.on){cam.layers.set(0);PP.render();cam.layers.set(1);R.autoClear=false;const bg=S.background;S.background=null;R.render(S,cam);S.background=bg;R.autoClear=true}else{cam.layers.enableAll();R.render(S,cam)}}
  if(O.fog)setFog(O.fog.w,O.fog.h,O.fog.s);
- return{frame,resize,pick,project,setFog,hAt,el:R.domElement,info:()=>R.info,destroy(){try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
+ return{frame,resize,pick,project,setFog,hAt,el:R.domElement,info:()=>R.info,destroy(){if(LF.keys)window.removeEventListener('keydown',LF.keys);if(LFR.dbg)LFR.dbg.remove();try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
 window.EX3D={mount,ok:(()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};
