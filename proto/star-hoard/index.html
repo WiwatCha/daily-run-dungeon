@@ -374,12 +374,44 @@ if(DUO&&BOT<0){const nw=!QSEEN('duo');LV.hint=(LV.hint||'')+(LV.hint?'<br>':'')+
    On from the 2nd fight (les>=1), elites, bosses only in PHASE 2; duo fights bring smaller packs. First time: slow first pack + callout
    + pre-fight hint line. Art per planet: MNART[pi] (crablet for every planet for now; TUM may swap planet art later). ?mn=0 off, ?mn=1 force. */
 const MNQ=(()=>{let v=QS.get('mn');if(v==null)try{v=new URLSearchParams(parent.location.search).get('mn')}catch(e){}return v})(),MNON=MAIN&&!TUT&&MNQ!=='0'&&(MNQ==='1'||LES>=1||LV.elite||LV.boss),MNART=['art/foes/crab.webp','art/foes/crab.webp','art/foes/crab.webp','art/foes/crab.webp'];
-const MN={on:MNON,list:[],warn:null,dead:[],next:6,lcd:0,cmb:0,cmbT:0,cmbS:0,first:MNON&&!QSEEN('mn'),img:null,wh:null};
+const MN={on:MNON,list:[],warn:null,dead:[],next:6,gid:0,lcd:0,cmb:0,cmbT:0,cmbS:0,first:MNON&&!QSEEN('mn'),img:null,wh:null};
 if(MNON){const im=new Image();im.src='../../'+(MNART[Math.max(0,+QS.get('pi')||0)]||MNART[0]);im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';const gr=x.createLinearGradient(0,0,0,c.height);gr.addColorStop(0,'#fff8e8');gr.addColorStop(1,'#ffd27a');x.fillStyle=gr;x.fillRect(0,0,c.width,c.height);MN.wh=c};MN.img=im;
- if(BOT<0){LV.hint=(LV.hint||'')+(LV.hint?'<br>':'')+'<b>ฝูงจิ๋ววิ่งมารุม!</b> '+DV('คลิกซ้าย','กด ฟัน')+' ทีเดียวตาย = ★+1 · ฟันตอนวงทอง = PERFECT'}}
-const MNR=()=>28*S,MND=.75,MNG=.22;/* body radius, leap telegraph, gold window */
+ if(BOT<0){LV.hint=(LV.hint||'')+(LV.hint?'<br>':'')+'<b>ฝูงจิ๋ววิ่งมารุม!</b> '+DV('คลิกซ้าย','กด ฟัน')+' ทีเดียวตาย = ★+1 · พุ่งมาแบบดาวหาง ฟันตอนตัวเรืองทอง = PERFECT'}}
+const MNR=()=>28*S;/* body radius */
+/* TUM 21 Dec (comet charge): a minion stops, winds up (aim, ~1 s, ⚠ + jet sparks), then CHARGES at No.37 slowly like a comet with a jet tail
+   (smoke + flame puffs from the Brackeys CC0 VFX pack, art/fx/vfx/smoke.webp + glow.webp), the minion itself always visible.
+   It glows gold while it is inside slash reach = slash now (PERFECT). Packs come in 3 patterns, picked at random:
+   'rnd' each minion aims on its own with its own speed (longer tail = faster) · 'set' all aim together, abreast, same speed ·
+   'snake' a chain that follows the leader's path and arrives one by one. Light homing only, so stepping aside dodges. */
+const MNJ={sm:null,gl:null,tc:[],core:null,cool:null,emb:null,P:[]};
+if(MNON){const ld=(n)=>{const i=new Image();i.src='../../art/fx/vfx/'+n+'.webp';return i};MNJ.sm=ld('smoke');MNJ.gl=ld('glow')}
+/* age ramp of a puff: white-hot -> yellow -> orange -> red -> dark smoke (tinted once on small canvases, then only drawImage) */
+const MNRAMP=[[255,248,230],[255,222,140],[255,160,70],[240,90,50],[170,45,45],[70,24,32]];
+function mnTint(im,c,sz){const cv=document.createElement('canvas');cv.width=cv.height=sz;const x=cv.getContext('2d');x.drawImage(im,0,0,sz,sz);x.globalCompositeOperation='source-atop';x.fillStyle=`rgb(${c})`;x.fillRect(0,0,sz,sz);return cv}
+function mnJetArt(){if(MNJ.tc.length)return true;const a=MNJ.sm,b=MNJ.gl;if(!a||!b||!a.complete||!b.complete||!a.naturalWidth||!b.naturalWidth)return false;
+ MNJ.tc=MNRAMP.map(c=>mnTint(a,c,96));MNJ.core=mnTint(b,[255,245,220],64);MNJ.cool=mnTint(b,[255,165,80],64);MNJ.emb=mnTint(b,[255,200,120],32);return true}
+function mnPuff(m,n,sz,sp){const lo=LOWG(),P_=MNJ.P;if(lo&&Math.random()<.5)return;const a=Math.atan2(m.hy,m.hx);for(let q=0;q<n;q++){const sa=a+Math.PI+(Math.random()-.5)*.5,v=(sp*(.4+Math.random()*.6))*S;
+  P_.push({x:m.x-m.hx*MNR()*.8+(Math.random()-.5)*8*S,y:m.y-m.hy*MNR()*.8+(Math.random()-.5)*8*S,vx:Math.cos(sa)*v+m.vx*.15,vy:Math.sin(sa)*v+m.vy*.15,t:0,l:.45+Math.random()*.35,s:sz*(.8+Math.random()*.4)*S,r:Math.random()*6.28,w:(Math.random()-.5)*3,e:Math.random()<.18})}
+ if(P_.length>(lo?120:260))P_.splice(0,P_.length-(lo?120:260))}
+function mnPuffUpd(dt){const P_=MNJ.P;for(let i=P_.length-1;i>=0;i--){const p=P_[i];p.t+=dt;if(p.t>=p.l){P_.splice(i,1);continue}const dg=Math.pow(.9,dt*60);p.vx*=dg;p.vy*=dg;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt}}
+function mnPuffDraw(){const P_=MNJ.P;if(!P_.length||!mnJetArt())return;g.save();
+ /* dark smoke first (normal blend), then flame (additive) */
+ for(const p of P_){const u=p.t/p.l;if(u<.35||p.e)continue;const s=p.s*(1.3+u*1.6);g.globalAlpha=.22*(1-u)*Math.min(1,(u-.35)/.15);g.save();g.translate(p.x,p.y);g.rotate(p.r);g.drawImage(MNJ.tc[u<.6?4:5],-s,-s,2*s,2*s);g.restore()}
+ g.globalCompositeOperation='lighter';
+ for(const p of P_){const u=p.t/p.l;if(p.e){const s=(3+5*(1-u))*S;g.globalAlpha=.9*(1-u);g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(p.vy,p.vx));g.drawImage(MNJ.emb,-s*2.2,-s*.7,s*4.4,s*1.4);g.restore();continue}
+  if(u>.8)continue;const s=p.s*(.8+u*1.3),k=Math.min(4,1+Math.floor(u*5));g.globalAlpha=.2*Math.pow(1-u/.8,1.2);g.save();g.translate(p.x,p.y);g.rotate(p.r);g.drawImage(MNJ.tc[k],-s,-s,2*s,2*s);g.restore()}
+ g.restore()}
+/* pattern speeds (units/s before S) and wind-up times; first pack ever is slower */
+const MNPAT={rnd:{aim:[.85,1.15],v:[200,360]},set:{aim:[1.05,1.05],v:[270,270]},snake:{aim:[1.15,1.15],v:[290,290]}};
+const MNGAP=84;/* snake spacing */
+const mnReach=()=>ringR()+CATCH*S*(P.hw>0?1.6:1)+MNR();
 function mnPack(){const pi=Math.max(0,+QS.get('pi')||0);let n=Math.min(5,3+Math.floor(pi/2)+(LV.elite?1:0));if(DUO&&ES.length>1)n=Math.max(2,n-2);if(LV.boss)n=4;return n}
-function mnSpawn(){const w=MN.warn,sp=w.slow?.55:1;for(let i=0;i<w.n;i++){const x=w.side<0?-30*S-i*34*S:W+30*S+i*34*S,y=w.y+(i-(w.n-1)/2)*52*S;MN.list.push({x,y,vx:0,vy:0,st:'run',t:0,ph:Math.random()*6,sp:(140+Math.random()*40)*S*sp,orb:Math.random()<.5?1:-1})}MN.warn=null}
+function mnSpawn(){const w=MN.warn,sp=w.slow?.55:1,pat=w.pat,id=++MN.gid,pv=MNPAT[pat];for(let i=0;i<w.n;i++){const x=w.side<0?-30*S-i*34*S:W+30*S+i*34*S,y=w.y+(i-(w.n-1)/2)*52*S;
+  MN.list.push({x,y,vx:0,vy:0,hx:w.side<0?1:-1,hy:0,st:'run',t:0,ph:Math.random()*6,sp:(140+Math.random()*40)*S*sp,orb:Math.random()<.5?1:-1,pat,gid:id,k:i,slow:w.slow,
+   dv:(pv.v[0]+Math.random()*(pv.v[1]-pv.v[0]))*S*(w.slow?.7:1),aimT:pv.aim[0]+Math.random()*(pv.aim[1]-pv.aim[0]),gold:0,st0:(220+Math.random()*70)*S})}
+ if(pat==='set'){const g0=MN.list.filter(m=>m.gid===id),v=g0[0].dv;for(const m of g0)m.dv=v}
+ if(pat==='snake'){const g0=MN.list.filter(m=>m.gid===id);for(const m of g0){m.lead=g0[0];m.st0=g0[0].st0}g0[0].tr=[]}
+ MN.warn=null}
 function mnKill(m,pf){const a=Math.atan2(m.y-P.y,m.x-P.x)+Math.PI/2+(Math.random()-.5)*.6;MN.dead.push({x:m.x,y:m.y,an:a,t:0,f:m.x<P.x?-1:1});
  if(VFX.on){MN.dead[MN.dead.length-1].bm=1;VFX.hit(m.x,m.y,pf?(P.hw>0?'heavypf':'pf'):P.hw>0?'heavy':'hit',S,a-Math.PI/2,true)}else burst(m.x,m.y,'#ff5a6e',16,320);
  if(stars.length<RMAX)stars.push({v:pf?2:1,a:Math.atan2(m.y-P.y,m.x-P.x)});P.cap=1;ST.mn=(ST.mn||0)+1;
@@ -389,24 +421,49 @@ function mnKill(m,pf){const a=Math.atan2(m.y-P.y,m.x-P.x)+Math.PI/2+(Math.random
 function mnUpd(dt){if(!MN.on)return;for(let i=MN.dead.length-1;i>=0;i--){const d=MN.dead[i];d.t+=dt;if(d.bm&&d.t>=.12){d.bm=0;VFX.boom(d.x,d.y,S,BGK,LOWG(),.42);sfx('mboom',.35,1.5)}if(d.t>.9)MN.dead.splice(i,1)}
  if(MN.pop)MN.pop.t-=dt;if(MN.cmbT>0){MN.cmbT-=dt;if(MN.cmbT<=0){MN.cmb=0;MN.cmbS=0}}
  if(!run)return;if(LV.boss&&!E.p2)return;const r=ringR(),R=MNR();
- /* waves */if(!MN.list.length&&!MN.warn){MN.next-=dt;if(MN.next<=0&&T>4){const sd=Math.random()<.5?-1:1;MN.warn={side:sd,y:H*(.3+Math.random()*.25),n:mnPack(),t:1,slow:MN.first};if(MN.first){MN.first=false;QMARK('mn');say(W/2,H*.4,'ตัวจิ๋ว! '+DV('คลิกซ้าย','กด ฟัน')+' ทีเดียวตาย = ★+1','#ff8a9a',24,2.4)}sfx('eswish',.5,.7)}}
+ /* waves */if(!MN.list.length&&!MN.warn){MN.next-=dt;if(MN.next<=0&&T>4){const sd=Math.random()<.5?-1:1;const pr=Math.random(),pat=MN.first?'rnd':pr<.45?'rnd':pr<.75?'set':'snake';MN.warn={side:sd,y:H*(.3+Math.random()*.25),n:pat==='snake'?Math.max(4,mnPack()):mnPack(),t:1,slow:MN.first,pat};if(MN.first){MN.first=false;QMARK('mn');say(W/2,H*.4,'ตัวจิ๋ว! '+DV('คลิกซ้าย','กด ฟัน')+' ทีเดียวตาย = ★+1','#ff8a9a',24,2.4)}sfx('eswish',.5,.7)}}
  if(MN.warn){MN.warn.t-=dt;if(MN.warn.t<=0){mnSpawn();MN.next=10}}
- MN.lcd-=dt;const leaping=MN.list.some(m=>m.st==='tel'||m.st==='leap');
- for(let i=MN.list.length-1;i>=0;i--){const m=MN.list[i];m.t+=dt;m.ph+=dt*14;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;
-  /* slash reach kills */if(P.sw>0&&d<r+CATCH*S*(P.hw>0?1.6:1)+R&&m.st!=='leap2'){const pf=m.st==='tel'&&m.t>MND-MNG;MN.list.splice(i,1);mnKill(m,pf);continue}
-  if(m.st==='run'||m.st==='back'){if(m.st==='back'&&m.t>.6){m.st='run';m.t=0}
-   const want=m.st==='back'?-1:d>150*S?1:-.2;let ax=dx/d*want*m.sp,ay=dy/d*want*m.sp;if(d<200*S){ax+=-dy/d*m.orb*m.sp*.6;ay+=dx/d*m.orb*m.sp*.6}
-   for(const o of MN.list){if(o===m)continue;const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy)||1;if(od<R*2.2){ax+=ox/od*m.sp*1.2;ay+=oy/od*m.sp*1.2}}
-   m.vx+=(ax-m.vx)*Math.min(1,dt*6);m.vy+=(ay-m.vy)*Math.min(1,dt*6);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x>0&&m.x<W){m.x=Math.max(R,Math.min(W-R,m.x))}m.y=Math.max(H*.12,Math.min(H-R,m.y));
-   if(m.st==='run'&&!leaping&&MN.lcd<=0&&d<200*S&&m.x>0&&m.x<W){m.st='tel';m.t=0;sfx('eswish',.55,1.4)}}
-  else if(m.st==='tel'){m.x+=Math.sin(m.ph)*.6;if(m.t>=MND){m.st='leap2';m.t=0;m.lx=m.x;m.ly=m.y}}
-  else if(m.st==='leap2'){const k=Math.min(1,m.t/.12);m.x=m.lx+(P.x-m.lx)*k*.85;m.y=m.ly+(P.y-m.ly)*k*.85;if(k>=1){hurt('mn');m.st='back';m.t=0;m.vx=-dx/d*380*S;m.vy=-dy/d*380*S;MN.lcd=1.2}}}
- /* bot: slash a minion in reach (balance runs) */if(BOT>=0&&P.cd<=0&&P.sw<=0){for(const m of MN.list){if(Math.hypot(m.x-P.x,m.y-P.y)<r+CATCH*S&&Math.random()<.08){swing();break}}}}
+ MN.lcd-=dt;mnPuffUpd(dt);const reach=mnReach(),busy=MN.list.some(m=>m.st==='aim'||m.st==='dash'),hitD=R*.8+18*S;
+ /* a 'set' or a 'snake' winds up together once every member has reached its stand-off ring (or after 2.5 s) */
+ for(let i=MN.list.length-1;i>=0;i--){const m=MN.list[i];m.t+=dt;m.ph+=dt*14;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;m.gold=m.st==='dash'&&d<reach?1:0;
+  /* slash reach kills; charging inside reach (gold) = PERFECT */if(P.sw>0&&d<reach){const pf=m.st==='dash';MN.list.splice(i,1);mnKill(m,pf);continue}
+  if(m.st==='run'||m.st==='back'){if(m.st==='back'&&m.t>.7){m.st='run';m.t=0}
+   const want=m.st==='back'?-1:d>m.st0+20*S?1:d<m.st0-30*S?-.5:0;let ax=dx/d*want*m.sp,ay=dy/d*want*m.sp;if(d<m.st0+80*S){ax+=-dy/d*m.orb*m.sp*.45;ay+=dx/d*m.orb*m.sp*.45}
+   for(const o of MN.list){if(o===m)continue;const ox=m.x-o.x,oy=m.y-o.y,od=Math.hypot(ox,oy)||1;if(od<R*2.4){ax+=ox/od*m.sp*1.2;ay+=oy/od*m.sp*1.2}}
+   m.vx+=(ax-m.vx)*Math.min(1,dt*6);m.vy+=(ay-m.vy)*Math.min(1,dt*6);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x>0&&m.x<W){m.x=Math.max(R,Math.min(W-R,m.x))}m.y=Math.max(H*.12,Math.min(H-R,m.y));m.hx=dx/d;m.hy=dy/d;
+   const inF=m.x>R&&m.x<W-R,ready=m.st==='run'&&inF&&Math.abs(d-m.st0)<60*S;
+   if(m.pat==='rnd'){if(ready&&m.t>.4&&MN.lcd<=0&&!MN.list.some(o=>o!==m&&(o.st==='aim'||o.st==='dash')&&o.pat==='rnd'&&o.t<.5)&&MN.list.filter(o=>o.st==='aim'||o.st==='dash').length<2){m.st='aim';m.t=0;MN.lcd=.55;sfx('eswish',.45,1.5)}}
+   else if(m.st==='run'&&!busy&&m===MN.list.filter(o=>o.gid===m.gid).sort((p,q)=>p.k-q.k)[0]){const gp=MN.list.filter(o=>o.gid===m.gid).sort((p,q)=>p.k-q.k);m.wait=(m.wait||0)+dt;if(gp.every(o=>o.st==='run'&&o.x>R&&o.x<W-R&&Math.abs(Math.hypot(P.x-o.x,P.y-o.y)-o.st0)<70*S)||m.wait>2.5){
+     if(m.pat==='snake'){/* line the chain up behind the leader, away from No.37 */m.tr=[];gp.forEach((o,j)=>{o.lead=m;o.k=j;o.tx=m.x-dx/d*MNGAP*S*j;o.ty=m.y-dy/d*MNGAP*S*j})}
+     else{/* set: abreast on the leader's stand-off point, same speed, same moment */gp.forEach((o,j)=>{const off=(j-(gp.length-1)/2)*72*S;o.tx=Math.max(R,Math.min(W-R,P.x-dx/d*m.st0-dy/d*off));o.ty=Math.max(H*.12,Math.min(H-R,P.y-dy/d*m.st0+dx/d*off))})}
+     for(const o of gp){o.st='aim';o.t=0;o.aimT=gp[0].aimT}sfx('eswish',.55,1.2)}}}
+  else if(m.st==='aim'){/* wind-up: brake, crouch, face No.37, jet sputters */m.vx*=Math.pow(.85,dt*60);m.vy*=Math.pow(.85,dt*60);
+   if(m.tx!=null){m.x+=(m.tx-m.x)*Math.min(1,dt*5);m.y+=(m.ty-m.y)*Math.min(1,dt*5)}else{m.x+=m.vx*dt;m.y+=m.vy*dt}m.hx=dx/d;m.hy=dy/d;
+   if(Math.random()<dt*14)mnPuff(m,1,10+14*m.t/m.aimT,60);
+   if(m.t>=m.aimT){m.st='dash';m.t=0;m.tx=m.ty=null;/* start a little off-line so the light homing bends the path (snake = a clear S-curve) */{const sk=m.pat==='snake'?(Math.random()<.5?-1:1)*.55:m.pat==='rnd'?(Math.random()-.5)*.5:0;if(!(m.lead&&m.lead!==m)){const a0=Math.atan2(m.hy,m.hx)+sk;m.hx=Math.cos(a0);m.hy=Math.sin(a0)}}m.vx=m.hx*m.dv;m.vy=m.hy*m.dv;if(m.tr)m.tr=[{x:m.x,y:m.y}];if(!(m.lead&&m.lead!==m&&MN.list.includes(m.lead)))sfx('dash',.45,1.25)||sfx('eswish',.6,.8)}}
+  else if(m.st==='dash'){const fol=m.lead&&m.lead!==m&&MN.list.includes(m.lead)&&m.lead.st==='dash'&&m.lead.tr;
+   if(fol){/* snake: ride the leader's trail, k gaps behind */const tr=m.lead.tr,want=MNGAP*S*m.k;let acc=Math.hypot(m.lead.x-tr[tr.length-1].x,m.lead.y-tr[tr.length-1].y),px=tr[tr.length-1].x,py=tr[tr.length-1].y,j=tr.length-1;
+     while(j>0&&acc<want){const ddx=tr[j].x-tr[j-1].x,ddy=tr[j].y-tr[j-1].y,sl=Math.hypot(ddx,ddy);if(acc+sl>=want){const f=(want-acc)/(sl||1);px=tr[j].x-ddx*f;py=tr[j].y-ddy*f;acc=want;break}acc+=sl;j--;px=tr[j].x;py=tr[j].y}
+     if(acc<want){/* trail not long enough yet: hold the queue line */px=tr[0].x-m.lead.hx*(want-acc);py=tr[0].y-m.lead.hy*(want-acc)}
+     m.vx=(px-m.x)/Math.max(dt,1e-3);m.vy=(py-m.y)/Math.max(dt,1e-3);const vl=Math.hypot(m.vx,m.vy);if(vl>1){m.hx=m.vx/vl;m.hy=m.vy/vl}m.x=px;m.y=py}
+   else{/* light homing (1.1 rad/s) so stepping aside dodges */const ca=Math.atan2(m.vy,m.vx),ta=Math.atan2(dy,dx),da=Math.atan2(Math.sin(ta-ca),Math.cos(ta-ca)),na=ca+Math.max(-1.1*dt,Math.min(1.1*dt,da)),v=m.dv;
+     m.vx=Math.cos(na)*v;m.vy=Math.sin(na)*v;m.hx=Math.cos(na);m.hy=Math.sin(na);m.x+=m.vx*dt;m.y+=m.vy*dt}
+   if(m.tr){m.tr.push({x:m.x,y:m.y});if(m.tr.length>240)m.tr.shift()}
+   mnPuff(m,LOWG()?1:fol?2:3,24,170);
+   if(d<hitD){hurt('mn');m.st='back';m.t=0;m.vx=-dx/d*380*S;m.vy=-dy/d*380*S;MN.lcd=.8;m.lead=null;m.tr=null}
+   else if(m.t>2.6||m.x<-R*3||m.x>W+R*3||m.y<-R*3||m.y>H+R*3||(!fol&&m.t>.3&&(dx*m.vx+dy*m.vy)<0&&d>reach)){/* missed: brake and circle back */m.st='back';m.t=.3;m.vx*=.4;m.vy*=.4;m.lead=null;m.tr=null}}}
+ /* bot: slash a minion in reach (balance runs) */if(BOT>=0&&P.cd<=0&&P.sw<=0){for(const m of MN.list){if(Math.hypot(m.x-P.x,m.y-P.y)<mnReach()&&Math.random()<(m.st==='dash'?.25:.04)){swing();break}}}}
 function mnSprite(x,y,R,flip,al,wh){const im=MN.img;if(!im||!im.complete||!im.naturalWidth)return;const w=R*2.6,h=w*im.naturalHeight/im.naturalWidth;g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.globalAlpha=al==null?1:al;g.drawImage(im,-w/2,-h/2,w,h);if(wh&&MN.wh){g.globalAlpha=wh;g.drawImage(MN.wh,-w/2,-h/2,w,h)}g.restore()}
 function mnDraw(){if(!MN.on||(!MN.list.length&&!MN.dead.length))return;const R=MNR();g.save();g.shadowBlur=0;
+ mnPuffDraw();const jt=mnJetArt();
  for(const m of MN.list){if(m.x<-R*2||m.x>W+R*2)continue;const sh=g.createRadialGradient(m.x,m.y+R*.7,0,m.x,m.y+R*.7,R*1.5);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.beginPath();g.ellipse(m.x,m.y+R*.7,R*1.5,R*.5,0,0,7);g.fill();
-  const tl=m.st==='tel',hg=g.createRadialGradient(m.x,m.y,R*.3,m.x,m.y,R*1.7);hg.addColorStop(0,`rgba(255,60,90,${tl?.55+.3*Math.sin(m.ph):.3})`);hg.addColorStop(1,'rgba(255,60,90,0)');g.fillStyle=hg;g.beginPath();g.arc(m.x,m.y,R*1.7,0,7);g.fill();
-  const bob=(m.st==='run'||m.st==='back')?Math.sin(m.ph)*2*S:0;g.save();g.translate(m.x,m.y+bob);g.rotate(Math.sin(m.ph*.5)*.08);mnSprite(0,0,R,m.x>P.x,1,0);g.restore()}
+  const ai=m.st==='aim',da=m.st==='dash',hg=g.createRadialGradient(m.x,m.y,R*.3,m.x,m.y,R*1.7);hg.addColorStop(0,`rgba(255,60,90,${ai?.45+.3*Math.sin(m.ph):.3})`);hg.addColorStop(1,'rgba(255,60,90,0)');g.fillStyle=hg;g.beginPath();g.arc(m.x,m.y,R*1.7,0,7);g.fill();
+  /* hot jet core: stretched glow right behind the minion (dash = long, aim = sputter) */
+  if(jt&&(da||ai)){const a=Math.atan2(m.hy,m.hx),fk=.85+.15*Math.sin(T*40+m.ph),cl=da?(R*1.6+m.dv*.11)*fk:R*(.5+.9*Math.min(1,m.t/m.aimT))*fk;g.save();g.globalCompositeOperation='lighter';g.translate(m.x-m.hx*R*.75,m.y-m.hy*R*.75);g.rotate(a);
+   g.globalAlpha=da?.9:.6;g.drawImage(MNJ.cool,-cl,-R*.55,cl*1.3,R*1.1);g.globalAlpha=da?.85:.5;g.drawImage(MNJ.core,-cl*.45,-R*.25,cl*.6,R*.5);g.restore()}
+  /* gold = inside slash reach while charging: slash now (PERFECT) */
+  if(m.gold){const gg=g.createRadialGradient(m.x,m.y,R*.6,m.x,m.y,R*1.9);gg.addColorStop(0,'rgba(255,212,102,0)');gg.addColorStop(.6,'rgba(255,212,102,.8)');gg.addColorStop(1,'rgba(255,212,102,0)');g.fillStyle=gg;g.beginPath();g.arc(m.x,m.y,R*1.9,0,7);g.fill()}
+  const bob=(m.st==='run'||m.st==='back')?Math.sin(m.ph)*2*S:0,cr=ai?Math.min(1,m.t/.25):0;g.save();g.translate(m.x,m.y+bob+cr*4*S);g.rotate(da?Math.max(-.35,Math.min(.35,(m.hx>0?1:-1)*.25)):Math.sin(m.ph*.5)*.08);g.scale(1+.12*cr,1-.14*cr);mnSprite(0,0,R,m.x>P.x,1,m.gold?.25:0);g.restore()}
  /* hit: the whole minion flashes white until the blast takes it (TUM 21 Dec: no cut halves) */
  for(const d of MN.dead){if(d.t>=.12)continue;mnSprite(d.x,d.y,MNR(),d.f>0,1,.55)}
  g.restore()}
@@ -417,11 +474,9 @@ function mnTop(){if(!MN.on)return;g.save();g.shadowBlur=0;
  /* edge warning: crimson gradient chevrons + ×n */const w=MN.warn;if(w){const x=w.side<0?6:W-6,pu=.6+.4*Math.sin(T*18);g.save();g.translate(x,w.y);g.scale(w.side<0?1:-1,1);const wg=g.createLinearGradient(0,0,70*S,0);wg.addColorStop(0,`rgba(255,40,70,${.85*pu})`);wg.addColorStop(1,'rgba(255,40,70,0)');g.fillStyle=wg;g.fillRect(0,-46*S,70*S,92*S);
   for(let i=0;i<3;i++){const o=i*16*S,cg=g.createLinearGradient(10*S+o,0,26*S+o,0);cg.addColorStop(0,'#ff8a9a');cg.addColorStop(1,'#ff2a50');g.fillStyle=cg;g.globalAlpha=(1-i*.28)*pu;g.beginPath();g.moveTo(26*S+o,-18*S);g.lineTo(12*S+o,0);g.lineTo(26*S+o,18*S);g.lineTo(32*S+o,18*S);g.lineTo(18*S+o,0);g.lineTo(32*S+o,-18*S);g.fill()}g.restore();
   g.font=`700 ${Math.round(22*S)}px 'Kanit',sans-serif`;g.textAlign=w.side<0?'left':'right';g.lineWidth=4*S;g.strokeStyle='rgba(10,6,14,.8)';g.strokeText('×'+w.n,w.side<0?14*S:W-14*S,w.y+70*S);g.fillStyle='#fff';g.fillText('×'+w.n,w.side<0?14*S:W-14*S,w.y+70*S)}
- /* leap telegraph: crimson ring around No.37 shrinking to the gold ring; ⚠ over the leaper */
- for(const m of MN.list){if(m.st!=='tel')continue;const k=Math.min(1,m.t/MND),r0=150*S,rr=r0*(1-k*.55),gold=m.t>MND-MNG,c=gold?'255,212,102':'255,70,100';
-  const gr=g.createRadialGradient(P.x,P.y,rr*.82,P.x,P.y,rr*1.05);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(.75,`rgba(${c},.95)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.beginPath();g.arc(P.x,P.y,rr*1.05,0,7);g.fill();
-  const gd=g.createRadialGradient(P.x,P.y,r0*.42,P.x,P.y,r0*.5);gd.addColorStop(0,'rgba(255,212,102,0)');gd.addColorStop(.6,'rgba(255,212,102,.55)');gd.addColorStop(1,'rgba(255,212,102,0)');g.fillStyle=gd;g.beginPath();g.arc(P.x,P.y,r0*.5,0,7);g.fill();
-  g.save();g.translate(m.x,m.y-38*S);const tg=g.createLinearGradient(0,-14*S,0,12*S);tg.addColorStop(0,'#ffd0d8');tg.addColorStop(1,'#ff2a50');g.fillStyle=tg;g.beginPath();g.moveTo(0,-15*S);g.lineTo(14*S,11*S);g.lineTo(-14*S,11*S);g.closePath();g.fill();g.fillStyle='#1a0a12';g.fillRect(-2*S,-6*S,4*S,10*S);g.fillRect(-2*S,6*S,4*S,3*S);g.restore()}
+ /* wind-up: ⚠ over the minion about to charge (TUM 21 Dec: no rings, no lines) */
+ for(const m of MN.list){if(m.st!=='aim')continue;const pu=.75+.25*Math.sin(T*20);
+  g.save();g.translate(m.x,m.y-40*S);g.globalAlpha=pu;const tg=g.createLinearGradient(0,-14*S,0,12*S);tg.addColorStop(0,'#ffd0d8');tg.addColorStop(1,'#ff2a50');g.fillStyle=tg;g.beginPath();g.moveTo(0,-15*S);g.lineTo(14*S,11*S);g.lineTo(-14*S,11*S);g.closePath();g.fill();g.fillStyle='#1a0a12';g.fillRect(-2*S,-6*S,4*S,10*S);g.fillRect(-2*S,6*S,4*S,3*S);g.restore()}
  g.restore()}
 /* TUM 15 Dec (T7, option "new shots + planet move"): from planet 3 each foe gets its own 2 (elite 3, boss 4) of 4 new patterns,
    sometimes chained into a combo; every planet from 2 has ONE signature hazard. Each has a visual telegraph, a first-time slow intro
