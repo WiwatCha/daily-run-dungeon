@@ -370,7 +370,7 @@ if(DUO&&BOT<0){const nw=!QSEEN('duo');LV.hint=(LV.hint||'')+(LV.hint?'<br>':'')+
    Packs of 3-5 small crablets run in from a field edge (red chevrons ×n warn 1 s first), chase No.37, and the nearest one leaps:
    a crimson ring around No.37 shrinks to gold (same read as a foe lunge), one leap at a time. ANY slash that reaches a minion kills it
    (★+1, several in one slash = "กวาด ×n"); a slash in the gold window = PERFECT (★×2, pfHit, BREAK gauge if that build has it).
-   A bite = hurt('mn') (same as a bullet). While a pack is up the main foe skips ~30% of its beats. Kill = cut in two halves + VFX.boom.
+   A bite = hurt('mn') (same as a bullet). While a pack is up the main foe skips ~30% of its beats. Kill = the game's normal/heavy slash spark + VFX.boom (TUM 21 Dec: cut halves and the extra crescent removed).
    On from the 2nd fight (les>=1), elites, bosses only in PHASE 2; duo fights bring smaller packs. First time: slow first pack + callout
    + pre-fight hint line. Art per planet: MNART[pi] (crablet for every planet for now; TUM may swap planet art later). ?mn=0 off, ?mn=1 force. */
 const MNQ=(()=>{let v=QS.get('mn');if(v==null)try{v=new URLSearchParams(parent.location.search).get('mn')}catch(e){}return v})(),MNON=MAIN&&!TUT&&MNQ!=='0'&&(MNQ==='1'||LES>=1||LV.elite||LV.boss),MNART=['art/foes/crab.webp','art/foes/crab.webp','art/foes/crab.webp','art/foes/crab.webp'];
@@ -381,13 +381,13 @@ const MNR=()=>28*S,MND=.75,MNG=.22;/* body radius, leap telegraph, gold window *
 function mnPack(){const pi=Math.max(0,+QS.get('pi')||0);let n=Math.min(5,3+Math.floor(pi/2)+(LV.elite?1:0));if(DUO&&ES.length>1)n=Math.max(2,n-2);if(LV.boss)n=4;return n}
 function mnSpawn(){const w=MN.warn,sp=w.slow?.55:1;for(let i=0;i<w.n;i++){const x=w.side<0?-30*S-i*34*S:W+30*S+i*34*S,y=w.y+(i-(w.n-1)/2)*52*S;MN.list.push({x,y,vx:0,vy:0,st:'run',t:0,ph:Math.random()*6,sp:(140+Math.random()*40)*S*sp,orb:Math.random()<.5?1:-1})}MN.warn=null}
 function mnKill(m,pf){const a=Math.atan2(m.y-P.y,m.x-P.x)+Math.PI/2+(Math.random()-.5)*.6;MN.dead.push({x:m.x,y:m.y,an:a,t:0,f:m.x<P.x?-1:1});
- if(VFX.on)MN.dead[MN.dead.length-1].bm=1;else burst(m.x,m.y,'#ff5a6e',16,320);
+ if(VFX.on){MN.dead[MN.dead.length-1].bm=1;VFX.hit(m.x,m.y,pf?(P.hw>0?'heavypf':'pf'):P.hw>0?'heavy':'hit',S,a-Math.PI/2,true)}else burst(m.x,m.y,'#ff5a6e',16,320);
  if(stars.length<RMAX)stars.push({v:pf?2:1,a:Math.atan2(m.y-P.y,m.x-P.x)});P.cap=1;ST.mn=(ST.mn||0)+1;
  if(pf){pfHit();say(m.x,m.y-30*S,'PERFECT ★×2','#ffd76a',24,.7);if(typeof brkAdd==='function')brkAdd(.1)}
  stop=Math.max(stop,pf?.07:.05);shake=Math.max(shake,pf?12:8);sfx('swordhit',.75,1.15)||sfx('crit',.6);
- MN.cmb++;MN.cmbT=.3;MN.cmbS+=pf?2:1;const ma=Math.atan2(m.y-P.y,m.x-P.x);if(!MN.arc||MN.arc.t<=0)MN.arc={a0:ma,a1:ma,t:.24};else{MN.arc.a0=Math.min(MN.arc.a0,ma);MN.arc.a1=Math.max(MN.arc.a1,ma)}if(MN.cmb>=2)MN.pop={n:MN.cmb,s:MN.cmbS,t:1.1}}
+ MN.cmb++;MN.cmbT=.3;MN.cmbS+=pf?2:1;if(MN.cmb>=2)MN.pop={n:MN.cmb,s:MN.cmbS,t:1.1}}
 function mnUpd(dt){if(!MN.on)return;for(let i=MN.dead.length-1;i>=0;i--){const d=MN.dead[i];d.t+=dt;if(d.bm&&d.t>=.12){d.bm=0;VFX.boom(d.x,d.y,S,BGK,LOWG(),.42);sfx('mboom',.35,1.5)}if(d.t>.9)MN.dead.splice(i,1)}
- if(MN.arc)MN.arc.t-=dt;if(MN.pop)MN.pop.t-=dt;if(MN.cmbT>0){MN.cmbT-=dt;if(MN.cmbT<=0){MN.cmb=0;MN.cmbS=0}}
+ if(MN.pop)MN.pop.t-=dt;if(MN.cmbT>0){MN.cmbT-=dt;if(MN.cmbT<=0){MN.cmb=0;MN.cmbS=0}}
  if(!run)return;if(LV.boss&&!E.p2)return;const r=ringR(),R=MNR();
  /* waves */if(!MN.list.length&&!MN.warn){MN.next-=dt;if(MN.next<=0&&T>4){const sd=Math.random()<.5?-1:1;MN.warn={side:sd,y:H*(.3+Math.random()*.25),n:mnPack(),t:1,slow:MN.first};if(MN.first){MN.first=false;QMARK('mn');say(W/2,H*.4,'ตัวจิ๋ว! '+DV('คลิกซ้าย','กด ฟัน')+' ทีเดียวตาย = ★+1','#ff8a9a',24,2.4)}sfx('eswish',.5,.7)}}
  if(MN.warn){MN.warn.t-=dt;if(MN.warn.t<=0){mnSpawn();MN.next=10}}
@@ -407,15 +407,10 @@ function mnDraw(){if(!MN.on||(!MN.list.length&&!MN.dead.length))return;const R=M
  for(const m of MN.list){if(m.x<-R*2||m.x>W+R*2)continue;const sh=g.createRadialGradient(m.x,m.y+R*.7,0,m.x,m.y+R*.7,R*1.5);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.beginPath();g.ellipse(m.x,m.y+R*.7,R*1.5,R*.5,0,0,7);g.fill();
   const tl=m.st==='tel',hg=g.createRadialGradient(m.x,m.y,R*.3,m.x,m.y,R*1.7);hg.addColorStop(0,`rgba(255,60,90,${tl?.55+.3*Math.sin(m.ph):.3})`);hg.addColorStop(1,'rgba(255,60,90,0)');g.fillStyle=hg;g.beginPath();g.arc(m.x,m.y,R*1.7,0,7);g.fill();
   const bob=(m.st==='run'||m.st==='back')?Math.sin(m.ph)*2*S:0;g.save();g.translate(m.x,m.y+bob);g.rotate(Math.sin(m.ph*.5)*.08);mnSprite(0,0,R,m.x>P.x,1,0);g.restore()}
- /* cut in two halves; at the cut they flash white-hot, then slide apart and fall */
- for(const d of MN.dead){const im=MN.img;if(!im||!im.naturalWidth)continue;const tt=d.t,w=R*2.6,h=w*im.naturalHeight/im.naturalWidth,sep=tt<.1?16*S:(10+tt*150)*S,fall=tt*tt*380*S,al=tt<.1?1:Math.max(0,1-(tt-.1)*2.2);if(al<=0)continue;
-  for(const sd of[-1,1]){g.save();g.translate(d.x+Math.cos(d.an+Math.PI/2)*sep*sd,d.y+Math.sin(d.an+Math.PI/2)*sep*sd+fall*(sd>0?1:.6));g.rotate(sd*tt*2.2);g.beginPath();g.rotate(d.an);g.rect(-w,sd>0?0:-w,w*2,w);g.rotate(-d.an);g.clip();mnSprite(0,0,R,d.f>0,al,tt<.2?.3:0);g.restore()}
-  if(tt<.25){g.save();g.globalCompositeOperation='lighter';g.translate(d.x,d.y);g.rotate(d.an);const Lc=70*S*(1+tt*2),cg=g.createLinearGradient(-Lc,0,Lc,0);cg.addColorStop(0,'rgba(255,200,120,0)');cg.addColorStop(.5,`rgba(255,250,230,${1-tt*3})`);cg.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=cg;g.beginPath();g.ellipse(0,0,Lc,(4+tt*10)*S,0,0,7);g.fill();g.restore()}}
+ /* hit: the whole minion flashes white until the blast takes it (TUM 21 Dec: no cut halves) */
+ for(const d of MN.dead){if(d.t>=.12)continue;mnSprite(d.x,d.y,MNR(),d.f>0,1,.55)}
  g.restore()}
 function mnTop(){if(!MN.on)return;g.save();g.shadowBlur=0;
- /* heavy crescent over the kills: gold core -> cyan edge, tapered (mockup v2) */const ac=MN.arc;if(ac&&ac.t>0){const a0=ac.a0-.75,a1=ac.a1+.75,x=P.x,y=P.y,al=Math.min(1,ac.t/.12);g.save();g.globalCompositeOperation='lighter';const N=40;
-  for(const [rr,wk,aa] of [[150*S*1.08,.12,.25*al],[150*S,.32,.65*al]]){g.beginPath();for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}for(let i=N;i>=0;i--){const t=i/N,a=a0+(a1-a0)*t,w=Math.pow(Math.sin(t*Math.PI),.7)*rr*wk;g.lineTo(x+Math.cos(a)*(rr-w),y+Math.sin(a)*(rr-w))}g.closePath();
-   const gr=g.createRadialGradient(x,y,rr*(1-wk),x,y,rr);gr.addColorStop(0,'rgba(56,242,255,0)');gr.addColorStop(.55,`rgba(56,242,255,${aa*.8})`);gr.addColorStop(.85,`rgba(255,220,140,${aa})`);gr.addColorStop(1,`rgba(255,255,255,${aa})`);g.fillStyle=gr;g.fill()}g.restore()}
  /* sweep pop: "กวาด ×n!" + "+n ★" */const pp=MN.pop;if(pp&&pp.t>0){const k=Math.min(1,(1.1-pp.t)/.12),sc=1+.25*(1-k),al=Math.min(1,pp.t/.25);g.save();g.globalAlpha=al;g.textAlign='center';
   for(const [tx,sz,yy,c1,c2] of [['กวาด ×'+pp.n+'!',34,-215,'#ffffff','#38f2ff'],['+'+pp.s+' ★',42,-165,'#fff6cf','#ffb020']]){const z=Math.round(sz*S*sc),Y=P.y+yy*S;g.font=`800 ${z}px 'Kanit',sans-serif`;g.lineWidth=z*.16;g.strokeStyle='rgba(10,8,20,.85)';g.strokeText(tx,P.x,Y);const tg=g.createLinearGradient(0,Y-z,0,Y);tg.addColorStop(0,c1);tg.addColorStop(1,c2);g.fillStyle=tg;g.fillText(tx,P.x,Y)}g.restore()}
 
