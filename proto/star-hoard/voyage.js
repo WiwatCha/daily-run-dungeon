@@ -88,9 +88,9 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  /* props and cameos: one at a time on the far layer, never over the HUD wings' centre panels (they cross the field area) */
  C.nextProp-=dt;if(C.nextProp<=0&&!C.hr){spawnProp(o);C.nextProp=R(9,16)}
  for(let i=C.props.length-1;i>=0;i--){const p=C.props[i];p.t+=dt;p.x+=p.vx*dt*(1+C.surge*2+hrK*4);p.y+=p.vy*dt*(1+C.surge*2+hrK*4)+dt*(C.surge*300+hrK*900)*p.par;
-  const pi=im(p.d.img);if(p.t>p.life||!ok(pi)){C.props.splice(i,1);continue}const ph=fh*p.d.h*p.s,pw=ph*pi.naturalWidth/pi.naturalHeight,fade=Math.min(1,p.t*1.5,(p.life-p.t)*1.5);
+  const pi=im(p.d.img);if(p.t>p.life||!ok(pi)){C.props.splice(i,1);continue}const ph=fh*p.d.h*p.s*.7,pw=ph*pi.naturalWidth/pi.naturalHeight,fade=Math.min(1,p.t*1.5,(p.life-p.t)*1.5);
   if(p.d.moon){const mr=ph*1.25,mg=g.createRadialGradient(p.mx,p.my,mr*.2,p.mx,p.my,mr*1.35);mg.addColorStop(0,`rgba(255,236,205,${.9*fade})`);mg.addColorStop(.72,`rgba(250,215,170,${.85*fade})`);mg.addColorStop(.74,`rgba(250,200,150,${.25*fade})`);mg.addColorStop(1,'rgba(250,200,150,0)');g.fillStyle=mg;g.fillRect(p.mx-mr*1.4,p.my-mr*1.4,mr*2.8,mr*2.8)}
-  g.save();g.globalAlpha=p.d.a*fade*(p.d.moon?1:(.55+.45*alt));g.translate(p.x,p.y+(p.d.bob?Math.sin(p.t*3)*ph*.06:0));g.rotate(p.r0+p.t*p.vr);if(p.fl)g.scale(-1,1);g.drawImage(pi,-pw/2,-ph/2,pw,ph);g.restore()}
+  g.save();g.globalAlpha=p.d.a*fade*(p.d.moon?1:.72*(.6+.4*alt));/* far layer: smaller + dimmer than the fight */g.translate(p.x,p.y+(p.d.bob?Math.sin(p.t*3)*ph*.06:0));g.rotate(p.r0+p.t*p.vr);if(p.fl)g.scale(-1,1);g.drawImage(pi,-pw/2,-ph/2,pw,ph);g.restore()}
  /* rocks drifting past at the field's sides */
  const rk=['warp/rock_1','warp/lava_1','warp/rock_3','warp/lava_2'],n=LT?4:8;for(let i=0;i<n;i++){const ri=im(rk[i%4]+'.webp');if(!ok(ri))continue;const sd=i%2?1:-1,seed=Math.sin(i*91.7)*43758.5,fr=seed-Math.floor(seed),x=cx+sd*fw*(.36+fr*.2),sz=fh*(.05+fr*.07),y=((fr*h*3+off*(.6+fr*.5)*(1+low))%(h*3))-h;g.globalAlpha=.85;g.save();g.translate(x,y);g.rotate(off*.002*(fr-.5));g.drawImage(ri,-sz/2,-sz/2,sz,sz);g.restore()}g.globalAlpha=1;
  g.restore();
@@ -101,7 +101,7 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  if(wide)for(const s of[-1,1]){const x0=s<0?fx:fx+fw,gr=g.createLinearGradient(x0,0,x0+s*Math.min(300,fx),0);gr.addColorStop(0,'rgba(2,4,10,0)');gr.addColorStop(1,'rgba(2,4,10,.55)');g.fillStyle=gr;s<0?g.fillRect(0,0,fx,SH):g.fillRect(fx+fw,0,SW-fx-fw,SH)}
  V.state={alt,surge:C.surge,hr:!!C.hr,zone:cur,props:C.props.map(p=>p.d.id)}}
 function spawnProp(o){const {SW,fx,fy,fw,fh}=o;const av=PROPS.filter(p=>ok(img[p.img])&&p.id!==C.lastCam);if(!av.length)return;let tot=0;for(const p of av)tot+=p.w;let r=Math.random()*tot,d=av[0];for(const p of av){r-=p.w;if(r<=0){d=p;break}}C.lastCam=d.id;
- const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.08,.34),life=R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
+ const ltr=Math.random()<.5,fl=!ltr,y=fy+fh*R(.38,.58),life=R(7,10),x0=ltr?fx-fw*.25:fx+fw*1.25,x1=ltr?fx+fw*1.25:fx-fw*.25;
  const mxy=d.moon?{mx:fx+fw*R(.35,.65),my:y}:{};if(d.moon){/* the trike crosses the moon: slow, level path through its centre */}
  C.props.push({...mxy,d,t:0,life,x:x0,y,vx:(x1-x0)/life*d.sp*1.4,vy:R(-6,10),r0:R(-.2,.2)*d.rot,vr:R(-.12,.12)*d.rot,s:R(.85,1.15),fl,par:.15})}
 V._test={C,spawnProp,PROPS};
