@@ -114,7 +114,7 @@
 .ex-gobtn{border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);border-radius:14px;background:var(--coral);color:var(--cream);font:800 28px var(--k-ui,Kanit);padding:8px 14px;text-shadow:3px 3px 0 var(--ink);cursor:pointer;white-space:nowrap}
 .ex-gobtn kbd{margin:0 0 0 10px;text-shadow:none}
 /* phone-only parts hidden on PC */
-.ex-ptop,.ex-stick,.ex-pnova,.ex-psheet,.ex-slh{display:none}
+.ex-ptop,.ex-stick,.ex-pnova,.ex-psheet,.ex-slh,.ex-slb{display:none}
 /* short PC screens */
 @media (min-aspect-ratio:21/20) and (max-height:820px){.ex-wing{gap:10px;padding:14px 16px}.ex-pl{font-size:28px}.ex-o2l b{font-size:28px}.ex-hpr{font-size:22px}.ex-goal{font-size:17px}.ex-nova img{width:76px;height:76px}.ex-nova p{font-size:17px}.ex-h{font-size:22px}
  .ex-card .top img{width:84px;height:84px}.ex-card b{font-size:24px}.ex-card .scene{height:80px}.ex-card>small{font-size:16px}.ex-gobtn{font-size:22px}.ex-mini{width:min(200px,100%)}.ex-keys{font-size:15px}}
@@ -142,6 +142,12 @@
  .ex-stick:not(.on){right:auto;left:22px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  .ex-slh{display:block;position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;font:800 15px var(--k-ui,Kanit);color:var(--ink,#120a10);background:linear-gradient(#fff6b8,#ffd466 55%,#ffa83a);border:3px solid var(--ink,#120a10);border-radius:12px;box-shadow:3px 3px 0 var(--ink,#120a10);padding:3px 10px 5px;transform:rotate(1.5deg)}
  .exv.near .ex-slh{display:none}
+ /* TUM 21 Dec (IMG_3774): a real slash button bottom-right that is never covered: when the near-sheet slides up, the button sits above it */
+ .ex-slb{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:11;width:78px;height:78px;padding:0;border-radius:50%;border:4px solid var(--ink,#120a10);background:radial-gradient(circle at 50% 35%,#fff6b8,#ffd466 55%,#ffa83a);box-shadow:4px 4px 0 var(--ink,#120a10);color:var(--ink,#120a10);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:bottom .2s}
+ .ex-slb i{font:400 32px/1 var(--k-ui,Kanit);font-style:normal}.ex-slb b{font:800 15px/1.05 var(--k-ui,Kanit)}
+ .ex-slb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink,#120a10)}
+ .exv.near .ex-slb{bottom:calc(8px + var(--psh,0px) + 12px + env(safe-area-inset-bottom,0px));animation:exSlbN .9s ease-in-out infinite}
+ body:has(.exd) .ex-slb{display:none}
  .ex-psheet{display:block;position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:10;transform:translateY(140%);transition:transform .2s}.ex-psheet.on{transform:none}
  .ex-ps{display:flex;gap:10px;align-items:center;padding:10px 12px;border-width:3px!important;box-shadow:4px 4px 0 var(--ink)!important;transform:rotate(-1deg)}
  .ex-ps img{width:64px;height:64px;object-fit:contain;background:radial-gradient(#5a1a28,#2a0c14);border:3px solid var(--ink);border-radius:10px;flex:none}.ex-ps .pi{width:56px;height:56px;font-size:28px;border-width:3px}
@@ -394,3 +400,35 @@
 .ex3-boot .ex3-cv{opacity:0}.ex3 .ex-field{background:radial-gradient(ellipse at 50% 40%,#5a1a1c,#1a0810 70%)}
 .ex3-ov{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .ex3 .ex-field:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 55%,rgba(20,4,10,.28) 82%,rgba(14,2,8,.55))}
+
+@keyframes exSlbN{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* HD-2D light look (TUM 21 Dec 2026, look A). Built by exHdFloor/exHdLayers/exHdCam in 39x-explore.js; off with ?hd=0 or low graphics.
+   Rules: characters always sharp; only the floor far away / under the lens is soft. Gradients only, no rays, no filter/backdrop-filter/blend. */
+.ex-hdf{position:absolute;left:0;top:0;width:100%;height:100vh;overflow:hidden;z-index:0;pointer-events:none;will-change:transform;
+ -webkit-mask:linear-gradient(#000 0,#000 6%,transparent 30%,transparent 76%,#000 97%);mask:linear-gradient(#000 0,#000 6%,transparent 30%,transparent 76%,#000 97%)}
+.ex-hdf i{position:absolute;left:0;top:0;width:100%;background-size:100% 100%;will-change:transform}
+.ex-hd{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;--hz1:rgba(255,140,80,.34);--hz2:rgba(190,70,80,.12);--pc:255,170,80;--pc2:255,240,190}
+.ex-hd.th-wind{--hz1:rgba(210,245,255,.30);--hz2:rgba(150,210,235,.10);--pc:200,240,255;--pc2:255,255,255}
+.ex-hd.th-volt{--hz1:rgba(150,120,255,.32);--hz2:rgba(90,80,200,.12);--pc:140,220,255;--pc2:235,250,255}
+.ex-hd.th-rock{--hz1:rgba(240,200,140,.28);--hz2:rgba(170,120,80,.10);--pc:230,190,130;--pc2:255,240,210}
+.ex-hd .hz{position:absolute;inset:0;background:linear-gradient(var(--hz1),var(--hz2) 24%,rgba(0,0,0,0) 46%)}
+.ex-hd .gr{position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 8%,rgba(255,200,140,.12),rgba(0,0,0,0) 60%),radial-gradient(130% 100% at 50% 50%,rgba(0,0,0,0) 58%,rgba(18,6,26,.5) 100%)}
+.ex-hd .pt i{position:absolute;left:var(--x);top:var(--y);width:18px;height:18px;margin:-9px;border-radius:50%;opacity:0;
+ background:radial-gradient(circle,rgba(var(--pc2),.95) 0,rgba(var(--pc),.7) 35%,rgba(var(--pc),0) 70%);scale:var(--s);animation:exHdRise var(--d) linear var(--l) infinite}
+.ex-hd .pt i.bk{width:90px;height:90px;margin:-45px;background:radial-gradient(circle,rgba(var(--pc),.30) 0,rgba(var(--pc),.12) 45%,rgba(var(--pc),0) 70%);animation-name:exHdBokeh}
+@keyframes exHdRise{0%{opacity:0;transform:translate(0,30px)}15%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translate(18px,-160px)}}
+@keyframes exHdBokeh{0%,100%{opacity:0;transform:translate(0,0)}30%,70%{opacity:1}50%{transform:translate(30px,-40px)}}
+.ex-hd.th-wind .pt i{animation-name:exHdBlow}.ex-hd.th-wind .pt i.bk{animation-name:exHdBokeh}
+@keyframes exHdBlow{0%{opacity:0;transform:translate(-60px,0)}15%{opacity:1}85%{opacity:.8}100%{opacity:0;transform:translate(200px,-30px)}}
+.ex-hd .fg{position:absolute;bottom:-6%;height:min(40vh,46vw);width:auto}
+/* phone portrait: the top strip and bottom sheet cover the field edges, so the soft bands sit further in and the lens pieces are left out */
+@media (max-aspect-ratio:1/1){.ex-hdf{-webkit-mask:linear-gradient(#000 0,#000 16%,transparent 34%,transparent 68%,#000 88%);mask:linear-gradient(#000 0,#000 16%,transparent 34%,transparent 68%,#000 88%)}.ex-hd .fg{display:none}}
+.ex-hd .fg.l{left:-3%;transform:rotate(-6deg)}.ex-hd .fg.r{right:-3%;transform:rotate(6deg)}
+/* contact shadow on the ground under every actor (static: the sprite bobs above it) */
+.exv .ex-fight:after,.exv .ex-gate:after,.exv .ex-elite:after{content:"";position:absolute;left:50%;bottom:26px;width:62%;height:26px;translate:-50% 0;border-radius:50%;z-index:-2;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(10,0,8,.6),rgba(10,0,8,.24) 60%,rgba(10,0,8,0))}
+.exv .ex-me:after{content:"";position:absolute;left:50%;top:92%;width:44%;height:14%;translate:-50% 0;border-radius:50%;z-index:-1;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(10,0,8,.5),rgba(10,0,8,.18) 60%,rgba(10,0,8,0))}
+@media (prefers-reduced-motion:reduce){.ex-hd .pt{display:none}}
+/* 3D explore has its own DOF/haze/grade: the 2D HD-2D light layers would draw the flat map over the WebGL view */
+.ex3 .ex-hdf,.ex3 .ex-hd{display:none!important}
