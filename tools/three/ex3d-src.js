@@ -11,6 +11,7 @@ import {RepeatWrapping,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeo
  IcosahedronGeometry,LatheGeometry,TorusGeometry,CircleGeometry,SphereGeometry,MeshLambertMaterial,MeshToonMaterial,MeshBasicMaterial,ShaderMaterial,
  TextureLoader,CanvasTexture,DataTexture,RedFormat,UnsignedByteType,LinearFilter,SRGBColorSpace,Color,Vector2,Vector3,Fog,HemisphereLight,DirectionalLight,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -114,7 +115,7 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0}};
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0}};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
  /* fog-of-war texture */
  let fow=null;const setFog=(fw,fh,str)=>{if(!fow||fow.image.width!==fw){fow=new DataTexture(new Uint8Array(fw*fh),fw,fh,RedFormat,UnsignedByteType);fow.unpackAlignment=1;fow.magFilter=LinearFilter;fow.minFilter=LinearFilter;U.uFOW.value=fow;U.uFowOn.value=1}
@@ -160,8 +161,13 @@ export function mount(host,O){
   s.position.set((r()-.5)*sz*.5,-4,(r()-.5)*sz*.3);s.rotation.set((r()-.5)*.7,r()*6,(r()-.5)*.7);G.add(s)}G.position.set(wx(mx),hAt(mx,my),wz(my));props3.add(G);return G}
  function spire(mx,my,sz,seed){const r=rnd(seed),g=new ConeGeometry(sz*.22,sz,7,3);const p=g.attributes.position;for(let i=0;i<p.count;i++){if(p.getY(i)<sz*.49){p.setX(i,p.getX(i)*(.8+r()*.5));p.setZ(i,p.getZ(i)*(.8+r()*.5))}}g.computeVertexNormals();
   const m=new Mesh(g,r()<.5?rockM:rockM2);m.castShadow=m.receiveShadow=true;const out=mx<0||mx>WS[0]||my<0||my>WS[1];m.position.set(wx(mx),(out?-125:hAt(mx,my))+sz*.42,wz(my));m.rotation.set((r()-.5)*.35,r()*6,(r()-.5)*.35);props3.add(m);return m}
+ /* item 8 (TUM 21 Dec): Blender-made models (.glb, baked colour+AO and lava glow), the code-built shape shows until the file loads */
+ const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=.6;m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
+  e.sc?cb(e.sc):e.q.push(cb)};
+ const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old)host.remove(old);host.add(c)});
  function boulder(mx,my,sz,seed){const r=rnd(seed),g=new IcosahedronGeometry(sz/2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.75+r()*.45;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();
-  const m=new Mesh(g,rockM);m.castShadow=m.receiveShadow=true;m.position.set(wx(mx),hAt(mx,my)+sz*.12,wz(my));props3.add(m);return m}
+  const m=new Mesh(g,rockM);m.castShadow=m.receiveShadow=true;m.position.set(wx(mx),hAt(mx,my)+sz*.12,wz(my));props3.add(m);
+  if(M.rock)swapIn(props3,m,M.rock,c=>{const k=sz/100;c.scale.set(k*(.9+r()*.25),k*(.8+r()*.3),k*(.9+r()*.25));c.rotation.y=r()*6.28;c.position.set(wx(mx),hAt(mx,my)-sz*.08,wz(my))});return m}
  /* the fortress, built from blocks: keep, four spiked towers, battlements, glowing red windows, two lava falls */
  function fortress(mx,my){const G=new Group(),y0=hAt(mx,my);const box=(w,h,d,x,y,z,m)=>{const b=new Mesh(new BoxGeometry(w,h,d),m||metalM);b.position.set(x,y+h/2,z);b.castShadow=b.receiveShadow=true;G.add(b);return b};
   box(300,70,150,0,0,0,trimM);box(240,170,120,0,60,-10);box(150,90,90,0,220,-20);
@@ -175,7 +181,8 @@ export function mount(host,O){
   const dg=new Mesh(new BoxGeometry(80,98,4),winM);dg.position.set(0,49,74);G.add(dg);
   for(const x of [-90,90]){const lf=new Mesh(new PlaneGeometry(34,120),new ShaderMaterial({uniforms:{uT:U.uT},vertexShader:FIRE_V,fragmentShader:LAVAF_F,transparent:true,depthWrite:false}));lf.position.set(x,60,78);G.add(lf)}
   const gl=glow('#ff4a20',300);gl.position.set(0,70,90);G.add(gl);
-  G.position.set(wx(mx),y0-6,wz(my));props3.add(G);return G}
+  G.position.set(wx(mx),y0-6,wz(my));props3.add(G);
+  if(M.fortress)glb(M.fortress,sc=>{const keep=new Set([gl]);G.children.slice().forEach(o=>{if(!keep.has(o))G.remove(o)});const c=sc.clone();c.position.set(0,0,0);G.add(c)});return G}
  function portal(mx,my){const G=new Group(),y0=hAt(mx,my);const ring=new Mesh(new TorusGeometry(70,16,6,14,Math.PI*1.15),rockM2);ring.rotation.z=-Math.PI*.075;ring.position.y=62;ring.castShadow=true;G.add(ring);
   for(const s of [-1,1]){const st=new Mesh(new CylinderGeometry(16,22,70,6),rockM2);st.position.set(s*70,30,0);st.castShadow=true;G.add(st)}
   const disc=new Mesh(new CircleGeometry(62,40),new ShaderMaterial({uniforms:{uT:U.uT,uDim:{value:0}},vertexShader:FIRE_V,fragmentShader:SWIRL_F,transparent:true,depthWrite:false}));disc.position.y=66;G.add(disc);
