@@ -2810,7 +2810,7 @@ const EX3_ON=(()=>{try{if(window.LOW)return false;const q=new URLSearchParams(lo
 /* props stand where the painting had them (cut-outs measured for the 21 Dec HD-2D mockup: x/base y/size in map px) */
 /* ?ex3t=0 = old painted ground (A/B compare for item 10) */
 /* ?lava=1 = lava as living liquid (TUM 22 Dec trial, off by default); ?lava=dbg adds keys 1-6 + before/after slider */
-const EX3_LAVA=(()=>{try{const q=new URLSearchParams(location.search).get('lava');if(q!==null)sessionStorage.setItem('drf-lava',q);return sessionStorage.getItem('drf-lava')||'0'}catch(e){return '0'}})();
+const EX3_LAVA=(()=>{try{const q=new URLSearchParams(location.search).get('lava');if(q!==null)sessionStorage.setItem('drf-lava',q);return sessionStorage.getItem('drf-lava')||'1'}catch(e){return '1'}})();
 /* ?ex3m=0 = old code-built fortress/rocks (item 8 compare) */
 const EX3_MOD=!/[?&]ex3m=0/.test(location.search);
 const EX3_DET=!/[?&]ex3t=0/.test(location.search);
