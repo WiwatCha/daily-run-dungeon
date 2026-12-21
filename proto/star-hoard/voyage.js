@@ -23,7 +23,7 @@ const C={t:0,off:0,alt:1,altTo:1,cyc:0,surge:0,bank:0,hr:null,kb:null,pf:0,props
 function im(path){if(img[path])return img[path];const i=new Image();i.src=base+path;img[path]=i;return i}
 const ok=i=>i&&i.complete&&i.naturalWidth>0;
 V.init=function(o){try{base=o.base||'../../art/';K=SUB[o.bgk]?o.bgk:'fire';const list=SUB[K].slice(),first=o.bgv&&list.includes(o.bgv)?o.bgv:list[0];zi=0;C.zones=[first].concat(list.filter(z=>z!==first));C.zones.forEach(z=>im('bg/fight/'+z+'.webp'));cur=C.zones[0];
- im('bg/'+K+'.webp');if(PSURF[K])im(PSURF[K]);['warp/rock_1','warp/rock_2','warp/rock_3','warp/lava_1','warp/lava_2','warp/junk_1','warp/junk_2'].forEach(p=>im(p+'.webp'));
+ im('bg/'+K+'.webp');if(PSURF[K])im(PSURF[K]);if(K==='fire')['fx/vfx/glow.webp','fx/vfx/smoke.webp','fx/vfx/boom.webp'].forEach(im);['warp/rock_1','warp/rock_2','warp/rock_3','warp/lava_1','warp/lava_2','warp/junk_1','warp/junk_2'].forEach(p=>im(p+'.webp'));
  for(const p of PROPS)if(p.img)im(p.img);V.ready=true}catch(e){V.on=false}};
 /* background props. art/space/* arrive from the Z-Image batch; until a file loads the prop is skipped */
 /* disco ball station: tile glints twinkle + soft coloured reflection spots wheel around it (dots only, no rays) */
@@ -49,6 +49,24 @@ const PROPS=[
    Now a painted seamless texture seen straight down (dark basalt, glowing lava pools in patches, a few big fissures), tiled on the disc
    and turned with the orbit. Until it loads, the disc is plain dark rock (no lines). */
 const PSURF={fire:'space/planet_fire.webp'};
+/* TUM 21 Dec "ภูเขาไฟปะทุ เดือดๆ" + "VFX ลาวาปะทุเบาๆ จาก VFX ที่มี ไม่กวนสายตา": small eruptions on the visible surface, made from the
+   fight's own VFX textures (art/fx/vfx: glow, smoke, boom sheet 5x3). A hot spot swells, embers arc up and fall back, a thin smoke puff
+   rises; one in four is bigger with a small dimmed explosion. Kept quiet: at most 3 at once, far-layer size, dimmer than the fight,
+   kept off the middle where No.37 flies, no rays. Off in lite mode. */
+const TNT={};function tnt(path,c){const k=path+c;if(TNT[k])return TNT[k];const i=im(path);if(!ok(i))return null;const v=document.createElement('canvas');v.width=i.naturalWidth;v.height=i.naturalHeight;const x=v.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=c;x.fillRect(0,0,v.width,v.height);return TNT[k]=v}
+function erupt(g,dt,cx,pcy,pr,fw,fh,alt){const s=fh/800;C.ner=(C.ner==null?1:C.ner)-dt;if(!C.er)C.er=[];
+ if(C.ner<=0&&C.er.length<3&&alt>.5){C.ner=R(1,2.4);const x=cx+(Math.random()<.5?-1:1)*R(.13,.48)*fw,dp=R(.04,.24)*fh,big=Math.random()<.25,n=big?10:6,ps=[];
+  for(let i=0;i<n;i++)ps.push({vx:R(-45,45)*s,vy:-R(110,big?300:200)*s,r:R(5,big?11:8)*s,d:R(0,.2)});C.er.push({x,dp,t:0,T:big?2.6:1.9,big,ps})}
+ const gl=tnt('fx/vfx/glow.webp','#ff8a2a'),gh=tnt('fx/vfx/glow.webp','#ffe0a0'),sk=tnt('fx/vfx/smoke.webp','#3a2a26'),bm=im('fx/vfx/boom.webp');
+ for(let i=C.er.length-1;i>=0;i--){const e=C.er[i];e.t+=dt;const dx=e.x-cx;if(e.t>e.T||Math.abs(dx)>=pr){C.er.splice(i,1);continue}
+  const y0=pcy-Math.sqrt(pr*pr-dx*dx)+e.dp,depth=1-e.dp/(fh*.3),a=alt*(.5+.4*depth),k=e.t/e.T,sw=Math.sin(Math.min(1,e.t/.35)*Math.PI*.5)*(1-sm(.55,1,k));
+  if(sk){const u=sm(.1,1,k),z=(e.big?70:46)*s*(.6+u);g.globalAlpha=.28*a*Math.sin(Math.min(1,k*1.3)*Math.PI);g.drawImage(sk,e.x-z/2+u*10*s,y0-z*.75-u*40*s,z,z)}
+  g.save();g.globalCompositeOperation='lighter';
+  if(gl){const z=(e.big?110:70)*s*(.5+.6*sw);g.globalAlpha=.75*a*sw;g.drawImage(gl,e.x-z/2,y0-z/2,z,z);if(gh){const z2=z*.4;g.drawImage(gh,e.x-z2/2,y0-z2/2,z2,z2)}}
+  if(e.big&&ok(bm)&&k<.55){const fwb=bm.naturalWidth/5,fhb=bm.naturalHeight/3,fi=Math.min(12,Math.floor(k/.55*13)),z=70*s;g.globalAlpha=.55*a*(1-sm(.35,.55,k));g.drawImage(bm,(fi%5)*fwb,Math.floor(fi/5)*fhb,fwb,fhb,e.x-z/2,y0-z*.8,z,z)}
+  if(gl)for(const p of e.ps){const tt=e.t-p.d-.12;if(tt<=0)continue;const px=e.x+p.vx*tt,py=y0+p.vy*tt+240*s*tt*tt;if(py>y0+2)continue;const r=p.r*(1.3-.5*k);g.globalAlpha=a*.9*(1-sm(.6,1,k));g.drawImage(gl,px-r,py-r,r*2,r*2);if(gh)g.drawImage(gh,px-r*.35,py-r*.35,r*.7,r*.7)}
+  g.restore()}
+ g.globalAlpha=1}
 function makeSky(w,h){const c=document.createElement('canvas');c.width=w;c.height=h*2;const x=c.getContext('2d'),T=TINT[K]||TINT.fire;x.fillStyle=T.sky;x.fillRect(0,0,w,h*2);
  for(let i=0;i<12;i++){const cx=Math.random()*w,cy=Math.random()*h*2,r=R(120,360);for(const dy of[-h*2,0,h*2]){const g=x.createRadialGradient(cx,cy+dy,0,cx,cy+dy,r);g.addColorStop(0,i%2?T.n1:T.n2);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r,cy+dy-r,r*2,r*2)}}
  const n=w*h/1300;for(let i=0;i<n;i++){const a=Math.random();x.fillStyle=`rgba(255,${230+Math.random()*25|0},${210+Math.random()*45|0},${.25+a*.7})`;const s=a>.97?2.4:a>.85?1.6:1;x.fillRect(Math.random()*w,Math.random()*h*2,s,s)}return c}
@@ -95,6 +113,7 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  if(alt>.02){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);g.fillStyle='#1a1210';g.fillRect(-pr,-pr,pr*2,pr*2);if(ok(pt)){if(tile){if(!C.pat||C.patG!==g||C.patI!==pt){C.pat=g.createPattern(pt,'repeat');C.patG=g;C.patI=pt}const sc=pr*.28/pt.naturalWidth;if(C.pat.setTransform)C.pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0]));g.fillStyle=C.pat;g.globalAlpha=.92;g.fillRect(-pr,-pr,pr*2,pr*2)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}}g.globalAlpha=1;g.rotate(-off*.00012);
   const ng=g.createLinearGradient(-pr,0,pr,0);ng.addColorStop(0,'rgba(3,2,10,.7)');ng.addColorStop(.5,'rgba(3,2,10,.4)');ng.addColorStop(1,'rgba(3,2,10,.25)');g.fillStyle=ng;g.fillRect(-pr,-pr,pr*2,pr*2);g.restore();
   const L=(TINT[K]||TINT.fire).limb;for(let i=0;i<5;i++){g.strokeStyle=`rgba(${L[0]},${L[1]+i*12>255?255:L[1]+i*12},${L[2]},${(.2-i*.035)*alt})`;g.lineWidth=3+i*5;g.beginPath();g.arc(cx,pcy,pr+i*3,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
+ if(K==='fire'&&!LT)erupt(g,dt,cx,pcy,pr,fw,fh,alt);
  /* low pass: the place painting fades in over the field, sliding with the cruise */
  if(low>.01){const pi=im('bg/fight/'+cur+'.webp');if(ok(pi)){const pw=wide?fw*1.24:fw*1.06,ph=fh*1.12,c=feathered(pi,pw,ph,wide),drift=((off*.06)%(fh*.06));g.globalAlpha=low*.78;g.drawImage(c,cx-pw/2,fy+(fh-ph)/2+drift-fh*.03,pw,ph);g.globalAlpha=1}}
  /* props and cameos: one at a time on the far layer, never over the HUD wings' centre panels (they cross the field area) */
