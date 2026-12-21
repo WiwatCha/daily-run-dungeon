@@ -8,7 +8,7 @@
    - camera looks down at ~50 deg, follows, turns a little with sideways flight, kicks FOV on dash.
    Art rules kept: glows are multi-shade gradients, no radial light rays. */
 import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeometry,BufferGeometry,Float32BufferAttribute,ConeGeometry,CylinderGeometry,BoxGeometry,
- IcosahedronGeometry,LatheGeometry,TorusGeometry,CircleGeometry,SphereGeometry,MeshLambertMaterial,MeshToonMaterial,MeshBasicMaterial,ShaderMaterial,
+ IcosahedronGeometry,LatheGeometry,TorusGeometry,CircleGeometry,SphereGeometry,MeshLambertMaterial,MeshPhongMaterial,MeshToonMaterial,MeshBasicMaterial,ShaderMaterial,
  TextureLoader,CanvasTexture,DataTexture,RedFormat,UnsignedByteType,LinearFilter,SRGBColorSpace,Color,Vector2,Vector3,Fog,HemisphereLight,DirectionalLight,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -162,7 +162,9 @@ export function mount(host,O){
  S.add(new HemisphereLight('#b07a96','#2a0808',low?2.2:1.25));
  const sun=new DirectionalLight('#ffd2c0',low?1.2:2.5);sun.castShadow=!low;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);
  const sc=sun.shadow.camera;sc.left=-1000;sc.right=1000;sc.top=1000;sc.bottom=-1000;sc.near=10;sc.far=3600;sun.shadow.bias=-.0008;sun.shadow.normalBias=1.5;S.add(sun);S.add(sun.target);
- const heroLight=new PointLight('#7fe6ff',low?0:2.2,260,1.6);S.add(heroLight);
+ const heroLight=new PointLight('#7fe6ff',0,95,1);S.add(heroLight);
+ /* sword glow lights No.37 and anything near him like the fight's sword light; the jets light the ground under him */
+ const jetLight=new PointLight('#4fb8ff',0,230,1);S.add(jetLight);const swV=new Vector3(),LI=+(new URLSearchParams(location.search).get('ex3li')||1)/* ?ex3li= light strength test */;
  /* ---- ground ---- */
  let hlgData=null,hw=0,hh=0;const hAt=(mx,my)=>{if(!hlgData)return 0;const fx=Math.max(0,Math.min(hw-1.001,mx/WS[0]*hw-.5)),fy=Math.max(0,Math.min(hh-1.001,my/WS[1]*hh-.5)),x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0;
   const v=(x,y)=>hlgData[(y*hw+x)*4]/255;return((v(x0,y0)*(1-ax)+v(x0+1,y0)*ax)*(1-ay)+(v(x0,y0+1)*(1-ax)+v(x0+1,y0+1)*ax)*ay)*HM};
@@ -192,7 +194,8 @@ export function mount(host,O){
  const toon=(c,em,kind)=>lavaPatch(new MeshToonMaterial({color:c,emissive:em||'#000000',flatShading:true}),U,kind||'rock');
  const rockM=toon('#4a2a2c'),rockM2=toon('#5a3430'),metalM=toon('#2c2230'),trimM=toon('#5a2a2a'),winM=new MeshBasicMaterial({color:'#ff4a2a'});
  const crysM={p:toon('#9a62ff','#3a1080','crystal'),o:toon('#ff9a3a','#7a2a00','crystal'),c:toon('#d690ff','#7a2ad0','crystal')};
- const actorMat=(at)=>lavaPatch(new MeshLambertMaterial({transparent:false,alphaTest:at||.3,side:DoubleSide,normalScale:new Vector2(1,1)}),U,'actor');
+ /* TUM 22 Dec "แสงเงาเหมือนฉากต่อสู้": Phong = the normal map also gets a small shine (like lit.js), not only matte shading */
+ const actorMat=(at)=>lavaPatch(new MeshPhongMaterial({transparent:false,alphaTest:at||.3,side:DoubleSide,normalScale:new Vector2(1.15,1.15),specular:new Color('#3a4658'),shininess:38}),U,'actor');
  const props3=new Group();S.add(props3);const anim=[];
  function shard(r,h,m){const g=new LatheGeometry([new Vector2(0,0),new Vector2(r,h*.06),new Vector2(r*.92,h*.72),new Vector2(0,h)],6);const s=new Mesh(g,m);s.castShadow=true;return s}
  function crystal(mx,my,sz,col,seed){const r=rnd(seed),G=new Group(),n=3+(r()*4|0);for(let i=0;i<n;i++){const h=sz*(i?(.45+r()*.45):1),s=shard(h*.16,h,crysM[col]);
@@ -271,6 +274,17 @@ export function mount(host,O){
  const hero={g:new Group(),src:''};{const m=new Mesh(new PlaneGeometry(215,215),actorMat(.35));m.castShadow=true;hero.m=m;S.add(m);m.rotation.x=-Math.PI/2;
   const cr=new Mesh(new PlaneGeometry(270,270),new MeshBasicMaterial({map:cresT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));cr.rotation.x=-Math.PI/2;cr.position.y=-4;hero.cr=cr;hero.g.add(cr);
   hero.blob=blob(120);S.add(hero.g);
+   /* TUM 22 Dec: jetpack plumes like the 2D map (.ex-me .jet): two gradient flames from the nozzles (fl0 216,263 / 276,267 of 512),
+      children of the hero plane so they lean with him; longer when flying, longest on a dash; additive, no shadow */
+   const jetT=canvasTex(64,256,(g,w,h)=>{/* soft tapered plume: per-row horizontal falloff, white-hot root -> cyan -> blue -> violet tail */
+     const col=t=>t<.12?[240+(170-240)*t/.12,254+(246-254)*t/.12,255,1]:t<.34?[170-91*(t-.12)/.22,246-38*(t-.12)/.22,255,1-.1*(t-.12)/.22]:t<.62?[79-19*(t-.34)/.28,208-78*(t-.34)/.28,255,.9-.3*(t-.34)/.28]:[60+70*(t-.62)/.38,130-50*(t-.62)/.38,255,.6*(1-(t-.62)/.38)];
+     for(let y=0;y<h;y++){const t=y/h,hw=w*(.07+.36*Math.pow(1-t,.7)*Math.min(1,t*10+.45)),[r,gg,b,a]=col(t),G=g.createLinearGradient(w/2-hw,0,w/2+hw,0);
+      const c=k=>`rgba(${r|0},${gg|0},${b|0},${a*k})`;G.addColorStop(0,c(0));G.addColorStop(.3,c(.55));G.addColorStop(.5,c(1));G.addColorStop(.7,c(.55));G.addColorStop(1,c(0));g.fillStyle=G;g.fillRect(w/2-hw,y,hw*2,1)}
+     const C=g.createRadialGradient(w/2,h*.04,0,w/2,h*.04,w*.3);C.addColorStop(0,'rgba(255,255,255,.95)');C.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=C;g.fillRect(0,0,w,h*.2)});
+   const glowT=canvasTex(64,64,(g,w,h)=>{const C=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);C.addColorStop(0,'rgba(130,235,255,.6)');C.addColorStop(.55,'rgba(80,150,255,.24)');C.addColorStop(1,'rgba(80,150,255,0)');g.fillStyle=C;g.fillRect(0,0,w,h)});
+   hero.jets=[[.422,.514,5],[.539,.522,-5]].map(([u,v,r],i)=>{const geo=new PlaneGeometry(1,1);geo.translate(0,-.5,0);const j=new Mesh(geo,new MeshBasicMaterial({map:jetT,transparent:true,depthWrite:false,blending:AdditiveBlending}));
+     const gl=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:AdditiveBlending}));gl.position.set(0,-.3,-.01);gl.scale.set(1.7,.55,1);j.add(gl);
+     j.position.set((u-.5)*215,(.5-v)*215,.6);j.rotation.z=r*Math.PI/180;j.renderOrder=3;gl.renderOrder=3;j.userData={ph:i*.5,len:72};hero.m.add(j);return j});
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;S.add(you)}
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
@@ -322,7 +336,7 @@ export function mount(host,O){
   PP.render=()=>{R.setRenderTarget(PP.main);R.render(S,cam);const hw=PP.h1.width,hh=PP.h1.height,qw=PP.q1.width,qh=PP.q1.height;
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(1.6/hw,0);pass(blur,PP.h1);
    blur.uniforms.tD.value=PP.h1.texture;blur.uniforms.uDir.value.set(0,1.6/hh);pass(blur,PP.h2);
-   blur.uniforms.uThr.value=.93;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(2/qw,0);pass(blur,PP.q1);
+   /* bloom reads the half-res blurred copy, not the sharp frame: sparse taps on a thin bright sword made parallel streaks (22 Dec) */blur.uniforms.uThr.value=.86;blur.uniforms.tD.value=PP.h2.texture;blur.uniforms.uDir.value.set(2/qw,0);pass(blur,PP.q1);
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.q1.texture;blur.uniforms.uDir.value.set(0,2/qh);pass(blur,PP.q2);
    blur.uniforms.tD.value=PP.q2.texture;blur.uniforms.uDir.value.set(3.5/qw,0);pass(blur,PP.q1);blur.uniforms.tD.value=PP.q1.texture;blur.uniforms.uDir.value.set(0,3.5/qh);pass(blur,PP.q2);
    comp.uniforms.uN.value=cam.near;comp.uniforms.uF.value=cam.far;comp.uniforms.uFoc.value=PP.focus;pass(comp,null)}}
@@ -383,8 +397,10 @@ export function mount(host,O){
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
   hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
    const a=H.ang||0,ln=Math.sin(a)*.52;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean)}
-  hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
-  heroLight.position.set(wx(H.x),alt+50,wz(H.y)+40);heroLight.intensity=low?0:(H.dash?3.4:2.2);
+  {const tl=H.dash?210:H.mv?135:72,tw=H.dash?30:24;for(const j of hero.jets){const u=j.userData;u.len+=(tl-u.len)*Math.min(1,dt*11);u.w=(u.w||24)+(tw-(u.w||24))*Math.min(1,dt*11);const f=Math.sin((T+u.ph*.09)*Math.PI/.09);j.scale.set(u.w*(1+.06*f),u.len*(1-.08*f),1);j.material.opacity=.91+.09*f;j.visible=hero.m.visible}}
+   hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
+  hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);heroLight.intensity=low?0:(H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3))*LI;
+   swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.position.set(wx(H.x),alt+100+Math.sin(T*6)*5,wz(H.y)+20);
   /* actors */const seenIds={};
