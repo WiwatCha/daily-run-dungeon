@@ -27,6 +27,7 @@ BAD = {
     'cab8ea3b744c236a7ceed3be93a7a4ca3494ba0b': 'Tempest round 1 shoot_needle (crooked head, PR 111), replaced by PR 138',
     '55d2e1bd3d519a4438b294da5a9aaf79643fbb95': 'Tempest round 1 shoot_nova_shell (crooked head, PR 111), replaced by PR 138',
     '6cb08bd4da759df6ed1781ff93bcfecf92966700': 'Tempest round 1 shoot_spread (crooked head, PR 111), replaced by PR 138',
+    'f4a71ddae87badf512725ed4ea8c42fd8e3688ba': 'Tempest round 2 dazed (redraw ordered 15 Dec), replaced by v4 21 Dec',
     '68b948e45917bfda464c8946a935397e4864fa60': 'Tempest round 1 ultimate_cutin (crooked head, PR 111), replaced by PR 138',
     '6c1a228dbcbcd40108fcb5a50e921bbd1b16aa4c': 'Tempest round 1 phone beam (PR 131), replaced by PR 138',
     '3caaee61c5b38ad85624619ea0cf05cc42facba7': 'Tempest round 1 phone cast_eater_orb (PR 131), replaced by PR 138',
