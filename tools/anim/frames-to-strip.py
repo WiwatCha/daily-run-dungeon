@@ -10,7 +10,7 @@ fx strips are not baked in (TUM 15 Dec: Gemini fx smoke tinted Tempest/Scarlet f
 
 Then run python3 tools/anim/mobile-strips.py (phone m/ copy + hash) and remake the normal map in <anim dir>/n/.
 """
-import argparse, json
+import argparse, json, os
 from PIL import Image
 
 ap = argparse.ArgumentParser()
@@ -35,6 +35,9 @@ out = Image.new('RGBA', (fw * len(sc), fh))
 for i, im in enumerate(sc):
     out.paste(im.crop((x0, y0, x1, y1)), (i * fw, 0))
 out.save(f'{o.dir}/{o.name}.webp', 'WEBP', quality=90, method=6)
+# drop the old phone copy: mobile-strips.py skips a strip with no hash yet if its m/ copy exists
+if os.path.exists(f'{o.dir}/m/{o.name}.webp'):
+    os.remove(f'{o.dir}/m/{o.name}.webp')
 a = J['a']; e = {'n': len(sc), 'fw': fw, 'fh': fh, 'ox': x0, 'oy': y0, 'd': d, 'loop': o.loop, 'rel': o.rel}
 # keep ultimate_cutin last, as in the other anim.json files
 cut = a.pop('ultimate_cutin', None); a[o.name] = e

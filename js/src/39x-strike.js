@@ -118,7 +118,7 @@ function exDuel(o,done){const P0=P,first=!(P0.exDuel);P0.exDuel=(P0.exDuel||0)+1
  addEventListener('keydown',kd,true);D.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
  let offd=0;function off(keepKeys){live=false;cancelAnimationFrame(raf);if(offd)return;offd=1;removeEventListener('keydown',kd,true);D.removeEventListener('pointerdown',pd);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu)}}
 /* NOVA lines when a plain foe is the nearest thing */
-function exStrikeNova(o){if(!exSkOn(o))return null;const key=TX(exSlKey());
+function exStrikeNova(o){if(!exSkOn(o))return null;const key=exSlKey();
  if(o.al)return['worried',`มันไล่เรามาแล้ว! ${key} ฟันก่อนมันชน ไม่งั้นโดนซุ่มค่ะ`];
  if(o.sl)return['happy',`${EXSK[o.sk||'sleep'].nv} ${key} ฟันเลย = ได้ตีก่อนค่ะ`];
  return['thinking',`รอให้มันเผลอ (ฟองทอง) แล้วค่อยฟันดีมั้ยคะ? ฟันตอนนี้ต้องดวลดาบนะ`]}
