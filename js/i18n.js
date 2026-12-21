@@ -3,7 +3,7 @@
 // Adding a language = add lang/xx.js + an entry in LANGS. Missing entries fall back to English, then Thai.
 const LANGS={th:'ไทย',en:'English',ja:'日本語',zh:'中文'};
 // Default is Thai for everyone (first playtest group is Thai, TUM 15 Dec 2026); a language the player picked is kept.
-const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('drf-lang'));if(LANGS[s])return s}catch(e){}return'th'})();
+const LANG=(()=>{try{const q=typeof location!=='undefined'&&new URLSearchParams(location.search).get('lang');if(q&&LANGS[q])return q;const s=JSON.parse(localStorage.getItem('drf-lang'));if(LANGS[s])return s}catch(e){}return'th'})();
 const I18N=(typeof window!=='undefined'&&window.I18N)||{};
 function TX(s){if(LANG==='th'||s==null)return s;const d=I18N[LANG],e=I18N.en;return d&&d[s]!=null?d[s]:e&&e[s]!=null?e[s]:s}
 const setLang=c=>{try{localStorage.setItem('drf-lang',JSON.stringify(c))}catch(e){}location.reload()};
