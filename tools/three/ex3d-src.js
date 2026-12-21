@@ -144,6 +144,12 @@ export function mount(host,O){
  function chest(mx,my){const G=new Group(),y0=hAt(mx,my);const b=new Mesh(new BoxGeometry(56,32,38),toon('#7a4a1e'));b.position.y=16;b.castShadow=true;G.add(b);
   const l=new Mesh(new CylinderGeometry(19,19,56,8,1,false,0,Math.PI),toon('#9a5a22'));l.rotation.z=Math.PI/2;l.position.y=32;l.castShadow=true;G.add(l);
   const t=new Mesh(new BoxGeometry(60,6,40),toon('#ffc840','#5a3a00'));t.position.y=20;G.add(t);G.position.set(wx(mx),y0,wz(my));props3.add(G);return G}
+ /* crew cell (TUM 21 Dec: no flat card picture): stone base, iron bars, roof, a gold glow inside; door swings open once rescued */
+ function cage(mx,my){const G=new Group(),y0=hAt(mx,my);const base=new Mesh(new CylinderGeometry(62,70,16,8),rockM2);base.position.y=8;base.castShadow=base.receiveShadow=true;G.add(base);
+  const roof=new Mesh(new ConeGeometry(70,40,8),trimM);roof.position.y=136;roof.castShadow=true;G.add(roof);const ring=new Mesh(new TorusGeometry(58,5,5,16),metalM);ring.rotation.x=Math.PI/2;ring.position.y=114;G.add(ring);
+  for(let i=0;i<12;i++){if(i===0||i===11)continue;const a=i/12*6.28+Math.PI/2+.26,b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(Math.cos(a)*58,64,Math.sin(a)*58);b.castShadow=true;G.add(b)}
+  const door=new Group();door.position.set(Math.cos(Math.PI/2-.26)*58,0,Math.sin(Math.PI/2-.26)*58);for(let k=0;k<3;k++){const b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(-k*15,64,k*4);door.add(b)}G.add(door);
+  const gl=glow('#ffd466',170);gl.position.y=60;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={door};props3.add(G);return G}
  function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5)});
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-60-r()*140:side===1?WS[0]+60+r()*140:t*WS[0],my=side===2?-80-r()*160:200+t*(WS[1]-200);spire(mx,my,220+r()*260,500+i)}}
@@ -166,11 +172,12 @@ export function mount(host,O){
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
  const skT={};const skTex=i=>skT[i]||(skT[i]=iconTex(i,['#fff6d0','#ffd466'],'#120a10','#120a10'));
  function mkAct(o){const a={o,g:new Group(),t:o.t};S.add(a.g);
-  if(['fight','elite','gate','crew'].includes(o.t)){const m=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({transparent:true,alphaTest:.3,side:DoubleSide}));m.castShadow=true;a.m=m;a.g.add(m);a.blob=blob(o.t==='elite'?170:130);
-   a.w=o.t==='elite'?170:o.t==='crew'?110:135;a.mi=0}
+  if(['fight','elite','gate'].includes(o.t)){const m=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({transparent:true,alphaTest:.3,side:DoubleSide}));m.castShadow=true;a.m=m;a.g.add(m);a.blob=blob(o.t==='elite'?170:130);
+   a.w=o.t==='elite'?170:135;a.mi=0}
   if(o.t==='bub'){const s=new Sprite(new SpriteMaterial({map:bubT,transparent:true,depthWrite:false}));s.scale.set(52,52,1);a.g.add(s);a.s=s}
   if(o.t==='rest'||o.t==='crew'){const s=new Sprite(new SpriteMaterial({map:icon(o.t),transparent:true}));s.scale.set(64,64,1);a.ic=s;a.g.add(s);if(o.t==='rest'){a.blob=blob(110);const f=glow('#7affb0',150);f.position.y=30;a.g.add(f)}}
   if(o.t==='chest'){a.mdl=chest(o.x,o.y);a.blob=blob(80)}
+  if(o.t==='crew'){a.mdl=cage(o.x,o.y);a.blob=blob(120)}
   if(o.t==='rift'){a.mdl=portal(o.x,o.y)}
   if(o.t==='core'){a.mdl=coreCrystal(o.x,o.y)}
   if(o.t==='boss'){const s=new Sprite(new SpriteMaterial({transparent:true,depthTest:false}));s.scale.set(110,110,1);s.renderOrder=25;a.ic=s;a.g.add(s);a.face='';const l=new Sprite(new SpriteMaterial({map:icon('lock'),transparent:true,depthTest:false}));l.scale.set(48,48,1);l.renderOrder=26;l.position.set(42,-38,0);a.lk=l;a.g.add(l)}
@@ -205,9 +212,10 @@ export function mount(host,O){
     a.m.material.color.setScalar(o.hit>0?2.4:1);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
     if(a.bd){const k=o.al?'alert':o.sl&&o.ic?'sk'+o.ic:o.seal?'lock':'';a.bd.visible=!!k&&vis;if(k&&a.bk!==k){a.bk=k;a.bd.material.map=k==='alert'?icon('alert'):k==='lock'?icon('lock'):skTex(o.ic);a.bd.material.needsUpdate=true}
      a.bd.position.set(0,hh+30+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
-    if(a.ic&&o.t==='crew'){a.ic.position.set(0,hh+40,0)}}
+    }
    if(a.s){a.s.visible=!o.done;a.g.position.set(wx(o.x),gy+40+Math.sin(T*2+o.id*1.7)*8,wz(o.y))}
    if(o.t==='rest'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.position.y=60+Math.sin(T*2)*5;a.ic.material.opacity=o.done?.35:1;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
+   if(o.t==='crew'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.position.y=150+Math.sin(T*2)*5;a.ic.visible=!o.done;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.door.rotation.y=o.done?-1.9:0}a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
    if(o.t==='chest'&&a.mdl){a.mdl.visible=!o.done&&vis;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.visible=a.mdl.visible}
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}

@@ -12,14 +12,14 @@ const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://127.0.0.1:${srv.address().port}/index.html`;
 const browser=await pw.chromium.launch({headless:true,args:['--mute-audio','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const SIZES=[{k:'pc',w:1920,h:1080,dpr:1},{k:'iphone',w:390,h:844,mobile:true,dpr:3},{k:'android',w:360,h:800,mobile:true,dpr:3},{k:'land',w:844,h:390,mobile:true,dpr:2}];
-const SPOTS={start:[540,1700],mid:[380,1150],fort:[700,540],rift:[260,900]};
+const SPOTS={crew:'crew',start:[540,1700],mid:[380,1150],fort:[700,540],rift:[260,900]};
 const only=(arg('--only')||'pc,iphone').split(','),spots=(arg('--spots')||'start,mid,fort').split(','),modes=(arg('--modes')||'3d,2d').split(',');
 for(const S of SIZES.filter(s=>only.includes(s.k)))for(const m of modes){
  const ctx=await browser.newContext({viewport:{width:S.w,height:S.h},deviceScaleFactor:S.dpr,isMobile:!!S.mobile,hasTouch:!!S.mobile});const page=await ctx.newPage();
  page.on('pageerror',e=>console.log('ERR',S.k,m,e.message));page.on('console',c=>{if(/ex3d|tfx|error/i.test(c.text()))console.log('LOG',c.text())});
  await toExplore(page,BASE+(m==='3d'?'?ex3d=1&three=1':'?ex3d=0'));
  if(m==='3d')await page.waitForFunction(()=>!document.querySelector('.ex3-boot')&&document.querySelector('.ex3-cv'),null,{timeout:60000}).catch(()=>console.log('3d not ready',S.k));
- for(const sp of spots){await page.evaluate(p=>{const x=window.__S().run.ex;x.p=[p[0],p[1]];x.gr=999;if(p[1]<1250)x.o.forEach(o=>{if(o.seal)o.done=1});x.o.forEach(o=>{if(['fight','elite','gate'].includes(o.t)&&Math.hypot(o.x-p[0],o.y-p[1])<300){o.x=o.x<540?o.x-260:o.x+260;o.hx=o.x;o.hy=o.y}});/* reveal fog around */},SPOTS[sp]);await page.waitForTimeout(2500);
+ for(const sp of spots){await page.evaluate(p=>{const x=window.__S().run.ex;if(typeof p==='string'){const o=x.o.find(o=>o.t===p);p=[o.x,o.y+170]}x.p=[p[0],p[1]];x.gr=999;if(p[1]<1250)x.o.forEach(o=>{if(o.seal)o.done=1});x.o.forEach(o=>{if(['fight','elite','gate'].includes(o.t)&&Math.hypot(o.x-p[0],o.y-p[1])<300){o.x=o.x<540?o.x-260:o.x+260;o.hx=o.x;o.hy=o.y}});/* reveal fog around */},SPOTS[sp]);await page.waitForTimeout(2500);
   await page.screenshot({path:path.join(OUT,`ex3d-${S.k}-${sp}-${m}.jpg`),type:'jpeg',quality:82});console.log('shot',S.k,sp,m)}
  if(FPS){const f=await page.evaluate(()=>new Promise(r=>{let n=0;const t0=performance.now();const k=()=>{n++;if(performance.now()-t0<4000)requestAnimationFrame(k);else r(n/((performance.now()-t0)/1000))};requestAnimationFrame(k)}));console.log('FPS',S.k,m,f.toFixed(1))}
  await ctx.close()}
