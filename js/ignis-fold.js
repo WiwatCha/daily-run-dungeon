@@ -388,7 +388,10 @@ export function createFold(img,W,wallOpen,phone,busy){
   if(!w||!h)return;
   const pt=root.querySelector('.ex-ptop');
   const sheet=root.querySelector('.ex-psheet.on')||root.querySelector('.ex-pnova');
-  const top=ph?pt.offsetTop+pt.offsetHeight+10:0,bottom=ph?sheet.offsetTop-10:h;
+  // Also respect the phone slash control when the batch includes the new HUD.
+  const slash=ph&&root.querySelector('.ex-slb');
+  const top=ph?pt.offsetTop+pt.offsetHeight+10:0;
+  const bottom=ph?Math.min(sheet.offsetTop,slash?.offsetHeight?slash.offsetTop:h)-10:h;
   const [mx,mz]=x.p;
   const surface=(mesh.height(mx-22,mz)+mesh.height(mx+22,mz)+mesh.height(mx,mz-22)+mesh.height(mx,mz+22))*.25;
   altitude=mix(altitude??surface,surface,1-Math.exp(-elapsed/135));

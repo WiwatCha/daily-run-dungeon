@@ -1,0 +1,52 @@
+name: Ignis fold preview
+on:
+  push:
+    branches: [codex/explore-2d3d]
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [prototype, batch]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.base == 'batch'
+        with:
+          ref: a5263890e30ba891fb279bdc4a724e37cbc3967f
+          path: batch
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 sharp@0.34.5
+      - if: matrix.base == 'batch'
+        run: |
+          cp js/ignis-fold.js batch/js/
+          cp js/src/39x-fold.js batch/js/src/
+          cp css/ignis-fold.css batch/css/
+          cp tools/three/fold-check.mjs batch/tools/three/
+          cd batch
+          node tools/build.mjs --no-bump
+          node tools/three/fold-check.mjs
+      - if: matrix.base == 'prototype'
+        run: node tools/three/fold-check.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ignis-screens-${{ matrix.base }}
+          path: "**/tools/three/out/*.png"
+      - name: Inspect viewport thumbnails
+        if: always()
+        run: |
+          for shot in $(find . -name "*-3d.png" -path "*/tools/three/out/*"); do
+            echo "thumbnail $shot"
+            node -e 'require("sharp")(process.argv[1]).resize(720,480,{fit:"inside"}).jpeg({quality:75}).pipe(process.stdout)' "$shot" | base64
+            echo "end thumbnail"
+          done

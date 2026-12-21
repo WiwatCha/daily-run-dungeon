@@ -31,7 +31,7 @@
  transform:none!important; background-image:none!important;
  will-change:auto; width:100%!important; height:100%!important;
 }
-.ig-on :is(.ex-fog,.ex-hz,.ex-slh) {display:none}
+.ig-on :is(.ex-fog,.ex-hz,.ex-slh,.ex-hdf,.ex-hd) {display:none}
 .ig-on .ex-stick:not(.on) {display:none}
 .ig-on .ex-stick.on {opacity:.25;z-index:1}
 .ig-on .ex-world {z-index:2;pointer-events:none}
