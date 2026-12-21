@@ -1,0 +1,46 @@
+/* Loaded only for Ignis with ?fold=1. The button consumes HUD space, never playfield space. */
+.ig-toggle {
+ flex: none; align-self: flex-start; min-width: 68px; min-height: 42px;
+ padding: 4px 15px; border: 0; color: #0b1623;
+ background: linear-gradient(165deg,#f8ffff,#76e9fa 45%,#3b9fbf);
+ clip-path: polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);
+ font: 800 17px/1.1 var(--k-ui,Kanit),sans-serif; cursor: pointer; touch-action: manipulation;
+}
+.ig-toggle[aria-pressed=true] {background: linear-gradient(160deg,#fff7bb,#ffd368 52%,#ff973d)}
+.ig-toggle:is(:focus-visible,:hover) {filter: brightness(1.18)}
+.ig-toggle:disabled {filter: grayscale(.7);cursor: default}
+.ex-ptop:has(.ig-toggle) {
+ grid-template-columns: auto minmax(0,1fr) auto auto;
+ grid-template-areas: "pl o2 fold q" "hp hp hp hp" "gl gl gl gl";
+}
+.ex-ptop .ig-toggle {grid-area: fold; min-width: 52px; padding: 4px 6px; font-size: 14px}
+.ex-ptop:has(.ig-toggle) .ex-pq {min-width:36px; min-height:36px}
+.ex-ptop:has(.ig-toggle) .ex-po2 {white-space:nowrap}
+@media (max-width:400px) {
+ .ex-ptop:has(.ig-toggle) {column-gap:4px;padding-inline:6px}
+ .ex-ptop:has(.ig-toggle) .ex-pl {font-size:15px;padding-inline:4px}
+ .ex-ptop:has(.ig-toggle) .ex-po2 {font-size:15px;gap:2px}
+}
+@media (min-aspect-ratio:21/20) and (max-height:500px) {
+ .ex-wing.l:has(.ig-toggle) {overflow-y:auto}
+ .ig-toggle {min-height:38px;font-size:14px}
+}
+.ig-scene {display:none; position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+.ig-on .ig-scene {display:block}
+.ig-on .ex-world {
+ transform:none!important; background-image:none!important;
+ will-change:auto; width:100%!important; height:100%!important;
+}
+.ig-on :is(.ex-fog,.ex-hz,.ex-slh) {display:none}
+.ig-on .ex-stick:not(.on) {display:none}
+.ig-on .ex-stick.on {opacity:.25;z-index:1}
+.ig-on .ex-world {z-index:2;pointer-events:none}
+.ig-on .ex-wall,.ig-on .ex-me .you {opacity:var(--ig-fade)}
+.ig-on .ex-o:is(.ex-fight,.ex-elite,.ex-gate,.ex-boss) {z-index:4}
+.ig-on .ex-o::before,.ig-on .ex-me::before {
+ content:""; pointer-events:none; position:absolute; z-index:-1;
+ left:0; width:100%; top:78%; height:32%; opacity:calc(1 - var(--ig-fade));
+ background:radial-gradient(ellipse closest-side,rgba(11,3,17,.88),rgba(14,3,19,.47) 48%,transparent);
+}
+.ig-on .ex-o .ring {opacity:.5}
+.ig-on .ex-boss :is(.ex-seal,.ex-tg) {display:none}
