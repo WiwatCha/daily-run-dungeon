@@ -156,3 +156,26 @@ html.low .wp-fill{box-shadow:none}
 .wp-cine-skip::before,.wp-cine-skip::after{content:"";position:absolute;z-index:-1;pointer-events:none}
 .wp-cine-skip::before{inset:0;background:rgba(56,242,255,.4);clip-path:inherit}
 .wp-cine-skip::after{inset:1px;background:rgba(0,0,0,.55);clip-path:polygon(7.4px 0,100% 0,100% calc(100% - 7.4px),calc(100% - 7.4px) 100%,0 100%,0 7.4px)}
+/* PAUSE (TUM 21 Dec). HUD button = style A like the rest of the HUD; the panel = UI Guideline B (game waits for the player):
+   thick ink border, hard offset shadow, cream buttons, gold main button. No backdrop-filter (perf rule). */
+.wp .wp-pzb{display:inline-flex;align-items:center;gap:7px}
+.wp-pzb svg{width:16px;height:16px;flex:none}
+.wp-pz{position:absolute;inset:0;z-index:45;display:grid;place-items:center;padding:16px;background:rgba(3,5,14,.55)}
+.wp-pz.hide,.wp-rsm.hide{display:none}
+.wp-pzin{width:min(460px,92vw);display:flex;flex-direction:column;gap:14px;padding:22px 24px 24px;background:#1b1530;border:4px solid #0b0716;border-radius:16px;box-shadow:8px 8px 0 #3d4a8f;transform:rotate(-.5deg);text-align:center;color:#fff;font-family:'Kanit',sans-serif}
+.wp-pzt{margin:0;font:800 54px/1 'Kanit',sans-serif;color:#fff;text-shadow:3px 3px 0 #0b0716,-1px -1px 0 #0b0716,1px -1px 0 #0b0716,-1px 1px 0 #0b0716,4px 5px 0 #3d4a8f}
+.wp-pzs{margin:-4px 0 2px;font-size:16px;color:#d9d2f2}
+.wp-pzbt{display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border:4px solid #0b0716;border-radius:12px;background:#fff4dc;color:#141022;font:700 21px 'Kanit',sans-serif;box-shadow:6px 6px 0 #3d4a8f;cursor:pointer;transition:transform 65ms cubic-bezier(.2,.9,.25,1),box-shadow 65ms}
+.wp-pzbt:hover,.wp-pzbt:focus-visible{transform:translate(-2px,-3px);box-shadow:8px 9px 0 #3d4a8f;outline:none}
+.wp-pzbt:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #3d4a8f}
+.wp-pzbt.main{height:82px;font:800 34px 'Kanit',sans-serif;background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14);box-shadow:7px 7px 0 #9a5a10}
+.wp-pzbt.main:hover,.wp-pzbt.main:focus-visible{box-shadow:9px 10px 0 #9a5a10}.wp-pzbt.main:active{box-shadow:2px 2px 0 #9a5a10}
+.wp-pzbt kbd{font:700 15px 'Chakra Petch',sans-serif;padding:3px 8px;border-radius:6px;background:#141022;color:#fff}
+.wp-pzh{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.5;color:#e6e0ff;text-align:left}
+.wp-pzh b{color:#ffc04f}.wp-pzh>span{display:block}
+/* 3-2-1 before play goes on */
+.wp-rsm{position:absolute;left:50%;top:42%;z-index:44;transform:translate(-50%,-50%);pointer-events:none;font:800 120px/1 'Kanit',sans-serif;color:#fff;
+ text-shadow:5px 5px 0 #0b0716,-2px -2px 0 #0b0716,2px -2px 0 #0b0716,-2px 2px 0 #0b0716,7px 8px 0 #3d4a8f}
+@media (pointer:coarse){.wp-pzb kbd,.wp-pzbt kbd{display:none}.wp-pzpc{display:none!important}}
+@media (max-width:820px){.wp .wp-pzb{padding:0 10px}.wp-pzt{font-size:44px}.wp-pzbt.main{height:70px;font-size:30px}.wp-rsm{font-size:96px}}
+@media (max-height:520px){.wp-pzin{gap:8px;padding:12px 18px 14px}.wp-pzt{font-size:34px}.wp-pzs{font-size:13px}.wp-pzbt{height:44px;font-size:17px}.wp-pzbt.main{height:54px;font-size:24px}.wp-pzh{font-size:12px;padding:6px 10px}}

@@ -25,9 +25,10 @@ const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:fal
 if(!gl)return;
 const GH=/\/proto\//.test(location.pathname),ROOT=(GH?'../../art/':'')+'heroes/c37_top/n/';
 const AMB=parseFloat(arg('lita'))||.8,EAMB=parseFloat(arg('litea'))||.95,MAXL=8,GAIN=Math.max(0,parseFloat(arg('liti'))||1);
-let META=null;fetch(ROOT+'lit.json').then(r=>r.json()).then(j=>{META=j}).catch(()=>{});
-const NM={};
-for(const k of['fl0','fl1','fl2','fl3','fl4','fl5','fl6','fl7','sl0','sl1','sl2','sl3','sl4','sl5','sl6','sl7']){const i=new Image();i.crossOrigin='anonymous';i.decoding='async';i.src=ROOT+k+'.webp';NM[k]=i}
+let META=null;const NM={};
+/* No.37 frames only exist in the fight; the main page also loads this file for the warp minigame ship (js/warp.js, TUM 21 Dec) */
+if(GH){fetch(ROOT+'lit.json').then(r=>r.json()).then(j=>{META=j}).catch(()=>{});
+ for(const k of['fl0','fl1','fl2','fl3','fl4','fl5','fl6','fl7','sl0','sl1','sl2','sl3','sl4','sl5','sl6','sl7']){const i=new Image();i.crossOrigin='anonymous';i.decoding='async';i.src=ROOT+k+'.webp';NM[k]=i}}
 const isCv=im=>typeof HTMLCanvasElement!=='undefined'&&im instanceof HTMLCanvasElement;
 const ok=i=>i&&(i.complete&&i.naturalWidth>0||isCv(i)&&i.width>0);
 /* normal map for a foe picture, found from its address; loaded the first time it is asked for */
@@ -97,10 +98,10 @@ const LIT={on:fx,sw:null,
    try{const q=M0.inverse().transformPoint(lo.M.transformPoint(new DOMPoint(sv[0]*w-w/2,sv[1]*w-w/2)));LIT.sw={x:q.x,y:q.y,k:sw}}catch(e){}}
   return render(im,nm,[0,0,1,1],sz,sz,lo.L,ex,AMB)},
  /* foes: draws the lit picture and returns true, or returns false (no normal map yet) so the caller draws it plain */
- draw(g,im,sx,sy,sw,sh,dx,dy,dw,dh,nmx){if(!M0||!ok(im)||!(dw>0&&dh>0))return false;const nm=nmx||nmFor(im);if(!ok(nm))return false;
+ draw(g,im,sx,sy,sw,sh,dx,dy,dw,dh,nmx,amb){if(!M0||!ok(im)||!(dw>0&&dh>0))return false;const nm=nmx||nmFor(im);if(!ok(nm))return false;
   const lo=local(g,dx,dy,dw,dh,1);if(!lo)return false;const k=Math.hypot(lo.M.a,lo.M.b),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   let ow=q32(dw*k),oh=q32(dh*k);const f=Math.min(1,640/Math.max(ow,oh));ow=Math.max(32,Math.round(ow*f));oh=Math.max(32,Math.round(oh*f));
-  const o=render(im,nm,[sx/W,sy/H,sw/W,sh/H],ow,oh,lo.L,null,EAMB);if(!o)return false;g.drawImage(o,dx,dy,dw,dh);return true},
+  const o=render(im,nm,[sx/W,sy/H,sw/W,sh/H],ow,oh,lo.L,null,amb||EAMB);if(!o)return false;g.drawImage(o,dx,dy,dw,dh);return true},
  _ls:()=>LS};
 window.LIT=LIT;
 })();

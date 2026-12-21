@@ -342,7 +342,7 @@ const nebBake=(th,seed)=>NOISE+`varying vec2 vU;void main(){vec3 A=${v3s(th.neb[
   float n=fbm(p+q*1.7)*.5+.5;float m=fbm(p*2.2+q*2.2+4.)*.5+.5;float dust=smoothstep(.5,.72,fbm(p*3.1+q*3.+9.)*.5+.5);
   vec3 c=vec3(.006,.008,.02)+D*smoothstep(.2,.8,n)*1.8;c+=A*smoothstep(.35,.85,n)*.22;c+=A*pow(smoothstep(.5,.92,n),2.)*1.5;c+=Bc*pow(smoothstep(.52,.95,m),2.)*1.15;
   c+=mix(A,vec3(1.),.45)*pow(smoothstep(.76,1.,n),3.)*.7;c*=1.-dust*.6;
-  vec2 g=floor(vU*vec2(1600.,800.));float s=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);c+=pow(s,600.)*vec3(.9,.95,1.)*2.;c+=pow(s,90.)*.12;
+  vec2 g=floor(vU*vec2(1600.,800.));vec3 h3=fract(vec3(g.xyx)*.1031);h3+=dot(h3,h3.yzx+33.33);float s=fract((h3.x+h3.y)*h3.z);c+=pow(s,600.)*vec3(.9,.95,1.)*2.;c+=pow(s,90.)*.12;/* sin-free hash: the sin() one made dotted columns on Apple GPUs (TUM 21 Dec) */
   gl_FragColor=vec4(c,1.);}`;
 function astMat(LU){return new ShaderMaterial({uniforms:Object.assign({uL:{value:new Vector3(-.5,.5,.6)},uSun:{value:col('#ffffff')},uTint:{value:col('#ffffff')},uRim:{value:col('#ffffff')}},LU||{}),
  vertexShader:`varying vec3 vO;varying vec3 vN;varying vec3 vW;void main(){vO=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -385,7 +385,10 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
     float z=1.-uK*.06;vec2 q=(vU-.5)*z;q*=uSc.xy;q=q+.5+vec2(0.,uT*.0012);/* cover-fit the portrait art, slow drift + push-in */
     vec3 ia=uIK.x>0.?space(uIA,q,n):n,ib=uIK.y>0.?space(uIB,q,n):n;vec3 c=mix(ia,ib,uK);
     c+=n*.1;/* faint nebula haze only */
-    vec2 g=floor(vU*vec2(1400.,900.));float st=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);c+=pow(st,700.)*vec3(.9,.95,1.)*1.6;
+    /* fine stars (TUM 21 Dec: "vertical dotted lines" on the Mac). The old sin() hash lost precision on Apple/mobile GPUs and lit whole
+       columns of cells; this sin-free hash is even on every GPU. Fewer stars (~1 in 1600 cells), soft size, slow twinkle. */
+    vec2 g=floor(vU*vec2(1400.,900.));vec3 p3=fract(vec3(g.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);float st=fract((p3.x+p3.y)*p3.z),tw=fract((p3.y+p3.z)*p3.x);
+    c+=smoothstep(.99935,1.,st)*(.55+.45*sin(uT*1.3+tw*6.283))*vec3(.9,.95,1.)*1.5;
     vec2 vd=(vU-.5)*vec2(1.,1.2);c*=1.-smoothstep(.25,.75,length(vd))*.55;/* vignette */
     float d=length((vU-uFP.xy)*vec2(1.6,1.));c+=uFC*uFlash*exp(-d*d*9.)*(.5+c*3.);gl_FragColor=vec4(c,1.);}`}));
  [o.from,o.to].forEach((el,i)=>el&&ldr.load(`art/bg/${el}.webp`,t=>{if(dead){t.dispose();return}t.colorSpace=SRGBColorSpace;t.wrapS=t.wrapT=MirroredRepeatWrapping;bgT[i]=t;

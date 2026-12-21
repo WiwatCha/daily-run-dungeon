@@ -32,6 +32,18 @@ let A=null; // active run state (null when not playing)
 
 /* ---------- image cache (pre-rendered small sprites) ---------- */
 const IMG={};
+/* PLASMA BOLT shots (TUM 21 Dec picked option A): Brackeys CC0 trace/shard textures (art/fx/vfx) tinted once with gradients
+   (cyan -> blue outer, white core), soft code-made glow (glow.webp has 4-point spikes = no). Drawn additive. html.low: no glow. */
+let SHOT=null;
+function shotArt(){if(SHOT)return SHOT;const tr=img('art/fx/vfx/trace.webp'),sh=img('art/fx/vfx/shard.webp');if(!(tr.complete&&tr.naturalWidth&&sh.complete&&sh.naturalWidth))return null;
+ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const tint=(im,w,h,stops,rad)=>{const c=cv(w,h),x=c.getContext('2d');x.drawImage(im,0,0,w,h);x.globalCompositeOperation='source-in';
+  const g=rad?x.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)/2):x.createLinearGradient(0,0,0,h);for(const [o,cl] of stops)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,w,h);return c};
+ const glow=stops=>{const c=cv(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);for(const [o,cl] of stops)g.addColorStop(o,cl);x.fillStyle=g;x.fillRect(0,0,64,64);return c};
+ SHOT={out:tint(tr,40,120,[[0,'rgba(56,242,255,0)'],[.35,'#38f2ff'],[1,'#3a6aff']]),core:tint(tr,16,90,[[0,'rgba(255,255,255,0)'],[.3,'#ffffff'],[1,'#bff9ff']]),
+  gold:tint(tr,24,90,[[0,'rgba(255,179,90,0)'],[.4,'#ffb35a'],[1,'#fff1b8']]),shard:tint(sh,48,48,[[0,'#ffffff'],[1,'#6ef7ff']],1),
+  glow:glow([[0,'rgba(255,255,255,.95)'],[.25,'rgba(150,250,255,.7)'],[.6,'rgba(56,160,255,.25)'],[1,'rgba(58,106,255,0)']]),
+  glowG:glow([[0,'rgba(255,246,208,.9)'],[.45,'rgba(255,179,90,.5)'],[1,'rgba(255,90,30,0)']])};return SHOT}
 function img(src){if(IMG[src])return IMG[src];const i=new Image();i.decoding='async';i.src=src;IMG[src]=i;return i}
 function sprite(src,w,h,dpr,round){const key=src+'|'+w+'|'+dpr+'|'+(round?1:0),c=sprite.c||(sprite.c={});if(c[key])return c[key];
  const im=img(src);if(!im.complete||!im.naturalWidth)return null;
@@ -41,7 +53,7 @@ function sprite(src,w,h,dpr,round){const key=src+'|'+w+'|'+dpr+'|'+(round?1:0),c
  else{const r=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;g.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh)}
  return c[key]=cv}
 /* star-fighter art (four-point star, ImagineArt, TUM picked design 3 on 15 Dec 2026; sprite = straight top-down of concept 3); vector sprite below is the fallback until it loads */
-const SHIP_ART='art/warp/ship.webp',WINGX=72;/* wingman offset: outside the star ship's wing tips */
+const SHIP_N='art/warp/n/ship.webp',SHIP_ART='art/warp/ship.webp',WINGX=72;/* wingman offset: outside the star ship's wing tips */
 /* banking: the top-down art squeezes sideways and the low wing darkens (a fake roll, so the ship always stays the same drawing) */
 function shipRoll(im,side){const k='roll'+side;if(sprite[k])return sprite[k];const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
  g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,0,w,0);
@@ -191,6 +203,7 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <div class="k-glass wp-center"><div class="wp-route"><span class="wp-from">${o.from.ic} ${o.from.n}</span><span class="wp-mid">0% · ${CFG.dur}s</span><span class="wp-to">${o.to.ic} ${o.to.n}</span></div>
   <div class="wp-track"><div class="wp-fill"></div><div class="wp-dot">🚀</div></div></div>
  <div class="wp-right"><div class="k-glass wp-loot"><span class="wp-li wp-coin" style="color:var(--k-gold)"><img src="${coin}" alt=""><span>0</span></span><span class="wp-li wp-o2" style="color:var(--k-emerald)">+<span>0</span> O₂</span></div>
+  <button class="k-ghost wp-mini wp-pzb" title="${T('หยุดชั่วคราว')} (ESC)" aria-label="${T('หยุดชั่วคราว')}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" fill="currentColor"/></svg><kbd class="k-kbd">ESC</kbd></button>
   <button class="k-ghost wp-mini wp-mute" title="${T('เปิด/ปิดเสียง')}">🔊</button><!-- TUM 16 Dec: no skip button, everyone flies the warp (2 min) --></div>
 </header>
 <div class="k-glass wp-radio"><img alt="" src="art/nova/happy.webp"><div><div class="wp-who tech">NOVA · WARP COMMS</div><div class="wp-txt"></div></div></div>
@@ -210,6 +223,14 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <button class="k-cta wp-cta wp-go"><span>${T('ออกเดินทางสู่')} ${o.to.en} ▸▸</span><kbd class="k-kbd">SPACE</kbd></button>
  <div class="wp-tip"><b>PC:</b> ${T('ขยับเมาส์ หรือ WASD/ลูกศร · กด')} <b>SPACE</b> ${T('ใช้คลื่นแสงดาว')} &nbsp;|&nbsp; <b>${T('มือถือ:')}</b> ${T('ลาก 1 นิ้วตรงไหนก็ได้')}<br>${T('ชนได้ 3 ครั้ง · เกราะหมดก็ไม่แพ้ NOVA จะวาร์ปฉุกเฉินพร้อมของที่เก็บได้')}</div>
 </div></section>
+<section class="wp-pz hide" role="dialog" aria-label="${T('หยุดชั่วคราว')}"><div class="wp-pzin">
+ <h2 class="wp-pzt">${T('พักก่อน!')}</h2>
+ <p class="wp-pzs">${T('ยานลอยนิ่งรออยู่ เวลาไม่เดิน')}</p>
+ <button class="wp-pzbt main wp-pzr"><span>${T('เล่นต่อ!')}</span><kbd>ESC</kbd></button>
+ <button class="wp-pzbt wp-pzm"><span class="wp-pzml"></span></button>
+ <div class="wp-pzh"><span class="wp-pzpc"><b>PC</b> ${T('เมาส์ / WASD = ขยับ · SPACE = คลื่นแสงดาว · ESC / P = หยุด')}</span><span class="wp-pzmo"><b>${T('มือถือ')}</b> ${T('ลาก 1 นิ้ว = ขยับ · นิ้วที่ 2 หรือปุ่ม PULSE = คลื่นแสงดาว')}</span></div>
+</div></section>
+<div class="wp-rsm hide" aria-hidden="true"></div>
 <section class="wp-ov wp-end hide"><div class="k-glass k-glass--gold wp-modal">
  <div class="wp-kick tech wp-ek"></div><h1 class="wp-title wp-et"></h1>
  <div class="wp-ace wp-hide">★ ACE PILOT · ${T('โบนัสเกราะเริ่มด่าน +6!')}</div>
@@ -237,7 +258,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   radio:$(root,'.wp-radio'),radioImg:$(root,'.wp-radio img'),radioTxt:$(root,'.wp-radio .wp-txt')};
  const s={o,done,T,low,root,irisBg,cv,ctx,dom,mainEl,prevDisp,W:0,H:0,DPR:1,state:'idle',t:0,coins:0,o2:0,kills:0,dmg:0,pulse:45,shake:0,stop:0,flash:0,gateY:-280,muted:!!o.mute,
   ship:{x:0,y:0,tx:0,ty:0,vx:0,hull:CFG.hullMax,inv:0,spread:1,spT:0,od:0,cd:0,wcd:0},
-  B:new Pool(),EB:new Pool(),E:new Pool(),BL:new Pool(),PK:new Pool(),L:new Pool(),FX:new Pool(),POP:new Pool(),
+  B:new Pool(),EB:new Pool(),E:new Pool(),BL:new Pool(),PK:new Pool(),L:new Pool(),FX:new Pool(),POP:new Pool(),HS:new Pool(),mz:0,
   stars:[],keys:{},touch:null,tid:null,raf:0,last:performance.now(),sp:{m:.5,pod:3.4,dr:7.2,las:18,fin:0},nt:{p2:0,p3:0},
   firstBell:true,rt:ROUTES[o.route]?o.route:'ember',wind:{t:WIND.every*.55,dir:1,warn:0,act:0},ion:ION.every*.5,LK:new Pool(),eid:0,hudC:-1,hudO:-1,hudH:-1,hudCrit:null,hudP:-1,hudPct:-1,hudMid:'',hudGate:null,hudCls:'',hudTxt:'',end:null,hid:0,wings:(o.wings||[]).slice(0,2)};
  A=s;
@@ -248,33 +269,51 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
     the whole minigame. Now: play() again on the start tap, and the clip only MUTES the music (it keeps running underneath),
     so it never has to be restarted without a tap. iPhone also ignores .volume, so mute = .muted. o.noMus = music switched off. */
  s.noMus=!!o.noMus;try{const au=s.bgm=new Audio(o.bgm||'audio/music/warp_starlight_flight.mp3');au.loop=true;au.preload='auto';s.vol=o.vol==null?.8:o.vol;bgmVol();bgmPlay()}catch(e){}
+ /* normal-map light on the ship (TUM 21 Dec: same 💡 แสงเงา as No.37 in the fight): proto/star-hoard/lit.js, loaded once on demand;
+    off on html.low, ?lit=0 or the fight option hopt.lt=0 (lit.js reads them) */
+ if(!low&&!window.LIT){try{const sv=(document.querySelector('script[src*="js/warp.js"]')||{}).src||'',v=(sv.match(/[?&]v=(\w+)/)||[])[1],e=document.createElement('script');e.src='proto/star-hoard/lit.js'+(v?'?v='+v:'');document.head.appendChild(e)}catch(e){}}
+ img(SHIP_N);
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
- ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();
+ ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp','art/fx/vfx/trace.webp','art/fx/vfx/shard.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
  /* controls */
  s.on=[];const on=(t,e,f,opt)=>{t.addEventListener(e,f,opt);s.on.push([t,e,f,opt])};
  on(window,'resize',resize);
- on(window,'keydown',e=>{e.stopPropagation();const k=e.code;s.keys[k]=true;
+ on(window,'keydown',e=>{e.stopPropagation();const k=e.code;
+  /* pause (TUM 21 Dec): ESC / P toggles while flying; while paused only ESC / P / Enter (resume) do anything */
+  if(k==='Escape'||k==='KeyP'){e.preventDefault();if(!e.repeat){if(s.pz)pauseOff();else pauseOn()}return}
+  if(s.pz){if(k==='Enter'&&!e.repeat){e.preventDefault();pauseOff()}else if(k==='Space')e.preventDefault();return}
+  s.keys[k]=true;
   if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
  },true);
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
- on(cv,'pointerdown',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
+ on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
    s.touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.ship.x,sy:s.ship.y}}else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
- on(cv,'pointermove',e=>{if(s.state!=='playing')return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
+ on(cv,'pointermove',e=>{if(s.state!=='playing'||s.pz)return;if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
   else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
  const up=e=>{if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
- on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.bgm){if(s.hid)s.bgm.pause();else bgmPlay()}});
+ on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.hid)pauseOn();if(s.bgm){if(s.hid)s.bgm.pause();else if(!s.pz)bgmPlay()}});
+ on(window,'blur',()=>pauseOn());/* PC: switching window = pause */
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;
  /* TUM 16 Dec: on phones the PULSE button must fire while another finger is still dragging the ship. iOS drops 'click' during
     multi-touch, so fire on pointerdown (own pointer id, never touches s.touch); the later click is a no-op (pulse is back to 0). */
  on($(root,'.wp-pulse'),'pointerdown',e=>{e.preventDefault();e.stopPropagation();pulse()});
- const mb=$(root,'.wp-mute');mb.textContent=s.muted?'🔇':'🔊';mb.onclick=()=>{s.muted=!s.muted;mb.textContent=s.muted?'🔇':'🔊';if(s.bgm){bgmVol();if(!s.muted)bgmPlay()}if(o.onMute)o.onMute(s.muted)};
+ const mb=$(root,'.wp-mute'),pzm=$(root,'.wp-pzml');s.muteLbl=()=>{mb.textContent=s.muted?'🔇':'🔊';pzm.textContent=(s.muted?'🔇 ':'🔊 ')+T(s.muted?'เสียง: ปิด':'เสียง: เปิด')};s.muteLbl();
+ const muteT=()=>{s.muted=!s.muted;s.muteLbl();if(s.bgm){bgmVol();if(!s.muted&&!s.pz)bgmPlay()}if(o.onMute)o.onMute(s.muted)};mb.onclick=muteT;$(root,'.wp-pzm').onclick=muteT;
+ $(root,'.wp-pzb').onclick=()=>{if(s.pz)pauseOff();else pauseOn()};$(root,'.wp-pzr').onclick=pauseOff;
  s.raf=requestAnimationFrame(loop);
  return s}
 
-function bgmPlay(){const s=A;if(!s||!s.bgm||s.muted||s.noMus)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
+/* pause (TUM 21 Dec): only while flying. Frozen clock (loop returns early, s.t does not move), music paused,
+   then a short 3-2-1 (RSM s) before play goes on, so the player gets their hand back on the ship first. */
+const RSM=1.5;
+function pauseOn(){const s=A;if(!s||s.pz||s.state!=='playing'||s.cine)return;s.pz=1;s.rsm=0;s.keys={};s.touch=null;
+ $(s.root,'.wp-rsm').classList.add('hide');$(s.root,'.wp-pz').classList.remove('hide');s.root.classList.add('paused');if(s.bgm)s.bgm.pause();s.muteLbl&&s.muteLbl();
+ try{$(s.root,'.wp-pzr').focus({preventScroll:true})}catch(e){}}
+function pauseOff(){const s=A;if(!s||!s.pz)return;s.pz=0;s.rsm=RSM;s.rsmN=0;$(s.root,'.wp-pz').classList.add('hide');s.root.classList.remove('paused');bgmPlay()}
+function bgmPlay(){const s0=A;if(s0&&s0.pz)return;const s=A;if(!s||!s.bgm||s.muted||s.noMus)return;const p=s.bgm.play();if(p&&p.catch)p.catch(()=>{})}
 function bgmVol(){const s=A;if(!s||!s.bgm)return;const off=s.muted||s.noMus||!!s.cine;s.bgm.volume=off?0:s.vol;s.bgm.muted=off}
 function resize(){const s=A;if(!s)return;s.W=innerWidth;s.H=innerHeight;s.DPR=s.low?1:Math.min(devicePixelRatio||1,2);
  s.cv.width=Math.floor(s.W*s.DPR);s.cv.height=Math.floor(s.H*s.DPR);s.ctx.setTransform(s.DPR,0,0,s.DPR,0,0);
@@ -335,7 +374,7 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
-function pulse(){const s=A;if(!s||s.state!=='playing'||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
+function pulse(){const s=A;if(!s||s.state!=='playing'||s.pz||s.rsm>0||s.pulse<100)return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
  burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-64,'✦ NOVA PULSE!','#38f2ff',38);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:1.1,a0:Math.random()*6.28,bolts:Array.from({length:12},(_,i)=>i/12*6.283+Math.random()*.3)});s.stop=.08;s.zp=1;s.zx=s.ship.x;s.zy=s.ship.y;if(!s.low)s.inv=performance.now()+80;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
@@ -377,12 +416,14 @@ function hudTick(){const s=A,d=s.dom,p=s.ship,pct=Math.min(100,s.t/CFG.dur*100),
 
 /* ---------- main loop ---------- */
 function loop(now){const s=A;if(!s)return;s.raf=requestAnimationFrame(loop);const raw0=(now-s.last)/1000,raw=Math.min(.04,raw0);s.last=now;
- if(s.t3){s.t3m=s.t3m||(window.tfxMeter&&window.tfxMeter());if(s.t3m&&s.t3m(raw0)){try{s.t3.dispose()}catch(e){}s.t3=null}}/* 3D too slow on this device: 2D space from here on (39x-three.js) */if(s.hid)return;
+ if(s.t3){s.t3m=s.t3m||(window.tfxMeter&&window.tfxMeter());if(s.t3m&&s.t3m(raw0)){try{s.t3.dispose()}catch(e){}s.t3=null}}/* 3D too slow on this device: 2D space from here on (39x-three.js) */if(s.hid||s.pz)return;
+ if(s.rsm>0){s.rsm-=Math.min(.25,raw0);const n=Math.max(1,Math.ceil(s.rsm/(RSM/3))),el=$(s.root,'.wp-rsm');if(s.rsm<=0){el.classList.add('hide');s.rsmN=0}else{if(n!==s.rsmN){s.rsmN=n;el.textContent=n;el.classList.remove('hide')}const seg=RSM/3,f=1-(s.rsm-(n-1)*seg)/seg,k=Math.min(1,f*3.3);el.style.opacity=Math.min(1,f*5).toFixed(2);el.style.transform=`translate(-50%,-50%) scale(${(1.6-.6*(1-(1-k)*(1-k))-.08*f).toFixed(3)})`}draw();return}
  if(s.stop>0){s.stop-=raw;draw();return}
  const play=s.state==='playing',dt=play?raw:raw*.35,p=s.ship,W=s.W,H=s.H,fin=s.t>=CFG.p3,spd=fin?1.85:p.od>0?1.55:1;
  const wx=s.wind&&s.wind.act>0?s.wind.dir*(260+0)*dt:0;
  for(const st of s.stars){st.y+=(80+st.z*165)*spd*dt;if(wx){st.x+=wx*st.z;if(st.x>W+10)st.x=-10;else if(st.x<-10)st.x=W+10}if(st.y>H+10){st.y=-10;st.x=Math.random()*W}}
  if(play)update(dt,fin);
+ if(s.mz>0)s.mz-=dt;{const HS=s.HS.a;for(let i=HS.length-1;i>=0;i--){HS[i].life-=dt;if(HS[i].life<=0)s.HS.kill(i)}}
  const FX=s.FX.a;for(let i=FX.length-1;i>=0;i--){const q=FX[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(q.life<=0)s.FX.kill(i)}
  const PP=s.POP.a;for(let i=PP.length-1;i>=0;i--){const q=PP[i];q.y-=52*dt;q.life-=dt;if(q.life<=0)s.POP.kill(i)}
  if(s.JW&&!s.JWZ){for(let i=s.JW.length-1;i>=0;i--)if((s.JW[i].t+=raw)>=s.JW[i].T)s.JW.splice(i,1)}if(s.zp>0)s.zp=Math.max(0,s.zp-raw/.3);if(s.shake>0)s.shake*=.86;if(s.flash>0)s.flash=Math.max(0,s.flash-raw*2.4);
@@ -405,7 +446,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  if(wa&&!s.kbd)p.x=Math.max(36,Math.min(W-36,p.x+s.wind.dir*WIND.push*dt));p.vx=(p.x-ox)/Math.max(.001,dt);
  if(p.inv>0)p.inv-=dt;if(p.od>0)p.od-=dt;if(p.spT>0){p.spT-=dt;if(p.spT<=0)p.spread=1}
  /* auto fire */
- const B=s.B;p.cd-=dt;if(p.cd<=0){p.cd=p.od>0?CFG.fireOD:CFG.fire;sfx(p.od>0?780:620,.04,'triangle',.02,340);
+ const B=s.B;p.cd-=dt;if(p.cd<=0){p.cd=p.od>0?CFG.fireOD:CFG.fire;sfx(p.od>0?780:620,.04,'triangle',.02,340);s.mz=.07;
   if(p.od>0){B.add({x:p.x,y:p.y-32,vx:0,vy:-960,d:3,rb:1,pc:1});B.add({x:p.x-24,y:p.y-16,vx:-130,vy:-880,d:2,rb:1});B.add({x:p.x+24,y:p.y-16,vx:130,vy:-880,d:2,rb:1})}
   else if(p.spread>=5)for(const vx of[-210,-105,0,105,210])B.add({x:p.x,y:p.y-26,vx,vy:-840,d:1.25});
   else if(p.spread>=3)for(const vx of[-125,0,125])B.add({x:p.x,y:p.y-26,vx,vy:-840,d:1.2});
@@ -429,7 +470,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
     const t=bellTier(bl.h);burst(bl.x,bl.y,t.c,8,130);if(bl.h===2)pop(bl.x,bl.y-26,'ปืนกระจาย!',t.c,17);else if(bl.h===4)pop(bl.x,bl.y-26,'เกราะ +8 O₂',t.c,17);else if(bl.h===6)pop(bl.x,bl.y-26,'★ OVERDRIVE!',t.c,17);
     if(!b.pc){used=true;break}}}
   if(used){B.kill(i);continue}
-  for(const e of E){if(e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,rr=e.r+10;if(dx*dx+dy*dy<rr*rr){e.hp-=b.d;e.hf=.08;if(!s.low||Math.random()<.4)burst(b.x,b.y,b.rb?'#ff5fd2':'#38f2ff',3,90);if(!b.pc){used=true;break}}}
+  for(const e of E){if(e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,rr=e.r+10;if(dx*dx+dy*dy<rr*rr){e.hp-=b.d;e.hf=.08;if(b.rb){if(!s.low||Math.random()<.4)burst(b.x,b.y,'#ff5fd2',3,90)}else if(s.HS.a.length<(s.low?8:24))s.HS.add({x:b.x,y:b.y,a:Math.random()*6.283,life:.18,wb:b.wb});if(!b.pc){used=true;break}}}
   if(used)B.kill(i)}
  /* foes */
  const core=CFG.core;
@@ -548,9 +589,29 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
  /* shots */
  const B=s.B.a;
  if(od){for(const b of B){c.fillStyle=b.rb?`hsl(${(s.t*420)%360},100%,72%)`:'#6ef7ff';c.fillRect(b.x-(b.rb?5:3),b.y-(b.rb?22:14),b.rb?10:6,b.rb?32:20)}}
- else{c.fillStyle='#6ef7ff';for(const b of B){if(b.wb)continue;c.fillRect(b.x-3,b.y-14,6,20)}c.fillStyle='#ffb35a';for(const b of B)if(b.wb)c.fillRect(b.x-2,b.y-10,4,14)}
+ else{const S=shotArt();if(!S){c.fillStyle='#6ef7ff';for(const b of B){if(b.wb)continue;c.fillRect(b.x-3,b.y-14,6,20)}c.fillStyle='#ffb35a';for(const b of B)if(b.wb)c.fillRect(b.x-2,b.y-10,4,14)}
+  else{c.save();c.globalCompositeOperation='lighter';
+   for(const b of B){c.save();c.translate(b.x,b.y);if(b.vx)c.rotate(Math.atan2(b.vx,-b.vy));
+    if(b.wb){if(!low){c.globalAlpha=.6;c.drawImage(S.glowG,-14,-26,28,34);c.globalAlpha=1}c.drawImage(S.gold,-6,-30,12,46)}
+    else{if(!low){c.globalAlpha=.75;c.drawImage(S.glow,-30,-44,60,70);c.globalAlpha=1}c.drawImage(S.out,-16,-52,32,104);c.drawImage(S.core,-6,-40,12,76)}c.restore()}
+   /* muzzle flash on each shot */if(s.mz>0&&s.state!=='done'){c.globalAlpha=Math.min(1,s.mz/.07);const ny=p.y-26*sc;for(const dx of p.spread>1?[0]:[-10,10])c.drawImage(S.glow,p.x+dx-26,ny-36,52,52);c.globalAlpha=1}
+   c.restore()}}
+ /* plasma hit sparks: soft flash + 5 shards flying out (gradient, no ray lines) */
+ {const S=SHOT;if(S&&s.HS.a.length){c.save();c.globalCompositeOperation='lighter';for(const h of s.HS.a){const k=1-h.life/.18;c.globalAlpha=Math.max(0,1-k);
+   if(!low){const r=(h.wb?26:40)*(.6+.6*k);c.drawImage(h.wb?S.glowG:S.glow,h.x-r,h.y-r,r*2,r*2)}
+   if(!h.wb)for(let q=0;q<5;q++){const a=h.a+q*1.2566,d=8+30*k,z=12*(1-k*.5);c.drawImage(S.shard,h.x+Math.cos(a)*d-z/2,h.y+Math.sin(a)*d-z/2,z,z)}}c.restore()}}
  c.lineWidth=2;c.strokeStyle='#fff';
  for(const b of s.EB.a){c.fillStyle=b.ember?'#ff8a2b':'#ff3858';c.beginPath();c.arc(b.x,b.y,b.ember?6.5:7.5,0,6.283);c.fill();c.stroke()}
+ /* ship light sources (world = screen px): muzzle flash, nearby plasma shots, engine glow, PULSE, enemy shots, lasers, warp gate */
+ const LT=window.LIT&&LIT.on&&!low?LIT:null;
+ if(LT&&s.state!=='done'){LT.begin(c);const cy=[.55,.95,1];
+  if(s.mz>0)LT.add(p.x,p.y-50,30,230,cy,2.2*Math.min(1,s.mz/.07));
+  LT.add(p.x,p.y+62,18,140,p.od>0?[1,.45,.85]:[.3,.85,1],.8);
+  if(s.flash>0)LT.add(p.x,p.y-90,60,420,[.8,.95,1],3*s.flash);
+  let n=0;for(const b of B){if(n>=2)break;if(!b.wb&&p.y-b.y<150&&p.y-b.y>0){LT.add(b.x,b.y,16,170,p.od>0?[1,.6,.9]:cy,1.1);n++}}
+  for(const b of s.EB.a){const dx=b.x-p.x,dy=b.y-p.y;if(dx*dx+dy*dy<260*260)LT.add(b.x,b.y,16,300,b.ember?[1,.55,.2]:[1,.22,.28],3.2)}
+  for(const l of s.L.a)if(!(l.warn>0)&&Math.abs(l.x-p.x)<220)LT.add(l.x,p.y,40,240,[1,.25,.35],2.2);
+  if(s.t>=CFG.p3)LT.add(W/2,s.gateY,140,Math.max(W,H),[.75,.9,1],1.3)}
  /* ship */
  if(s.state!=='done'){c.save();c.translate(p.x,p.y);const bank=Math.max(-.22,Math.min(.22,p.vx*.00045)),SI=img(SHIP_ART),art=SI.complete&&SI.naturalWidth>0,roll=bank/.22;c.rotate(art?bank*.35:bank);c.scale(sc,sc);
   if(p.inv>0&&Math.floor(p.inv*18)%2===0)c.globalAlpha=.42;
@@ -560,7 +621,7 @@ function draw(){const s=A,c=s.ctx,W=s.W,H=s.H,p=s.ship,low=s.low,sc=s.sc;c.save(
   c.fillStyle=fg;if(art){const f2=fl*.8,ex=sq*6;c.beginPath();c.moveTo(-ex-4,50);c.lineTo(-ex,50+f2);c.lineTo(-ex+4,50);c.fill();c.beginPath();c.moveTo(ex-4,50);c.lineTo(ex,50+f2);c.lineTo(ex+4,50);c.fill()}
   else{c.beginPath();c.moveTo(-11,36);c.lineTo(-7,36+fl);c.lineTo(-3,36);c.fill();c.beginPath();c.moveTo(3,36);c.lineTo(7,36+fl);c.lineTo(11,36);c.fill()}
   if(art){/* top-down star ship as in the launch/landing clips: nose up, wings left/right, short engine tail (TUM 15 Dec), core at (0,8); roll = squeeze + low-wing shade */
-   c.save();c.scale(sq,1);const a0=c.globalAlpha,ar=Math.abs(roll);c.globalAlpha=a0*(1-ar);c.drawImage(SI,-54,-54,108,108);
+   c.save();c.scale(sq,1);const a0=c.globalAlpha,ar=Math.abs(roll);c.globalAlpha=a0*(1-ar);const NI=LT&&img(SHIP_N);if(!(NI&&LT.draw(c,SI,0,0,SI.naturalWidth,SI.naturalHeight,-54,-54,108,108,NI,.78)))c.drawImage(SI,-54,-54,108,108);
    if(ar>.02){c.globalAlpha=a0*ar;c.drawImage(shipRoll(SI,roll<0?-1:1),-54,-54,108,108)}c.globalAlpha=a0;c.restore()}else c.drawImage(shipSprite(s.DPR),-40,-46,80,92);
   c.fillStyle='#fff';c.beginPath();c.arc(0,8,4.5,0,6.283);c.fill();/* hitbox core */
   const wy=Math.sin(s.t*6)*5;s.wings.forEach((u,q)=>{const im=sprite(u,30,30,s.DPR,1),wx=q?WINGX:-WINGX;if(im)c.drawImage(im,wx-15,4+wy-15,30,30)});
