@@ -1375,10 +1375,10 @@ function astro(cx,cy,R,k,full,pulse,z){const sc=Math.min(1.62*R/72,1.3*R/52),pp=
 /* TUM 21 Dec: PC arena HUD column, "read in 1 second" version. Two framed zones (style 3 picked by TUM): ศัตรู on top, No.37 · ทีมเรา below.
    One big number per block, no small English labels, text >= 18px and numbers >= 28px at 1080p (u scales with the screen height).
    Blocks: foe HP (+BREAK) | suit HP + face ring | stars ★n/9 + release damage | squad faces with ready rings | captain ult | tip | keys not learned yet. */
-function hudCol(pulse,mood){const n=stars.length,mel=E.mel&&!E.mel.done?E.mel.k:null,sbs=sbState(),brkG=BRKON&&E.brkT>0,sbg=sbs==='g'||brkG,bk=brkG,
+const fz0=u=>26*u;function hudCol(pulse,mood){const n=stars.length,mel=E.mel&&!E.mel.done?E.mel.k:null,sbs=sbState(),brkG=BRKON&&E.brkT>0,sbg=sbs==='g'||brkG,bk=brkG,
  keys=[['LMB',brkG?'ฟาดเลย!':mel==='hold'?'ค้าง = หนัก':sbg?'ปัดป้อง!':'ฟัน',run&&!(P.oh>0),sbg],['RMB',n?'ปล่อย ★'+Math.min(9,n):'ปล่อยดาว',n>0,0],['SPACE',{mash:'รัว!',hold:'ค้างแล้วปล่อย',feint:'อย่ากด!'}[mel]||'ปัดป้อง',!!mel,0],['ค้าง RMB','อ้อมโล่',n>0&&!!E.sh,0]].filter(k=>!kLearn(k[0])||k[3]||(k[0]==='SPACE'&&mel)),kr=Math.ceil(keys.length/2),
  nE=DUO?ES.length:1,act=CREWL.find(c=>T-(c.on??-9)<1.2),
- need=12+(GLIM?70:50)+34+nE*((BRKON?104:78)+8)+(bk?66:0)+6+14+40+122+132+(CREWL.length?102+(act?28:0):0)+(kr?kr*44+(kr-1)*8+26:16)+(TUT?(tutTx().rings?330:270)+10:TIPT?58:0)+(CPR[CPID]?196:0)+20,
+ need=12+(GLIM?70:50)+34+nE*((BRKON?104:78)+8)+(bk?66:0)+6+14+40+150+132+(CREWL.length?102+(act?28:0):0)+(kr?kr*44+(kr-1)*8+26:16)+(TUT?(tutTx().rings?330:270)+10:TIPT?58:0)+(CPR[CPID]?196:0)+20,
  u=Math.max(.7,Math.min(1.3,SH/need)),x0=SW-L.col,m=Math.round(10*u),fx=x0+m,fw=L.col-m*2,ip=Math.round(16*u),ix=fx+ip,iw=fw-ip*2,now=performance.now()/1000,
  F=(w,s,f)=>`${w} ${Math.round(s*u)}px ${f||"'Chakra Petch',Kanit"}`,hf=P.hp/PMAX,hc=(P.inv>0&&!SHD)||hf<=.25?'#ff3858':hf<=.5?'#ffae2b':'#2cf5ac';KSZ=u;
  const sv=WSH.r;WSH.r=Math.max(0,sv-.04);g.save();if(sv>0)g.translate(Math.sin(now*95)*10*sv*u,Math.cos(now*71)*4*sv*u);
@@ -1405,11 +1405,16 @@ function hudCol(pulse,mood){const n=stars.length,mel=E.mel&&!E.mel.done?E.mel.k:
  /* suit HP: face ring + big number + crystals */{const R=50*u,cx=ix+R,cy=y+R+4*u;g.save();g.lineWidth=5*u;g.strokeStyle='rgba(255,255,255,.1)';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();const o2=O2P==null?1:Math.max(0,Math.min(1,O2P/100)),oc=O2P!=null&&O2P<=20?'#ff3858':O2P!=null&&O2P<=40?'#ffae2b':'#38f2ff';g.strokeStyle=oc;g.lineCap='round';if(o2>0){g.beginPath();g.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+6.2832*o2);g.stroke()}g.restore();
   const bf=bonkFace();circImg(AV[bf&&AV[bf].naturalWidth?bf:mood],cx,cy,R-7*u,.1);g.save();g.strokeStyle=hc;g.lineWidth=2.5*u;if(!LOWG()){g.shadowColor=hc;g.shadowBlur=14}g.beginPath();g.arc(cx,cy,R-6*u,0,7);g.stroke();g.restore();
   if(O2P!=null&&O2P<100){const t='O₂ '+O2P+'%';g.font=F(700,15);const tw=g.measureText(t).width+14*u;g.fillStyle='#060d1e';g.fillRect(cx-tw/2,cy+R-12*u,tw,22*u);g.fillStyle=oc;g.textAlign='center';g.fillText(t,cx,cy+R+4*u)}
-  const bx=cx+R+18*u,br=ix+iw;g.textAlign='left';g.font=F('italic 700',64);g.save();if(!LOWG()){g.shadowColor=hc;g.shadowBlur=18}g.fillStyle=hc==='#ff3858'?'#ff5c7a':hc;g.fillText(String(P.hp),bx,y+62*u);g.restore();const hw=g.measureText(String(P.hp)).width;g.font=F(600,28);g.fillStyle='#a6b9e0';g.fillText('/'+PMAX,bx+hw+6*u,y+60*u);
-  g.font=F(700,18,'Kanit');g.textAlign='right';g.fillStyle=ST.pf?'#ffd466':'#8fb4c8';g.fillText('PERFECT ×'+ST.pf,br,y+30*u);
-  const nn=PMAX,gp=6*u,sw=(br-bx-gp*(nn-1))/nn,sy=y+80*u,sh=16*u;for(let i=0;i<nn;i++){const sx=bx+i*(sw+gp);para(sx,sy,sw,sh,7*u);if(i<P.hp){g.save();g.fillStyle=hc;if(!LOWG()){g.shadowColor=hc;g.shadowBlur=10}g.fill();g.restore()}else{g.fillStyle='rgba(255,255,255,.12)';g.fill()}}
+  const bx=cx+R+18*u,br=ix+iw;g.textAlign='left';g.font=F('italic 700',64);g.save();if(!LOWG()){g.shadowColor=hc;g.shadowBlur=18}g.fillStyle=hc==='#ff3858'?'#ff5c7a':hc;g.fillText(String(P.hp),bx,y+62*u);g.restore();const hw=g.measureText(String(P.hp)).width;g.font=F(600,28);g.fillStyle='#a6b9e0';const sl='/'+PMAX;g.fillText(sl,bx+hw+6*u,y+60*u);
+  /* pulse (ECG) next to the number, faster and redder when HP is low */{const nx=bx+hw+g.measureText(sl).width+22*u;if(br-nx>40*u)ecg(nx,y+40*u,br-nx,18*u,hc)}
+  /* status chips: suit state + anything unusual on No.37 right now (TUM 21 Dec) */{const ch=[[hf<=.25?'วิกฤต':hf<=.5?'ระวัง':'ปกติ',hf<=.25?'#ff3858':hf<=.5?'#ffae2b':'rgba(44,245,172,.22)',hf<=.5?'#120406':'#9ff7d6']];
+   if(P.oh>0)ch.push(['ดาบร้อนเกิน '+P.oh.toFixed(1)+'วิ','#ff5a3d','#170400']);else if((P.heat||0)>=HEATMAX*.6)ch.push(['ดาบร้อน','#ffae2b','#170c00']);
+   if(SHD)ch.push(['โล่','#38f2ff','#03141a']);else if(P.inv>0)ch.push(['อมตะ '+P.inv.toFixed(1)+'วิ','rgba(56,242,255,.25)','#bff8ff']);
+   if(O2P!=null&&O2P<=20)ch.push(['O₂ ต่ำ!','#ff3858','#120406']);if(P.bonk>0)ch.push(['หัวโน','#ffe08a','#1a1200']);if(ST.pf)ch.push(['PERFECT ×'+ST.pf,'rgba(255,212,102,.2)','#ffd466']);
+   let cx2=bx;const cy2=y+108*u,fz=Math.round(16*u);for(const [t,bg,fg] of ch){g.font=`700 ${fz}px 'Chakra Petch',Kanit`;if(cx2+g.measureText(t).width+16>br+2)break;cx2+=tagChip(cx2,cy2,t,bg,fg,fz)+6*u}}
+  const nn=PMAX,gp=6*u,sw=(br-bx-gp*(nn-1))/nn,sy=y+76*u,sh=16*u;for(let i=0;i<nn;i++){const sx=bx+i*(sw+gp);para(sx,sy,sw,sh,7*u);if(i<P.hp){g.save();g.fillStyle=hc;if(!LOWG()){g.shadowColor=hc;g.shadowBlur=10}g.fill();g.restore()}else{g.fillStyle='rgba(255,255,255,.12)';g.fill()}}
   if(hf<=.25&&run){g.save();g.globalAlpha=.35+.45*pulse;chP(fx-2,oy0-2,fw+4,SH-m-oy0+4,20*u);g.strokeStyle='#ff3858';g.lineWidth=3;g.stroke();g.restore()}
-  y+=2*R+22*u}
+  y+=Math.max(2*R,108*u+fz0(u))+22*u}
  /* stars: big ★ n/9 + damage if released now; full = gold pulse */{const k=Math.min(9,n),full=n>=SNN,bh=Math.round(118*u),dw=Math.min(104*u,iw*.3);if(y+bh<=yb){
   kFrame(ix,y,iw,bh,14*u,lgrad(ix,y,ix+iw,y+bh,[[0,'rgba(16,26,56,.9)'],[1,'rgba(7,13,30,.95)']]),full?'#ffd466':'rgba(255,212,102,.55)',full?2.5:1.5,full&&!LOWG()?'#ffd466':null);
   g.save();if(!LOWG()){g.shadowColor='rgba(255,212,102,.85)';g.shadowBlur=16}star4(ix+30*u,y+48*u,18*u,'#ffd466');g.restore();
