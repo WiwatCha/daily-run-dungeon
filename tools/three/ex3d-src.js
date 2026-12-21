@@ -291,6 +291,15 @@ export function mount(host,O){
    hero.jets=[[.422,.514,5],[.539,.522,-5]].map(([u,v,r],i)=>{const geo=new PlaneGeometry(1,1);geo.translate(0,-.5,0);const j=new Mesh(geo,new MeshBasicMaterial({map:jetT,transparent:true,depthWrite:false,blending:AdditiveBlending}));
      const gl=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:glowT,transparent:true,depthWrite:false,blending:AdditiveBlending}));gl.position.set(0,-.3,-.01);gl.scale.set(1.7,.55,1);j.add(gl);
      j.position.set((u-.5)*215,(.5-v)*215,.6);j.rotation.z=r*Math.PI/180;j.renderOrder=3;gl.renderOrder=3;j.userData={ph:i*.5,len:72};hero.m.add(j);return j});
+   /* TUM 22 Dec "ท่าบินแข็งทื่อ ไม่ smooth เหมือนตอนต่อสู้": the fight's Zero-G flight set (sprZG) ported here: hover loop fl0-3 (95 ms, faster
+      when moving), bank fl4/5 left, fl6/7 right by sideways speed, micro-crossfade between poses (second plane), small roll + lift squash,
+      cyan afterimages of slash frames 2-5, ion streaks from the nozzles blown against the flight */
+   {const mp=new Mesh(hero.m.geometry,new MeshBasicMaterial({transparent:true,depthWrite:false,opacity:0,side:DoubleSide,alphaTest:.02,color:'#8a8c9a'}));mp.renderOrder=2;mp.position.z=.3;hero.m.add(mp);hero.mp=mp;
+    hero.ai=[0,1,2,3].map(()=>{const m=new Mesh(hero.m.geometry,new MeshBasicMaterial({transparent:true,depthWrite:false,opacity:0,color:'#5fe8ff',blending:AdditiveBlending,side:DoubleSide}));m.visible=false;m.renderOrder=2;S.add(m);return m});
+    const stT=canvasTex(16,64,(g,w,h)=>{const L=g.createLinearGradient(0,0,0,h);L.addColorStop(0,'rgba(255,255,255,1)');L.addColorStop(.3,'rgba(120,240,255,.8)');L.addColorStop(1,'rgba(60,140,255,0)');g.fillStyle=L;g.beginPath();g.ellipse(w/2,h/2,w/2,h/2,0,0,6.29);g.fill()});
+    hero.pt=[];for(let i=0;i<(low?0:phone?24:40);i++){const m=new Sprite(new SpriteMaterial({map:stT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));m.visible=false;S.add(m);hero.pt.push({m,l:1,mx:0})}
+    hero.z={hi:0,ha:0,ck:'',roll:0,sq:0,bl:1,lx:null,vx:0,vy:0,sf:-1,ai:0,acc:0};
+    ['fl','sl'].forEach(p=>{for(let i=0;i<8;i++){const sr='art/heroes/c37_top/'+p+i+'.webp';tex(sr);heroNm(sr)}})}
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;S.add(you)}
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
@@ -398,13 +407,25 @@ export function mount(host,O){
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
   const H=st.hero,hy=hAt(H.x,H.y);CAM.gy=hy;
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
-  if(H.src!==hero.src){hero.src=H.src;tex(H.src,t=>{if(hero.src===H.src){hero.m.material.map=t;hero.m.material.normalMap=heroNm(H.src);hero.m.material.needsUpdate=true}})}
+  {const z=hero.z;if(z.lx==null){z.lx=H.x;z.ly=H.y}const ivx=dt>0?(H.x-z.lx)/dt:0,ivy=dt>0?(H.y-z.ly)/dt:0;z.lx=H.x;z.ly=H.y;z.vx+=(ivx-z.vx)*Math.min(1,dt*8);z.vy+=(ivy-z.vy)*Math.min(1,dt*8);
+   const sn=Math.min(1,Math.hypot(z.vx,z.vy)/480),sm=/c37_top\/(sl\d)\.webp/.exec(H.src||'');let key,fade,bank='c';
+   if(sm){key=sm[1];fade=32;const f=+key[2];if(f!==z.sf){if(z.sf>=2&&z.sf<=5){const m=hero.ai[z.ai++%4];m.material.map=hero.m.material.map;m.visible=true;m.userData={l:0};m.position.copy(hero.m.position);m.quaternion.copy(hero.m.quaternion);m.position.y+=1}z.sf=f}}
+   else{z.sf=-1;z.ha+=dt*1000*(1+sn*.45);if(z.ha>=95){z.ha=0;z.hi=(z.hi+1)%4}let fi=z.hi;const vx=z.vx;if(vx<-330){fi=5;bank='l'}else if(vx<-130){fi=4;bank='l'}else if(vx>330){fi=7;bank='r'}else if(vx>130){fi=6;bank='r'}key='fl'+fi;fade=16}
+   if(key!==z.ck){const src='art/heroes/c37_top/'+key+'.webp',t=tex(src);if(TEX[src]&&TEX[src].ready){if(z.ck){hero.mp.material.map=hero.m.material.map;hero.mp.material.needsUpdate=true;z.bl=0}z.ck=key;hero.src=src;hero.m.material.map=t;hero.m.material.normalMap=heroNm(src);hero.m.material.needsUpdate=true}}
+   z.bl=Math.min(1,z.bl+dt*fade);hero.mp.material.opacity=1-z.bl;hero.mp.visible=z.bl<1;
+   const tr=bank==='c'?Math.max(-.08,Math.min(.08,z.vx*.00025)):Math.max(-.07,Math.min(.07,(z.vx-(bank==='l'?-230:230))*.00012));z.roll+=(tr-z.roll)*Math.min(1,dt*10);
+   z.sq+=(Math.max(-.03,Math.min(.055,Math.max(0,-z.vy/600)*.055))-z.sq)*Math.min(1,dt*9);z.sn=sn;z.bank=bank;
+   for(const m of hero.ai){if(!m.visible)continue;m.userData.l+=dt;m.material.opacity=.26*(1-m.userData.l/.16);if(m.userData.l>=.16)m.visible=false}}
   const bob=Math.sin(T*3.1)*5,alt=hy+62+bob+(H.dash?10:0);hero.g.position.set(wx(H.x),alt,wz(H.y));
   /* TUM 21 Dec: flying toward the camera looked squashed (sprite lay flat and tipped away). Now the top-down sprite spins in its own plane to the heading
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
   hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
-   const a=H.ang||0,ln=Math.sin(a)*.52;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean)}
+   const a=H.ang||0,ln=Math.sin(a)*.22;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean-hero.z.roll*2);hero.m.scale.set(1-hero.z.sq*.5,1+hero.z.sq,1)}
   {const tl=H.dash?210:H.mv?135:72,tw=H.dash?30:24;for(const j of hero.jets){const u=j.userData;u.len+=(tl-u.len)*Math.min(1,dt*11);u.w=(u.w||24)+(tw-(u.w||24))*Math.min(1,dt*11);const f=Math.sin((T+u.ph*.09)*Math.PI/.09);j.scale.set(u.w*(1+.06*f),u.len*(1-.08*f),1);j.material.opacity=.91+.09*f;j.visible=hero.m.visible}}
+   {const z=hero.z,rate=(30+z.sn*70+(H.slash>0?40:0))*(H.dash?1.6:1);z.acc+=rate*dt;const vl=Math.hypot(z.vx,z.vy)||1;
+    while(z.acc>=1&&hero.pt.length){z.acc--;const p=hero.pt.find(q=>q.l>=q.mx);if(!p)break;const j=hero.jets[(Math.random()*2)|0];j.updateMatrixWorld();swV.set((Math.random()-.5)*6,-10,1);j.localToWorld(swV);
+     const sp=180+z.sn*320+Math.random()*120;p.m.position.copy(swV);p.vx=-z.vx/vl*sp*(.3+.7*z.sn)+(Math.random()-.5)*60;p.vz=(-z.vy/vl*sp*(.3+.7*z.sn))+(z.sn<.2?60:0)+(Math.random()-.5)*60;p.vy=-30-Math.random()*40;p.l=0;p.mx=.22+Math.random()*.24+z.sn*.12;p.m.visible=true}
+    for(const p of hero.pt){if(p.l>=p.mx){p.m.visible=false;continue}p.l+=dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const k=1-p.l/p.mx;p.m.material.opacity=.8*k;p.m.scale.set(4+3*k,14+18*z.sn*k,1)}}
    hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
   hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);heroLight.intensity=low?0:(H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3))*LI;
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
