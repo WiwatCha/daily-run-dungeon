@@ -95,6 +95,7 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | Switch | Effect |
 |---|---|
 | `?perf=1` / `?perf=0` | Perf meter in the top-left corner: fps, p95 frame time, long frames, running animations, DOM nodes, graphics tier (`js/src/39m-perf-meter.js`) |
+| `?brk=0` | Turns OFF the Star Hoard BREAK gauge (on by default since TUM OK 21 Dec): PERFECT catch / PERFECT parry / SUPERNOVA fill a 5-segment gauge under the foe HP; full = foe kneels 2.5 s, next slash = ฟาดเข้าให้! (SMASH) 25% max HP (boss 12%, boss fills x0.6); getting hit does not drain it (`BRKQ`/`brkAdd` in `proto/star-hoard/index.html`) |
 | `?rcv=0` | Turns OFF Star Hoard STAR RECOVERY (on by default since TUM OK 16 Dec; first scatter shows a one-time tip, `hq_rcv`): hit with 3+ stars = 0.3 s slow-mo, ~70% of lost stars scatter as silver stars to pick back during invulnerability, all back = RECOVER! + ult gauge +1; purple eater swallows (`RC`/`rcvScatter` in `proto/star-hoard/index.html`) |
 
 Example: `http://localhost:8765/?perf=1`
