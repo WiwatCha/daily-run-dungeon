@@ -7,7 +7,7 @@
    - No.37 flies as a flat sprite a little above the ground (its art is drawn from above) with its real shadow; foes stand up as 2D billboards (HD-2D)
    - camera looks down at ~50 deg, follows, turns a little with sideways flight, kicks FOV on dash.
    Art rules kept: glows are multi-shade gradients, no radial light rays. */
-import {WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeometry,BufferGeometry,Float32BufferAttribute,ConeGeometry,CylinderGeometry,BoxGeometry,
+import {RepeatWrapping,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,PlaneGeometry,BufferGeometry,Float32BufferAttribute,ConeGeometry,CylinderGeometry,BoxGeometry,
  IcosahedronGeometry,LatheGeometry,TorusGeometry,CircleGeometry,SphereGeometry,MeshLambertMaterial,MeshToonMaterial,MeshBasicMaterial,ShaderMaterial,
  TextureLoader,CanvasTexture,DataTexture,RedFormat,UnsignedByteType,LinearFilter,SRGBColorSpace,Color,Vector2,Vector3,Fog,HemisphereLight,DirectionalLight,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
@@ -21,10 +21,17 @@ const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;\n'+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
-  float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;diffuseColor.rgb*=mix(1.,hl.a*hl.a,.9*inMap);
+  float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
+  if(uDet>.5){/* item 10 (TUM 21 Dec): true top-down detail, Z-Image basalt plates + lava tiled in world space, painting kept only as macro tint */
+   vec3 pc=diffuseColor.rgb;vec3 rk=texture2D(uRock,vWp.xz/430.).rgb;vec3 rk2=texture2D(uRock,vWp.xz/1170.+.37).rgb;rk=mix(rk,rk2,.35)*1.8;
+   float pl=dot(pc,vec3(.3,.5,.2));vec3 rock=rk*mix(vec3(1.),pc/max(pl,.05),.35)*(.75+.5*smoothstep(.05,.35,pl));
+   vec2 fu=vWp.xz/360.+vec2(uT*.018,-uT*.011);vec3 lt=texture2D(uLavaT,fu).rgb;lt=mix(lt,texture2D(uLavaT,vWp.xz/610.-vec2(uT*.01,uT*.016)).rgb,.4);
+   float lm=smoothstep(.18,.62,hl.g);float crust=smoothstep(.05,.3,hl.g)*(1.-smoothstep(.3,.62,hl.g));
+   vec3 g=mix(rock,lt*1.05,lm*inMap);g=mix(g,vec3(.32,.07,.03),crust*.55*inMap);diffuseColor.rgb=mix(pc,g,inMap);lv=lm*inMap;}
+  diffuseColor.rgb*=mix(1.,hl.a*hl.a,.9*inMap);
   float fl=.82+.18*sin(uT*1.7+vWp.x*.045+vWp.z*.03)*sin(uT*1.1-vWp.z*.05);
   totalEmissiveRadiance+=diffuseColor.rgb*lv*1.35*fl+mix(uLavaB,uLavaA,glow)*glow*glow*(1.-lv)*.32;
   if(inMap<.5){/* cliff face below the map edge: layered basalt, lava light from the sea below */float st=.75+.25*sin(vWp.y*.22+sin(vWp.x*.03+vWp.z*.02)*3.);diffuseColor.rgb=vec3(.2,.11,.11)*st;totalEmissiveRadiance+=mix(uLavaB,uLavaA,.4)*smoothstep(-20.,-120.,vWp.y)*.9;}`
@@ -107,7 +114,8 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')}};
+ const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0}};
+ if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
  /* fog-of-war texture */
  let fow=null;const setFog=(fw,fh,str)=>{if(!fow||fow.image.width!==fw){fow=new DataTexture(new Uint8Array(fw*fh),fw,fh,RedFormat,UnsignedByteType);fow.unpackAlignment=1;fow.magFilter=LinearFilter;fow.minFilter=LinearFilter;U.uFOW.value=fow;U.uFowOn.value=1}
   const d=fow.image.data;for(let i=0;i<fw*fh;i++)d[i]=str.charCodeAt(i)===49?255:0;fow.needsUpdate=true};
