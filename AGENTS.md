@@ -95,6 +95,7 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | Switch | Effect |
 |---|---|
 | `?perf=1` / `?perf=0` | Perf meter in the top-left corner: fps, p95 frame time, long frames, running animations, DOM nodes, graphics tier (`js/src/39m-perf-meter.js`) |
+| `?lit=0` | Turns OFF normal-map light on No.37, foes and bosses (on by default since TUM 21 Dec; also off with the fight options switch 💡 แสงเงา (`hopt.lt`), low graphics or slow frames). Normal maps: `<strip dir>/n/`, `art/heroes/c37_top/n/`, `art/foes/rig/n/`; remake one when its strip is redrawn (`proto/star-hoard/lit.js`) |
 | `?rcv=0` | Turns OFF Star Hoard STAR RECOVERY (on by default since TUM OK 16 Dec; first scatter shows a one-time tip, `hq_rcv`): hit with 3+ stars = 0.3 s slow-mo, ~70% of lost stars scatter as silver stars to pick back during invulnerability, all back = RECOVER! + ult gauge +1; purple eater swallows (`RC`/`rcvScatter` in `proto/star-hoard/index.html`) |
 
 Example: `http://localhost:8765/?perf=1`

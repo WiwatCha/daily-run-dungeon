@@ -6,7 +6,8 @@
      enemies/bosses: art/foes/anim/<id>/n/<anim>.webp, art/heroes/anim/<scarlet|tempest>/n/<anim>.webp (0.6x, same layout as the strip;
        remake them when a strip is redrawn), stills without strips: art/foes/n/(arielboss|ioboss)*.webp, art/heroes/n/linda_full.webp (0.5x),
        crab boss rig: art/foes/rig/n/crab_layers.webp (cells 384), drawn by crabRig() into a second canvas with the same leg moves
-   OFF by default. ?lit=1 turns it on (kept for the tab in sessionStorage drf-lit, also read from the main game's URL), ?lit=0 off.
+   ON by default (TUM 21 Dec 15:22). ?lit=0 turns it off (kept for the tab in sessionStorage drf-lit, also read from the main game's URL);
+   Its own switch in the fight options (ตัวเลือก: 💡 แสงเงา, hopt.lt, default on) turns it off/on, also during a fight.
    ?liti=<n> light strength (default 1), ?lita=<n> ambient on No.37 (default .8), ?litea=<n> on foes (default .95). Never on low graphics (html.low / parent.LOW) or without WebGL.
    How: one small WebGL canvas lights the frame (colour * (ambient + sum of N.L lights) + a little shine), copies it to a 2D canvas,
    and the fight draws that canvas where it drew the plain frame. Pictures without a normal map are drawn plain. */
@@ -14,8 +15,9 @@
 const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window)PQ=new URLSearchParams(parent.location.search)}catch(e){}
 const arg=k=>QS.has(k)?QS.get(k):PQ&&PQ.has(k)?PQ.get(k):null;
 let want=arg('lit');try{if(want!=null)sessionStorage.setItem('drf-lit',want);else want=sessionStorage.getItem('drf-lit')}catch(e){}
-const OFF={on:false,begin(){},add(){},sprite(){return null},draw(){return false},sw:null};window.LIT=OFF;
-if(want!=='1')return;
+const OFF={on:false,begin(){},add(){},sprite(){return null},draw(){return false},enable(){},sw:null};window.LIT=OFF;
+if(want==='0')return;
+let fx=true;try{fx=JSON.parse(localStorage.getItem('hopt')||'{}').lt!==0}catch(e){}
 let low=document.documentElement.classList.contains('low');try{low=low||!!(parent&&parent.LOW)}catch(e){}
 if(low)return;
 const cv=document.createElement('canvas');cv.width=cv.height=256;
@@ -63,7 +65,7 @@ function tex(im){let t=TX.get(im);if(t){TX.delete(im);TX.set(im,t);/* a canvas (
 /* 2D output canvases, used in turn (hero cross-fade + up to two foes per frame) */
 const OUT=[0,1,2,3,4,5].map(()=>document.createElement('canvas'));let oi=0;
 /* lights for this frame, in fight (world) units: {x,y,z (height above the picture),r (reach),c:[r,g,b] 0..1,i,e (foes only)} */
-let LS=[],M0=null;
+let LS=[],M0=null;const SG={t:0,a:0,n:0,bad:0},GUARD=arg('litslow')!=='0';
 const q32=v=>Math.min(640,Math.max(32,Math.ceil(v/32)*32));
 /* light the frame (rect in texture uv) at ow x oh px; lights in frame space {u,v,z,r} (z and r in frame widths) */
 function render(im,nm,rect,ow,oh,L,extra,amb){const tc=tex(im),tn=tex(nm);if(!tc||!tn)return null;
@@ -80,9 +82,12 @@ function local(g,dx,dy,dw,dh,foe){let M;try{M=g.getTransform()}catch(e){return n
  const L=[];for(const l of LS){if(l.e&&!foe)continue;const q=inv.transformPoint(new DOMPoint(l.x,l.y)),u=(q.x-dx)/dw,v=(q.y-dy)/dh,r=l.r*sc/dw;
   if(u<-r||u>1+r||v*as<-r||v*as>as+r)continue;L.push({u,v,z:l.z*sc/dw,r,c:l.c,i:l.i,dd:Math.hypot(u-.5,(v-.5)*as)})}
  L.sort((a,b)=>a.dd-b.dd);return {L,M}}
-const LIT={on:true,sw:null,
+const LIT={on:fx,sw:null,
+ enable(v){LIT.on=!!v},
  /* once per frame, before the foes are drawn: the canvas transform at the fight's world origin */
- begin(g){LS=[];try{M0=g.getTransform()}catch(e){M0=null}},
+ begin(g){LS=[];try{M0=g.getTransform()}catch(e){M0=null}
+  /* slow-machine guard (like pfx.js): if 2 windows of 90 frames in a row average over 28 ms, switch the light off for this fight (?litslow=0 = never) */
+  const t=performance.now();if(SG.t){SG.a+=t-SG.t;if(++SG.n>=90){if(SG.a/SG.n>28){if(++SG.bad>=2&&GUARD){LIT.on=false;console.info('LIT off: slow frames')}}else SG.bad=0;SG.a=0;SG.n=0}}SG.t=t},
  add(x,y,z,r,c,i,e){if(!isFinite(x)||!isFinite(y))return;LS.push({x,y,z,r,c,i:(i==null?1:i)*GAIN,e:e?1:0})},
  /* No.37: im = plain frame, key = its name, g already moved to the sprite (drawn at -w/2,-w/2,w,w), sw = sword strength */
  sprite(g,im,key,w,sw){const nm=NM[key];if(!ok(nm)||!ok(im)||!M0)return null;const lo=local(g,-w/2,-w/2,w,w,0);if(!lo)return null;
