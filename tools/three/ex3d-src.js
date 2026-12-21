@@ -421,7 +421,13 @@ export function mount(host,O){
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
   hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
    const a=H.ang||0,ln=Math.sin(a)*.22;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean-hero.z.roll*2);hero.m.scale.set(1-hero.z.sq*.5,1+hero.z.sq,1)}
-  {const tl=H.dash?210:H.mv?135:72,tw=H.dash?30:24;for(const j of hero.jets){const u=j.userData;u.len+=(tl-u.len)*Math.min(1,dt*11);u.w=(u.w||24)+(tw-(u.w||24))*Math.min(1,dt*11);const f=Math.sin((T+u.ph*.09)*Math.PI/.09);j.scale.set(u.w*(1+.06*f),u.len*(1-.08*f),1);j.material.opacity=.91+.09*f;j.visible=hero.m.visible}}
+  {const tl=H.dash?210:H.mv?135:72,tw=H.dash?30:24;/* TUM 22 Dec: plumes follow the steering like the fight (sprZG): they blow against the flight (angle from the smoothed velocity),
+       sit on the nozzles of the current bank pose, and get longer when climbing */
+   const z=hero.z,bk=z.bank||'c',ex=-z.vx*.0018+(bk==='l'?.42:bk==='r'?-.42:0),ey=1-z.vy*.001,ja=Math.max(-1.05,Math.min(1.05,Math.atan2(ex,Math.max(.15,ey)))),lift=1+Math.max(0,-z.vy/480)*.5,
+     NZ={c:[[0,0],[0,0]],l:[[6.7,-.8],[5,5.9]],r:[[-5,5.9],[-6.7,-.8]]}[bk];
+   hero.jets.forEach((j,ji)=>{const u=j.userData;if(u.bx==null){u.bx=j.position.x;u.by=j.position.y;u.r0=j.rotation.z}u.ja=(u.ja||0)+(ja-(u.ja||0))*Math.min(1,dt*9);j.rotation.z=u.r0*(bk==='c'?1:.4)+u.ja;
+     const n=NZ[ji];j.position.x+=(u.bx+n[0]-j.position.x)*Math.min(1,dt*14);j.position.y+=(u.by+n[1]-j.position.y)*Math.min(1,dt*14)});
+   for(const j of hero.jets){const u=j.userData;u.len+=(tl*lift-u.len)*Math.min(1,dt*11);u.w=(u.w||24)+(tw-(u.w||24))*Math.min(1,dt*11);const f=Math.sin((T+u.ph*.09)*Math.PI/.09);j.scale.set(u.w*(1+.06*f),u.len*(1-.08*f),1);j.material.opacity=.91+.09*f;j.visible=hero.m.visible}}
    {const z=hero.z,rate=(30+z.sn*70+(H.slash>0?40:0))*(H.dash?1.6:1);z.acc+=rate*dt;const vl=Math.hypot(z.vx,z.vy)||1;
     while(z.acc>=1&&hero.pt.length){z.acc--;const p=hero.pt.find(q=>q.l>=q.mx);if(!p)break;const j=hero.jets[(Math.random()*2)|0];j.updateMatrixWorld();swV.set((Math.random()-.5)*6,-10,1);j.localToWorld(swV);
      const sp=180+z.sn*320+Math.random()*120;p.m.position.copy(swV);p.vx=-z.vx/vl*sp*(.3+.7*z.sn)+(Math.random()-.5)*60;p.vz=(-z.vy/vl*sp*(.3+.7*z.sn))+(z.sn<.2?60:0)+(Math.random()-.5)*60;p.vy=-30-Math.random()*40;p.l=0;p.mx=.22+Math.random()*.24+z.sn*.12;p.m.visible=true}
