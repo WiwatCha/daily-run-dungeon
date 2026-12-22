@@ -23,6 +23,12 @@ walk([D.OPENING,D.TUTSTORY,D.PLANETS,D.EVENTS,D.DEATH,D.WHISPER]);
 for(const [k,id] of Object.entries(VO)){
  if(!texts.has(k))fail(`VO ${id}: its Thai key matches no story line (text was edited?): "${k.slice(0,50)}"`);
  const f=path.join(DIR,id+'.mp3');if(!fs.existsSync(f))fail(`VO ${id}: audio/vo/en/${id}.mp3 missing`);else if(fs.statSync(f).size<2000)fail(`VO ${id}: file too small (${fs.statSync(f).size} B)`)}
+// other voice languages: the VOREC list in js/i18n.js and the files in audio/vo/<lang>/ must match, and every ID must exist in English
+{const im=/const VOREC=(\{[^;]*\});/.exec(fs.readFileSync(path.join(ROOT,'js/i18n.js'),'utf8'));if(!im)fail('VOREC not found in js/i18n.js');
+ else for(const [c,ids] of Object.entries(vm.runInNewContext('('+im[1]+')'))){const d=path.join(ROOT,'audio/vo',c),have=fs.existsSync(d)?fs.readdirSync(d).filter(f=>f.endsWith('.mp3')).map(f=>f.slice(0,-4)):[];
+  for(const id of ids){if(!have.includes(id))fail(`VOREC ${c}: audio/vo/${c}/${id}.mp3 missing`);if(id!=='crawl'&&!fs.existsSync(path.join(DIR,id+'.mp3'))&&!fs.existsSync(path.join(ROOT,'audio/vo',id+'.mp3')))fail(`VOREC ${c}: ${id} is not a known voice line`)}
+  for(const id of have)if(!ids.includes(id))fail(`audio/vo/${c}/${id}.mp3 is not in VOREC (js/i18n.js), so it never plays`);
+  console.log(`voice ${c}: ${ids.length} files recorded`)}}
 const used=new Set(Object.values(VO));for(const f of fs.readdirSync(DIR))if(f.endsWith('.mp3')&&!used.has(f.slice(0,-4)))console.log(`note: ${f} is not used by any line`);
 const spoken=L=>(Array.isArray(L)?L:[]).filter(l=>Array.isArray(l)&&l[0]!=='sys'&&l[0]!=='?'&&typeof l[1]==='string');
 const rows=[['opening',D.OPENING]];D.PLANETS.forEach(p=>['pre','win'].forEach(k=>rows.push([p.id+' boss '+k,p[k]])));

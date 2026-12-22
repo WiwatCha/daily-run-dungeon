@@ -47,16 +47,16 @@ function exSlashAnim(){const me=document.getElementById('exme');if(!me)return;co
   if(k!==f){if(f>=2&&f<=5){const g=document.createElement('img');g.className='xai';g.src=EXSLF[f];rot.appendChild(g);setTimeout(()=>g.remove(),200)}f=k;im.src=EXSLF[k];if(k===2&&cr)cr.classList.add('on')}requestAnimationFrame(step)};
  requestAnimationFrame(step);setTimeout(()=>{if(cr)cr.remove()},520)}
 function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF)return;const now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;const x=run.ex;
- let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o))continue;const d=Math.hypot(o.x-x.p[0],o.y-x.p[1]);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
+ let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o)||o.rm&&!(o.up>=1))continue;const d=exDist(o,x);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
  if(best)EXST.ang=Math.atan2(best.o.x-x.p[0],-(best.o.y-x.p[1]));const me=document.getElementById('exme');if(me)me.style.setProperty('--a',(EXST.ang||0)+'rad');
  exSlashAnim();try{EXSF.swing()}catch(e){}if(best)exStrike(best.o)}
 /* a slash (or a dash) reached foe o */
-function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
+function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;if(o.rm){x.cut='';return exEnter(o)}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
  const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.classList.add('xhit')}
  if(o.sl&&!o.al){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
-  x.fs=1;x.cut='fs';x.cutTip=TX('ฟันตอนมัน')+TX(EXSK[o.sk||'sleep'].nm)+' = '+TX('ได้ตีก่อนทันที');setTimeout(()=>{EXBUSY=0;exEnter(o)},380);return}
+  x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
- const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,win=>{if(win){x.fs=1;x.cut='fs';x.cutTip=TX('ชนะดวลดาบ! ฟันต่อได้เลย')}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0;x.cutTip=TX('ดวลดาบแพ้ · ครั้งหน้ารอให้มันเผลอ (ฟองทอง) แล้วค่อยฟัน')}EXBUSY=0;exEnter(o)}),1100)}
+ const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),1100)}
 /* ---- sword duel overlay ---- */
 /* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.
    eye = [x, y, height] of the eyes in the angry art, for the "inner voice" close-up. one = the foe has a single picture */

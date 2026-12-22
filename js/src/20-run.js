@@ -23,10 +23,10 @@ function whisper(){const F=S.f;if((!F||S.isTut||!S.camp)||typeof document==='und
    fallback when there is no Web Audio. Every attempt is logged in voPlay.log ({id, ok, why}) so a dropped line shows up in
    tools/vo-audit.mjs --live and in the console (window.__voLog()). Re-recorded files: bump VOV so phones fetch the new copy. */
 const VOV='20261215',VOB={},VOP={};
-const voUrl=id=>'audio/vo/en/'+id+'.mp3?v='+VOV;
+const voUrl=id=>voFile(id,'audio/vo/en/'+id+'.mp3')+'?v='+VOV;/* voice language: js/i18n.js */
 function voLog(id,ok,why){const L=voPlay.log||(voPlay.log=[]);L.push({id,ok,why,t:Math.round(performance.now())});if(L.length>60)L.shift();if(!ok&&typeof console!=='undefined')console.warn('[VO] '+id+' not played: '+why)}
-function voLoad(id){const a=AC;if(VOB[id])return Promise.resolve(VOB[id]);if(!a||typeof fetch!=='function')return Promise.reject(Error('no Web Audio'));
- return VOP[id]||(VOP[id]=fetch(voUrl(id)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[id]=buf)).catch(e=>{delete VOP[id];throw e}))}
+function voLoad(id){const a=AC,u=voUrl(id);if(VOB[u])return Promise.resolve(VOB[u]);if(!a||typeof fetch!=='function')return Promise.reject(Error('no Web Audio'));
+ return VOP[u]||(VOP[u]=fetch(u).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>(VOB[u]=buf)).catch(e=>{delete VOP[u];throw e}))}
 /* TUM 16 Dec (iPhone): pictures a screen is about to show are fetched + decoded ahead, so a new crew member / story actor appears
    the moment the screen opens instead of after a short black gap. Keeps the last 80 Image objects so the decoded copy stays warm. */
 const IMW=new Map();function imWarm(src){if((!src)||typeof Image==='undefined')return;src=String(src).split('#')[0];if(IMW.has(src))return;const i=new Image();i.decoding='async';i.src=src;IMW.set(src,i);try{i.decode&&i.decode().catch(()=>{})}catch(e){}if(IMW.size>80)IMW.delete(IMW.keys().next().value)}

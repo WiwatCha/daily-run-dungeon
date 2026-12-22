@@ -305,7 +305,49 @@ export function mount(host,O){
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
  const skT={};const skTex=i=>skT[i]||(skT[i]=iconTex(i,['#fff6d0','#ffd466'],'#120a10','#120a10'));
- function mkAct(o){const a={o,g:new Group(),t:o.t};S.add(a.g);
+ /* Red Machine, planet 1 sub-boss (TUM 22 Dec "จัดวาง Boss ใน Map ดาวอิกนิสให้ดูอลังการ"): a fortress-sized robot in the fight's own layers (cannons, body, fists).
+    It sleeps sunk in the rock (horns and cannons stick out), rises when st.objs[].rise goes 0 -> 1, tracks No.37 with its cannons, and stays as a smoking wreck once beaten.
+    Two rows of fire bowls line the road; they catch fire one pair after the other while it rises */
+ const RM_H=510,RM_K=RM_H/939,rmBack=x=>{const c=1.4;x=Math.min(1,Math.max(0,x))-1;return 1+(c+1)*x*x*x+c*x*x},clamp01=x=>Math.min(1,Math.max(0,x));
+ function mkMech(o){const G=new Group(),B=new Group(),mats=[],A={G,B,mats,gl:[],bowls:[],dust:[],rock:[],u:0,w:0};S.add(G);G.add(B);B.rotation.x=-.32;const k=RM_K,art='art/foes/red_machine/';
+  const part=(n,bx,pv,z)=>{const g=new Group(),[x,y,w,h]=bx,m=new Mesh(new PlaneGeometry(w*k,h*k),actorMat(.62));m.material.map=tex(art+n+'.webp',()=>{m.material.needsUpdate=true});m.material.normalMap=nmFromImg(art+n+'.webp');m.castShadow=true;
+   m.position.set((x+w/2-pv[0])*k,(pv[1]-y-h/2)*k,0);g.position.set((pv[0]-518)*k,(975-pv[1])*k,z);g.userData={x:g.position.x,y:g.position.y};g.add(m);B.add(g);mats.push(m.material);return g};
+  A.g0=part('g0',[364,60,81,118],[424,165],-7);A.g1=part('g1',[578,60,98,118],[602,165],-7);A.body=part('stand',[200,36,636,954],[518,975],0);A.f0=part('f0',[161,329,167,345],[285,372],7);A.f1=part('f1',[712,330,166,347],[741,372],7);
+  /* own light: chest furnace, eyes, shoulder lamps (soft sprites) */
+  for(const [x,y,s,c,e] of [[521,310,250,'#ff7a20',0],[521,310,110,'#ffd070',0],[499,151,26,'#ffd860',1],[538,151,26,'#ffd860',1],[334,223,90,'#ff8a30',0],[706,225,90,'#ff8a30',0]]){const m=glow(c,s);m.position.set((x-518)*k,(975-y)*k,14);m.userData={s,e};B.add(m);A.gl.push(m)}
+  /* scorched, glowing ground under the feet: gradient only */
+  const dT=canvasTex(256,256,(g)=>{const q=g.createRadialGradient(128,128,10,128,128,126);q.addColorStop(0,'rgba(255,190,90,.95)');q.addColorStop(.3,'rgba(255,96,24,.6)');q.addColorStop(.65,'rgba(190,24,10,.24)');q.addColorStop(1,'rgba(120,10,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)});
+  A.disc=new Mesh(new PlaneGeometry(600,330),new MeshBasicMaterial({map:dT,transparent:true,depthWrite:false,blending:AdditiveBlending}));A.disc.rotation.x=-Math.PI/2;A.disc.renderOrder=1;S.add(A.disc);
+  A.shade=blob(480);
+  /* rubble: hides where the rock swallows it (asleep, wreck); pushed down and aside once it stands */
+  A.rub=[];const rr=rnd(21);for(let i=0;i<11;i++){const a=i/10*Math.PI,h=46+rr()*46,m=new Mesh(new IcosahedronGeometry(h,1),rockM),pa=m.geometry.attributes.position;for(let q=0;q<pa.count;q++){const f=.8+.35*Math.abs(Math.sin(pa.getX(q)*.31+pa.getY(q)*.17+i));pa.setXYZ(q,pa.getX(q)*f,pa.getY(q)*f*.75,pa.getZ(q)*f)}m.geometry.computeVertexNormals();m.castShadow=m.receiveShadow=true;m.userData={x:Math.cos(a)*(215+rr()*30),z:22+Math.sin(a)*62,h};m.rotation.y=rr()*6;S.add(m);A.rub.push(m)}
+  const tongT=canvasTex(64,96,(g)=>{g.save();g.scale(1,1.5);const q=g.createRadialGradient(32,40,1,32,34,31);q.addColorStop(0,'rgba(255,240,180,.95)');q.addColorStop(.28,'rgba(255,170,60,.75)');q.addColorStop(.6,'rgba(255,80,20,.34)');q.addColorStop(1,'rgba(200,30,0,0)');g.fillStyle=q;g.fillRect(0,0,64,64);g.restore()});
+  for(let i=0;i<4;i++)for(const s of [-1,1]){const mx=o.x+s*[285,262,250,240][i],my=o.y+[40,150,255,355][i],b=new Group(),h=[120,104,90,78][i];b.position.set(wx(mx),0,wz(my));b.userData={mx,my,i,h,on:0,fl:[]};
+   const col=new Mesh(new CylinderGeometry(15,25,h,6),rockM2);col.position.y=h/2-6;col.castShadow=true;b.add(col);const cup=new Mesh(new CylinderGeometry(30,17,22,8),metalM);cup.position.y=h+2;cup.castShadow=true;b.add(cup);
+   for(let j=0;j<4;j++){const f=new Sprite(new SpriteMaterial({map:tongT,transparent:true,depthWrite:false,blending:AdditiveBlending}));f.position.set(0,h+36,4);b.add(f);b.userData.fl.push(f)}
+   const gl=glow('#ff9a40',190);gl.position.y=h+26;b.add(gl);b.userData.gl=gl;props3.add(b);A.bowls.push(b)}
+  if(!low)for(let i=0;i<(phone?12:20);i++){const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0,color:i%3?'#6a4038':'#ff9a5a'}));m.visible=false;m.userData={l:1,mx:1};S.add(m);A.dust.push(m)}
+  if(!low)for(let i=0;i<(phone?8:14);i++){const m=new Mesh(new IcosahedronGeometry(7+(i*7%13),0),rockM);m.visible=false;m.castShadow=true;m.userData={l:9};S.add(m);A.rock.push(m)}
+  return A}
+ function stepMech(A,o,H,dt){const gy=hAt(o.x,o.y),X=wx(o.x),Z=wz(o.y),r=clamp01(o.rise||0),k=RM_K,dead=!!o.done;
+  /* rise: rumble (0-.2), climbs out (.2-.68), throws both fists up (.66-.82), plants them (.82-1) */
+  const up=dead?1:rmBack((r-.2)/.48),flex=dead?0:Math.sin(Math.PI*clamp01((r-.62)/.34)),shk=r>.02&&r<.7?Math.sin(T*70)*3:0,br=Math.sin(T*1.5);A.w+=((dead?1:0)-A.w)*(A.u?Math.min(1,dt*3):1);A.u=1;const w=A.w;
+  A.G.position.set(X+shk,gy+2,Z);A.B.position.y=-(1-up)*RM_H*.6-w*RM_H*.34;A.B.rotation.z=w*.17;A.B.scale.setScalar(1);
+  A.body.scale.y=1+br*.006*r;const aim=Math.max(-.32,Math.min(.32,-(H.x-o.x)/900))*r*(1-w);A.g0.rotation.z=aim+w*.75;A.g1.rotation.z=aim-w*.55;
+  const y=br*3*r;A.f0.position.set(A.f0.userData.x-w*70,A.f0.userData.y+y+flex*46*k-w*66,7+w*60);A.f1.position.set(A.f1.userData.x+w*70,A.f1.userData.y+y+flex*46*k-w*175,7+w*60);
+  A.f0.rotation.z=-.035*br-flex*2.5-w*1.15;A.f1.rotation.z=.035*br+flex*2.5+w*1.3;
+  const c=1-w*.62;A.mats.forEach(m=>m.color.setScalar(c));
+  const p=.8+.2*Math.sin(T*2.6),lit=(dead?0:.35+.65*r);A.gl.forEach(m=>{const u=m.userData,q=dead?(u.e?0:Math.max(0,Math.sin(T*7)*Math.sin(T*2.3))*.25):u.e?.75+.25*Math.sin(T*3.1):lit*p;m.material.opacity=q;m.scale.setScalar(u.s*(1+flex*.5)*(.94+.06*p))});
+  A.disc.position.set(X,gy+2,Z+20);A.disc.material.opacity=(dead?.12:.16+.3*r)*p+flex*.25;A.disc.scale.setScalar(1+flex*.25);A.shade.position.set(X,gy+3,Z+10);
+  {const q=dead?.8:1-clamp01((r-.2)/.3)*.72;for(const m of A.rub){const u=m.userData,s=1+(1-q)*.18;m.position.set(X+u.x*s,hAt(o.x+u.x*s,o.y+u.z*s)+u.h*(q-.72),Z+u.z*s)}}
+  for(const b of A.bowls){const u=b.userData;b.position.y=hAt(u.mx,u.my);const tg=dead?.3:r>=1?1:clamp01((r-.1-(3-u.i)*.13)*8);u.on+=(tg-u.on)*Math.min(1,dt*7);u.fl.forEach((f,i)=>{const q=(T*(1.5+i*.13)+i*.29+u.mx*.01)%1;/* tongues that climb, thin out and start again */f.position.set((i-1.5)*9*(1-q)+Math.sin(T*7+i*2+u.mx)*5*q,u.h+16+q*58,4);f.scale.set((52-34*q)*u.on+.01,(74-10*q)*u.on+.01,1);f.material.opacity=Math.sin(Math.PI*Math.min(1,q*1.05+.12))*.85});u.gl.material.opacity=u.on*(.8+.2*Math.sin(T*11+u.mx))}
+  /* dust and flung rocks while it climbs out; thin smoke from the wreck, steam now and then when awake */
+  A.acc=(A.acc||0)+dt*(r>.03&&r<.72?26:dead?3.5:r>=1?1.6:0);while(A.acc>=1){A.acc--;const m=A.dust.find(q=>q.userData.l>=q.userData.mx);if(!m)break;const g=r<1&&!dead,a=Math.random()*6.28,u=m.userData;u.l=0;u.mx=g?1.1+Math.random()*.7:2.4;
+    if(g){m.position.set(X+Math.cos(a)*200,gy+20,Z+60+Math.sin(a)*70);u.v=[Math.cos(a)*170,50+Math.random()*70,Math.abs(Math.sin(a))*90]}else{const s=dead?0:Math.random()<.5?-1:1;m.position.set(X+s*150+(Math.random()-.5)*60,gy+(dead?230:390),Z-(dead?60:110));u.v=[s*26,60,0]}u.g=g?170:90}
+  for(const m of A.dust){const u=m.userData;if(u.l>=u.mx){m.visible=false;continue}u.l+=dt;const q=clamp01(u.l/u.mx);m.visible=true;m.position.x+=u.v[0]*dt*(1-q);m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt*(1-q);m.scale.setScalar(u.g*(.5+q*1.3));m.material.opacity=.6*(1-q)*Math.min(1,q*6)}
+  if(r>.2&&(A.pr||0)<=.2&&!dead)A.rock.forEach((m,i)=>{const a=i*2.4;m.userData={l:0,v:[Math.cos(a)*(140+i*9),330+(i*53%190),Math.abs(Math.sin(a))*150]};m.position.set(X+Math.cos(a)*150,gy+10,Z+50)});A.pr=r;
+  for(const m of A.rock){const u=m.userData;if(u.l>1.6){m.visible=false;continue}u.l+=dt;m.visible=true;u.v[1]-=720*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;m.rotation.x+=dt*6;m.rotation.y+=dt*4}}
+ function mkAct(o){const a={o,g:new Group(),t:o.t};S.add(a.g);if(o.rm){a.mech=mkMech(o);return a}
   if(['fight','elite','gate'].includes(o.t)){const m=new Mesh(new PlaneGeometry(1,1),actorMat());m.castShadow=true;a.m=m;a.g.add(m);a.blob=blob(o.t==='elite'?170:130);
    a.w=o.t==='elite'?195:155;a.mi=0}
   if(o.t==='bub'){const s=new Group(),b=new Mesh(bubGeo,new ShaderMaterial({uniforms:{uA:{value:1}},vertexShader:BUB_V,fragmentShader:BUB_F,transparent:true,depthWrite:false}));s.add(b);
@@ -442,7 +484,7 @@ export function mount(host,O){
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
   /* actors */const seenIds={};
-  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
+  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){stepMech(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
@@ -455,7 +497,7 @@ export function mount(host,O){
    if(o.t==='chest'&&a.mdl){a.mdl.visible=!o.done&&vis;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.visible=a.mdl.visible}
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}
-   if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+150+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock}}
+   if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+(st.objs.some(q=>q.rm)?330:150)+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock;/* the giant stands in front of the gate: no badge over it */a.g.visible=vis&&!st.objs.some(q=>q.rm&&!q.done)}}
   for(const id in act)if(!seenIds[id])act[id].g.visible=false;
   /* walls */walls.forEach((w,i)=>{const open=st.walls&&st.walls[i]&&st.walls[i].open;w.op+=((open?1:0)-w.op)*Math.min(1,dt*1.5);w.m.material.uniforms.uOpen.value=w.op;w.m.visible=w.op<.98;
    w.m.position.y=hAt(H.x,w.wy)*.3+70;
@@ -466,14 +508,16 @@ export function mount(host,O){
   /* camera: follow with lag, small yaw from sideways speed, FOV kick on dash; phone keeps the hero in the band between the top bar and the bottom sheet */
   /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?380:210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
-  const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(tx-CAM.fx)*k;CAM.fz+=(tz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
+  /* the giant (Red Machine): lift the view a little when near it; during its rise the camera leaves No.37 and backs off until the whole robot fits */
+  const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):0;let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}
+  const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(gx-CAM.fx)*k;CAM.fz+=(gz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
   CAM.yaw+=(Math.max(-.16,Math.min(.16,-CAM.vx*.0009))-CAM.yaw)*Math.min(1,dt*2.5);
   const fovT=FOV+(H.dash?5:0);cam.fov+=(fovT-cam.fov)*Math.min(1,dt*6);
-  const D=CAM.dist,pt=CAM.pitch;cam.position.set(CAM.fx+Math.sin(CAM.yaw)*Math.cos(pt)*D,hy+Math.sin(pt)*D,CAM.fz+Math.cos(CAM.yaw)*Math.cos(pt)*D);
-  cam.up.set(Math.sin(-CAM.yaw*.25),1,0);cam.lookAt(CAM.fx,hy+20,CAM.fz);
+  const D=CAM.dist*(1+.12*cn+(fh>fw?0:.15*Math.min(1,near*1.8)*(1-cn))),pt=CAM.pitch;const sh=st.shake||0,sx=sh*Math.sin(T*61),sy=sh*Math.sin(T*47+1);cam.position.set(CAM.fx+sx+Math.sin(CAM.yaw)*Math.cos(pt)*D,hy+sy+Math.sin(pt)*D,CAM.fz+Math.cos(CAM.yaw)*Math.cos(pt)*D);
+  cam.up.set(Math.sin(-CAM.yaw*.25),1,0);cam.lookAt(CAM.fx+sx,hy+20+sy,CAM.fz);
   if(st.safe&&fh>0){const c=(st.safe[0]+st.safe[1])/2,off=(fh*.5-c);CAM.off+=(off-CAM.off)*Math.min(1,dt>0?dt*8:1);cam.setViewOffset(fw,fh,0,CAM.off,fw,fh)}else cam.clearViewOffset();
   cam.updateProjectionMatrix();
-  S.fog.near=D*.8;S.fog.far=D*2.3;PP.focus=cam.position.distanceTo(hero.g.position);
+  S.fog.near=D*.8;S.fog.far=D*2.3;PP.focus=cam.position.distanceTo(hero.g.position);if(mech&&(cn>.01||near>.2))PP.focus+=(cam.position.distanceTo(act[mech.id].mech.G.position)-60-PP.focus)*Math.min(1,cn+near*.6);
   sun.position.set(CAM.fx-900,hy+780,CAM.fz-380);/* low evening sun = long shadows that show the relief */sun.target.position.set(CAM.fx,hy,CAM.fz-120);
   if(LF.on)lfxFrame(H,dt);
   if(PP.on){cam.layers.set(0);PP.render();cam.layers.set(1);R.autoClear=false;const bg=S.background;S.background=null;R.render(S,cam);S.background=bg;R.autoClear=true}else{cam.layers.enableAll();R.render(S,cam)}}

@@ -90,6 +90,20 @@ function coinSfx(){if(!A||A.muted)return;if(!coinBuf){coinLoad();sfx(1046,.06,'s
  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=coinBuf;src.playbackRate.value=.96+Math.random()*.08;g.gain.value=.32;
  src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 
+/* Impact sounds by material (TUM 22 Dec: meteors, metal and enemies must sound different when shot). Files audio/sfx/hit/<mat>.mp3
+   (shot lands) and <mat>_x.mp3 (breaks), made by tools/sfx/gen_hits.py. HITK: object kind -> [hit file, break file, pitch].
+   Guns fire up to 12 volleys a second, so each file plays at most once per 60 ms (breaks 45 ms), quiet for hits and louder for breaks. */
+const HITK={rock:['rock','rock_x',1],big:['rock','rock_x',.72],junk:['metal','metal_x',1],lava:['rock','lava_x',.8],crystal:['crys','crys_x',1],
+ mine:['metal','metal_x',.76],fan:['metal','metal_x',1.35],pod:['metal','metal_x',1.6],drone:['foe','foe_x',1]};
+const HITB={},HITT={};let hitReq=0;
+function hitLoad(){if(hitReq)return;hitReq=1;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ for(const n of new Set(Object.values(HITK).flatMap(k=>[k[0],k[1]])))fetch('audio/sfx/hit/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{HITB[n]=d}).catch(()=>{})}catch(e){}}
+function hitSfx(e,brk){if(!A||A.muted)return;const k=HITK[e.v||(e.big?'big':e.k)]||HITK.rock,n=k[brk?1:0],b=HITB[n];
+ if(!b){hitLoad();if(brk)sfx(240,.12,'square',.05,90);return}
+ try{if(AC.state==='suspended')AC.resume();const t=AC.currentTime;if(t-(HITT[n]||-1)<(brk?.045:.06))return;HITT[n]=t;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=k[2]*(.94+Math.random()*.12);g.gain.value=k[0]==='foe'?(brk?.5:.24):brk?.3:.13;/* enemies hit harder than scenery */
+ src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
+
 /* NOVA PULSE ultimate hit (TUM 19 Dec "SFX ที่สะใจตอนกด Ultimate"): ~1.6 s, all synthesized, no file.
    suck-in riser → sub boom + gritty blast sweeping down → detuned power chord → bright rising chime with echo → airy tail.
    ultSynth(ctx, out, t0, low) is pure Web Audio so it can also be rendered offline for a preview file. low = fewer layers. */
@@ -274,7 +288,7 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
  if(!low&&!window.LIT){try{const sv=(document.querySelector('script[src*="js/warp.js"]')||{}).src||'',v=(sv.match(/[?&]v=(\w+)/)||[])[1],e=document.createElement('script');e.src='proto/star-hoard/lit.js'+(v?'?v='+v:'');document.head.appendChild(e)}catch(e){}}
  img(SHIP_N);
  s.bgA=img(`art/bg/${o.from.el}.webp`);s.bgB=img(`art/bg/${o.to.el}.webp`);
- ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp','art/fx/vfx/trace.webp','art/fx/vfx/shard.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();
+ ['art/foes/hornet.webp','art/foes/x9.webp','art/ui_coin.webp','art/fx/vfx/trace.webp','art/fx/vfx/shard.webp'].concat(s.wings).forEach(img);coinLoad();ultLoad();hitLoad();
  for(const l of Object.values(OBS_ART))for(const n of l)img(`art/warp/${n}.webp`);img(SHIP_ART);
  resize();s.ship.x=s.ship.tx=s.W/2;s.ship.y=s.ship.ty=s.H*.78;
  const n=low?40:85;for(let i=0;i<n;i++)s.stars.push({x:Math.random()*s.W,y:Math.random()*s.H,z:.4+Math.random()*1.8});
@@ -470,14 +484,14 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
     const t=bellTier(bl.h);burst(bl.x,bl.y,t.c,8,130);if(bl.h===2)pop(bl.x,bl.y-26,'ปืนกระจาย!',t.c,17);else if(bl.h===4)pop(bl.x,bl.y-26,'เกราะ +8 O₂',t.c,17);else if(bl.h===6)pop(bl.x,bl.y-26,'★ OVERDRIVE!',t.c,17);
     if(!b.pc){used=true;break}}}
   if(used){B.kill(i);continue}
-  for(const e of E){if(e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,rr=e.r+10;if(dx*dx+dy*dy<rr*rr){e.hp-=b.d;e.hf=.08;if(b.rb){if(!s.low||Math.random()<.4)burst(b.x,b.y,'#ff5fd2',3,90)}else if(s.HS.a.length<(s.low?8:24))s.HS.add({x:b.x,y:b.y,a:Math.random()*6.283,life:.18,wb:b.wb});if(!b.pc){used=true;break}}}
+  for(const e of E){if(e.hp<=0)continue;const dx=b.x-e.x,dy=b.y-e.y,rr=e.r+10;if(dx*dx+dy*dy<rr*rr){e.hp-=b.d;e.hf=.08;if(e.hp>0)hitSfx(e);if(b.rb){if(!s.low||Math.random()<.4)burst(b.x,b.y,'#ff5fd2',3,90)}else if(s.HS.a.length<(s.low?8:24))s.HS.add({x:b.x,y:b.y,a:Math.random()*6.283,life:.18,wb:b.wb});if(!b.pc){used=true;break}}}
   if(used)B.kill(i)}
  /* foes */
  const core=CFG.core;
  const gust=s.wind.act>0?s.wind.dir*150*dt:0;
  for(let i=E.length-1;i>=0;i--){const e=E[i];if(gust&&e.k!=='drone'&&e.k!=='pod')e.x+=gust;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.vr)e.rot+=e.vr*dt;if(e.hf>0)e.hf-=dt;
   if(e.k==='drone'){e.ph+=dt*3;e.x+=Math.sin(e.ph)*75*dt;e.scd-=dt;if(e.scd<=0&&e.y>40&&e.y<H*.65){e.scd=1.6;const a=Math.atan2(p.y-e.y,p.x-e.x);s.EB.add({x:e.x,y:e.y+16,vx:Math.cos(a)*235,vy:Math.sin(a)*235})}}
-  if(e.hp<=0){s.kills++;s.pulse=Math.min(100,s.pulse+(e.k==='drone'?9:5));sfx(240,.12,'square',.05,90);
+  if(e.hp<=0){s.kills++;s.pulse=Math.min(100,s.pulse+(e.k==='drone'?9:5));hitSfx(e,1);
    if(e.k==='pod'){burst(e.x,e.y,'#ffd466',18,220);bell(e.x,e.y)}
    else if(e.k==='crystal'){burst(e.x,e.y,'#2cf5ac',16,220);s.PK.add({k:'o2',x:e.x,y:e.y,vx:0,vy:110,mag:false})}
    else if(e.k==='mine'){burst(e.x,e.y,'#ffe14a',18,240);coin(e.x-10,e.y);coin(e.x+10,e.y);pop(e.x,e.y-24,'ตัดสาย!','#ffe14a',16)}

@@ -7,6 +7,16 @@ const LANG=(()=>{try{const q=typeof location!=='undefined'&&new URLSearchParams(
 const I18N=(typeof window!=='undefined'&&window.I18N)||{};
 function TX(s){if(LANG==='th'||s==null)return s;const d=I18N[LANG],e=I18N.en;return d&&d[s]!=null?d[s]:e&&e[s]!=null?e[s]:s}
 const setLang=c=>{try{localStorage.setItem('drf-lang',JSON.stringify(c))}catch(e){}location.reload()};
+// ----- voice language (TUM 22 Dec 2026): picked apart from the menu/subtitle language above -----
+// English is the full recording. VOREC lists what exists in the other languages: story line IDs (VO map in js/story.js), bridge barks
+// ('go','ready'...) and 'crawl' (opening narration). File = audio/vo/<lang>/<id>.mp3. A line not listed plays in English.
+// tools/playtest/vo-audit.mjs fails when this list and the folders differ.
+const VOREC={th:[],ja:[],zh:[]};
+let VOLANG=(()=>{try{const s=JSON.parse(localStorage.getItem('drf-vo-lang'));if(LANGS[s])return s}catch(e){}return'en'})();
+const voHas=c=>c==='en'||!!(VOREC[c]&&VOREC[c].length);
+const setVoLang=c=>{if(!LANGS[c])return;VOLANG=c;try{localStorage.setItem('drf-vo-lang',JSON.stringify(c))}catch(e){}};
+// en = path of the English file; returns the file of the picked voice language when that line is recorded
+const voFile=(id,en)=>VOREC[VOLANG]&&VOREC[VOLANG].includes(id)?'audio/vo/'+VOLANG+'/'+id+'.mp3':en;
 (function(){if(LANG==='th')return;const TH=/[฀-๿]/;
  const tr=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){if(TH.test(v))o[k]=TX(v)}else if(v&&typeof v==='object')tr(v)}};
  // story episodes stay Thai for now: they are rewritten for the new plot in phase 4

@@ -83,6 +83,7 @@ body[data-view=ark] .pawv{border-color:var(--tk)!important;box-shadow:inset 0 0 
 body[data-view=settings] .setl{padding:calc(26*var(--pu))!important}
 body[data-view=settings] .setl h2{font:800 max(17px,calc(28*var(--pu))) Kanit!important;color:#fff!important;font-style:normal!important;text-shadow:2px 2px 0 var(--tk);margin:calc(18*var(--pu)) 0 calc(8*var(--pu))!important;padding-bottom:6px;border-bottom:2px solid;border-image:linear-gradient(90deg,#7fe9ff,rgba(127,233,255,0)) 1}
 body[data-view=settings] .setl .btn{min-height:44px;font-size:max(14px,calc(21*var(--pu)))!important;margin:0 8px 8px 0!important}
+body[data-view=settings] .setl .btn .soon{font:500 max(12px,calc(16*var(--pu))) Kanit;opacity:.75;margin-left:4px;white-space:nowrap}
 body[data-view=settings] .setl .sub,body[data-view=settings] .setl label.toggle{font:500 max(13px,calc(19*var(--pu)))/1.5 Kanit!important;color:#c6d6f2!important}
 body[data-view=settings] .setl .k-btn{border:3px solid var(--tk)!important;border-radius:12px!important;clip-path:none!important;background:linear-gradient(180deg,#123a4a,#0a1a26)!important;box-shadow:inset 0 0 0 2px #7fe9ff,4px 4px 0 #2a7f9a!important;color:#dff8ff!important}
 body[data-view=settings] #app .setl .btn[data-a=wipe]{background:linear-gradient(180deg,#5a1f30,#2a0c16)!important;box-shadow:inset 0 0 0 2px #ff6a8a,4px 4px 0 #8c2a44!important;color:#ffd6de!important}

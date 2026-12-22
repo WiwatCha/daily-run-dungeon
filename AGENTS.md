@@ -12,7 +12,8 @@ Players play **Star Hoard**. The old card fight is retired: never fix, polish or
 | Title, Control Room, team, star map, sword/suit, shop, Crew Log, achievements, ARK, settings, save/load | `js/src/40-ui.js`, `39s-hoard.js` views, `css/*-b.css` (UI Guideline B) |
 | Planet explore map (walk, O₂, objects) | `js/src/39x-explore.js`, `39x-strike.js` (first strike), `css/explore.css` |
 | **The fight** | `proto/star-hoard/index.html`, opened by `hoardFight()` as a full-screen iframe `#hoardfr` (z-index 9000): nothing of the main page shows over it |
-| After a fight: Power Up (`hchip`), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
+| Explore <-> fight joins: 12 ink joke scenes (first strike / ambush), fights start by themselves (only the first fight ever and bosses keep the pre-fight page), Power Up orbs on the map after a won plain fight | `js/inkcut.js`, `js/src/39y-join.js`, art `art/ui/ink/` (made by `tools/ink/ink.py`) |
+| After a fight: Power Up page (`hchip`, now only Trial / free supply), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
 
 **Removed (card fight), 20 Dec 2026:** the card fight (`?hoard=0`: card hand, LINK A/B/C, gun, QTE `js/qte.js`, HUD v2/v3/v4,
 `?hud=`/`?star=`/`?build=`/`?unl=` switches, multiplier mode) was taken out of the game at TUM's request. It is **archived on branch
@@ -21,7 +22,7 @@ or check the branch out and open `index.html?hoard=0`. `tools/guard/retired.mjs`
 
 Rules:
 1. Before fixing a screen, open the default build and confirm players reach it. If a check fails on a screen players never see, fix the **check**, not the game.
-2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, hchip, reward, pclear, mf). Drive fights with
+2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, orbs, hchip, reward, pclear, mf). Drive fights with
    `toExplore` / `startHoardFight` / `winHoardFight` in `tools/layout/scenes.mjs`.
 3. `node tools/guard/retired.mjs` (pre-push and GitHub checks) fails if a tool opens `?hoard=0` or a branch adds back a deleted card-fight file
    without `retired-ok: <reason>` in a commit message. Write `retired-ok` only when TUM asked for that change.
@@ -86,6 +87,8 @@ produces NaN or an error, or if one draw error stops the fight loop: that froze 
 or a file is missing; prints which lines are not voiced yet). After changing `voPlay()` or story/Auto Dialog flow, run it with `--live` (phone autoplay rule:
 every voiced boss line must play with no tap). Play voice only through `voPlay()` (Web Audio); a new `<audio>` started without a tap is silent on phones.
 If you re-record a file under the same ID, bump `VOV` in `js/src/20-run.js`.
+Voice language is a separate setting from menu/subtitle language (TUM 22 Dec 2026): `VOLANG` / `VOREC` / `voFile()` in `js/i18n.js`. To add Thai/Japanese/Chinese
+voices put `audio/vo/<th|ja|zh>/<ID>.mp3` and list the ID in `VOREC`; a line not listed plays in English.
 `tools/beats/beats.py` rebuilds `js/beats.js` (music tempo map) with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
 (grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
@@ -101,6 +104,9 @@ Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `t
 | `?ex3d=0` | Turns OFF the 3D planet explore on Ignis (on by default since TUM OK 21 Dec): Three.js scene (`tools/three/ex3d-src.js` -> `lib/ex3d.min.js`, rebuild with `sh tools/three/build-ex3d.sh`; game side `js/src/39x-explore3d.js`), Blender models `art/models/ignis/*.glb` (script `tools/blender/ignis_props.py`), ground `art/maps/ignis3d/`. Falls back to 2D on its own when slow (<30 fps) or on low graphics. `?ex3t=0` old painted ground, `?ex3m=0` old code-built fortress/rocks |
 | `?lava=0` | Turns OFF the Ignis 3D lava surface FX (on by default since TUM 21 Dec): shore-distance colour, ripples + glints, prop reflections, crust rings at shore and around props, glowing wake behind the hero (`LF`/`lfxFrame` in `tools/three/ex3d-src.js`, distance map `art/maps/ignis3d/lavadist.png`). `?lava=dbg` = test mode: keys 1-6 toggle layers, wipe slider for before/after |
 | `?rag=0` | Turns OFF the Star Hoard RAGDOLL death of the crab BOSS (on by default since TUM OK 21 Dec; crab boss only, not crablets or other foes): the killing blow launches the layered rig away from No.37 (strength = last hit vs max HP), it spins, lands, legs twitch on hinges, the death blast snaps the legs off. Own small verlet solver, no library (`RAG`/`ragStart`/`ragTick` in `proto/star-hoard/index.html`); normal-map light is skipped on the ragdoll |
+| `?wing=1` | Turns ON the Wind Cutter drawn-line shield PROTOTYPE (off by default; elite fights only, page or `proto/star-hoard/?type=elite&wing=1`): front shield, the drawn star line hits each of 4 wings it passes, the boss remembers the last line, 3 penetrations = shield down 5 s (`WG` in `proto/star-hoard/index.html`, stand-in art `art/foes/wind_cutter/`) |
+| `?red=1` | Turns ON the Red Machine sub-boss PROTOTYPE for planet 1 (off by default; elite fights only): 2 cannons, 2 fists and a chest core, one attack per part, loose fists can be slashed back, repair crab (`RM` / `rm*` in `proto/star-hoard/index.html`, runs on the `WG` engine, stand-in art `art/foes/red_machine/`) |
+| `?red=0` | Turns OFF the Red Machine on the Ignis map (on by default since TUM OK 22 Dec): the third seal keeper is the giant robot asleep on the road to Scarlet's gate (`EXRM` / `exRm*` in `js/src/39x-explore.js`, `mkMech`/`stepMech` in `tools/three/ex3d-src.js`), it rises when No.37 passes the second fire wall, opens its own fight (`red=1` is set for that fight only) and leaves a wreck. Art: `tools/explore/make_rm.py` |
 | `?rcv=0` | Turns OFF Star Hoard STAR RECOVERY (on by default since TUM OK 16 Dec; first scatter shows a one-time tip, `hq_rcv`): hit with 3+ stars = 0.3 s slow-mo, ~70% of lost stars scatter as silver stars to pick back during invulnerability, all back = RECOVER! + ult gauge +1; purple eater swallows (`RC`/`rcvScatter` in `proto/star-hoard/index.html`) |
 
 Example: `http://localhost:8765/?perf=1`

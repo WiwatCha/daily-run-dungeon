@@ -1,5 +1,5 @@
 // Layout guard for the screens players really see: Control Room (bridge), the Star Hoard fight (hfight),
-// Power Up after a fight (hchip), crew rescue (reward), PLANET CLEAR (pclear) and Mission Failed (mf).
+// Power Up orbs on the map after a won fight (orbs), the Power Up pick page (hchip: Trial, free supply), crew rescue (reward), PLANET CLEAR (pclear) and Mission Failed (mf).
 // Opens the game headless at several screen sizes and fails if any two UI boxes overlap, a box leaves the
 // screen, a child sticks out of its box, a tap target is too small, or something is drawn over the fight / a result screen.
 // Bridge uses a "busy" save; the other screens go through a real planet-1 run (explore map -> Star Hoard fights).
@@ -7,7 +7,7 @@
 //
 //   node tools/layout/check.mjs                    # all sizes and screens, exit 1 on any problem
 //   node tools/layout/check.mjs --only pc          # one size
-//   node tools/layout/check.mjs --screens hfight   # some screens (bridge,hfight,hchip,reward,pclear,mf)
+//   node tools/layout/check.mjs --screens hfight   # some screens (bridge,hfight,orbs,hchip,reward,pclear,mf)
 //
 // 20 Dec 2026 (TUM: "ไปแก้หน้าจอ gameplay แบบเก่า"): this check used to open the fight / victory / defeat screens with
 // the hoard-off URL flag = the RETIRED card fight. A failure there (#bark on Android) sent a session to fix code players never run (PR 232).
@@ -17,12 +17,12 @@
 // The character stage (.br-stage) is decoration and may sit behind boxes.
 // RULE for new Control Room UI: put it in a grid area (see /* Control Room v53 */ in index.html),
 // mark panels with data-box, and run this before every deploy.
-import {toExplore,startHoardFight,winHoardFight,BOOT_PROFILE} from './scenes.mjs';
+import {toExplore,startHoardFight,winHoardFight,showChipPage,BOOT_PROFILE} from './scenes.mjs';
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),OUT=path.join(ROOT,'tools/layout/out');
-const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,hfight,hchip,reward,pclear,mf':A[i+1]).split(',')})();
+const A=process.argv.slice(2),only=(()=>{const i=A.indexOf('--only');return i<0?null:A[i+1]})(),SCREENS0=(()=>{const i=A.indexOf('--screens');return(i<0?'bridge,hfight,orbs,hchip,reward,pclear,mf':A[i+1]).split(',')})();
 export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
@@ -56,6 +56,14 @@ const MEASURE_H=({minTap,mobile})=>{
 const COVER_H=()=>{const fr=document.getElementById('hoardfr');if(!fr)return{err:['no Star Hoard fight frame (#hoardfr)']};const err=[];
  for(let y=.04;y<1;y+=.12)for(let x=.04;x<1;x+=.12){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e&&e!==fr&&!fr.contains(e))err.push(`main-game element ${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}${e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/)[0]:''} is drawn over the fight`)}
  return{err:[...new Set(err)]}};
+
+// Power Up orbs on the explore map: 3 orbs inside the play field, their names not on each other, the list on screen and off the orbs.
+const MEASURE_O=()=>{const err=[],q=s=>[...document.querySelectorAll(s)],R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+ const orbs=q('.ex-orb'),L=document.querySelector('.ex-orl'),f=document.getElementById('exf');if(orbs.length!==3||!f)return{err:[`expected 3 Power Up orbs, got ${orbs.length}`]};if(!L)return{err:['no Power Up list next to the orbs']};
+ const F=R(f),l=R(L),H=document.querySelector('.ex-ptop'),hb=H&&H.offsetParent?R(H):null,B=document.querySelector('.ex-slb'),sl=B&&B.offsetParent&&+getComputedStyle(B).opacity>.05?R(B):null;if(l.left<-1||l.top<-1||l.right>innerWidth+1||l.bottom>innerHeight+1)err.push(`list off-screen [${l.left|0},${l.top|0},${l.right|0},${l.bottom|0}]`);
+ const P=orbs.flatMap(o=>[...o.querySelectorAll('i,b')].map(e=>({n:e.tagName==='I'?'orb':'name '+e.textContent,o,r:R(e)})));
+ P.forEach((a,i)=>{if(a.r.left<F.left-1||a.r.right>F.right+1||a.r.top<F.top-1||a.r.bottom>F.bottom+1)err.push(`${a.n} leaves the field [${a.r.left|0},${a.r.top|0},${a.r.right|0},${a.r.bottom|0}]`);if(hit(a.r,l))err.push(`list covers ${a.n}`);if(sl&&hit(a.r,sl))err.push(`slash button covers ${a.n}`);if(hb&&hit(a.r,hb))err.push(`top bar covers ${a.n}`);P.slice(i+1).forEach(b=>{if(b.o!==a.o&&hit(a.r,b.r))err.push(`${a.n} overlaps ${b.n}`)})});
+ return{err,n:orbs.length}};
 
 // Runs in the page: list problems on the current screen.
 const MEASURE=({minTap,mobile,scr})=>{
@@ -97,12 +105,14 @@ for(const S of SIZES.filter(s=>!only||s.k===only)){const SCREENS=S.only?SCREENS0
   await page.waitForTimeout(900);
   report(S,'bridge',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'bridge'}),errs);await shot(page,'bridge');await ctx.close()}
  // Star Hoard run on planet 1 (the game players play): fight -> Power Up -> crew rescue -> boss -> PLANET CLEAR
- if(['hfight','hchip','reward','pclear'].some(x=>SCREENS.includes(x))){const{ctx,page,errs}=await mk();let at='explore';
+ if(['hfight','orbs','hchip','reward','pclear'].some(x=>SCREENS.includes(x))){const{ctx,page,errs}=await mk();let at='explore';
   try{await toExplore(page,URL_);at='fight';
    let fr=await startHoardFight(page,'fight');
    if(SCREENS.includes('hfight')){const m=await fr.evaluate(MEASURE_H,{minTap:MIN_TAP,mobile:!!S.mobile}),c=await page.evaluate(COVER_H);report(S,'hfight',{err:[...m.err,...c.err],n:m.n},errs);await shot(page,'hfight')}
    at='Power Up';let sc=await winHoardFight(page,fr);
-   if(SCREENS.includes('hchip')){await page.waitForTimeout(900);report(S,'hchip',sc==='hchip'?await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'hchip'}):{err:[`expected Power Up after a fight, got ${sc}`]},errs);await shot(page,'hchip')}
+   if(SCREENS.includes('orbs')){await page.waitForTimeout(2600);report(S,'orbs',sc==='cmap'?await page.evaluate(MEASURE_O):{err:[`expected the map with Power Up orbs after a fight, got ${sc}`]},errs);await shot(page,'orbs')}
+   await showChipPage(page);
+   if(SCREENS.includes('hchip')){await page.waitForTimeout(900);report(S,'hchip',await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'hchip'}),errs);await shot(page,'hchip')}
    await page.evaluate(()=>{const b=document.querySelector('#app [data-a=skip]');if(b)b.click()});await page.waitForTimeout(900);
    at='crew rescue';fr=await startHoardFight(page,'crew');sc=await winHoardFight(page,fr);
    if(SCREENS.includes('reward')){await page.waitForTimeout(1500);report(S,'reward',sc==='reward'?await page.evaluate(MEASURE,{minTap:MIN_TAP,mobile:!!S.mobile,scr:'reward'}):{err:[`expected crew rescue after a crew fight, got ${sc}`]},errs);await shot(page,'reward')}
