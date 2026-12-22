@@ -60,12 +60,12 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(EX3.fv!==x.fogv){EX3.fv=x.fogv;sc.setFog(x.fw,x.fh,x.fog)}
  const im=me.querySelector('.rot img');
  const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?1:0}else if(el)delete el.dataset.x3h;
-  const foe=EXFOE(o);return{id:o.id,t:o.t,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
+  const foe=EXFOE(o);return{id:o.id,t:o.t,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
    ic:o.sk&&EXSK[o.sk]?EXSK[o.sk].i:'',img:foe||o.t==='crew'?exImg(o):o.t==='boss'?exBossFace():'',lock:o.t==='boss'&&exLock(x),
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({dt,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
  /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */

@@ -383,3 +383,13 @@
 .ex3 .ex-hdf,.ex3 .ex-hd{display:none!important}
 /* TUM 22 Dec: the phone camera is zoomed out (39x-explore.js sc), so status badges and wall labels get their size back */
 @media (max-aspect-ratio:21/20){.ex-o .xbub,.ex-o .alrt,.ex-o .sealb,.ex-o .ex-hpb{scale:1.45;transform-origin:50% 100%}.ex-wall .ex-tg{font-size:33px}.ex-wall.open .ex-tg{font-size:26px}}
+/* Red Machine on the map (TUM 22 Dec): 2D fallback = one big standing picture, dark and sunk until it wakes; name plate low on the screen, never over the robot */
+.ex-elite.rm img{width:340px;margin-top:-300px;transform-origin:50% 100%;animation:none;opacity:1;filter:brightness(.42);clip-path:inset(0 0 42% 0);translate:0 42%;transition:translate 1.7s cubic-bezier(.3,1.5,.5,1),clip-path 1.7s,filter 1s}
+.ex-elite.rm.up img{filter:drop-shadow(0 10px 0 rgba(0,0,0,.45)) drop-shadow(0 0 26px rgba(255,110,40,.75));clip-path:inset(0 0 0 0);translate:0 0}
+.ex-elite.rm:after{width:320px!important;height:70px!important}.ex-elite.rm .ring,.ex-elite.rm .sealb{display:none}
+.ex-md.rm{width:24px;height:24px;margin:-12px;background:radial-gradient(circle at 50% 40%,#ffb45a,#e0262e 62%)!important;z-index:3}
+.ex-rmp{position:absolute;left:50%;bottom:7%;transform:translateX(-50%) rotate(-1.5deg);z-index:12;pointer-events:none;text-align:center;padding:10px 34px 14px;border:5px solid var(--ink);border-radius:14px;background:linear-gradient(100deg,#8c1420,#e8483a 48%,#ff9a3c);box-shadow:var(--sh);color:#fff3d6;animation:exRmp .45s cubic-bezier(.2,1.5,.4,1) both;max-width:92%}
+.ex-rmp b{display:block;font:900 54px/1.15 var(--k-ui,Kanit);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.ex-rmp small{display:block;font:700 21px/1.35 var(--k-ui,Kanit)}
+.ex-rmp.out{opacity:0;transition:opacity .4s}@keyframes exRmp{from{opacity:0;transform:translateX(-50%) rotate(-1.5deg) scale(1.5)}}
+@media (max-aspect-ratio:21/20){.ex-rmp{bottom:22%;padding:8px 18px 10px;width:max-content}.ex-rmp b{font-size:38px}.ex-rmp small{font-size:16px}}
+@media (max-height:480px){.ex-rmp{padding:5px 20px 7px}.ex-rmp b{font-size:28px}.ex-rmp small{font-size:14px}}
