@@ -89,7 +89,7 @@ charge:()=>tone(220,.75,'sawtooth',.05,900),laser:()=>{tone(1500,.28,'square',.0
 shield:()=>{tone(150,.45,'sine',.16,520);tone(960,.3,'triangle',.06,null,.1)},magic:()=>arp([523,659,784,1047,1319],.28,'sine',.07,.05),impact:()=>{noise(.4,.42);tone(95,.45,'sine',.32,38)},banner:()=>{noise(.18,.12);tone(500,.18,'sawtooth',.04,1400)},
  brk:()=>{noise(.5,.4);arp([2400,1900,1500,1100,800],.18,'square',.05,.04);tone(70,.6,'sine',.35,30)},ur:()=>{arp([523,659,784,1047,1319,1568,2093],.3,'triangle',.1,.07);arp([1568,2093,2637],.6,'sine',.06,.12);noise(.4,.1,.5)},finish:()=>{tone(90,.8,'sine',.35,30);noise(.6,.35,.05);arp([523,784,1047,1568],.4,'sawtooth',.06,.06)}};
 // ----- sound samples: original effects made for this game (audio/sfx), synth sounds stay as fallback -----
-const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk','eswish'/* v73f: MC energy sword swing (TUM's SFX) */,'pulse'/* v73e: enemy energy shot (TUM's SFX) */,'sparry'/* v75b: parry success (TUM's SWORD PARRY) */,'sfdmg'/* v78: STARFIRE hits the player (TUM's SW-SLASH-DAMAGE) */,'pup3','pup4','pup5'/* v79: Hewie puppy barks (TUM picked 3) */,'jump'/* v84: pixel MC dodge jump (TUM's 8 bit JUMP) */,'menuok'/* TUM 15 Dec: title NEW GAME / CONTINUE / OPTION (TUM's Success) */,'alert'/* TUM 19 Dec: Enemy Alert, a slash blocked on the explore map = sword duel */];
+const SMP={},SMPL=['crit','hit','hurt','pew','boom','mboom','swordhit','tclick','uclick','chainbrk','eswish'/* v73f: MC energy sword swing (TUM's SFX) */,'pulse'/* v73e: enemy energy shot (TUM's SFX) */,'sparry'/* v75b: parry success (TUM's SWORD PARRY) */,'sfdmg'/* v78: STARFIRE hits the player (TUM's SW-SLASH-DAMAGE) */,'pup3','pup4','pup5'/* v79: Hewie puppy barks (TUM picked 3) */,'jump'/* v84: pixel MC dodge jump (TUM's 8 bit JUMP) */,'menuok'/* TUM 15 Dec: title NEW GAME / CONTINUE / OPTION (TUM's Success) */,'slcrit'/* sword duel finisher = the fight's strong hit */,'alert'/* TUM 19 Dec: Enemy Alert, a slash blocked on the explore map = sword duel */];
 /* per-file cache stamp: bump a file's entry when TUM sends a new version, so browsers and sw.js fetch the new sound */const SMPV={menuok:'20261215s'};
 function loadSmp(){const a=AC;if(!a||loadSmp.done||typeof fetch!=='function')return;loadSmp.done=1;try{vicLoad()}catch(e){}SMPL.forEach(n=>fetch('audio/sfx/'+n+'.mp3?v='+(SMPV[n]||'79a')).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(buf=>{SMP[n]=buf}).catch(()=>{}))}
 function smp(n,v,rate,at){const a=ac();if(!a||P.mute)return true;if(!SMP[n])return false;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SMP[n];s.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*.06);g.gain.value=v??.8;s.connect(g).connect(a.destination);s.start(a.currentTime+(at||0))}catch(e){return false}return true}
@@ -2581,7 +2581,7 @@ function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fi
  const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
  if(ph)return`<div class="ex-ps ex-ink">${img?`<img src="${img}" alt="">`:`<span class="pi">${ic[0]}</span>`}<div><b>${ic[0]} ${E(TX(o.nm||ic[1]))}</b><small>${TX(what2)}</small></div>${btn}</div>`;
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2)}</small>${btn}</div>`}
-function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElementById('exv'),run=S.run;if(!v||!run||!exOn(run)||S.screen!=='cmap'){EXL=now;return}
+function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElementById('exv'),run=S.run;if(!v||!run||!exOn(run)||S.screen!=='cmap'||EXDON/* the sword duel covers the map: do not draw it underneath */){EXL=now;return}
  const x=run.ex,W=EXW[PLANETS[run.pi].id],F=document.getElementById('exf'),wd=document.getElementById('exw'),me=document.getElementById('exme');if(!F||!wd||!me)return;
  if(EXST.root!==v){EXST.root=v;EXNEAR=-2;EXNV='';EXST.o2=null;EXST.fv=-1;EXHZ.root=1;EXST.sk=null;if(EXST.cyx!==x){EXST.cyx=x;EXST.cyv=null}
   {const im=me.querySelector('img');if(im&&!im.complete){me.classList.add('ex-ld');const ok=()=>me.classList.remove('ex-ld');im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true})}
@@ -2916,8 +2916,9 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
    - Slash on the map (PC F / J / K or a quick click, phone tap the right half; SPACE dash into a foe counts too): No.37 plays the fight's
      zero-g slash flipbook (sl0-sl7) with the fight's heavy-slash crescent and sound. Reach EX_REACH.
      Slash a slacking foe = first strike at once. Slash an awake foe = it blocks ("Enemy Alert" sound) and challenges you to a sword duel.
-   - Sword duel: arrows one by one (PC arrows / WASD, phone swipe anywhere), 3 hearts. After 4 arrows OVERDRIVE (2 faster arrows), then the finisher.
-     Clear it = first strike; 3 misses = ambush (HP −1). A foe chasing you that touches you = ambush, as before. Rewards unchanged (foe HP −20%). */
+   - Sword duel "Phantom Scar" (TUM 22 Dec; js/duel.js = the duel itself, exDuel() here = loader + result): hold and release for the first cut, then drag along the ink
+     line to parry (PC mouse, phone finger; arrows / WASD / SPACE stay as a fallback), 3 hearts, pick a finisher, joke ending. Skip button for every cutaway.
+     Win = first strike; 3 misses = ambush (HP −1). A foe chasing you that touches you = ambush, as before. Rewards unchanged (foe HP −20%). */
 const EXSK={sleep:{i:'💤',nm:'หลับปุ๋ย',fx:'Z z z',c:'#cfefff',nv:'มันหลับอยู่!'},noodle:{i:'🍜',nm:'ซู้ดบะหมี่',fx:'ซู้ดด~',c:'#ffd9a0',nv:'มันกินบะหมี่เพลินเลย!'},duck:{i:'🐤',nm:'เล่นเป็ดยาง',fx:'♥ ปี๊บ',c:'#ff9ac8',nv:'มันมัวเล่นเป็ดยาง!'}};
 const EXSKK=Object.keys(EXSK),EX_REACH=175;
 const exSkOn=o=>['fight','gate'].includes(o.t);
@@ -2934,25 +2935,9 @@ const EXSF={
  noodle:()=>{exNz(.45,.1,0,1800);exSyn(300,.4,'sine',.04,900)},
  duck:()=>{exSyn(1400,.09,'square',.04,2200);exSyn(1900,.12,'sine',.05,1300,.08)},
  /* fight heavy slash: eswish sample .45 @1.1 + a bright blip */
- swing:()=>{smp('eswish',.45,1.1)||exNz(.16,.2,0,1200);exSyn(900,.07,'triangle',.05,1500)},
- clashX:(i,pf,od)=>{/* the card game's parry clash (sparry, PERFECT .9 @1.04 / GOOD .72), half a semitone up per hit */if(!smp('sparry',pf?.9:.72,(pf?1.04:1)*Math.pow(2,i/24))){exSyn(1200,.2,'square',.07,700);exNz(.08,.4,0,3000)}
-  exSyn(od?90:140,.18,'sine',.35,45);const k=Math.pow(2,i/12);if(pf)[2093,3136,4186].forEach((f,j)=>exSyn(f*k,.5-j*.1,'sine',.035,null,.03+j*.035));if(od){exSyn(160*k,.25,'sawtooth',.06,80*k);smp('swordhit',.35,1+i*.05)}},
- whiff:()=>{exSyn(220,.3,'sawtooth',.07,90);exNz(.2,.12,0,600)},
- roll:d=>{for(let t=0;t<d;t+=.055)exSyn(120+t*40,.06,'sine',.18*(.4+t/d),60,t)},
- drum:od=>{exSyn(od?95:80,.16,'sine',.32,40);exNz(.04,.1,0,od?5000:3000)},
- swoosh:()=>exNz(.12,.16,0,1500),
- riser:(d=.85)=>{exSyn(180,d,'sawtooth',.07,1400);exSyn(270,d,'square',.03,2100);for(let t=0;t<d;t+=.08)exNz(.07,.05+t*.12,t,2000+t*6000)},
- subBoom:()=>{exSyn(70,.9,'sine',.6,26);exSyn(140,.4,'triangle',.2,40);exNz(.5,.4,0,0)},
- shatter:(at=0)=>{for(let j=0;j<16;j++)exSyn(2500+Math.random()*4500,.08+Math.random()*.25,'sine',.04,null,at+Math.random()*.25);exNz(.35,.25,at,6000)},
- chime:(at=0)=>[2093,3136,4186,5274,6272].forEach((f,j)=>exSyn(f,1.2-j*.15,'sine',.04,null,at+j*.035)),
- kazoo:(at=0)=>{[[523,.1],[523,.1],[523,.1],[784,.55]].reduce((t,[f,d])=>{exSyn(f,d,'sawtooth',.07,null,at+t,{rate:6,depth:f*.03,lp:1800});return t+d+.03},0)},
- slideDown:(at=0)=>exSyn(1500,.55,'sine',.1,300,at,{rate:8,depth:25}),
- trombone:(at=0)=>{[[392,.32],[370,.32],[349,.32],[330,1.1]].reduce((t,[f,d],i)=>{exSyn(f,d,'sawtooth',.11,i===3?300:null,at+t,{rate:i===3?5.5:0,depth:10,lp:900});return t+d+.04},0)},
- honk:(at=0)=>{exSyn(350,.16,'square',.08,330,at);exSyn(440,.16,'square',.06,415,at);exSyn(350,.2,'square',.08,320,at+.2);exSyn(440,.2,'square',.06,410,at+.2)},
- laugh:(n=6,at=0)=>{for(let i=0;i<n;i++)exSyn((520-i*30)*1.1,.09,'square',.05,(380-i*25)*1.1,at+i*.11)},
- cry:(at=0)=>{for(let i=0;i<4;i++)exSyn(700-i*60,.18,'triangle',.06,500-i*60,at+i*.16)}};
+ swing:()=>{smp('eswish',.45,1.1)||exNz(.16,.2,0,1200);exSyn(900,.07,'triangle',.05,1500)}};
 /* slack timer, called by the patrol loop in exFrame for plain foes; returns 1 while the foe is slacking */
-function exSkTick(o,dt,d,wd,seen){if(!exSkOn(o))return 0;if(!o.sk)o.sk=EXSKK[Math.floor(Math.random()*EXSKK.length)];
+function exSkTick(o,dt,d,wd,seen){if(!exSkOn(o))return 0;if(!EXDA)exDuelArt();if(!o.sk)o.sk=EXSKK[Math.floor(Math.random()*EXSKK.length)];
  if(o.slT==null){o.sl=Math.random()<.5?1:0;o.slT=1.5+Math.random()*3}
  o.slT-=dt;if(o.slT<=0){o.sl=o.sl||o.al/* a chasing foe finishes the chase first */?0:1;o.slT=o.sl?4+Math.random()*3:o.al?2:3+Math.random()*2.5}
  const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.toggle('xsl',!!o.sl);if(!el.classList.contains('sk-'+o.sk))el.classList.add('sk-'+o.sk)}
@@ -2983,52 +2968,41 @@ function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');
  if(o.sl&&!o.al){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
   x.fs=1;x.cut='fs';x.cutTip=TX('ฟันตอนมัน')+TX(EXSK[o.sk||'sleep'].nm)+' = '+TX('ได้ตีก่อนทันที');setTimeout(()=>{EXBUSY=0;exEnter(o)},380);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
- setTimeout(()=>exDuel(o,win=>{if(win){x.fs=1;x.cut='fs';x.cutTip=TX('ชนะดวลดาบ! ฟันต่อได้เลย')}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0;x.cutTip=TX('ดวลดาบแพ้ · ครั้งหน้ารอให้มันเผลอ (ฟองทอง) แล้วค่อยฟัน')}EXBUSY=0;exEnter(o)}),1100)}
+ const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,win=>{if(win){x.fs=1;x.cut='fs';x.cutTip=TX('ชนะดวลดาบ! ฟันต่อได้เลย')}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0;x.cutTip=TX('ดวลดาบแพ้ · ครั้งหน้ารอให้มันเผลอ (ฟองทอง) แล้วค่อยฟัน')}EXBUSY=0;exEnter(o)}),1100)}
 /* ---- sword duel overlay ---- */
-const EXQR={u:-90,d:90,l:180,r:0},exArw=(d,id)=>`<svg viewBox="-50 -50 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".5" stop-color="#ffb020"/><stop offset="1" stop-color="#ff3d4e"/></linearGradient></defs><path transform="rotate(${EXQR[d]})" d="M-40 -13 H8 V-32 L42 0 L8 32 V13 H-40 Z" fill="url(#${id})" stroke="#120a10" stroke-width="7" stroke-linejoin="round"/></svg>`;
-const EXDT=['มาวัดกันสักตั้ง!','ดาบข้าเร็วกว่า!','อย่าหวังจะผ่านไปได้!','ข้าไม่ได้หลับนะ!'];
-function exDuel(o,done){const P0=P,first=!(P0.exDuel);P0.exDuel=(P0.exDuel||0)+1;try{saveP()}catch(e){}
- const img=exImg(o),var_=s=>img.replace(/\.webp$/,'_'+s+'.webp'),D=document.createElement('div');D.className='exd xqte xon';
- D.innerHTML=`<div class="xspd"></div><div class="xsp"><div class="xL"><img class="xface" src="art/captains/c37/stoic.webp" alt=""></div><div class="xR"><img class="xfoe" src="${img}" alt=""></div></div>
-  <div class="xttl">${E(TX('ดวลดาบ!'))}</div><div class="xgag"></div><div class="xfxl"></div><div class="xodb">OVERDRIVE!</div>
-  <div class="xqd"><div class="xhp"></div><div class="xcb"></div><div class="xcur"></div><div class="xtb"><i></i></div><div class="xnx"></div><div class="xsk"></div><div class="xhow"></div></div>`;
- document.body.appendChild(D);const q=s=>D.querySelector(s),T=(f,ms)=>setTimeout(f,ms),g=q('.xgag'),cur=q('.xcur'),tb=q('.xtb i'),nx=q('.xnx'),hp=q('.xhp'),cb=q('.xcb'),face=q('.xface'),fo=q('.xfoe'),fxl=q('.xfxl');
- const setFoe=s=>{const u=s?var_(s):img;fo.onerror=()=>{fo.onerror=null;fo.src=img};fo.src=u};setFoe('angry');
- const phone=exPhoneUI(),N=6,ODI=4,fast=o.t==='elite'||o.t==='gate',seq=Array.from({length:N},()=>'udlr'[Math.floor(Math.random()*4)]);let i=-1,life=3,raf=0,tEnd=0,tLen=0,live=false,sw=null,over=false,pfN=0,od=false,beatT=0;
- const drawHp=()=>hp.innerHTML=TX('ใจ')+' '+[0,1,2].map(k=>`<i class="${k<life?'':'xx'}">❤️</i>`).join('')+` <span style="opacity:.8">${E(TX('พลาดได้ 2 ครั้ง'))}</span>`;drawHp();
- nx.innerHTML=seq.map((d,k)=>`<b>${exArw(d,'xna'+k)}</b>`).join('');q('.xhow').textContent=TX(phone?'👆 ปัดนิ้วตามลูกศร (ที่ไหนก็ได้)':'⌨ กดปุ่มลูกศร / WASD ตามลูกศร');
- g.textContent='😤 '+TX(EXDT[Math.floor(Math.random()*EXDT.length)]);g.classList.add('xon');
- const say=t=>{cb.textContent=t;cb.classList.remove('xon');void cb.offsetWidth;cb.classList.add('xon')},jolt=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
- const sparks=()=>{const k=q('.xsk');for(let j=0;j<12;j++){const e=document.createElement('s'),a=Math.random()*6.28,r=90+Math.random()*120;e.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;rotate:${a}rad`;k.appendChild(e);T(()=>e.remove(),420)}};
- const addFx=(cls,css,ms)=>{const e=document.createElement('div');e.className=cls;if(css)e.style.cssText=css;fxl.appendChild(e);T(()=>e.remove(),ms||400)};
- const cyv=()=>getComputedStyle(q('.xqd')).getPropertyValue('--cy').trim()||'47%';
- const streak=(d,pf)=>addFx('xks',`--r:${EXQR[d]+(Math.random()*16-8)}deg;--y:${cyv()};--h:${pf?30:20}px;--c1:${od?'#ff7ad8':'#7fe8ff'};--c2:${pf||od?'#ffd466':'#bff6ff'}`,420);
- const beat=()=>{if(over)return;try{EXSF.drum(od)}catch(e){}beatT=T(beat,od?260:420)};
- const wait=first?2200:1400;try{EXSF.roll(wait/1000-.2)}catch(e){}say(TX('พร้อม…'));T(()=>{g.classList.remove('xon');beat();next()},wait);
- function next(){i++;if(i>=N)return finish(true);if(i===ODI&&!od)return goOD();const d=seq[i];
-  nx.querySelectorAll('b').forEach((b,k)=>{b.style.display=k<=i?'none':''});
-  cur.innerHTML=exArw(d,'xca'+i);cur.className='xcur';void cur.offsetWidth;cur.classList.add('xpop');try{EXSF.swoosh()}catch(e){}
-  tLen=Math.max(700,(fast?1350:1550)-i*110-(od?200:0))*(first?1.25:1);tEnd=performance.now()+tLen;live=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
- function tick(){if(!live)return;const f=(tEnd-performance.now())/tLen;tb.style.transform=`scaleX(${Math.max(0,f)})`;if(f<=0)return judge(null);raf=requestAnimationFrame(tick)}
- function judge(d){if(!live||over)return;live=false;cancelAnimationFrame(raf);
-  if(d===seq[i]){const pf=(tEnd-performance.now())/tLen>.5;if(pf)pfN++;cur.classList.add('xok');try{EXSF.clashX(i,pf,od)}catch(e){}sparks();streak(seq[i],pf);addFx('xflsh','',180);jolt(D,'xshk');jolt(face,'xjl');jolt(fo,'xjr');cb.classList.toggle('xpf',pf);
-   say((pf?'PERFECT ':'')+TX(['เคร้ง!','แคร้ง!','ฉึบ!','เคร้ง!!','แคร้ง!!','ปัง!!'][i])+(i>=1?' ×'+(i+1):''));T(next,od?200:260)}
-  else{cur.classList.add('xbad');try{EXSF.whiff()}catch(e){}life--;drawHp();jolt(face,'xhit2');say(TX(d?'ผิดทาง!':'ช้าไป!'));T(()=>face.classList.remove('xhit2'),420);if(life<=0)T(()=>finish(false),450);else T(next,520)}}
- function goOD(){od=true;i--;cur.innerHTML='';D.classList.add('xod');try{EXSF.riser(.85)}catch(e){}const b=q('.xodb');b.classList.remove('xon');void b.offsetWidth;b.classList.add('xon');g.textContent='😨 '+TX('เร็ว... เร็วเกินไปแล้ว!');g.classList.add('xon');T(()=>{g.classList.remove('xon');next()},950)}
- function close(win){off();D.remove();done(win)}
- function finish(win){if(over)return;over=true;clearTimeout(beatT);off(1);D.classList.add('xfin');cur.innerHTML='';
-  if(win){/* finisher: 90 ms pause, inverted impact frame, gold X slash across the screen, sub boom + shatter + chime, foe knocked back */say('');
-   T(()=>{D.classList.add('ximp');try{EXSF.subBoom();EXSF.shatter(.05);EXSF.chime(.25)}catch(e){}addFx('xks','--r:32deg;--y:50%;--h:46px;--c1:#ff9a1a;--c2:#ffe066;animation-duration:.75s',800);T(()=>addFx('xks','--r:-32deg;--y:50%;--h:46px;--c1:#ff3da8;--c2:#ffe066;animation-duration:.75s',800),110);addFx('xflsh','',180);jolt(D,'xshk');
-    T(()=>{D.classList.remove('ximp');setFoe('dazed');jolt(fo,'xkb');face.src='art/captains/c37/smile.webp';cb.classList.add('xpf');say(pfN>=N-1?'PERFECT FINISH!':'FINISH!')},90);
-    T(()=>{try{EXSF.kazoo();EXSF.slideDown(.4)}catch(e){}g.textContent='😵 '+TX('ดาบข้า... หลุดมือ!');g.classList.add('xon')},650)},90);T(()=>close(true),2600)}
-  else{say(TX('แพ้!'));try{EXSF.trombone()}catch(e){}g.textContent='😝 '+TX('อ่อนหัด!');g.classList.add('xon');face.src='art/captains/c37/dumb.webp';face.classList.add('xsh');T(()=>{try{EXSF.honk();EXSF.laugh(6,.1)}catch(e){}},700);T(()=>close(false),2300)}}
- const K={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',KeyW:'u',KeyS:'d',KeyA:'l',KeyD:'r'};
- const kd=e=>{const d=K[e.code];if(!d)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)judge(d)};
- const pd=e=>{sw={x:e.clientX,y:e.clientY,id:e.pointerId,u:0}};
- const sdir=(e,min)=>{if(!sw||sw.u||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)<min)return;sw.u=1;judge(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))};
- const pm=e=>sdir(e,30),pu=e=>{sdir(e,18);sw=null};
- addEventListener('keydown',kd,true);D.addEventListener('pointerdown',pd);addEventListener('pointermove',pm);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
- let offd=0;function off(keepKeys){live=false;cancelAnimationFrame(raf);if(offd)return;offd=1;removeEventListener('keydown',kd,true);D.removeEventListener('pointerdown',pd);removeEventListener('pointermove',pm);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu)}}
+/* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.
+   eye = [x, y, height] of the eyes in the angry art, for the "inner voice" close-up. one = the foe has a single picture */
+const EXDF={reaper:{style:'feint',eye:[.5,.5,.3]},raven:{style:'feint',noLunge:1,eye:[.5,.55,.42]},varuna:{style:'feint',eye:[.53,.1,.17]},goliath:{style:'lock',eye:[.5,.38,.3]},orcus:{style:'lock',eye:[.5,.1,.2]},x9:{style:'lock',noLunge:1,eye:[.39,.23,.24]},
+ crab:{style:'lock',noLunge:1,one:1,eye:[.5,.43,.3]},hornet:{style:'volley',noLunge:1,eye:[.5,.5,.42]},mars:{style:'volley',flip:1,eye:[.4,.09,.18]},gonggong:{style:'volley',flip:1,noLunge:1,eye:[.47,.1,.2]}};
+const EXDH={guard:'guard',parryUp:'parry_up',parryDown:'parry_down',phone:'parry_phone',onigiri:'parry_onigiri',nolook:'parry_nolook',flip:'parry_backflip',iaiCrouch:'iai_crouch',dash:'iai_dash',postCrouch:'post_crouch'},
+ EXDP=['boom','bowl','bowlcut','chashu','clap','clapstick','clump','cup','cup_en','dice','duck','duckhat','egg','naruto','nori','phone','puddle','stamp','stick','strand','timer'].filter(k=>k!==(LANG==='th'?'cup_en':'cup'));
+const EXDB={ignis:['story/ignis_approach','fight/fire_ruins'],zephyra:['story/zephyra_approach','fight/wind_village'],voltis:['story/voltis_approach','fight/thunder_plain'],terra:['story/terra_approach','fight/earth_chasm']};
+const exLd=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+/* No.37's poses + the joke props: loaded once, early (first time a plain foe is on the map), so a duel opens with no wait */
+let EXDA=null;function exDuelArt(){if(EXDA)return EXDA;const hero={},props={},A={hero,props};
+ return EXDA=Promise.all([...Object.entries(EXDH).map(([k,f])=>exLd(`art/heroes/c37_duel/${f}.webp`).then(i=>{if(i)hero[k]=i})),...EXDP.map(k=>exLd(`art/ui/duel/${k}.webp`).then(i=>{if(i)props[k]=i})),exLd('art/heroes/c37_duel/smirk.webp').then(i=>{A.smirk=i})])
+  .then(()=>{if(!hero.guard){EXDA=null;return null}for(const k in EXDH)if(!hero[k])hero[k]=hero.guard;if(!A.smirk)A.smirk=hero.guard;return A})}
+/* foe picture at duel size; the faint haze left by background removal is cut off */
+function exDuelCut(im,h,trim){if(trim){/* art with a wide empty margin (crab): keep only the drawn part, so it stands on its shadow */const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let x0=t.width,x1=0,y0=t.height,y1=0;try{const p=g.getImageData(0,0,t.width,t.height).data;for(let i=3,n=0;i<p.length;i+=4,n++)if(p[i]>60){const x=n%t.width,y=n/t.width|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}catch(e){}
+  if(x1>x0&&y1>y0){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(im,-x0,-y0);im=c}}
+ const k=Math.min(1,h/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
+ try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=3;i<p.length;i+=4)if(p[i]&&p[i]<245)p[i]=Math.max(0,(p[i]-40)*1.244);x.putImageData(d,0,0)}catch(e){}return c}
+async function exDuelFoe(img,D){const out={},ps=D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),ims=await Promise.all(ps.map(p=>exLd(p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp'))));
+ ps.forEach((p,i)=>{if(ims[i])out[p]=exDuelCut(ims[i],460,D.one)});if(!out.base)return null;
+ const a=ims[ps.indexOf('angry')]||ims[0],[ex,ey,eh]=D.eye,h=Math.round(a.height*eh),w=Math.min(a.width,Math.round(h*2.6)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a,-(a.width*ex-w/2),-(a.height*ey-h/2));out.eyes=c;return out}
+async function exDuelBg(pl){const n=EXDB[pl.id]||[pl.el,pl.el],[w,t]=await Promise.all(n.map(f=>exLd(`art/bg/${f}.webp`)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
+/* load everything one duel needs; null when the pictures cannot be had (offline) */
+async function exDuelLoad(o){const img=exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'',D=Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]}),pl=PLANETS[S.run.pi],
+ fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[A,foe,bg]=await Promise.all([exDuelArt(),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))])]);
+ return A&&foe?{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}:null}
+let EXDON=0;
+/* open the duel. ld = exDuelLoad(o), started while the "Enemy Alert" plays */
+async function exDuel(o,ld,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
+ if(!L||typeof XDuel!=='function')return done(true);/* no pictures (bad connection): never punish the player for it */
+ const n=P.exDuel2||0;P.exDuel2=n+1;/* counted afresh: everyone gets the slower first duel once (P.exDuel = the old arrow duel) */P.exDuelSeen=P.exDuelSeen||{};try{saveP()}catch(e){}
+ const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv'),end=w=>{EXDON=0;if(map)map.style.visibility='';host.remove();done(w)};EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
+ try{host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:!n,fast:o.t==='elite'||o.t==='gate',seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},
+  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);end(true)}}
 /* NOVA lines when a plain foe is the nearest thing */
 function exStrikeNova(o){if(!exSkOn(o))return null;const key=exSlKey();
  if(o.al)return['worried',`มันไล่เรามาแล้ว! ${key} ฟันก่อนมันชน ไม่งั้นโดนซุ่มค่ะ`];
