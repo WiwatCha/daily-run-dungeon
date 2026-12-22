@@ -53,6 +53,14 @@ const PSURF={fire:'space/planet_fire.webp'};
    fight's own VFX textures (art/fx/vfx: glow, smoke, boom sheet 5x3). A hot spot swells, embers arc up and fall back, a thin smoke puff
    rises; one in four is bigger with a small dimmed explosion. Kept quiet: at most 3 at once, far-layer size, dimmer than the fight,
    kept off the middle where No.37 flies, no rays. Off in lite mode. */
+/* TUM 22 Dec "กระตุกจนเล่นไม่ได้": the surface was one createPattern() fill, scaled and rotated. Chrome on a Mac M1 Max drew that at 15-30 fps
+   (120 fps without it). Same picture as plain tiles: one opaque baked tile (texture at .92 over the dark rock), only the tiles on screen,
+   1 px overlap so no seam shows. g is already moved to the disc centre and rotated by rot. */
+let STL=null;function surfTiles(g,pt,pr,rot,cx,cy,SW,SH){if(!STL||STL.i!==pt){const c=document.createElement('canvas');c.width=pt.naturalWidth;c.height=pt.naturalHeight;const x=c.getContext('2d');x.fillStyle='#1a1210';x.fillRect(0,0,c.width,c.height);x.globalAlpha=.92;x.drawImage(pt,0,0);STL={i:pt,c}}
+ const w=pr*.28,h=w*pt.naturalHeight/pt.naturalWidth,co=Math.cos(-rot),si=Math.sin(-rot);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const m=Math.max(SW,SH)*.05;/* the camera bank tilts the view a little */
+ for(const [sx,sy] of[[-m,-m],[SW+m,-m],[-m,SH+m],[SW+m,SH+m]]){const dx=sx-cx,dy=sy-cy,x=dx*co-dy*si,y=dx*si+dy*co;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ x0=Math.max(x0,-pr);x1=Math.min(x1,pr);y0=Math.max(y0,-pr);y1=Math.min(y1,pr);
+ for(let j=Math.floor(y0/h);j*h<y1;j++)for(let i=Math.floor(x0/w);i*w<x1;i++){const ax=i*w,ay=j*h,nx=Math.max(ax,Math.min(0,ax+w)),ny=Math.max(ay,Math.min(0,ay+h));if(nx*nx+ny*ny>pr*pr)continue;g.drawImage(STL.c,ax,ay,w+1,h+1)}}
 const TNT={};function tnt(path,c){const k=path+c;if(TNT[k])return TNT[k];const i=im(path);if(!ok(i))return null;const v=document.createElement('canvas');v.width=i.naturalWidth;v.height=i.naturalHeight;const x=v.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=c;x.fillRect(0,0,v.width,v.height);return TNT[k]=v}
 function erupt(g,dt,cx,pcy,pr,fw,fh,alt){const s=fh/800;C.ner=(C.ner==null?1:C.ner)-dt;if(!C.er)C.er=[];
  if(C.ner<=0&&C.er.length<3&&alt>.5){C.ner=R(1,2.4);const x=cx+(Math.random()<.5?-1:1)*R(.13,.48)*fw,dp=R(.04,.24)*fh,big=Math.random()<.25,n=big?10:6,ps=[];
@@ -111,7 +119,7 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
   if(h2>.5&&h2<1.1){const k=1-(h2-.5)/.6,r=ms*.7*(1.3-k*.3),gr=g.createRadialGradient(mx,my,0,mx,my,r);gr.addColorStop(0,`rgba(255,240,200,${k})`);gr.addColorStop(.4,`rgba(255,150,70,${k*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(mx-r,my-r,r*2,r*2)}}
  /* planet: horizon low in the field when high, rises off the top as we dive */
  const pr=Math.max(fw,fh)*2.2,pb=bottom+pr-fh*.28,pcy=pb-low*(fh*1.45),pt=PSURF[K]?im(PSURF[K]):im('bg/'+K+'.webp'),tile=!!PSURF[K];
- if(alt>.02){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);g.fillStyle='#1a1210';g.fillRect(-pr,-pr,pr*2,pr*2);if(ok(pt)){if(tile){if(!C.pat||C.patG!==g||C.patI!==pt){C.pat=g.createPattern(pt,'repeat');C.patG=g;C.patI=pt}const sc=pr*.28/pt.naturalWidth;if(C.pat.setTransform)C.pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0]));g.fillStyle=C.pat;g.globalAlpha=.92;g.fillRect(-pr,-pr,pr*2,pr*2)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}}g.globalAlpha=1;g.rotate(-off*.00012);
+ if(alt>.02){g.save();g.beginPath();g.arc(cx,pcy,pr,0,7);g.clip();g.translate(cx,pcy);g.rotate(off*.00012);g.fillStyle='#1a1210';g.fillRect(-pr,-pr,pr*2,pr*2);if(ok(pt)){if(tile){surfTiles(g,pt,pr,off*.00012,cx,pcy,SW,SH)}else{const tw=pr*2.2,th=tw*pt.naturalHeight/pt.naturalWidth;g.globalAlpha=.85;for(let k=-1;k<=1;k++)g.drawImage(pt,-tw/2+k*tw,-pr,tw,th)}}g.globalAlpha=1;g.rotate(-off*.00012);
   const ng=g.createLinearGradient(-pr,0,pr,0);ng.addColorStop(0,'rgba(3,2,10,.7)');ng.addColorStop(.5,'rgba(3,2,10,.4)');ng.addColorStop(1,'rgba(3,2,10,.25)');g.fillStyle=ng;g.fillRect(-pr,-pr,pr*2,pr*2);g.restore();
   const L=(TINT[K]||TINT.fire).limb;for(let i=0;i<5;i++){g.strokeStyle=`rgba(${L[0]},${L[1]+i*12>255?255:L[1]+i*12},${L[2]},${(.2-i*.035)*alt})`;g.lineWidth=3+i*5;g.beginPath();g.arc(cx,pcy,pr+i*3,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
  if(K==='fire'&&!LT)erupt(g,dt,cx,pcy,pr,fw,fh,alt);

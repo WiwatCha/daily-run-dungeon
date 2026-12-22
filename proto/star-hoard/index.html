@@ -1096,7 +1096,7 @@ function sprZG(g,fa,sp,hurtC){const z=ZG,s=P.sl&&P.sl.t>0?P.sl:null,u=s?1-s.t/(s
  const big=s&&s.big?1.12:1,lu=s?Math.sin(Math.PI*Math.min(1,u*1.4))*(s.big?10:7)*S:0,w=w0*big;
  g.save();g.shadowBlur=0;g.translate(P.x,P.y-lu+hov);g.rotate(tilt);g.scale(1-z.sq*.5,1+z.sq);const ha=hurtC?.35:1;
  const hg=(!s||P.ga&&P.ga.n==='perfect_parry')&&heroGA();if(hg){const {r,f}=hg,a=r.a,j=r.o.j,F=j.fw0*j.sc,kk=w/F*HSC;g.globalAlpha=ha;const q=r.i.naturalWidth/(a.n*a.fw),qy=r.i.naturalHeight/a.fh;g.drawImage(r.i,f*a.fw*q,0,a.fw*q,a.fh*qy,(a.ox-F/2)*kk,(a.oy-F/2)*kk,a.fw*kk,a.fh*kk)}
- else{const swl=s?(s.big?2:1.5):.8,lt=(q,qk)=>LIT.on&&LIT.sprite(g,q,qk,w,swl)||q;if(z.prev&&z.bl<.99&&z.prev.naturalWidth){g.globalAlpha=(1-z.bl)*ha;g.drawImage(lt(z.prev,z.pk),-w/2,-w/2,w,w)}if(im&&im.naturalWidth){g.globalAlpha=(z.prev&&z.bl<.99?z.bl:1)*ha;g.drawImage(lt(im,key),-w/2,-w/2,w,w);if(EKO){g.globalAlpha=.9*ha;g.drawImage(eSil(im).r,-w/2,-w/2,w,w)}}}
+ else{const swl=s?(s.big?2:1.5):.8,lt=(q,qk)=>LIT.on&&LIT.sprite(g,q,qk,w,swl)||q;if(z.prev&&z.bl<.99&&z.prev.naturalWidth){g.globalAlpha=(1-z.bl)*ha;g.drawImage(lt(z.prev,z.pk),-w/2,-w/2,w,w)}if(im&&im.naturalWidth){g.globalAlpha=(z.prev&&z.bl<.99?z.bl:1)*ha;g.drawImage(lt(im,key),-w/2,-w/2,w,w);}}
  g.restore();g.globalAlpha=1;
  if(P.bonk>0){/* HUD bonk: dizzy stars circle the head */const a0=T*7,hy=P.y-86*S;g.save();g.globalAlpha=Math.min(1,P.bonk*2);for(let q=0;q<3;q++){const a=a0+q*2.094;star4(P.x+Math.cos(a)*34*S,hy+Math.sin(a)*9*S,(9+3*Math.sin(a))*S,q?'#ffe08a':'#fff6c8')}g.restore()}
  if(EKO)eHpUnder();else if(L.col&&WIDE&&!TOUCH&&PMAX>0){/* arena layout: suit HP sits in the right column, so a small pip row under No.37 keeps it in sight */const n=PMAX,pw=7*S,gp=3*S,tw=n*pw+(n-1)*gp,x0=P.x-tw/2,y0=P.y+66*S,c=P.hp/PMAX<=.25?'#ff3858':P.hp/PMAX<=.5?'#ffae2b':'#2cf5ac';g.save();g.globalAlpha=.85;for(let i=0;i<n;i++){g.fillStyle=i<P.hp?c:'rgba(255,255,255,.16)';g.fillRect(x0+i*(pw+gp),y0,pw,3.5*S)}g.restore()}
@@ -1700,9 +1700,9 @@ const eRel=()=>{const n=stars.length,full=n>=SNN;return[PTX('ปล่อย =')
 
 /* ---- field: echoes, thread, weak point ---- */
 const EH=[];let EBU=null,EAR=null,ETH=[],ESH=[],ELB=null;const ESI=new WeakMap();
-/* silhouette (cyan -> violet) and rim light of one No.37 frame, made once per frame picture */
+/* silhouette (cyan -> violet) of one No.37 frame, made once per frame picture */
 function eSil(im){let o=ESI.get(im);if(o)return o;const n=256,mk=()=>{const c=document.createElement('canvas');c.width=c.height=n;return c},s=mk(),x=s.getContext('2d');x.drawImage(im,0,0,n,n);x.globalCompositeOperation='source-in';const gr=x.createLinearGradient(0,n*.18,0,n*.86);gr.addColorStop(0,'rgb(56,242,255)');gr.addColorStop(1,'rgb(170,120,255)');x.fillStyle=gr;x.fillRect(0,0,n,n);
- const r=mk(),y=r.getContext('2d');y.drawImage(im,0,0,n,n);y.globalCompositeOperation='source-in';y.fillStyle='rgb(120,250,255)';y.fillRect(0,0,n,n);y.globalCompositeOperation='destination-out';y.drawImage(im,-3,-3,n,n);o={s,r};ESI.set(im,o);return o}
+ o={s};ESI.set(im,o);return o}
 function eBurst(){const sx=E.x>=P.x?-1:1;EBU={t:PNOW()/1000,dx:sx*.84,dy:.54}}
 /* drawn before No.37, in field units: copies sit on the path he just flew (dash), or fan out behind him (PERFECT) */
 function eClones(){const im=ZG.cur,now=PNOW()/1000;if(!im||!im.naturalWidth)return;const l=EH[EH.length-1];if(!l||Math.hypot(P.x-l.x,P.y-l.y)>5*S)EH.push({x:P.x,y:P.y,im,r:ZG.roll,t:now});while(EH.length&&(now-EH[0].t>.38||EH.length>60))EH.shift();
