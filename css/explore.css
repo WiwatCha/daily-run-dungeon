@@ -140,7 +140,7 @@
  .ex-stick.on{right:auto;bottom:auto}.ex-stick.on span{display:none}.exv.near .ex-stick:not(.on){display:none}
  /* TUM 19 Dec: right half = slash, so the idle stick hint sits on the left above NOVA, the slash hint on the right */
  .ex-stick:not(.on){right:auto;left:22px;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
- .ex-slh{display:block;position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;font:800 15px var(--k-ui,Kanit);color:var(--ink,#120a10);background:linear-gradient(#fff6b8,#ffd466 55%,#ffa83a);border:3px solid var(--ink,#120a10);border-radius:12px;box-shadow:3px 3px 0 var(--ink,#120a10);padding:3px 10px 5px;transform:rotate(1.5deg)}
+ /* above the slash button: NOVA's bubble covered it at the bottom (TUM 22 Dec, IMG_3778) */.ex-slh{display:block;position:absolute;right:10px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:9;pointer-events:none;font:800 15px var(--k-ui,Kanit);color:var(--ink,#120a10);background:linear-gradient(#fff6b8,#ffd466 55%,#ffa83a);border:3px solid var(--ink,#120a10);border-radius:12px;box-shadow:3px 3px 0 var(--ink,#120a10);padding:3px 10px 5px;transform:rotate(1.5deg)}
  .exv.near .ex-slh{display:none}
  /* TUM 21 Dec (IMG_3774): a real slash button bottom-right that is never covered: when the near-sheet slides up, the button sits above it */
  .ex-slb{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:11;width:78px;height:78px;padding:0;border-radius:50%;border:4px solid var(--ink,#120a10);background:radial-gradient(circle at 50% 35%,#fff6b8,#ffd466 55%,#ffa83a);box-shadow:4px 4px 0 var(--ink,#120a10);color:var(--ink,#120a10);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:bottom .2s}
@@ -153,7 +153,7 @@
  .ex-ps img{width:64px;height:64px;object-fit:contain;background:radial-gradient(#5a1a28,#2a0c14);border:3px solid var(--ink);border-radius:10px;flex:none}.ex-ps .pi{width:56px;height:56px;font-size:28px;border-width:3px}
  .ex-ps b{font:800 18px/1.15 var(--k-ui,Kanit);display:block}.ex-ps small{font:600 13px var(--k-ui,Kanit);opacity:.9}
  .ex-ps .ex-gobtn{margin-left:auto;font-size:18px;padding:6px 10px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
- .ex-me{--hw:190px}
+ .ex-me{--hw:236px}
 }
 /* phone landscape: wings too narrow, keep the PC layout but tighter */
 @media (min-aspect-ratio:21/20) and (max-height:500px){.exv{grid-template-columns:minmax(0,1fr) 50vw minmax(0,1fr)}.ex-wing{gap:6px;padding:8px}.ex-pl small,.ex-h,.ex-goal,.ex-keys,.ex-quit{display:none}.ex-pl{font-size:18px;padding:2px 8px}
@@ -432,3 +432,5 @@
 @media (prefers-reduced-motion:reduce){.ex-hd .pt{display:none}}
 /* 3D explore has its own DOF/haze/grade: the 2D HD-2D light layers would draw the flat map over the WebGL view */
 .ex3 .ex-hdf,.ex3 .ex-hd{display:none!important}
+/* TUM 22 Dec: the phone camera is zoomed out (39x-explore.js sc), so status badges and wall labels get their size back */
+@media (max-aspect-ratio:21/20){.ex-o .xbub,.ex-o .alrt,.ex-o .sealb,.ex-o .ex-hpb{scale:1.45;transform-origin:50% 100%}.ex-wall .ex-tg{font-size:33px}.ex-wall.open .ex-tg{font-size:26px}}

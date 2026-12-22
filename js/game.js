@@ -2482,7 +2482,7 @@ function exScaleW(W,k,spd,more){const s=p=>[p[0]*k,p[1]*k];if(more)W.bubs=W.bubs
  W.seal0=W.seal0.map(v=>v*k);W.walls=W.walls.map(v=>v*k);W.rifts=W.rifts.map(f=>({p:s(f.p),to:s(f.to)}));W.spots=W.spots.map(s);W.bubs=W.bubs.map(s)}
 exScaleW(EXW.ignis,2,1.5,[[788,213],[146,229],[153,522],[948,571],[189,1630],[949,1581],[391,1847],[691,1502],[891,1857],[132,1059]]);
 const EX_SP0=320;let EX_SP=EX_SP0;/* EX_SP = EX_SP0 x W.spd, set each frame in exFrame */
-const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_NEAR=250,EX_FC=30/* fog cell px */;
+const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_CAMP=110/* rest camp: fly through it */,EX_NEAR=250,EX_FC=30/* fog cell px */;
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
 const exO2s=()=>{const v=+EX_Q.get('exo');return v>=.3&&v<=10?v:1};/* TUM 19 Dec 22:26: "ลด 2 ทุก 1 วินาที" (was 1 per 1.5 s, too chill) */
 const EXO2N=2;
@@ -2543,7 +2543,7 @@ function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' go
  const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
  if(foe)return`<div class="${cls}${o.sk?' sk-'+o.sk:''}${o.sl?' xsl':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span>${exSkHtml(o)}<img src="${exImg(o)}" alt=""></div>`;/* TUM OK 19 Dec 22:24: no name labels on the map, the near card names it */
  if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico${PLANETS[S.run.pi].bfoe?' mon':''}"><img src="${exBossFace()}" alt="">${exLock(x)?'<i class="lk">🔒</i>':''}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
- return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${!o.done&&(o.t==='rest'||o.t==='chest')?`<b class="ex-hpb">❤+${o.t==='rest'?Math.max(1,Math.round((S.run.max||6)*.3)):1}</b>`:''}</div>`}
+ return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${!o.done&&(o.t==='rest'||o.t==='chest')?`<b class="ex-hpb">❤+${o.t==='rest'?exCampHp(S.run):1}</b>`:''}</div>`}
 const exPips=(hp,mx)=>`<span class="ex-pips">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`;
 function exCrew(){try{return hTeam().map(id=>{const s=heroImg(id);return s?`<img src="${s}" alt="">`:''}).join('')}catch(e){return''}}
 /* playtest 19 Dec: phone had no goal on screen and the tester thought every enemy must die = one short goal row in the top bar */
@@ -2577,8 +2577,8 @@ function exNova(x,run){{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findInd
  if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
  if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n&&(x.t||0)<7)return['friendly','เป้าหมาย: ชนะผู้ถือผนึก 🔒 3 ตัว แล้วไปสู้บอส ไม่ต้องสู้ทุกตัวค่ะ'];if(!x.n)return['friendly',`ลงจอดแล้วค่ะ! ศัตรูที่มีฟองทองกำลังเผลอ บินไป${exSlKey()}ฟัน = ได้ตีก่อน`];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
 function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?exBossImg():'';
- const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:'พักหายใจ · O₂ +15 แล้วเลือกฟื้นตัว',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
- const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','rest','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):o.t==='rest'?'✚ '+TX('พัก'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
+ const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:S.run.hp<S.run.max?'บินผ่านค่าย = ฟื้นเลือดทันที · O₂ +15':'เลือดเต็มอยู่ · เก็บค่ายไว้ใช้ทีหลังได้',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
+ const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
  if(ph)return`<div class="ex-ps ex-ink">${img?`<img src="${img}" alt="">`:`<span class="pi">${ic[0]}</span>`}<div><b>${ic[0]} ${E(TX(o.nm||ic[1]))}</b><small>${TX(what2)}</small></div>${btn}</div>`;
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2)}</small>${btn}</div>`}
 function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElementById('exv'),run=S.run;if(!v||!run||!exOn(run)||S.screen!=='cmap'){EXL=now;return}
@@ -2589,7 +2589,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   x.gr=2.5/* no chasing for 2.5 s after landing or coming back from a fight */;
   /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไป')+TX(W.nm.boss)+TX('ได้เลย'):sn<=L?TX(W.nm.wallOff)+' '+TX('ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
  let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const busy=EXBUSY||JF||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
- /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?.62:F.clientWidth/(W.vw||W.w);EX_SP=EX_SP0*(W.spd||1);
+ /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?Math.min(.62,F.clientWidth/800)/* TUM 22 Dec: phone sees 400 px each side of No.37: a foe is fully on screen before the 250 px it notices her from */:F.clientWidth/(W.vw||W.w);EX_SP=EX_SP0*(W.spd||1);
  if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),q3=ex3Pick(EXP.cx,EXP.cy)/* 3D trial: steer through the 3D camera */,tx=q3?q3[0]:(EXP.cx-r.left+EXST.cx)/sc,ty=q3?q3[1]:(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
  if(ml>.05){const oy=x.p[1];x.p[0]=Math.max(40,Math.min(W.w-40,x.p[0]+mx*spd*dt));x.p[1]=Math.max(60,Math.min(W.h-40,x.p[1]+my*spd*dt));EXST.ang=Math.atan2(mx,-my);
@@ -2618,6 +2618,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
    else if(o.sl){o.sl=0;o.slT=3;o.x+=(o.x-x.p[0])/(d||1)*70;o.y+=(o.y-x.p[1])/(d||1)*70;try{JRS.dash()}catch(e){}exPop(wd,o.x,o.y-100,TX('ตกใจตื่น!'),'#ff8a7a');continue}
    else x.cut='';
    return exEnter(o)}
+  if(o.t==='rest'){if(d>=EX_CAMP){if(EXST.cpf===o.id)EXST.cpf=null}else if(dt>0){exCamp(o,x,run,wd,v);if(o.done){if(near===o.id){near=-1;nd=9e9}continue}}}
   if(dt>0&&d<EX_TOUCH&&o.t==='chest'){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+10);run.hp=Math.min(run.max,run.hp+1);try{SFX.heal()}catch(e){}exPop(wd,o.x,o.y,'O₂ +10 · HP +1','#4dff9a');const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('done');
    const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md)md.classList.add('done')}
   if(dt>0&&d<EX_TOUCH&&o.t==='core'&&!x.weak&&!x.o.some(q=>q.guard&&!q.done)){exBreak(o);return}}
@@ -2639,6 +2640,12 @@ function exSafe(v,fh){const k=fh+'|'+EXNEAR;if(EXST.sk===k)return EXST.sa;const 
  const t0=pt&&pt.offsetHeight?pt.offsetTop+pt.offsetHeight+6:0;let t1=fh;if(ps&&ps.classList.contains('on')&&ps.offsetHeight)t1=ps.offsetTop-6;else if(nv&&nv.offsetHeight)t1=nv.offsetTop-6;
  EXST.sk=k;EXST.sa=[t0,Math.max(t0+160,Math.min(fh,t1))];return EXST.sa}
 function exFog(x,c,m){for(const cv of [c,m]){if(!cv)continue;if(cv.width!==x.fw){cv.width=x.fw;cv.height=x.fh}const g=cv.getContext('2d');g.clearRect(0,0,x.fw,x.fh);g.fillStyle=cv===m?'rgba(8,3,8,.82)':'rgba(10,4,10,.86)';for(let j=0;j<x.fh;j++)for(let i=0;i<x.fw;i++)if(x.fog[j*x.fw+i]!=='1')g.fillRect(i,j,1,1)}}
+/* rest camp (TUM 22 Dec 2026): flying through it heals on the spot, no button and no "pick 1" screen. Same amount as before (30% of max HP, O₂ +15), once per camp.
+   At full HP the camp is kept for later. It still counts as a visited place (x.n), so foe strength grows exactly as before */
+const exCampHp=run=>Math.max(1,Math.round((run.max||6)*.3));
+function exCamp(o,x,run,wd,v){if(run.hp>=run.max){if(EXST.cpf!==o.id){EXST.cpf=o.id;exPop(wd,x.p[0],x.p[1]-170,TX('เลือดเต็มแล้ว'),'#fff3d6')}return}
+ const h0=run.hp;o.done=1;x.n++;run.o2=Math.min(run.o2max||100,run.o2+15);run.hp=Math.min(run.max,run.hp+exCampHp(run));EXNEAR=-2;try{SFX.heal()}catch(e){}exPop(wd,x.p[0],x.p[1]-170/* above the hero's head and the ▼ marker */,`❤ HP +${run.hp-h0} · O₂ +15`,'#4dff9a');
+ v.querySelectorAll(`[data-o="${o.id}"]`).forEach(el=>el.classList.add('done'))}
 function exPop(wd,x,y,t,c){const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${x}px;top:${y}px;color:${c}`;d.textContent=t;wd.appendChild(d);setTimeout(()=>d.remove(),1100)}
 function exBreak(o){const run=S.run,x=run.ex;o.done=1;x.weak=1;try{SFX.brk?SFX.brk():JRS.warp()}catch(e){}try{bigText(TX(exNm('coreOff'))+'! ✦','gold',TX(exNm('bs'))+' '+TX('ยิงลำแสงไม่ได้ในไฟต์บอส'))}catch(e){}render()}
 /* touch an enemy / press a button: start the room the old enterNode would have built, in this place's scene */
@@ -2648,8 +2655,7 @@ function exEnter(o){const run=S.run,x=run.ex,pl=PLANETS[run.pi];if(EXBUSY)return
  o.done=1;x.n++;run.room=Math.min(9,x.n-1);S.msg=null;S.rescued=null;S.armDrop=null;run.jbg=o.bg||null;run.exl=o.id;try{JRS.warp()}catch(e){}
  const mob=exMob(o)||undefined,foe=['fight','elite','gate','boss'].includes(o.t),cut=foe&&o.t!=='boss'?x.cut:'';x.cut='';if(foe)exTrans(o,x,cut);setTimeout(()=>{EXBUSY=0;if(o.t==='fight')enterRoom('fight',{mob});else if(o.t==='elite')enterRoom('elite',{mob});else if(o.t==='gate')enterRoom('fight',{lim:35,gate:1,mob});
   else if(o.t==='crew')enterRoom('ghost',{face:o.face,name:TX('ลูกเรือถูกควบคุม · ')+CARDS[o.face].n,crew:1});
-  else if(o.t==='rest'){run.o2=Math.min(run.o2max||100,run.o2+15);enterRoom('rest')}
-  else if(o.t==='boss'){run.room=9;enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre})}},o.t==='rest'?0:cut?EXCUT_MS:foe?820:280)}
+  else if(o.t==='boss'){run.room=9;enterRoom('boss',{face:pl.boss,name:TX(pl.bn),pre:pl.pre})}},cut?EXCUT_MS:foe?820:280)}
 /* fire walls (TUM 18 Dec 10:21: like the fire that burns foes in the fight): the same flame sprites as burning foes / burning Trial cells (bdSpr().fire),
    tongues rising along the whole wall; when the wall opens the fire dies down to embers */
 const EXFW=[];
@@ -2711,7 +2717,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
  const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
  const live=()=>S.screen==='cmap'&&S.run&&exOn(S.run)&&!!document.getElementById('exv')&&!JF;
  addEventListener('keydown',e=>{if(!live())return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const k=KM[e.code];if(k){EXK[k]=1;e.preventDefault();return}
-  if(e.code==='Space'&&!e.repeat){e.preventDefault();const x=S.run.ex,o=EXNEAR>=0?x.o[EXNEAR]:null;if(o&&!o.done&&['boss','rift','rest','crew'].includes(o.t)&&!(o.t==='boss'&&exLock(x)))return exEnter(o);if(EXD.cd<=0){EXD.t=.25;EXD.cd=.9;try{JRS.dash()}catch(e){}}}});
+  if(e.code==='Space'&&!e.repeat){e.preventDefault();const x=S.run.ex,o=EXNEAR>=0?x.o[EXNEAR]:null;if(o&&!o.done&&['boss','rift','crew'].includes(o.t)&&!(o.t==='boss'&&exLock(x)))return exEnter(o);if(EXD.cd<=0){EXD.t=.25;EXD.cd=.9;try{JRS.dash()}catch(e){}}}});
  addEventListener('keyup',e=>{const k=KM[e.code];if(k)EXK[k]=0});addEventListener('blur',()=>{for(const k in EXK)EXK[k]=0;EXP=null});
  document.addEventListener('pointerdown',e=>{if(!live())return;if(e.target.closest&&e.target.closest('#exslb')){e.preventDefault();exSlash();return}const f=document.getElementById('exf');if(!f||!f.contains(e.target)||e.target.closest('button,.ex-ps,.ex-ptop'))return;
   const ph=innerWidth<innerHeight*1.05||e.pointerType==='touch';if(e.pointerType!=='mouse'){const r=f.getBoundingClientRect();if(e.clientX>r.left+r.width/2){exSlash();return}}EXP={id:e.pointerId,stick:ph,t0:performance.now(),sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,dx:0,dy:0};const s=document.getElementById('exstick');if(s&&ph){s.classList.add('on');s.style.left=(e.clientX-48)+'px';s.style.top=(e.clientY-48)+'px'}});
