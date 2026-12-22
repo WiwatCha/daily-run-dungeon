@@ -86,6 +86,8 @@ produces NaN or an error, or if one draw error stops the fight loop: that froze 
 or a file is missing; prints which lines are not voiced yet). After changing `voPlay()` or story/Auto Dialog flow, run it with `--live` (phone autoplay rule:
 every voiced boss line must play with no tap). Play voice only through `voPlay()` (Web Audio); a new `<audio>` started without a tap is silent on phones.
 If you re-record a file under the same ID, bump `VOV` in `js/src/20-run.js`.
+Voice language is a separate setting from menu/subtitle language (TUM 22 Dec 2026): `VOLANG` / `VOREC` / `voFile()` in `js/i18n.js`. To add Thai/Japanese/Chinese
+voices put `audio/vo/<th|ja|zh>/<ID>.mp3` and list the ID in `VOREC`; a line not listed plays in English.
 `tools/beats/beats.py` rebuilds `js/beats.js` (music tempo map) with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
 (grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
