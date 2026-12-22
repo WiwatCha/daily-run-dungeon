@@ -1719,9 +1719,9 @@ function eHpUnder(){const s=Math.max(12.5*S,eU(13)/MCS),n=PMAX,w=Math.min(s,150*
 
 /* ---- HUD: PC column ---- */
 function hudColE(pulse,mood){const n=stars.length,mel=E.mel&&!E.mel.done?E.mel.k:null,sbs=sbState(),brkG=BRKON&&E.brkT>0,sbg=sbs==='g'||brkG,es=DUO?ES.slice().sort((a,b)=>a.sni-b.sni):[E],nE=es.length,
- keys=[['LMB',PTX(brkG?'ฟาดเลย!':mel==='hold'?'ค้าง = หนัก':sbg?'ปัดป้อง!':'ฟัน'),run&&!(P.oh>0),sbg],['RMB',PTX('ปล่อยดาว'),n>0,0],['SPACE',PTX({mash:'รัว!',hold:'ค้างแล้วปล่อย',feint:'อย่ากด!'}[mel]||'ปัดป้อง'),!!mel,0],['ค้าง RMB',PTX('อ้อมโล่'),n>0&&!!E.sh,0]].filter(k=>!kLearn(k[0])||k[3]||(k[0]==='SPACE'&&mel)),kr=Math.ceil(keys.length/2),
- rh=BRKON?156:122,eh=nE>1?58+nE*rh:BRKON?202:178,uc=!!CPR[CPID],ub=kr?kr*62-10+18:18,need=130+eh+32+220+200+(CREWL.length&&!TUT?uc?108:158:0)+ub+(TUT?(tutTx().rings?330:270)+12:TIPT?60:0)+(uc?276:0)+40,
- u=Math.max(.56,Math.min(1.34,SH/need,L.col/480)),x0=SW-L.col,fx=x0+18*u,fw=L.col-42*u,now=performance.now()/1000,F=(w,s,f)=>`${w} ${(s*u).toFixed(1)}px ${f||EC}`;KSZ=u;
+ keys0=[['LMB',PTX(brkG?'ฟาดเลย!':mel==='hold'?'ค้าง = หนัก':sbg?'ปัดป้อง!':'ฟัน'),run&&!(P.oh>0),sbg],['RMB',PTX('ปล่อยดาว'),n>0,0],['SPACE',PTX({mash:'รัว!',hold:'ค้างแล้วปล่อย',feint:'อย่ากด!'}[mel]||'ปัดป้อง'),!!mel,0],['ค้าง RMB',PTX('อ้อมโล่'),n>0&&!!E.sh,0]].filter(k=>!kLearn(k[0])||k[3]||(k[0]==='SPACE'&&mel)),
+ rh=BRKON?156:122,eh=nE>1?58+nE*rh:BRKON?202:178,uc=!!CPR[CPID],ubOf=a=>a.length?Math.ceil(a.length/2)*62-10+18:18,need0=130+eh+32+220+200+(CREWL.length&&!TUT?uc?108:158:0)+(TUT?(tutTx().rings?330:270)+12:TIPT?60:0)+(uc?276:0)+40,tight=uc&&SH/(need0+ubOf(keys0))<.56,keys=tight?[]:keys0,/* captain on a short window (720p, or two foes): no key list, or the crew faces cover the captain card */kr=Math.ceil(keys.length/2),need=need0+ubOf(keys),
+ u=Math.max(tight?.5:.56,Math.min(1.34,SH/need,L.col/480)),x0=SW-L.col,fx=x0+18*u,fw=L.col-42*u,now=performance.now()/1000,F=(w,s,f)=>`${w} ${(s*u).toFixed(1)}px ${f||EC}`;KSZ=u;
  if(hudColE.u!==u){hudColE.u=u;document.documentElement.style.setProperty('--eu',u.toFixed(3))}
  const sv=WSH.r;WSH.r=Math.max(0,sv-.04);g.save();g.lineJoin='round';if(sv>0)g.translate(Math.sin(now*95)*10*sv*u,Math.cos(now*71)*4*sv*u);
  g.fillStyle=lgrad(0,0,0,SH,[[0,'#120c22'],[1,'#0c0a18']]);g.fillRect(x0,0,L.col+20,SH);
