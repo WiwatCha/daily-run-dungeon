@@ -300,7 +300,7 @@ export function mount(host,O){
     hero.pt=[];for(let i=0;i<(low?0:phone?24:40);i++){const m=new Sprite(new SpriteMaterial({map:stT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));m.visible=false;S.add(m);hero.pt.push({m,l:1,mx:0})}
     hero.z={hi:0,ha:0,ck:'',roll:0,sq:0,bl:1,lx:null,vx:0,vy:0,sf:-1,ai:0,acc:0};
     ['fl','sl'].forEach(p=>{for(let i=0;i<8;i++){const sr='art/heroes/c37_top/'+p+i+'.webp';tex(sr);heroNm(sr)}})}
-  const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;S.add(you)}
+  const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;hero.youA=yt.userData.a;S.add(you)}
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
@@ -326,7 +326,7 @@ export function mount(host,O){
 
  /* ---- post: tilt-shift depth of field (sharp around No.37, soft near + far = the miniature HD-2D look), bloom on lava/crystal glow, grade + vignette.
     Cheap: half-res blur (2 passes) + quarter-res bloom (3 passes) + 1 composite. Off on html.low. */
- const PP={on:!low,focus:1000,rts:[]};
+ const PP={on:!low,focus:1000,zk:1/* camera pulled back = deeper sharp band, same look on screen */,rts:[]};
  if(PP.on){const pr=R.getPixelRatio();const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
   PP.main=mk(1,1);PP.h1=mk(2);PP.h2=mk(2);PP.q1=mk(4);PP.q2=mk(4);
   const oc=new OrthographicCamera(-1,1,1,-1,0,1),qs=new Scene(),quad=new Mesh(new PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
@@ -355,10 +355,14 @@ export function mount(host,O){
    /* bloom reads the half-res blurred copy, not the sharp frame: sparse taps on a thin bright sword made parallel streaks (22 Dec) */blur.uniforms.uThr.value=.86;blur.uniforms.tD.value=PP.h2.texture;blur.uniforms.uDir.value.set(2/qw,0);pass(blur,PP.q1);
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.q1.texture;blur.uniforms.uDir.value.set(0,2/qh);pass(blur,PP.q2);
    blur.uniforms.tD.value=PP.q2.texture;blur.uniforms.uDir.value.set(3.5/qw,0);pass(blur,PP.q1);blur.uniforms.tD.value=PP.q1.texture;blur.uniforms.uDir.value.set(0,3.5/qh);pass(blur,PP.q2);
-   comp.uniforms.uN.value=cam.near;comp.uniforms.uF.value=cam.far;comp.uniforms.uFoc.value=PP.focus;pass(comp,null)}}
+   comp.uniforms.uN.value=cam.near;comp.uniforms.uF.value=cam.far;comp.uniforms.uFoc.value=PP.focus;comp.uniforms.uRng.value=[320*PP.zk,900*PP.zk];pass(comp,null)}}
  /* ---- camera rig ---- */
- const CAM={yaw:0,vx:0,fov:cam.fov,pitch:phone?.78:.72,dist:phone?1300:1650,fx:0,fz:0,init:0,off:0};
- let fw=1,fh=1;const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh)};
+ const PVIEW=420;
+ const CAM={yaw:0,vx:0,fov:cam.fov,pitch:phone?.78:.72,dist:phone?1300:1650,ui:1,as:1,fx:0,fz:0,init:0,off:0};
+ let fw=1,fh=1;const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
+  /* TUM 22 Dec (IMG_3778): on a portrait phone the view was ~385 map px wide, so a foe noticed No.37 (250 px) before it was on screen. Now the camera backs off
+     until PVIEW px each side of No.37 are visible (330 px fog reveal + half a foe), whatever the screen shape. Badges and characters get part of the size back (ui / as) */
+  const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fh>fw){const base=d0*1.05,D=Math.max(base,Math.min(3300,PVIEW/(Math.tan(FOV*Math.PI/360)*cam.aspect)));CAM.dist=D;PP.zk=D/base;CAM.ui=1+(D/base-1)*.6;CAM.as=1+(D/base-1)*.2}};
  const v3=new Vector3();
  function project(mx,my,y){v3.set(wx(mx),y,wz(my)).project(cam);return[(v3.x*.5+.5)*fw,(-v3.y*.5+.5)*fh,v3.z<1]}
  function pick(sx,sy){/* screen px (field) -> map px, ray against the ground height at the hero */const nx=sx/fw*2-1,ny=-(sy/fh*2-1);const p=new Vector3(nx,ny,.5).unproject(cam).sub(cam.position).normalize();
@@ -420,7 +424,7 @@ export function mount(host,O){
   /* TUM 21 Dec: flying toward the camera looked squashed (sprite lay flat and tipped away). Now the top-down sprite spins in its own plane to the heading
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
   hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
-   const a=H.ang||0,ln=Math.sin(a)*.22;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean-hero.z.roll*2);hero.m.scale.set(1-hero.z.sq*.5,1+hero.z.sq,1)}
+   const a=H.ang||0,ln=Math.sin(a)*.22;hero.lean=(hero.lean||0)+(ln-(hero.lean||0))*Math.min(1,dt*10);hero.m.rotation.set(-Math.PI/2+(phone?.62:.58),0,-hero.lean-hero.z.roll*2);hero.m.scale.set((1-hero.z.sq*.5)*CAM.as,(1+hero.z.sq)*CAM.as,1)}
   {const tl=H.dash?210:H.mv?135:72,tw=H.dash?30:24;/* TUM 22 Dec: plumes follow the steering like the fight (sprZG): they blow against the flight (angle from the smoothed velocity),
        sit on the nozzles of the current bank pose, and get longer when climbing */
    const z=hero.z,bk=z.bank||'c',ex=-z.vx*.0018+(bk==='l'?.42:bk==='r'?-.42:0),ey=1-z.vy*.001,ja=Math.max(-1.05,Math.min(1.05,Math.atan2(ex,Math.max(.15,ey)))),lift=1+Math.max(0,-z.vy/480)*.5,
@@ -436,18 +440,18 @@ export function mount(host,O){
   hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);heroLight.intensity=low?0:(H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3))*LI;
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
-  hero.you.visible=!!H.you;hero.you.position.set(wx(H.x),alt+100+Math.sin(T*6)*5,wz(H.y)+20);
+  hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
   /* actors */const seenIds={};
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
-   if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.m.scale.set(a.w,a.w*ar,1);a.hh=a.w*ar})}
-    const hh=a.hh||a.w,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.x=Math.abs(a.m.scale.x)*(o.fl?-1:1);
+   if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
+    const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
     if(a.bd){const k=o.al?'alert':o.sl&&o.ic?'sk'+o.ic:o.seal?'lock':'';a.bd.visible=!!k&&vis;if(k&&a.bk!==k){a.bk=k;a.bd.material.map=k==='alert'?icon('alert'):k==='lock'?icon('lock'):skTex(o.ic);a.bd.material.needsUpdate=true}
-     a.bd.position.set(0,hh+30+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
+     a.bd.scale.set(52*CAM.ui,52*CAM.ui,1);a.bd.position.set(0,hh+4+26*CAM.ui+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
     }
    if(a.s){a.s.visible=!o.done;a.g.position.set(wx(o.x),gy+46+Math.sin(T*2+o.id*1.7)*8,wz(o.y));a.s.rotation.y=T*.6+o.id;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.scale.setScalar(.85+.15*Math.sin(T*2+o.id*1.7))}
-   if(o.t==='rest'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.position.y=110+Math.sin(T*2)*5;a.ic.material.opacity=o.done?.35:1;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.fl.forEach((f,i)=>{const k=o.done?.3:1;f.scale.set(22*k,(40+Math.sin(T*9+i*2)*8)*k,1)})}}
-   if(o.t==='crew'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.position.y=150+Math.sin(T*2)*5;a.ic.visible=!o.done;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.door.rotation.y=o.done?-1.9:0}a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
+   if(o.t==='rest'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.scale.set(64*CAM.ui,64*CAM.ui,1);a.ic.position.y=110+Math.sin(T*2)*5;a.ic.material.opacity=o.done?.35:1;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.fl.forEach((f,i)=>{const k=o.done?.3:1;f.scale.set(22*k,(40+Math.sin(T*9+i*2)*8)*k,1)})}}
+   if(o.t==='crew'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.scale.set(64*CAM.ui,64*CAM.ui,1);a.ic.position.y=150+Math.sin(T*2)*5;a.ic.visible=!o.done;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.door.rotation.y=o.done?-1.9:0}a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
    if(o.t==='chest'&&a.mdl){a.mdl.visible=!o.done&&vis;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.visible=a.mdl.visible}
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}
@@ -460,12 +464,12 @@ export function mount(host,O){
   stepSmoke(dt);seaT.offset.set(T*.004,T*.0025);
   /* embers drift up around the hero */if(NE){const p=eg.attributes.position;for(let i=0;i<NE;i++){let y=p.getY(i)+ev[i]*dt;if(y>420)y=0;p.setY(i,y)}p.needsUpdate=true;embers.position.set(wx(H.x),hy,wz(H.y))}
   /* camera: follow with lag, small yaw from sideways speed, FOV kick on dash; phone keeps the hero in the band between the top bar and the bottom sheet */
-  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?380:330,ez=fh>fw?380:430;
+  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?380:210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(tx-CAM.fx)*k;CAM.fz+=(tz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
   CAM.yaw+=(Math.max(-.16,Math.min(.16,-CAM.vx*.0009))-CAM.yaw)*Math.min(1,dt*2.5);
   const fovT=FOV+(H.dash?5:0);cam.fov+=(fovT-cam.fov)*Math.min(1,dt*6);
-  const D=CAM.dist*(fh>fw?1.05:1),pt=CAM.pitch;cam.position.set(CAM.fx+Math.sin(CAM.yaw)*Math.cos(pt)*D,hy+Math.sin(pt)*D,CAM.fz+Math.cos(CAM.yaw)*Math.cos(pt)*D);
+  const D=CAM.dist,pt=CAM.pitch;cam.position.set(CAM.fx+Math.sin(CAM.yaw)*Math.cos(pt)*D,hy+Math.sin(pt)*D,CAM.fz+Math.cos(CAM.yaw)*Math.cos(pt)*D);
   cam.up.set(Math.sin(-CAM.yaw*.25),1,0);cam.lookAt(CAM.fx,hy+20,CAM.fz);
   if(st.safe&&fh>0){const c=(st.safe[0]+st.safe[1])/2,off=(fh*.5-c);CAM.off+=(off-CAM.off)*Math.min(1,dt>0?dt*8:1);cam.setViewOffset(fw,fh,0,CAM.off,fw,fh)}else cam.clearViewOffset();
   cam.updateProjectionMatrix();
