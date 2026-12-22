@@ -270,6 +270,41 @@ html:has(#ov.ei:not([hidden])) #hb{display:none}
 #ov.ei .ei-sc{padding:2px 8px 8px 2px}
 #ov.ei .ei-l,#ov.ei .ei-r{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#6b4fa0 transparent}#ov.ei .ei-r .ei-go{position:sticky;bottom:0;flex:none;z-index:2}#ov.ei .ec,#ov.ei .st,#ov.ei .mg,#ov.ei .mp{flex:none}
 @media (max-height:460px){#ov.ei h2{font-size:22px}#ov.ei .st{padding:5px 8px;border-width:3px;box-shadow:4px 4px 0 #3d4a8f}#ov.ei .ei-sts{gap:7px}#ov.ei .sn{width:28px}#ov.ei .st b{font-size:15px}#ov.ei .ec{border-width:3px;box-shadow:5px 5px 0 #8c2a44}#ov.ei .ec-im{width:58px}#ov.ei .ec-h b{font-size:18px}#ov.ei .ei-go{height:50px;font-size:26px}#ov.ei .mg,#ov.ei .mp{padding:6px 10px;border-width:3px}}
+/* TUM 22 Dec: PC arena layout = the intro and the pause menu live in the SAME right column as the fight HUD (L.col); the arena on the left stays clear. .d1-.d7 = steps that save height when the column is short (eiFit / pzFit) */
+#ov.ei.col>div{grid-template-columns:1fr var(--cw)}
+#ov.ei.col .ei-r{overflow:hidden;gap:0;padding:clamp(12px,2vh,24px) clamp(14px,1.1vw,24px) clamp(16px,2.2vh,26px);box-shadow:inset 3px 0 0 #0b0716}
+#ov.ei .ei-sc2{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(12px,1.7vh,20px);overflow-y:auto;overflow-x:hidden;padding:2px 10px 14px 3px;scrollbar-width:thin;scrollbar-color:#6b4fa0 transparent}
+#ov.ei.col .ei-sc2>*{flex:none}#ov.ei.col .ei-sc2>.ei-fill{flex:1 0 0;min-height:0}
+#ov.ei.col .ei-stg{position:static;align-self:flex-start}
+#ov.ei.col h2{font-size:clamp(28px,4.2vh,48px)}#ov.ei.col h2.s2{font-size:clamp(20px,2.7vh,30px);margin-top:4px}
+#ov.ei.col .ei-go,#ov.ei.col .ei-r>.mg,#ov.ei.col .ei-r>.mp{margin:12px 10px 0 3px;width:auto}#ov.ei.col .ei-r .ei-go{position:static;margin-top:18px}#ov.ei.col.d2 .ei-r>.mg,#ov.ei.col.d2 .ei-r>.mp{padding:6px 12px;margin-top:8px}
+#ov.ei.col .ec-h b{white-space:normal;overflow:visible;line-height:1.3}
+#ov.ei.col .ec-l{display:flex;align-items:center;gap:10px}
+#ov.ei .ec-ml{display:flex;flex-direction:column;gap:6px}
+#ov.ei.col .ec-ml .ec-m span{min-width:clamp(76px,8.4vh,96px)}
+#ov.ei.col .mp{flex-wrap:nowrap}#ov.ei.col .mp::before{white-space:nowrap}#ov.ei.col .mp b{flex:0 1 26px;min-width:0}
+#ov.ei.col.d1 .ei-nv{display:none}
+#ov.ei.col.d2 .ei-sc2{gap:10px}#ov.ei.col.d2 .st{padding:5px 10px}#ov.ei.col.d2 .ec{padding:8px 10px}#ov.ei.col.d2 .ec-im{width:clamp(56px,8vh,90px)}#ov.ei.col.d2 h2{font-size:clamp(24px,3.2vh,38px)}
+#ov.ei.col.d4 .ec-ml{flex-flow:row wrap}#ov.ei.col.d4 .ec-ml em{display:none}#ov.ei.col.d4 .ec-ml .ec-m span{min-width:0}
+#ov.ei.col.d3 .st small{display:none}#ov.ei.col.d3 .tc i{aspect-ratio:1.5}
+#ov.ei.col.d5 .ei-sts,#ov.ei.col.d5 h2.s2{display:none}
+#ov.ei.col.d6 .ei-team{display:none}
+#ov.ei.col.d7 .ew-b{font-size:clamp(13px,1.45vh,16px);line-height:1.4}#ov.ei.col.d7 .ew-h{font-size:20px}#ov.ei.col.d7 .ec-h b{font-size:clamp(18px,2.2vh,24px)}#ov.ei.col.d7 .ei-sc2{gap:8px}#ov.ei.col.d7 .ec:not(.ec-w){padding:6px 9px}
+#ov.ei.col.big .ec:not(.ec-w){flex-direction:column}#ov.ei.col.big .ec-im{width:auto;height:clamp(120px,22vh,250px);aspect-ratio:auto;background-size:contain}
+#pzp.col .pzh{margin:0 0 10px}#pzp.col .pzh b{font-size:clamp(34px,4.6vh,50px)}
+#pzp.col>.in{padding:2px 12px 14px 3px}
+#pzp.col .pzc{display:grid;grid-template-columns:46% 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:16px;padding:10px;margin-bottom:18px}
+#pzp.col .pzc .pzim{grid-row:1/5;height:var(--ph,200px)}
+#pzp.col .pzc .pzhp{grid-row:2;grid-column:2;flex-wrap:wrap;margin:0 0 10px;gap:4px 10px}#pzp.col .pzc .pzhp b{font-size:28px}#pzp.col .pzc .pzhp small{font-size:15px}#pzp.col .pzc .pzhp span{flex-basis:100%;margin:0;font-size:46px}
+#pzp.col .pzpip{grid-row:3;grid-column:2;margin:0;gap:4px}
+#pzp.col .pzbt.main{height:clamp(58px,7vh,76px);font-size:clamp(26px,3.2vh,34px)}#pzp.col .pzbt{height:clamp(46px,5.2vh,56px);font-size:19px}
+#pzp.col .pznote:empty{display:none}#pzp.col .pznv{margin:20px 0 0}
+#pzp.col .pzd h3{font-size:clamp(20px,2.6vh,28px);margin-bottom:8px}#pzp.col .pzd h3.r{margin-top:20px}#pzp.col .pzd li{font-size:clamp(14px,1.75vh,19px)}#pzp.col .pzd li b{font-size:clamp(12px,1.45vh,15px)}#pzp.col .pzk{padding:12px 14px}
+#pzp.col .pzr{grid-template-columns:7.6em 1fr 46px;margin:0 0 18px;font-size:clamp(17px,2vh,21px)}#pzp.col .pzr output{font-size:clamp(17px,2vh,21px)}
+#pzp.col .pzr2{grid-template-columns:1fr!important;gap:14px!important;margin:0 0 20px}#pzp.col .pzr2>div{flex-direction:row;align-items:center;margin:0;font:600 clamp(17px,2vh,21px)/1.3 'Kanit',sans-serif}#pzp.col .pzr2>div>span:first-child{flex:1}#pzp.col .pzr2 .pzt{flex:0 0 46%;gap:10px}#pzp.col .pzr2 .pzt button{height:clamp(38px,4.6vh,48px);font-size:clamp(15px,1.8vh,19px)}#pzp.col .pzfx{grid-column:1;margin:4px 0 0;font-size:clamp(13px,1.5vh,16px);line-height:1.5;opacity:.9}
+#pzp.col.d1 .pznv{display:none}
+#pzp.col.d2 #pzm{gap:10px 12px}#pzp.col.d2 .pzc{margin-bottom:14px}#pzp.col.d2 .pzd{margin-top:14px}#pzp.col.d2 .pzd ul{gap:5px}#pzp.col.d2 .pzk{padding:8px 11px}#pzp.col.d2 .pzd h3{font-size:19px;margin-bottom:5px}#pzp.col.d2 .pzd h3.r{margin-top:14px}#pzp.col.d2 .pzd li{font-size:14px;column-gap:10px}#pzp.col.d2 .pzc .pzhp{margin-bottom:6px}#pzp.col.d2 .pzc .pzhp span{font-size:34px}#pzp.col.d2 .pzpip i{height:14px;border-width:2px}
+/* phone landscape: the stage label would sit on the foe */@media (max-height:460px){#ov.ei .ei-c .ei-stg{display:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="gv" style="position:fixed;left:50%;top:14px;transform:translateX(-50%);height:40px;padding:0 18px;border:1px solid #a77bff;background:rgba(40,20,70,.7);color:#e6d6ff;font:600 15px Kanit,sans-serif;cursor:pointer">แรงดึงดาว: เปิด (G)</button>
@@ -285,7 +320,7 @@ html:has(#ov.ei:not([hidden])) #hb{display:none}
 <div id="ov"><div>
 <h1 id="ot">วงดาวสะสม</h1>
 <p id="op">ปัดป้องกระสุนศัตรู กระสุนจะกลายเป็น<span class="k">ดาว</span>วนรอบตัว<br>ยิ่งเก็บเยอะ ปล่อยแล้วยิ่งแรง แต่วงใหญ่ขึ้น โดนง่ายขึ้น<br>โดนตี = ดาวแตก รีบเก็บดาวเงินคืนก่อนวงหมด<br><span style="color:#c58bff">ดาวมีแรงดึง ยิ่งเก็บเยอะ กระสุนยิ่งเลี้ยวเข้าหาตัว</span><br class="vn"><span class="vn" style="color:#ff9cf0">v6: <b>เข้าไปในวงชมพูรอบศัตรู แล้วแตะ = ฟันดาบใส่ศัตรูตรงๆ</b> (10 + 1.5×ดาวที่ถือ, ศัตรูมึน ×2) · ฟัน 6 ครั้งติด = ดาบร้อนล็อก 1.4 วิ · อยู่ในวงนาน ศัตรูจะสวน (ปัดป้อง PERFECT = มึน)</span><br class="vn vo"><span class="vn vo" style="color:#bff9ff">v5: <b>วงฟ้ารอบตัว = ขอบเขตที่โดนได้</b> (ไม่มีดาว = จุดเล็ก, ถือดาว = วงประ ใหญ่ตามจำนวนดาว) · ตัวละครมุมบนฟันดาบลำแสงหมุนรอบตัว · ไอพ่นพ่นตามทิศที่ขยับ</span><br class="vn vo"><span class="vn vo" style="color:#7ff3ff">v4: ฉากดวลบนดาวอิกนิส · ศัตรูฟันเป็นคอมโบ (PERFECT ครบ = ENCORE +3★) · คลิกขวาค้าง/ลากนิ้วขวา = วาดทางดาว อ้อมโล่ ผ่านดาวราศีรอบศัตรู = คริ</span><br class="vn vo"><span class="vn vo" style="color:#ffd76a">v2: ศัตรูจริง · กระสุน 4 แบบ · ศัตรูพุ่งมาฟัน (ปัดป้อง PERFECT +5★) · เก็บครบ 9 ดวง = ราศีเมษ SUPERNOVA</span></p>
-<p style="font-size:15px;opacity:.75">ศัตรูยิงตามบีตของเพลงจริง (บีตแมปเดียวกับในเกม) · เลือกเพลงได้<br>PC: เมาส์ = ขยับ · คลิกซ้าย = ฟัน · คลิกขวา/R = ปล่อยดาว · Space = ปัดป้องศัตรูที่พุ่งมา<br>มือถือ: นิ้วซ้าย ลากตรงไหนก็ได้ครึ่งจอซ้าย = ขยับ<br>นิ้วขวา แตะตรงไหนก็ได้ครึ่งจอขวา = ฟัน · ปัดนิ้วไปทางศัตรู = ปล่อยดาว · ปุ่ม ปัดป้อง! = ปัดป้องศัตรูที่พุ่งมา</p>
+<p id="dmp" style="font-size:15px;opacity:.75">ศัตรูยิงตามบีตของเพลงจริง (บีตแมปเดียวกับในเกม) · เลือกเพลงได้<br>PC: เมาส์ = ขยับ · คลิกซ้าย = ฟัน · คลิกขวา/R = ปล่อยดาว · Space = ปัดป้องศัตรูที่พุ่งมา<br>มือถือ: นิ้วซ้าย ลากตรงไหนก็ได้ครึ่งจอซ้าย = ขยับ<br>นิ้วขวา แตะตรงไหนก็ได้ครึ่งจอขวา = ฟัน · ปัดนิ้วไปทางศัตรู = ปล่อยดาว · ปุ่ม ปัดป้อง! = ปัดป้องศัตรูที่พุ่งมา</p>
 <div id="sp" style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="song" data-s="ignis">อิกนิส ไฟต์ (152)</button><button class="song on" data-s="voltage">Voltage Surge (172)</button><button class="song" data-s="final">The Last Final Movement (152)</button></div>
 <a id="camp" href="../ignis-run/" style="display:block;margin:12px auto 0;width:max-content;padding:12px 22px;background:linear-gradient(135deg,#ffd76a,#ffab1f);color:#1a1200;font:700 18px Kanit;text-decoration:none;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)">▶ ใหม่! เล่นดาวอิกนิสครบรอบ (เนื้อเรื่อง + Warp + บอส)</a><button id="go">เริ่มเล่น</button>
 </div></div>
@@ -300,7 +335,7 @@ const cv=document.getElementById('c'),g0=cv.getContext('2d'),ov=document.getElem
 let W,H,S,dpr;
 let SW,SH,L={fx:0,fy:0,k:1,fw:600,fh:800,land:true};const FW=600,FH=800,TB=64;
 let g=g0;/* g = the canvas being drawn; hudWide may draw into the see-through HUD layer (arena mode) */
-/* wing edges for the enemy intro + pause screens: arena layout = a left wing over the arena's left part (paused/not started) and the HUD column as the right wing */function WGL(){return L.col?Math.max(L.fx,Math.min(560,Math.max(420,Math.round((SW-L.col)*.38)))):L.fx}function WGR(){return L.col?SW-L.col:L.fx+L.fw}
+/* left edge of the right wing for the enemy intro + pause screens: arena layout = the HUD column (everything goes in there, TUM 22 Dec), old layout = right of the field */function WGR(){return L.col?SW-L.col:L.fx+L.fw}
 /* ?arena=0 (kept per tab) = old PC layout (two HUD wings, middle strip arena) */function ARQ(){if(ARQ.v!=null)return ARQ.v;const qs=new URLSearchParams(location.search);let v=qs.get('arena');try{if(v==null&&parent!==window)v=new URLSearchParams(parent.location.search).get('arena')}catch(e){}try{if(v!=null)sessionStorage.setItem('arena',v);else v=sessionStorage.getItem('arena')}catch(e){}return ARQ.v=(v!=='0')}
 /* echo look (hudColE etc. below), on by default since TUM 22 Dec; ?echo=0 (kept per tab) = the look before it */function EKQ(){if(EKQ.v!=null)return EKQ.v;const qs=new URLSearchParams(location.search);let v=qs.get('echo');try{if(v==null&&parent!==window)v=new URLSearchParams(parent.location.search).get('echo')}catch(e){}try{if(v!=null)sessionStorage.setItem('echo',v);else v=sessionStorage.getItem('echo')}catch(e){}return EKQ.v=(v!=='0')}const EKO=EKQ();
 if(EKO){document.documentElement.classList.add('eko');const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap';document.head.appendChild(l)}
@@ -2001,11 +2036,15 @@ function eiFoes(){const L0={id:LV.foe==='hero'?(CPID||'hero'):LV.foe,nm:PTX(QS.g
 function eiMoves(f){const o=[[PTX('ยิงกระสุน'),PTX(DV('ฟัน ตอนใกล้ตัว = ★','กดปุ่ม ฟัน ตอนใกล้ตัว = ★')),'s'],[PTX('พุ่งฟัน'),PTX('ปัดป้องตอนวงถึงทอง = มึน'),'l']];
  if(LV.elite)o.push([PTX('โล่หน้า'),PTX('วาดทางดาวอ้อมไปด้านหลัง'),'x']);if(LV.boss)o.push([PTX('ร่างสอง'),PTX('เลือดต่ำกว่าครึ่ง = ท่าแรงขึ้น'),'x']);
  for(const k of mvList(f.id,LV.boss,LV.elite))if(MVN[k])o.push([MVN[k][0],MVN[k][1],'x']);return o}
+/* right column: save height step by step until everything fits (no NOVA > tighter > steps without small text > moves as chips > no steps > no team > small rules), last resort = scroll, or use a big enemy picture when there is room */
+function eiFit(){const b=ov.querySelector('.ei-sc2');if(!b)return;const over=()=>b.scrollHeight>b.clientHeight+1,c=ov.classList;c.add('big');if(!over())return;c.remove('big');const D=['d1','d2','d3','d4','d5','d6','d7'];let n=0;while(n<7&&over())c.add(D[n++]);/* give back what turned out to fit */if(!over())for(let i=n-2;i>=0;i--){c.remove(D[i]);if(over())c.add(D[i])}}
 function eiBuild(){const box=ov.firstElementChild,ov0=box.dataset.ei0||(box.dataset.ei0='1',box.innerHTML),tmp=document.createElement('div');tmp.innerHTML=ov0;
  const pick=s=>{const e=tmp.querySelector(s);return e?e.outerHTML:''},hint=((tmp.querySelector('#op .mh')||{}).innerHTML||'').replace(/^(\s*<br\s*\/?>)+/,''),rules=[...tmp.querySelectorAll('#op .mr')].map(e=>e.outerHTML).join(''),gate=pick('#op .mg'),pips=pick('#op .mp');
  const wide=wideOn()||L.land,fo=eiFoes(),E2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),cls=PTX(LV.boss?'บอส':LV.elite?'หัวหน้า':'ปกติ'),STG=String(STG_T||'').replace(/\s*·\s*(NORMAL|ELITE|BOSS)\s*$/,'');
  const sig=SIGK&&MVN[SIGK]?`<p class="ei-sig"><b>${PTX('ท่าประจำดาว')} · ${MVN[SIGK][0]}</b> ${MVN[SIGK][1]}</p>`:'';
  const card=(f,i,sm)=>`<div class="ec" style="--c:${f.col}">${f.img?`<i class="ec-im" style="background-image:url('${f.img}')"></i>`:''}<div class="ec-t"><div class="ec-h"><b style="color:${f.col}">${DUO?DSN[i]+' ':''}${E2(f.nm)}</b><span class="ec-tag">${cls}</span></div><div class="ec-hp">HP ${f.hp}</div>${sm?`<div class="ec-ms">${eiMoves(f).map(m=>`<span class="k${m[2]}" title="${E2(m[1])}">${E2(m[0])}</span>`).join('')}</div>`:eiMoves(f).map(m=>`<div class="ec-m"><span class="k${m[2]}">${E2(m[0])}</span><em>${E2(m[1])}</em></div>`).join('')}</div></div>`;
+ /* right column (PC arena): the name keeps its own full row (never cut), class tag next to HP */
+ const cardC=(f,i,sm)=>`<div class="ec" style="--c:${f.col}">${f.img?`<i class="ec-im" style="background-image:url('${f.img}')"></i>`:''}<div class="ec-t"><div class="ec-h"><b>${DUO?DSN[i]+' ':''}${E2(f.nm)}</b></div><div class="ec-l"><span class="ec-hp">HP ${f.hp}</span><span class="ec-tag">${cls}</span></div>${sm?`<div class="ec-ms">${eiMoves(f).map(m=>`<span class="k${m[2]}" title="${E2(m[1])}">${E2(m[0])}</span>`).join('')}</div>`:`<div class="ec-ml">${eiMoves(f).map(m=>`<div class="ec-m"><span class="k${m[2]}" title="${E2(m[1])}">${E2(m[0])}</span><em>${E2(m[1])}</em></div>`).join('')}</div>`}</div></div>`;
  const team=[...(CPR[CPID]?[{im:CPIM.src,n:CPT[1]||CPID,s:PTX('กัปตัน · ULT'),c:URC()}]:[]),...CREWL.map(c=>({im:CRIM[c.id]&&CRIM[c.id].src||'',n:c.n,s:(SKD[c.k]||['',''])[1]+' '+PTX((SKD[c.k]||[''])[0]),c:SQC[c.q]||'#38f2ff'}))];
  const teamH=team.length?`<div class="ei-team"><div class="ei-th"><b>${PTX('ทีมที่ออกรบ')}</b>${CPR[CPID]?`<span>${PTX('ท่าไม้ตาย:')} ${E2(PTX(CPS[CPID][0]))}</span>`:''}</div><div class="ei-tc">${team.map(t=>`<div class="tc" style="--c:${t.c}"><i style="background-image:url('${t.im}')"></i><b>${E2(t.n)}</b><small>${E2(t.s)}</small></div>`).join('')}</div></div>`:'';
  const steps=[[PTX('ฟันกระสุน สะสมดาว'),PTX(DV('คลิกซ้าย ตอนใกล้ตัว · ครบ {n} ดวง = SUPERNOVA','กดปุ่ม ฟัน ตอนใกล้ตัว · ครบ {n} ดวง = SUPERNOVA')).replace('{n}',SNN)],[PTX('ปัดป้องท่าพุ่ง → มึน'),PTX(DV('กด SPACE ตอนวงถึงทอง = PERFECT','กดปุ่ม ฟัน ตอนวงถึงทอง = PERFECT'))],[PTX('ปล่อยดาว + ท่าไม้ตาย'),PTX(DV('คลิกขวา / R ปล่อยดาว','ปัดนิ้วขวา ปล่อยดาว'))+(CPR[CPID]?' · '+PTX(DV('Q ท่าไม้ตาย','แตะการ์ดกัปตัน ท่าไม้ตาย')):'')]];
@@ -2016,14 +2055,21 @@ function eiBuild(){const box=ov.firstElementChild,ov0=box.dataset.ei0||(box.data
  ov.classList.add('ei');ov.classList.toggle('pt',!wide);
  /* TUM 16 Dec (2-Sec Retry): main sends ei=s when every enemy here was met before = short intro: compact enemy cards + this stage's rules + start, no tactics/team */
  const EIS=QS.get('ei')==='s';ov.classList.toggle('eis',EIS);
+ /* TUM 22 Dec: same place as the fight HUD: foe on top, No.37 below, start button at the bottom of the right column; nothing on the left */
+ const COL=wideOn()&&!!L.col;ov.classList.toggle('col',COL);ov.classList.remove('d1','d2','d3','d4','d5','d6','d7','big');
+ if(COL){box.style.setProperty('--cw',L.col+'px');const h2=EIS?PTX('เจออีกแล้ว!'):DUO&&fo.length>1?PTX('เจอศัตรู {n} ตัว!').replace('{n}',fo.length):PTX(LV.boss?'บอสของดาวนี้!':LV.elite?'เจอหัวหน้าศัตรู!':'เจอศัตรู!');
+  const rulesC=sig&&(hint+rules).includes(MVN[SIGK][0])?rulesH.replace(sig,''):rulesH;/* the planet move is not told twice */
+  box.innerHTML=`${hid}<section class="ei-c"><div class="ei-vs">VS</div></section>
+  <section class="ei-r"><div class="ei-sc2">${STG?`<p class="ei-stg">${E2(STG)}</p>`:''}<h2>${h2}</h2>${fo.map((f,i)=>cardC(f,i,EIS)).join('')}${rulesC}${EIS?'':`<h2 class="s2">${PTX('3 จังหวะชนะไว')}</h2>${stepsH}${teamH}`}<div class="ei-fill"></div>${nova}</div>${gate}${pips}${goB}</section>`;/* time gate + HP + start never scroll away */
+  eiFit();const go=document.getElementById('go');if(window.__eiGo)go.onclick=window.__eiGo;return}
  if(EIS){const k2='';
-  if(wide){box.style.setProperty('--fx',WGL()+'px');box.style.setProperty('--fw',(WGR()-WGL())+'px');
+  if(wide){box.style.setProperty('--fx',L.fx+'px');box.style.setProperty('--fw',(WGR()-L.fx)+'px');
    box.innerHTML=`${hid}<section class="ei-l">${k2}<h2>${PTX('เจออีกแล้ว!')}</h2>${fo.map((f,i)=>card(f,i,1)).join('')}<div class="ei-fill"></div>${rulesH}</section>
    <section class="ei-c">${STG?`<p class="ei-stg">${E2(STG)}</p>`:''}<div class="ei-vs">VS</div><p class="ei-rd">${PTX('No.37 พร้อม!')}</p></section>
    <section class="ei-r"><h2>${PTX('ลุยอีกรอบ')}</h2>${gate}${pips}<div class="ei-fill"></div>${goB}</section>`}
   else{box.innerHTML=`${hid}<section class="ei-s"><div class="ei-sc">${STG?`<p class="ei-stg">${E2(STG)}</p>`:''}${fo.map((f,i)=>card(f,i,1)).join('')}${rulesH}${gate}${pips}</div>${goB}</section>`;box.firstElementChild.nextElementSibling.nextElementSibling.style.maxHeight=Math.round(SH-(L.fy+L.fh*.45))+'px'}
   const go=document.getElementById('go');if(window.__eiGo)go.onclick=window.__eiGo;return}
- if(wide){box.style.setProperty('--fx',WGL()+'px');box.style.setProperty('--fw',(WGR()-WGL())+'px');
+ if(wide){box.style.setProperty('--fx',L.fx+'px');box.style.setProperty('--fw',(WGR()-L.fx)+'px');
   box.innerHTML=`${hid}<section class="ei-l"><h2>${DUO&&fo.length>1?PTX('เจอศัตรู {n} ตัว!').replace('{n}',fo.length):PTX(LV.boss?'บอสของดาวนี้!':LV.elite?'เจอหัวหน้าศัตรู!':'เจอศัตรู!')}</h2>${fo.map((f,i)=>card(f,i,L.land&&!wideOn())).join('')}${rulesH}<div class="ei-fill"></div>${wideOn()?nova:''}</section>
   <section class="ei-c">${STG?`<p class="ei-stg">${E2(STG)}</p>`:''}<div class="ei-vs">VS</div><p class="ei-rd">${PTX('No.37 พร้อม!')}</p></section>
   <section class="ei-r"><h2>${PTX('3 จังหวะชนะไว')}</h2>${stepsH}${teamH}${gate}${pips}<div class="ei-fill"></div>${goB}</section>`}
@@ -2062,8 +2108,12 @@ function pzFill(){const im=pzEl('pzim');if(!im.src)im.src=(GH?'../../art/heroes/
  const hp=Math.max(0,Math.ceil(P.hp)),lo=hp/PMAX<=.25;pzEl('pzhn').innerHTML=hp+' <i>/ '+PMAX+'</i>';pzEl('pzhn').classList.toggle('lo',lo);const pp=pzEl('pzpp');pp.classList.toggle('lo',lo);pp.innerHTML=Array.from({length:PMAX},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('');
  const fs=[...FSN].map(k=>FTX[k]).filter(Boolean),f=fs[fs.length-1];pzEl('pznt').textContent=f?f[0]+': '+f[1]:PTX(TCH?'กดปุ่ม ฟัน ตอนกระสุนใกล้ตัว ได้ดาวนะ!':'ฟันกระสุนตอนใกล้ตัว ได้ดาวนะ!')}
 const pzi=document.getElementById('pzi');
-function pzInfoShow(on){const old=pzp.querySelector('.pzd');if(old)old.remove();pzi.hidden=true;if(!on)return;
- if(L.land){const r0=WGR()+(wideOn()?32:16),st=pzi.style;st.left=r0+'px';st.right=(wideOn()?28:12)+'px';const tp=wideOn()?30:14;st.top=tp+'px';st.bottom='auto';st.maxHeight=(SH-tp-16)+'px';pzi.classList.toggle('nw',SW-r0-(wideOn()?28:12)<380);pzi.firstChild.innerHTML=pzInfo();pzi.hidden=false}
+/* right column: portrait as tall as the free space allows (110-300 px), then drop NOVA, then tighter; a long move list scrolls */
+function pzFit(){if(!pzp.classList.contains('col'))return;const b=pzp.querySelector('.in'),c=pzp.classList,ph=v=>pzp.style.setProperty('--ph',v+'px');c.remove('d1','d2');const over=()=>b.scrollHeight>b.clientHeight+1;
+ ph(110);if(over())c.add('d1');if(over())c.add('d2');let v=110;while(v<300){ph(v+10);if(over())break;v+=10}ph(v)}
+function pzInfoShow(on){const old=pzp.querySelector('.pzd');if(old)old.remove();pzi.hidden=true;if(!on){if(L.col)pzFit();return}
+ if(L.col&&wideOn()){pzm.parentNode.insertAdjacentHTML('beforeend',pzInfo());pzFit()}
+ else if(L.land){const r0=WGR()+(wideOn()?32:16),st=pzi.style;st.left=r0+'px';st.right=(wideOn()?28:12)+'px';const tp=wideOn()?30:14;st.top=tp+'px';st.bottom='auto';st.maxHeight=(SH-tp-16)+'px';pzi.classList.toggle('nw',SW-r0-(wideOn()?28:12)<380);pzi.firstChild.innerHTML=pzInfo();pzi.hidden=false}
  else pzm.insertAdjacentHTML('beforeend',pzInfo())}
 /* B: 3-2-1 before play goes on (the veil turns see-through, input stays blocked) */
 let RSM=0;const RSD=1.5;
@@ -2077,10 +2127,11 @@ pzEl('ovm').oninput=e=>{OPT.m=+e.target.value;VOL=OPT.m/100;auV();optShow();optS
 pzEl('ovs').oninput=e=>{OPT.s=+e.target.value;SV=OPT.s/100;optShow();optSave()};
 pzEl('ovs').onchange=()=>{const a=PZ;if(a&&AC&&AC.resume)AC.resume();sfx('pf',.8)||tone(880,.08,'sine',.06);if(a&&AC&&AC.suspend)setTimeout(()=>{if(PZ)AC.suspend()},250)};
 pzEl('osh1').onclick=()=>{OPT.sh=1;SHK=1;optShow();optSave()};pzEl('osh0').onclick=()=>{OPT.sh=0;SHK=0;optShow();optSave()};pzEl('opf1').onclick=()=>{OPT.pf=1;optShow();optSave()};pzEl('opf0').onclick=()=>{OPT.pf=0;optShow();optSave()};/* TUM 18 Dec: visual effects (pfx.js) on/off for low-spec machines *//* TUM 21 Dec: own switch for the normal-map light (lit.js) */pzEl('olt1').onclick=()=>{OPT.lt=1;LIT.enable(1);optShow();optSave()};pzEl('olt0').onclick=()=>{OPT.lt=0;LIT.enable(0);optShow();optSave()};/* TUM 22 Dec: echo copies of No.37 (and the red ones of a hit foe) on/off */pzEl('oec1').onclick=()=>{OPT.ec=1;optShow();optSave()};pzEl('oec0').onclick=()=>{OPT.ec=0;optShow();optSave()};pzEl('ofx1').onclick=()=>{OPT.fx=1;PFX.enable(1);optShow();optSave()};pzEl('ofx0').onclick=()=>{OPT.fx=0;PFX.enable(0);optShow();optSave()};/* TUM 16 Dec: PERFECT parry big effect on/off */
-function pzPlace(){/* outside the field: landscape = left wing (PC: full height, big No.37 card), portrait = strip under the field. The veil paints the wings purple and only dims the field */
- const st=pzp.style,wd=L.land&&wideOn(),vs=pzv.style;pzp.classList.toggle('cm',!wd);pzp.classList.remove('xs');
- if(L.land){vs.setProperty('--fx',WGL()+'px');vs.setProperty('--fx2',WGR()+'px');pzv.classList.add('fl')}else{vs.setProperty('--fx','0px');vs.setProperty('--fx2','100vw');vs.setProperty('--fy',L.fy+'px');vs.setProperty('--fy2',(L.fy+L.fh)+'px');pzv.classList.remove('fl')}pzv.classList.toggle('pt',!L.land);
- if(wd){const w=Math.max(300,Math.min(470,WGL()-56));st.left='28px';st.right='auto';st.width=w+'px';st.top='30px';st.bottom='auto';st.maxHeight=(SH-48)+'px';st.height='auto';st.setProperty('--ph',Math.round(Math.max(150,Math.min(w*.84,SH-600)))+'px')}
+function pzPlace(){/* outside the field: PC arena = the HUD column on the right (menu, No.37, controls, enemy moves in one place), landscape = left wing, portrait = strip under the field. The veil paints the wings purple and only dims the field */
+ const st=pzp.style,wd=L.land&&wideOn(),vs=pzv.style;pzp.classList.toggle('cm',!wd);pzp.classList.remove('xs','d1','d2');pzp.classList.toggle('col',wd&&!!L.col);
+ if(L.land){vs.setProperty('--fx',(L.col?0:L.fx)+'px');vs.setProperty('--fx2',WGR()+'px');pzv.classList.add('fl')}else{vs.setProperty('--fx','0px');vs.setProperty('--fx2','100vw');vs.setProperty('--fy',L.fy+'px');vs.setProperty('--fy2',(L.fy+L.fh)+'px');pzv.classList.remove('fl')}pzv.classList.toggle('pt',!L.land);
+ if(wd&&L.col){st.left=(WGR()+20)+'px';st.right='12px';st.width='auto';st.top='20px';st.bottom='16px';st.maxHeight='none';st.height='auto'}
+ else if(wd){const w=Math.max(300,Math.min(470,L.fx-56));st.left='28px';st.right='auto';st.width=w+'px';st.top='30px';st.bottom='auto';st.maxHeight=(SH-48)+'px';st.height='auto';st.setProperty('--ph',Math.round(Math.max(150,Math.min(w*.84,SH-600)))+'px')}
  else if(L.land){const w=Math.max(260,Math.min(400,L.fx-28));st.left='calc(12px + env(safe-area-inset-left))';st.right='auto';st.width=w+'px';st.top='12px';st.bottom='auto';st.maxHeight=(SH-24)+'px';st.height='auto';if(SH<430)pzp.classList.add('xs')}
  else{const t=Math.round(L.fy+L.fh+6);st.left='10px';st.right='10px';st.width='auto';st.top=t+'px';st.bottom='calc(10px + env(safe-area-inset-bottom))';st.maxHeight='none';st.height='auto';if(SH-t<330)pzp.classList.add('xs')}}
 function pzMenu(opt){if(PZ&&!pzp.hidden)pzInfoShow(!opt);pzm.hidden=!!opt;pzo.hidden=!opt;pzEl('pzt').textContent=PTX(opt?'ตัวเลือก':'พักก่อน!');pzEl('pzs').textContent='';pzEl('pzc').hidden=!!opt;pzEl('pznv').hidden=!!opt;if(opt)optShow();else pzFill();pzx.classList.remove('ask');pzx.firstChild.textContent=PTX('ออกจากไฟต์');pzEl('pzn').textContent=MAIN?'':PTX('กลับหน้าเริ่มของต้นแบบ')}
@@ -2119,4 +2170,4 @@ relB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();r
 const gv=document.getElementById('gv');const tg=()=>{GRAV=!GRAV;gv.textContent='แรงดึงดาว: '+(GRAV?'เปิด':'ปิด')+' (G)'};gv.addEventListener('click',e=>{e.stopPropagation();tg();gv.blur()});if(TOUCH||MAIN)gv.style.display='none';/* test switch: standalone demo only */
 addEventListener('keyup',e=>{if(e.code==='Space'&&!PZ)parryUp();if((e.code==='KeyJ'||e.code==='KeyF')&&HS&&HS.k==='k')chgUp()});addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0&&HS&&HS.k==='m')chgUp()});addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();if(PZ&&RSM<=0){if(!pzo.hidden)pzMenu(0);else setPZ(0)}else setPZ(1);return}if(PZ){if(e.code==='Space')e.preventDefault();return}if(e.code==='KeyG'&&!MAIN)tg();if(e.code==='Space'){e.preventDefault();if(!e.repeat)parry()}if(e.code==='KeyR')release();if((e.code==='KeyJ'||e.code==='KeyF')&&!e.repeat){swing();HS={k:'k',t0:performance.now()};tapParry()}if(e.code==='KeyQ')useUlt()});
 }
-</script><script src="pfx.js"></script><script>{const q=new URLSearchParams(location.search);if(q.get('embed')==='1'||!/\/proto\//.test(location.pathname)){const cp=document.getElementById('camp');if(cp)cp.remove()}if(q.get('embed')==='1'){/* demo-only parts never shown in the main game: song picker, controls text, gravity test switch */for(const id of['sp','gv'])document.getElementById(id)?.remove();const ps=document.querySelectorAll('#ov p');if(ps[1])ps[1].remove();document.documentElement.classList.add('rdy')}}</script></body></html>
+</script><script src="pfx.js"></script><script>{const q=new URLSearchParams(location.search);if(q.get('embed')==='1'||!/\/proto\//.test(location.pathname)){const cp=document.getElementById('camp');if(cp)cp.remove()}if(q.get('embed')==='1'){/* demo-only parts never shown in the main game: song picker, controls text, gravity test switch *//* by id: this can run after eiBuild(), and removing 'the 2nd <p>' then took the stage label or NOVA's words out of the intro */for(const id of['sp','gv','dmp'])document.getElementById(id)?.remove();document.documentElement.classList.add('rdy')}}</script></body></html>
