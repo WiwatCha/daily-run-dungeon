@@ -24,7 +24,7 @@
   const r=e.getBoundingClientRect();b.textContent=t;b.style.left=Math.round(r.left+r.width*.62)+'px';b.style.top=Math.round(r.top+r.height*.03)+'px';
   b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),2600)}
  function say(k,o={}){const now=Date.now();if(!o.force&&now-lastSay<4000)return;lastSay=now;if(!o.force&&window.brSayBusy&&window.brSayBusy())return;bubble(sub(k),!!o.force);if(o.glow||k==='compass')glow(1800);
-  if(!muted()&&!o.quiet){try{if(au)au.pause();au=new Audio('audio/vo/'+k+'.mp3');au.volume=.9;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+  if(!muted()&&!o.quiet){try{if(au)au.pause();au=new Audio(voFile(k,'audio/vo/'+k+'.mp3'));au.volume=.9;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
  // tap No.37: open the compass and say something
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
   if(t.closest('.br-c37'))say(IDLE[Math.floor(Math.random()*IDLE.length)],{force:1,glow:1});
