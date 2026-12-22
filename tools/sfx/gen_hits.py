@@ -79,6 +79,16 @@ def zap(d, f0, f1, tau, fm=73, dep=3):
     return np.tanh(2 * np.sin(2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t / tau)) / SR + dep * np.sin(2 * np.pi * fm * t)))
 
 
+def drive(x, k):
+    """saturate: adds harmonics, so the low punch is still heard on phone speakers"""
+    return np.tanh(k * x / np.abs(x).max())
+
+
+def punch(d, f0, f1, tau, k=3.5):
+    """heavy body blow: fast pitch drop, driven hard"""
+    return drive(sweep(d, f0, f1, .018) * env(d, tau), k) * env(d, tau * 1.6)
+
+
 def sounds():
     yield 'rock', mix(.2, (0, 1, noise(.2, 350, 1900) * env(.2, .022)), (0, .6, sweep(.2, 260, 120, .02) * env(.2, .04)), (.018, .35, grains(.15, 7, 700, 2600, .006)))
     yield 'rock_x', mix(.75, (0, 1, noise(.5, 90, 900) * env(.5, .09)), (0, 1, sweep(.6, 170, 48, .06) * env(.6, .15)), (.01, .9, grains(.7, 46, 350, 3200, .011)))
@@ -90,10 +100,13 @@ def sounds():
                       (.05, .5, noise(.8, 3000, 9000) * np.minimum(1, hiss / .06) * np.exp(-hiss / .2) * (.7 + .3 * np.sin(2 * np.pi * 23 * hiss))))
     yield 'crys', mix(.4, (0, .25, noise(.02, 5000, 12000) * env(.02, .003)), (0, .8, ring(GLASS, .4, .09)))
     yield 'crys_x', mix(.95, (0, .6, noise(.2, 3500, 12000) * env(.2, .03)), (0, .4, ring(GLASS, .8, .2, .8)), (.01, .9, shards(.9, 30, 2200, 8200, .05)))
-    yield 'foe', mix(.2, (0, 1, zap(.2, 2600, 900, .035) * env(.2, .04)), (0, .55, sweep(.2, 330, 90, .025) * env(.2, .04)), (0, .4, noise(.05, 1200, 6000) * env(.05, .008)))
-    yield 'foe_x', mix(.85, (0, 1, noise(.6, 70, 2400) * env(.6, .11)), (0, 1, sweep(.6, 200, 40, .07) * env(.6, .17)), (.02, .8, zap(.6, 3000, 260, .14, 41, 5) * env(.6, .16)),
-                     (.2, .5, zap(.12, 1800, 700, .03) * env(.12, .03)), (.33, .35, zap(.12, 2400, 900, .03) * env(.12, .03)))
-    yield 'aura', mix(.28, (0, 1, sweep(.28, 280, 85, .03) * env(.28, .06)), (0, .55, noise(.12, 500, 2600) * env(.12, .02)), (.005, .3, ring([(880, 1, 1), (1320, .6, .7), (1763, .4, .5)], .27, .07)))
+    # enemies (TUM 22 Dec "heavier, more satisfying"): crack + driven punch + armour crunch, the electric zap only as a short tail
+    yield 'foe', drive(mix(.24, (0, 1.1, noise(.04, 1800, 8000) * env(.04, .007)), (0, 1.1, punch(.24, 420, 72, .05)), (.002, 1, drive(noise(.12, 450, 2600) * env(.12, .022), 3) * env(.12, .03)),
+                   (.004, .3, ring(CLANG, .2, .03, .42)), (.006, .6, zap(.14, 2600, 900, .035) * env(.14, .035))), 2.2)
+    yield 'foe_x', drive(mix(1.1, (0, 1.2, noise(.04, 1500, 10000) * env(.04, .006)), (0, 1, punch(.9, 340, 40, .15, 4)), (.004, 1.5, drive(noise(.6, 350, 3800) * env(.6, .1), 3) * env(.6, .16)),
+                     (.075, .7, punch(.7, 260, 36, .13, 4)), (.08, 1, drive(noise(.4, 400, 4500) * env(.4, .07), 2) * env(.4, .1)),
+                     (.03, .6, zap(.6, 3000, 220, .14, 41, 5) * env(.6, .14)), (.12, .4, grains(.8, 34, 500, 5000, .012)), (.02, .22, ring(CLANG, .8, .16, .5))), 1.8)
+    yield 'aura', drive(mix(.3, (0, .9, noise(.04, 1200, 7000) * env(.04, .006)), (0, 1.1, punch(.3, 360, 62, .065)), (.002, 1.1, drive(noise(.14, 400, 2200) * env(.14, .026), 2.5) * env(.14, .035)), (.008, .18, ring([(880, 1, 1), (1320, .6, .7)], .27, .06))), 2)
     t = T(.38)
     yield 'shield', mix(.38, (0, .8, sweep(.38, 1250, 640, .05) * env(.38, .08, .002) * (.65 + .35 * np.sin(2 * np.pi * 38 * t))), (0, .5, sweep(.38, 1880, 965, .05) * env(.38, .06, .002)), (0, .2, noise(.04, 3000, 9000) * env(.04, .006)))
 

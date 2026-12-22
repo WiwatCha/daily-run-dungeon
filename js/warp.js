@@ -101,7 +101,7 @@ function hitLoad(){if(hitReq)return;hitReq=1;try{AC=AC||new(window.AudioContext|
 function hitSfx(e,brk){if(!A||A.muted)return;const k=HITK[e.v||(e.big?'big':e.k)]||HITK.rock,n=k[brk?1:0],b=HITB[n];
  if(!b){hitLoad();if(brk)sfx(240,.12,'square',.05,90);return}
  try{if(AC.state==='suspended')AC.resume();const t=AC.currentTime;if(t-(HITT[n]||-1)<(brk?.045:.06))return;HITT[n]=t;
- const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=k[2]*(.94+Math.random()*.12);g.gain.value=brk?.3:.13;
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=k[2]*(.94+Math.random()*.12);g.gain.value=k[0]==='foe'?(brk?.5:.24):brk?.3:.13;/* enemies hit harder than scenery */
  src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 
 /* NOVA PULSE ultimate hit (TUM 19 Dec "SFX ที่สะใจตอนกด Ultimate"): ~1.6 s, all synthesized, no file.
