@@ -12,7 +12,8 @@ Players play **Star Hoard**. The old card fight is retired: never fix, polish or
 | Title, Control Room, team, star map, sword/suit, shop, Crew Log, achievements, ARK, settings, save/load | `js/src/40-ui.js`, `39s-hoard.js` views, `css/*-b.css` (UI Guideline B) |
 | Planet explore map (walk, O₂, objects) | `js/src/39x-explore.js`, `39x-strike.js` (first strike), `css/explore.css` |
 | **The fight** | `proto/star-hoard/index.html`, opened by `hoardFight()` as a full-screen iframe `#hoardfr` (z-index 9000): nothing of the main page shows over it |
-| After a fight: Power Up (`hchip`), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
+| Explore <-> fight joins: 12 ink joke scenes (first strike / ambush), fights start by themselves (only the first fight ever and bosses keep the pre-fight page), Power Up orbs on the map after a won plain fight | `js/inkcut.js`, `js/src/39y-join.js`, art `art/ui/ink/` (made by `tools/ink/ink.py`) |
+| After a fight: Power Up page (`hchip`, now only Trial / free supply), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
 
 **Removed (card fight), 20 Dec 2026:** the card fight (`?hoard=0`: card hand, LINK A/B/C, gun, QTE `js/qte.js`, HUD v2/v3/v4,
 `?hud=`/`?star=`/`?build=`/`?unl=` switches, multiplier mode) was taken out of the game at TUM's request. It is **archived on branch
@@ -21,7 +22,7 @@ or check the branch out and open `index.html?hoard=0`. `tools/guard/retired.mjs`
 
 Rules:
 1. Before fixing a screen, open the default build and confirm players reach it. If a check fails on a screen players never see, fix the **check**, not the game.
-2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, hchip, reward, pclear, mf). Drive fights with
+2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, orbs, hchip, reward, pclear, mf). Drive fights with
    `toExplore` / `startHoardFight` / `winHoardFight` in `tools/layout/scenes.mjs`.
 3. `node tools/guard/retired.mjs` (pre-push and GitHub checks) fails if a tool opens `?hoard=0` or a branch adds back a deleted card-fight file
    without `retired-ok: <reason>` in a commit message. Write `retired-ok` only when TUM asked for that change.

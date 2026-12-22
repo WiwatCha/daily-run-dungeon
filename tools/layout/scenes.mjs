@@ -15,13 +15,17 @@ export async function toExplore(page,url){
  for(let i=0;i<10;i++){if(await page.evaluate(()=>window.__S().screen)==='cmap')return;await page.evaluate(()=>{const b=document.querySelector('#app [data-a=sskip]');if(b)b.click()});await page.waitForTimeout(700)}
  throw new Error('explore map (cmap) not reached');
 }
+// Power Up pick page (hchip): Trial / free supply use it; a won plain fight on the map hangs orbs instead (run.ex.orbs)
+export async function showChipPage(page){await page.evaluate(()=>{const S=window.__S(),x=S.run.ex;S.hch=(x.orbs&&x.orbs[0]?x.orbs[0].k:['hot','thick','cool']).slice();x.orbs=[];x.hold=0;S.screen='hchip';window.__render()})}
 export const hoardFrame=page=>page.frames().find(f=>/\/proto\/star-hoard\//.test(f.url()));
 // walk to an explore object by type (fight|crew|boss) and start its Star Hoard fight; returns the fight frame once it runs
 export async function startHoardFight(page,type){
  await page.evaluate(t=>{const S=window.__S(),o=S.run.ex.o;if(t==='boss')o.forEach(x=>{if(x.seal||x.guard||x.t==='core')x.done=1});const x=o.find(x=>x.t===t&&!x.done);if(!x)throw new Error('no '+t+' on the map');window.__act('exgo',{o:String(x.id)})},type);
  let fr=null;for(let k=0;k<60&&!(fr=hoardFrame(page));k++){await page.waitForTimeout(250);const s=await page.evaluate(()=>{const b=document.querySelector('#app [data-a=sskip]');if(b)b.click();return window.__S().screen});}
  if(!fr)throw new Error('Star Hoard fight frame did not open');
- await fr.waitForSelector('#go',{timeout:20000});await page.waitForTimeout(400);await fr.click('#go');
+ /* first fight ever and bosses keep the pre-fight page (#go); every other fight starts by itself under the join (js/src/39y-join.js) */
+ await fr.waitForFunction(()=>document.getElementById('go')||window.__hoardT&&window.__hoardT.E,null,{timeout:20000});await page.waitForTimeout(400);
+ for(let k=0;k<16&&!await fr.evaluate(()=>{const o=document.getElementById('ov'),g=document.getElementById('go');if(o.hidden)return 1;if(g&&g.offsetParent&&!/[?&]auto=1/.test(location.search))g.click();return 0});k++)await page.waitForTimeout(1200);
  await fr.waitForFunction(()=>window.__hoardT&&window.__hoardT.E,null,{timeout:10000});await page.waitForTimeout(1800);
  return fr;
 }

@@ -231,64 +231,7 @@
 .ex-me.hurt{animation:exHurt .45s}
 @keyframes exHurt{0%,100%{translate:0 0}20%{translate:-10px 0}40%{translate:9px 0}60%{translate:-6px 0}80%{translate:4px 0}}
 @media (prefers-reduced-motion:reduce){.ex-gust.on i{animation-duration:3s}}
-/* first strike / ambush cut scene (TUM 19 Dec). ~1.5 s, sits over the zoomed map, then fades into the fight.
-   Ink outlines + hard shadows like the rest of explore; every band/streak is a multi-stop gradient, no rays. Animates transform/opacity only. */
-.ex-cut{--ink:#120a10}
-.ex-cut .cv{z-index:0;animation:exTrCv .14s .04s linear both}
-.ex-cut.fs .cv{background:radial-gradient(ellipse at 70% 60%,#5a3a10 0,#2a1430 45%,#0e0816 100%)}
-.ex-cut.amb .cv{background:radial-gradient(ellipse at 50% 55%,#6a0c1c 0,#2a0610 50%,#0a0406 100%)}
-.ex-cut .fl{z-index:6;animation:exTrFl .26s 0s ease-out both}
-.ex-cut.amb .fl{background:radial-gradient(ellipse at center,rgba(255,220,200,.95),rgba(255,70,60,.6) 55%,rgba(120,0,20,0))}
-.ex-cut .band{position:absolute;z-index:3;left:-12%;width:124%;top:11%;height:25vh;display:flex;align-items:center;gap:3vw;padding-left:14%;border-top:7px solid var(--ink);border-bottom:7px solid var(--ink);
- box-shadow:0 12px 0 rgba(0,0,0,.5);transform:rotate(-7deg) translateX(-115%);animation:exCutIn .26s .06s cubic-bezier(.2,.9,.3,1.15) both}
-.ex-cut.fs .band{background:linear-gradient(90deg,#ff9a1a,#ffc93a 28%,#fff3b0 52%,#ffd04a 70%,#ff9a1a)}
-.ex-cut.amb .band{padding-left:12%;transform:rotate(6deg) translateX(115%);background:linear-gradient(90deg,#4a0614,#b0142c 26%,#ff3d4e 50%,#c8182e 72%,#4a0614);animation-name:exCutInR}
-.ex-cut .eye{flex:none;height:100%;aspect-ratio:2.3;overflow:hidden;border-left:7px solid var(--ink);border-right:7px solid var(--ink);background:#0e0816;transform:skewX(-10deg)}
-.ex-cut .eye img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;transform:skewX(10deg) scale(1.4);transform-origin:50% 62%}
-.ex-cut .w b{display:block;font:900 clamp(54px,10vmin,132px)/1 var(--k-ui,Kanit),sans-serif;color:#fffbe8;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink);white-space:nowrap}
-.ex-cut.fs .w b{color:#fff;text-shadow:6px 6px 0 var(--ink),0 0 26px rgba(255,180,40,.9)}
-.ex-cut.amb .w b{color:#fff3d6;text-shadow:6px 6px 0 var(--ink),0 0 26px rgba(255,40,60,.9)}
-.ex-cut .w small{display:block;margin-top:4px;font:800 clamp(18px,3vmin,34px)/1 var(--k-ui,Kanit),sans-serif;letter-spacing:.3em;color:var(--ink)}
-.ex-cut.amb .w small{color:#ffd0c0}
-.ex-cut .foe{position:absolute;z-index:2;right:9%;bottom:12%;width:min(38vmin,420px);display:flex;flex-direction:column;align-items:center;opacity:0;animation:exCutFoe .22s .18s cubic-bezier(.2,1.3,.4,1) both,exCutHit .3s .46s linear}
-.ex-cut .foe img{width:100%;filter:drop-shadow(0 8px 0 rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(255,90,78,.7))}
-.ex-cut .foe small{margin-top:-6px;font:800 clamp(18px,2.6vmin,30px)/1.2 var(--k-ui,Kanit),sans-serif;color:#fff3d6;background:#5a1420;border:4px solid var(--ink);border-radius:10px;padding:2px 12px;box-shadow:4px 4px 0 var(--ink);white-space:nowrap}
-.ex-cut .sl{position:absolute;left:-20%;top:42%;width:140%;height:16px;border-radius:50%;transform:rotate(-28deg) scaleX(0);opacity:0;
- background:linear-gradient(90deg,rgba(120,230,255,0),rgba(170,245,255,.8) 18%,#fff 50%,#ffe27a 72%,rgba(255,170,40,0));filter:drop-shadow(0 0 10px rgba(255,220,120,.95));animation:exCutSl .32s .4s ease-out both}
-.ex-cut .s2{top:50%;transform:rotate(22deg) scaleX(0);animation-delay:.52s;animation-name:exCutSl2}
-.ex-cut.amb .foe{z-index:4;right:auto;left:66%;bottom:11vh;width:min(50vmin,540px);margin-left:calc(min(50vmin,540px)/-2);animation:exCutLunge .3s .1s cubic-bezier(.5,0,.8,.4) both}
-.ex-cut.amb .foe img{filter:drop-shadow(0 8px 0 rgba(0,0,0,.5)) drop-shadow(0 0 30px rgba(255,30,50,.95))}
-.ex-cut .claw{position:absolute;z-index:5;left:3%;top:9%;width:36vw;height:28vh;transform:rotate(-24deg)}
-.ex-cut .claw i{position:absolute;left:0;width:100%;height:18px;border-radius:50%;transform:scaleX(0);transform-origin:0 50%;opacity:0;
- background:linear-gradient(90deg,rgba(255,60,60,0),#ff3d4e 15%,#fff0e0 50%,#ff3d4e 85%,rgba(255,60,60,0));box-shadow:0 0 0 4px var(--ink);animation:exCutClaw .2s .36s ease-out both}
-.ex-cut .claw i:nth-child(1){top:20%}.ex-cut .claw i:nth-child(2){top:45%;animation-delay:.4s}.ex-cut .claw i:nth-child(3){top:70%;animation-delay:.44s}
-.ex-cut .hz{position:absolute;z-index:5;left:0;right:0;height:5.5vh;border-top:5px solid var(--ink);border-bottom:5px solid var(--ink);opacity:0;animation:exTrCv .12s .02s linear both;
- background:repeating-linear-gradient(-45deg,#ffb020 0 22px,#ff7a2a 22px 30px,#2a0a10 30px 52px,#4a0c18 52px 60px)}
-.ex-cut .hz.t{top:0}.ex-cut .hz.b{bottom:0}
-.ex-cut .stamp{position:absolute;z-index:6;left:50%;top:64%;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(3);animation:exCutSt .2s .62s cubic-bezier(.2,1.4,.4,1) both}
-.ex-cut .stamp b{font:900 clamp(30px,6vmin,68px)/1.1 var(--k-ui,Kanit),sans-serif;padding:4px 26px 8px;border:6px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 var(--ink);white-space:nowrap}
-.ex-cut.fs .stamp b{color:var(--ink);background:linear-gradient(135deg,#fffbe8,#ffe066 45%,#ffb020)}
-.ex-cut.amb .stamp b{color:#fff3d6;background:linear-gradient(135deg,#ff8a5a,#ff3d4e 50%,#9a1030)}
-.ex-cut .stamp small{font:700 clamp(17px,2.6vmin,28px)/1.25 var(--k-ui,Kanit),sans-serif;color:#fff3d6;background:rgba(18,10,16,.92);border:4px solid var(--ink);border-radius:10px;padding:4px 14px;box-shadow:4px 4px 0 var(--ink);max-width:88vw;text-align:center}
-.ex-cut.amb.out,.ex-cut.fs.out{transition:opacity .45s}
-.ex-cut.amb .stamp{left:38%}.ex-cut.amb .foe{left:72%}
-.ex-cut.amb{animation:exCutShake .42s .32s linear both}
-@keyframes exCutIn{to{transform:rotate(-7deg) translateX(0)}}
-@keyframes exCutInR{to{transform:rotate(6deg) translateX(0)}}
-@keyframes exCutFoe{from{opacity:0;transform:scale(.4) translateX(40%)}to{opacity:1;transform:none}}
-@keyframes exCutHit{0%,100%{translate:0 0}20%{translate:-14px 6px}45%{translate:12px -5px}70%{translate:-7px 3px}}
-@keyframes exCutSl{0%{opacity:1;transform:rotate(-28deg) scaleX(0)}45%{opacity:1;transform:rotate(-28deg) scaleX(1)}100%{opacity:0;transform:rotate(-28deg) scaleX(1.05)}}
-@keyframes exCutSl2{0%{opacity:1;transform:rotate(22deg) scaleX(0)}45%{opacity:1;transform:rotate(22deg) scaleX(1)}100%{opacity:0;transform:rotate(22deg) scaleX(1.05)}}
-@keyframes exCutLunge{from{opacity:0;transform:translateX(70%) scale(.35)}to{opacity:1;transform:translateX(0) scale(1)}}
-@keyframes exCutClaw{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
-@keyframes exCutSt{to{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}}
-@keyframes exCutShake{0%,100%{transform:translate(0,0)}15%{transform:translate(-16px,8px)}30%{transform:translate(14px,-10px)}45%{transform:translate(-10px,6px)}60%{transform:translate(8px,-4px)}80%{transform:translate(-4px,2px)}}
-@media (max-aspect-ratio:21/20){.ex-cut .band{top:13%;height:16vh;gap:3vw;padding-left:9%}.ex-cut.amb .band{padding-left:9%}.ex-cut .eye{aspect-ratio:1.35}
- .ex-cut .w b{font-size:clamp(34px,10vw,60px);-webkit-text-stroke:4px var(--ink)}.ex-cut .w small{font-size:15px}
- .ex-cut .foe{right:50%;margin-right:-26vw;width:52vw;bottom:auto;top:38%}.ex-cut.amb .foe{left:50%;width:70vw;margin-left:-35vw;top:34%;bottom:auto}.ex-cut.amb .stamp{left:50%}
- .ex-cut .stamp{top:80%}.ex-cut .claw{top:11%;width:60vw;height:16vh}}
-@media (min-aspect-ratio:21/20) and (max-height:500px){.ex-cut .claw{width:28vw}.ex-cut.amb .foe small{display:none}.ex-cut .band{height:30vh}.ex-cut .w b{font-size:52px}.ex-cut .foe{width:32vmin}.ex-cut .stamp{top:72%}.ex-cut .stamp b{font-size:30px}}
-@media (prefers-reduced-motion:reduce){.ex-cut.amb{animation:none}.ex-me .halo:before,.ex-me .halo:after{animation:none}}
+@media (prefers-reduced-motion:reduce){.ex-me .halo:before,.ex-me .halo:after{animation:none}}
 
 /* ---- slacking foes + map slash (TUM 19 Dec, 39x-strike.js) ---- */
 .ex-o .xbub{position:absolute;left:50%;top:-60px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;padding:3px 12px 5px;border:3px solid var(--ink,#120a10);border-radius:999px;box-shadow:3px 3px 0 var(--ink,#120a10);background:linear-gradient(#fff6b8,#ffd466 55%,#ffa83a);color:var(--ink,#120a10);font:800 20px/1 var(--k-ui,Kanit);white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -383,3 +326,37 @@
 .ex3 .ex-hdf,.ex3 .ex-hd{display:none!important}
 /* TUM 22 Dec: the phone camera is zoomed out (39x-explore.js sc), so status badges and wall labels get their size back */
 @media (max-aspect-ratio:21/20){.ex-o .xbub,.ex-o .alrt,.ex-o .sealb,.ex-o .ex-hpb{scale:1.45;transform-origin:50% 100%}.ex-wall .ex-tg{font-size:33px}.ex-wall.open .ex-tg{font-size:26px}}
+/* ---- explore <-> fight joins (39y-join.js, TUM 22 Dec) ---- */
+.exk{position:fixed;inset:0;z-index:99990;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.exk-sk{position:absolute;z-index:60;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 16px;border:3px solid #120a10;border-radius:12px;background:linear-gradient(135deg,#fffbe8,#ffdf9a);box-shadow:4px 4px 0 #120a10;color:#120a10;font:800 18px var(--k-ui,Kanit),sans-serif;cursor:pointer}
+.exk-sk kbd{font:700 13px var(--k-ui,Kanit),sans-serif;padding:1px 7px;border:2px solid #120a10;border-radius:6px;background:#fff}
+.ex-orbs{position:absolute;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none}
+.ex-orb{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;--ink:#120a10}
+.ex-orb i{position:absolute;left:-62px;top:-62px;width:124px;height:124px;border:6px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffef4 0,#fff1c4 22%,color-mix(in srgb,var(--fc) 72%,#fff) 58%,color-mix(in srgb,var(--fc) 78%,#2a1020) 100%);box-shadow:6px 7px 0 var(--ink);display:grid;place-items:center;color:#120a10;animation:exOrbIn .5s calc(var(--i)*70ms) cubic-bezier(.2,1.5,.4,1) both}
+.ex-orb i svg{width:74px;height:74px;fill:none;stroke:#120a10;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ex-orb i svg .f{fill:#120a10}
+.ex-orb b{position:absolute;top:74px;left:0;transform:translateX(-50%);max-width:230px;width:max-content;text-align:center;font:800 32px/1.05 var(--k-ui,Kanit),sans-serif;color:#fff6e0;-webkit-text-stroke:7px #120a10;paint-order:stroke fill}
+.ex-orb.got i{animation:exOrbGot .42s ease-out both}.ex-orb.gone i{animation:exOrbGone .3s ease-in both}.ex-orb.got b,.ex-orb.gone b{opacity:0}
+@keyframes exOrbIn{from{opacity:0;transform:translateY(130px) scale(.2)}to{opacity:1;transform:none}}
+@keyframes exOrbGot{to{opacity:0;transform:scale(2.1)}}
+@keyframes exOrbGone{to{opacity:0;transform:scale(.3)}}
+.ex-orl{padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#fff3d6}.ex-orl p{margin:0;font:800 19px/1.2 var(--k-ui,Kanit);color:#ffe27a}
+.ex-orl .or{display:flex;align-items:center;gap:10px;padding:5px 8px;border:3px solid var(--ink);border-radius:10px;background:var(--pan2);opacity:.82}.ex-orl .or.on{opacity:1;background:linear-gradient(135deg,#fffbe8,#ffd98a);color:#120a10}
+.ex-orl .or svg{flex:none;width:38px;height:38px;fill:none;stroke:var(--fc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ex-orl .or svg .f{fill:var(--fc)}.ex-orl .or.on svg{stroke:#120a10}.ex-orl .or.on svg .f{fill:#120a10}
+.ex-orl .or b{display:block;font:800 18px/1.15 var(--k-ui,Kanit)}.ex-orl .or small{display:block;font:600 15px/1.2 var(--k-ui,Kanit)}
+.ex-orr{align-self:flex-start;min-height:40px;padding:4px 12px;border:3px solid var(--ink);border-radius:10px;background:linear-gradient(135deg,#fff3d6,#ffd98a);color:#120a10;font:800 16px var(--k-ui,Kanit);cursor:pointer}.ex-orr:disabled{opacity:.5;cursor:default}.ex-orr svg,.ex-orr img{width:18px;height:18px;vertical-align:-3px}
+.ex-res{position:absolute;z-index:12;left:50%;top:74px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:8px 18px 8px 10px;color:#fff3d6;pointer-events:none;white-space:nowrap;animation:exResIn .35s .4s cubic-bezier(.2,1.3,.4,1) both}
+.ex-res .rk{display:grid;place-items:center;width:54px;height:54px;border:4px solid #120a10;border-radius:12px;background:linear-gradient(135deg,#fffbe8,#ffd05a);color:#120a10;font:900 34px/1 var(--k-ui,Kanit)}.ex-res.rA .rk{background:linear-gradient(135deg,#eafcff,#5fdcff)}.ex-res.rB .rk{background:linear-gradient(135deg,#fff,#c9bfd6)}
+.ex-res div b{display:block;font:800 21px/1.1 var(--k-ui,Kanit)}.ex-res small{font:600 15px var(--k-ui,Kanit)}.ex-res span{display:flex;align-items:center;gap:4px;font:800 18px var(--k-ui,Kanit)}.ex-res span svg,.ex-res span img{width:20px;height:20px}.ex-res .ok{color:#8dffb8}.ex-res .late{color:#ffb14d}
+.ex-res.out{transition:opacity .35s;opacity:0}
+@keyframes exResInL{from{opacity:0;transform:translateX(-120%)}to{opacity:1;transform:none}}
+@keyframes exResIn{from{opacity:0;transform:translateX(-50%) translateY(-80px)}to{opacity:1;transform:translateX(-50%)}}
+@media (max-aspect-ratio:21/20){.ex-orl{padding:8px 10px;gap:4px}.ex-orl p{font-size:16px}.ex-orl .or{padding:3px 8px}.ex-orl .or svg{width:30px;height:30px}.ex-orl .or b{font-size:15px}.ex-orl .or small{font-size:13px}.ex-psheet .ex-h{display:none}
+ /* reroll next to the title, thin rows: the map and the orbs keep the room; no slash button while the map stands still */
+ .ex-psheet .ex-orl{position:relative}.ex-psheet .ex-orl p{min-height:36px;display:flex;align-items:center;padding-right:164px;line-height:1.1}.ex-psheet .ex-orr{position:absolute;top:8px;right:10px;min-height:36px;padding:2px 9px;font-size:14px}.ex-hold .ex-slb{opacity:0;pointer-events:none}.ex-hold .ex-me .you,.ex-hold .you{opacity:0!important}
+ body:has(.ex-orbs) #bark{visibility:hidden!important}
+ .ex-res{left:10px;transform:none;animation-name:exResInL;top:calc(150px + env(safe-area-inset-top,0px));gap:8px;padding:5px 10px 5px 6px}.ex-res .rk{width:38px;height:38px;font-size:24px;border-width:3px}.ex-res div b{font-size:15px}.ex-res small{font-size:12px}.ex-res span{font-size:14px}}
+@media (min-aspect-ratio:21/20) and (max-height:500px){.ex-orl{padding:6px 8px;gap:3px}.ex-orl p{font-size:13px}.ex-orl .or{padding:2px 6px;gap:6px;border-width:2px}.ex-orl .or svg{width:22px;height:22px}.ex-orl .or b{font-size:13px}.ex-orl .or small{font-size:11px}.ex-orr{font-size:12px;min-height:36px;padding:2px 8px}.ex-res{top:auto;bottom:10px;padding:4px 10px 4px 5px;gap:8px}.ex-res .rk{width:34px;height:34px;font-size:22px}.ex-res div b{font-size:14px}.ex-res small{font-size:11px}.ex-res span{font-size:13px}}
+@media (max-aspect-ratio:21/20) and (max-height:740px){.ex-psheet .ex-orl p{font-size:14px}.ex-psheet .ex-orl .or{padding:1px 8px;border-width:2px}.ex-psheet .ex-orl .or b{font-size:14px}.ex-psheet .ex-orl .or small{font-size:12px}.ex-psheet .ex-orl .or svg{width:26px;height:26px}}
+@media (prefers-reduced-motion:reduce){.ex-orb i,.ex-res{animation-duration:.01s}}
+/* a big title shakes #app (.shk); the transform made the fixed map collapse to 0 height for that moment */
+#app.shk:has(#exv){animation:none;transform:none}

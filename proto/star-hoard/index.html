@@ -12,6 +12,8 @@ html.emb:not(.rdy) #ov>div{visibility:hidden}
 html.emb:not(.rdy) body>*:not(canvas){visibility:hidden!important}html.eiw #ov>div{visibility:hidden}
 html,body{margin:0;height:100%;background:#050914;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;cursor:crosshair;-webkit-touch-callout:none}
+#nmc{position:fixed;z-index:6;pointer-events:none;box-sizing:border-box;padding:calc(12px*var(--z)) calc(16px*var(--z));color:#e8f6ff;background:linear-gradient(135deg,rgba(8,18,36,.97),rgba(20,30,58,.97));border:2px solid var(--c);border-left-width:calc(10px*var(--z));border-radius:4px 16px 4px 16px;box-shadow:0 0 22px rgba(0,0,0,.6);font-family:Kanit,sans-serif;opacity:0;transform:translateY(24px);transition:opacity .18s,transform .18s}
+#nmc.on{opacity:1;transform:none}#nmc i{display:inline-block;font:700 calc(15px*var(--z)) Kanit,sans-serif;color:#0a1020;background:var(--c);padding:1px 10px;border-radius:3px}#nmc b{display:block;margin-top:4px;font:800 calc(26px*var(--z))/1.15 Kanit,sans-serif;color:var(--c)}#nmc small{display:block;margin-top:2px;font:600 calc(19px*var(--z))/1.25 Kanit,sans-serif}
 #rel{position:fixed;right:18px;bottom:18px;min-width:132px;height:64px;border:0;color:#1a1200;font:700 18px 'Kanit',sans-serif;background:linear-gradient(135deg,#ffd76a,#ffab1f);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);cursor:pointer}
 /* captain ult button (TUM 15 Dec, option B): face + role colour + big number; the frame is the button's own background so the cut corners keep their border */
 #ult{--uc:#ff7a3d;position:fixed;right:18px;bottom:92px;width:168px;height:76px;padding:2px;border:0;background:rgba(160,190,220,.45);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);cursor:pointer;font-family:'Kanit',sans-serif;color:#fff;text-align:left}
@@ -537,8 +539,13 @@ const MVN={spiral:[PTX('วงกระสุนหมุน'),PTX('กระส
 let HZ=[];
 function mvList(id,boss,elite){if(!MVON||PI_<2)return[];let h=7;for(const c of String(id||''))h=(h*31+c.charCodeAt(0))>>>0;const L=NMV.slice(),o=[],n=boss?4:elite?3:2;for(let i=0;i<n;i++){o.push(L.splice(h%L.length,1)[0]);h=(h*7+3)>>>0}return o}
 if(MAIN&&BOT<0&&MVON){const nw=[...(SIGK?[SIGK]:[]),...mvList(LV.foe,LV.boss,LV.elite)].filter(k=>!QSEEN('mv_'+k));if(nw.length)LV.hint=(LV.hint||'')+(LV.hint?'<br>':'')+'<b>'+PTX('ท่าใหม่')+'</b> '+nw.map(k=>MVN[k][0]+' = '+MVN[k][1]).join(' · ')}
-/* first time ever: longer telegraph + the lesson over No.37; later: just the name */
-function mvIntro(k){FSEE('mv_'+k);const nw=BOT<0&&!QSEEN('mv_'+k);if(nw){QMARK('mv_'+k);say(P.x,P.y-130*S,PTX('ใหม่!')+' '+MVN[k][0]+' · '+MVN[k][1],MVN[k][2],22,2.6)}else if(BOT<0)say(E.x,E.y+(110)*S,'⚠ '+MVN[k][0],MVN[k][2],20,1);return nw?1.5:1}
+/* new-move lesson (TUM 22 Dec: no pre-fight page any more, a new move is taught the moment it is used): time runs at a quarter speed while a card says how to answer.
+   The card sits outside the battle area: right HUD column (PC), bottom panel (phone upright), left wing (phone on its side) */
+let NMC=0,NMCT=0;function nmCard(nm,how,col,slow){NMC=slow||0;let d=document.getElementById('nmc');if(!d){d=document.createElement('div');d.id='nmc';document.body.appendChild(d)}
+ d.style.cssText=L.col?`right:${Math.round(L.col*.04)}px;width:${Math.round(L.col*.92)}px;bottom:${Math.round(SH*.02)}px;--c:${col};--z:${Math.min(1.5,L.col/330)}`:L.land?`left:10px;width:${Math.max(120,L.fx-20)}px;bottom:10px;--c:${col};--z:.72`:`left:8px;right:8px;top:${Math.round(L.fy+L.fh+4)}px;--c:${col};--z:${SH-L.fy-L.fh<210?.74:.9}`;
+ d.innerHTML='<i></i><b></b><small></small>';d.children[0].textContent=PTX('ท่าใหม่!');d.children[1].textContent=nm;d.children[2].textContent=how;d.className='';void d.offsetWidth;d.className='on';sfx('jump',.5,1.3);clearTimeout(NMCT);NMCT=setTimeout(()=>{d.className=''},3600)}
+/* first time ever: longer telegraph + slow motion + the lesson card; later: just the name */
+function mvIntro(k){FSEE('mv_'+k);const nw=BOT<0&&!QSEEN('mv_'+k);if(nw){QMARK('mv_'+k);nmCard(MVN[k][0],MVN[k][1],MVN[k][2],1.5);say(E.x,E.y+110*S,'⚠ '+MVN[k][0],MVN[k][2],24,1.4)}else if(BOT<0)say(E.x,E.y+(110)*S,'⚠ '+MVN[k][0],MVN[k][2],20,1);return nw?1.5:1}
 function doMv(k){const m=mvIntro(k),ex=E.x,ey=E.y+40*S;
  if(k==='spiral'){fani('shoot_spread',1);HZ.push({k,e:E,tel:.55*m,n:0,a0:Math.random()*6.28,dir:Math.random()<.5?-1:1,iv:0})}
  else if(k==='wall'){const gw=170*S,gx=Math.max(XL()+gw/2+20*S,Math.min(XR()-gw/2-20*S,XL()+(XR()-XL())*(.2+.6*Math.random())));HZ.push({k,tel:Math.max(.9,BL*2)*m,y:ey+20*S,gx,gw})}
@@ -962,7 +969,7 @@ FSEE('b_'+k);if(!seen[k]&&k!=='n'&&k!=='eat'){seen[k]=1;say(o.x,o.y+(PT()?70:-90
 function clip(n){if(fani(n==='pods'?'shoot_nova_shell':n,n==='pods'?2:0))return;if(LV.foe!=='hornet')return;E.clip={n,t:0}}
 /* TUM 15 Dec: the slowed-down, longer first lunge only on the first planet (pi 0); later planets lunge at full speed */
 const SLOWF=!MAIN||(+QS.get('pi')||0)===0;
-function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first&&SLOWF?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}const qk=qPick(first);let dd=qk==='mash'?Math.max(1.4,BL*3)*(TCH?MSH_T:1):qk==='hold'?d*1.3:d;if(qk!=='n'&&!QSEEN(qk)&&BOT<0){dd*=1.4;QMARK(qk);if(qk==='hold')stop=Math.max(stop,.7)/* charge-slash lesson: freeze briefly while the tip shows */;say(P.x,P.y-120*S,QTX[qk][0],QTX[qk][1],24,2.4)}else if(qk!=='n')say(E.x,E.y+(PT()?120:-120)*S,QTX[qk][0],QTX[qk][1],20,1.1);
+function melee(next){E.clip=null;const first=!seen.mel;seen.mel=1;const d=next?BL*(BL<.45?2:1.2):BL*(BL<.45?4:2)*(first&&SLOWF?1.6:1);if(!next){E.mrem=first?0:Math.floor(Math.random()*(T>40?3:T>22?2:1));E.mpf=0;E.mtot=E.mrem+1}const qk=qPick(first);let dd=qk==='mash'?Math.max(1.4,BL*3)*(TCH?MSH_T:1):qk==='hold'?d*1.3:d;if(qk!=='n'&&!QSEEN(qk)&&BOT<0){dd*=1.4;QMARK(qk);if(qk==='hold')stop=Math.max(stop,.7)/* charge-slash lesson: freeze briefly while the tip shows */;nmCard({mash:PTX('ดาบปะทะ'),hold:PTX('ท่าหนัก'),feint:PTX('ท่าหลอก')}[qk],QTX[qk][0],QTX[qk][1]);say(P.x,P.y-120*S,QTX[qk][0],QTX[qk][1],24,2.4)}else if(qk!=='n')say(E.x,E.y+(PT()?120:-120)*S,QTX[qk][0],QTX[qk][1],20,1.1);
 if(qk==='feint'&&!(E.mrem>0)){E.mrem=1;E.mtot=(E.mtot||1)+1}/* a feint is always followed by a real lunge */FSEE('mel_'+qk);E.mel={t:dd,d:dd,first:first&&SLOWF,k:qk,n:0,need:TCH?MSH_N:8};if(next||qk!=='n')return;if(first&&!TUT)say(P.x,P.y-110*S,PTX(DV('วงทอง = คลิก!','วงทอง = กด ฟัน!')),'#ffd76a',22,2.2);else say(E.x,E.y+(PT()?120:-120)*S,PTX('⚔ ฟันประชิด!'),'#ff5a6e',22,1)}
 function aim(off=0,sp=1,k){const o=EO();return fire(Math.atan2(P.y-o.y,P.x-o.x)+off,sp,k)}
 function onBeat(acc){bc++;if(!AUD||AUD.paused)tone(bc%4?520:780,.05,'square',.02);if(!DUO){foeBeat(acc);sigBeat(BL<.45);return}const lu=ES.find(e=>e.mel),b0=bc;for(const e of ES.slice()){if(lu&&lu!==e)continue;/* the other foe holds fire while one lunges */useE(e);bc=b0+e.boff;try{foeBeat(acc)}finally{bc=b0}}useE(focusE());sigBeat(BL<.45)}
@@ -1291,7 +1298,7 @@ if(ULTF&&!(P.ult>0))P.ug=UGN;/* ?ultfull=1: test mode, ult gauge always full (TU
 {const ox=P.x,oy=P.y;P.x+=(P.tx-P.x)*Math.min(1,dt*24);P.y+=(P.ty-P.y)*Math.min(1,dt*24);const ivx=(P.x-ox)/Math.max(dt,1e-3),ivy=(P.y-oy)/Math.max(dt,1e-3);P.vx=(P.vx||0)*.7+ivx*.3;P.vy=(P.vy||0)*.7+ivy*.3;if(AR){let nx=0,ny=0,k='';if(P.x<zx0){P.x=zx0;nx=1;k='l'}else if(P.x>zx1){P.x=zx1;nx=-1;k='r'}if(P.y<zy0){P.y=zy0;ny=1;k=k||'t'}else if(P.y>zy1){P.y=zy1;ny=-1;k=k||'b'}if(k){const d=Math.hypot(nx,ny);nx/=d;ny/=d;wallHit(k,-(ivx*nx+ivy*ny),nx,ny);const pv=P.vx*nx+P.vy*ny;if(pv<0){P.vx-=pv*nx;P.vy-=pv*ny}}}}
 if(tut===0&&T>1.5)tut=1;if(DUO&&!seen.duo&&T>1.2&&ES.length>1){seen.duo=1;const t=tgtE();say(t.x,t.y+120*S,PTX('◎ เป้าดาว · เดินไปฝั่งไหน = เล็งตัวนั้น'),'#ffd76a',22,LV.duoNew?3:1.6);}
 P.cd-=dt;P.pcd=(P.pcd||0)-dt;chgTick(dt);P.inv-=dt;if(P.pose)P.pose.t-=dt;if(P.sl)P.sl.t-=dt;if(P.ult>0){P.ult-=dt;if(P.ult<=0)P.ulk=''}if(RS.has('auto9')&&stars.length>=9)release();if(BOT>=0){useE(focusE());botStep(dt)}P.sgt=(P.sgt||0)-dt;skTick(dt);P.oh=(P.oh||0)-dt;if(P.oh<=0)P.heat=Math.max(0,(P.heat||0)-1.6*dt);{let pc=0;for(const e of ES.slice()){useE(e);E.mcd=(E.mcd||0)-dt;{const cd=Math.hypot(P.x-E.x,P.y-E.y);if(run&&cd<MZ()&&!E.mel&&E.stun<=0){E.close=(E.close||0)+dt;if(!seen.zone){seen.zone=1;say(P.x,P.y-120*S,PTX(DV('เข้าระยะดาบ! คลิกซ้าย = ฟันศัตรู · อยู่นาน ศัตรูจะสวน','เข้าระยะดาบ! กด ฟัน = ฟันศัตรู · อยู่นาน ศัตรูจะสวน')),'#ff9cf0',20,2.2)}if(E.close>1.3&&E.mcd<=0&&T>4&&!(TUT&&TG.s<5)){E.close=0;E.mcd=3;melee();say(E.x,E.y+(PT()?120:-120)*S,PTX('⚔ ศัตรูสวนระยะประชิด!'),'#ff5a6e',22,1)}}else E.close=Math.max(0,(E.close||0)-dt)}pc=Math.max(pc,E.close||0)}P.close=pc}if(P.sw>0){P.sw-=dt;if(P.sw<=0&&!P.cap)P.cd=.42}
-TS=1;if(DR){TS=.3;if(performance.now()-DR.t0>(has('icelens')?3500:2200))finishDraw()}tutUpd(rdt);for(const e of ES.slice()){useE(e);updE(dt)}useE(focusE());if(BRKON)brkUpd(dt)
+TS=1;if(NMC>0){NMC-=rdt;TS=.25}if(DR){TS=.3;if(performance.now()-DR.t0>(has('icelens')?3500:2200))finishDraw()}tutUpd(rdt);for(const e of ES.slice()){useE(e);updE(dt)}useE(focusE());if(BRKON)brkUpd(dt)
 
 stars.forEach((s,i)=>s.a+=dt*(2.2-Math.min(1.2,stars.length*.03)));
 const r=ringR(),n=stars.length;{const gt=gTier(n);if(gt>GT&&run){GTP=.45;sfx('sparry',.45,gt>1?1.6:1.35)}GT=gt;GTP=Math.max(0,GTP-rdt)}rtUpd(rdt);
@@ -2077,17 +2084,23 @@ function eiBuild(){const box=ov.firstElementChild,ov0=box.dataset.ei0||(box.data
  const go=document.getElementById('go');if(window.__eiGo)go.onclick=window.__eiGo}
 addEventListener('keydown',e=>{if(ov.hidden||!ov.classList.contains('ei'))return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();e.stopImmediatePropagation();const b=document.getElementById('go');if(b&&!e.repeat)b.click()}},true);
 addEventListener('resize',()=>{if(!ov.hidden&&ov.classList.contains('ei'))try{eiBuild()}catch(e){}});
-if(EMB&&MAIN&&BOT<0)setTimeout(()=>{try{eiBuild()}catch(e){console.error('eiBuild',e)}document.documentElement.classList.remove('eiw')},0)
+if(EMB&&MAIN&&BOT<0)setTimeout(()=>{if(AUTO){ov.hidden=true;goPrep()}else try{eiBuild()}catch(e){console.error('eiBuild',e)}document.documentElement.classList.remove('eiw');const rd=()=>AREADY()?parent.postMessage({t:'hoard-ready'},'*'):setTimeout(rd,40);rd()},0)
 /* go: unlock audio inside the tap (iPhone), then start only once the art is in (AREADY). If the art is still loading, the song is
    primed (played + paused in the tap, so iOS lets it play later) and the fight starts as soon as AREADY() turns true. */
-function goPrep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}}
+/* AUTO (TUM 22 Dec, js/src/39y-join.js): opened from the planet map under a cover, no pre-fight page, no start button. The frame says 'hoard-ready' when the art is in,
+   the main game answers 'hoard-go' when the cover opens. PAU = audio context + music element prepared by a tap on the map (a phone keeps sound off in a frame nobody tapped yet) */
+const AUTO=EMB&&MAIN&&BOT<0&&QS.get('auto')==='1',PAU=(()=>{try{const h=EMB&&parent.__hau;return h&&h.ac.state!=='closed'?h:null}catch(e){return null}})();
+function goPrep(){try{AC=AC||PAU&&PAU.ac||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}}
 function goRun(primed){const b=document.getElementById('go');if(b)b.classList.remove('ldw');RUN0=performance.now();try{cv.focus&&cv.focus({preventScroll:true})}catch(e){}reset();lastSave=0;gWarm(1);ov.hidden=true;
  if(primed&&AUD){try{AUD.currentTime=0}catch(e){}auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}else startMusic()}
 let GO_W=0;document.getElementById('go').onclick=()=>{if(GO_W)return;goPrep();if(AREADY())return goRun(0);
  GO_W=1;const b=document.getElementById('go');if(b)b.classList.add('ldw');let primed=0;try{startMusic();if(AUD){AUD.pause();primed=1}}catch(e){}
  const w=()=>{if(!AREADY())return setTimeout(w,50);GO_W=0;goRun(primed)};w()};
 window.__eiGo=document.getElementById('go').onclick;
-function startMusic(){try{if(AUD){AUD.pause()}AUD=new Audio(MURL[SONG]);AUD.loop=true;auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
+if(AUTO){let gone=0;addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.t!=='hoard-go'||gone)return;gone=1;const w=()=>AREADY()?goRun(0):setTimeout(w,40);w()});
+ /* sound still locked (no tap on the map since the last fight): the first tap or key in the fight turns it on */
+ for(const k of['pointerup','keydown'])addEventListener(k,()=>{if(!run||PZ)return;if(AC&&AC.state==='suspended')AC.resume();if(AUD&&AUD.paused&&!AUD.muted)AUD.play().catch(()=>{})},true)}
+function startMusic(){try{if(AUD){AUD.pause()}const mu=MURL[SONG];if(PAU&&!PAU.used&&mu){PAU.used=1;AUD=PAU.au;AUD.pause();AUD.src=new URL(mu,location.href).href}else AUD=new Audio(mu);AUD.loop=true;auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
 /* TUM 16 Dec sound audit: the main game's sound switches reach the fight (snd=0 all sound off, snd=m music off); they used to be
    ignored, so fight music played with music switched off. iPhone ignores <audio>.volume, so 0 % also sets .muted (auV). */
 const SNDQ=QS.get('snd')||'';let VOL=SNDQ?0:OPT.m/100;const IOSAU=/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
