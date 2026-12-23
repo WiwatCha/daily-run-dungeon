@@ -2487,6 +2487,8 @@ const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_CAMP=110/* rest camp: fly t
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
 const exO2s=()=>{const v=+EX_Q.get('exo');return v>=.3&&v<=10?v:1};/* TUM 19 Dec 22:26: "ลด 2 ทุก 1 วินาที" (was 1 per 1.5 s, too chill) */
 const EXO2N=2;
+/* stars carried out of a fight + map lights (39z-starlight.js); ?carry=0 = off */
+const STL={on:!/[?&]carry=0/.test(typeof location!=='undefined'?location.search:''),max:3};const stN=run=>run&&run.cst?run.cst.n:0;
 const EXFOE=o=>['fight','gate','elite'].includes(o.t);
 function exSpread(W,O,it){const mv=O.filter(o=>['fight','gate','elite','rest','chest','crew'].includes(o.t)),L=W.walls||[];
  for(let k=0;k<it;k++){let moved=0;for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){const a=mv[i],b=mv[j],D=EXFOE(a)&&EXFOE(b)?280:EXFOE(a)||EXFOE(b)?190:150;let dx=b.x-a.x,dy=(b.y-a.y)*1.4;const d=Math.hypot(dx,dy);if(d>=D)continue;moved=1;if(d<1){dx=1;dy=0}const l=Math.hypot(dx,dy),push=(D-d)/2+1,ux=dx/l,uy=dy/l*.5;
@@ -2655,7 +2657,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  const nv=exNova(x,run),key=nv.join('|');if(key!==EXNV){EXNV=key;const h=`<div class="ex-nova"><img src="art/nova/${nv[0]}.webp" alt=""><p>${E(TX(nv[1]))}</p></div>`;v.querySelectorAll('.ex-novaw,.ex-pnova').forEach(n=>n.innerHTML=h)}
  exFireWalls(x,W,busy?1/60:dr,now);exHz(x,W,run,dt,now,wd,v);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
  if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}
- exOrbTick(v,x,wd,now,busy);ex3Tick(v,x,W,F,wd,me,dr,now,ml)/* 3D HD-2D trial (?ex3d=1, 39x-explore3d.js) */}
+ if(STL.on)stTick(v,x,run,wd,me,dr);exOrbTick(v,x,wd,now,busy);ex3Tick(v,x,W,F,wd,me,dr,now,ml)/* 3D HD-2D trial (?ex3d=1, 39x-explore3d.js) */}
 /* phone free band [top,bottom] in field px: under the top strip, above the bottom sheet (when something is near) or the NOVA line */
 function exSafe(v,fh){const k=fh+'|'+EXNEAR;if(EXST.sk===k)return EXST.sa;const pt=v.querySelector('.ex-ptop'),ps=document.getElementById('exps'),nv=v.querySelector('.ex-pnova');
  const t0=pt&&pt.offsetHeight?pt.offsetTop+pt.offsetHeight+6:0;let t1=fh;if(ps&&ps.classList.contains('on')&&ps.offsetHeight)t1=ps.offsetTop-6;else if(nv&&nv.offsetHeight)t1=nv.offsetTop-6;
@@ -2885,7 +2887,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -2899,7 +2901,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
@@ -3208,6 +3210,23 @@ function exOrbTake(x,s,j,g){const run=S.run,k=s.k[j];s.got=1;run.chips=(run.chip
  for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr);q.p=q.p.slice(0,q.k.length)}x.orbs=x.orbs.filter(q=>q.k.length);
  SFX.rare();try{smp('star',.6)}catch(e){}{const wd=document.getElementById('exw');if(wd)exPop(wd,s.p[j][0],s.p[j][1]-90,`⚡ ${TX('ได้')} ${TX(HCHIP[k][1])}`,'#ffe27a')}document.querySelectorAll('#exv .ex-pur .n').forEach(n=>n.textContent=run.chips.length);document.querySelectorAll('#exv .ex-phb .pu').forEach(n=>n.textContent='⚡'+run.chips.length);EXNEAR=-2;saveP();ckRun()}
 {const a0=act;act=function(a,b){if(a==='exorr'){const run=S.run,x=run&&run.ex,n=x&&exOrbNear(x);if(!n||EXBUSY||(P.mat.cry||0)<1){SFX.deny&&SFX.deny();return}P.mat.cry--;n.s.rr++;n.s.k=hChipOpts(n.s.rm,n.s.rr);SFX.rare();saveP();ckRun();return}return a0.apply(this,arguments)}}
+/* STARS CARRIED OUT OF A FIGHT (TUM 23 Dec 2026: "ดาวหลังจากจบไฟต์ยังคงเก็บได้ ... พกได้ไม่เกิน 3 ดวง", light is only decoration, no rule hangs on it).
+   Win with stars still held = up to 3 fly out with No.37, circle him on the planet map and light it, and start the next fight with him as silver stars.
+   State: run.cst = {n: stars carried, f: stars taken into the running fight, go: 0 none / 1 entering / 2 in the fight}. 3D look: stepStars / bakeLights in tools/three/ex3d-src.js;
+   2D maps (planets 2-4, slow devices): .ex-cst in css/explore.css. The fight reads ?cst= and reports `left`. ?carry=0 turns it all off (STL in 39x-explore.js). */
+function stTick(v,x,run,wd,me,dt){const c=run.cst||(run.cst={n:0,f:0,go:0});
+ if(!v.querySelector('.ex-cs')){const h=`<div class="ex-cs"><b>${TX('ดาว')}</b><span>${'<i>★</i>'.repeat(STL.max)}</span></div>`,a=v.querySelector('.ex-stat'),b=v.querySelector('.ex-ptop');if(a)a.insertAdjacentHTML('beforeend',h);if(b)b.insertAdjacentHTML('beforeend',h);STL.n=-1;EXST.sk=null}
+ if(STL.n!==c.n||STL.me!==me){STL.n=c.n;STL.me=me;v.querySelectorAll('.ex-cs span').forEach(p=>[...p.children].forEach((e,i)=>e.classList.toggle('on',i<c.n)));
+  const o=me.querySelector('.ex-cst');if(o)o.remove();if(c.n)me.insertAdjacentHTML('afterbegin',`<span class="ex-cst n${c.n}"><u></u>${'<i></i>'.repeat(c.n)}</span>`)}
+ if(dt>0&&c.got){exPop(wd,x.p[0],x.p[1]-170,`★ ${TX('พกดาวมาด้วย')} ${c.got}`,'#ffe28a');try{for(let i=0;i<c.got;i++)setTimeout(()=>smp('star',.55,Math.pow(2,(i*4)/12)),i*130)}catch(e){}c.got=0}
+ /* first time only: NOVA says what the stars are for */if(dt>0&&c.n&&!P.cstT&&!exOrbNear(x)){STL.tip=(STL.tip||0)+dt;if(STL.tip>9){P.cstT=1;STL.tip=0;saveP()}}}
+if(STL.on&&typeof addEventListener!=='undefined'){
+ {const n0=exNova;exNova=function(x,run){return stN(run)&&!P.cstT&&!exOrbNear(x)?['happy','ดาวที่เหลือใช้ต่อไฟต์หน้าได้ค่ะ พกได้ 3 ดวง']:n0.apply(this,arguments)}}
+ {const e0=exEnter;exEnter=function(o){const run=S.run;if(run&&run.cst&&!EXBUSY&&(EXFOE(o)||o.t==='crew'||o.t==='boss'))run.cst.go=1;return e0.apply(this,arguments)}}
+ {const h0=hFrame;hFrame=function(q){const c=S.run&&S.run.cst;if(c&&c.go===1){c.go=2;c.f=c.n;if(c.n)q.set('cst',c.n);c.n=0}return h0.apply(this,arguments)}}
+ /* registered before the fight's own handler (39s-hoard.js), so the count is in the run when that one saves. A quit fight is not counted: its stars come back */
+ addEventListener('message',ev=>{const d=ev.data,c=S.run&&S.run.cst,fr=document.getElementById('hoardfr');if(!d||!c||c.go!==2||!fr||ev.source!==fr.contentWindow)return;
+  if(d.t==='hoard-end'){c.go=0;c.n=c.got=d.win?Math.max(0,Math.min(STL.max,d.left|0)):0}else if(d.t==='hoard-quit'){c.go=0;c.n=c.f}})}
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<image href="art/ui_gem.svg" x="-1" y="0" width="26" height="23.5"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';

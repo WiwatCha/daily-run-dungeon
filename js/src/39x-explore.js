@@ -50,6 +50,8 @@ const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_CAMP=110/* rest camp: fly t
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
 const exO2s=()=>{const v=+EX_Q.get('exo');return v>=.3&&v<=10?v:1};/* TUM 19 Dec 22:26: "ลด 2 ทุก 1 วินาที" (was 1 per 1.5 s, too chill) */
 const EXO2N=2;
+/* stars carried out of a fight + map lights (39z-starlight.js); ?carry=0 = off */
+const STL={on:!/[?&]carry=0/.test(typeof location!=='undefined'?location.search:''),max:3};const stN=run=>run&&run.cst?run.cst.n:0;
 const EXFOE=o=>['fight','gate','elite'].includes(o.t);
 function exSpread(W,O,it){const mv=O.filter(o=>['fight','gate','elite','rest','chest','crew'].includes(o.t)),L=W.walls||[];
  for(let k=0;k<it;k++){let moved=0;for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){const a=mv[i],b=mv[j],D=EXFOE(a)&&EXFOE(b)?280:EXFOE(a)||EXFOE(b)?190:150;let dx=b.x-a.x,dy=(b.y-a.y)*1.4;const d=Math.hypot(dx,dy);if(d>=D)continue;moved=1;if(d<1){dx=1;dy=0}const l=Math.hypot(dx,dy),push=(D-d)/2+1,ux=dx/l,uy=dy/l*.5;
@@ -218,7 +220,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  const nv=exNova(x,run),key=nv.join('|');if(key!==EXNV){EXNV=key;const h=`<div class="ex-nova"><img src="art/nova/${nv[0]}.webp" alt=""><p>${E(TX(nv[1]))}</p></div>`;v.querySelectorAll('.ex-novaw,.ex-pnova').forEach(n=>n.innerHTML=h)}
  exFireWalls(x,W,busy?1/60:dr,now);exHz(x,W,run,dt,now,wd,v);const mm=v.querySelector('.ex-md.me');if(mm){mm.style.left=x.p[0]/W.w*100+'%';mm.style.top=x.p[1]/W.h*100+'%'}
  if(EXST.fv!==x.fogv||EXST.fel!==wd){EXST.fv=x.fogv;EXST.fel=wd;exFog(x,document.getElementById('exfog'),v.querySelector('.ex-mfog'));v.querySelectorAll('.ex-o').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')});v.querySelectorAll('.ex-md[data-o]').forEach(el=>{const o=x.o[+el.dataset.o];if(o)el.classList.toggle('fog',!exSeen(x,o)&&o.t!=='boss')})}
- exOrbTick(v,x,wd,now,busy);ex3Tick(v,x,W,F,wd,me,dr,now,ml)/* 3D HD-2D trial (?ex3d=1, 39x-explore3d.js) */}
+ if(STL.on)stTick(v,x,run,wd,me,dr);exOrbTick(v,x,wd,now,busy);ex3Tick(v,x,W,F,wd,me,dr,now,ml)/* 3D HD-2D trial (?ex3d=1, 39x-explore3d.js) */}
 /* phone free band [top,bottom] in field px: under the top strip, above the bottom sheet (when something is near) or the NOVA line */
 function exSafe(v,fh){const k=fh+'|'+EXNEAR;if(EXST.sk===k)return EXST.sa;const pt=v.querySelector('.ex-ptop'),ps=document.getElementById('exps'),nv=v.querySelector('.ex-pnova');
  const t0=pt&&pt.offsetHeight?pt.offsetTop+pt.offsetHeight+6:0;let t1=fh;if(ps&&ps.classList.contains('on')&&ps.offsetHeight)t1=ps.offsetTop-6;else if(nv&&nv.offsetHeight)t1=nv.offsetTop-6;

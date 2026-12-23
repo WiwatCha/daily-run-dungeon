@@ -2187,3 +2187,5 @@ Object.assign(window.I18N.en,{
 "No.37: \"...ดวงจันทร์บุบ\"":"No.37: \"...dented the moon.\"",
 "โซน: ":"Zone: "
 });
+/* 23 Dec 2026: stars carried between fights */
+Object.assign(I18N.en,{"พกดาวมาด้วย": "Stars carried", "ดาวที่เหลือใช้ต่อไฟต์หน้าได้ค่ะ พกได้ 3 ดวง": "Leftover stars go into the next fight. You can carry 3."});
