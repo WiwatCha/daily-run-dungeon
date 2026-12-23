@@ -12,6 +12,7 @@ const QS=new URLSearchParams(location.search);
 let pref=QS.get('voy');try{if(pref!=null)sessionStorage.setItem('drf-voy',pref);else pref=sessionStorage.getItem('drf-voy')}catch(e){}
 const V=window.VOY={on:pref!=='0',err:0};
 const R=(a,b)=>a+Math.random()*(b-a),cl=(a,b,v)=>v<a?a:v>b?b:v,sm=(a,b,t)=>{t=cl(0,1,(t-a)/(b-a));return t*t*(3-2*t)};
+const tx=s=>{try{return parent!==window&&typeof parent.TX==='function'?parent.TX(s):s}catch(e){return s}};
 function lite(){try{return document.documentElement.classList.contains('low')||(parent!==window&&parent.LOW)}catch(e){return false}}
 const SUB={fire:['fire_crater','fire_forge','fire_lava_sea','fire_ruins','fire_obsidian','fire_night'],wind:['wind_canyon','wind_village','wind_towers'],thunder:['thunder_city','thunder_plain','thunder_spires'],earth:['earth_chasm','earth_jungle','earth_coast']};
 const NAME={fire_crater:'ปล่องลาวา',fire_forge:'โรงหลอม',fire_ruins:'ซากเมือง',fire_lava_sea:'ทะเลลาวา',fire_obsidian:'ป่าหินออบซิเดียน',fire_night:'ด้านมืด',wind_canyon:'หุบเขาลม',wind_village:'หมู่บ้านลม',wind_towers:'หอคอยลม',thunder_city:'เมืองสายฟ้า',thunder_plain:'ทุ่งฟ้าผ่า',thunder_spires:'ยอดสายฟ้า',earth_chasm:'เหวผืนดิน',earth_jungle:'ป่าดึกดำบรรพ์',earth_coast:'ชายฝั่ง'};
@@ -87,9 +88,9 @@ function feathered(i,w,h,side){const key=i.src+'|'+w+'|'+h+'|'+side;if(feather[k
 /* ---- events from the fight ---- */
 V.perfect=function(x,y){if(!V.on)return;C.pf++;if(C.pf>=3){C.pf=0;V.knock(1)}};
 V.hurt=function(){C.pf=0};
-V.knock=function(power){if(!V.on||C.hr)return;C.surge=Math.max(C.surge,.9*(power||1));C.kb={t:0,d:.9,amp:.16*(power||1)};say('PERFECT x3 กระเด็น!','#ffd466')};
+V.knock=function(power){if(!V.on||C.hr)return;C.surge=Math.max(C.surge,.9*(power||1));C.kb={t:0,d:.9,amp:.16*(power||1)};say(tx('PERFECT x3 กระเด็น!'),'#ffd466')};
 /* home run: SUPERNOVA, or the Break finisher (other thread) calls VOY.homerun() */
-V.homerun=function(){if(!V.on||C.hr)return;C.hr={t:0};C.kb=null;say('BREAK! โฮมรัน!!','#ff9cf0')};
+V.homerun=function(){if(!V.on||C.hr)return;C.hr={t:0};C.kb=null;say(tx('BREAK! โฮมรัน!!'),'#ff9cf0')};
 V.phase=function(){if(!V.on)return;nextZone(.2)};
 function nextZone(delay){C.zoneAt=C.t+(delay||0)}
 function say(s,c){C.sayQ.push({s,c,t:0})}
@@ -107,8 +108,8 @@ function draw(g,o){const {SW,SH,fx,fy,fw,fh,T,wide}=o,LT=lite()||o.lite;let dt=C
  {const cy=C.cyc%21.4,gn=cy>=13&&cy<20.2;if(gn!==C.gnd){C.gnd=gn;/* TUM 21 Dec: space things only in space, ground things only over the surface; a prop of the old place fades out */for(const p of C.props)if(p.d.ctx!=='b'&&p.d.ctx!==(gn?'g':'s'))p.life=Math.min(p.life,p.t+.7);if(gn&&!C.hr&&Math.random()<.6){spawnProp(o);C.nextProp=R(9,16)}}}
  C.alt+=(C.altTo-C.alt)*Math.min(1,dt*4);const alt=C.alt,low=1-alt;
  C.surge=Math.max(0,C.surge-dt*1.6);if(C.kb){C.kb.t+=dt;if(C.kb.t>C.kb.d)C.kb=null}
- let hrK=0;if(C.hr){C.hr.t+=dt;const h=C.hr.t;hrK=sm(0,.25,h)*(1-sm(1.3,1.9,h));if(h>1.6&&!C.hr.z){C.hr.z=1;nextZone(0)}if(h>1.2&&!C.hr.dp){C.hr.dp=1;say('No.37: "...ดวงจันทร์บุบ"','#f5ecd8')}if(h>2.6)C.hr=null}
- if(C.zoneAt!=null&&t>=C.zoneAt){C.zoneAt=null;zi=(zi+1)%C.zones.length;cur=C.zones[zi];C.cyc=13.4;/* dive into the new place */say('โซน: '+(NAME[cur]||cur),'#ffcf9a')}
+ let hrK=0;if(C.hr){C.hr.t+=dt;const h=C.hr.t;hrK=sm(0,.25,h)*(1-sm(1.3,1.9,h));if(h>1.6&&!C.hr.z){C.hr.z=1;nextZone(0)}if(h>1.2&&!C.hr.dp){C.hr.dp=1;say(tx('No.37: "...ดวงจันทร์บุบ"'),'#f5ecd8')}if(h>2.6)C.hr=null}
+ if(C.zoneAt!=null&&t>=C.zoneAt){C.zoneAt=null;zi=(zi+1)%C.zones.length;cur=C.zones[zi];C.cyc=13.4;/* dive into the new place */say(tx('โซน: ')+(NAME[cur]?tx(NAME[cur]):cur),'#ffcf9a')}
  const v=.16+C.surge*1.1+hrK*2.2;C.off+=dt*(80+C.surge*900+hrK*2600);const off=C.off;
  C.bank+=((Math.sin(t*.35)*.025+(o.px||0)*-.03)-C.bank)*Math.min(1,dt*2);
  const w=Math.ceil(SW),h=Math.ceil(SH);if(!sky||skyW!==w||skyH!==h){sky=makeSky(w,h);skyW=w;skyH=h}

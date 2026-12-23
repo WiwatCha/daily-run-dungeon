@@ -226,16 +226,16 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
 <section class="wp-ov wp-start"><div class="k-glass k-glass--gold wp-modal">
  <div class="wp-kick tech">ARK LUMEN TRANSIT · ${o.from.en} ▸ ${o.to.en} · ${RT.zone}</div>
  <h1 class="wp-title">STARLIGHT WARP</h1>
- <p class="wp-sub">${T('ขับยาน')} <b>ARK LUMEN</b> ${T('ฝ่าทุ่งอุกกาบาตและฝูงโดรน')} ${CFG.dur} ${T('วินาทีสู่')}<b>${o.to.n}</b>!<br>${T('ยานยิงอัตโนมัติ')} · <b>${T('ยิงเลี้ยง “ระฆังแสงดาว 🔔” ให้เปลี่ยนสี')}</b> ${T('ก่อนบินเข้าไปเก็บ!')}</p>
+ <p class="wp-sub">${T('ขับยาน {ship} ฝ่าทุ่งอุกกาบาตและฝูงโดรน {dur} วินาทีสู่{to}!').replace('{ship}','<b>ARK LUMEN</b>').replace('{dur}',CFG.dur).replace('{to}',`<b>${o.to.n}</b>`)}<br>${T('ยานยิงอัตโนมัติ')} · ${T('{bell} ก่อนบินเข้าไปเก็บ!').replace('{bell}',`<b>${T('ยิงเลี้ยง “ระฆังแสงดาว 🔔” ให้เปลี่ยนสี')}</b>`)}</p>
  <div class="wp-bells">
   <div class="wp-bc"><span class="wp-bd" style="background:#ffd466;color:#1a1000">🔔</span><b>${T('สีทอง (0-1 นัด)')}</b><small>+${CFG.bellGold} ${T('เหรียญทันที')}</small></div>
   <div class="wp-bc"><span class="wp-bd" style="background:#38f2ff;color:#041622">🔔</span><b>${T('สีฟ้า (2-3 นัด)')}</b><small>${T('ปืนกระจาย 3→5 แฉก')}</small></div>
   <div class="wp-bc"><span class="wp-bd" style="background:#2cf5ac;color:#031c12">🔔</span><b>${T('สีเขียว (4-5 นัด)')}</b><small>${T('เติมเกราะ')} +${CFG.o2Bell} O₂</small></div>
-  <div class="wp-bc"><span class="wp-bd" style="background:linear-gradient(135deg,#ff5fd2,#ffd466,#5fffd2);color:#140a00">✦</span><b>${T('สีรุ้ง (6+ นัด)')}</b><small>${T('เลเซอร์รุ้ง+อมตะ')} ${CFG.odSec} ${T('วิ!')}</small></div>
+  <div class="wp-bc"><span class="wp-bd" style="background:linear-gradient(135deg,#ff5fd2,#ffd466,#5fffd2);color:#140a00">✦</span><b>${T('สีรุ้ง (6+ นัด)')}</b><small>${T('เลเซอร์รุ้ง+อมตะ {s} วิ!').replace('{s}',CFG.odSec)}</small></div>
  </div>
  <div class="wp-hz" style="--hz:${RT.c}"><span class="wp-hz-ic">${RT.ic}</span><div><b>${T(RT.th)}</b><small>${T(RT.tip)}</small></div></div>
- <button class="k-cta wp-cta wp-go"><span>${T('ออกเดินทางสู่')} ${o.to.en} ▸▸</span><kbd class="k-kbd">SPACE</kbd></button>
- <div class="wp-tip"><b>PC:</b> ${T('ขยับเมาส์ หรือ WASD/ลูกศร · กด')} <b>SPACE</b> ${T('ใช้คลื่นแสงดาว')} &nbsp;|&nbsp; <b>${T('มือถือ:')}</b> ${T('ลาก 1 นิ้วตรงไหนก็ได้')}<br>${T('ชนได้ 3 ครั้ง · เกราะหมดก็ไม่แพ้ NOVA จะวาร์ปฉุกเฉินพร้อมของที่เก็บได้')}</div>
+ <button class="k-cta wp-cta wp-go"><span>${T('ออกเดินทางสู่ {p}').replace('{p}',o.to.en)} ▸▸</span><kbd class="k-kbd">SPACE</kbd></button>
+ <div class="wp-tip"><b>PC:</b> ${T('ขยับเมาส์ หรือ WASD/ลูกศร · กด {k} ใช้คลื่นแสงดาว').replace('{k}','<b>SPACE</b>')} &nbsp;|&nbsp; <b>${T('มือถือ:')}</b> ${T('ลาก 1 นิ้วตรงไหนก็ได้')}<br>${T('ชนได้ 3 ครั้ง · เกราะหมดก็ไม่แพ้ NOVA จะวาร์ปฉุกเฉินพร้อมของที่เก็บได้')}</div>
 </div></section>
 <section class="wp-pz hide" role="dialog" aria-label="${T('หยุดชั่วคราว')}"><div class="wp-pzin">
  <h2 class="wp-pzt">${T('พักก่อน!')}</h2>
@@ -252,7 +252,7 @@ function build(o){const T=o.tx||(s=>s),RT=ROUTES[o.route]||ROUTES.ember,r=docume
  <div class="wp-sum"><div class="k-glass wp-sp"><small>Galaxy Coin</small><b style="color:var(--k-gold)" class="wp-e1">+0</b></div>
   <div class="k-glass wp-sp"><small>${T('โบนัส O₂ ดาวหน้า')}</small><b style="color:var(--k-emerald)" class="wp-e2">+0</b></div>
   <div class="k-glass wp-sp"><small>${T('ศัตรู/อุกกาบาตที่ทำลาย')}</small><b style="color:var(--k-cyan)" class="wp-e3">0</b></div></div>
- <button class="k-cta wp-cta wp-land"><span>${T('ลงจอด')} ${o.to.n} ▸</span><kbd class="k-kbd">SPACE</kbd></button>
+ <button class="k-cta wp-cta wp-land"><span>${T('ลงจอด {p}').replace('{p}',o.to.n)} ▸</span><kbd class="k-kbd">SPACE</kbd></button>
 </div></section>`;
  return r}
 
@@ -402,7 +402,7 @@ function finish(emer,skip){const s=A;if(!s||s.state==='done')return;s.state='don
  s.end={coins,o2:Math.min(CFG.o2Cap,s.o2),ace,kills:s.kills,skipped:!!skip,emergency:!!emer};
  $(s.root,'.wp-start').classList.add('hide');
  $(s.root,'.wp-ek').textContent=emer?`EMERGENCY WARP · ARRIVED SAFELY AT ${o.to.en}`:`WARP COMPLETE · ARRIVED AT ${o.to.en}`;
- $(s.root,'.wp-et').textContent=emer?`${T('วาร์ปฉุกเฉินถึง')} ${o.to.n}!`:`${T('ถึงวงโคจร')} ${o.to.n} ${T('แล้ว!')}`;
+ $(s.root,'.wp-et').textContent=(emer?T('วาร์ปฉุกเฉินถึง {p}!'):T('ถึงวงโคจร {p} แล้ว!')).replace('{p}',o.to.n);
  $(s.root,'.wp-ace').classList.toggle('wp-hide',!ace);
  $(s.root,'.wp-es').textContent=emer?T('NOVA เปิดวาร์ปฉุกเฉินพาลงจอดปลอดภัย! เหรียญและ O₂ ที่เก็บไว้ยังอยู่ครบทั้งหมด'):skip?T('ข้ามการขับยาน · ได้เหรียญพื้นฐาน'):T('โบนัสเหรียญและออกซิเจนถูกโอนเข้าทีมเรียบร้อย พร้อมลุยดาวถัดไป!');
  $(s.root,'.wp-e1').textContent='+'+coins;$(s.root,'.wp-e2').textContent=`+${s.end.o2} O₂`;$(s.root,'.wp-e3').textContent=String(s.kills);
@@ -520,7 +520,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
    if(t.id==='rainbow'){p.od=CFG.odSec;s.flash=.45;pop(p.x,p.y-44,'🌈 STARLIGHT OVERDRIVE!','#ff5fd2',24);nova('thumbsup','STARLIGHT OVERDRIVE!! ชนอุกกาบาตให้แหลกเป็นเหรียญเลย!')}
    else if(t.id==='emerald'){p.hull=Math.min(CFG.hullMax,p.hull+1);s.o2=Math.min(CFG.o2Cap,s.o2+CFG.o2Bell);pop(p.x,p.y-40,'เกราะ +1 · +8 O₂!','#2cf5ac',20)}
    else if(t.id==='cyan'){p.spread=p.spread>=3?5:3;p.spT=CFG.spreadSec;pop(p.x,p.y-40,p.spread===5?'5-WAY STAR SHOT!':'3-WAY STAR SHOT!','#38f2ff',21)}
-   else{s.coins+=CFG.bellGold;pop(p.x,p.y-40,`+${CFG.bellGold} เหรียญ!`,'#ffd466',20)}
+   else{s.coins+=CFG.bellGold;pop(p.x,p.y-40,s.T('+{n} เหรียญ!').replace('{n}',CFG.bellGold),'#ffd466',20)}
    s.BL.kill(i);continue}
   if(bl.y>H+50)s.BL.kill(i)}
  /* pickups */
