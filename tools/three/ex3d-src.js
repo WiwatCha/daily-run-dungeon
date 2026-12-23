@@ -77,11 +77,11 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
   {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);
    ${kind==='crystal'?'':`/* scene lights (TUM 23 Dec): fires, crystals, rifts... baked once into one small map, so any number of them costs one texture read. Warm light flickers, cold light breathes */
-   if(uGlOn>.5){vec3 gl=texture2D(uGl,vec2(fu.x,1.-fu.y)).rgb;float wm=clamp((gl.r-gl.b)*2.,0.,1.);gl*=mix(.9+.1*sin(uT*1.3+vWp.x*.01),.88+.12*sin(uT*9.+vWp.x*.02)*sin(uT*5.3+vWp.z*.02),wm);
+   if(uGlOn>.5){vec3 gl=texture2D(uGl,vec2(fu.x,1.-fu.y)).rgb*.8;float wm=clamp((gl.r-gl.b)*2.,0.,1.);gl*=mix(.9+.1*sin(uT*1.3+vWp.x*.01),.88+.12*sin(uT*9.+vWp.x*.02)*sin(uT*5.3+vWp.z*.02),wm);
     gl_FragColor.rgb+=(gl_FragColor.rgb*6.+vec3(.1,.085,.1))*gl${kind==='ground'?'*(1.-lv*.85)':'*.8'};}`}
    float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(.16,1.,seen);
    ${kind==='ground'?`/* each star held drags its own warm pool of light over the rock (gradient, gold middle to rose edge) */
-   {vec3 sl=vec3(0.);for(int i=0;i<3;i++){vec2 sd=(vWp.xz-uSt[i].xy)/108.;float k=uSt[i].z*exp(-dot(sd,sd));sl+=k*mix(vec3(.95,.38,.3),vec3(1.,.8,.45),k);}gl_FragColor.rgb+=(gl_FragColor.rgb*3.4+vec3(.055,.036,.02))*sl*(1.-lv*.8);}`:''}}`)};
+   {vec3 sl=vec3(0.);for(int i=0;i<3;i++){vec2 sd=(vWp.xz-uSt[i].xy)/108.;float k=uSt[i].z*exp(-dot(sd,sd));sl+=k*mix(vec3(.95,.38,.3),vec3(1.,.8,.45),k);}gl_FragColor.rgb+=(gl_FragColor.rgb*3.4+vec3(.055,.036,.02))*sl*.8*(1.-lv*.8);}`:''}}`)};
  mat.customProgramCacheKey=()=>'lava-'+kind;return mat}
 
 /* flame curtain for the zone walls (gradient fire, no solid lines) */
@@ -462,7 +462,7 @@ export function mount(host,O){
  function mkStars(){const haloT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const r=Math.hypot(x-63.5,y-63.5)/64,f=Math.max(0,1-r),i=(y*128+x)*4,w=Math.exp(-r*r*14);d[i]=170+85*w;d[i+1]=110+70*w;d[i+2]=190-120*w;d[i+3]=255*f*f*(.75*Math.exp(-r*r*13)+.1*f)}g.putImageData(im,0,0)});
   const coreT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=Math.abs(x-63.5)/64,v=Math.abs(y-63.5)/64,r=Math.hypot(u,v),fade=Math.max(0,1-r),ball=Math.exp(-r*r*24),tw=Math.exp(-Math.pow(u*v,.5)*11)*fade*fade*.95,k=Math.min(1,ball*1.25+tw),w=Math.min(1,Math.exp(-r*r*70)*1.15),i=(y*128+x)*4;
     d[i]=255;d[i+1]=188+67*w;d[i+2]=78+177*w;d[i+3]=255*k}g.putImageData(im,0,0)});
-  const mat=(map,op)=>new SpriteMaterial({map,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:op}),MH=mat(haloT,.8),MC=[0,1,2,3].map(()=>mat(coreT,1));/* shared: four twinkle phases, all stars share 5 materials */
+  const mat=(map,op)=>new SpriteMaterial({map,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:op}),MH=mat(haloT,.64),MC=[0,1,2,3].map(()=>mat(coreT,1));/* shared: four twinkle phases, all stars share 5 materials */
   const spr=()=>{const g=new Group(),h=new Sprite(MH),c=new Sprite(MC[spr.n=((spr.n||0)+1)%4]);g.add(h,c);g.visible=false;g.userData={h,c,f:Math.random()*6.28};S.add(g);return g};
   const N=phone?90:150,dg=new BufferGeometry(),dp=new Float32Array(N*3).fill(-9999),dc=new Float32Array(N*3);dg.setAttribute('position',new Float32BufferAttribute(dp,3));dg.setAttribute('color',new Float32BufferAttribute(dc,3));
   const dust=new Points(dg,new PointsMaterial({map:haloT,size:phone?17:15,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending,sizeAttenuation:true}));dust.frustumCulled=false;S.add(dust);const D={g:dg,i:0,p:Array.from({length:N},()=>({l:0}))};
@@ -473,7 +473,7 @@ export function mount(host,O){
  const lnDust=(x,y,z,sp,up,life,sz)=>{const D=STV.D,p=D.p[D.i=(D.i+1)%D.p.length],a=Math.random()*6.283,q=sp*(.3+.7*Math.random());p.x=x;p.y=y;p.z=z;p.vx=Math.cos(a)*q;p.vz=Math.sin(a)*q;p.vy=up*(.5+Math.random());p.l=p.L=life*(.6+.4*Math.random());p.b=Math.random()<.35;p.k=sz||1};
 
  function stepStars(st,H,hy,dt){const V=STV,X=wx(H.x),Z=wz(H.y),ln={n:Math.min(3,st.stars||0)};
-  V.L.position.set(X,hy+130,Z);V.L.distance=(190+58*ln.n)*1.5;V.L.intensity=43*ln.n;V.MC.forEach((m,i)=>m.rotation=.22*Math.sin(T*.7+i*1.6));V.em+=dt;const puff=V.em>.05;if(puff)V.em=0;
+  V.L.position.set(X,hy+130,Z);V.L.distance=(190+58*ln.n)*1.5;V.L.intensity=34.4*ln.n;V.MC.forEach((m,i)=>m.rotation=.22*Math.sin(T*.7+i*1.6));V.em+=dt;const puff=V.em>.05;if(puff)V.em=0;
   /* a star gained flies in from above and joins the ring */
   if(ln.n>V.hn)for(let i=V.hn;i<ln.n;i++){const u=V.held[i].userData;u.u=-.09*(i-V.hn);u.sx=X+(Math.random()-.5)*160;u.sz=Z-120;u.sy=hy+420;for(let k=0;k<9;k++)lnDust(u.sx,u.sy,u.sz,120,60,.7,1.4)}V.hn=ln.n;
   V.held.forEach((m,i)=>{m.visible=i<ln.n;if(!m.visible)return;const a=T*1.5+i*6.2832/Math.max(1,ln.n),u=m.userData,ox=X+Math.cos(a)*104,oy=hy+76+Math.sin(T*3+i)*5,oz=Z+Math.sin(a)*92;
