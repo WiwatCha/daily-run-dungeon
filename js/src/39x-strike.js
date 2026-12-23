@@ -47,7 +47,7 @@ function exSlashAnim(){const me=document.getElementById('exme');if(!me)return;co
  const step=()=>{const u=(performance.now()-t0)/EXSLD;if(u>=1||!im.isConnected){im.src=base;me.classList.remove('xsw');return}let k=0;while(k<7&&u>EXZGK[k])k++;
   if(k!==f){if(f>=2&&f<=5){const g=document.createElement('img');g.className='xai';g.src=EXSLF[f];rot.appendChild(g);setTimeout(()=>g.remove(),200)}f=k;im.src=EXSLF[k];if(k===2&&cr)cr.classList.add('on')}requestAnimationFrame(step)};
  requestAnimationFrame(step);setTimeout(()=>{if(cr)cr.remove()},520)}
-function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF)return;const now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;const x=run.ex;
+function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF||S.paused)return;const now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;const x=run.ex;
  let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o)||o.rm&&!(o.up>=1))continue;const d=exDist(o,x);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
  if(best)EXST.ang=Math.atan2(best.o.x-x.p[0],-(best.o.y-x.p[1]));const me=document.getElementById('exme');if(me)me.style.setProperty('--a',(EXST.ang||0)+'rad');
  exSlashAnim();try{EXSF.swing()}catch(e){}if(best)exStrike(best.o)}

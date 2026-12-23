@@ -369,7 +369,7 @@ export function mount(host,O){
  /* ---- post: tilt-shift depth of field (sharp around No.37, soft near + far = the miniature HD-2D look), bloom on lava/crystal glow, grade + vignette.
     Cheap: half-res blur (2 passes) + quarter-res bloom (3 passes) + 1 composite. Off on html.low. */
  const PP={on:!low,focus:1000,zk:1/* camera pulled back = deeper sharp band, same look on screen */,rts:[]};
- if(PP.on){const pr=R.getPixelRatio();const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
+ if(PP.on){const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
   PP.main=mk(1,1);PP.h1=mk(2);PP.h2=mk(2);PP.q1=mk(4);PP.q2=mk(4);
   const oc=new OrthographicCamera(-1,1,1,-1,0,1),qs=new Scene(),quad=new Mesh(new PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
   const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -389,7 +389,7 @@ export function mount(host,O){
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
     }`});
-  PP.size=(w,h)=>{for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
+  PP.size=(w,h)=>{const pr=R.getPixelRatio();for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
   const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,oc)};
   PP.render=()=>{R.setRenderTarget(PP.main);R.render(S,cam);const hw=PP.h1.width,hh=PP.h1.height,qw=PP.q1.width,qh=PP.q1.height;
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(1.6/hw,0);pass(blur,PP.h1);
@@ -401,10 +401,11 @@ export function mount(host,O){
  /* ---- camera rig ---- */
  const PVIEW=420;
  const CAM={yaw:0,vx:0,fov:cam.fov,pitch:phone?.78:.72,dist:phone?1300:1650,ui:1,as:1,fx:0,fz:0,init:0,off:0};
- let fw=1,fh=1;const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
+ let fw=1,fh=1;const PR0=R.getPixelRatio();const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);if(O.zoom>1)R.setPixelRatio(Math.max(Math.min(1,PR0),Math.min(PR0,Math.sqrt(3.7e6/(fw*fh)))))/* wide PC view: the bigger picture draws no more pixels than the old one did on a sharp screen */;R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
   /* TUM 22 Dec (IMG_3778): on a portrait phone the view was ~385 map px wide, so a foe noticed No.37 (250 px) before it was on screen. Now the camera backs off
      until PVIEW px each side of No.37 are visible (330 px fog reveal + half a foe), whatever the screen shape. Badges and characters get part of the size back (ui / as) */
-  const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fh>fw){const base=d0*1.05,D=Math.max(base,Math.min(3300,PVIEW/(Math.tan(FOV*Math.PI/360)*cam.aspect)));CAM.dist=D;PP.zk=D/base;CAM.ui=1+(D/base-1)*.6;CAM.as=1+(D/base-1)*.2}};
+  const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fw>fh&&O.zoom>1){/* TUM 23 Dec: PC sees more of the map; badges and characters get part of the size back */const z=O.zoom;CAM.dist=d0*z;PP.zk=z;CAM.ui=1+(z-1)*.6;CAM.as=1+(z-1)*.2}
+  if(fh>fw){const base=d0*1.05,D=Math.max(base,Math.min(3300,PVIEW/(Math.tan(FOV*Math.PI/360)*cam.aspect)));CAM.dist=D;PP.zk=D/base;CAM.ui=1+(D/base-1)*.6;CAM.as=1+(D/base-1)*.2}};
  const v3=new Vector3();
  function project(mx,my,y){v3.set(wx(mx),y,wz(my)).project(cam);return[(v3.x*.5+.5)*fw,(-v3.y*.5+.5)*fh,v3.z<1]}
  function pick(sx,sy){/* screen px (field) -> map px, ray against the ground height at the hero */const nx=sx/fw*2-1,ny=-(sy/fh*2-1);const p=new Vector3(nx,ny,.5).unproject(cam).sub(cam.position).normalize();
@@ -506,7 +507,7 @@ export function mount(host,O){
   stepSmoke(dt);seaT.offset.set(T*.004,T*.0025);
   /* embers drift up around the hero */if(NE){const p=eg.attributes.position;for(let i=0;i<NE;i++){let y=p.getY(i)+ev[i]*dt;if(y>420)y=0;p.setY(i,y)}p.needsUpdate=true;embers.position.set(wx(H.x),hy,wz(H.y))}
   /* camera: follow with lag, small yaw from sideways speed, FOV kick on dash; phone keeps the hero in the band between the top bar and the bottom sheet */
-  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?380:210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
+  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?Math.max(380,Math.min(WS[0]*.42,CAM.dist*Math.tan(FOV*Math.PI/360)*cam.aspect*.78)):210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   /* the giant (Red Machine): lift the view a little when near it; during its rise the camera leaves No.37 and backs off until the whole robot fits */
   const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):0;let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}

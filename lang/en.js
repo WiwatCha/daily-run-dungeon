@@ -2187,3 +2187,15 @@ Object.assign(window.I18N.en,{
 "No.37: \"...ดวงจันทร์บุบ\"":"No.37: \"...dented the moon.\"",
 "โซน: ":"Zone: "
 });
+/* explore pause menu (23 Dec) */
+Object.assign(window.I18N.en,{
+"กลับเมนูหลัก":"Main Menu",
+"เพลง":"Music",
+"เสียง":"Sound",
+"แตะครึ่งขวา":"Tap right half",
+"บันทึกให้ · กลับมาเล่นต่อจุดนี้ได้":"Saved · come back to this spot",
+"กดอีกครั้ง = จบภารกิจ":"Press again = end mission",
+"บันทึกแล้ว · กด \"เล่นต่อรัน\" เพื่อกลับมาจุดเดิม":"Saved · press \"Continue run\" to return to the same spot"
+});
+/* explore column (23 Dec) */
+Object.assign(window.I18N.en,{"ไปสู้บอส!":"Go fight the boss!"});
