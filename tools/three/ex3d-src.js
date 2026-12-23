@@ -78,7 +78,7 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
   {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));if(uLn.w<.5)gl_FragColor.rgb*=mix(.16,1.,seen);
    else{/* ?lantern=1 prototype: night, lit only round No.37 (soft edge, warm middle); places already seen stay a little clearer, lava keeps glowing */
     float d=length(vWp.xz-uLn.xy),q=1.-smoothstep(uLn.z*.6,uLn.z*1.06,d),c=1.-smoothstep(0.,uLn.z*.85,d);vec3 b=gl_FragColor.rgb;
-    vec3 dk=b*mix(.07,.17,seen)*vec3(.75,.8,1.3);${kind==='ground'?'dk=mix(dk,b*.3,lv);':''}gl_FragColor.rgb=mix(dk,b*(.8+.5*c)*mix(vec3(1.),vec3(1.12,1.,.8),q),q);}}`)};
+    vec3 dk=b*mix(.4,.5,seen)*vec3(.72,.82,1.35);/* TUM 23 Dec: too dark without stars -> moonlit blue, the ground always reads */${kind==='ground'?'dk=mix(dk,b*.5,lv);':''}gl_FragColor.rgb=mix(dk,b*(.8+.5*c)*mix(vec3(1.),vec3(1.12,1.,.8),q),q);}}`)};
  mat.customProgramCacheKey=()=>'lava-'+kind;return mat}
 
 /* flame curtain for the zone walls (gradient fire, no solid lines) */

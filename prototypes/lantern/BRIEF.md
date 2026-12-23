@@ -8,4 +8,5 @@ RULES:      light radius 190 + 35 px per star (max 8). Light on an awake foe for
 KEEP IF:    TUM changes how many stars to hold on purpose (skips stars, or releases them) without being told, and wants another run.
 KILL IF:    always holding 8 (or always 0) is the obvious best, or the dark only feels like not seeing.
 TUNE:       constants at the top of js/src/39z-lantern.js. Trace: window.__ln.log in the console.
+ROUND 2:    TUM 23 Dec: too dark with no star. Ground is now moonlit everywhere and plain foes show dimly within 430 px; only hidden foes need the light.
 RESULT:     provisional - waiting for TUM's playtest

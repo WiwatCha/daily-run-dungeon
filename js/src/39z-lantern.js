@@ -1,12 +1,12 @@
 /* HELD STARS AS A LANTERN, PROTOTYPE (TUM 23 Dec 2026 "ลองดู"). OFF unless ?lantern=1. Brief + rules: prototypes/lantern/BRIEF.md. Ignis 3D map only.
    Stars float on the map; every star held widens No.37's light. Awake foes the light touches notice him; hidden foes have no body, only a shadow inside the light.
    With the switch on, the page starts a new Ignis run by itself. Hooks: LN.on checks in 39x-explore.js, 39x-explore3d.js, tools/three/ex3d-src.js; ?lnst= in proto/star-hoard. */
-const LNK={max:8,r0:190,rs:35,sus:.7,see:.88,hunt:300,dz0:.3,dz1:.4,back:30,stars:46,pick:78};
+const LNK={max:8,r0:190,rs:35,sus:.7,see:.88,hunt:300,dz0:.3,dz1:.4,dim:430/* plain foes show dimly this far even with no star (TUM 23 Dec: too dark); only hidden foes need the light */,back:30,stars:46,pick:78};
 Object.assign(LN,{R:190,n:-1,fl:0,near:0,help:0,hb:0,log:{pick:0,rel:0,amb:0,fs:0,held:[]}});
 const lnR=x=>LNK.r0+LNK.rs*(x.ln?x.ln.n:0);
 const lnD=(x,o)=>Math.hypot(o.x-x.p[0],o.y-x.p[1]);
 /* what is seen now: the light, a foe already chasing (its "!" shows in the dark), a dazzled foe; a hidden foe only by its shadow */
-function lnSeen(x,o){return o.rm||lnD(x,o)<LN.R||(!o.hid&&!!o.al)||o.dz>0}
+function lnSeen(x,o){return o.rm||lnD(x,o)<(o.hid?LN.R:Math.max(LN.R,LNK.dim))||(!o.hid&&!!o.al)||o.dz>0}
 /* does foe o chase this frame? (called by the patrol loop instead of the fixed 250 px) */
 function lnAl(x,o,d,hd,dt){if(o.hid)return d<LNK.hunt&&hd<560||o.al&&d<LNK.hunt+110&&hd<640?1:0;const N=LN.R*LNK.see;
  if(o.al)return d<N+110&&hd<N+300?1:0;o.sus=Math.max(0,Math.min(LNK.sus,(o.sus||0)+(d<N&&hd<N+240?dt:-dt*1.5)));if(o.sus>=LNK.sus){o.sus=0;return 1}return 0}
