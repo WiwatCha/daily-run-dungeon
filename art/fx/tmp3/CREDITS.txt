@@ -1,5 +1,5 @@
 Art of the 3-phase Tempest fight. Everything from outside is CC0 (free for commercial use, no credit required; credited anyway).
-- tower.webp, isle.webp, blade.webp, hub.webp: our own 3D models, rendered in Blender (tools/blender/mill_assets.py) with colour textures by Poly Haven (polyhaven.com, CC0): castle_wall_slates, thatch_roof_angled, rock_face_03, aerial_grass_rock, worn_planks.
+- tower.webp, isle.webp, blade.webp, hub.webp, chain.webp, hook.webp, rubble.webp: our own 3D models, rendered in Blender (tools/blender/mill_assets.py) with colour textures by Poly Haven (polyhaven.com, CC0): castle_wall_slates, thatch_roof_angled, rock_face_03, aerial_grass_rock, worn_planks.
 - sky.webp: clouds from the HDRI mud_road_puresky by Poly Haven (CC0), re-projected and graded by tools/tmp3/make_sky.py.
 - eye.webp, band.webp: our own noise (tools/tmp3/make_sky.py).
 Pack: tools/tmp3/pack.py. Sounds: the CC0 set in audio/sfx/sc3 (credits in art/fx/sc3/CREDITS.txt).

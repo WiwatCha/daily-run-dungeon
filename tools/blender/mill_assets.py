@@ -1,5 +1,5 @@
 """3D-rendered art for the 3-phase Tempest fight: the windmill she tears out of the backdrop.
-   pip install bpy ; python3 tools/blender/mill_assets.py <folder with Poly Haven 1k colour maps> <out folder> tower|blade|hub|isle [scale]
+   pip install bpy ; python3 tools/blender/mill_assets.py <folder with Poly Haven 1k colour maps> <out folder> tower|blade|hub|isle|chain|hook|rubble [scale]
    Sources (all CC0, polyhaven.com): castle_wall_slates, thatch_roof_angled, rock_face_03, aerial_grass_rock, worn_planks.
    Packed into art/fx/tmp3/*.webp by tools/tmp3/pack.py. Tower, stump and isle share one camera, so they fit on top of each other."""
 import bpy, bmesh, sys, math, os, random
@@ -101,6 +101,62 @@ elif WHAT == 'isle':
     bm = bmesh.new(); bm.from_mesh(o2.data); bmesh.ops.delete(bm, geom=[f_ for f_ in bm.faces if f_.calc_center_median().z < 1.0 + .7 * noise.noise(f_.calc_center_median() * 1.7)], context='FACES'); bm.to_mesh(o2.data)
     for i in range(9): rock(.2 + .3 * random.random(), i + 20, rk, loc=((random.random() - .5) * 7.6, -1.9 - random.random() * 1.0, -.1), sub=3)
     go('isle')
+elif WHAT in ('chain', 'hook'):
+    # forged, scarred iron: dark in the pits, bright where it rubs
+    def FORGED():
+        m = mat('forged', None, tint=(.5, .5, .5), rough=.42, metal=.92); t = m.node_tree; n, L = t.nodes, t.links; b = n['Principled BSDF']; co = n.new('ShaderNodeTexCoord'); q = n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = 5; q.inputs['Detail'].default_value = 9; q.inputs['Roughness'].default_value = .65
+        ge = n.new('ShaderNodeNewGeometry'); L.new(ge.outputs['Position'], q.inputs[0]); c = n.new('ShaderNodeValToRGB'); e = c.color_ramp.elements; e[0].position = .36; e[0].color = (.09, .075, .065, 1); e[1].position = .62; e[1].color = (.46, .50, .50, 1); k = e.new(.47); k.color = (.22, .20, .18, 1); L.new(q.outputs[0], c.inputs[0]); L.new(c.outputs[0], b.inputs['Base Color'])
+        r = n.new('ShaderNodeMapRange'); r.inputs[1].default_value = .35; r.inputs[2].default_value = .65; r.inputs[3].default_value = .72; r.inputs[4].default_value = .30; L.new(q.outputs[0], r.inputs[0]); L.new(r.outputs[0], b.inputs['Roughness'])
+        bu = n.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .5; bu.inputs['Distance'].default_value = .05; L.new(q.outputs[0], bu.inputs['Height']); L.new(bu.outputs[0], b.inputs['Normal']); return m
+    F = FORGED()
+    def link(x, roll, L_=.46, R=.42, r=.17):
+        """one link along x: straight half length L_, bend radius R, bar radius r"""
+        bm = bmesh.new(); pts = []; NA = 14
+        for i in range(NA + 1): a = -math.pi / 2 + math.pi * i / NA; pts.append((L_ + R * math.cos(a), R * math.sin(a)))
+        for i in range(NA + 1): a = math.pi / 2 + math.pi * i / NA; pts.append((-L_ + R * math.cos(a), R * math.sin(a)))
+        n_ = len(pts); rings = []
+        for i, (px, py) in enumerate(pts):
+            a, c = pts[i - 1], pts[(i + 1) % n_]; tx, ty = c[0] - a[0], c[1] - a[1]; l = math.hypot(tx, ty); nx, ny = ty / l, -tx / l
+            rings.append([bm.verts.new((px + nx * r * math.cos(b_), py + ny * r * math.cos(b_), r * math.sin(b_))) for b_ in [j / 16 * 6.283185 for j in range(16)]])
+        for i in range(n_):
+            for j in range(16): bm.faces.new((rings[i][j], rings[(i + 1) % n_][j], rings[(i + 1) % n_][(j + 1) % 16], rings[i][(j + 1) % 16]))
+        bm.normal_update(); me = bpy.data.meshes.new('l'); bm.to_mesh(me); bm.free(); [setattr(f, 'use_smooth', True) for f in me.polygons]; return obj(me, F, (x, 0, 0), (roll, 0, 0))
+    P_ = 2 * (.46 + .42 - .17) - .02     # pitch: each link hangs in the next one
+    if WHAT == 'chain':
+        # 8 links exactly across the picture, so the strip repeats; two more on each side
+        cam(8 * 96, 96, 8 * P_, 0, 0); sc.render.resolution_y = int(96 * K)
+        for i in range(-3, 12): link((i - 3.5) * P_, math.radians(38 if i % 2 else -52))
+        go('chain')
+    else:
+        # harpoon, tip to the right: shaft, three barbs folded out, ring for the chain at the left end
+        cam(900, 400, 9.0, 0, 0); S_ = STEEL()
+        def rod(r0, r1, x0, x1, m, n=20, bev=.03):
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r0, radius2=r1, depth=x1 - x0); me = bpy.data.meshes.new('m'); bm.to_mesh(me); bm.free(); o = obj(me, m, ((x0 + x1) / 2, 0, 0), (0, math.pi / 2, 0), bev); return o
+        rod(.20, .20, -2.6, 2.2, F); rod(.34, .34, -2.3, -1.9, F, 8); rod(.32, .32, .9, 1.5, F, 8); rod(.42, .36, 1.9, 2.3, F, 8); rod(.40, .02, 2.3, 4.1, S_, 6, .02)
+        link(-3.15, math.radians(20), .30, .42, .15)
+        for k in range(3):
+            a = k * 2.094 + .5; bm = bmesh.new(); pr = [(2.35, .28), (1.2, 1.30), (.35, 1.62), (.95, 1.02), (1.55, .30)]
+            f0 = [bm.verts.new((x, -.10, z)) for x, z in pr]; f1 = [bm.verts.new((x, .10, z)) for x, z in pr]; bm.faces.new(f0); bm.faces.new(f1[::-1])
+            for i in range(5): bm.faces.new((f0[i], f1[i], f1[(i + 1) % 5], f0[(i + 1) % 5]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); obj(me, S_, (0, 0, 0), (a, 0, 0), .04)
+        go('hook')
+elif WHAT == 'rubble':
+    # 8 broken pieces in a row: 5 blocks of the tower wall, 2 lumps of rock, 1 split beam
+    cam(8 * 160, 160, 8 * 2.6, 0, 8); sc.render.resolution_y = int(160 * K); st, rk, wd = STONE(), mat('rock', 'rock_face_03', (.5, .5, .5), (.80, .86, .86), 1.1, 1.0, .9, .4), WOOD()
+    for i in range(8):
+        x = (i - 3.5) * 2.6
+        if i == 7:
+            for j in range(4): box(1.9 - .3 * j, .16, .15, wd, (x + (random.random() - .5) * .3, -.1 * j, (j - 1.5) * .13), (random.random(), .5 + (random.random() - .5) * .12, .2), .02)
+        elif i > 4: rock(.82, i * 7, rk, (1, .8, .75), (x, 0, 0), None, .30, 5)
+        else:
+            bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=22, use_grid_fill=True); sx, sy, sz = 1.5 + .3 * random.random(), .95, .8 + .25 * random.random()
+            for v in bm.verts:
+                q = Vector((v.co.x * sx, v.co.y * sy, v.co.z * sz)); c_ = Vector((i * 9, 0, 0)); q *= 1 - .16 * abs(noise.fractal(q * 2.1 + c_, 1, 2, 4)); 
+                d = q.dot(Vector((math.sin(i * 2.2), -.35, math.cos(i * 2.2))).normalized()) - .42 - .22 * noise.fractal(q * 2.6 + c_, 1, 2, 4)
+                if d > 0: q -= Vector((math.sin(i * 2.2), -.35, math.cos(i * 2.2))).normalized() * d   # broken corner
+                v.co = q
+            me = bpy.data.meshes.new('k'); bm.to_mesh(me); bm.free(); obj(me, st, (x, 0, 0), (random.random() * .9, random.random() * 6, .5 + random.random() * .8))
+    go('rubble')
 elif WHAT == 'blade':
     # one sail, lying along +x, hub end at the left; canvas side to the camera, steel cutting edge along the bottom
     cam(1200, 300, 12.0, 0, 0); wd, sl, ir = WOOD(), STEEL(), IRON()
