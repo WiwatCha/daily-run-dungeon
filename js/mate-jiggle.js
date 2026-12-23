@@ -125,7 +125,7 @@ function frame(now){
  slow=slow*.95+dt*.05;if(slow>.045&&!NOGUARD){slowT+=dt;if(slowT>4){stopAll();dead=true;console.info('jiggle: off (low fps)');return}}else slowT=0;
  const vis=document.body&&!document.hidden,br=vis&&document.body.dataset.view==='bridge',sto=vis&&!!document.querySelector('#app .hstory'),on=br||sto;
  const T=[];
- if(br)document.querySelectorAll('#app .br-stage .br-mate').forEach(e=>{const id=e.dataset.id;if(CFG[id])T.push([e,id,'b:'+id,false])});
+ if(br)document.querySelectorAll('#app .br-stage .br-mate').forEach(e=>{const id=e.dataset.id;if(CFG[id]&&!(window.CAPRIG&&CAPRIG.has(id)))T.push([e,id,'b:'+id,false])});
  // story actors: the captain's <img> (not the blink frame) whose file is <id>_full.webp
  if(sto)document.querySelectorAll('#app .hstory .hs-act>img:not(.hs-blink)').forEach(e=>{const m=/heroes\/([a-z0-9]+)_full\.webp/.exec(e.getAttribute('src')||''),id=m&&m[1];if(id&&CFG[id])T.push([e,id,'s:'+id,true])});
  const imgs=T.map(t=>t[0]);
