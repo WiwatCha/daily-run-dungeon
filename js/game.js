@@ -2536,7 +2536,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  exRmClear(O,W);const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC);
  /* the fire walls are seen from afar: their band is never fogged */
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
- run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1};exReveal(run.ex)}
+ run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1};exRvFix(run.ex);exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
  if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
@@ -2557,11 +2557,11 @@ function exReveal(x){const fw=x.fw,f=x.fog.split(''),cx=x.p[0]/EX_FC,cy=x.p[1]/E
  if(ch){x.fog=f.join('');x.fogv=(x.fogv||0)+1}return ch}
 const exSeen=(x,o)=>{const i=Math.floor(o.x/EX_FC),j=Math.floor(o.y/EX_FC);return x.fog[Math.max(0,Math.min(x.fh-1,j))*x.fw+Math.max(0,Math.min(x.fw-1,i))]==='1'};
 const exMob=o=>o.mid?(o.t==='elite'?ELITES:plMobs(S.run)).find(m=>m.id===o.mid):null;
-const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||''):o.img||'art/foes/hornet.webp';
+const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||''):o.rv&&exRvImg(o)||o.img||'art/foes/hornet.webp';
 function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' gone':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px">O₂</i>`;
  const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.rm?' rm'+(o.up>=1?' up':''):''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
  const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
- if(foe)return`<div class="${cls}${o.sk?' sk-'+o.sk:''}${o.sl?' xsl':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}<span class="alrt">!</span>${exSkHtml(o)}<img src="${exImg(o)}" alt=""></div>`;/* TUM OK 19 Dec 22:24: no name labels on the map, the near card names it */
+ if(foe)return`<div class="${cls}${o.sk?' sk-'+o.sk:''}${o.sl?' xsl':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}${o.rv&&!o.rm&&!o.done?exRvSign(o):''}<span class="alrt">!</span>${exSkHtml(o)}<img src="${exImg(o)}" alt=""></div>`;/* TUM OK 19 Dec 22:24: no name labels on the map, the near card names it */
  if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico${PLANETS[S.run.pi].bfoe?' mon':''}"><img src="${exBossFace()}" alt="">${exLock(x)?'<i class="lk">🔒</i>':''}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
  return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ico">${o.t==='core'&&x.weak?'✕':ic[0]}</span>${!o.done&&(o.t==='rest'||o.t==='chest')?`<b class="ex-hpb">❤+${o.t==='rest'?exCampHp(S.run):1}</b>`:''}</div>`}
 const exPips=(hp,mx)=>`<span class="ex-pips">${Array.from({length:mx},(_,i)=>`<i class="${i<hp?'on':''}"></i>`).join('')}</span>`;
@@ -2579,7 +2579,7 @@ function exMig(x,W){const k=(W.ms||1)/(x.ms||1);if(k===1)return;const s=v=>v==nu
  x.o.forEach(o=>{o.x=s(o.x);o.y=s(o.y);o.hx=s(o.hx);o.hy=s(o.hy);if(o.to)o.to=[o.to[0]*k,o.to[1]*k]});
  const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC),f=[];for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const oi=Math.min(x.fw-1,Math.floor(i/k)),oj=Math.min(x.fh-1,Math.floor(j/k));f.push(x.fog[oj*x.fw+oi]||'0')}
  x.fog=f.join('');x.fw=fw;x.fh=fh;x.ms=W.ms||1}
-function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);exMig(x,W);if(!x.o.some(o=>o.rm)){exRmFix(x,W);if(x.o.some(o=>o.rm&&!o.done))exRmClear(x.o,W)}/* runs saved before the Red Machine */
+function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);exMig(x,W);exRvFix(x);if(!x.o.some(o=>o.rm)){exRmFix(x,W);if(x.o.some(o=>o.rm&&!o.done))exRmClear(x.o,W)}/* runs saved before the Red Machine */
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b>🫧 O₂ <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด')} ${EXO2N} ${TX('ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
  const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>F</kbd><kbd>J</kbd>/${TX('คลิก')} ${TX('ฟัน')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
@@ -2594,7 +2594,7 @@ function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPip
 const EXK={};let EXP=null/* pointer steer */,EXL=0,EXD={t:0,cd:0},EXBUSY=0,EXNV='',EXNEAR=-1,EXST={};
 function exNova(x,run){if(exOrbNear(x)&&!(x.hold&&run.o2<=0))return['happy',x.hold?'เวลาหยุดให้เลือกค่ะ บินชนลูกแก้ว Power Up ที่อยากได้เลย':'บินชนลูกแก้ว Power Up ที่อยากได้ 1 ลูกค่ะ'];{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`${W.nm.wall}ปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}{const hn=exHzNova(x,run);if(hn)return hn}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
  if(t==='empty')return['panic','O₂ หมดแล้ว! เลือดลดเรื่อยๆ รีบหาค่ายพักหรือฟองค่ะ'];if(t==='low'||t==='crit')return['worried','O₂ เหลือน้อย! หาฟองฟ้าหรือค่ายพัก ✚ นะคะ'];
- if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.rm)return['panic','ใหญ่มากค่ะ! ตัดชิ้นที่กำลังง้างนะคะ ชนะแล้วผนึกดวงสุดท้ายแตก'];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
+ if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.rm)return['panic','ใหญ่มากค่ะ! ตัดชิ้นที่กำลังง้างนะคะ ชนะแล้วผนึกดวงสุดท้ายแตก'];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return exStrikeNova(o)||['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
  if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n&&(x.t||0)<7)return['friendly','เป้าหมาย: ชนะผู้ถือผนึก 🔒 3 ตัว แล้วไปสู้บอส ไม่ต้องสู้ทุกตัวค่ะ'];if(!x.n)return['friendly',`ลงจอดแล้วค่ะ! ศัตรูที่มีฟองทองกำลังเผลอ บินไป${exSlKey()}ฟัน = ได้ตีก่อน`];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
 function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?exBossImg():'';
  const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:S.run.hp<S.run.max?'บินผ่านค่าย = ฟื้นเลือดทันที · O₂ +15':'เลือดเต็มอยู่ · เก็บค่ายไว้ใช้ทีหลังได้',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.rm?'บอสย่อย · ตัดปืนกับหมัดให้หลุด · ชนะ = ผนึกแตก 1 ดวง':o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
@@ -2901,6 +2901,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
  const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
+ /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
  /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */
  if(EX3.meter&&dt>0&&EX3.meter(dt)){EX3.slow=1;ex3Off(v);try{bigText(TX('สลับเป็นแผนที่ 2D'),'gold',TX('เครื่องนี้เล่น 3D ไม่ลื่น'))}catch(e){}}}
@@ -2915,6 +2916,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
      Slash a slacking foe = first strike at once. Slash an awake foe = it blocks ("Enemy Alert" sound) and challenges you to a sword duel.
    - Sword duel "Phantom Scar" (TUM 22 Dec; js/duel.js = the duel itself, exDuel() here = loader + result): hold and release for the first cut, then drag along the ink
      line to parry (PC mouse, phone finger; arrows / WASD / SPACE stay as a fallback), 3 hearts, pick a finisher, joke ending. Skip button for every cutaway.
+     Since 23 Dec that full duel is only for the planet's rival; every other foe is "one cut" (one parry, one heart, see exRvFix below).
      Win = first strike; 3 misses = ambush (HP −1). Either way the fight opens straight from the duel, no ink scene in between. A foe chasing you that touches you = ambush, as before. Rewards unchanged (foe HP −20%). */
 const EXSK={sleep:{i:'💤',nm:'หลับปุ๋ย',fx:'Z z z',c:'#cfefff',nv:'มันหลับอยู่!'},noodle:{i:'🍜',nm:'ซู้ดบะหมี่',fx:'ซู้ดด~',c:'#ffd9a0',nv:'มันกินบะหมี่เพลินเลย!'},duck:{i:'🐤',nm:'เล่นเป็ดยาง',fx:'♥ ปี๊บ',c:'#ff9ac8',nv:'มันมัวเล่นเป็ดยาง!'}};
 const EXSKK=Object.keys(EXSK),EX_REACH=175;
@@ -2965,7 +2967,7 @@ function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');
  if(o.sl&&!o.al){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
   x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
- const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),1100)}
+ const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),o.rv?1100:650/* one cut: short all the way */)}
 /* ---- sword duel overlay ---- */
 /* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.
    eye = [x, y, height] of the eyes in the angry art, for the "inner voice" close-up. one = the foe has a single picture */
@@ -2985,24 +2987,40 @@ function exDuelCut(im,h,trim){if(trim){/* art with a wide empty margin (crab): k
  const k=Math.min(1,h/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=3;i<p.length;i+=4)if(p[i]&&p[i]<245)p[i]=Math.max(0,(p[i]-40)*1.244);x.putImageData(d,0,0)}catch(e){}return c}
 async function exDuelFoe(img,D){const out={},ps=D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),ims=await Promise.all(ps.map(p=>exLd(p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp'))));
- ps.forEach((p,i)=>{if(ims[i])out[p]=exDuelCut(ims[i],460,D.one)});if(!out.base)return null;
+ ps.forEach((p,i)=>{if(ims[i])out[p]=exDuelCut(ims[i],D.hq||460,D.one)});if(!out.base)return null;
  const a=ims[ps.indexOf('angry')]||ims[0],[ex,ey,eh]=D.eye,h=Math.round(a.height*eh),w=Math.min(a.width,Math.round(h*2.6)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a,-(a.width*ex-w/2),-(a.height*ey-h/2));out.eyes=c;return out}
 async function exDuelBg(pl){const n=EXDB[pl.id]||[pl.el,pl.el],[w,t]=await Promise.all(n.map(f=>exLd(`art/bg/${f}.webp`)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
 /* load everything one duel needs; null when the pictures cannot be had (offline) */
-async function exDuelLoad(o){const img=exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'',D=Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]}),pl=PLANETS[S.run.pi],
+async function exDuelLoad(o){const img=o.img||exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'',D=Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]},o.rv&&!window.LOW?{hq:640}:0),pl=PLANETS[S.run.pi],
  fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[A,foe,bg]=await Promise.all([exDuelArt(),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))])]);
  return A&&foe?{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}:null}
 let EXDON=0;
+/* ---- one cut + the rival of the planet (TUM 23 Dec: full duels got dull when met often) ----
+   Every plain foe is a one-cut duel (opt.one, about 5 s). One foe per planet, the seal keeper of the first zone, is the rival: full duel, same foe every run.
+   P.exRv[planet] = { id: foe, n: duels, win, lose, last: finisher it wrote down, cuts: last 3 finishers, lost: No.37 lost the last one }. Results are the same as before. */
+const EXRV={u:{}};
+const exRvOf=o=>o&&o.rv&&!o.rm?(P.exRv||{})[PLANETS[S.run.pi].id]||null:null;
+/* called at the end of exGen and for runs saved before this: marks the keeper and gives it the foe we already know */
+function exRvFix(x){if(x.o.some(o=>o.rv))return;const o=x.o.find(q=>q.seal&&q.z===0&&!q.rm);if(!o)return;o.rv=1;const pl=PLANETS[S.run.pi].id,v=(P.exRv||{})[pl];if(!v||o.done||!v.id||v.id===o.mid)return;
+ const m=ELITES.find(q=>q.id===v.id);if(!m)return;const sw=x.o.find(q=>q!==o&&q.t==='elite'&&!q.rm&&!q.done&&q.mid===m.id);if(sw){sw.mid=o.mid;sw.img=o.img}o.mid=m.id;o.img=foeSrc(m)}
+/* its picture on the map with the scars and duck plasters it got from us */
+function exRvImg(o){const v=exRvOf(o);if(!v||!(v.cuts||[]).length)return'';const k=o.mid+v.cuts.join();if(EXRV.u[k]!=null)return EXRV.u[k];EXRV.u[k]='';
+ Promise.all([exLd(o.img),exLd('art/ui/duel/duck.webp')]).then(([im,duck])=>{if(!im||!window.XDuel)return;const c=XDuel.wounded({foe:{base:exDuelCut(im,460)},props:{duck}},v).base;c.toBlob(b=>{if(!b)return;EXRV.u[k]=URL.createObjectURL(b);const i=document.querySelector(`.ex-o[data-o="${o.id}"]>img`);if(i)i.src=EXRV.u[k]})}).catch(()=>{});return''}
+/* the yellow sign over the rival (2D map: in the foe itself; 3D map: ex3Tick puts the same sign on the overlay) */
+const exRvSign=o=>{const v=exRvOf(o);return`<span class="rvs"><b>${TX('คู่ปรับ')}</b>${v&&v.n?`<i>${TX('นัดที่')} ${v.n+1}</i>`:''}</span>`};
+function exRvEnd(o,win,st){const id=PLANETS[S.run.pi].id,A=P.exRv=P.exRv||{},v=A[id]=A[id]||{id:o.mid,n:0,win:0,lose:0,cuts:[],last:null};v.n++;v.lost=win?0:1;
+ if(win){v.win++;if(st&&st.fin){v.last=st.fin;v.cuts=[...v.cuts,st.fin].slice(-3)}}else v.lose++;try{saveP()}catch(e){}}
 /* open the duel. ld = exDuelLoad(o), started while the "Enemy Alert" plays */
 async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
  if(!L||typeof XDuel!=='function')return done(true);/* no pictures (bad connection): never punish the player for it */
  const n=P.exDuel2||0;P.exDuel2=n+1;/* counted afresh: everyone gets the slower first duel once (P.exDuel = the old arrow duel) */P.exDuelSeen=P.exDuelSeen||{};try{saveP()}catch(e){}
+ const rv=o.rv&&!o.rm,v=exRvOf(o)||{},rv1=rv&&!Object.keys(P.exRv||{}).length;/* the first full duel ever explains itself slowly, like the first one-cut */
  const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv');let d=null,told=0;
  /* TUM 23 Dec "a second scene after the duel makes the fight wait too long": no ink scene after a duel. The duel itself is the cover (EXDJ, exJoin in 39y-join.js):
     decided() builds the fight while the closing joke plays, end() opens the last picture onto it */
- const free=()=>{EXDON=0;if(map)map.style.visibility=''},decided=w=>{if(told)return;told=1;EXDJ=1;free();try{done(w)}finally{EXDJ=0}},end=w=>{decided(w);exDuelOpen(host,d)};
+ const free=()=>{EXDON=0;if(map)map.style.visibility=''},decided=(w,st)=>{if(told)return;told=1;if(rv)exRvEnd(o,w,st);EXDJ=1;free();try{done(w)}finally{EXDJ=0}},end=(w,st)=>{decided(w,st);exDuelOpen(host,d)};
  EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
- try{d=host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:!n,fast:o.t==='elite'||o.t==='gate',seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},safe,decided,
+ try{d=host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:rv?rv1:!n,fast:o.t==='elite'||o.t==='gate',one:!rv,planetName:L.pl.n,rival:rv?{n:(v.n||0)+1,win:v.win||0,lose:v.lose||0,last:v.last||null,cuts:v.cuts||[],lost:!!v.lost}:null,seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},safe,decided,
   calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();done(true)}}}
 /* the duel's last picture, cut along one slash: the two halves slide off and the fight under them is already running */
 let EXDJ=0;
@@ -3010,7 +3028,7 @@ function exDuelOpen(host,d){const w=()=>{if(!hjReady())return setTimeout(w,40);c
  try{if(cv&&cv.width&&host.isConnected){cut=document.createElement('div');cut.className='exd-cut';for(const k of['a','b']){const c=document.createElement('canvas');c.className=k;c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);cut.appendChild(c)}cut.appendChild(document.createElement('i'))}}catch(e){cut=null}
  try{d&&d.destroy()}catch(e){}if(cut){document.body.appendChild(cut);setTimeout(()=>cut.remove(),460);try{smp('eswish',.5,1.2)}catch(e){}}host.remove();hjGo()};w()}
 /* NOVA lines when a plain foe is the nearest thing */
-function exStrikeNova(o){if(!exSkOn(o))return null;const key=exSlKey();
+function exStrikeNova(o){if(o.rv&&!o.rm){const v=exRvOf(o),k=TX(exSlKey());return v&&v.last?['scheming',TX('คู่ปรับเก่า! {k} ดวลเลย แต่อย่าใช้ท่าเดิมนะคะ').replace('{k}',k)]:['thinking',TX('ติดป้าย = คู่ปรับประจำดาว! {k} เพื่อดวล').replace('{k}',k)]}if(!exSkOn(o))return null;const key=exSlKey();
  if(o.al)return['worried',`มันไล่เรามาแล้ว! ${key} ฟันก่อนมันชน ไม่งั้นโดนซุ่มค่ะ`];
  if(o.sl)return['happy',`${EXSK[o.sk||'sleep'].nv} ${key} ฟันเลย = ได้ตีก่อนค่ะ`];
  return['thinking',`รอให้มันเผลอ (ฟองทอง) แล้วค่อยฟันดีมั้ยคะ? ฟันตอนนี้ต้องดวลดาบนะ`]}

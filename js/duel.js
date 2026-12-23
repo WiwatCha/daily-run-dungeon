@@ -1,6 +1,9 @@
 /* Phantom Scar sword duel (TUM 22 Dec 2026). One canvas plus one Skip button. Opened by exDuel() in js/src/39x-strike.js.
    All text goes through tx() (= TX of js/i18n.js), so this file loads after i18n.js and the lang files.
    XDuel(host, opt, done): done(win, stats) keeps the contract of exDuel(o, done): win = first strike, lose = ambush. No damage is dealt here.
+   opt.one: "one cut" (TUM 23 Dec): the short duel of every plain foe, about 4 s, one parry and one heart. No standoff, cutaway or joke scene.
+   opt.rival: { n: meeting number, win, lose, last: finisher it wrote down last time, cuts: [finishers of old meetings] }: the one full duel of a planet.
+     It writes the finisher in its notebook (gag 'note'); next time that finisher is crossed out and choosing it costs a heart. done() stats carry fin.
    opt.decided(win): called once, as soon as the closing joke (or the defeat) is on screen, so the game can build the fight under it. With it, the last picture
    also stays up after done(): the caller takes api.cv and calls api.destroy() when the fight is ready.
    opt: { foe:{id,name,style:'feint'|'lock'|'volley',flip,noLunge}, art:{hero:{},foe:{},bg,bgTall,smirk}, first, fast, sk, seen, calm, mute, smp(name,vol,rate),
@@ -54,6 +57,16 @@ const T = {
     review: ['ข้าจะให้ดาวเดียว!! ดาบคมเกินไป!!', 'ขอบคุณสำหรับรีวิวครับ']
   }
 };
+/* the rival of a planet. One idea only: it can't accept losing, so it writes your finisher down */
+const RV = {
+  card: 'คู่ปรับประจำดาว', of: 'คู่ปรับประจำ{p}', me: 'ข้า', tag: 'คู่ปรับ', motto: 'แพ้ไม่เป็น จดทุกท่าลงสมุด', meet: 'นัดที่', rec: 'No.37 ชนะ', recL: 'แพ้', book: 'สมุดจดท่า No.37', known: 'จำได้แล้ว!', test: '(ออกสอบแน่นอน)',
+  fin: { right: 'ทะลุร่าง', down: 'ผ่าฟ้า', left: 'เงารุม' }, ans: { right: 'แก้: ก้มหลบ!', down: 'แก้: กางร่ม!', left: 'แก้: เรียกเพื่อน!' },
+  first: ['ข้าไม่เคยแพ้! ...ที่แพ้ไม่ได้จด!', 'วันนี้จดด้วยนะครับ'], again: ['เจ้าตายไปแล้วไม่ใช่เรอะ!?', 'ร่างใหม่ครับ'], lost: ['มาให้ชนะอีกแล้วรึ!?', 'ร่างนี้ซ้อมมาครับ'],
+  note: ['เดี๋ยว! ขอจดก่อน ท่าเมื่อกี้ชื่ออะไรนะ!?'], noteH: { right: 'ทะลุร่างครับ สะกดให้ไหม', down: 'ผ่าฟ้าครับ มี ผ.ผึ้ง', left: 'เงารุมครับ เขียนแยกกัน' },
+  block: ['หน้า 37! ข้าอ่านมาแล้ว!', 'ท่าซ้ำ! ข้าซ้อมมาทั้งคืน!'], hint: 'มันจำได้ 1 ท่า เลือกท่าอื่น!', bye: 'คราวหน้ามันกันท่านี้ได้ เปลี่ยนท่านะ!'
+};
+const ONE = { t: 'ดาบเดียว!', win: 'ดาบเดียวจบ!', foe: ['ห๊ะ จบแล้วเหรอ!?', 'ยังไม่ทันแนะนำตัวเลย!', 'ขอเริ่มใหม่ได้ไหม!?', 'เมื่อกี้ซ้อมนะ ซ้อม!', 'ใครกดข้ามบทข้า!?'], hero: ['รีบครับ', 'คิวต่อไปครับ', 'จบแล้วครับ', 'ข้าวเย็นหมดแล้ว', 'ไว้คุยกันครับ'], lose: ['ดาบเดียวก็พอ!', 'เร็วกว่าเน็ตบ้านเจ้า!'] };
+txAll(RV); txAll(ONE);
 const KATA = { line: 'ลากดาบตามรอยหมึก', feint: 'เส้นประ = หลอก รอเส้นทึบค่อยฟัน!', volley: 'ลากเส้นเดียวผ่านครบ 3 ลูก', lock: 'ถูซ้ายขวารัวๆ ดันมันกลับ!' };
 const FEAT = { feint: 'จอมหลอก', lock: 'จอมแรง', volley: 'จอมรัว' };
 txAll(T); txAll(KATA); txAll(FEAT);
@@ -156,8 +169,41 @@ function brush(pts, w, seed) {
 const linePts = (x0, y0, x1, y1, bend, n) => { const o = [], mx = (x0 + x1) / 2 - (y1 - y0) * (bend || 0), my = (y0 + y1) / 2 + (x1 - x0) * (bend || 0); n = n || 22; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([u * u * x0 + 2 * u * t * mx + t * t * x1, u * u * y0 + 2 * u * t * my + t * t * y1]); } return o; };
 const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1) : 0; return Math.hypot(px - ax - dx * t, py - ay - dy * t); };
 
+/* one sticking plaster with the duck on it, always whole. w = length; drawn around 0,0 */
+function plaster(c, w, duck) {
+  const h = w * .4, bar = (d, dx, dy) => { const W0 = w + d, H0 = h + d, q = H0 / 2; c.beginPath(); c.moveTo(dx - W0 / 2 + q, dy - q); c.lineTo(dx + W0 / 2 - q, dy - q); c.arc(dx + W0 / 2 - q, dy, q, -Math.PI / 2, Math.PI / 2); c.lineTo(dx - W0 / 2 + q, dy + q); c.arc(dx - W0 / 2 + q, dy, q, Math.PI / 2, Math.PI * 1.5); c.closePath(); };
+  bar(w * .05, w * .025, w * .05); c.fillStyle = 'rgba(12,6,14,.5)'; c.fill(); bar(w * .06, 0, 0); c.fillStyle = '#17101a'; c.fill();
+  bar(0, 0, 0); const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, '#ffeccf'); g.addColorStop(.35, '#f8cf9f'); g.addColorStop(1, '#dc9a68'); c.fillStyle = g; c.fill();
+  c.save(); bar(0, 0, 0); c.clip(); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.62)'; c.lineWidth = h * .07; c.beginPath(); c.moveTo(-w * .36, -h * .36); c.lineTo(w * .3, -h * .36); c.stroke(); c.strokeStyle = 'rgba(160,84,44,.35)'; c.lineWidth = h * .1; c.beginPath(); c.moveTo(-w * .34, h * .45); c.lineTo(w * .36, h * .45); c.stroke();
+  for (const sd of [-1, 1]) for (let a = 0; a < 3; a++) for (let b = -1; b <= 1; b++) { if (a === 2 && b) continue; const X = sd * (w * .29 + a * h * .22), Y = b * h * .24; c.fillStyle = '#b5744a'; c.beginPath(); c.arc(X, Y, h * .052, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,240,214,.75)'; c.beginPath(); c.arc(X + h * .012, Y + h * .034, h * .026, 0, TAU); c.fill(); } c.restore();
+  /* the pad: a small quilted cushion */
+  const P = h * .47, pad = d => { const q = P + d, k = h * .13; c.beginPath(); c.moveTo(-q + k, -q); c.lineTo(q - k, -q); c.quadraticCurveTo(q, -q, q, -q + k); c.lineTo(q, q - k); c.quadraticCurveTo(q, q, q - k, q); c.lineTo(-q + k, q); c.quadraticCurveTo(-q, q, -q, q - k); c.lineTo(-q, -q + k); c.quadraticCurveTo(-q, -q, -q + k, -q); c.closePath(); };
+  c.save(); bar(0, 0, 0); c.clip(); pad(h * .035); c.fillStyle = 'rgba(140,72,40,.55)'; c.fill(); pad(0); const g2 = c.createLinearGradient(0, -P, 0, P); g2.addColorStop(0, '#fffdf6'); g2.addColorStop(1, '#eadcc4'); c.fillStyle = g2; c.fill(); pad(0); c.clip(); c.strokeStyle = 'rgba(176,146,110,.28)'; c.lineWidth = h * .014; for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(i * P / 3 - P, -P); c.lineTo(i * P / 3 + P, P); c.moveTo(i * P / 3 + P, -P); c.lineTo(i * P / 3 - P, P); c.stroke(); }
+  if (duck && duck.width) { const dw = P * 1.62, dh = dw * duck.height / duck.width; c.imageSmoothingQuality = 'high'; c.drawImage(duck, -dw / 2, -dh / 2, dw, dh); } c.restore();
+}
+/* a rival keeps its scars: every lost meeting leaves the healed cut of that finisher and one more plaster, painted on all its pictures.
+   Scars are cut off at the body's edge; a plaster is never cut, so it is put where the body carries all of it (TUM 23 Dec) */
+function wounded(art, rv) {
+  const out = {}, cuts = (rv.cuts || []).slice(-3); if (!cuts.length) return art.foe;
+  for (const k in art.foe) { const im = art.foe[k]; if (k === 'eyes' || !im) { out[k] = im; continue; }
+    const up = Math.max(1, Math.min(1.6, 640 / im.height)), cv = document.createElement('canvas'), Z = 96, M = document.createElement('canvas'); cv.width = Math.round(im.width * up); cv.height = Math.round(im.height * up); const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, cv.width, cv.height);
+    /* coarse body mask: 96 cells across the longer side */
+    const cell = Math.max(cv.width, cv.height) / Z, mw = M.width = Math.ceil(cv.width / cell), mh = M.height = Math.ceil(cv.height / cell); let cx = cv.width / 2, cy = cv.height * .45, sp = cv.height * .3, A = null;
+    try { const m = M.getContext('2d', { willReadFrequently: true }); m.drawImage(cv, 0, 0, mw, mh); A = m.getImageData(0, 0, mw, mh).data; let n = 0, sx = 0, sy = 0; for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) if (A[(j * mw + i) * 4 + 3] > 200) { n++; sx += i; sy += j; } if (n) { cx = sx / n * cell; cy = sy / n * cell; sp = Math.sqrt(n) * cell * .34; if (cv.height > cv.width * .95) cy -= sp * .4; /* standing foes: the chest, not the belt */ } } catch (e) { A = null; }
+    const on = (X, Y) => { const i = Math.floor(X / cell), j = Math.floor(Y / cell); return i >= 0 && j >= 0 && i < mw && j < mh && A[(j * mw + i) * 4 + 3] > 200; }, used = [];
+    const spot = (X, Y, a, w) => { if (!A) return [X, Y, w]; for (const z of [1, .86, .72, .6]) { let best = null; const ca = Math.cos(a), sa = Math.sin(a), hw = w * z * .56, hh = w * z * .26; for (let j = 0; j < mh; j += 2) for (let i = 0; i < mw; i += 2) { const px = (i + .5) * cell, py = (j + .5) * cell; let ok = true; for (let q = -2; q <= 2 && ok; q++) for (let v = -1; v <= 1 && ok; v++) ok = on(px + ca * hw * q / 2 - sa * hh * v, py + sa * hw * q / 2 + ca * hh * v); if (!ok) continue; if (used.some(u => Math.hypot(u[0] - px, u[1] - py) < w * .8)) continue; const d = Math.hypot(px - X, py - Y); if (!best || d < best[2]) best = [px, py, d]; } if (best) return [best[0], best[1], w * z]; } return null; };
+    const lay = document.createElement('canvas'); lay.width = cv.width; lay.height = cv.height; const c = lay.getContext('2d'); c.lineCap = c.lineJoin = 'round';
+    cuts.forEach((f, i) => { const a = { right: -.16, down: 1.4, left: -.92 }[f] || 0, l = sp * .95, ox = [0, .42, -.4][i] * sp, oy = [-.12, .38, .3][i] * sp, p = linePts(-l * .8, 0, l * .8, 0, .06, 18); c.save(); c.translate(cx + ox, cy + oy); c.rotate(a);
+      c.fillStyle = 'rgba(30,8,18,.75)'; let P = brush(p, sp * .24, i + 2); c.fill(P); const g = c.createLinearGradient(-l, 0, l, 0); g.addColorStop(0, '#8d3a55'); g.addColorStop(.5, '#ffb6b0'); g.addColorStop(1, '#a5445a'); c.fillStyle = g; P = brush(p, sp * .13, i + 2); c.fill(P);
+      for (let j = -2; j <= 2; j++) { const X = j * l * .27; for (const [w, col] of [[sp * .075, '#1b1018'], [sp * .03, '#f4e6cf']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(X - sp * .03, -sp * .15); c.lineTo(X + sp * .03, sp * .15); c.stroke(); } } c.restore(); });
+    x.globalCompositeOperation = 'source-atop'; x.drawImage(lay, 0, 0); x.globalCompositeOperation = 'source-over';
+    cuts.forEach((f, i) => { const a = [.45, -.5, .12][i], q = spot(cx + [.5, -.48, .1][i] * sp, cy + [-.5, -.32, .6][i] * sp, a, sp * .74); if (!q) return; used.push(q); x.save(); x.translate(q[0], q[1]); x.rotate(a); plaster(x, q[2], art.props && art.props.duck); x.restore(); });
+    out[k] = cv; }
+  return out;
+}
+
 window.XDuel = function (host, opt, done) {
-  const foe = opt.foe, art = opt.art, F = opt.force || {}, seen = opt.seen || {}, calm = !!opt.calm, style = foe.style || 'volley';
+  const foe = opt.foe, one = !!opt.one, rv = opt.rival || null, art = rv && rv.n > 1 ? Object.assign({}, opt.art, { foe: wounded(opt.art, rv) }) : opt.art, F = opt.force || {}, seen = opt.seen || {}, calm = !!opt.calm, style = foe.style || 'volley';
   const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair'; host.appendChild(cv);
   const c = cv.getContext('2d'), S = Sound(opt);
   let W = 0, H = 0, u = 1, tall = false, L = {}, raf = 0, last = 0, dead = false;
@@ -185,7 +231,7 @@ window.XDuel = function (host, opt, done) {
 
   /* state */
   let ph = 'intro', t = 0, clock = 0, stop = 0, bw = 1, wipe = null, trauma = 0, zoom = 1, zx = .5, zy = .5, flash = 0, impact = 0, redT = 0;
-  let life = 3, beat = -1, scars = [], pips = [], pf = 0, od = false, heroP = 'guard', heroT = 0, heroK = 0, foeP = 'angry', foeT = 0, foeK = 0, q = null, chain = null, midDone = false, mid = null, so = null, fin = null, res = null, lose = null, over = false, ended = false;
+  let life = one ? 1 : 3, beat = -1, scars = [], pips = [], pf = 0, od = false, heroP = 'guard', heroT = 0, heroK = 0, foeP = 'angry', foeT = 0, foeK = 0, q = null, chain = null, midDone = false, mid = null, so = null, fin = null, res = null, lose = null, over = false, ended = false;
   let trail = [], drag = false, lull = null, used = [], drumT = 0, drumN = 0, say = null, hBub = null, fBub = null, later = [], hint = '', echoes = [];
   let sparks = [], shards = [], cuts = [], slashes = [], chat = [], pops = [], props = [], beams = [], motes = [];
   const N = 5, planet = opt.planet || 'ignis', foeName = foe.name || '';
@@ -200,11 +246,13 @@ window.XDuel = function (host, opt, done) {
 
   /* foe swing order: the first is always the plain cut, then its own habit and one surprise; the two OVERDRIVE cuts chain into one V */
   const own = style, others = ['feint', 'volley', 'lock'].filter(k => k !== own);
-  const deck = F.kata ? [F.kata, F.kata, F.kata, 'line', 'line'] : opt.first ? ['line', own, 'line', 'line', 'line'] : pick([[own, 'line', pick(others)], ['line', own, pick(others)], [pick(others), own, 'line']]).concat(['line', 'line']);
+  const deck = one ? [F.kata || (style === 'lock' ? 'line' : pick([style, 'line']))] : F.kata ? [F.kata, F.kata, F.kata, 'line', 'line'] : opt.first ? ['line', own, 'line', 'line', 'line'] : rv && rv.n > 1 ? pick([[own, others[0], others[1]], [others[1], own, others[0]], [others[0], others[1], own]]).concat(['line', 'line']) : pick([[own, 'line', pick(others)], ['line', own, pick(others)], [pick(others), own, 'line']]).concat(['line', 'line']);
   const DIRS = [-45, 45, 0, 90, -90, 135, -135, 180].map(d => d * Math.PI / 180);
   const introLine = `${FEAT[style]} · ${bag('alias', T.alias)}`;
 
   function go(p) { ph = p; t = 0; }
+  /* one cut: a breath in black and white, then the only attack */
+  function startOne() { go('gap'); beat = 0; setBw(0, -.2); heroP = 'guard'; spawn(deck[0]); }
   function startStand() { go('stand'); heroP = 'iaiCrouch'; foeP = 'base'; so = { hold: false, h: 0, cc: bag('cc', T.cc), fakes: [], fi: 0, at: R(.8, 1.3), hot: -1 }; const n = opt.first ? 1 : Math.random() < .3 ? 0 : Math.random() < .75 ? 1 : 2; for (let i = 0; i < n; i++) so.fakes.push(F.fake || bag('fake', ['sneeze', 'duck', 'phone', 'cramp'])); S.wind(.55); chatter('start', 1); }
   function endStand(kind) { /* 'pf' | 'ok' | 'early' | 'late' | 'idle' */
     S.wind(.12); const x = L.gx, y = L.gy; setBw(0, -.2); foeK = 30; props = props.filter(p => p.k !== 'duckwalk');
@@ -225,6 +273,7 @@ window.XDuel = function (host, opt, done) {
   function spawn(k) {
     go('play'); const first = !seen[k]; let len = Math.max(660, (opt.fast ? 1250 : 1420) - beat * 95 - (od ? 190 : 0)) / 1000 * (opt.first ? 1.25 : 1);
     if (k === 'feint') len += .65; if (k === 'volley') len += .55; if (k === 'lock') len = 2.5; if (first) len *= k === 'lock' ? 1.2 : 1.45; seen[k] = 1; if (opt.onSeen) opt.onSeen(k);
+    if (one && style === 'lock') len *= .86;
     q = { k, len, first, f: 0, seed: Math.random() * 9, hits: [0, 0, 0], strokes: 0 };
     const D = () => { let a; do a = pick(DIRS); while (q0.a != null && angDiff(a, q0.a) < .2); q0.a = a; return a; };
     if (k === 'line') { q.a = chain != null ? chain : D(); chain = null; if (od && beat === 3) { chain = q.a + Math.PI + pick([-1, 1]) * Math.PI / 4; } }
@@ -248,28 +297,30 @@ window.XDuel = function (host, opt, done) {
     spark(x, y, ang, perfect ? 24 : 14, perfect); beams.push({ x, y, l: 1, gold: perfect, b: R(-.16, .16) }); addScar(ang, perfect, pts); S.parry(pips.length, perfect, style);
     shout(k === 'lock' ? tx('ดันกลับ!') : perfect ? tx('เป๊ะ! ผ่ากระสุน!') : tx('ปัดกระสุน!'), perfect ? '#ffd466' : '#8ff4ff'); chatter(perfect ? 'pf' : 'good', perfect ? 2 : 1);
     if (perfect && Math.random() < .5) pops.push({ s: tx('ดาเมจ 0 · เจ็บใจ 9,999'), x: L.fx, y: L.fy - L.fh - 4 * u, l: 1.2 });
-    q = null; after(od ? (chain != null ? .2 : .42) : .5, next);
+    q = null; if (one) return after(.2, () => startFin(Math.cos(ang) > .5 ? 'right' : Math.cos(ang) < -.5 ? 'left' : 'down')); after(od ? (chain != null ? .2 : .42) : .5, next);
   }
   let heroK0 = .7;
   function miss(why) {
     ph = 'gap'; hint = ''; life--; pips.push('x'); q = null; chain = null; stop = .08; shake(.8); redT = 1; heroP = 'guard'; heroT = 0; heroK = -46; foeP = 'angry'; S.miss(); if (why === 'fooled') S.fooled();
-    shout({ dir: tx('ผิดทาง!'), late: tx('ช้าไป!'), fooled: tx('โดนหลอก!'), lock: tx('โดนดันกลับ!') }[why], '#ff6b80'); foeSay(bag('foeMiss', T.foeMiss)); chatter(why === 'fooled' ? 'fooled' : 'miss', 1);
-    after(.7, life <= 0 ? startLose : next);
+    shout({ dir: tx('ผิดทาง!'), late: tx('ช้าไป!'), fooled: tx('โดนหลอก!'), lock: tx('โดนดันกลับ!') }[why], '#ff6b80'); foeSay(one ? bag('oneL', ONE.lose) : bag('foeMiss', T.foeMiss)); chatter(why === 'fooled' ? 'fooled' : 'miss', 1);
+    after(one ? .35 : .7, life <= 0 ? startLose : next);
   }
 
   /* one meme cutaway per duel, just before OVERDRIVE. Tap to skip. */
   function startMid() { mid = { k: F.mid || bag('mid', ['zoom', 'load', 'think']), n: -1 }; go('mid'); hBub = fBub = say = null; pops = []; foeP = 'angry'; if (mid.k === 'think') { mid.s = bag('think', T.think); mid.h = bag('think37', T.think37); setBw(1); S.wind(.4); } if (mid.k === 'load') { S.scratch(); setBw(1); S.syn(392, .16, 'square', .05); S.syn(311, .3, 'square', .05, 0, .17); after(1.62, () => { if (ph === 'mid') S.syn(1700, .03, 'square', .07, 900); }); after(1.9, () => { if (ph === 'mid') S.squeak(); }); } }
   function endMid() { setBw(0); zoom = 1; zx = zy = .5; S.wind(.1); mid = null; beat = 2; go('gap'); after(.12, next); }
 
-  function startFinWait() { go('fwait'); heroP = 'iaiCrouch'; heroT = 9; hint = tx('เลือกท่าปิดฉาก: ลาก → ↓ หรือ ←'); S.syn(420, .2, 'sine', .05, 1900, 0, .5); }
-  function startFin(k) { fin = { k: F.fin || k, i: 0 }; go('fin'); hint = ''; heroT = 99; S.wind(0); }
+  function startFinWait() { go('fwait'); heroP = 'iaiCrouch'; heroT = 9; hint = rv && rv.last ? RV.hint : tx('เลือกท่าปิดฉาก: ลาก → ↓ หรือ ←'); S.syn(420, .2, 'sine', .05, 1900, 0, .5); }
+  /* the finisher it wrote down last time: read, blocked, one heart gone, choose again */
+  function blocked(ang) { life--; foeP = 'angry'; foeK = 26; S.parry(0, false, style); S.miss(); stop = .07; shake(.7); redT = 1; heroK = -40; bigCut(L.gx, L.gy, ang, L.gl * 3, false); spark(L.fx, L.fy - L.fh * .5, ang + Math.PI, 18, true); foeSay(bag('rvBlock', RV.block)); shout(RV.known, '#ff6b80'); t = -.35; if (life <= 0) { ph = 'gap'; hint = ''; after(.5, startLose); } }
+  function startFin(k) { if (one) { heroK = foeK = 0; hBub = fBub = null; } fin = { k: F.fin || k, i: 0 }; go('fin'); hint = ''; heroT = 99; S.wind(0); }
   function startLose() { over = true; lose = { }; go('lose'); hint = ''; setBw(1); S.sad(); chatter('lose', 2); }
-  let told = false; function tell(w) { if (told) return; told = true; if (opt.decided) opt.decided(w); }
-  function finish(w) { if (ended) return; ended = true; if (opt.decided) { tell(w); sk.hidden = true; S.hush(); } else destroy(); done(w, { perfect: pf, total: pips.length, tech: res && res.tech }); }
+  let told = false; function tell(w) { if (told) return; told = true; if (opt.decided) opt.decided(w, { fin: fin && fin.k }); }
+  function finish(w) { if (ended) return; ended = true; if (opt.decided) { tell(w); sk.hidden = true; S.hush(); } else destroy(); done(w, { perfect: pf, total: pips.length, tech: res && res.tech, fin: fin && fin.k }); }
 
   /* ---------- input ---------- */
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  function down(x, y) { S.wake(); drag = true; trail = [{ x, y, t: performance.now() }]; lull = null; if (q) q.strokes++; if (ph === 'intro' && t > .3) { startStand(); so.hold = true; } else if (ph === 'stand') so.hold = true; else if (ph === 'mid' && t > .35) endMid(); else if (ph === 'fin' && fin.gagOn && t > fin.gagAt + .6) finish(true); else if (ph === 'lose' && t > .9) finish(false); }
+  function down(x, y) { S.wake(); drag = true; trail = [{ x, y, t: performance.now() }]; lull = null; if (q) q.strokes++; if (ph === 'intro' && t > .3) { if (!one) { startStand(); so.hold = true; } } else if (ph === 'stand') so.hold = true; else if (ph === 'mid' && t > .35) endMid(); else if (ph === 'fin' && (fin.gagOn ? t > fin.gagAt + 2.6 : one && fin.bang && t > 2.4)) finish(true); /* a tap left over from the finisher must not close the joke; the Skip button always works */ else if (ph === 'lose' && t > .9) finish(false); }
   function move(x, y) {
     if (!drag) return; const now = performance.now(), l = trail[trail.length - 1]; trail.push({ x, y, t: now }); if (trail.length > 40) trail.shift();
     if (ph === 'play' && q && q.k === 'lock') { const d = Math.hypot(x - l.x, y - l.y), s = Math.sign(x - l.x); q.p += Math.min(d, L.gl * .8) / (L.gl * 9); if (s && s !== q.sg) { q.sg = s; if (++q.rev % 2) { S.snap(); spark(L.gx, L.gy, s > 0 ? 0 : 3.14, 5, true, .7); shake(.1); } } return; }
@@ -280,7 +331,7 @@ window.XDuel = function (host, opt, done) {
   }
   function up() { drag = false; lull = null; if (ph === 'stand' && so.hold) { so.hold = false; if (so.hot >= 0) endStand(t - so.hot < .3 ? 'pf' : 'ok'); else if (so.h > .25) endStand('early'); else so.h = 0; } }
   function stroke(ang, ax, ay, bx, by, pts) {
-    if (ph === 'fwait' && t > .15) { const k = Math.cos(ang) > .7 ? 'right' : Math.cos(ang) < -.7 ? 'left' : Math.sin(ang) > .7 ? 'down' : null; if (k) { lull = { a: ang }; S.swing(); startFin(k); } return; }
+    if (ph === 'fwait' && t > .15) { const k = Math.cos(ang) > .7 ? 'right' : Math.cos(ang) < -.7 ? 'left' : Math.sin(ang) > .7 ? 'down' : null; if (k) { lull = { a: ang }; S.swing(); if (rv && k === rv.last) blocked(ang); else startFin(k); } return; }
     if (ph !== 'play' || !q || q.f < .1) return; if (pts && segDist(L.gx, L.gy, ax, ay, bx, by) > L.gl * 1.25) return;
     lull = { a: ang }; S.swing();
     if (q.k === 'feint' && q.f < q.snap) return miss('fooled');
@@ -297,14 +348,14 @@ window.XDuel = function (host, opt, done) {
   /* ---------- update ---------- */
   function update(dt) {
     clock += dt; if (stop > 0) { stop -= dt; return; }
-    t += dt; const slow = ph === 'fin' && t > 1.12 && t < 1.5 ? .2 : 1;
+    t += dt; const slow = ph === 'fin' && !one && t > 1.12 && t < 1.5 ? .2 : 1;
     trauma = Math.max(0, trauma - dt * 2.4); flash = Math.max(0, flash - dt * 2.8); impact = Math.max(0, impact - dt); redT = Math.max(0, redT - dt * 2); if (ph !== 'mid') zoom += ((od && ph === 'play' ? 1.03 : 1) - zoom) * Math.min(1, dt * 9);
     if (wipe) { wipe.t += dt / .24; if (wipe.t >= 1) wipe = null; } heroK *= Math.pow(.01, dt); foeK *= Math.pow(.03, dt);
     if (heroT > 0 && (heroT -= dt) <= 0) heroP = 'guard'; if (foeT > 0 && (foeT -= dt) <= 0) foeP = 'angry';
     for (const b of [say, hBub, fBub]) if (b) b.t += dt; if (say && say.t > say.d) say = null; if (hBub && hBub.t > hBub.d) hBub = null; if (fBub && fBub.t > fBub.d) fBub = null;
     const run = later; later = []; run.forEach(l => { l.t -= dt; if (l.t > 0) later.push(l); else if (!dead) l.f(); });
     if (ph === 'play' || ph === 'gap') { if (beat >= 0) { drumT -= dt; if (drumT <= 0) { drumT += od ? .23 : .4; S.drum(od, drumN++); } } }
-    if (ph === 'intro' && t > (opt.first ? 1.4 : .85)) startStand();
+    if (ph === 'intro' && one && t > (opt.first ? .9 : .5)) startOne(); if (ph === 'intro' && !one && t > (rv ? (rv.n > 1 ? 3.4 : 2.6) : opt.first ? 1.4 : .85)) startStand();
     if (ph === 'stand') { if (!so.hold) { if (t > 6) endStand('idle'); } else { so.h += dt; if (so.hot < 0) { if (so.h > so.at) { const k = so.fakes[so.fi++]; if (k) { so.at += R(.8, 1.2); fake(k); } else { so.hot = t; foeP = 'lunge'; foeT = 9; S.snap(); S.syn(880, .14, 'square', .06, 1320); foeK = -26; } } } else if (t - so.hot > (opt.first ? .95 : .72)) { so.hold = false; endStand('late'); } } }
     if (ph === 'play' && q) { q.f += dt / q.len; if (q.k === 'feint' && !q.sn && q.f >= q.snap) { q.sn = 1; S.snap(); foeP = 'lunge'; foeT = .3; }
       if (q.k === 'lock') { q.p -= dt * .16; if (Math.random() < dt * 14) spark(L.gx, L.gy, R(0, 6), 2, true, .5); if (q.p >= 1) win1(q.f < .6, -.2); else if (q.f >= 1 || q.p <= 0) q.p > .7 ? win1(false, -.2) : miss('lock'); }
@@ -312,7 +363,7 @@ window.XDuel = function (host, opt, done) {
     if (ph === 'mid') { if (mid.k === 'zoom') { const n = Math.min(2, Math.floor(t / .3)); if (n !== mid.n) { mid.n = n; S.dun(n); shake(.35); setBwNow(n % 2); } zoom = [1.35, 1.9, 2.7][n]; } if (t > { zoom: 1.75, load: 2.7, think: 3.1 }[mid.k]) endMid(); }
     if (ph === 'fwait' && t > (opt.first ? 3 : 2.1)) { life--; S.miss(); redT = 1; shake(.6); heroK = -40; shout(tx('ช้าไป!'), '#ff6b80'); if (life <= 0) startLose(); else t = 0; }
     if (ph === 'fin') updFin(dt);
-    if (ph === 'lose') { if (t > .5) tell(false); if (t > 2.6) finish(false); }
+    if (ph === 'lose') { if (t > (one ? .15 : .5)) tell(false); if (t > (one ? 1.5 : 2.6)) finish(false); }
     sparks = sparks.filter(s => { s.x += s.vx * dt * slow; s.y += s.vy * dt * slow; s.vx *= .93; s.vy = s.vy * .93 + 9 * u; return (s.l -= dt * 2.3 * slow) > 0; });
     shards = shards.filter(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * u * dt; s.r += s.w * dt; return (s.l -= dt * 1.2) > 0; });
     cuts = cuts.filter(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * u * dt; s.r += s.s * 8 * dt; return (s.l -= dt * 1.9) > 0; });
@@ -324,7 +375,8 @@ window.XDuel = function (host, opt, done) {
   const setBwNow = v => { bw = v; wipe = null; };
   function fake(k) { const fx = L.fx, fy = L.fy - L.fh; if (k === 'sneeze') { foeK = -14; shake(.15); S.nz(.16, .25, 0, 900); foeSay(tx('ฮัดเช้ย!')); } if (k === 'cramp') { foeK = 12; S.syn(300, .2, 'triangle', .08, 500); foeSay(tx('แป๊บ ตะคริวกิน')); } if (k === 'phone') { S.ping(); heroSay(tx('ติ๊ง! (ขอโทษครับ ลืมปิดเสียง)')); } if (k === 'duck') { props.push({ k: 'duckwalk', x: tall ? W * .98 : W * .66, y: tall ? L.gy + 40 * u : L.fy, vx: -W * (tall ? .42 : .2), vy: 0 }); } }
   function gagStart() {
-    const k = F.gag || (opt.sk && Math.random() < .45 ? opt.sk : bag('gag', ['noodle', 'duck', 'sleep', 'cut', 'timer', 'bug', 'review'])), x = L.pfx, y = L.fy - L.fh * .45, fl = L.fy; fin.gag = k; fin.lines = T.gag[k];
+    const k = F.gag || (rv ? 'note' : 0) || (opt.sk && Math.random() < .45 ? opt.sk : bag('gag', ['noodle', 'duck', 'sleep', 'cut', 'timer', 'bug', 'review'])), x = L.pfx, y = L.fy - L.fh * .45, fl = L.fy; fin.gag = k; fin.lines = k === 'note' ? [RV.note[0], RV.noteH[fin.k]] : T.gag[k];
+    if (k === 'note') { S.syn(320, .4, 'sine', .07, 900); cue(.5, () => S.nz(.12, .2, 0, 900)); for (let i = 0; i < 16; i++) cue(.95 + i * .1 + (i % 3) * .02, () => S.nz(.05, .07, 0, 3200 + (i % 4) * 500)); cue(2.62, () => { S.click(); shake(.25); }); }
 if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1760, .5, .07)); cue(CUT, () => { S.nz(.1, .3, 0, 2600); foeK = -10; }); cue(CUT + .3, () => { S.syn(190, .16, 'triangle', .2, 70); S.syn(1250, .16, 'sine', .06, 900); shake(.3); }); cue(CUT + .56, () => { S.syn(1500, .1, 'sine', .06, 1100); S.nz(.12, .16, 0, 700); }); [.74, .9].forEach(d => cue(CUT + d, () => { S.syn(240, .07, 'square', .07, 120); S.nz(.04, .2, 0, 1800); })); for (let i = 0; i < 5; i++) cue(CUT + 1.02 + i * .13, () => S.syn(420 + i * 90, .07, 'triangle', .12, 300 + i * 80)); cue(CUT + 1.12, () => { S.syn(700, .12, 'sine', .12, 180); foeK = -8; }); cue(CUT + 1.75, () => S.kazoo()); }
     if (k === 'duck') { S.syn(300, .4, 'sine', .07, 760); [.5, .84, 1.08].forEach(d => cue(d, () => S.squeak())); for (let i = 0; i < 7; i++) cue(1.2 + i * .19, () => S.syn(1500 + (i % 2) * 240, .05, 'square', .018, 1900)); cue(2.55, () => S.squeak()); }
     if (k === 'sleep') { for (let i = 0; i < 9; i++) cue(i * .075, () => S.nz(.045, .13, 0, 2400)); cue(.75, () => S.syn(210, .12, 'triangle', .12, 90)); cue(1.72, () => { S.syn(150, .2, 'triangle', .3, 48); S.nz(.06, .25, 0, 500); shake(.4); foeK = -12; }); cue(2, () => S.ding()); }
@@ -355,24 +407,25 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
   function inkSplat(l) { for (let i = 0; i < 34; i++) { const e = R(-.55, .55) * Math.hypot(W, H), sg = i % 2 ? 1 : -1; if (Math.hypot(l.x + l.tx * e - L.phx, l.y + l.ty * e - L.phy + L.hh * .5) < L.hh * .75 + 40 * u) continue; tear.splat.push({ x: l.x + l.tx * e, y: l.y + l.ty * e, a: l.a + sg * R(.12, .75) + (Math.random() < .3 ? Math.PI : 0), len: Math.pow(Math.random(), 2.4) * 120 * u + 12 * u, r: R(2, 9) * u, s: R(0, 9) }); } }
 
   function updFin(dt) {
-    if (fin.pre == null) { fin.pre = 0; fin.n = scars.length; S.draw(); chat = []; } if (fin.pre < (calm ? .16 : .34)) { fin.pre += dt; t = 0; zoom = 1 + .05 * ease(fin.pre / .34); heroP = 'iaiCrouch'; return; }
+    if (fin.pre == null) { fin.pre = 0; fin.n = scars.length; S.draw(); chat = []; } if (fin.pre < (calm || one ? .16 : .34)) { fin.pre += dt; t = 0; zoom = 1 + .05 * ease(fin.pre / .34); heroP = 'iaiCrouch'; return; }
     const k = fin.k, fy = L.fy - L.fh * .5; heroP = t < HIT ? 'iaiCrouch' : t < SW() ? (k === 'right' ? 'dash' : k === 'down' ? 'flip' : 'iaiCrouch') : 'postCrouch'; if (tear) tear.lines.forEach(l => l.t += dt);
     if (!fin.hit && t >= HIT) { fin.hit = 1; S.slash(k); impact = calm ? 0 : .15; shake(1); setBwNow(1); zoom = 1;
       const D = Math.hypot(W, H) * 1.1; let l;
-      if (k === 'right') { l = rip(W * .5, tall ? fy : H * .52, tall ? -.2 : -.13, 2); mega(l, D); }
-      if (k === 'down') { l = rip(tall ? W * .47 : W * .42, H * .5, Math.PI / 2 + (tall ? .1 : .16), 2); mega(l, D); }
-      if (k === 'left') { const a = -.92, g = tall ? .3 * W : .2 * W, cx = W * (tall ? .5 : .42); l = rip(cx, H * .47, a, 2); mega(l, D); [-1, 1].forEach((m, i) => after(.085 * (i + 1), () => { if (!tear) return; S.slashMore(i === 1); const z = rip(cx - Math.sin(a) * g * m, H * .47 + Math.cos(a) * g * m, a + m * .07, 1); mega(z, D); inkSplat(z); shake(.7); }));
+      if (k === 'right') { l = rip(W * .5, tall ? fy : H * .52, tall ? -.2 : -.13, one ? 1 : 2); mega(l, D); }
+      if (k === 'down') { l = rip(tall ? W * .47 : W * .42, H * .5, Math.PI / 2 + (tall ? .1 : .16), one ? 1 : 2); mega(l, D); }
+      if (k === 'left') { const a = -.92, g = tall ? .3 * W : .2 * W, cx = W * (tall ? .5 : .42); l = rip(cx, H * .47, a, one ? 1 : 2); mega(l, D); [-1, 1].forEach((m, i) => after(.085 * (i + 1), () => { if (!tear) return; S.slashMore(i === 1); const z = rip(cx - Math.sin(a) * g * m, H * .47 + Math.cos(a) * g * m, a + m * .07, 1); mega(z, D); inkSplat(z); shake(.7); }));
         used.concat(['parryUp', 'flip', 'nolook', 'phone', 'dash', 'onigiri']).slice(0, 6).forEach((p, i) => { const a = -Math.PI * .92 + i * Math.PI * .84 / 5 * 1.18; echoes.push({ p, x: L.pfx + Math.cos(a) * L.fh * (tall ? .62 : .95), y: L.fy + (tall ? .1 : 0) * L.fh - Math.max(0, -Math.sin(a)) * L.fh * .34, t: -.03 * i }); }); }
       inkSplat(l); }
     echoes.forEach(e => e.t += dt);
-    if (!fin.op && t >= .56) { fin.op = 1; S.open(); shake(.45); }
-    if (!fin.clk && t >= 1.38) { fin.clk = 1; S.sheath(); chat = []; }
+    if (!fin.op && !one && t >= .56) { fin.op = 1; S.open(); shake(.45); }
+    if (!fin.clk && !one && t >= 1.38) { fin.clk = 1; S.sheath(); chat = []; }
     /* each scar the player drew now rips the sheet once more, then the whole sheet bursts */
-    const T0 = 1.6, GAP = .085; while (fin.i < scars.length && t >= T0 + fin.i * GAP) { const s = scars[fin.i], i = fin.i++; s.on = 1; S.tear(i, style); shake(.42); const x = L.pfx + s.ox * L.fh, y = fy + s.oy * L.fh; bigCut(x, y, s.a, L.fh * 1.5, true); spark(x, y, s.a, 8, true, 1); if (i < 5) { const g = (i % 2 ? 1 : -1) * (.1 + .07 * i) * Math.min(W, H); rip(lerp(L.pfx, W * .5, .55) - Math.sin(s.a) * g, lerp(fy, H * .5, .5) + Math.cos(s.a) * g, s.a + R(-.12, .12), 0); } }
-    if (!fin.bang && t >= T0 + .06 + fin.n * GAP) { fin.bang = 1; fin.gagAt = t + (opt.first ? 1.25 : 1.15); scars = []; setBwNow(0); foeP = 'dazed'; foeT = 0; foeK = -50; if (tear) tear.fly = 0; const perf = pf >= N; S.drop(perf); shake(1); flash = calm ? 0 : .5; for (let i = 0; i < 22; i++) { const a = R(0, TAU), v = R(120, 480) * u; shards.push({ x: L.pfx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 * u, r: R(0, 6), w: R(-12, 12), z: R(5, 13) * u, l: 1.2, gold: i % 2 }); } spark(L.pfx, fy, 0, 30, true); shout(perf ? 'PERFECT FINISH!' : 'FINISH!', '#ffd466', 1); chatter('win', 3);
-      const pose = used.length ? used[used.length - 1] : 'plain'; res = { tech: `${tx('กระบวนท่าที่')} ${pick([37, 37, 37, 374, 3.7])}`, sub: `${bag('tech-' + pose, T.tech[pose])} ${T.techFin[k]}` }; }
+    const T0 = one ? .66 : 1.6, GAP = .085; if (one) fin.i = fin.n = 0; while (!one && fin.i < scars.length && t >= T0 + fin.i * GAP) { const s = scars[fin.i], i = fin.i++; s.on = 1; S.tear(i, style); shake(.42); const x = L.pfx + s.ox * L.fh, y = fy + s.oy * L.fh; bigCut(x, y, s.a, L.fh * 1.5, true); spark(x, y, s.a, 8, true, 1); if (i < 5) { const g = (i % 2 ? 1 : -1) * (.1 + .07 * i) * Math.min(W, H); rip(lerp(L.pfx, W * .5, .55) - Math.sin(s.a) * g, lerp(fy, H * .5, .5) + Math.cos(s.a) * g, s.a + R(-.12, .12), 0); } }
+    if (!fin.bang && t >= T0 + .06 + fin.n * GAP) { fin.bang = 1; fin.gagAt = t + (opt.first ? 1.25 : 1.15); scars = []; setBwNow(0); foeP = 'dazed'; if (one) fin.joke = !!(opt.first || F.gag || Math.random() < .34); /* one in three one-cuts still ends on a joke scene, so they stay a treat */ if (one && !fin.joke) { foeSay(bag('oneF', ONE.foe)); fBub.d = 9; after(.8, () => { heroSay(bag('oneH', ONE.hero)); hBub.d = 9; }); } foeT = 0; foeK = -50; if (tear) tear.fly = 0; const perf = pf >= (one ? 1 : N); S.drop(perf); shake(1); flash = calm ? 0 : .5; for (let i = 0; i < 22; i++) { const a = R(0, TAU), v = R(120, 480) * u; shards.push({ x: L.pfx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 * u, r: R(0, 6), w: R(-12, 12), z: R(5, 13) * u, l: 1.2, gold: i % 2 }); } spark(L.pfx, fy, 0, 30, true); shout(one ? ONE.win : perf ? 'PERFECT FINISH!' : 'FINISH!', '#ffd466', 1); chatter('win', 3);
+      const pose = used.length ? used[used.length - 1] : 'plain'; res = { tech: `${tx('กระบวนท่าที่')} ${pick([37, 37, 37, 374, 3.7])}`, sub: `${bag('tech-' + pose, T.tech[pose])} ${T.techFin[k]}` }; if (rv) res.sub = RV.bye; }
     if (tear && tear.fly >= 0) { tear.fly += dt; if (tear.fly > .85) tear = null; }
-    if (fin.bang && !fin.gagOn && t >= fin.gagAt) { fin.gagOn = 1; gagStart(); } if (fin.gagOn && t > fin.gagAt + .12) tell(true); if (fin.gagOn && t > fin.gagAt + (opt.first ? 4.3 : 3.8)) finish(true);
+    if (one && !fin.joke) { if (fin.bang && t > T0 + .1) tell(true); if (fin.bang && t > T0 + 3.15) finish(true); return; }
+    if (one && fin.bang && !fin.gagOn) fin.gagAt = Math.min(fin.gagAt, T0 + .45); if (fin.bang && !fin.gagOn && t >= fin.gagAt) { fin.gagOn = 1; gagStart(); } if (fin.gagOn && t > fin.gagAt + .12) tell(true); if (fin.gagOn && t > fin.gagAt + (one ? 5 : opt.first ? 6.3 : 5.8)) finish(true); /* +2 s: TUM 23 Dec, "too fast to read the joke" */
   }
   function mega(l, len) { slashes.push({ x: l.x, y: l.y, a: l.a, len, l: 1, seed: l.seed, mega: 1, bend: 0 }); }
 
@@ -409,7 +462,7 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
     const moving = heroP === 'dash' || heroP === 'flip' || (heroT > heroK0 - .22 && heroT < 5); if (moving && !b && al) for (let k = 3; k >= 1; k--) spr(hs(heroP, 'echo'), hx - k * (heroP === 'dash' ? 46 : 17) * u, hy + (heroP === 'flip' ? k * 9 * u : 0), h, { a: .5 - k * .12, r: hr, fx: fxf });
     if (heroP === 'dash' && b) for (let k = 4; k >= 1; k--) spr(hs(heroP, 'black'), hx - k * 60 * u, hy, h, { a: .45 - k * .08 });
     if (al) spr(hs(heroP, hv), hx, hy + (heroT > 0 || ph === 'fin' ? 0 : Math.sin(clock * 3) * 1.5 * u), h, { r: hr, fx: fxf });
-    echoes.forEach(e => { if (e.t < 0 || t > 1.42) return; spr(hs(e.p, 'echo'), e.x, e.y, L.hh * .62 * (HK[e.p] || 1), { a: Math.min(.9, e.t * 9) * (t > 1.2 ? clamp((1.42 - t) / .2, 0, 1) : 1), fx: e.x > L.pfx }); });
+    echoes.forEach(e => { if (e.t < 0 || t > (one ? .62 : 1.42)) return; spr(hs(e.p, 'echo'), e.x, e.y, L.hh * .62 * (HK[e.p] || 1), { a: Math.min(.9, e.t * 9) * (t > 1.2 ? clamp((1.42 - t) / .2, 0, 1) : 1), fx: e.x > L.pfx }); });
   }
 
   /* the finishing cut: split dry-brush blade, cyan to violet, with two torn echoes behind it */
@@ -438,7 +491,7 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
     const ah = 17 * u; c.translate(z[0], z[1]); c.rotate(an); c.beginPath(); c.moveTo(ah * 1.25, 0); c.lineTo(-ah * .7, -ah); c.lineTo(-ah * .15, 0); c.lineTo(-ah * .7, ah); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = '#0c0814'; c.lineWidth = 5 * u; c.stroke(); const ag = c.createLinearGradient(-ah, 0, ah, 0); ag.addColorStop(0, dash ? '#ffc2cc' : hot ? '#ffb53a' : '#5af0ff'); ag.addColorStop(1, '#fff'); c.fillStyle = ag; c.fill(); c.restore();
     if (!dash) { const i = Math.floor(((clock * 1.5) % 1) * (n - 1)), p = pts[i]; c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(p[0], p[1], 5 * u, 5 * u, 0, 0, TAU); c.fill(); } }
   /* what the duel earned, in the place of the old first-strike / ambush scene (TUM 23 Dec: straight into the fight). It takes over the spot of the six pips */
-  const resT = () => ph === 'lose' ? t - .5 : fin && fin.gagOn ? t - fin.gagAt - .25 : ended ? 1 : -1;
+  const resT = () => ph === 'lose' ? t - (one ? .1 : .5) : one && fin && fin.bang ? t - .75 : fin && fin.gagOn ? t - fin.gagAt - .25 : ended ? 1 : -1;
   function stampRes(rt, y) {
     const win = ph !== 'lose', s = tx(win ? 'ศัตรู HP −20%' : opt.safe ? 'รอดหวุดหวิด!' : 'HP −1'), k = 1 + .9 * Math.pow(1 - clamp(rt / .14, 0, 1), 3);
     c.save(); c.globalAlpha = clamp(rt / .08, 0, 1); c.translate(W / 2, y); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(tall ? 22 : 32, 800); const w = c.measureText(s).width * .5 + 34 * u, h = (tall ? 17 : 24) * u;
@@ -592,19 +645,52 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
     band(tall ? H * .53 : H * .6, tall ? H * .13 : H * .2, -1, 1.7, -8 * u, (y, h) => { const b2 = c.createLinearGradient(0, 0, W, 0); b2.addColorStop(0, '#1f6f8a'); b2.addColorStop(1, '#38c6d8'); c.fillStyle = b2; c.fillRect(-20, y - 20 * u, W + 40, h + 40 * u); hatch(y, h, 0, W * .5, 'rgba(255,255,255,.22)'); const im = art.hero.guard, hh = h * 5.4, w = hh * im.width / im.height, x = tall ? W * .2 : W * .2; c.save(); if (tall) { c.beginPath(); c.rect(0, y - h, W * .4, h * 3); c.clip(); } c.drawImage(im, x - w * .47, y + h * .56 - hh * .15, w, hh); c.restore(); c.font = font(tall ? 21 : 30, 800); c.textAlign = 'center'; outline(mid.h, tall ? W * .66 : W * .6, y + h * .5, '#fff', 6 * u); });
   }
   const foeFs = k => fs(k, 'inkFoe');
-  const GAGS = { noodle: gNoodle, duck: gDuck, sleep: gBill, cut: gCut, timer: gTimer, review: gReview, bug: gBug };
+  /* two hand-drawn brush strokes of red ink */
+  function redX(x, y, z, k) { [[-1, -1, 1, 1], [1, -1, -1, 1]].forEach((l, i) => { const e = ease(clamp(k * 2 - i, 0, 1)); if (e <= 0) return; const P = brush(linePts(x + l[0] * z, y + l[1] * z, x + lerp(l[0], l[2], e) * z, y + lerp(l[1], l[3], e) * z, .08, 14), z * .42, i + 3); if (!P) return; c.save(); c.translate(z * .07, z * .09); c.fillStyle = 'rgba(12,6,14,.7)'; c.fill(P); c.restore(); const g = c.createLinearGradient(x - z, y - z, x + z, y + z); g.addColorStop(0, '#ff6a7c'); g.addColorStop(.5, '#e3203f'); g.addColorStop(1, '#8f1030'); c.fillStyle = g; c.fill(P); }); }
+  /* its notebook, 300 x 380 units, origin at the middle. k = how much of the finisher page is written, x = red cross */
+  function notebook(x, y, z, r, fk, k, X) {
+    c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'middle';
+    c.save(); c.translate(11, 13); c.fillStyle = 'rgba(14,6,18,.5)'; c.fillRect(-150, -190, 300, 380); c.restore();
+    ink(() => c.rect(-154, -192, 308, 386), '#7a2740', 5); for (let i = 3; i > 0; i--) ink(() => c.rect(-146 + i * 3, -184 + i * 3, 290, 368), '#e6d6bd', 1.6);
+    const g = c.createLinearGradient(-146, -184, 146, 184); g.addColorStop(0, '#fff9e8'); g.addColorStop(.7, '#fff1d3'); g.addColorStop(1, '#ecd2a6'); ink(() => c.rect(-146, -184, 288, 366), g, 3);
+    c.strokeStyle = 'rgba(70,130,180,.28)'; c.lineWidth = 1.4; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(-146, -126 + i * 26); c.lineTo(142, -126 + i * 26); c.stroke(); } c.strokeStyle = 'rgba(220,60,80,.4)'; c.beginPath(); c.moveTo(-104, -184); c.lineTo(-104, 182); c.stroke();
+    /* ramen stain, spiral wire */ c.strokeStyle = 'rgba(190,110,40,.24)'; c.lineWidth = 7; c.beginPath(); c.arc(96, 138, 34, .5, 5.9); c.stroke(); for (let i = 0; i < 11; i++) { const yy = -164 + i * 33; c.fillStyle = '#2a1c26'; c.beginPath(); c.arc(-128, yy, 5, 0, TAU); c.fill(); const wg = c.createLinearGradient(-164, 0, -126, 0); wg.addColorStop(0, '#6f7686'); wg.addColorStop(.5, '#f3f6fb'); wg.addColorStop(1, '#6f7686'); c.strokeStyle = '#17101a'; c.lineWidth = 7; c.beginPath(); c.ellipse(-146, yy - 3, 18, 7, 0, .3, 3.4); c.stroke(); c.strokeStyle = wg; c.lineWidth = 3.6; c.stroke(); }
+    TXT(RV.book, 21, -8, -154, 700, '#17101a', 'center');
+    if (fk) { const s = (a, b) => clamp((k - a) / (b - a), 0, 1), pen = (pts, p, col, w) => { const n = Math.floor(pts.length * clamp(p, 0, 1)); if (n < 2) return; c.strokeStyle = col; for (let i = 1; i < n; i++) { c.lineWidth = w * (.8 + .3 * Math.sin(i * 1.7)); c.beginPath(); c.moveTo(...pts[i - 1]); c.lineTo(...pts[i]); c.stroke(); } };
+      /* the sketch: No.37 as a stick figure with a braid, the foe as a very handsome one */
+      const wob = pts => pts.map((q, i) => [q[0] + Math.sin(i * 2.3 + q[1]) * 1.1, q[1] + Math.cos(i * 1.9 + q[0]) * 1.1]), circ = (X0, Y0, R0) => { const o = []; for (let i = 0; i <= 22; i++) o.push([X0 + Math.cos(i * .3) * R0, Y0 + Math.sin(i * .3) * R0]); return wob(o); };
+      const hx = fk === 'down' ? -18 : fk === 'left' ? -62 : -62, hy = fk === 'down' ? -110 : -48, man = (X0, Y0, col, p) => { pen(circ(X0, Y0, 13), p * 2, col, 3.4); pen(wob(linePts(X0, Y0 + 13, X0 + 2, Y0 + 46, 0, 8)), p * 2 - .5, col, 3.4); pen(wob(linePts(X0 + 2, Y0 + 46, X0 - 14, Y0 + 70, 0, 6)), p * 2 - .8, col, 3.4); pen(wob(linePts(X0 + 2, Y0 + 46, X0 + 17, Y0 + 70, 0, 6)), p * 2 - 1, col, 3.4); };
+      man(hx, hy, '#1f6f8a', s(0, .3)); pen(wob(linePts(hx - 12, hy - 4, hx - 30, hy + 24, .3, 10)), s(.2, .3), '#1f6f8a', 5); pen(wob(linePts(hx, hy + 24, hx + 34, hy + 14, 0, 8)), s(.22, .32), '#1f6f8a', 4);
+      if (fk === 'left') [[-20, -96], [36, -104]].forEach(([a, b], i) => man(a, b, 'rgba(110,70,180,.65)', s(.2 + i * .06, .4))); const fx = fk === 'down' ? -18 : 78, fy = fk === 'down' ? -8 : -40; man(fx, fy, '#8c2a44', s(.28, .5)); if (k > .5) { c.fillStyle = '#e8a21a'; star(fx, fy - 26, 9, 1, 1); TXT(RV.me, 17, fx + (fk === 'down' ? -36 : 34), fy - 8, 700, '#8c2a44', 'center'); }
+      const ar = fk === 'right' ? linePts(-22, -14, 130, -14, -.14, 20) : fk === 'down' ? linePts(52, -112, 52, 46, .1, 20) : linePts(132, 24, -30, 20, -.16, 20); pen(ar, s(.42, .6), '#e3203f', 6); if (k > .58) { const e = ar[20], q = ar[17], a = Math.atan2(e[1] - q[1], e[0] - q[0]); pen([[e[0] - Math.cos(a - .55) * 18, e[1] - Math.sin(a - .55) * 18], e, [e[0] - Math.cos(a + .55) * 18, e[1] - Math.sin(a + .55) * 18]], 1, '#e3203f', 6); }
+      const wr = (str, a, b) => str.slice(0, Math.ceil(str.length * s(a, b))); TXT(wr(RV.fin[fk], .5, .7), 30, 18, 90, 800, '#17101a', 'center'); TXT(wr(RV.ans[fk], .68, .9), 22, 18, 126, 600, '#8c2a44', 'center'); TXT(wr(RV.test, .88, 1), 16, 18, 158, 500, '#7a6b78', 'center'); }
+    if (X > 0) redX(20, -10, 74, X); if (PR.duck) { const q0 = gq; gq = .34; prp('duck', 122, -152, { r: .2 }); gq = q0; }
+    c.restore();
+  }
+  /* end of a rival duel: it has to write that down first */
+  function gNote(g) { const z = (tall ? W * .56 : H * .56) / 380, k = back(clamp((g - .3) / .3, 0, 1)), x = tall ? W * .73 : W * .53, y = tall ? L.fy - L.fh * .48 + 20 * u : H * .47; if (k <= 0) return; const w = clamp((g - .85) / 1.75, 0, 1); notebook(x, y + (1 - k) * H * .6 + (w < 1 && w > 0 ? Math.sin(g * 34) * 1.2 * u : 0), z, .05 - (1 - k) * .4, fin.k, w, 0);
+    if (w > 0 && w < 1) { /* pencil */ c.save(); c.translate(x + Math.sin(g * 9) * 70 * z, y + lerp(-90, 150, w) * z + Math.sin(g * 31) * 7 * z); c.rotate(.7); c.scale(z * 1.15, z * 1.15); const pg = c.createLinearGradient(-9, 0, 9, 0); pg.addColorStop(0, '#ffd23c'); pg.addColorStop(.5, '#fff0a0'); pg.addColorStop(1, '#d98a10'); ink(() => { c.moveTo(0, 0); c.lineTo(9, -22); c.lineTo(-9, -22); c.closePath(); }, '#f3d9b0', 3); ink(() => c.rect(-9, -104, 18, 82), pg, 3); ink(() => c.rect(-9, -118, 18, 14), '#ff8fa0', 3); c.fillStyle = '#17101a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(3.4, -8); c.lineTo(-3.4, -8); c.fill(); c.restore(); } }
+  /* the rival's entrance: a name card; from the second meeting its notebook too, so the crossed-out finisher explains itself */
+  function rvIntro(g) {
+    const n = rv.n, book = n > 1 && rv.last; c.save(); c.globalAlpha = ease(g / .22); c.textAlign = 'center'; c.textBaseline = 'middle';
+    const y = tall ? L.fy + 22 * u : L.top + 36 * u, z0 = tall ? 26 : 38; c.font = font(tall ? 15 : 18, 700); outline(RV.of.replace('{p}', opt.planetName ? tx(opt.planetName) : ''), W / 2, y, '#ffd466', 5 * u);
+    let z1 = z0; c.font = font(z1, 800); const nw = c.measureText(foeName).width, nm = W * (tall ? .92 : .36); if (nw > nm) c.font = font(z1 = z0 * nm / nw, 800); outline(foeName, W / 2, y + px(z0) * .95, '#fff', 8 * u); c.font = font(tall ? 14 : 16, 600); outline(n > 1 ? `${RV.meet} ${n} · ${RV.rec} ${rv.win | 0} ${RV.recL} ${rv.lose | 0}` : `${RV.meet} 1 · “${RV.motto}”`, W / 2, y + px(z0) * 1.85, '#ffb8c4', 5 * u); c.restore();
+    const say2 = n > 1 ? (rv.lost ? RV.lost : RV.again) : RV.first; if (g > .35) bubble(say2[0], L.fx, L.fy - L.fh + 6 * u, 1, -1, { t: g - .35 }); if (g > 1.05) tall ? bubble(say2[1], L.hx, L.hy + 2 * u, 0, 1, { t: g - 1.05 }) : bubble(say2[1], L.hx, L.hy - L.hh + 8 * u, 0, -1, { t: g - 1.05 });
+    if (book) { const k = back(clamp((g - 1.3) / .28, 0, 1)); if (k > 0) notebook(tall ? W * .66 : W * .5, (tall ? H * .7 : H * .62) + (1 - k) * H * .7, (tall ? H * .22 : H * .46) / 380, -.06 + (1 - k) * .3, rv.last, 1, 0); if (g > 1.9 && !rvIntro.s) { rvIntro.s = 1; S.scratch(); } }
+  }
+  const GAGS = { note: gNote, noodle: gNoodle, duck: gDuck, sleep: gBill, cut: gCut, timer: gTimer, review: gReview, bug: gBug };
 
   function heart(x, y, r, on) { c.save(); c.translate(x, y); c.scale(r / 10, r / 10); c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-14, -1, -8, -12, 0, -5); c.bezierCurveTo(8, -12, 14, -1, 0, 9); const g = c.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, on ? '#ff8fa0' : '#2b3346'); g.addColorStop(1, on ? '#ff3858' : '#1b2233'); c.fillStyle = g; c.fill(); c.strokeStyle = on ? '#ffd3da' : '#4a5670'; c.lineWidth = 1.4; c.stroke(); c.restore(); }
   function hud() {
     c.fillStyle = '#05070f'; c.fillRect(0, 0, W, L.top); c.fillRect(0, L.bot, W, H - L.bot); const lg = c.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(56,242,255,.1)'); lg.addColorStop(.5, od ? 'rgba(200,130,255,.8)' : 'rgba(56,242,255,.7)'); lg.addColorStop(1, 'rgba(255,212,102,.2)'); c.fillStyle = lg; c.fillRect(0, L.top - 1.5, W, 1.5); c.fillRect(0, L.bot, W, 1.5);
-    const safe = tall ? Math.max(0, L.top - 58 * u) : 0, y1 = tall ? safe + 18 * u : L.top / 2, y2 = tall ? safe + 42 * u : L.top / 2, pad = 14 * u; c.textBaseline = 'middle'; c.font = font(16, 700); const w = c.measureText(tx('ดวลดาบ!')).width + 28 * u, bh = 13 * u; c.beginPath(); c.moveTo(pad + 9 * u, y1 - bh); c.lineTo(pad + w, y1 - bh); c.lineTo(pad + w - 9 * u, y1 + bh); c.lineTo(pad, y1 + bh); c.closePath(); c.save(); c.translate(4 * u, 4 * u); c.fillStyle = '#12606b'; c.fill(); c.restore(); c.fillStyle = '#0b1628'; c.fill(); c.strokeStyle = od ? '#c98dff' : '#38f2ff'; c.lineWidth = 1.6 * u; c.stroke(); c.textAlign = 'center'; c.fillStyle = '#ffd466'; c.fillText(tx('ดวลดาบ!'), pad + w / 2, y1 + 1);
-    if (resT() > 0) stampRes(resT(), tall ? y2 - 5 * u : L.top / 2); else for (let i = 0; i < 6; i++) { const k = pips[i], s = 6.4 * u, x = W * .5 + (i - 2.5) * 22 * u; c.save(); c.translate(x, y2); c.rotate(Math.PI / 4); const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#fff'); g.addColorStop(1, k === 'g' ? '#ffae2b' : '#38c6ff'); c.fillStyle = k && k !== 'x' ? g : 'rgba(110,140,170,.22)'; c.fillRect(-s, -s, s * 2, s * 2); c.strokeStyle = k === 'x' ? '#ff5a70' : 'rgba(170,220,240,.7)'; c.lineWidth = 1.3 * u; c.strokeRect(-s, -s, s * 2, s * 2); c.restore(); }
-    for (let i = 0; i < 3; i++) heart(W - pad - (2 - i) * 25 * u - 10 * u, y1, 10.5 * u, i < life);
-    if (!tall) { c.textAlign = 'right'; c.font = font(12, 500); c.fillStyle = '#9fb3c8'; c.fillText(foeName, W - pad - 88 * u, y1 + 1); }
+    const safe = tall ? Math.max(0, L.top - 58 * u) : 0, y1 = tall ? safe + 18 * u : L.top / 2, y2 = tall ? safe + 42 * u : L.top / 2, pad = 14 * u; c.textBaseline = 'middle'; c.font = font(16, 700); const tag = one ? ONE.t : rv ? (tall ? RV.tag : RV.card) : tx('ดวลดาบ!'); const w = c.measureText(tag).width + 28 * u, bh = 13 * u; c.beginPath(); c.moveTo(pad + 9 * u, y1 - bh); c.lineTo(pad + w, y1 - bh); c.lineTo(pad + w - 9 * u, y1 + bh); c.lineTo(pad, y1 + bh); c.closePath(); c.save(); c.translate(4 * u, 4 * u); c.fillStyle = '#12606b'; c.fill(); c.restore(); c.fillStyle = '#0b1628'; c.fill(); c.strokeStyle = od ? '#c98dff' : '#38f2ff'; c.lineWidth = 1.6 * u; c.stroke(); c.textAlign = 'center'; c.fillStyle = '#ffd466'; c.fillText(tag, pad + w / 2, y1 + 1);
+    if (resT() > 0) stampRes(resT(), tall ? y2 - 5 * u : L.top / 2); else if (!one) for (let i = 0; i < 6; i++) { const k = pips[i], s = 6.4 * u, x = W * .5 + (i - 2.5) * 22 * u; c.save(); c.translate(x, y2); c.rotate(Math.PI / 4); const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#fff'); g.addColorStop(1, k === 'g' ? '#ffae2b' : '#38c6ff'); c.fillStyle = k && k !== 'x' ? g : 'rgba(110,140,170,.22)'; c.fillRect(-s, -s, s * 2, s * 2); c.strokeStyle = k === 'x' ? '#ff5a70' : 'rgba(170,220,240,.7)'; c.lineWidth = 1.3 * u; c.strokeRect(-s, -s, s * 2, s * 2); c.restore(); }
+    for (let i = one ? 2 : 0; i < 3; i++) heart(W - pad - (2 - i) * 25 * u - 10 * u, y1, 10.5 * u, one ? life > 0 : i < life);
+    if (!tall) { c.textAlign = 'right'; c.font = font(12, 500); c.fillStyle = '#9fb3c8'; c.fillText(foeName, W - pad - (one ? 38 : 88) * u, y1 + 1); }
     /* bottom: slanted timer and the one-line hint */
     const cy = L.bot + (H - L.bot) * (tall ? .24 : .3), bw2 = W * (tall ? .8 : .42), x0 = (W - bw2) / 2, th = 4 * u, rem = q ? clamp(1 - q.f, 0, 1) : ph === 'fwait' ? clamp(1 - t / (opt.first ? 3 : 2.1), 0, 1) : 0; if (ph === 'play' || ph === 'fwait') { const bar = (k, f) => { c.beginPath(); c.moveTo(x0 + th * 2, cy - th); c.lineTo(x0 + bw2 * k, cy - th); c.lineTo(x0 + bw2 * k - th * 2, cy + th); c.lineTo(x0, cy + th); c.closePath(); c.fillStyle = f; c.fill(); }; bar(1, 'rgba(255,255,255,.12)'); const g = c.createLinearGradient(x0, 0, x0 + bw2, 0); g.addColorStop(0, '#ff3858'); g.addColorStop(.5, '#ffd466'); g.addColorStop(1, od ? '#d896ff' : '#38f2ff'); if (rem > .04) bar(rem, g); }
-    if (res && ph === 'fin' && fin.gagOn && t > fin.gagAt + .35) { const h = H - L.bot, room = sk.offsetWidth + 22 * u, w = tall ? W - room - 14 * u : W - room * 2, x = tall ? 14 * u : W / 2; c.globalAlpha = ease((t - fin.gagAt - .35) / .2); c.textAlign = tall ? 'left' : 'center'; c.fillStyle = '#ffd466'; c.font = font(14, 700); c.fillText(`${res.tech} · ${tx('เป๊ะ')} ${Math.min(pf, 6)}/6`, x, L.bot + h * (tall ? .2 : .28), w); c.fillStyle = '#fff'; c.font = font(tall ? 14 : 18, 700); const ls = wrap(res.sub, tall ? w : 1e6); ls.forEach((l, i) => c.fillText(l, x, L.bot + h * (tall ? (ls.length > 2 ? .42 : .48) : .7) + i * 19 * u, w)); c.globalAlpha = 1; }
-    let s = hint; if (ph === 'stand') s = so.hot >= 0 ? tx('ปล่อย!!') : so.hold ? tx('ค้างไว้... ปล่อยตอนมันพุ่ง') : (tall ? tx('แตะจอค้างไว้') : tx('กดเมาส์ค้างไว้')) + tx(' แล้วปล่อยตอนมันพุ่ง'); if (ph === 'intro') s = tall ? introLine : tx('แตะเพื่อข้าม'); if (ph === 'mid' || ph === 'fin' || ph === 'lose') s = ''; c.textAlign = 'center'; c.font = font(tall ? 15 : 16, 600); c.fillStyle = ph === 'stand' && so.hot >= 0 ? '#ff6b80' : '#dff3ff'; if (s) c.fillText(s, W / 2, L.bot + (H - L.bot) * (ph === 'play' || ph === 'fwait' ? (tall ? .58 : .7) : .46), W * .94);
+    if (res && ph === 'fin' && fin.gagOn && t > fin.gagAt + .35) { const h = H - L.bot, room = sk.offsetWidth + 22 * u, w = tall ? W - room - 14 * u : W - room * 2, x = tall ? 14 * u : W / 2; c.globalAlpha = ease((t - fin.gagAt - .35) / .2); c.textAlign = tall ? 'left' : 'center'; c.fillStyle = '#ffd466'; c.font = font(14, 700); c.fillText(`${res.tech} · ${tx('เป๊ะ')} ${Math.min(pf, one ? 1 : 6)}/${one ? 1 : 6}`, x, L.bot + h * (tall ? .2 : .28), w); c.fillStyle = '#fff'; c.font = font(tall ? 14 : 18, 700); const ls = wrap(res.sub, tall ? w : 1e6); ls.forEach((l, i) => c.fillText(l, x, L.bot + h * (tall ? (ls.length > 2 ? .42 : .48) : .7) + i * 19 * u, w)); c.globalAlpha = 1; }
+    let s = hint; if (ph === 'stand') s = so.hot >= 0 ? tx('ปล่อย!!') : so.hold ? tx('ค้างไว้... ปล่อยตอนมันพุ่ง') : (tall ? tx('แตะจอค้างไว้') : tx('กดเมาส์ค้างไว้')) + tx(' แล้วปล่อยตอนมันพุ่ง'); if (ph === 'intro') s = one ? '' : tall && !rv ? introLine : tx('แตะเพื่อข้าม'); if (ph === 'mid' || ph === 'fin' || ph === 'lose') s = ''; c.textAlign = 'center'; c.font = font(tall ? 15 : 16, 600); c.fillStyle = ph === 'stand' && so.hot >= 0 ? '#ff6b80' : '#dff3ff'; if (s) c.fillText(s, W / 2, L.bot + (H - L.bot) * (ph === 'play' || ph === 'fwait' ? (tall ? .58 : .7) : .46), W * .94);
     /* keyboard fallback: one small line in the corner, only on PC and only for the first duels */
     if (opt.keyHint && !tall) { const k = ph === 'stand' && so.hot < 0 ? tx('หรือกด Space ค้าง') : ph === 'play' || ph === 'fwait' ? tx('หรือใช้ลูกศร / WASD') : ''; if (k) { c.textAlign = 'left'; c.font = font(12, 500); c.fillStyle = '#9fb3c8'; c.fillText(k, 14 * u, (L.bot + H) / 2, W * .26); } }
   }
@@ -623,7 +709,7 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
       if (q.k === 'volley') { guide(q.pts, q.f / .98, q.f > .62); q.tg.forEach((p, i) => { if (q.hits[i]) return; const e = ease(q.f * 1.5 - i * .08), x = lerp(sx, p[0], e), y = lerp(sy, p[1], e); bullet(x, y, Math.atan2(p[1] - sy, p[0] - sx), 9.5 * u); }); }
       if (q.k === 'line' || q.k === 'feint') { const e = q.k === 'feint' ? (q.f < q.snap ? .28 * q.f / q.snap : lerp(.28, 1, (q.f - q.snap) / (1 - q.snap))) : q.f; bullet(lerp(sx, L.gx, e), lerp(sy, L.gy, e), Math.atan2(L.gy - sy, L.gx - sx), 11 * u); }
       if (q.k === 'lock') { const y = L.gy - L.gl * .95 + 32 * u, w = L.gl * 1.5; c.fillStyle = 'rgba(12,8,20,.72)'; c.fillRect(L.gx - w / 2 - 3 * u, y - 9 * u, w + 6 * u, 18 * u); const g = c.createLinearGradient(L.gx - w / 2, 0, L.gx + w / 2, 0); g.addColorStop(0, '#2f9dff'); g.addColorStop(1, '#8ff4ff'); c.fillStyle = g; c.fillRect(L.gx - w / 2, y - 6 * u, w * clamp(q.p, 0, 1), 12 * u); const g2 = c.createLinearGradient(L.gx - w / 2, 0, L.gx + w / 2, 0); g2.addColorStop(0, '#8f1030'); g2.addColorStop(1, '#ff3858'); c.fillStyle = g2; c.fillRect(L.gx - w / 2 + w * clamp(q.p, 0, 1), y - 6 * u, w * (1 - clamp(q.p, 0, 1)), 12 * u); const m = Math.sin(clock * 11) * L.gl * .5; for (const s of [-1, 1]) { c.save(); c.translate(L.gx + s * L.gl * .62 + m * .25, L.gy - L.gl * .95); c.scale(s, 1); c.beginPath(); c.moveTo(22 * u, 0); c.lineTo(-6 * u, -15 * u); c.lineTo(0, 0); c.lineTo(-6 * u, 15 * u); c.closePath(); c.strokeStyle = '#0c0814'; c.lineWidth = 5 * u; c.lineJoin = 'round'; c.stroke(); const ag = c.createLinearGradient(-6 * u, 0, 22 * u, 0); ag.addColorStop(0, '#5af0ff'); ag.addColorStop(1, '#fff'); c.fillStyle = ag; c.fill(); c.restore(); } c.font = font(20, 800); c.textAlign = 'center'; c.textBaseline = 'middle'; outline(tx('ถู!'), L.gx + m * .25, L.gy - L.gl * .95, '#fff'); } }
-    if (ph === 'fwait') { const o = tall ? .98 : 1.02, y = L.gy - (tall ? 0 : 14 * u); [[0, tx('ทะลุร่าง')], [Math.PI / 2, tx('ผ่าฟ้า')], [Math.PI, tx('เงารุม')]].forEach(([a, s], i) => { const g0 = 20 * u, g1 = L.gl * o * (1 + .06 * Math.sin(clock * 8 + i)), dx = Math.cos(a), dy = Math.sin(a); q = { seed: i + 1 }; guide(linePts(L.gx + dx * g0, y + dy * g0, L.gx + dx * g1, y + dy * g1, 0, 22), 1, 1); q = null; c.font = font(17, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; outline(s, L.gx + dx * L.gl * .66, y + dy * (L.gl + 36 * u) - (Math.abs(dy) > .5 ? 0 : 34 * u), '#fff4dc'); }); }
+    if (ph === 'fwait') { const o = tall ? .98 : 1.02, y = L.gy - (tall ? 0 : 14 * u); [[0, tx('ทะลุร่าง')], [Math.PI / 2, tx('ผ่าฟ้า')], [Math.PI, tx('เงารุม')]].forEach(([a, s], i) => { const g0 = 20 * u, g1 = L.gl * o * (1 + .06 * Math.sin(clock * 8 + i)), dx = Math.cos(a), dy = Math.sin(a); q = { seed: i + 1 }; guide(linePts(L.gx + dx * g0, y + dy * g0, L.gx + dx * g1, y + dy * g1, 0, 22), 1, 1); q = null; c.font = font(17, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; const no = rv && rv.last === ['right', 'down', 'left'][i], tx0 = L.gx + dx * L.gl * .66, ty0 = y + dy * (L.gl + 36 * u) - (Math.abs(dy) > .5 ? 0 : 34 * u); outline(s, tx0, ty0, no ? '#9aa0ac' : '#fff4dc'); if (no) redX(L.gx + dx * L.gl * .66, y + dy * L.gl * .66, 24 * u, 1); }); }
     beams.forEach(b => { const x = L.fx, y = L.fy - L.fh * .5, P = brush(linePts(b.x, b.y, x, y, b.b, 18), 16 * u * b.l, 2), g = c.createLinearGradient(b.x, b.y, x, y); g.addColorStop(0, '#fff'); g.addColorStop(1, b.gold ? '#ffae2b' : '#38c6ff'); c.fillStyle = g; c.globalAlpha = b.l; c.fill(P); c.globalAlpha = 1; });
     cuts.forEach(h => { c.save(); c.globalAlpha = Math.min(1, h.l * 1.4); c.translate(h.x, h.y); c.rotate(h.a + h.r); const r = 12 * u, g = c.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, '#ff2448'); g.addColorStop(1, '#ffb05a'); c.fillStyle = g; c.beginPath(); h.s > 0 ? c.arc(0, 0, r, 0, Math.PI) : c.arc(0, 0, r, Math.PI, TAU); c.closePath(); c.fill(); c.strokeStyle = '#1a0610'; c.lineWidth = 2 * u; c.stroke(); c.restore(); });
     slashes.forEach(drawSlash); props.forEach(drawProp);
@@ -638,25 +724,30 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
   /* text and cutaways: not shaken, not zoomed */
   function overlay() {
     c.textBaseline = 'middle'; const ft = L.fy - L.fh, ht = L.hy - L.hh;
-    if (ph === 'intro') { const p = ease(t / .25); c.save(); c.globalAlpha = p; const big = px(tall ? 34 : 46); c.textAlign = 'center'; c.font = font(tall ? 34 : 46, 800); const y = tall ? L.fy + 27 * u : H * .43; outline(tx('ดวลดาบ!'), W / 2, y, '#fff', 8 * u); c.font = font(18, 600); outline(foeName, W / 2, y + big * .85, '#ff8a9a'); c.font = font(14, 500); if (!tall) outline(introLine, W / 2, y + big * .85 + 25 * u, '#f4efe2'); c.restore(); }
+    if (ph === 'intro' && rv) rvIntro(t);
+    else if (ph === 'intro') { const p = ease(t / .25); c.save(); c.globalAlpha = p; const big = px(tall ? 34 : 46); c.textAlign = 'center'; c.font = font(tall ? 34 : 46, 800); const y = tall ? L.fy + 27 * u : H * .43; outline(one ? ONE.t : tx('ดวลดาบ!'), W / 2, y, '#fff', 8 * u); c.font = font(18, 600); outline(foeName, W / 2, y + big * .85, '#ff8a9a'); c.font = font(14, 500); if (!tall && !one) outline(introLine, W / 2, y + big * .85 + 25 * u, '#f4efe2'); c.restore(); }
     if (ph === 'stand') { c.textAlign = 'center'; c.font = font(15, 500); if (so.hot < 0) outline(so.cc, W / 2, tall ? L.fy + 40 * u : L.bot - 20 * u, '#f4efe2', 4 * u); else { c.font = font(tall ? 46 : 60, 800); outline(tx('ปล่อย!!'), tall ? W * .62 : W / 2, L.gy, '#ff3858', 9 * u); } if (so.hold && so.hot < 0) { const x = tall ? L.hx + W * .3 : L.hx, y = tall ? L.hy - L.hh * .2 : ht - 10 * u; for (let i = 0; i < 3; i++) { c.fillStyle = `rgba(20,16,26,${.35 + .6 * ((clock * 1.6 + 1 - i * .3) % 1)})`; c.beginPath(); c.arc(x + (i - 1) * 15 * u, y, 4 * u, 0, TAU); c.fill(); } } }
     if (ph !== 'mid' && !(ph === 'fin' && (!fin.bang || fin.gagOn))) chat.forEach(m => { c.font = font(m.hot ? 17 : 15, m.hot ? 700 : 500); c.textAlign = 'left'; c.globalAlpha = .92; outline(m.s, m.x, L.lane + m.lane * (tall ? 20 : 24) * u, m.hot ? '#ffe9a8' : '#f4fbff', 3.5 * u); c.globalAlpha = 1; });
     pops.forEach(p => { c.globalAlpha = clamp(p.l * 2, 0, 1); c.font = font(14, 700); c.textAlign = 'center'; if (!fBub) outline(p.s, clamp(p.x, 90 * u, W - 95 * u), p.y, '#ffb8c4', 4 * u); c.globalAlpha = 1; });
-    if (hBub) tall ? bubble(hBub.s, L.hx, L.hy + 2 * u, 0, 1, hBub) : bubble(hBub.s, L.hx, ht + 8 * u, 0, -1, hBub); if (fBub) bubble(fBub.s, L.fx, ft + 6 * u, 1, -1, fBub);
+    /* after the finisher the two have changed sides, and their lines go with them */
+    const sw = one && ph === 'fin' && fin.bang;
+    if (hBub) tall ? bubble(hBub.s, sw ? L.phx : L.hx, (sw ? L.phy : L.hy) + 2 * u, 0, 1, hBub) : bubble(hBub.s, sw ? L.phx : L.hx, sw ? L.phy - L.hh * .84 : ht + 8 * u, 0, -1, hBub); if (fBub) bubble(fBub.s, sw ? L.pfx : L.fx, sw ? L.fy - L.fh - 4 * u : ft + 6 * u, 1, -1, fBub);
     if (say) { const k = ease(say.t / .1), z = say.big ? (tall ? 32 : 46) : (tall ? 22 : 28); c.save(); c.globalAlpha = clamp((say.d - say.t) / .15, 0, 1); let x = tall ? W * .66 : W / 2, y = tall ? L.hy - L.hh * .18 : L.bot - 34 * u; if (say.big && (ph === 'fin' || od)) { x = W / 2; if (ph === 'fin') y = tall ? H * .56 : H * .5; } c.font = font(z, 800); let w = c.measureText(say.s).width; const fit = tall && !say.big ? Math.min(1, W * .6 / w) : Math.min(1, W * .9 / w); w *= fit * 1.08; x = clamp(x, w / 2 + 12 * u, W - w / 2 - 12 * u); c.translate(x, y); c.rotate(-.05); c.scale((1.25 - .25 * k) * fit, (1.25 - .25 * k) * fit); c.textAlign = 'center'; /* echo lettering */ if (say.big) { c.fillStyle = 'rgba(154,92,255,.75)'; c.fillText(say.s, 9 * u, 8 * u); c.fillStyle = 'rgba(56,242,255,.8)'; c.fillText(say.s, 5 * u, 4 * u); } outline(say.s, 0, 0, say.col, 7 * u); c.restore(); }
     if (ph === 'mid') { if (mid.k === 'zoom' && t > .92) { c.font = font(tall ? 20 : 28, 800); c.textAlign = 'center'; wrap(tx('มันปัดได้... ทั้งที่ไม่ได้ตั้งใจเลยสักนิด!?'), W * .86).forEach((l, i) => outline(l, W / 2, L.bot - (tall ? 90 : 52) * u + i * 34 * u, '#fff', 7 * u)); }
       if (mid.k === 'load') mLoad(); if (mid.k === 'think') mThink(); }
     if (ph === 'fin') { 
-      if (t > 1.38 && t < 1.62) { const p = 1 - Math.abs(t - 1.46) / .16, x = L.phx, y = L.phy - L.hh * .42; if (p > 0) { c.save(); c.translate(x, y); const g = c.createLinearGradient(-50 * u, 0, 50 * u, 0); g.addColorStop(0, '#38f2ff'); g.addColorStop(.5, '#fff'); g.addColorStop(1, '#ffd466'); c.fillStyle = g; c.scale(p, p); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = (i % 2 ? 7 : i % 4 ? 30 : 54) * u; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore(); } c.font = font(22, 700); c.textAlign = 'center'; outline(tx('กริ๊ก'), tall ? W * .4 : L.phx - L.hh * .55, L.phy - L.hh * .42, '#fff'); }
-      if (fin.gagOn && fin.lines) { const g = t - fin.gagAt, x = L.pfx, y = L.fy - L.fh, t1 = { noodle: 1.15, cut: .6, sleep: 1.85, bug: .22, review: 1, duck: 1.15, timer: .5 }[fin.gag], t2 = { bug: 2.85, sleep: 2.55 }[fin.gag] || 2.2; c.save(); GAGS[fin.gag](g); c.restore(); c.textBaseline = 'middle'; if (g > t1) bubble(fin.lines[0], x, y - ({ noodle: 26, cut: 74, sleep: tall ? 50 : -4 }[fin.gag] || -4) * u, 1, -1, { t: g - t1, d: fin.gag === 'bug' ? 1.35 : 0 }); if (g > t2) tall ? bubble(fin.lines[1], L.phx, L.phy + 2 * u, 0, 1, { t: g - t2 }) : bubble(fin.lines[1], L.phx, L.phy - L.hh * .84, 0, -1, { t: g - t2 }); } }
+      if (!one && t > 1.38 && t < 1.62) { const p = 1 - Math.abs(t - 1.46) / .16, x = L.phx, y = L.phy - L.hh * .42; if (p > 0) { c.save(); c.translate(x, y); const g = c.createLinearGradient(-50 * u, 0, 50 * u, 0); g.addColorStop(0, '#38f2ff'); g.addColorStop(.5, '#fff'); g.addColorStop(1, '#ffd466'); c.fillStyle = g; c.scale(p, p); c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = (i % 2 ? 7 : i % 4 ? 30 : 54) * u; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore(); } c.font = font(22, 700); c.textAlign = 'center'; outline(tx('กริ๊ก'), tall ? W * .4 : L.phx - L.hh * .55, L.phy - L.hh * .42, '#fff'); }
+      if (fin.gagOn && fin.lines) { const g = t - fin.gagAt, x = L.pfx, y = L.fy - L.fh, t1 = { noodle: 1.15, cut: .6, sleep: 1.85, bug: .22, review: 1, duck: 1.15, timer: .5, note: .25 }[fin.gag], t2 = { bug: 2.85, sleep: 2.55, note: 1.2 }[fin.gag] || 2.2; c.save(); GAGS[fin.gag](g); c.restore(); c.textBaseline = 'middle'; if (g > t1) bubble(fin.lines[0], x, y - ({ noodle: 26, cut: 74, sleep: tall ? 50 : -4 }[fin.gag] || -4) * u, 1, -1, { t: g - t1, d: fin.gag === 'bug' ? 1.35 : 0 }); if (g > t2) tall ? bubble(fin.lines[1], L.phx, L.phy + 2 * u, 0, 1, { t: g - t2 }) : bubble(fin.lines[1], L.phx, L.phy - L.hh * .84, 0, -1, { t: g - t2 }); } }
     if (ph === 'lose') { c.textAlign = 'center'; c.font = font(tall ? 34 : 48, 800); outline(tx('แพ้อย่างมีสไตล์'), W / 2, tall ? L.gy - 10 * u : H * .44, '#fff', 8 * u); c.font = font(15, 500); outline(tx('[ดนตรีเศร้า ราคาประหยัด]'), W / 2, L.bot - 20 * u, '#f4efe2', 4 * u); if (t > .7) tall ? bubble(tx('ขอนอนพักแป๊บครับ'), L.hx + 40 * u, L.hy - L.hh * .3, 0, -1, { t: t - .7 }) : bubble(tx('ขอนอนพักแป๊บครับ'), L.hx, L.hy - L.hh * .32, 0, -1, { t: t - .7 }); }
   }
 
   /* self-playing showcase (demo page and tests) */
-  let au = 0; function auto() { if (!opt.auto) return; if (ph === 'stand') { if (!so.hold && t > .3) so.hold = true; if (so.hot >= 0 && t - so.hot > .2) { drag = true; up(); } } if (ph === 'play' && q) { const lf = q.k === 'feint' ? (q.f - q.snap) / (1 - q.snap) : q.f; if (q.k === 'lock') q.p += .014; else if (q.k === 'volley' ? q.f > .7 : lf > .72) { const g = q.k === 'volley' ? q.pts : linePts(...gate(q.a), .07, 22); win1(true, q.a, g); } } if (ph === 'fwait' && t > .7) startFin(bag('autofin', ['right', 'left', 'down'])); }
+  let au = 0; function auto() { if (!opt.auto) return; if (ph === 'stand') { if (!so.hold && t > .3) so.hold = true; if (so.hot >= 0 && t - so.hot > .2) { drag = true; up(); } } if (ph === 'play' && q) { const lf = q.k === 'feint' ? (q.f - q.snap) / (1 - q.snap) : q.f; if (q.k === 'lock') q.p += .014; else if (q.k === 'volley' ? q.f > .7 : lf > .72) { const g = q.k === 'volley' ? q.pts : linePts(...gate(q.a), .07, 22); win1(true, q.a, g); } } if (ph === 'fwait' && t > .7) startFin(bag('autofin' + (rv && rv.last || ''), ['right', 'left', 'down'].filter(k => !rv || k !== rv.last))); }
 
   function frame(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!api.manual) try { auto(); update(dt); if (!dead) draw(); } catch (e) { console.error(e); /* a drawing error never traps the player in the duel, and never costs a heart */ if (ended) return; return finish(ph !== 'lose'); } if (!dead) raf = requestAnimationFrame(frame); }
   const api = { destroy, cv, manual: false, step(dt, skip) { auto(); update(dt); if (!dead && !skip) draw(); }, get state() { return { g: fin && fin.gagOn ? t - fin.gagAt : null, ph, t, beat, life, pips: pips.slice(), od, bw, k: q && q.k, f: q && q.f, a: q && q.a, snap: q && q.snap, hot: so && so.hot, L, W, H, pf, tg: q && q.tg, chain, mid: mid && mid.k, gag: fin && fin.gag }; } };
+  if (one) { heroP = 'iaiCrouch'; foeP = 'base'; }
   size(); last = performance.now(); raf = requestAnimationFrame(frame); return api;
 };
+window.XDuel.wounded = wounded;/* the map shows the rival with the same scars */
 })();
