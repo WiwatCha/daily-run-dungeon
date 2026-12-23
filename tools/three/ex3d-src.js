@@ -358,28 +358,35 @@ export function mount(host,O){
   for(const m of A.dust){const u=m.userData;if(u.l>=u.mx){m.visible=false;continue}u.l+=dt;const q=clamp01(u.l/u.mx);m.visible=true;m.position.x+=u.v[0]*dt*(1-q);m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt*(1-q);m.scale.setScalar(u.g*(.5+q*1.3));m.material.opacity=.6*(1-q)*Math.min(1,q*6)}
   if(r>.2&&(A.pr||0)<=.2&&!dead)A.rock.forEach((m,i)=>{const a=i*2.4;m.userData={l:0,v:[Math.cos(a)*(140+i*9),330+(i*53%190),Math.abs(Math.sin(a))*150]};m.position.set(X+Math.cos(a)*150,gy+10,Z+50)});A.pr=r;
   for(const m of A.rock){const u=m.userData;if(u.l>1.6){m.visible=false;continue}u.l+=dt;m.visible=true;u.v[1]-=720*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;m.rotation.x+=dt*6;m.rotation.y+=dt*4}}
- /* Wind Cutter, planet 2 sub-boss: the fight's own layers (body, four wings). Sleeps under the clouds, comes up with folded wings, throws them open and hovers.
+ /* Wind Cutter, planet 2 sub-boss: the fight's own parts (body, arms, four fans of blades). Sleeps under the clouds, comes up with folded wings, throws them open and hovers.
     Beaten: the wings are gone and it lies half sunk in the cloud. Shares o.rise / o.done / the camera with the Red Machine. */
- const WC_K=.66,WC_P=[['w0',10,13,379,291,360,232],['w1',34,294,315,369,318,325],['w2',636,12,379,292,664,232],['w3',676,293,317,370,706,325]];
- function mkWing(o){const G=new Group(),B=new Group(),mats=[],A={wc:1,G,B,mats,gl:[],dust:[],u:0,w:0,ws:[]};S.add(G);G.add(B);B.rotation.x=-.32;const k=WC_K,art='art/foes/wind_cutter/';
-  const part=(n,x,y,w,h,px,py,z)=>{const g=new Group(),m=new Mesh(new PlaneGeometry(w*k,h*k),actorMat(.62));m.material.map=tex(art+n+'.webp',()=>{m.material.needsUpdate=true});m.material.normalMap=nmFromImg(art+n+'.webp');
-   m.position.set((x+w/2-px)*k,(py-y-h/2)*k,0);g.position.set((px-512)*k,(640-py)*k,z);g.userData={x:g.position.x,y:g.position.y};g.add(m);B.add(g);mats.push(m.material);return g};
-  WC_P.forEach((p,i)=>A.ws.push(part(...p,i&1?-10:-6)));A.body=part('body',260,40,504,600,512,640,0);
+ /* Same painted parts, joints and fan as the fight (js/wc-rig.js): one atlas, planes at the painting's coordinates; the right side is the left one mirrored. */
+ const WC_K=.62;
+ function mkWing(o){const G=new Group(),B=new Group(),R=window.WCRIG,P=R.D.p,A={wc:1,G,B,mats:[],gl:[],dust:[],u:0,w:0,ws:[],as:[]};S.add(G);G.add(B);B.rotation.x=-.32;
+  const mat=actorMat(.62);mat.side=DoubleSide;mat.map=mat.emissiveMap=tex(R.src,()=>{mat.needsUpdate=true});mat.emissive=new Color('#ffffff');mat.emissiveIntensity=.3;/* own light, so the white and emerald stand off the grass */mat.normalMap=nmFromImg(R.src);A.mats.push(mat);
+  const at=(par,p,q,z)=>{const g=new Group();g.position.set((p[0]-q[0])*WC_K,(q[1]-p[1])*WC_K,z||0);par.add(g);return g},O=[R.MX,742],/* 742 = the painting's height that sits on the cloud line */
+   pl=(g,n,q,mh)=>{const [x,y,w,h0,ox,oy]=P[n],h=mh||h0,geo=new PlaneGeometry(w*WC_K,h*WC_K),uv=geo.attributes.uv,W=R.D.w,H=R.D.h;for(let i=0;i<4;i++)uv.setXY(i,(x+(i&1)*w)/W,1-(y+(i>>1)*h)/H);const m=new Mesh(geo,mat);m.position.set((ox+w/2-q[0])*WC_K,(q[1]-oy-h/2)*WC_K,0);g.add(m);return m};
+  for(let i=0;i<4;i++){const k=i&1?'l':'u',J=R.J[k],H=R.H[k],sd=new Group();if(i>1)sd.scale.x=-1;B.add(sd);const g=at(sd,J,O,-9);pl(g,k+'b',J);const f=[2,1,0].map((b,n)=>{const q=at(g,H,J,-4+n);pl(q,k+b,H);q.userData.b=b;return q}),h=at(g,H,J,1.5);pl(h,k+'h',H);g.userData={k,f,h,x:g.position.x,y:g.position.y};A.ws.push(g)}
+  for(let i=0;i<2;i++){const sd=new Group();if(i)sd.scale.x=-1;B.add(sd);const u=at(sd,R.SH,O,-3);pl(u,'au',R.SH);const f=at(u,R.EL,R.SH,1);pl(f,'af',R.EL);A.as.push([u,f])}
+  pl(at(B,O,O,0),'body',O,535);/* the shins stay in the cloud */
   /* its lower half fades into cloud: soft puffs in front of the hips */
   A.mist=[0,1,2,3,4].map(i=>{const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0,color:i&1?'#a9cccd':'#d3e8e7'}));m.renderOrder=4;m.userData={i};S.add(m);return m});
   /* own light: chest gem, eyes, shoulder lamps, one in each wing root (soft sprites) */
-  for(const [x,y,s,c,wi] of [[515,351,210,'#2fe0a0',-1],[515,351,80,'#b8ffd8',-1],[515,190,44,'#9dffc8',-1],[418,294,60,'#4dffb0',-1],[616,294,60,'#4dffb0',-1],[306,186,90,'#4dffb0',0],[226,376,80,'#4dffb0',1],[718,186,90,'#4dffb0',2],[798,376,80,'#4dffb0',3]]){const m=glow(c,s),g=wi<0?B:A.ws[wi];
-   m.position.set((x-512)*k-(wi<0?0:g.userData.x),(640-y)*k-(wi<0?0:g.userData.y),12);m.userData={s,wi};g.add(m);A.gl.push(m)}
+  for(const [x,y,s,c,wi] of [[546,428,210,'#2fe0a0',-1],[546,428,80,'#b8ffd8',-1],[546,298,70,'#7dffc4',-1],[0,0,120,'#4dffb0',0],[0,0,105,'#4dffb0',1],[0,0,120,'#4dffb0',2],[0,0,105,'#4dffb0',3]]){const m=glow(c,s);
+   if(wi<0){m.position.set((x-R.MX)*WC_K,(742-y)*WC_K,12);B.add(m)}else{m.position.z=6;A.ws[wi].userData.h.add(m)}m.userData={s,wi};A.gl.push(m)}
   /* the clouds turn round it: two flat spiral sheets, soft edges */
   const sp=canvasTex(512,512,g=>{g.translate(256,256);for(let a=0;a<3;a++)for(let i=0;i<150;i++){const t=i/150,an=a*2.094+t*4.4,r=46+t*200,s=16+t*36,al=Math.sin(Math.PI*Math.min(1,t*1.02))*.075,q=g.createRadialGradient(Math.cos(an)*r,Math.sin(an)*r,0,Math.cos(an)*r,Math.sin(an)*r,s);q.addColorStop(0,`rgba(226,250,246,${al})`);q.addColorStop(1,'rgba(190,232,230,0)');g.fillStyle=q;g.fillRect(-256,-256,512,512)}});
   A.sw=[0,1].map(i=>{const m=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:sp,transparent:true,depthWrite:false,opacity:0,side:DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=1+i;S.add(m);return m});
   if(!low)for(let i=0;i<(phone?14:26);i++){const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0,color:i%3?'#cfe6e6':'#8fb9bb'}));m.visible=false;m.userData={l:1,mx:1};S.add(m);A.dust.push(m)}
   return A}
+ const R_FAN=(k,b,o)=>window.WCRIG.fan(k,b,o);
  function stepWing(A,o,H,dt){const X=wx(o.x),Z=wz(o.y),r=clamp01(o.rise||0),dead=!!o.done;
   const up=dead?1:rmBack((r-.2)/.46),open=dead?1:rmBack((r-.6)/.2),flex=dead?0:Math.sin(Math.PI*clamp01((r-.6)/.36));A.w+=((dead?1:0)-A.w)*(A.u?Math.min(1,dt*3):1);A.u=1;const w=A.w,bob=Math.sin(T*1.3)*9*r*(1-w),flap=Math.sin(T*1.9)*.055*r*(1-w);
   A.G.visible=dead||r>.02;A.G.position.set(X+(r>.02&&r<.6?Math.sin(T*60)*2.5:0),-22+bob,Z);A.B.position.y=-(1-up)*430-w*150;A.B.rotation.z=w*.3+Math.sin(T*.8)*.012*(1-w);
-  A.ws.forEach((g,i)=>{const s=i<2?1:-1,lo=i&1,f=1-open;g.rotation.z=s*((lo?.28:1.15)*f-flex*(lo?-.12:.2)+flap*(lo?-.8:1)+w*(lo?.5:1.5));g.scale.setScalar(1);g.position.set(g.userData.x+s*w*(lo?34:20),g.userData.y-w*(lo?30:70),g.position.z);g.visible=!dead||i===1||i===2});
-  const c=1-w*.6;A.mats.forEach(m=>m.color.setScalar(c));const tw=T*.42%4|0,p=.8+.2*Math.sin(T*2.4);
+  /* folded: every fan shut, upper wings straight up, lower ones hanging; then they snap open like a hero robot's entrance. Beaten: half open, hanging */
+  A.ws.forEach((g,i)=>{const lo=i&1,f=1-open,u=g.userData,q=dead?.35:open+flex*.55+.07*Math.sin(T*1.9+i*1.3)*r;g.rotation.z=lo?.75*f-flex*.16-flap*.8+w*.5:-.95*f+flex*.14+flap+w*1.1;g.position.set(u.x+w*(lo?24:14),u.y-w*(lo?20:46),g.position.z);g.visible=!dead||i===1||i===2;for(const b of u.f)b.rotation.z=-R_FAN(u.k,b.userData.b,q);u.h.rotation.z-=dt*(dead?0:2+flex*26)});
+  A.as.forEach(([u,f],i)=>{const q=(1-open)*(1-w);u.rotation.z=.3*q-flex*.75-Math.sin(T*1.6+i*2)*.05*(1-w)+w*.12;f.rotation.z=.75*q-flex*.35-(.09+.06*Math.sin(T*1.6+i*2+.8))*(1-w)});
+  const c=1-w*.6;A.mats.forEach(m=>{m.color.setScalar(c);m.emissiveIntensity=.3*(1-w*.85)});const tw=T*.42%4|0,p=.8+.2*Math.sin(T*2.4);
   A.gl.forEach(m=>{const u=m.userData,ch=u.wi>=0&&u.wi===tw?Math.sin(Math.PI*(T*.42%1)):0,q=dead?Math.max(0,Math.sin(T*7)*Math.sin(T*2.3))*.22:(.25+.75*r)*(u.wi<0?p:.35+.65*ch);m.material.opacity=q;m.scale.setScalar(u.s*(1+flex*.6+ch*.35))});
   A.sw.forEach((m,i)=>{const k=dead?.35:.35+.65*clamp01(r*4);m.position.set(X,(i?14:-34)+Math.sin(T+i)*3,Z+(i?30:0));m.rotation.z=-T*(i?.75:.45)*(r>.02&&r<.9?2.2:1);m.scale.set((i?560:820)*(.8+.2*k+flex*.35),(i?420:620)*(.8+.2*k+flex*.35),1);m.material.opacity=k*(i?.75:.9)});
   A.mist.forEach(m=>{const i=m.userData.i,q=dead?.8:clamp01((r-.12)*4);m.position.set(X+(i-2)*62+Math.sin(T*.5+i*2)*16,22+Math.sin(T*.7+i*1.7)*8+(i&1?14:0),Z+34);m.scale.set(210+(i&1)*50,120+(i&1)*30,1);m.material.rotation=Math.sin(T*.2+i)*.3;m.material.opacity=q*(i===0||i===4?.42:.72)});
