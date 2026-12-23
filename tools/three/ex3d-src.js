@@ -56,7 +56,7 @@ const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec4 uLn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
   float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
@@ -75,7 +75,10 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
    totalEmissiveRadiance+=diffuseColor.rgb*.16+mix(uLavaB,uLavaA,glow)*(.12+glow*.9)*(clamp(-nn.y,0.,1.)*.8+rim*.55)*diffuseColor.rgb*2.2;}`
   :`totalEmissiveRadiance+=mix(uLavaB,uLavaA,glow)*glow*(.18+.42*clamp(-normalize(normal).y*.5+.5,0.,1.))*${kind==='crystal'?'.55':'.75'};`}`)
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(.16,1.,seen);}`)};
+  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));if(uLn.w<.5)gl_FragColor.rgb*=mix(.16,1.,seen);
+   else{/* ?lantern=1 prototype: night, lit only round No.37 (soft edge, warm middle); places already seen stay a little clearer, lava keeps glowing */
+    float d=length(vWp.xz-uLn.xy),q=1.-smoothstep(uLn.z*.6,uLn.z*1.06,d),c=1.-smoothstep(0.,uLn.z*.85,d);vec3 b=gl_FragColor.rgb;
+    vec3 dk=b*mix(.07,.17,seen)*vec3(.75,.8,1.3);${kind==='ground'?'dk=mix(dk,b*.3,lv);':''}gl_FragColor.rgb=mix(dk,b*(.8+.5*c)*mix(vec3(1.),vec3(1.12,1.,.8),q),q);}}`)};
  mat.customProgramCacheKey=()=>'lava-'+kind;return mat}
 
 /* flame curtain for the zone walls (gradient fire, no solid lines) */
@@ -150,7 +153,7 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uLn:{value:new Vector4(0,0,300,O.lantern?1:0)},
   uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uMS:{value:MS},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
  const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
@@ -301,6 +304,7 @@ export function mount(host,O){
     hero.z={hi:0,ha:0,ck:'',roll:0,sq:0,bl:1,lx:null,vx:0,vy:0,sf:-1,ai:0,acc:0};
     ['fl','sl'].forEach(p=>{for(let i=0;i<8;i++){const sr='art/heroes/c37_top/'+p+i+'.webp';tex(sr);heroNm(sr)}})}
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;hero.youA=yt.userData.a;S.add(you)}
+ const LNV=O.lantern?mkLantern():null;if(LNV)skirt.material.emissiveIntensity=.3;
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
@@ -449,6 +453,27 @@ export function mount(host,O){
    props3.scale.y=-1;props3.position.y=2*LF.LY;cam.layers.set(0);R.setRenderTarget(LFR.refl);R.setClearColor(0x000000,0);R.clear();R.render(S,cam);
    props3.scale.y=1;props3.position.y=0;R.setClearColor(cc,ca);R.shadowMap.autoUpdate=su;S.background=bg;hid.forEach(o=>o.visible=true)}
   R.setRenderTarget(null)}
+ /* ---- lantern prototype (?lantern=1, js/src/39z-lantern.js): stars on the map, held stars circling No.37, long foe shadows thrown away from him ---- */
+ function mkLantern(){const starT=canvasTex(128,128,g=>{const h=g.createRadialGradient(64,64,4,64,64,63);h.addColorStop(0,'rgba(255,240,170,.75)');h.addColorStop(.35,'rgba(255,190,80,.3)');h.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=h;g.fillRect(0,0,128,128);
+   const q=g.createLinearGradient(40,28,88,100);q.addColorStop(0,'#ffffff');q.addColorStop(.4,'#fff0a0');q.addColorStop(1,'#ffab30');g.fillStyle=q;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?16:36;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.lineJoin='round';g.fill()});
+  const spr=()=>{const m=new Sprite(new SpriteMaterial({map:starT,transparent:true,depthWrite:false}));m.visible=false;S.add(m);return m};
+  const L=new PointLight('#ffd08a',0,600,1);S.add(L);const fl=glow('#ffe2a0',10);fl.visible=false;S.add(fl);
+  return{L,fl,spr,st:[],held:Array.from({length:8},spr),fly:Array.from({length:8},()=>{const m=spr();m.userData.l=1;return m}),pf:0}}
+ function stepLantern(ln,H,hy,dt){const V=LNV,X=wx(H.x),Z=wz(H.y),R1=ln.R+(ln.fR-ln.R)*ln.fl*ln.fl;U.uLn.value.set(X,Z,R1*(1+.35*Math.sin(Math.PI*ln.fl)),1);
+  V.L.position.set(X,hy+130,Z);V.L.distance=R1*1.5;V.L.intensity=(60+22*ln.n)*(1+ln.fl*2);
+  V.fl.visible=ln.fl>0;if(ln.fl>0){V.fl.position.set(X,hy+60,Z);V.fl.scale.setScalar(ln.fR*2.1*(1.15-ln.fl*.75));V.fl.material.opacity=ln.fl*.8}
+  ln.st.forEach((s,i)=>{const m=V.st[i]||(V.st[i]=V.spr());m.visible=!(s.t>0);if(!m.visible)return;const p=1+.1*Math.sin(T*3+i);m.position.set(wx(s.x),hAt(s.x,s.y)+58+Math.sin(T*2+i*1.3)*8,wz(s.y));m.scale.set(66*p*CAM.as,66*p*CAM.as,1)});
+  V.held.forEach((m,i)=>{m.visible=i<ln.n;const a=T*1.5+i*6.2832/Math.max(1,ln.n);m.position.set(X+Math.cos(a)*104,hy+76+Math.sin(T*3+i)*5,Z+Math.sin(a)*92);m.scale.setScalar(44*CAM.as)});
+  if(ln.fl>V.pf&&ln.b)V.fly.forEach((m,i)=>{m.userData={l:i<ln.b?0:1,a:i*6.2832/ln.b}});V.pf=ln.fl;
+  for(const m of V.fly){const u=m.userData;m.visible=u.l<1;if(u.l>=1)continue;u.l+=dt*1.7;const r=100+ln.fR*.8*(1-Math.pow(1-Math.min(1,u.l),2));m.position.set(X+Math.cos(u.a)*r,hy+76,Z+Math.sin(u.a)*r);m.scale.setScalar(50*(1-.5*u.l));m.material.opacity=Math.max(0,1-u.l)}}
+ /* the shadow lies on the real ground: a small grid whose points sit on the height map, foot at the foe, away from No.37, longer the further he is */
+ const SHN=9;function lnShadow(a,o,H,R1){let m=a.shd;if(!o.sh){if(m)m.visible=false;return}if(!m){m=a.shd=new Mesh(new PlaneGeometry(1,1,4,SHN-1),new ShaderMaterial({uniforms:{tM:{value:null},uK:{value:0},uH:{value:0}},transparent:true,depthWrite:false,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
+    vertexShader:FIRE_V,fragmentShader:`varying vec2 vU;uniform sampler2D tM;uniform float uK,uH;float al(vec2 o){return texture2D(tM,clamp(vU+o,0.,1.)).a;}
+     void main(){float s=.006+.02*vU.y;float a=(al(vec2(s,0.))+al(vec2(-s,0.))+al(vec2(0.,s))+al(vec2(0.,-s))+al(vec2(0.)))*.2;float ha=0.;for(int i=1;i<=4;i++){float w=.014*float(i);ha+=(al(vec2(w,0.))+al(vec2(-w,0.))+al(vec2(0.,w))+al(vec2(0.,-w)))*.0625;}/* soft violet haze round a hidden foe's shadow, fading outward (no hard outline) */
+      float rim=clamp(ha*1.5*(1.-a),0.,1.)*uH;vec3 c=mix(vec3(.012,.0,.03),mix(vec3(.75,.2,.95),vec3(.3,.1,.8),vU.y),rim);gl_FragColor=vec4(c,max(a*.9,rim*.8)*uK*(1.-.55*vU.y*vU.y));}`}));m.frustumCulled=false;m.renderOrder=2;S.add(m)}
+  const t=a.m.material.map;m.visible=!!t;if(!t)return;m.material.uniforms.tM.value=t;m.material.uniforms.uK.value=o.sh;m.material.uniforms.uH.value=o.hid?1:0;
+  const dx=o.x-H.x,dy=o.y-H.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,hh=a.hh||a.w,ls=hh*(.8+1.3*Math.min(1.2,d/R1)),p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;
+  for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
  let T=0;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
   const H=st.hero,hy=hAt(H.x,H.y);CAM.gy=hy;
@@ -483,8 +508,10 @@ export function mount(host,O){
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
+  if(LNV&&st.ln)stepLantern(st.ln,H,hy,dt);
   /* actors */const seenIds={};
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){stepMech(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
+   if(LNV&&a.m){lnShadow(a,o,H,U.uLn.value.z);if(o.hid&&o.sh)a.blob.visible=true}
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));

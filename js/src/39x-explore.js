@@ -9,6 +9,8 @@
    names (EXW[id].nm), its own zone wall (th: fire / wind / volt / rock) and one planet hazard on the map that mirrors the planet's fight move
    (Zephyra gusts push you, Voltis lightning locks on you, Terra rocks fall on 3 shadows). A hazard hit costs O₂ (never HP). Ignis has none, like its fights. */
 const EX_Q=JR_Q;
+/* ?lantern=1: held stars as a lantern, prototype (39z-lantern.js). Off = every LN check below is skipped */
+const LN={on:/[?&]lantern=1/.test(typeof location!=='undefined'?location.search:'')};
 const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,1650],bg:{guard:'fire_ruins',rift:'fire_crater'},
  nm:{boss:'ป้อมสการ์เล็ต',bs:'สการ์เล็ต',core:'ผลึกพลังป้อม',coreOff:'ผลึกแตกแล้ว',guard:'ผู้เฝ้าผลึก',wall:'กำแพงไฟ',wallOff:'กำแพงไฟดับแล้ว',wi:'🔥'},
  start:[540,1830],boss:[540,430],rm:[540,610]/* Red Machine, the last seal keeper, stands on the road to the gate */,core:[930,880],guard:[800,990],
@@ -115,10 +117,10 @@ const exBossImg=()=>{const pl=PLANETS[S.run.pi];return pl.bfoe?`art/foes/${pl.bf
 const exBossFace=()=>{const pl=PLANETS[S.run.pi];return pl.bfoe?`art/foes/${pl.bfoe}.webp`:`art/captains/${pl.boss}/ready.webp`};
 function exWallsHtml(x,W){return'<svg width="0" height="0" style="position:absolute"><filter id="exturb" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="22"/></filter></svg>'+(W.walls||[]).map((w,i)=>{const op=exWallOpen(x,i),fresh=op&&(x.wsh||0)<i+1;return`<div class="ex-wall th-${W.th||'fire'}${op?' open':''}${fresh?' opening':''}" data-w="${i}" style="top:${w}px;width:${W.w}px"><span class="lava"></span><canvas class="ex-fire" width="${W.w}" height="260"></canvas><b class="ex-tg">${op?'✓ '+TX(W.nm.wallOff):W.nm.wi+` 🔒 ${exSeals(x)}/${i+1}`}</b></div>`}).join('')}
 const EXI={fight:['⚔','ต่อสู้'],elite:['☠','หัวหน้า'],gate:['⏱','ประตูเวลา'],crew:['?','ห้องขังลูกเรือ'],rest:['✚','ค่ายพัก'],chest:['🎁','หีบเสบียง'],rift:['⇪','ทางลัด'],core:['✦','จุดอ่อนบอส'],boss:['☠','บอส']};
-function exReveal(x){const fw=x.fw,f=x.fog.split(''),cx=x.p[0]/EX_FC,cy=x.p[1]/EX_FC,rr=EX_R/EX_FC;let ch=0;
+function exReveal(x){const fw=x.fw,f=x.fog.split(''),cx=x.p[0]/EX_FC,cy=x.p[1]/EX_FC,rr=(LN.on?LN.R:EX_R)/EX_FC;let ch=0;
  for(let j=Math.max(0,Math.floor(cy-rr));j<=Math.min(x.fh-1,Math.ceil(cy+rr));j++)for(let i=Math.max(0,Math.floor(cx-rr));i<=Math.min(fw-1,Math.ceil(cx+rr));i++){if(f[j*fw+i]==='0'&&Math.hypot(i+.5-cx,j+.5-cy)<=rr){f[j*fw+i]='1';ch=1}}
  if(ch){x.fog=f.join('');x.fogv=(x.fogv||0)+1}return ch}
-const exSeen=(x,o)=>{const i=Math.floor(o.x/EX_FC),j=Math.floor(o.y/EX_FC);return x.fog[Math.max(0,Math.min(x.fh-1,j))*x.fw+Math.max(0,Math.min(x.fw-1,i))]==='1'};
+const exSeen=(x,o)=>{if(LN.on&&x.ln&&EXFOE(o))return lnSeen(x,o);const i=Math.floor(o.x/EX_FC),j=Math.floor(o.y/EX_FC);return x.fog[Math.max(0,Math.min(x.fh-1,j))*x.fw+Math.max(0,Math.min(x.fw-1,i))]==='1'};
 const exMob=o=>o.mid?(o.t==='elite'?ELITES:plMobs(S.run)).find(m=>m.id===o.mid):null;
 const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||''):o.img||'art/foes/hornet.webp';
 function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' gone':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px">O₂</i>`;
@@ -171,7 +173,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
    me.classList.add('land','ex-intro');setTimeout(()=>me.classList.remove('land'),800);setTimeout(()=>me.classList.remove('ex-intro'),6000)}
   x.gr=2.5/* no chasing for 2.5 s after landing or coming back from a fight */;
   /* a seal just broke: announce + let the wall play its opening animation once */const sn=exSeals(x);if(sn>(x.wsh||0)){const L=(W.walls||[]).length;setTimeout(()=>{try{JRS.warp();bigText(sn>=3?'⬢ '+TX('ประตูป้อมเปิดแล้ว!'):'🔓 '+TX('ผนึกแตก!')+` ${sn}/3`,'gold',sn>=3?TX('ไป')+TX(W.nm.boss)+TX('ได้เลย'):sn<=L?TX(W.nm.wallOff)+' '+TX('ไปต่อได้'):'')}catch(e){}},500);setTimeout(()=>{x.wsh=sn},1800)}}
- let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const rmHold=exRmTick(x,W,v,now),busy=rmHold||EXBUSY||JF||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
+ let dt=Math.max(0,Math.min(.05,(now-(EXL||now))/1000));EXL=now;const rmHold=exRmTick(x,W,v,now),busy=rmHold||EXBUSY||JF||LN.help||S.paused||document.hidden||document.getElementById('jrfly');if(busy)dt=0;
  /* move */let mx=(EXK.r?1:0)-(EXK.l?1:0),my=(EXK.d?1:0)-(EXK.u?1:0);const ph=innerWidth<innerHeight*1.05,sc=ph?Math.min(.62,F.clientWidth/800)/* TUM 22 Dec: phone sees 400 px each side of No.37: a foe is fully on screen before the 250 px it notices her from */:F.clientWidth/(W.vw||W.w);EX_SP=EX_SP0*(W.spd||1);
  if(EXP&&!mx&&!my){if(EXP.stick){mx=EXP.dx;my=EXP.dy}else{const r=F.getBoundingClientRect(),q3=ex3Pick(EXP.cx,EXP.cy)/* 3D trial: steer through the 3D camera */,tx=q3?q3[0]:(EXP.cx-r.left+EXST.cx)/sc,ty=q3?q3[1]:(EXP.cy-r.top+EXST.cy)/sc,dx=tx-x.p[0],dy=ty-x.p[1],d=Math.hypot(dx,dy);if(d>12){mx=dx/d;my=dy/d}}}
  const ml=Math.hypot(mx,my);if(ml>1){mx/=ml;my/=ml}EXD.cd-=dt;EXD.t-=dt;const spd=EX_SP*(EXD.t>0?2.6:1);
@@ -180,19 +182,20 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  /* TUM 22 Dec: Power Up orbs just appeared = time stands still until the player moves */if(x.hold&&(ml>.05||EXD.t>0||!(x.orbs||[]).length))x.hold=0;const dr=dt;if(x.hold)dt=0;
  /* O₂ drain by time */if(dt>0){x.t+=dt;const a=Math.floor(x.t/exO2s());if(a>(x.ta||0)){x.ta=a;if(run.o2>0){run.o2=Math.max(0,run.o2-EXO2N);if(run.o2===0)SFX.deny&&SFX.deny()}else{x.dmg=(x.dmg||0)+exO2s();if(x.dmg>=4){x.dmg=0;run.hp--;try{JRS.hit()}catch(e){}if(run.hp<=0){run.hp=0;EXBUSY=1;S.done=false;campFinish(false);return}}}}}
  if(dt>0&&exReveal(x))EXST.fv=-1;
+ if(LN.on)lnTick(x,W,run,dt,now,wd,v,F);
  /* patrol & chase: plain foes wander round home, see you within 300 (outside the fog) and chase at 60% of your speed, leash 460 from home; seal keepers and elites hold their ground */
  if(dt>0)x.gr=Math.max(0,(x.gr||0)-dt);if(dt>0)for(const o of x.o){if(o.done||!['fight','gate'].includes(o.t)||o.hx==null)continue;const d=Math.hypot(o.x-x.p[0],o.y-x.p[1]),hd=Math.hypot(x.p[0]-o.hx,x.p[1]-o.hy);
-  const sl=exSkTick(o,dt,d,wd,exSeen(x,o)),was=o.al;o.al=x.gr>0||sl?0:d<250&&hd<460&&exSeen(x,o)?1:(o.al&&d<360&&hd<520?1:0);let tx,ty,sp;
+  const sl=o.hid?lnSl(o):exSkTick(o,dt,d,wd,exSeen(x,o)),was=o.al;o.al=x.gr>0||sl?0:LN.on&&x.ln?lnAl(x,o,d,hd,dt):d<250&&hd<460&&exSeen(x,o)?1:(o.al&&d<360&&hd<520?1:0);let tx,ty,sp;
   if(o.al){tx=x.p[0];ty=x.p[1];sp=EX_SP*.6}else if(sl){tx=o.x;ty=o.y;sp=0}else{o.ph+=dt*.7;tx=o.hx+Math.cos(o.ph)*70;ty=o.hy+Math.sin(o.ph*1.3)*45;sp=EX_SP*.25}
   const dx=tx-o.x,dy=ty-o.y,dl=Math.hypot(dx,dy);if(dl>2){const st=Math.min(dl,sp*dt);o.x+=dx/dl*st;o.y+=dy/dl*st}
   for(const q of x.o){if(q===o||q.done||!EXFOE(q))continue;const ex=o.x-q.x,ey=o.y-q.y,ed=Math.hypot(ex,ey);if(ed<230&&ed>.1){const pz=Math.min(230-ed,EX_SP*dt);o.x+=ex/ed*pz;o.y+=ey/ed*pz*.6}}/* foes never stack on the map (TUM 19 Dec) */
   {const L=W.walls||[],z=exZoneW(W,o.hy),top=z<L.length?L[z]+170:60,bot=z>0?L[z-1]-100:W.h-40;o.y=Math.max(top,Math.min(bot,o.y))/* +170: the bubble above a foe never covers the wall label */}
   const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.style.left=o.x+'px';el.style.top=o.y+'px';el.classList.toggle('al',!!o.al);el.classList.toggle('fl',dx<0)}
-  if(o.al&&!was){try{JRS.dash()}catch(e){}}
+  if(o.al&&!was&&!o.hid){try{JRS.dash()}catch(e){}}
   const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md){md.style.left=o.x/W.w*100+'%';md.style.top=o.y/W.h*100+'%'}}
  /* touch / near */let near=-1,nd=9e9;for(const o of x.o){if(o.done)continue;const d=exDist(o,x);
   if(o.t==='bub'){if(d<60){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+5);try{JRS.pop()}catch(e){}const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('gone');exPop(wd,o.x,o.y,'O₂ +5','#8ff0ff')}continue}
-  if(d<nd){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)&&(!o.rm||o.up>=1)){if(o.rm){x.cut='';return exEnter(o)}/* wide awake and huge: nobody gets the jump */
+  if(d<nd&&!(LN.on&&EXFOE(o)&&!exSeen(x,o))){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)&&(!o.rm||o.up>=1)){if(o.rm){x.cut='';return exEnter(o)}/* wide awake and huge: nobody gets the jump */
    /* dash in, or reach it before it notices you = first strike (foe −20% HP); caught while it chases you = ambush (HP −1) */
    /* TUM 22 Dec: a 2 s ink joke (js/inkcut.js, exJoin in 39y-join.js) says who got the jump, then the fight is already running */
    /* TUM 19 Dec (slack + slash): first strike now comes from the slash (exSlash / exStrike in 39x-strike.js). A dash into a foe counts as a slash;
