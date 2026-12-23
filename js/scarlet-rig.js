@@ -1,13 +1,14 @@
 /* Captain Scarlet as a layered 2D rig in the Control Room (TUM 23 Dec 2026).
    Part 1, ScarletRig: 15 layers cut from her original painting (art/heroes/rig/scarlet/), bent as meshes in one
    small WebGL canvas: breathing, weight shift, head turn, eyes, drawn blink, hair / skirt / gun on springs.
+   The standing shin and boot (below y 2200) were missing in the painting and are drawn on.
    Coordinates are pixels of the 1664x2496 master picture (1.6233 x scarlet_full.webp + (0.2, 61.2)).
    Part 2, the host: lays that canvas over her <img class="br-mate">, which stays for taps, layout and a soft shadow.
    Off = the still picture with js/mate-jiggle.js, as before: ?rig=0, low graphics, reduced motion, no WebGL,
    a layer that fails to load, or a frame rate that stays low for a few seconds. */
 (()=>{
 function ScarletRig(cv,A){
-const W=1760,H=2496,I=A.info,gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true,preserveDrawingBuffer:!!A.keep});if(!gl)throw'no webgl';
+const W=1760,H=2950,I=A.info,gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true,preserveDrawingBuffer:!!A.keep});if(!gl)throw'no webgl';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},G=(dx,dy,r)=>Math.exp(-(dx*dx+dy*dy)/(r*r));
 const VS=`attribute vec2 p;attribute vec2 t;attribute vec2 r;uniform vec4 v;varying vec2 u;varying vec2 w;void main(){u=t;w=r;gl_Position=vec4(p*v.xy+v.zw,0.,1.);}`;
 const FS=`precision highp float;varying vec2 u;varying vec2 w;uniform sampler2D s,m;uniform int k;uniform vec4 b;uniform vec2 o;uniform float T,gw,cl,al,br;uniform vec3 L0,L1,L2,L3,L4,L5,L6;
@@ -164,7 +165,7 @@ return api}
 const ID='scarlet',DIR='art/heroes/rig/scarlet/',VQ=((document.currentScript&&document.currentScript.src)||'').split('?')[1]||'',V=VQ?'?'+VQ:'';
 const Q=new URLSearchParams(location.search);let sw=Q.get('rig');try{if(sw!=null)sessionStorage.setItem('drf-rig',sw);else sw=sessionStorage.getItem('drf-rig')}catch(e){}
 if(sw==='0')return;
-const NOGUARD=Q.get('rigfps')==='0',MG=1.6233,MX=.2,MY=61.2,W=1760,H=2496,PAD=70; // PAD: room for hair and skirt that swing past the painting (master px)
+const NOGUARD=Q.get('rigfps')==='0',MG=1.6233,MX=.2,MY=61.2,W=1760,H=2950,PAD=70; // PAD: room for hair and skirt that swing past the painting (master px)
 const off=()=>window.LOW||document.documentElement.classList.contains('low')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 let R=null,cv=null,img=null,load=null,dead=false,raf=0,last=0,seen=0,slow=0,slowT=0,bright=.82,view=null,css='',idle=0;
 const stop=why=>{dead=true;drop();console.info('scarlet rig: off ('+why+')')};
@@ -177,7 +178,8 @@ function make(){making=true;load.then(A=>{making=false;if(dead||R)return;cv=docu
 function unhook(){if(img)img.classList.remove('rg');img=null;css='';view=null;if(cv&&cv.parentNode)cv.remove()}
 function drop(){unhook();if(R){const c=cv;R=null;cv=null;const g=c.getContext('webgl'),x=g&&g.getExtension('WEBGL_lose_context');x&&x.loseContext()}}
 function place(e){const h=e.offsetHeight,s=h/1500/MG,k=Math.min(devicePixelRatio||1,window.LITE?1.5:2,1700/h),
-  l=e.offsetLeft-(MX+PAD)*s,t=e.offsetTop-(MY+PAD)*s,w=(W+PAD*2)*s,hh=(H+PAD)*s,z=getComputedStyle(e).zIndex;
+  l=e.offsetLeft-(MX+PAD)*s,t=e.offsetTop-(MY+PAD)*s,w=(W+PAD*2)*s,hh=Math.min((H+PAD)*s,e.offsetParent.offsetHeight+16-t), // her boot stands lower than the still: cut just under the stage, behind the menu cards
+  z=getComputedStyle(e).zIndex;
  const c=`left:${l.toFixed(1)}px;top:${t.toFixed(1)}px;width:${w.toFixed(1)}px;height:${hh.toFixed(1)}px;z-index:${z==='auto'?1:z}`;
  if(c+k!==css){css=c+k;cv.style.cssText=c;const a=Math.round(w*k),b=Math.round(hh*k);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b}view={s:s*k,x:PAD*s*k,y:PAD*s*k,css:s}}}
 function frame(now){raf=0;if(dead)return;
