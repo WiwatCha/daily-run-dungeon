@@ -49,6 +49,7 @@ const exHost=()=>{const h=document.createElement('div');h.className='exk';docume
 /* cut = 'fs' | 'amb' | ''. go() builds the fight (enterRoom) */
 function exJoin(o,x,cut,go){const auto=o.t!=='boss'&&hLes({type:o.t==='elite'?'elite':o.t==='crew'?'ghost':'fight'})>0;
  const build=()=>{hjCover(auto);try{go()}finally{EXBUSY=0}};
+ if(EXDJ)return build();/* after a sword duel the duel is the cover: exDuelOpen() in 39x-strike.js opens it */
  if(cut&&exInkOk(o)){const a=exAt(x.p[0],x.p[1]),b=exAt(o.x,o.y),host=exHost(),sk=document.createElement('button');sk.type='button';sk.className='exk-sk';sk.tabIndex=-1;sk.innerHTML=`<b>${E(TX('ข้าม'))} »</b>${exPhoneUI()?'':'<kbd>Enter</kbd>'}`;host.appendChild(sk);
   let c=null;const kd=e=>{if(!['Enter','NumpadEnter','Escape','Space'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Space'&&!e.repeat&&c)c.skip()},end=()=>{removeEventListener('keydown',kd,true);host.remove()};
   addEventListener('keydown',kd,true);sk.addEventListener('click',()=>c&&c.skip());

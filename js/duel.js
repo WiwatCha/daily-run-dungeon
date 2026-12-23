@@ -1,6 +1,8 @@
 /* Phantom Scar sword duel (TUM 22 Dec 2026). One canvas plus one Skip button. Opened by exDuel() in js/src/39x-strike.js.
    All text goes through tx() (= TX of js/i18n.js), so this file loads after i18n.js and the lang files.
    XDuel(host, opt, done): done(win, stats) keeps the contract of exDuel(o, done): win = first strike, lose = ambush. No damage is dealt here.
+   opt.decided(win): called once, as soon as the closing joke (or the defeat) is on screen, so the game can build the fight under it. With it, the last picture
+   also stays up after done(): the caller takes api.cv and calls api.destroy() when the fight is ready.
    opt: { foe:{id,name,style:'feint'|'lock'|'volley',flip,noLunge}, art:{hero:{},foe:{},bg,bgTall,smirk}, first, fast, sk, seen, calm, mute, smp(name,vol,rate),
           keys: show keyboard badges (PC), keyHint: also show the small "or use arrows" line, dpr: resolution cap, force:{} (tests) } */
 (function () {
@@ -169,7 +171,7 @@ window.XDuel = function (host, opt, done) {
 
   /* Skip: shown while an animation plays out (cutaway, finisher and joke, defeat). Sits in the bottom letterbox, never over the picture. */
   const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'xskip'; sk.tabIndex = -1; sk.hidden = true; { const b = document.createElement('b'); b.textContent = tx('ข้าม') + ' »'; sk.appendChild(b); if (opt.keys) { const k = document.createElement('kbd'); k.textContent = 'Enter'; sk.appendChild(k); } } host.appendChild(sk);
-  const canSkip = () => ph === 'mid' || ph === 'fin' || ph === 'lose';
+  const canSkip = () => !ended && (ph === 'mid' || ph === 'fin' || ph === 'lose');
   function skip() { if (dead || !canSkip()) return; if (ph === 'mid') { S.click(); endMid(); } else { S.hush(); finish(ph === 'fin'); } }
   sk.addEventListener('pointerdown', e => e.stopPropagation()); sk.addEventListener('click', e => { e.stopPropagation(); S.wake(); skip(); });
 
@@ -262,7 +264,8 @@ window.XDuel = function (host, opt, done) {
   function startFinWait() { go('fwait'); heroP = 'iaiCrouch'; heroT = 9; hint = tx('เลือกท่าปิดฉาก: ลาก → ↓ หรือ ←'); S.syn(420, .2, 'sine', .05, 1900, 0, .5); }
   function startFin(k) { fin = { k: F.fin || k, i: 0 }; go('fin'); hint = ''; heroT = 99; S.wind(0); }
   function startLose() { over = true; lose = { }; go('lose'); hint = ''; setBw(1); S.sad(); chatter('lose', 2); }
-  function finish(w) { if (ended) return; ended = true; destroy(); done(w, { perfect: pf, total: pips.length, tech: res && res.tech }); }
+  let told = false; function tell(w) { if (told) return; told = true; if (opt.decided) opt.decided(w); }
+  function finish(w) { if (ended) return; ended = true; if (opt.decided) { tell(w); sk.hidden = true; S.hush(); } else destroy(); done(w, { perfect: pf, total: pips.length, tech: res && res.tech }); }
 
   /* ---------- input ---------- */
   const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
@@ -309,7 +312,7 @@ window.XDuel = function (host, opt, done) {
     if (ph === 'mid') { if (mid.k === 'zoom') { const n = Math.min(2, Math.floor(t / .3)); if (n !== mid.n) { mid.n = n; S.dun(n); shake(.35); setBwNow(n % 2); } zoom = [1.35, 1.9, 2.7][n]; } if (t > { zoom: 1.75, load: 2.7, think: 3.1 }[mid.k]) endMid(); }
     if (ph === 'fwait' && t > (opt.first ? 3 : 2.1)) { life--; S.miss(); redT = 1; shake(.6); heroK = -40; shout(tx('ช้าไป!'), '#ff6b80'); if (life <= 0) startLose(); else t = 0; }
     if (ph === 'fin') updFin(dt);
-    if (ph === 'lose') { if (t > 2.6) finish(false); }
+    if (ph === 'lose') { if (t > .5) tell(false); if (t > 2.6) finish(false); }
     sparks = sparks.filter(s => { s.x += s.vx * dt * slow; s.y += s.vy * dt * slow; s.vx *= .93; s.vy = s.vy * .93 + 9 * u; return (s.l -= dt * 2.3 * slow) > 0; });
     shards = shards.filter(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * u * dt; s.r += s.w * dt; return (s.l -= dt * 1.2) > 0; });
     cuts = cuts.filter(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * u * dt; s.r += s.s * 8 * dt; return (s.l -= dt * 1.9) > 0; });
@@ -369,7 +372,7 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
     if (!fin.bang && t >= T0 + .06 + fin.n * GAP) { fin.bang = 1; fin.gagAt = t + (opt.first ? 1.25 : 1.15); scars = []; setBwNow(0); foeP = 'dazed'; foeT = 0; foeK = -50; if (tear) tear.fly = 0; const perf = pf >= N; S.drop(perf); shake(1); flash = calm ? 0 : .5; for (let i = 0; i < 22; i++) { const a = R(0, TAU), v = R(120, 480) * u; shards.push({ x: L.pfx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80 * u, r: R(0, 6), w: R(-12, 12), z: R(5, 13) * u, l: 1.2, gold: i % 2 }); } spark(L.pfx, fy, 0, 30, true); shout(perf ? 'PERFECT FINISH!' : 'FINISH!', '#ffd466', 1); chatter('win', 3);
       const pose = used.length ? used[used.length - 1] : 'plain'; res = { tech: `${tx('กระบวนท่าที่')} ${pick([37, 37, 37, 374, 3.7])}`, sub: `${bag('tech-' + pose, T.tech[pose])} ${T.techFin[k]}` }; }
     if (tear && tear.fly >= 0) { tear.fly += dt; if (tear.fly > .85) tear = null; }
-    if (fin.bang && !fin.gagOn && t >= fin.gagAt) { fin.gagOn = 1; gagStart(); } if (fin.gagOn && t > fin.gagAt + (opt.first ? 4.3 : 3.8)) finish(true);
+    if (fin.bang && !fin.gagOn && t >= fin.gagAt) { fin.gagOn = 1; gagStart(); } if (fin.gagOn && t > fin.gagAt + .12) tell(true); if (fin.gagOn && t > fin.gagAt + (opt.first ? 4.3 : 3.8)) finish(true);
   }
   function mega(l, len) { slashes.push({ x: l.x, y: l.y, a: l.a, len, l: 1, seed: l.seed, mega: 1, bend: 0 }); }
 
@@ -433,6 +436,14 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
     /* arrow head at the end, start dot, and a blade glint that runs the way to swing */
     const ah = 17 * u; c.translate(z[0], z[1]); c.rotate(an); c.beginPath(); c.moveTo(ah * 1.25, 0); c.lineTo(-ah * .7, -ah); c.lineTo(-ah * .15, 0); c.lineTo(-ah * .7, ah); c.closePath(); c.lineJoin = 'round'; c.strokeStyle = '#0c0814'; c.lineWidth = 5 * u; c.stroke(); const ag = c.createLinearGradient(-ah, 0, ah, 0); ag.addColorStop(0, dash ? '#ffc2cc' : hot ? '#ffb53a' : '#5af0ff'); ag.addColorStop(1, '#fff'); c.fillStyle = ag; c.fill(); c.restore();
     if (!dash) { const i = Math.floor(((clock * 1.5) % 1) * (n - 1)), p = pts[i]; c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.ellipse(p[0], p[1], 5 * u, 5 * u, 0, 0, TAU); c.fill(); } }
+  /* what the duel earned, in the place of the old first-strike / ambush scene (TUM 23 Dec: straight into the fight). It takes over the spot of the six pips */
+  const resT = () => ph === 'lose' ? t - .5 : fin && fin.gagOn ? t - fin.gagAt - .25 : ended ? 1 : -1;
+  function stampRes(rt, y) {
+    const win = ph !== 'lose', s = tx(win ? 'ศัตรู HP −20%' : opt.safe ? 'รอดหวุดหวิด!' : 'HP −1'), k = 1 + .9 * Math.pow(1 - clamp(rt / .14, 0, 1), 3);
+    c.save(); c.globalAlpha = clamp(rt / .08, 0, 1); c.translate(W / 2, y); c.scale(k, k); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = font(tall ? 22 : 32, 800); const w = c.measureText(s).width * .5 + 34 * u, h = (tall ? 17 : 24) * u;
+    const g = c.createLinearGradient(-w, 0, w, 0), a = win ? '150,96,10' : '150,24,52'; g.addColorStop(0, `rgba(${a},0)`); g.addColorStop(.25, `rgba(${a},.6)`); g.addColorStop(.75, `rgba(${a},.6)`); g.addColorStop(1, `rgba(${a},0)`); c.fillStyle = g; c.beginPath(); c.moveTo(-w + h * .5, -h); c.lineTo(w + h * .5, -h); c.lineTo(w - h * .5, h); c.lineTo(-w - h * .5, h); c.closePath(); c.fill();
+    outline(s, 0, u, win ? '#ffe08a' : '#ffb3bf', 5 * u); c.restore();
+  }
   function outline(s, x, y, col, lw) { c.lineJoin = 'round'; c.strokeStyle = '#0c0814'; c.lineWidth = lw || 5 * u; c.strokeText(s, x, y, W * .96); c.fillStyle = col; c.fillText(s, x, y, W * .96); }
   function wrap(s, max) { const words = s.includes(' ') ? s.split(/( )/) : [s], o = []; let l = ''; const push = w => { if (c.measureText(l + w).width > max && l) { o.push(l.trim()); l = ''; } l += w; }; words.forEach(w => { if (c.measureText(w).width > max && window.Intl && Intl.Segmenter) for (const g of new Intl.Segmenter('th', { granularity: 'word' }).segment(w)) push(g.segment); else push(w); }); if (l.trim()) o.push(l.trim()); return o; }
   /* bubble: cream with a hard shadow; (x, y) = where its tail points; dir -1 = box above, 1 = below */
@@ -580,7 +591,7 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
   function hud() {
     c.fillStyle = '#05070f'; c.fillRect(0, 0, W, L.top); c.fillRect(0, L.bot, W, H - L.bot); const lg = c.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, 'rgba(56,242,255,.1)'); lg.addColorStop(.5, od ? 'rgba(200,130,255,.8)' : 'rgba(56,242,255,.7)'); lg.addColorStop(1, 'rgba(255,212,102,.2)'); c.fillStyle = lg; c.fillRect(0, L.top - 1.5, W, 1.5); c.fillRect(0, L.bot, W, 1.5);
     const safe = tall ? Math.max(0, L.top - 58 * u) : 0, y1 = tall ? safe + 18 * u : L.top / 2, y2 = tall ? safe + 42 * u : L.top / 2, pad = 14 * u; c.textBaseline = 'middle'; c.font = font(16, 700); const w = c.measureText(tx('ดวลดาบ!')).width + 28 * u, bh = 13 * u; c.beginPath(); c.moveTo(pad + 9 * u, y1 - bh); c.lineTo(pad + w, y1 - bh); c.lineTo(pad + w - 9 * u, y1 + bh); c.lineTo(pad, y1 + bh); c.closePath(); c.save(); c.translate(4 * u, 4 * u); c.fillStyle = '#12606b'; c.fill(); c.restore(); c.fillStyle = '#0b1628'; c.fill(); c.strokeStyle = od ? '#c98dff' : '#38f2ff'; c.lineWidth = 1.6 * u; c.stroke(); c.textAlign = 'center'; c.fillStyle = '#ffd466'; c.fillText(tx('ดวลดาบ!'), pad + w / 2, y1 + 1);
-    for (let i = 0; i < 6; i++) { const k = pips[i], s = 6.4 * u, x = W * .5 + (i - 2.5) * 22 * u; c.save(); c.translate(x, y2); c.rotate(Math.PI / 4); const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#fff'); g.addColorStop(1, k === 'g' ? '#ffae2b' : '#38c6ff'); c.fillStyle = k && k !== 'x' ? g : 'rgba(110,140,170,.22)'; c.fillRect(-s, -s, s * 2, s * 2); c.strokeStyle = k === 'x' ? '#ff5a70' : 'rgba(170,220,240,.7)'; c.lineWidth = 1.3 * u; c.strokeRect(-s, -s, s * 2, s * 2); c.restore(); }
+    if (resT() > 0) stampRes(resT(), tall ? y2 - 5 * u : L.top / 2); else for (let i = 0; i < 6; i++) { const k = pips[i], s = 6.4 * u, x = W * .5 + (i - 2.5) * 22 * u; c.save(); c.translate(x, y2); c.rotate(Math.PI / 4); const g = c.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#fff'); g.addColorStop(1, k === 'g' ? '#ffae2b' : '#38c6ff'); c.fillStyle = k && k !== 'x' ? g : 'rgba(110,140,170,.22)'; c.fillRect(-s, -s, s * 2, s * 2); c.strokeStyle = k === 'x' ? '#ff5a70' : 'rgba(170,220,240,.7)'; c.lineWidth = 1.3 * u; c.strokeRect(-s, -s, s * 2, s * 2); c.restore(); }
     for (let i = 0; i < 3; i++) heart(W - pad - (2 - i) * 25 * u - 10 * u, y1, 10.5 * u, i < life);
     if (!tall) { c.textAlign = 'right'; c.font = font(12, 500); c.fillStyle = '#9fb3c8'; c.fillText(foeName, W - pad - 88 * u, y1 + 1); }
     /* bottom: slanted timer and the one-line hint */
@@ -637,8 +648,8 @@ if (k === 'noodle') { S.syn(320, .4, 'sine', .07, 900); cue(.56, () => S.steel(1
   /* self-playing showcase (demo page and tests) */
   let au = 0; function auto() { if (!opt.auto) return; if (ph === 'stand') { if (!so.hold && t > .3) so.hold = true; if (so.hot >= 0 && t - so.hot > .2) { drag = true; up(); } } if (ph === 'play' && q) { const lf = q.k === 'feint' ? (q.f - q.snap) / (1 - q.snap) : q.f; if (q.k === 'lock') q.p += .014; else if (q.k === 'volley' ? q.f > .7 : lf > .72) { const g = q.k === 'volley' ? q.pts : linePts(...gate(q.a), .07, 22); win1(true, q.a, g); } } if (ph === 'fwait' && t > .7) startFin(bag('autofin', ['right', 'left', 'down'])); }
 
-  function frame(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!api.manual) { auto(); update(dt); if (!dead) draw(); } raf = requestAnimationFrame(frame); }
-  const api = { destroy, manual: false, step(dt, skip) { auto(); update(dt); if (!dead && !skip) draw(); }, get state() { return { g: fin && fin.gagOn ? t - fin.gagAt : null, ph, t, beat, life, pips: pips.slice(), od, bw, k: q && q.k, f: q && q.f, a: q && q.a, snap: q && q.snap, hot: so && so.hot, L, W, H, pf, tg: q && q.tg, chain, mid: mid && mid.k, gag: fin && fin.gag }; } };
+  function frame(now) { if (dead) return; const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; if (!api.manual) try { auto(); update(dt); if (!dead) draw(); } catch (e) { console.error(e); /* a drawing error never traps the player in the duel, and never costs a heart */ if (ended) return; return finish(ph !== 'lose'); } if (!dead) raf = requestAnimationFrame(frame); }
+  const api = { destroy, cv, manual: false, step(dt, skip) { auto(); update(dt); if (!dead && !skip) draw(); }, get state() { return { g: fin && fin.gagOn ? t - fin.gagAt : null, ph, t, beat, life, pips: pips.slice(), od, bw, k: q && q.k, f: q && q.f, a: q && q.a, snap: q && q.snap, hot: so && so.hot, L, W, H, pf, tg: q && q.tg, chain, mid: mid && mid.k, gag: fin && fin.gag }; } };
   size(); last = performance.now(); raf = requestAnimationFrame(frame); return api;
 };
 })();

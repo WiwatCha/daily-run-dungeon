@@ -6,7 +6,7 @@
      Slash a slacking foe = first strike at once. Slash an awake foe = it blocks ("Enemy Alert" sound) and challenges you to a sword duel.
    - Sword duel "Phantom Scar" (TUM 22 Dec; js/duel.js = the duel itself, exDuel() here = loader + result): hold and release for the first cut, then drag along the ink
      line to parry (PC mouse, phone finger; arrows / WASD / SPACE stay as a fallback), 3 hearts, pick a finisher, joke ending. Skip button for every cutaway.
-     Win = first strike; 3 misses = ambush (HP −1). A foe chasing you that touches you = ambush, as before. Rewards unchanged (foe HP −20%). */
+     Win = first strike; 3 misses = ambush (HP −1). Either way the fight opens straight from the duel, no ink scene in between. A foe chasing you that touches you = ambush, as before. Rewards unchanged (foe HP −20%). */
 const EXSK={sleep:{i:'💤',nm:'หลับปุ๋ย',fx:'Z z z',c:'#cfefff',nv:'มันหลับอยู่!'},noodle:{i:'🍜',nm:'ซู้ดบะหมี่',fx:'ซู้ดด~',c:'#ffd9a0',nv:'มันกินบะหมี่เพลินเลย!'},duck:{i:'🐤',nm:'เล่นเป็ดยาง',fx:'♥ ปี๊บ',c:'#ff9ac8',nv:'มันมัวเล่นเป็ดยาง!'}};
 const EXSKK=Object.keys(EXSK),EX_REACH=175;
 const exSkOn=o=>['fight','gate'].includes(o.t);
@@ -56,7 +56,7 @@ function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');
  if(o.sl&&!o.al){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
   x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
- const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),1100)}
+ const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),1100)}
 /* ---- sword duel overlay ---- */
 /* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.
    eye = [x, y, height] of the eyes in the angry art, for the "inner voice" close-up. one = the foe has a single picture */
@@ -85,12 +85,21 @@ async function exDuelLoad(o){const img=exImg(o),id=(img.match(/foes\/([a-z0-9]+)
  return A&&foe?{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}:null}
 let EXDON=0;
 /* open the duel. ld = exDuelLoad(o), started while the "Enemy Alert" plays */
-async function exDuel(o,ld,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
+async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
  if(!L||typeof XDuel!=='function')return done(true);/* no pictures (bad connection): never punish the player for it */
  const n=P.exDuel2||0;P.exDuel2=n+1;/* counted afresh: everyone gets the slower first duel once (P.exDuel = the old arrow duel) */P.exDuelSeen=P.exDuelSeen||{};try{saveP()}catch(e){}
- const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv'),end=w=>{EXDON=0;if(map)map.style.visibility='';host.remove();done(w)};EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
- try{host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:!n,fast:o.t==='elite'||o.t==='gate',seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},
-  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);end(true)}}
+ const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv');let d=null,told=0;
+ /* TUM 23 Dec "a second scene after the duel makes the fight wait too long": no ink scene after a duel. The duel itself is the cover (EXDJ, exJoin in 39y-join.js):
+    decided() builds the fight while the closing joke plays, end() opens the last picture onto it */
+ const free=()=>{EXDON=0;if(map)map.style.visibility=''},decided=w=>{if(told)return;told=1;EXDJ=1;free();try{done(w)}finally{EXDJ=0}},end=w=>{decided(w);exDuelOpen(host,d)};
+ EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
+ try{d=host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:!n,fast:o.t==='elite'||o.t==='gate',seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},safe,decided,
+  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();done(true)}}}
+/* the duel's last picture, cut along one slash: the two halves slide off and the fight under them is already running */
+let EXDJ=0;
+function exDuelOpen(host,d){const w=()=>{if(!hjReady())return setTimeout(w,40);const cv=d&&d.cv;let cut=null;
+ try{if(cv&&cv.width&&host.isConnected){cut=document.createElement('div');cut.className='exd-cut';for(const k of['a','b']){const c=document.createElement('canvas');c.className=k;c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);cut.appendChild(c)}cut.appendChild(document.createElement('i'))}}catch(e){cut=null}
+ try{d&&d.destroy()}catch(e){}if(cut){document.body.appendChild(cut);setTimeout(()=>cut.remove(),460);try{smp('eswish',.5,1.2)}catch(e){}}host.remove();hjGo()};w()}
 /* NOVA lines when a plain foe is the nearest thing */
 function exStrikeNova(o){if(!exSkOn(o))return null;const key=exSlKey();
  if(o.al)return['worried',`มันไล่เรามาแล้ว! ${key} ฟันก่อนมันชน ไม่งั้นโดนซุ่มค่ะ`];
