@@ -17,7 +17,7 @@ function exPzHtml(){const run=S.run,x=run.ex,lo=run.hp/run.max<=.25,ph=exPhoneUI
  <div class="rw">${snd('mus',!!P.music&&!P.mute,'🎵 '+TX('เพลง'))}${snd('snd',!P.mute,'🔊 '+TX('เสียง'))}</div>
  <button class="b" type="button" data-pz="home">${TX('กลับเมนูหลัก')}<small>${TX('บันทึกให้ · กลับมาเล่นต่อจุดนี้ได้')}</small></button>
  <button class="b warn${EXPZ.ask?' ask':''}" type="button" data-pz="quit">${EXPZ.ask?TX('กดอีกครั้ง = จบภารกิจ'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button>
- <h3>${TX('เป้าหมาย')}</h3><div class="cr">${L?`${TX('ชนะผู้ถือผนึก')} <b>${exSeals(x)}/3</b> ${TX('แล้วไปสู้บอส')}`:TX('ประตูเปิด! ไปสู้บอส')}</div>
+ <h3>${TX('เป้าหมาย')}</h3><div class="cr">${L?`${TX('ชนะผู้ถือผนึก')} <b>${exSeals(x)}/3</b> ${TX('แล้วไปสู้บอส')}`:TX('ประตูเปิด! ไปสู้บอส')}<br><small>${TX('ไม่ต้องสู้ทุกตัว')}${x.weak?'':` · ${TX('ทำลาย')}${TX(exNm('core'))} = ${TX('บอสยิงลำแสงไม่ได้')}`}</small></div>
  <h3>${TX('ปุ่มควบคุม')}</h3><div class="cr"><ul>${ctl.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('')}</ul></div></div>`}
 function exPzOpen(){if(!exPzCan())return false;S.paused=true;EXPZ.ask=0;EXST.pzf=0;EXP=null;for(const k in EXK)EXK[k]=0;const v=document.getElementById('exv');v.classList.add('pz');
  const st=document.getElementById('exstick');if(st){st.classList.remove('on');st.style.left=st.style.top=''}

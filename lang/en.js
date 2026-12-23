@@ -2197,3 +2197,5 @@ Object.assign(window.I18N.en,{
 "กดอีกครั้ง = จบภารกิจ":"Press again = end mission",
 "บันทึกแล้ว · กด \"เล่นต่อรัน\" เพื่อกลับมาจุดเดิม":"Saved · press \"Continue run\" to return to the same spot"
 });
+/* explore column (23 Dec) */
+Object.assign(window.I18N.en,{"ไปสู้บอส!":"Go fight the boss!"});

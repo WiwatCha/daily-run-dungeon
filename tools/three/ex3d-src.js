@@ -369,7 +369,7 @@ export function mount(host,O){
  /* ---- post: tilt-shift depth of field (sharp around No.37, soft near + far = the miniature HD-2D look), bloom on lava/crystal glow, grade + vignette.
     Cheap: half-res blur (2 passes) + quarter-res bloom (3 passes) + 1 composite. Off on html.low. */
  const PP={on:!low,focus:1000,zk:1/* camera pulled back = deeper sharp band, same look on screen */,rts:[]};
- if(PP.on){const pr=R.getPixelRatio();const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
+ if(PP.on){const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
   PP.main=mk(1,1);PP.h1=mk(2);PP.h2=mk(2);PP.q1=mk(4);PP.q2=mk(4);
   const oc=new OrthographicCamera(-1,1,1,-1,0,1),qs=new Scene(),quad=new Mesh(new PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
   const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -389,7 +389,7 @@ export function mount(host,O){
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
     }`});
-  PP.size=(w,h)=>{for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
+  PP.size=(w,h)=>{const pr=R.getPixelRatio();for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
   const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,oc)};
   PP.render=()=>{R.setRenderTarget(PP.main);R.render(S,cam);const hw=PP.h1.width,hh=PP.h1.height,qw=PP.q1.width,qh=PP.q1.height;
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(1.6/hw,0);pass(blur,PP.h1);
@@ -401,7 +401,7 @@ export function mount(host,O){
  /* ---- camera rig ---- */
  const PVIEW=420;
  const CAM={yaw:0,vx:0,fov:cam.fov,pitch:phone?.78:.72,dist:phone?1300:1650,ui:1,as:1,fx:0,fz:0,init:0,off:0};
- let fw=1,fh=1;const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
+ let fw=1,fh=1;const PR0=R.getPixelRatio();const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);if(O.zoom>1)R.setPixelRatio(Math.max(Math.min(1,PR0),Math.min(PR0,Math.sqrt(3.7e6/(fw*fh)))))/* wide PC view: the bigger picture draws no more pixels than the old one did on a sharp screen */;R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
   /* TUM 22 Dec (IMG_3778): on a portrait phone the view was ~385 map px wide, so a foe noticed No.37 (250 px) before it was on screen. Now the camera backs off
      until PVIEW px each side of No.37 are visible (330 px fog reveal + half a foe), whatever the screen shape. Badges and characters get part of the size back (ui / as) */
   const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fw>fh&&O.zoom>1){/* TUM 23 Dec: PC sees more of the map; badges and characters get part of the size back */const z=O.zoom;CAM.dist=d0*z;PP.zk=z;CAM.ui=1+(z-1)*.6;CAM.as=1+(z-1)*.2}
