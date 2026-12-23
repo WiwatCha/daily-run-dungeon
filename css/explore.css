@@ -293,6 +293,7 @@
 .ex3 .ex-world{visibility:hidden!important}
 .ex3-cv{position:absolute;left:0;top:0;z-index:0;display:block;transition:opacity .35s}
 .ex3-boot .ex3-cv{opacity:0}.ex3 .ex-field{background:radial-gradient(ellipse at 50% 40%,#5a1a1c,#1a0810 70%)}
+.ex3w .ex-field{background:radial-gradient(ellipse at 50% 40%,#46636a,#16252a 70%)}.ex3w .ex-field:after{background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 55%,rgba(6,20,24,.26) 82%,rgba(4,14,18,.5))!important}
 .ex3-ov{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .ex3 .ex-field:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 52%,rgba(0,0,0,0) 55%,rgba(20,4,10,.28) 82%,rgba(14,2,8,.55))}
 

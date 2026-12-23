@@ -12,6 +12,7 @@ import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,
  TextureLoader,CanvasTexture,DataTexture,RedFormat,UnsignedByteType,LinearFilter,SRGBColorSpace,Color,Vector2,Vector3,Fog,HemisphereLight,DirectionalLight,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {windWorld,WIND_LOOK} from './ex3d-wind.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -56,7 +57,7 @@ const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uSt[3];uniform sampler2D uGl;uniform float uGlOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uSt[3];uniform sampler2D uGl;uniform float uGlOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet,uUns;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
   float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
@@ -79,7 +80,7 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
    ${kind==='crystal'?'':`/* scene lights (TUM 23 Dec): fires, crystals, rifts... baked once into one small map, so any number of them costs one texture read. Warm light flickers, cold light breathes */
    if(uGlOn>.5){vec3 gl=texture2D(uGl,vec2(fu.x,1.-fu.y)).rgb*.8;float wm=clamp((gl.r-gl.b)*2.,0.,1.);gl*=mix(.9+.1*sin(uT*1.3+vWp.x*.01),.88+.12*sin(uT*9.+vWp.x*.02)*sin(uT*5.3+vWp.z*.02),wm);
     gl_FragColor.rgb+=(gl_FragColor.rgb*6.+vec3(.1,.085,.1))*gl${kind==='ground'?'*(1.-lv*.85)':'*.8'};}`}
-   float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(.16,1.,seen);
+   float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(uUns,1.,seen);
    ${kind==='ground'?`/* each star held drags its own warm pool of light over the rock (gradient, gold middle to rose edge) */
    {vec3 sl=vec3(0.);for(int i=0;i<3;i++){vec2 sd=(vWp.xz-uSt[i].xy)/108.;float k=uSt[i].z*exp(-dot(sd,sd));sl+=k*mix(vec3(.95,.38,.3),vec3(1.,.8,.45),k);}gl_FragColor.rgb+=(gl_FragColor.rgb*3.4+vec3(.055,.036,.02))*sl*.8*(1.-lv*.8);}`:''}}`)};
  mat.customProgramCacheKey=()=>'lava-'+kind;return mat}
@@ -149,14 +150,15 @@ const BUB_F='varying vec3 vN;varying vec3 vV;uniform float uA;void main(){vec3 N
  'vec3 c=mix(vec3(.35,.75,1.)*.35,vec3(.75,.97,1.),f)+vec3(1.)*sp*1.4+vec3(1.,.6,.3)*sp2;float a=(.1+f*.8+sp+sp2)*uA;gl_FragColor=vec4(c,clamp(a,0.,1.));}';
 const O2T=()=>canvasTex(128,128,(g,w,h)=>{g.font='800 60px Kanit,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(233,251,255,.95)';g.shadowColor='rgba(0,60,120,.9)';g.shadowBlur=6;g.fillText('O₂',64,68)});
 export function mount(host,O){
+ /* TH = the look of a planet that is not Ignis (Zephyra: ex3d-wind.js); WW = its world (islands, clouds, tower) */const TH=O.th==='wind'?WIND_LOOK:null;let WW=null;
  const phone=!!O.phone,low=!!O.low,WS=[O.w,O.h],MS=O.ms||1/* map scale (22 Dec: Ignis 2x per side) */,HM=O.hmax||150*(MS>1?1.35:1)/* taller relief so a stretched map is not flatter */;
  const R=new WebGLRenderer({antialias:!phone&&!low,powerPreference:'high-performance',alpha:false});
  R.setPixelRatio(Math.min(devicePixelRatio||1,low?1:phone?1.5:1.75));R.shadowMap.enabled=true;R.shadowMap.type=PCFShadowMap;
  R.domElement.className='ex3-cv';host.appendChild(R.domElement);
- const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
+ const S=new Scene();const BG=new Color(TH?TH.bg:'#2a0c12');S.background=BG;S.fog=new Fog(TH?TH.fog:'#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uGl:{value:null},uGlOn:{value:0},uSt:{value:[0,1,2].map(()=>new Vector3())},
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color(TH?TH.la:'#ffb040')},uLavaB:{value:new Color(TH?TH.lb:'#ff3a10')},uUns:{value:TH?TH.unseen:.16},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uGl:{value:null},uGlOn:{value:0},uSt:{value:[0,1,2].map(()=>new Vector3())},
   uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uMS:{value:MS},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
  const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
@@ -165,44 +167,44 @@ export function mount(host,O){
   const d=fow.image.data;for(let i=0;i<fw*fh;i++)d[i]=str.charCodeAt(i)===49?255:0;fow.needsUpdate=true};
  U.uFOW.value=new DataTexture(new Uint8Array([255]),1,1,RedFormat,UnsignedByteType);U.uFOW.value.needsUpdate=true;
  /* lights: dim rose sky, cool moon key light with shadows, lava glow comes from the baked map */
- S.add(new HemisphereLight('#b07a96','#2a0808',low?2.2:1.25));
- const sun=new DirectionalLight('#ffd2c0',low?1.2:2.5);sun.castShadow=!low;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);
+ const hemi=new HemisphereLight(TH?TH.sky:'#b07a96',TH?TH.gnd:'#2a0808',low?2.2:TH?TH.hemi:1.25),hemi0=hemi.intensity;S.add(hemi);if(TH){U.uHLG.value=new DataTexture(new Uint8Array([0,0,0,255]),1,1);U.uHLG.value.needsUpdate=true}
+ const sun=new DirectionalLight(TH?TH.sun:'#ffd2c0',low?1.2:TH?TH.sunI:2.5);sun.castShadow=!low;sun.shadow.mapSize.set(phone?1024:2048,phone?1024:2048);
  const sc=sun.shadow.camera;sc.left=-1000;sc.right=1000;sc.top=1000;sc.bottom=-1000;sc.near=10;sc.far=3600;sun.shadow.bias=-.0008;sun.shadow.normalBias=1.5;S.add(sun);S.add(sun.target);
  const heroLight=new PointLight('#7fe6ff',0,95,1);S.add(heroLight);
  /* sword glow lights No.37 and anything near him like the fight's sword light; the jets light the ground under him */
  const jetLight=new PointLight('#4fb8ff',0,230,1);S.add(jetLight);const swV=new Vector3(),LI=+(new URLSearchParams(location.search).get('ex3li')||1)/* ?ex3li= light strength test */;
  /* ---- ground ---- */
- let hlgData=null,hw=0,hh=0;const hAt=(mx,my)=>{if(!hlgData)return 0;const fx=Math.max(0,Math.min(hw-1.001,mx/WS[0]*hw-.5)),fy=Math.max(0,Math.min(hh-1.001,my/WS[1]*hh-.5)),x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0;
+ let hlgData=null,hw=0,hh=0;const hAt=(mx,my)=>{if(WW)return WW.hAt(mx,my);if(!hlgData)return 0;const fx=Math.max(0,Math.min(hw-1.001,mx/WS[0]*hw-.5)),fy=Math.max(0,Math.min(hh-1.001,my/WS[1]*hh-.5)),x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0;
   const v=(x,y)=>hlgData[(y*hw+x)*4]/255;return((v(x0,y0)*(1-ax)+v(x0+1,y0)*ax)*(1-ay)+(v(x0,y0+1)*(1-ax)+v(x0+1,y0+1)*ax)*ay)*HM};
  const glowAt=(mx,my)=>{if(!hlgData)return 0;const i=((Math.max(0,Math.min(hh-1,my/WS[1]*hh|0)))*hw+Math.max(0,Math.min(hw-1,mx/WS[0]*hw|0)))*4;return hlgData[i+2]/255};
  const lavaAt=(mx,my)=>{if(!hlgData)return 0;const i=((Math.max(0,Math.min(hh-1,my/WS[1]*hh|0)))*hw+Math.max(0,Math.min(hw-1,mx/WS[0]*hw|0)))*4;return hlgData[i+1]/255};
  const wx=mx=>mx-WS[0]/2,wz=my=>my-WS[1]/2;
  const gMat=lavaPatch(new MeshLambertMaterial({color:'#ffffff'}),U,'ground');
- const segX=Math.round((low?110:phone?160:216)*(MS>1?(phone||low?1.25:1.5):1)),segY=Math.round(segX*WS[1]/WS[0]);
+ const segX=TH?2:Math.round((low?110:phone?160:216)*(MS>1?(phone||low?1.25:1.5):1)),segY=Math.round(segX*WS[1]/WS[0]);
  const PAD=140;/* item 9 (TUM 21 Dec): the map ends in cliffs that drop into a lava sea */
  const gGeo=new PlaneGeometry(WS[0]+PAD*2,WS[1]+PAD*2,segX+Math.round(segX*PAD*2/WS[0]),segY+Math.round(segY*PAD*2/WS[1]));gGeo.rotateX(-Math.PI/2);
  {const uv=gGeo.attributes.uv,p=gGeo.attributes.position;for(let i=0;i<uv.count;i++){uv.setXY(i,(p.getX(i)+WS[0]/2)/WS[0],1-(p.getZ(i)+WS[1]/2)/WS[1])}}
- const ground=new Mesh(gGeo,gMat);ground.receiveShadow=true;S.add(ground);
+ const ground=new Mesh(gGeo,gMat);ground.receiveShadow=true;if(!TH)S.add(ground);
  /* dark basalt plain around the map so the camera never sees the void */
  const seaT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#3a0a06';g.fillRect(0,0,w,h);const r=rnd(9);for(let i=0;i<90;i++){const x=r()*w,y=r()*h,rr=10+r()*40,gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(255,190,70,.9)');gr.addColorStop(.4,'rgba(255,90,20,.55)');gr.addColorStop(1,'rgba(120,10,0,0)');g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}
   g.strokeStyle='rgba(20,4,4,.85)';g.lineWidth=5;for(let i=0;i<40;i++){g.beginPath();let x=r()*w,y=r()*h;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(r()-.5)*70;y+=(r()-.5)*70;g.lineTo(x,y)}g.stroke()}});
  seaT.wrapS=seaT.wrapT=1000;seaT.repeat.set(26,26);/* RepeatWrapping */
- const skirt=new Mesh(new PlaneGeometry(9000,9000),new MeshLambertMaterial({color:'#000000',emissive:'#ffffff',emissiveMap:seaT}));skirt.rotation.x=-Math.PI/2;skirt.position.y=-125;S.add(skirt);
+ const skirt=new Mesh(new PlaneGeometry(9000,9000),new MeshLambertMaterial({color:'#000000',emissive:'#ffffff',emissiveMap:seaT}));skirt.rotation.x=-Math.PI/2;skirt.position.y=-125;if(!TH)S.add(skirt);
  let ready=0,onReady=O.onReady||(()=>{});
  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>O.onFail&&O.onFail('hlg');im.onload=()=>{try{const c=document.createElement('canvas');hw=c.width=im.width;hh=c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);hlgData=g.getImageData(0,0,hw,hh).data;
   const t=new CanvasTexture(c);t.flipY=true;t.premultiplyAlpha=false;U.uHLG.value=t;
   const p=gGeo.attributes.position,cr=rnd(31);for(let i=0;i<p.count;i++){const mx=p.getX(i)+WS[0]/2,my=p.getZ(i)+WS[1]/2,dx=Math.max(0,-mx,mx-WS[0]),dy=Math.max(0,-my,my-WS[1]),d=Math.hypot(dx,dy);
    const h0=hAt(Math.max(0,Math.min(WS[0],mx)),Math.max(0,Math.min(WS[1],my)));p.setY(i,d<=0?h0:h0+(-130-h0)*Math.min(1,Math.pow(d/70,.6))+(d>0&&d<120?(cr()-.5)*26:0))}p.needsUpdate=true;gGeo.computeVertexNormals();
   {let n=0,sum=0;for(let i=0;i<hlgData.length;i+=4)if(hlgData[i+1]>150){sum+=hlgData[i];n++}LF.LY=n?sum/n/255*HM:10}
-  props();mkSmoke();lfxSetup();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++;if(ready===2)onReady()};im.src=O.hlg;
- gMat.map=tex(O.ground,()=>{ready++;gMat.needsUpdate=true;if(ready===2)onReady()});
+  props();mkSmoke();lfxSetup();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++;if(ready===2)onReady()};if(!TH)im.src=O.hlg;
+ if(!TH)gMat.map=tex(O.ground,()=>{ready++;gMat.needsUpdate=true;if(ready===2)onReady()});
  /* ---- props ---- */
  const toon=(c,em,kind)=>lavaPatch(new MeshToonMaterial({color:c,emissive:em||'#000000',flatShading:true}),U,kind||'rock');
- const rockM=toon('#4a2a2c'),rockM2=toon('#5a3430'),metalM=toon('#2c2230'),trimM=toon('#5a2a2a'),winM=new MeshBasicMaterial({color:'#ff4a2a'});
- const crysM={p:toon('#9a62ff','#3a1080','crystal'),o:toon('#ff9a3a','#7a2a00','crystal'),c:toon('#d690ff','#7a2ad0','crystal')};
+ const RC=TH?TH.rock:['#4a2a2c','#5a3430','#2c2230','#5a2a2a'],rockM=toon(RC[0]),rockM2=toon(RC[1]),metalM=toon(RC[2]),trimM=toon(RC[3]),winM=new MeshBasicMaterial({color:'#ff4a2a'});
+ const crysM={p:toon('#9a62ff','#3a1080','crystal'),o:toon('#ff9a3a','#7a2a00','crystal'),c:TH?toon(...TH.crysC,'crystal'):toon('#d690ff','#7a2ad0','crystal')};
  /* TUM 22 Dec "แสงเงาเหมือนฉากต่อสู้": Phong = the normal map also gets a small shine (like lit.js), not only matte shading */
  const actorMat=(at)=>lavaPatch(new MeshPhongMaterial({transparent:false,alphaTest:at||.3,side:DoubleSide,normalScale:new Vector2(1.15,1.15),specular:new Color('#3a4658'),shininess:38}),U,'actor');
- const props3=new Group();S.add(props3);const anim=[];
+ const props3=new Group();S.add(props3);const anim=[];if(TH)WW=windWorld({S,U,O,WS,low,phone,rnd,tex,lavaPatch,canvasTex,glow,props3});
  function shard(r,h,m){const g=new LatheGeometry([new Vector2(0,0),new Vector2(r,h*.06),new Vector2(r*.92,h*.72),new Vector2(0,h)],6);const s=new Mesh(g,m);s.castShadow=true;return s}
  function crystal(mx,my,sz,col,seed){const r=rnd(seed),G=new Group(),n=3+(r()*4|0);for(let i=0;i<n;i++){const h=sz*(i?(.45+r()*.45):1),s=shard(h*.16,h,crysM[col]);
   s.position.set((r()-.5)*sz*.5,-4,(r()-.5)*sz*.3);s.rotation.set((r()-.5)*.7,r()*6,(r()-.5)*.7);G.add(s)}G.position.set(wx(mx),hAt(mx,my),wz(my));props3.add(G);
@@ -211,7 +213,7 @@ export function mount(host,O){
   const m=new Mesh(g,r()<.5?rockM:rockM2);m.castShadow=m.receiveShadow=true;const out=mx<0||mx>WS[0]||my<0||my>WS[1];m.position.set(wx(mx),(out?-125:hAt(mx,my))+sz*.42,wz(my));m.rotation.set((r()-.5)*.35,r()*6,(r()-.5)*.35);props3.add(m);
   if(M.spire){const k=sz/100,sx=.9+r()*.3,rz=(r()-.5)*.25;swapIn(props3,m,M.spire,c=>{c.scale.set(k*sx,k,k*sx);c.rotation.set(0,m.rotation.y,rz);c.position.set(m.position.x,(out?-125:hAt(mx,my))-k*3,m.position.z)})}return m}
  /* item 8 (TUM 21 Dec): Blender-made models (.glb, baked colour+AO and lava glow), the code-built shape shows until the file loads */
- const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=.6;m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
+ const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=TH?0:.6;if(TH)m.color.setRGB(2.5,2.55,2.3);/* the Ignis rocks are baked dark: lift them to Zephyra's grey */m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
   e.sc?cb(e.sc):e.q.push(cb)};
  const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old)host.remove(old);host.add(c)});
  function boulder(mx,my,sz,seed){const r=rnd(seed),g=new IcosahedronGeometry(sz/2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.75+r()*.45;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();
@@ -241,7 +243,7 @@ export function mount(host,O){
   G.position.set(wx(mx),y0,wz(my));G.userData={disc,pl};props3.add(G);return G}
  function coreCrystal(mx,my){const G=new Group(),y0=hAt(mx,my);const m=crysM.c;const big=shard(26,170,m);G.add(big);
   for(let i=0;i<5;i++){const a=i/5*6.28,s=shard(10,60+i*10,m);s.position.set(Math.cos(a)*30,-4,Math.sin(a)*30);s.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);G.add(s)}
-  const pl=glow('#d68bff',300);pl.position.y=90;G.add(pl);G.position.set(wx(mx),y0,wz(my));G.userData={pl};props3.add(G);return G}
+  const pl=glow(TH?TH.la:'#d68bff',300);pl.position.y=90;G.add(pl);G.position.set(wx(mx),y0,wz(my));G.userData={pl};props3.add(G);return G}
  function chest(mx,my){const G=new Group(),y0=hAt(mx,my);const b=new Mesh(new BoxGeometry(56,32,38),toon('#7a4a1e'));b.position.y=16;b.castShadow=true;G.add(b);
   const l=new Mesh(new CylinderGeometry(19,19,56,8,1,false,0,Math.PI),toon('#9a5a22'));l.rotation.z=Math.PI/2;l.position.y=32;l.castShadow=true;G.add(l);
   const t=new Mesh(new BoxGeometry(60,6,40),toon('#ffc840','#5a3a00'));t.position.y=20;G.add(t);for(const x of [-26,26]){const b=new Mesh(new BoxGeometry(5,36,40),toon('#ffd466','#5a3a00'));b.position.set(x,18,0);G.add(b);const l2=new Mesh(new CylinderGeometry(19.5,19.5,5,8,1,false,0,Math.PI),toon('#ffd466','#5a3a00'));l2.rotation.z=Math.PI/2;l2.position.set(x,32,0);G.add(l2)}
@@ -264,11 +266,13 @@ export function mount(host,O){
   const tent=new Mesh(new ConeGeometry(48,64,4),toon('#6a4232'));tent.position.set(-78,32,-30);tent.rotation.y=.6;tent.castShadow=true;G.add(tent);
   const gl=glow('#ffb040',140);gl.position.y=24;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={fl};props3.add(G);return G}
  function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5);else if(p.k==='ruin')ruin(p.x,p.y,p.s,i*19+11)});
+  if(WW){WW.build();return}
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-220-r()*240:side===1?WS[0]+220+r()*240:t*WS[0],my=side===2?-220-r()*200:200+t*(WS[1]-200);spire(mx,my,380+r()*320,500+i)}}
+ if(WW){let n=0;props();const go=()=>{if(++n===3){ready=2;onReady()}};['grass','cliff','cloud'].forEach(k=>tex('art/maps/zephyra3d/'+k+'.webp',go))}
  /* ---- fire walls ---- */
- const walls=(O.walls||[]).map(wy=>{const m=new Mesh(new PlaneGeometry(WS[0]+240,150,1,1),new ShaderMaterial({uniforms:{uT:U.uT,uOpen:{value:0}},vertexShader:FIRE_V,fragmentShader:FIRE_F,transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide}));
-  m.position.set(0,75+4,wz(wy));S.add(m);const l=ui(new Sprite(new SpriteMaterial({depthTest:false,transparent:true,sizeAttenuation:false})));/* fixed size on screen: never huge near the camera */l.renderOrder=20;S.add(l);
+ const walls=(O.walls||[]).map(wy=>{const m=WW?WW.wall(wy):new Mesh(new PlaneGeometry(WS[0]+240,150,1,1),new ShaderMaterial({uniforms:{uT:U.uT,uOpen:{value:0}},vertexShader:FIRE_V,fragmentShader:FIRE_F,transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide}));
+  if(!WW){m.position.set(0,75+4,wz(wy));S.add(m)}const l=ui(new Sprite(new SpriteMaterial({depthTest:false,transparent:true,sizeAttenuation:false})));/* fixed size on screen: never huge near the camera */l.renderOrder=20;S.add(l);
   return{m,l,wy,op:0,key:''}});
 
  /* ---- smoke + heat haze rising from the lava (soft sprites, a few dozen) ---- */
@@ -278,7 +282,7 @@ export function mount(host,O){
  function stepSmoke(dt){for(const m of smoke){const u=m.userData;u.t+=dt*u.sp;const f=u.t%1;const y=hAt(u.mx,u.my)+10+f*260;m.position.set(wx(u.mx)+Math.sin(u.t*3+u.mx)*20*f,y,wz(u.my));const sc=(u.k?60:90)+f*(u.k?60:200);m.scale.set(sc,sc,1);
    m.material.opacity=(u.k?.35:.5)*Math.sin(f*Math.PI)*(u.k?1-f:1)}}
  /* ---- embers ---- */
- const NE=low?0:phone?140:260,eg=new BufferGeometry(),ep=new Float32Array(NE*3),ev=new Float32Array(NE);const er=rnd(5);for(let i=0;i<NE;i++){ep[i*3]=(er()-.5)*1200;ep[i*3+1]=er()*400;ep[i*3+2]=(er()-.5)*1200;ev[i]=20+er()*45}
+ const NE=low||TH?0:phone?140:260,eg=new BufferGeometry(),ep=new Float32Array(NE*3),ev=new Float32Array(NE);const er=rnd(5);for(let i=0;i<NE;i++){ep[i*3]=(er()-.5)*1200;ep[i*3+1]=er()*400;ep[i*3+2]=(er()-.5)*1200;ev[i]=20+er()*45}
  eg.setAttribute('position',new Float32BufferAttribute(ep,3));const embers=new Points(eg,new PointsMaterial({map:EMBER(),size:phone?9:7,transparent:true,depthWrite:false,blending:AdditiveBlending,sizeAttenuation:true,color:'#ffd0a0'}));if(NE)S.add(embers);
  /* ---- actors ---- */
  const blobT=BLOB(),bubT=BUBBLE(),cresT=CRES(),o2T=O2T(),bubGeo=new SphereGeometry(27,28,18);
@@ -383,15 +387,15 @@ export function mount(host,O){
   const blur=new ShaderMaterial({uniforms:{tD:{value:null},uDir:{value:new Vector2()},uThr:{value:0}},vertexShader:VS,depthTest:false,depthWrite:false,
    fragmentShader:'varying vec2 vU;uniform sampler2D tD;uniform vec2 uDir;uniform float uThr;vec3 f(vec2 u){vec3 c=texture2D(tD,u).rgb;if(uThr>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(uThr,uThr+.35,l);}return c;}'+
    'void main(){vec3 c=f(vU)*.227;c+=(f(vU+uDir*1.385)+f(vU-uDir*1.385))*.316;c+=(f(vU+uDir*3.231)+f(vU-uDir*3.231))*.07;gl_FragColor=vec4(c,1.);}'});
-  const comp=new ShaderMaterial({uniforms:{tS:{value:PP.main.texture},tDp:{value:PP.main.depthTexture},tB:{value:PP.h2.texture},tG:{value:PP.q2.texture},uN:{value:40},uF:{value:9000},uFoc:{value:1000},uRng:{value:[320,900]},uPh:{value:phone?1:0}},vertexShader:VS,depthTest:false,depthWrite:false,
-   fragmentShader:`varying vec2 vU;uniform sampler2D tS,tDp,tB,tG;uniform float uN,uF,uFoc,uPh;uniform float uRng[2];
+  const comp=new ShaderMaterial({uniforms:{tS:{value:PP.main.texture},tDp:{value:PP.main.depthTexture},tB:{value:PP.h2.texture},tG:{value:PP.q2.texture},uN:{value:40},uF:{value:9000},uFoc:{value:1000},uRng:{value:[320,900]},uPh:{value:phone?1:0},uCo:{value:TH?TH.cool:[.92,.88,1.06]},uWa:{value:TH?TH.warm:[1.05,.98,.9]}},vertexShader:VS,depthTest:false,depthWrite:false,
+   fragmentShader:`varying vec2 vU;uniform sampler2D tS,tDp,tB,tG;uniform float uN,uF,uFoc,uPh;uniform float uRng[2],uCo[3],uWa[3];
     float lin(float d){float z=d*2.-1.;return 2.*uN*uF/(uF+uN-z*(uF-uN));}
     void main(){vec3 s=texture2D(tS,vU).rgb,b=texture2D(tB,vU).rgb,g=texture2D(tG,vU).rgb;float z=lin(texture2D(tDp,vU).r);
      float dz=z-uFoc;float coc=smoothstep(uRng[0],uRng[1],dz)+smoothstep(uRng[0]*.7,uRng[1]*.55,-dz);/* far blurs slowly, things near the lens blur fast */
      coc=clamp(coc+smoothstep(.62,1.,abs(vU.y-.5)*2.)*.55,0.,1.);/* tilt-shift: top and bottom strips go soft too */
      vec3 c=mix(s,b,coc);c+=g*.6;
      float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.12);/* a little more colour */
-     c=mix(c*vec3(.92,.88,1.06),c*vec3(1.05,.98,.9),smoothstep(.1,.6,l));/* cool shadows, warm lights */
+     c=mix(c*vec3(uCo[0],uCo[1],uCo[2]),c*vec3(uWa[0],uWa[1],uWa[2]),smoothstep(.1,.6,l));/* cool shadows, warm lights */
      vec2 q=vU-.5;c*=1.-smoothstep(.35,.95,length(q*vec2(1.,1.15)))*.45;
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
@@ -486,19 +490,19 @@ export function mount(host,O){
  /* every steady light of the map: [x, y, radius, rgb]. Baked again only when one goes out (fire used, chest opened, wall down) */
  const LGC={rest:[270,'255,150,62'],rift:[250,'70,170,255'],core:[300,'190,110,255'],chest:[130,'255,200,90'],crew:[190,'255,205,110']};let LGT=[],lgKey='',lgCv=null;
  function bakeLights(st){const ob=st.objs.filter(o=>LGC[o.t]&&!o.done),wl=walls.filter((w,i)=>!(st.walls&&st.walls[i]&&st.walls[i].open)),key=ob.map(o=>o.id).join()+'|'+wl.map(w=>w.wy).join();if(key===lgKey)return;lgKey=key;
-  LGT=ob.map(o=>({x:o.x,y:o.y,r:LGC[o.t][0],c:LGC[o.t][1],k:1}));(O.props||[]).forEach(p=>{if(p.k==='crystal'&&p.s>=60)LGT.push({x:p.x,y:p.y,r:70+p.s*.85,c:p.c==='o'?'255,140,50':'140,84,255',k:Math.min(.85,.4+p.s/500)})});
-  if(O.fortress)LGT.push({x:O.fortress[0],y:O.fortress[1]+110,r:430,c:'255,62,30',k:.8});
+  LGT=ob.map(o=>({x:o.x,y:o.y,r:LGC[o.t][0],c:LGC[o.t][1],k:TH&&o.t==='chest'?.35:1}));(O.props||[]).forEach(p=>{if(p.k==='hut')LGT.push({x:p.x,y:p.y+p.s*.7,r:p.s*1.7,c:'255,176,92',k:.8});if(p.k==='crystal'&&p.s>=60)LGT.push({x:p.x,y:p.y,r:70+p.s*.85,c:p.c==='o'?'255,140,50':'140,84,255',k:Math.min(.85,.4+p.s/500)})});
+  if(O.fortress)LGT.push({x:O.fortress[0],y:O.fortress[1]+110,r:430,c:TH?TH.fort:'255,62,30',k:TH?.5:.8});
   const w=320,h=Math.round(w*WS[1]/WS[0]),q=w/WS[0];if(!lgCv){lgCv=document.createElement('canvas');lgCv.width=w;lgCv.height=h;U.uGl.value=new CanvasTexture(lgCv)}const g=lgCv.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
   const fade=(G,c,k)=>{for(let i=0;i<=8;i++){const t=i/8,a=k*Math.pow(1-t,2)*(1+t*.8);G.addColorStop(t,`rgba(${c},${a.toFixed(3)})`)}};
   for(const l of LGT){const x=l.x*q,y=l.y*q,r=l.r*q,G=g.createRadialGradient(x,y,0,x,y,r);fade(G,l.c,l.k);g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}
-  for(const m of wl)for(const s of [-1,1]){const y=m.wy*q,r=210*q,G=g.createLinearGradient(0,y,0,y+s*r);fade(G,'255,112,38',.75);g.fillStyle=G;g.fillRect(0,s<0?y-r:y,w,r)}
+  for(const m of wl)for(const s of [-1,1]){const y=m.wy*q,r=210*q,G=g.createLinearGradient(0,y,0,y+s*r);fade(G,TH?TH.wall:'255,112,38',TH?.3:.75);g.fillStyle=G;g.fillRect(0,s<0?y-r:y,w,r)}
   U.uGl.value.needsUpdate=true;U.uGlOn.value=1}
  /* which light throws this figure's shadow: the stars round No.37 or the strongest steady one. It fades out before it changes sides */
  function castLight(a,o,H,n,vis,dt){let b=null,bk=0;if(vis&&!o.done){if(n&&o!==H){bk=(.45+.15*n)*Math.max(0,Math.min(1,(230+57*n-Math.hypot(o.x-H.x,o.y-H.y))/150));b=H}
    for(const l of LGT){const d=Math.hypot(o.x-l.x,o.y-l.y),k=.85*l.k*Math.max(0,Math.min(1,(l.r*1.15-d)/(l.r*.6)))*Math.min(1,d/40);if(k>bk){bk=k;b=l}}}
   if(a.ls!==b&&!(a.lk>.03)){a.ls=b;a.lk=0}const to=a.ls===b?bk:0;a.lk=(a.lk||0)+(to-(a.lk||0))*Math.min(1,dt*9);ltShadow(a,{x:o.x,y:o.y,sh:a.ls&&a.lk>.02?a.lk:0},a.ls||H,a.ls===H?230+57*n:a.ls?a.ls.r:300)}
  /* the shadow lies on the real ground: a small grid whose points sit on the height map, foot at the figure, away from the light, longer the further the light is */
- const SHN=9;function ltShadow(a,o,H,R1){let m=a.shd;if(!o.sh){if(m)m.visible=false;return}if(!m){m=a.shd=new Mesh(new PlaneGeometry(1,1,4,SHN-1),new ShaderMaterial({uniforms:{tM:{value:null},uK:{value:0}},transparent:true,depthWrite:false,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
+ const SHN=9;function ltShadow(a,o,H,R1){let m=a.shd;if(!o.sh||WW&&!WW.land(o.x,o.y)){if(m)m.visible=false;return}if(!m){m=a.shd=new Mesh(new PlaneGeometry(1,1,4,SHN-1),new ShaderMaterial({uniforms:{tM:{value:null},uK:{value:0}},transparent:true,depthWrite:false,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
     vertexShader:FIRE_V,fragmentShader:`varying vec2 vU;uniform sampler2D tM;uniform float uK;float al(vec2 o){return texture2D(tM,clamp(vU+o,0.,1.)).a;}
      void main(){float s=.006+.02*vU.y;float a=(al(vec2(s,0.))+al(vec2(-s,0.))+al(vec2(0.,s))+al(vec2(0.,-s))+al(vec2(0.)))*.2;gl_FragColor=vec4(.012,.0,.03,a*.9*uK*(1.-.55*vU.y*vU.y));}`}));m.frustumCulled=false;m.renderOrder=2;S.add(m)}
   const t=a.m.material.map;m.visible=!!t;if(!t)return;m.material.uniforms.tM.value=t;m.material.uniforms.uK.value=o.sh;
@@ -506,7 +510,7 @@ export function mount(host,O){
   for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
  let T=0;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
-  const H=st.hero,hy=hAt(H.x,H.y);CAM.gy=hy;
+  const H=st.hero;let hy=hAt(H.x,H.y);if(WW){CAM.hy=CAM.hy==null?hy:CAM.hy+(hy-CAM.hy)*Math.min(1,dt*7);hy=CAM.hy;hemi.intensity=hemi0*(1+.45*WW.step(T,dt,H,hy,st))}/* island edges are steps: glide over them */CAM.gy=hy;
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
   {const z=hero.z;if(z.lx==null){z.lx=H.x;z.ly=H.y}const ivx=dt>0?(H.x-z.lx)/dt:0,ivy=dt>0?(H.y-z.ly)/dt:0;z.lx=H.x;z.ly=H.y;z.vx+=(ivx-z.vx)*Math.min(1,dt*8);z.vy+=(ivy-z.vy)*Math.min(1,dt*8);
    const sn=Math.min(1,Math.hypot(z.vx,z.vy)/480),sm=/c37_top\/(sl\d)\.webp/.exec(H.src||'');let key,fade,bank='c';
@@ -538,10 +542,10 @@ export function mount(host,O){
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
-  if(STV&&ready>=1&&hlgData){bakeLights(st);stepStars(st,H,hy,dt);castLight(hero.sh||(hero.sh={m:hero.m,w:150,hh:150}),H,H,0,true,dt)}
+  if(STV&&ready>=1&&(hlgData||WW)){bakeLights(st);stepStars(st,H,hy,dt);castLight(hero.sh||(hero.sh={m:hero.m,w:150,hh:150}),H,H,0,true,dt)}
   /* actors */const seenIds={};
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){stepMech(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
-   if(STV&&a.m&&hlgData)castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
+   if(STV&&a.m&&(hlgData||WW))castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
@@ -555,10 +559,11 @@ export function mount(host,O){
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}
    if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+(st.objs.some(q=>q.rm)?330:150)+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock;/* the giant stands in front of the gate: no badge over it */a.g.visible=vis&&!st.objs.some(q=>q.rm&&!q.done)}}
+  if(WW){hero.blob.visible=WW.land(H.x,H.y);for(const id in act){const a=act[id];if(a.blob&&a.blob.visible&&!WW.land(a.o.x,a.o.y))a.blob.visible=false}}/* no shadow lies on open sky */
   for(const id in act)if(!seenIds[id])act[id].g.visible=false;
   /* walls */walls.forEach((w,i)=>{const open=st.walls&&st.walls[i]&&st.walls[i].open;w.op+=((open?1:0)-w.op)*Math.min(1,dt*1.5);w.m.material.uniforms.uOpen.value=w.op;w.m.visible=w.op<.98;
-   w.m.position.y=hAt(H.x,w.wy)*.3+70;
-   const lab=st.walls&&st.walls[i]&&st.walls[i].label||'';if(lab!==w.key){w.key=lab;if(lab){const t=labelTex(lab,['#5a1420','#2a0a10']);w.l.material.map=t;w.l.material.needsUpdate=true;{const k=phone?.028:.021;w.l.scale.set(t.userData.a*k,k,1)}}}
+   if(!WW)w.m.position.y=hAt(H.x,w.wy)*.3+70;
+   const lab=st.walls&&st.walls[i]&&st.walls[i].label||'';if(lab!==w.key){w.key=lab;if(lab){const t=labelTex(lab,TH?TH.lab:['#5a1420','#2a0a10']);w.l.material.map=t;w.l.material.needsUpdate=true;{const k=phone?.028:.021;w.l.scale.set(t.userData.a*k,k,1)}}}
    w.l.visible=!!lab&&w.op<.5;w.l.position.set(CAM.fx,150,wz(w.wy))});
   stepSmoke(dt);seaT.offset.set(T*.004,T*.0025);
   /* embers drift up around the hero */if(NE){const p=eg.attributes.position;for(let i=0;i<NE;i++){let y=p.getY(i)+ev[i]*dt;if(y>420)y=0;p.setY(i,y)}p.needsUpdate=true;embers.position.set(wx(H.x),hy,wz(H.y))}
@@ -566,7 +571,7 @@ export function mount(host,O){
   /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?Math.max(380,Math.min(WS[0]*.42,CAM.dist*Math.tan(FOV*Math.PI/360)*cam.aspect*.78)):210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   /* the giant (Red Machine): lift the view a little when near it; during its rise the camera leaves No.37 and backs off until the whole robot fits */
-  const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):0;let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}
+  const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):WW&&O.fortress?Math.max(0,1-Math.hypot(H.x-O.fortress[0],H.y-O.fortress[1])/820)*.8:0;/* Zephyra: the view lifts to show the whole windmill */let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech&&mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}
   const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(gx-CAM.fx)*k;CAM.fz+=(gz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
   CAM.yaw+=(Math.max(-.16,Math.min(.16,-CAM.vx*.0009))-CAM.yaw)*Math.min(1,dt*2.5);
   const fovT=FOV+(H.dash?5:0);cam.fov+=(fovT-cam.fov)*Math.min(1,dt*6);

@@ -45,6 +45,8 @@ const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,
 function exScaleW(W,k,spd,more){const s=p=>[p[0]*k,p[1]*k];if(more)W.bubs=W.bubs.concat(more);W.ms=k;W.vw=W.w;W.spd=spd;W.w*=k;W.h*=k;['start','boss','core','guard','rm'].forEach(n=>{if(W[n])W[n]=s(W[n])});
  W.seal0=W.seal0.map(v=>v*k);W.walls=W.walls.map(v=>v*k);W.rifts=W.rifts.map(f=>({p:s(f.p),to:s(f.to)}));W.spots=W.spots.map(s);W.bubs=W.bubs.map(s)}
 exScaleW(EXW.ignis,2,1.5,[[788,213],[146,229],[153,522],[948,571],[189,1630],[949,1581],[391,1847],[691,1502],[891,1857],[132,1059]]);
+/* Zephyra the same (TUM 23 Dec 2026: planet 2 up to planet 1's level): twice as wide and deep, same faster flight, 10 more bubbles on the way */
+exScaleW(EXW.zephyra,2,1.5,[[180,1810],[760,1740],[1000,1690],[560,1520],[960,1300],[60,1180],[620,1180],[960,900],[260,780],[620,700]]);
 const EX_SP0=320;let EX_SP=EX_SP0;/* EX_SP = EX_SP0 x W.spd, set each frame in exFrame */
 const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_CAMP=110/* rest camp: fly through it */,EX_NEAR=250,EX_FC=30/* fog cell px */;
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
