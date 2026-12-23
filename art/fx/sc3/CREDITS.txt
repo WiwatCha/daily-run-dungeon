@@ -6,3 +6,5 @@ Art and sound of the 3-phase Scarlet fight (?sc3=1). Everything from outside is 
 - audio/sfx/sc3/*.mp3: mixed by tools/sc3/sfx.py from Impact Sounds, RPG Audio and Sci-fi Sounds by Kenney (kenney.nl, CC0) + our own synthesis.
 - art/heroes/scarlet_rig/*: cut from our own art/heroes/scarlet_full.webp (tools/sc3/make_rig.py).
 - flame.webp: our own fluid simulation of fire (tools/sc3/make_flame.py).
+- jet.webp: our own fluid simulation of a flamethrower hitting a round guard (tools/sc3/make_jet.py).
+- audio/sfx/sc3/gas.mp3, flame.mp3, burst.mp3: our own synthesis, no recordings (tools/sc3/sfx_fire.py).
