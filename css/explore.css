@@ -413,7 +413,7 @@
 /* ---------------- PC: wide map + one slim column on the right (TUM 23 Dec: "UI too big, the map feels cramped" -> column on the right, minimal) ----------------
    Only on maps bigger than the screen (W.ms > 1). --u = 1 px of a 1576x838 window. No boxes inside the column: big number + bar, everything else small.
    The rest (controls, second goal, O₂ rate) is in the pause menu. */
-.vcol{--u:min(100vw/1576,100vh/838);display:grid;grid-template-columns:minmax(0,1fr) calc(236*var(--u));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0;background:linear-gradient(180deg,#1d1020,#120a16)}
+.vcol{--u:min(100vw/1576,100vh/838);display:grid;grid-template-columns:minmax(0,1fr) calc(315*var(--u));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0;background:linear-gradient(180deg,#1d1020,#120a16)}
 .vcol .ex-field{grid-column:1;grid-row:1/-1;border-left:0;border-right:4px solid var(--ink)}.vcol .ex-wing{display:contents}
 .vcol .ex-wing>*{grid-column:2;margin:0 calc(16*var(--u))}.vcol .ex-wing>.ex-h,.vcol .ex-pl small,.vcol .ex-o2l small,.vcol .ex-pur b{display:none}
 .vcol .ex-wing .ex-pl{grid-row:1;align-self:center;justify-self:start;margin-top:calc(14*var(--u));padding:0;transform:none;background:none;border:0;box-shadow:none;color:var(--cream);font-size:calc(21*var(--u))}
@@ -443,3 +443,5 @@
 .vcol .ex-orr{align-self:stretch;font-size:calc(16*var(--u))}
 .vcol:has(.ex-orl) .ex-mk{visibility:hidden}.vcol .ex-orl p{text-wrap:balance}
 .vcol .ex-gobtn{font-size:calc(17*var(--u));white-space:nowrap}
+/* a line of the near card breaks between its phrases, not inside one */
+.vcol .ex-card>small span{display:inline-block}.vcol .ex-nova p{text-wrap:pretty}
