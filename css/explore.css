@@ -336,6 +336,7 @@
 .ex-elite.rm:after{width:320px!important;height:70px!important}.ex-elite.rm .ring,.ex-elite.rm .sealb{display:none}
 .ex-md.rm{width:24px;height:24px;margin:-12px;background:radial-gradient(circle at 50% 40%,#ffb45a,#e0262e 62%)!important;z-index:3}
 .ex-rmp{position:absolute;left:50%;bottom:7%;transform:translateX(-50%) rotate(-1.5deg);z-index:12;pointer-events:none;text-align:center;padding:10px 34px 14px;border:5px solid var(--ink);border-radius:14px;background:linear-gradient(100deg,#8c1420,#e8483a 48%,#ff9a3c);box-shadow:var(--sh);color:#fff3d6;animation:exRmp .45s cubic-bezier(.2,1.5,.4,1) both;max-width:92%}
+.ex-rmp.wing{background:linear-gradient(100deg,#0d4a4c,#1f9a86 48%,#9df0c8)}.ex-elite.rm.wing.up img{filter:drop-shadow(0 10px 0 rgba(0,0,0,.4)) drop-shadow(0 0 26px rgba(80,255,190,.7))}
 .ex-rmp b{display:block;font:900 54px/1.15 var(--k-ui,Kanit);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}.ex-rmp small{display:block;font:700 21px/1.35 var(--k-ui,Kanit)}
 .ex-rmp.out{opacity:0;transition:opacity .4s}@keyframes exRmp{from{opacity:0;transform:translateX(-50%) rotate(-1.5deg) scale(1.5)}}
 @media (max-aspect-ratio:21/20){.ex-rmp{bottom:22%;padding:8px 18px 10px;width:max-content}.ex-rmp b{font-size:38px}.ex-rmp small{font-size:16px}}

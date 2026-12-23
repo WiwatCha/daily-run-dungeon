@@ -358,7 +358,35 @@ export function mount(host,O){
   for(const m of A.dust){const u=m.userData;if(u.l>=u.mx){m.visible=false;continue}u.l+=dt;const q=clamp01(u.l/u.mx);m.visible=true;m.position.x+=u.v[0]*dt*(1-q);m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt*(1-q);m.scale.setScalar(u.g*(.5+q*1.3));m.material.opacity=.6*(1-q)*Math.min(1,q*6)}
   if(r>.2&&(A.pr||0)<=.2&&!dead)A.rock.forEach((m,i)=>{const a=i*2.4;m.userData={l:0,v:[Math.cos(a)*(140+i*9),330+(i*53%190),Math.abs(Math.sin(a))*150]};m.position.set(X+Math.cos(a)*150,gy+10,Z+50)});A.pr=r;
   for(const m of A.rock){const u=m.userData;if(u.l>1.6){m.visible=false;continue}u.l+=dt;m.visible=true;u.v[1]-=720*dt;m.position.x+=u.v[0]*dt;m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt;m.rotation.x+=dt*6;m.rotation.y+=dt*4}}
- function mkAct(o){const a={o,g:new Group(),t:o.t};S.add(a.g);if(o.rm){a.mech=mkMech(o);return a}
+ /* Wind Cutter, planet 2 sub-boss: the fight's own layers (body, four wings). Sleeps under the clouds, comes up with folded wings, throws them open and hovers.
+    Beaten: the wings are gone and it lies half sunk in the cloud. Shares o.rise / o.done / the camera with the Red Machine. */
+ const WC_K=.66,WC_P=[['w0',10,13,379,291,360,232],['w1',34,294,315,369,318,325],['w2',636,12,379,292,664,232],['w3',676,293,317,370,706,325]];
+ function mkWing(o){const G=new Group(),B=new Group(),mats=[],A={wc:1,G,B,mats,gl:[],dust:[],u:0,w:0,ws:[]};S.add(G);G.add(B);B.rotation.x=-.32;const k=WC_K,art='art/foes/wind_cutter/';
+  const part=(n,x,y,w,h,px,py,z)=>{const g=new Group(),m=new Mesh(new PlaneGeometry(w*k,h*k),actorMat(.62));m.material.map=tex(art+n+'.webp',()=>{m.material.needsUpdate=true});m.material.normalMap=nmFromImg(art+n+'.webp');
+   m.position.set((x+w/2-px)*k,(py-y-h/2)*k,0);g.position.set((px-512)*k,(640-py)*k,z);g.userData={x:g.position.x,y:g.position.y};g.add(m);B.add(g);mats.push(m.material);return g};
+  WC_P.forEach((p,i)=>A.ws.push(part(...p,i&1?-10:-6)));A.body=part('body',260,40,504,600,512,640,0);
+  /* its lower half fades into cloud: soft puffs in front of the hips */
+  A.mist=[0,1,2,3,4].map(i=>{const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0,color:i&1?'#a9cccd':'#d3e8e7'}));m.renderOrder=4;m.userData={i};S.add(m);return m});
+  /* own light: chest gem, eyes, shoulder lamps, one in each wing root (soft sprites) */
+  for(const [x,y,s,c,wi] of [[515,351,210,'#2fe0a0',-1],[515,351,80,'#b8ffd8',-1],[515,190,44,'#9dffc8',-1],[418,294,60,'#4dffb0',-1],[616,294,60,'#4dffb0',-1],[306,186,90,'#4dffb0',0],[226,376,80,'#4dffb0',1],[718,186,90,'#4dffb0',2],[798,376,80,'#4dffb0',3]]){const m=glow(c,s),g=wi<0?B:A.ws[wi];
+   m.position.set((x-512)*k-(wi<0?0:g.userData.x),(640-y)*k-(wi<0?0:g.userData.y),12);m.userData={s,wi};g.add(m);A.gl.push(m)}
+  /* the clouds turn round it: two flat spiral sheets, soft edges */
+  const sp=canvasTex(512,512,g=>{g.translate(256,256);for(let a=0;a<3;a++)for(let i=0;i<150;i++){const t=i/150,an=a*2.094+t*4.4,r=46+t*200,s=16+t*36,al=Math.sin(Math.PI*Math.min(1,t*1.02))*.075,q=g.createRadialGradient(Math.cos(an)*r,Math.sin(an)*r,0,Math.cos(an)*r,Math.sin(an)*r,s);q.addColorStop(0,`rgba(226,250,246,${al})`);q.addColorStop(1,'rgba(190,232,230,0)');g.fillStyle=q;g.fillRect(-256,-256,512,512)}});
+  A.sw=[0,1].map(i=>{const m=new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map:sp,transparent:true,depthWrite:false,opacity:0,side:DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=1+i;S.add(m);return m});
+  if(!low)for(let i=0;i<(phone?14:26);i++){const m=new Sprite(new SpriteMaterial({map:smokeT,transparent:true,depthWrite:false,opacity:0,color:i%3?'#cfe6e6':'#8fb9bb'}));m.visible=false;m.userData={l:1,mx:1};S.add(m);A.dust.push(m)}
+  return A}
+ function stepWing(A,o,H,dt){const X=wx(o.x),Z=wz(o.y),r=clamp01(o.rise||0),dead=!!o.done;
+  const up=dead?1:rmBack((r-.2)/.46),open=dead?1:rmBack((r-.6)/.2),flex=dead?0:Math.sin(Math.PI*clamp01((r-.6)/.36));A.w+=((dead?1:0)-A.w)*(A.u?Math.min(1,dt*3):1);A.u=1;const w=A.w,bob=Math.sin(T*1.3)*9*r*(1-w),flap=Math.sin(T*1.9)*.055*r*(1-w);
+  A.G.visible=dead||r>.02;A.G.position.set(X+(r>.02&&r<.6?Math.sin(T*60)*2.5:0),-22+bob,Z);A.B.position.y=-(1-up)*430-w*150;A.B.rotation.z=w*.3+Math.sin(T*.8)*.012*(1-w);
+  A.ws.forEach((g,i)=>{const s=i<2?1:-1,lo=i&1,f=1-open;g.rotation.z=s*((lo?.28:1.15)*f-flex*(lo?-.12:.2)+flap*(lo?-.8:1)+w*(lo?.5:1.5));g.scale.setScalar(1);g.position.set(g.userData.x+s*w*(lo?34:20),g.userData.y-w*(lo?30:70),g.position.z);g.visible=!dead||i===1||i===2});
+  const c=1-w*.6;A.mats.forEach(m=>m.color.setScalar(c));const tw=T*.42%4|0,p=.8+.2*Math.sin(T*2.4);
+  A.gl.forEach(m=>{const u=m.userData,ch=u.wi>=0&&u.wi===tw?Math.sin(Math.PI*(T*.42%1)):0,q=dead?Math.max(0,Math.sin(T*7)*Math.sin(T*2.3))*.22:(.25+.75*r)*(u.wi<0?p:.35+.65*ch);m.material.opacity=q;m.scale.setScalar(u.s*(1+flex*.6+ch*.35))});
+  A.sw.forEach((m,i)=>{const k=dead?.35:.35+.65*clamp01(r*4);m.position.set(X,(i?14:-34)+Math.sin(T+i)*3,Z+(i?30:0));m.rotation.z=-T*(i?.75:.45)*(r>.02&&r<.9?2.2:1);m.scale.set((i?560:820)*(.8+.2*k+flex*.35),(i?420:620)*(.8+.2*k+flex*.35),1);m.material.opacity=k*(i?.75:.9)});
+  A.mist.forEach(m=>{const i=m.userData.i,q=dead?.8:clamp01((r-.12)*4);m.position.set(X+(i-2)*62+Math.sin(T*.5+i*2)*16,22+Math.sin(T*.7+i*1.7)*8+(i&1?14:0),Z+34);m.scale.set(210+(i&1)*50,120+(i&1)*30,1);m.material.rotation=Math.sin(T*.2+i)*.3;m.material.opacity=q*(i===0||i===4?.42:.72)});
+  A.acc=(A.acc||0)+dt*(r>.03&&r<.86?34:dead?3:r>=1?2:0);while(A.acc>=1){A.acc--;const m=A.dust.find(q=>q.userData.l>=q.userData.mx);if(!m)break;const g=r<1&&!dead,a=Math.random()*6.28,u=m.userData;u.l=0;u.mx=g?1+Math.random()*.7:2.4;
+   if(dead){m.position.set(X+(Math.random()-.5)*80,150,Z);u.v=[14,55,0];u.g=100}else{const R=g?170+Math.random()*90:230;m.position.set(X+Math.cos(a)*R,-10+Math.random()*30,Z+Math.sin(a)*R*.6);const v=g?210:70;u.v=[-Math.sin(a)*v+Math.cos(a)*(r>.6&&g?240:20),g?60+Math.random()*70:16,Math.cos(a)*v*.6];u.g=g?190:120}}
+  for(const m of A.dust){const u=m.userData;if(u.l>=u.mx){m.visible=false;continue}u.l+=dt;const q=clamp01(u.l/u.mx);m.visible=true;m.position.x+=u.v[0]*dt*(1-q);m.position.y+=u.v[1]*dt;m.position.z+=u.v[2]*dt*(1-q);m.scale.setScalar(u.g*(.5+q*1.3));m.material.opacity=.42*(1-q)*Math.min(1,q*6)}}
+ function mkAct(o){const a={o,g:new Group(),t:o.t};S.add(a.g);if(o.rm){a.mech=WW?mkWing(o):mkMech(o);return a}
   if(['fight','elite','gate'].includes(o.t)){const m=new Mesh(new PlaneGeometry(1,1),actorMat());m.castShadow=true;a.m=m;a.g.add(m);a.blob=blob(o.t==='elite'?170:130);
    a.w=o.t==='elite'?195:155;a.mi=0}
   if(o.t==='bub'){const s=new Group(),b=new Mesh(bubGeo,new ShaderMaterial({uniforms:{uA:{value:1}},vertexShader:BUB_V,fragmentShader:BUB_F,transparent:true,depthWrite:false}));s.add(b);
@@ -544,7 +572,7 @@ export function mount(host,O){
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
   if(STV&&ready>=1&&(hlgData||WW)){bakeLights(st);stepStars(st,H,hy,dt);castLight(hero.sh||(hero.sh={m:hero.m,w:150,hh:150}),H,H,0,true,dt)}
   /* actors */const seenIds={};
-  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){stepMech(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
+  for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){(a.mech.wc?stepWing:stepMech)(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
    if(STV&&a.m&&(hlgData||WW))castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
@@ -558,7 +586,7 @@ export function mount(host,O){
    if(o.t==='chest'&&a.mdl){a.mdl.visible=!o.done&&vis;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.visible=a.mdl.visible}
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}
-   if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+(st.objs.some(q=>q.rm)?330:150)+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock;/* the giant stands in front of the gate: no badge over it */a.g.visible=vis&&!st.objs.some(q=>q.rm&&!q.done)}}
+   if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+(!WW&&st.objs.some(q=>q.rm)?330:150)+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock;/* the giant stands in front of the gate: no badge over it */a.g.visible=vis&&(!!WW||!st.objs.some(q=>q.rm&&!q.done))}}
   if(WW){hero.blob.visible=WW.land(H.x,H.y);for(const id in act){const a=act[id];if(a.blob&&a.blob.visible&&!WW.land(a.o.x,a.o.y))a.blob.visible=false}}/* no shadow lies on open sky */
   for(const id in act)if(!seenIds[id])act[id].g.visible=false;
   /* walls */walls.forEach((w,i)=>{const open=st.walls&&st.walls[i]&&st.walls[i].open;w.op+=((open?1:0)-w.op)*Math.min(1,dt*1.5);w.m.material.uniforms.uOpen.value=w.op;w.m.visible=w.op<.98;
@@ -571,7 +599,7 @@ export function mount(host,O){
   /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?Math.max(380,Math.min(WS[0]*.42,CAM.dist*Math.tan(FOV*Math.PI/360)*cam.aspect*.78)):210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   /* the giant (Red Machine): lift the view a little when near it; during its rise the camera leaves No.37 and backs off until the whole robot fits */
-  const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):WW&&O.fortress?Math.max(0,1-Math.hypot(H.x-O.fortress[0],H.y-O.fortress[1])/820)*.8:0;/* Zephyra: the view lifts to show the whole windmill */let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech&&mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}
+  const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=Math.max(mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):0,WW&&O.fortress?Math.max(0,1-Math.hypot(H.x-O.fortress[0],H.y-O.fortress[1])/820)*.8:0);/* Zephyra: the view lifts to show the whole windmill */let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech&&mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}
   const k=Math.min(1,dt*5);const pvx=(tx-CAM.fx);CAM.fx+=(gx-CAM.fx)*k;CAM.fz+=(gz-CAM.fz)*k;CAM.vx+=((dt>0?pvx/Math.max(dt,.016):0)-CAM.vx)*Math.min(1,dt*3);
   CAM.yaw+=(Math.max(-.16,Math.min(.16,-CAM.vx*.0009))-CAM.yaw)*Math.min(1,dt*2.5);
   const fovT=FOV+(H.dash?5:0);cam.fov+=(fovT-cam.fov)*Math.min(1,dt*6);
