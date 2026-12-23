@@ -1118,7 +1118,7 @@ Object.assign(window.I18N.en,{
 "OVERHEAT! ดาบล็อก 1.4 วิ":"OVERHEAT! Blade locked 1.4s",
 "กฎ: ปล่อยดาวไม่ได้ ใช้ฟันประชิด":"Rule: No Release—use Melee!",
 "ขอบทอง ×2":"Gold window ×2",
-"ผ่านดาวราศี {n} ดวง · คริ ×{m}":"{n} Zodiac stars · CRIT ×{m}",
+"วาดทาง +2 วิ":"Path +2s",
 "SUPERNOVA ฟื้น +1":"SUPERNOVA Heal +1",
 "รุ่งอรุณ":"Dawn",
 "จุด":"Point",
@@ -1172,7 +1172,7 @@ Object.assign(window.I18N.en,{
 "เมาส์ = ขยับ":"Mouse = Move",
 "ปัดนิ้วขึ้นก็ได้":"Or swipe up",
 "คืน":"Recover",
-"วาดทางดาว · ผ่านราศี {n}/9":"Star Path · Zodiac {n}/9",
+"วาดทางดาวได้นานขึ้น 2 วิ":"Star Path lasts 2s longer",
 "แรงดึงดาว ×{n} กระสุนเลี้ยวเข้าหาตัว":"Star Gravity ×{n}: shots curve in",
 "ARIES (ราศีเมษ)":"ARIES",
 "ครบ! ปล่อย = SUPERNOVA":"FULL! Release = SUPERNOVA",
@@ -1252,8 +1252,6 @@ Object.assign(window.I18N.en,{
 "คลิกซ้ายตอนกระสุนใกล้ตัว = เก็บดาว":"Left-click near bullets = Catch stars",
 "ลากนิ้วขวา = วาดทางให้ดาววิ่ง":"Drag right side = Draw Star Path",
 "คลิกขวาค้างแล้วลาก = วาดทางดาว (R = ยิงตรง)":"Hold RMB & drag = Star Path (R = direct)",
-"ลากนิ้วขวาอ้อมไปหลังศัตรู ผ่านดาวราศี = คริ":"Drag right behind foe through Zodiac = CRIT",
-"คลิกขวาค้าง ลากอ้อมโล่ ผ่านดาวราศี = คริ":"Hold RMB around shield via Zodiac = CRIT",
 "เจอหัวหน้าศัตรู!":"Elite Enemy!",
 "เจอศัตรู!":"Enemy Sighted!",
 "กดปุ่ม ฟัน ตอนกระสุนใกล้ตัว ได้ดาวนะ!":"Tap Slash near bullets to catch stars!",
@@ -1277,7 +1275,7 @@ Object.assign(window.I18N.en,{
 "หัวหน้า · โกลิอัท":"Elite · Goliath",
 "<b>ภัยใหม่: โล่หน้า</b> ดาวที่ยิงตรงจะโดนกัน<br><b>ทักษะใหม่: วาดทางดาว</b> ":"<b>New Threat: Front Shield</b> Direct stars are blocked<br><b>New Skill: Star Path</b> ",
 "คลิกขวาค้างแล้วลาก":"Hold RMB and drag",
-" = เวลาช้าลง วาดเส้นอ้อมไปหลังศัตรู<br>ลากผ่านดาวราศีรอบตัวศัตรู = คริติคอล":" = slow time, curve behind enemy<br>Pass through Zodiac stars around foe = CRIT",
+" = เวลาช้าลง วาดเส้นอ้อมไปหลังศัตรู":" = slow time, curve behind enemy",
 "⬢ SCARLET (บอส)":"⬢ SCARLET (Boss)",
 "บอส · สการ์เล็ต ผู้ถูกเพลิงกลืน":"Boss · Scarlet the Flamebound",
 "<b>ภัยใหม่: ลูกม่วงกินดาว</b> ปัดป้องไม่ได้ โดนแล้วดาวหายหมด ปล่อยดาวก่อนโดน<br>เลือดบอสต่ำกว่าครึ่ง = <b>PHASE 2</b> ยิงถี่ขึ้น ฟันบ่อยขึ้น<br>ใช้ทุกอย่างที่เรียนมา!":"<b>New Threat: Star Eater</b> Unparryable—drains all stars, release first<br>Boss below 50% HP = <b>PHASE 2</b> faster fire & lunges<br>Use everything you learned!",
@@ -1434,7 +1432,6 @@ Object.assign(window.I18N.en,{
 "ไม่โดน 8 วิ = ดาวเป็นทองหมด":"No hit 8s = all stars turn Gold",
 "ไม่โดน 6 วิ = ดาวเป็นทองหมด":"No hit 6s = all stars turn Gold",
 "วาดทางดาวได้ 3.5 วิ":"Star Path lasts 3.5s",
-"วาดทางดาวได้ 3.5 วิ · ราศีคริ +15%":"Star Path 3.5s · Zodiac Crit +15%",
 "ปล่อย ★7+ ฟื้น 1 ช่อง (พัก 15 วิ)":"Release ★7+ heals 1 HP (15s CD)",
 "ปล่อย ★7+ ฟื้น 1 ช่อง (พัก 10 วิ)":"Release ★7+ heals 1 HP (10s CD)",
 "PERFECT 4 ครั้ง ฟื้น 1 ช่อง":"4 PERFECTs heal 1 HP",
@@ -1918,7 +1915,7 @@ Object.assign(window.I18N.en,{
 "ไม่โดนตี 8 วิ = ดาวที่ถือเป็นดาวทองทั้งหมด":"No hits for 8s = all held stars turn Gold",
 "เหลือ 6 วิ":"6s instead",
 "วาดทางดาวได้นาน 3.5 วิ (ปกติ 2.2)":"Star Path lasts 3.5s (normally 2.2)",
-"ผ่านดาวราศี คริ +15% ต่อดวง (ปกติ 10%)":"Zodiac Stars give +15% Crit each (normally 10%)",
+"นานขึ้น 2 วิ":"2s longer",
 "ปล่อยดาว 7 ดวงขึ้นไป ฟื้น 1 ช่อง (พัก 15 วิ)":"Release 7+ stars: heal 1 HP (15s CD)",
 "พัก 10 วิ":"10s CD",
 "PERFECT ครบ 4 ครั้ง ฟื้น 1 ช่อง":"4 PERFECTs heal 1 HP",
@@ -2088,7 +2085,7 @@ Object.assign(window.I18N.en,{"ไฟต์โหลดไม่ขึ้น": "
 /* one-cut duels + planet rival (js/duel.js) */
 Object.assign(window.I18N.en,{"คู่ปรับประจำดาว": "Planet rival", "คู่ปรับประจำ{p}": "Rival of {p}", "คู่ปรับ": "RIVAL", "แพ้ไม่เป็น จดทุกท่าลงสมุด": "Can't lose. Writes every move down", "นัดที่": "Match", "No.37 ชนะ": "No.37 won", "แพ้": "lost", "สมุดจดท่า No.37": "No.37 move notes", "จำได้แล้ว!": "SEEN IT!", "(ออกสอบแน่นอน)": "(will be on the test)", "แก้: ก้มหลบ!": "Fix: duck!", "แก้: กางร่ม!": "Fix: umbrella!", "แก้: เรียกเพื่อน!": "Fix: call friends!", "ข้าไม่เคยแพ้! ...ที่แพ้ไม่ได้จด!": "I never lose! ...Losses aren't written down!", "วันนี้จดด้วยนะครับ": "Write this one down", "เจ้าตายไปแล้วไม่ใช่เรอะ!?": "Didn't you die already!?", "ร่างใหม่ครับ": "New body", "มาให้ชนะอีกแล้วรึ!?": "Back to lose again!?", "ร่างนี้ซ้อมมาครับ": "This body practiced", "เดี๋ยว! ขอจดก่อน ท่าเมื่อกี้ชื่ออะไรนะ!?": "Wait! Let me write that down. What was it called!?", "ทะลุร่างครับ สะกดให้ไหม": "Shall I spell it?", "ผ่าฟ้าครับ มี ผ.ผึ้ง": "Sky, as in sky", "เงารุมครับ เขียนแยกกัน": "Two words", "หน้า 37! ข้าอ่านมาแล้ว!": "Page 37! I read that one!", "ท่าซ้ำ! ข้าซ้อมมาทั้งคืน!": "Same move! I trained all night!", "มันจำได้ 1 ท่า เลือกท่าอื่น!": "It knows 1 move. Pick another!", "คราวหน้ามันกันท่านี้ได้ เปลี่ยนท่านะ!": "Next time it blocks this move. Use another!", "ดาบเดียว!": "ONE CUT!", "ดาบเดียวจบ!": "DONE IN ONE!", "ห๊ะ จบแล้วเหรอ!?": "Huh, that's it!?", "ยังไม่ทันแนะนำตัวเลย!": "I didn't even say my name!", "ขอเริ่มใหม่ได้ไหม!?": "Can we start over!?", "เมื่อกี้ซ้อมนะ ซ้อม!": "That was practice! Practice!", "ใครกดข้ามบทข้า!?": "Who skipped my lines!?", "รีบครับ": "In a hurry", "คิวต่อไปครับ": "Next, please", "จบแล้วครับ": "All done", "ข้าวเย็นหมดแล้ว": "Dinner's getting cold", "ไว้คุยกันครับ": "Let's talk later", "ดาบเดียวก็พอ!": "One cut is enough!", "เร็วกว่าเน็ตบ้านเจ้า!": "Faster than your Wi-Fi!", "ข้า": "me", "ติดป้าย = คู่ปรับประจำดาว! {k} เพื่อดวล": "That sign = planet rival! {k} to duel", "คู่ปรับเก่า! {k} ดวลเลย แต่อย่าใช้ท่าเดิมนะคะ": "Our old rival! {k} to duel, but not with the same move!"});
 /* 23 Dec 2026: star button (phones: tap = fire, drag out = draw the star path) */
-Object.assign(window.I18N.en,{"ปุ่ม ฟัน = เก็บดาว · ปุ่มดาว = ยิง (ลาก = วาดทาง)\nกด ฟัน ตอนวงทอง = ปัดป้อง":"Slash = Catch stars · Star button = Fire (drag = draw a path)\nSlash on gold ring = Parry","ปุ่มดาว":"Star button","ปุ่มดาว: แตะ = ยิง · ลากออก = วาดทาง":"Star button: tap = fire · drag out = draw a path","ยังไม่มีดาว":"No stars yet","ลากจากปุ่มดาว":"Drag from star button","ลากจากปุ่มดาว = วาดทางดาวอ้อมไปด้านหลัง":"Drag from star button = Star Path behind","ลากจากปุ่มดาว = วาดทางให้ดาววิ่ง":"Drag from star button = Draw Star Path","ลากจากปุ่มดาว ผ่านหมัดกับปืนในเส้นเดียว!":"Drag from the star button: fists and cannons in one line!","ลากจากปุ่มดาว อ้อมโล่ ผ่านปีก!":"Drag from the star button: around the shield, through the wings!","ลากจากปุ่มดาวอ้อมโล่!":"Drag from star button past the shield!","ลากจากปุ่มดาวอ้อมไปหลังศัตรู ผ่านดาวราศี = คริ":"Drag from star button behind foe through Zodiac = CRIT","ลากวาด":"Drag","วาดทาง +1.3 วิ":"Path +1.3s","วาดทางดาวได้นานขึ้น 1.3 วิ":"Star Path lasts 1.3s longer","แตะปุ่มดาว":"Tap star button","แตะปุ่มดาว = ยิง · ลากออก = วาดทาง":"Tap star button = fire · drag out = draw"});
+Object.assign(window.I18N.en,{"ปุ่ม ฟัน = เก็บดาว · ปุ่มดาว = ยิง (ลาก = วาดทาง)\nกด ฟัน ตอนวงทอง = ปัดป้อง":"Slash = Catch stars · Star button = Fire (drag = draw a path)\nSlash on gold ring = Parry","ปุ่มดาว":"Star button","ปุ่มดาว: แตะ = ยิง · ลากออก = วาดทาง":"Star button: tap = fire · drag out = draw a path","ยังไม่มีดาว":"No stars yet","ลากจากปุ่มดาว":"Drag from star button","ลากจากปุ่มดาว = วาดทางดาวอ้อมไปด้านหลัง":"Drag from star button = Star Path behind","ลากจากปุ่มดาว = วาดทางให้ดาววิ่ง":"Drag from star button = Draw Star Path","ลากจากปุ่มดาว ผ่านหมัดกับปืนในเส้นเดียว!":"Drag from the star button: fists and cannons in one line!","ลากจากปุ่มดาว อ้อมโล่ ผ่านปีก!":"Drag from the star button: around the shield, through the wings!","ลากจากปุ่มดาวอ้อมโล่!":"Drag from star button past the shield!","ลากวาด":"Drag","วาดทาง +1.3 วิ":"Path +1.3s","วาดทางดาวได้นานขึ้น 1.3 วิ":"Star Path lasts 1.3s longer","แตะปุ่มดาว":"Tap star button","แตะปุ่มดาว = ยิง · ลากออก = วาดทาง":"Tap star button = fire · drag out = draw"});
 
 /* 23 Dec 2026: Starlight Warp (js/src/39l-warp.js, js/warp.js) & space voyage (proto/star-hoard/voyage.js) */
 Object.assign(window.I18N.en,{
