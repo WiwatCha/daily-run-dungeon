@@ -102,7 +102,6 @@
 .ex-md.t-boss{background:var(--coral) 50% 22%/cover no-repeat;width:30px;height:30px;margin:-15px;z-index:3}.ex-md.t-core{background:#d98cff}.ex-md.t-rift{background:#4fb6ff}.ex-md.t-rest{background:var(--hp)}.ex-md.t-crew,.ex-md.t-chest{background:var(--gold)}.ex-md.t-elite{background:#b05cff}
 .ex-md.me{background:var(--cream);width:16px;height:16px;margin:-8px;z-index:3;box-shadow:0 0 0 3px rgba(255,243,214,.4)}.ex-md.done,.ex-md.fog{display:none}
 .ex-keys{font:600 18px var(--k-ui,Kanit);opacity:.85;display:flex;flex-wrap:wrap;gap:8px 14px}.ex-keys kbd,.ex-gobtn kbd{font:700 15px var(--k-tech,'Chakra Petch');background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:7px;padding:0 7px;margin-right:4px}
-.ex-quit{margin-top:auto;align-self:flex-end;font:600 18px var(--k-ui,Kanit);color:var(--cream);opacity:.8;background:transparent;border:3px solid rgba(255,243,214,.35);border-radius:10px;padding:6px 14px;cursor:pointer}
 .ex-card{transform:rotate(1.5deg);background:#3a1018;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .ex-card.t-core{background:#2c1240}.ex-card.t-rift{background:#132a4a}.ex-card.t-rest,.ex-card.t-chest,.ex-card.t-crew{background:#1d2e22}
 .ex-card .top{display:flex;gap:14px;align-items:center}
@@ -125,7 +124,6 @@
  .ex-ptop{display:grid;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9;padding:7px 10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pl o2 q" "hp hp hp" "gl gl gl";gap:5px 8px;align-items:center;border-width:3px!important;box-shadow:4px 4px 0 var(--ink)!important}
  .ex-ptop .ex-pl{grid-area:pl;font-size:18px;padding:0 8px 2px;border-width:3px;box-shadow:3px 3px 0 var(--ink)}
  .ex-po2{grid-area:o2;display:flex;align-items:center;gap:6px;font:800 17px var(--k-ui,Kanit);color:var(--o2);white-space:nowrap}.ex-po2 .ex-bar{flex:1;height:16px;border-width:3px}
- .ex-pq{grid-area:q;font:700 15px var(--k-ui,Kanit);color:var(--cream);background:transparent;border:2px solid rgba(255,243,214,.4);border-radius:8px;padding:0 7px}
  .ex-phb{grid-area:hp;display:flex;align-items:center;gap:6px;font:800 15px var(--k-ui,Kanit);color:var(--hp);white-space:nowrap}
  .ex-phb .ex-pips{gap:2px}.ex-phb .ex-pips i{width:9px;height:15px;border-width:2px}
  .ex-phb .pu{margin-left:auto;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:7px;padding:0 6px;font-size:14px}
@@ -156,7 +154,7 @@
  .ex-me{--hw:236px}
 }
 /* phone landscape: wings too narrow, keep the PC layout but tighter */
-@media (min-aspect-ratio:21/20) and (max-height:500px){.exv{grid-template-columns:minmax(0,1fr) 50vw minmax(0,1fr)}.ex-wing{gap:6px;padding:8px}.ex-pl small,.ex-h,.ex-goal,.ex-keys,.ex-quit{display:none}.ex-pl{font-size:18px;padding:2px 8px}
+@media (min-aspect-ratio:21/20) and (max-height:500px){.exv{grid-template-columns:minmax(0,1fr) 50vw minmax(0,1fr)}.ex-wing{gap:6px;padding:8px}.ex-pl small,.ex-h,.ex-goal,.ex-keys{display:none}.ex-pl{font-size:18px;padding:2px 8px}
  .ex-stat{padding:6px 8px;gap:4px}.ex-o2l b{font-size:18px}.ex-o2l small{display:none}.ex-bar{height:14px;border-width:3px}.ex-hpr{font-size:14px}.ex-pips i{width:8px;height:14px;border-width:2px}.ex-pur .n{font-size:20px}.ex-pur b{font-size:14px}.ex-crew img{width:24px;height:24px}
  .ex-nova img{width:40px;height:40px}.ex-nova p{font-size:12px;padding:4px 8px;border-width:3px}.ex-mini{width:90px}.ex-near:not(:empty)~.ex-mini{display:none}
  .ex-card{padding:6px 8px;gap:4px}.ex-card .top img{width:48px;height:48px}.ex-card b{font-size:16px}.ex-card .scene,.ex-card .tag{display:none}.ex-card>small{font-size:12px}.ex-gobtn{font-size:16px;padding:4px 8px}.ex-gobtn kbd{display:none}}
@@ -380,3 +378,85 @@
 .rvs b{display:block;font-weight:800}.rvs i{display:block;font:600 17px/1.1 var(--k-ui,Kanit);font-style:normal}
 .ex3-rv{position:absolute;left:0;top:0}.ex3-rv .rvs{left:26px;top:-20px;font-size:clamp(17px,1.5vw,27px);border-width:3px;box-shadow:4px 4px 0 #8c2a44}.ex3-rv .rvs i{font-size:clamp(12px,1vw,17px)}
 @media (max-aspect-ratio:21/20){.ex-o .rvs{scale:1.45;transform-origin:0 100%}}
+
+/* ---------------- pause (39z-explore-pause.js, TUM 23 Dec). Button in the HUD + style-B menu, same look as the pause menu in the fight ---------------- */
+.ex-pzb{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto;align-self:stretch;min-height:52px;padding:6px 14px;border:4px solid var(--ink,#120a10);border-radius:12px;background:var(--cream,#fff4dc);color:#141022;box-shadow:5px 5px 0 #3d4a8f;font:700 22px var(--k-ui,Kanit);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ex-pzb svg{width:24px;height:24px;flex:none}.ex-pzb kbd{font:700 15px var(--k-tech,'Chakra Petch');background:#141022;color:#fff;border-radius:6px;padding:2px 8px}
+.ex-pzb:hover,.ex-pzb:focus-visible{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #3d4a8f;outline:none}.ex-pzb:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #3d4a8f}
+.ex-wing .ex-pzb{order:-1;margin:0}/* first in the right wing: with the "ahead" card open the bottom of the wing is cut off on short screens */
+.ex-ptop .ex-pzb{grid-area:q;margin:0;min-height:44px;width:48px;padding:0;border-width:3px;border-radius:10px;box-shadow:3px 3px 0 #3d4a8f}.ex-ptop .ex-pzb span,.ex-ptop .ex-pzb kbd{display:none}
+.exv.pz *,.exv.pz *::before,.exv.pz *::after{animation-play-state:paused!important}
+/* HP bars share the row they have: 17 of them ran over the number (TUM's screenshot) */
+.ex-hpr .ex-pips{flex:1;min-width:0}.ex-hpr .ex-pips i{flex:0 1 18px;min-width:0}
+.ex-hpr:has(.ex-pips i:nth-child(9)){flex-wrap:wrap;gap:4px 10px}.ex-hpr .ex-pips:has(i:nth-child(9)){flex:1 0 100%;gap:2px}.ex-hpr .ex-pips:has(i:nth-child(9)) i{border-width:2px;height:20px}
+.expz{position:fixed;inset:0;z-index:60;display:flex;justify-content:flex-end;background:rgba(5,2,8,.66);font-family:var(--k-ui,Kanit),sans-serif;color:#fff}
+.expz .in{box-sizing:border-box;width:clamp(360px,25vw,560px);height:100%;overflow:hidden auto;padding:22px 28px 26px 24px;background:linear-gradient(180deg,#2d1846,#1f1036);border-left:4px solid #0b0716;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin;scrollbar-color:#6b4fa0 transparent}
+.expz .in>*{flex:none}
+.expz h2{margin:0;font:800 50px/1.1 var(--k-ui,Kanit);text-shadow:3px 3px 0 #0b0716,4px 5px 0 #3d4a8f}.expz h3{margin:6px 0 -4px;font:800 24px var(--k-ui,Kanit);text-shadow:2px 2px 0 #0b0716}
+.expz .me{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:center;padding:10px;background:linear-gradient(165deg,#28306a,#1b2150);border:4px solid #0b0716;border-radius:14px;box-shadow:7px 7px 0 #3d4a8f;transform:rotate(-.8deg)}
+.expz .im{display:block;height:150px;border:3px solid #0b0716;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#1a2a4a,#0c1428)}.expz .im img{display:block;width:100%;margin-top:-4%}
+.expz .me b{display:block;font:700 26px/1 var(--k-tech,'Chakra Petch')}.expz .me strong{display:block;font:700 42px/1.15 var(--k-tech,'Chakra Petch');color:#2cf5ac}.expz .me strong i{font-style:normal;font-size:.6em;color:#c7cdf2}.expz .me strong.lo{color:#ff3858}
+.expz .me small{font:600 17px var(--k-ui,Kanit);color:#c7cdf2}.expz .pp{display:flex;gap:4px;margin:2px 0 6px}.expz .pp i{flex:0 1 16px;height:22px;box-sizing:border-box;border:2px solid #0b0716;border-radius:4px;background:#2b3058}.expz .pp i.on{background:linear-gradient(#7dffd4,#2cf5ac)}.expz .pp.lo i.on{background:linear-gradient(#ff8a9c,#ff3858)}
+.expz .b{box-sizing:border-box;min-height:54px;padding:6px 12px;border:4px solid #0b0716;border-radius:12px;background:#fff4dc;color:#141022;font:700 20px/1.2 var(--k-ui,Kanit);box-shadow:6px 6px 0 #3d4a8f;cursor:pointer;touch-action:manipulation;transition:transform 65ms cubic-bezier(.2,.9,.25,1)}
+.expz .b small{display:block;font:500 15px/1.2 var(--k-ui,Kanit);color:#4a4460}.expz .b kbd{margin-left:10px;padding:3px 8px;border-radius:6px;background:#141022;color:#fff;font:700 15px var(--k-tech,'Chakra Petch');vertical-align:middle}
+.expz .b:hover,.expz .b:focus-visible{transform:translate(-2px,-3px);outline:none}.expz .b:focus-visible{outline:3px solid #fff;outline-offset:2px}.expz .b:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #3d4a8f}
+.expz .main{min-height:76px;font-size:34px;font-weight:800;background:linear-gradient(180deg,#ffc04f,#ffae2b 55%,#f59a14);box-shadow:7px 7px 0 #9a5a10}
+.expz .warn{color:#d4123a}.expz .warn.ask{background:#ff3858;color:#fff;box-shadow:6px 6px 0 #8c2a44}
+.expz .rw{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.expz .cr{padding:12px 16px;background:#fff4dc;border:4px solid #0b0716;border-radius:14px;box-shadow:6px 6px 0 #3d4a8f;color:#141022;font:600 18px/1.35 var(--k-ui,Kanit)}.expz .cr>b{color:#a3122f}
+.expz ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.expz li{display:grid;grid-template-columns:max-content 1fr;gap:12px;align-items:center}.expz li b{padding:2px 10px;border-radius:6px;background:#141022;color:#fff;font:700 15px var(--k-tech,'Chakra Petch'),var(--k-ui,Kanit)}
+@media (min-aspect-ratio:21/20) and (max-height:500px){.ex-wing .ex-pzb{min-height:44px;font-size:16px;padding:2px 8px;border-width:3px;gap:6px}.ex-wing .ex-pzb kbd{display:none}
+ .expz .in{width:max(330px,46vw);padding:12px calc(18px + env(safe-area-inset-right,0px)) 16px 14px;gap:10px}.expz h2{font-size:28px}.expz .im{height:84px}.expz .main{min-height:54px;font-size:24px}.expz .b:not(.main){min-height:46px;font-size:16px}.expz .b small{font-size:13px}.expz .me strong{font-size:28px}}
+@media (max-aspect-ratio:21/20){.expz{align-items:center;justify-content:center}.expz .in{width:min(94vw,440px);height:auto;max-height:calc(100% - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:14px 20px 20px 16px;border:4px solid #0b0716;border-radius:18px;gap:12px}
+ .expz h2{font-size:36px}.expz .im{height:112px}.expz .main{min-height:62px;font-size:28px}.expz .b:not(.main){font-size:17px;min-height:48px}.expz .cr{font-size:16px}.expz h3{font-size:20px}}
+.ex-mk{display:contents}.ex-seals,.ex-k1{display:none}
+/* ---------------- PC: wide map + one slim column on the right (TUM 23 Dec: "UI too big, the map feels cramped" -> column on the right, minimal) ----------------
+   Only on maps bigger than the screen (W.ms > 1). --u = 1 px of a 1576x838 window. No boxes inside the column: big number + bar, everything else small.
+   The rest (controls, second goal, O₂ rate) is in the pause menu. */
+.vcol{--u:min(100vw/1576,100vh/838);display:grid;grid-template-columns:minmax(0,1fr) calc(315*var(--u));grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0;background:linear-gradient(180deg,#1d1020,#120a16)}
+.vcol .ex-field{grid-column:1;grid-row:1/-1;border-left:0;border-right:4px solid var(--ink)}.vcol .ex-wing{display:contents}
+.vcol .ex-wing>*{grid-column:2;margin:0 calc(16*var(--u))}.vcol .ex-wing>.ex-h,.vcol .ex-pl small,.vcol .ex-o2l small,.vcol .ex-pur b{display:none}
+.vcol .ex-wing .ex-pl{grid-row:1;align-self:center;justify-self:start;margin-top:calc(14*var(--u));padding:0;transform:none;background:none;border:0;box-shadow:none;color:var(--cream);font-size:calc(21*var(--u))}
+.vcol .ex-wing .ex-pzb{grid-row:1;justify-self:end;margin-top:calc(14*var(--u));width:calc(44*var(--u));min-height:calc(40*var(--u));padding:0;border-width:3px;border-radius:10px;box-shadow:3px 3px 0 #3d4a8f;font-size:0;gap:0}.vcol .ex-wing .ex-pzb kbd{display:none}.vcol .ex-wing .ex-pzb svg{width:calc(22*var(--u));height:calc(22*var(--u))}
+.vcol .ex-stat{grid-row:2;margin-top:calc(16*var(--u));padding:0;gap:0;background:none;border:0;box-shadow:none}
+.vcol .ex-o2l b{font-size:calc(30*var(--u));line-height:1.1}.vcol .ex-stat .ex-bar{height:calc(16*var(--u));border-width:3px;margin-top:calc(4*var(--u))}
+.vcol .ex-hpr{flex-wrap:wrap;gap:calc(4*var(--u)) 0;margin-top:calc(12*var(--u));font-size:calc(30*var(--u));line-height:1.1}.vcol .ex-hpn{margin-left:calc(8*var(--u))}.vcol .ex-hpr .ex-pips{flex:1 0 100%;gap:3px}.vcol .ex-hpr .ex-pips i{flex:1 1 0;height:calc(16*var(--u));border-width:2px}
+.vcol .ex-pur{flex-wrap:nowrap;margin-top:calc(12*var(--u));gap:calc(4*var(--u))}.vcol .ex-pur .n{font-size:calc(22*var(--u))}.vcol .ex-pur .n:before{content:"⚡"}.vcol .ex-crew{flex:none;margin-left:auto}.vcol .ex-crew img{width:calc(32*var(--u));height:calc(32*var(--u));border-width:2px;box-shadow:0 0 0 2px var(--o2)}
+.vcol .ex-crew img:last-child{margin-right:2px}
+.vcol .ex-goal{display:none}
+.vcol .ex-seals{display:flex;grid-row:3;margin-top:calc(16*var(--u));align-items:center;gap:calc(7*var(--u));padding:calc(7*var(--u)) calc(8*var(--u));border:3px solid var(--ink);border-radius:10px;background:linear-gradient(180deg,#ffd76a,#ffae2b 60%,#f59a14);color:#1a0f02;box-shadow:4px 4px 0 #9a5a10;font:800 calc(14.5*var(--u))/1.15 var(--k-ui,Kanit)}.ex-seals span{min-width:0}.ex-seals b{flex:none;width:max-content;font-size:calc(25*var(--u));color:#7a1020;white-space:nowrap}
+.vcol .ex-mk{grid-row:4;display:grid;place-items:center;min-height:0;margin-top:calc(14*var(--u))}
+.vcol .ex-mini{width:auto;height:100%;max-height:calc(330*var(--u));max-width:100%;margin:0;transform:none;border-width:3px;box-shadow:none}.vcol .ex-keys{display:none}
+.vcol .ex-near{grid-row:5;margin-top:calc(12*var(--u))}.vcol .ex-near .ex-h,.vcol .ex-card .scene,.vcol .ex-card .tag{display:none}
+.vcol .ex-card,.vcol .ex-card[class*=t-]{transform:none;background:none;border:0;box-shadow:none;padding:0;gap:calc(5*var(--u))}.vcol .ex-card .top{gap:calc(10*var(--u))}.vcol .ex-card .top img,.vcol .ex-card .pi{width:calc(50*var(--u));height:calc(50*var(--u));border-width:3px;border-radius:10px;font-size:calc(24*var(--u))}
+.vcol .ex-card b{font-size:calc(19*var(--u));line-height:1.15}.vcol .ex-card>small{font-size:calc(15*var(--u));line-height:1.3}.vcol .ex-gobtn{font-size:calc(19*var(--u));padding:calc(4*var(--u)) 8px;border-width:3px;box-shadow:4px 4px 0 var(--ink)}
+.vcol .ex-novaw{grid-row:6;margin:calc(12*var(--u)) calc(16*var(--u)) calc(16*var(--u))}.vcol .ex-nova{gap:calc(12*var(--u))}
+.vcol .ex-nova img{width:calc(48*var(--u));height:calc(48*var(--u));border-width:3px;border-radius:10px;box-shadow:none}.vcol .ex-nova p{font-size:calc(15*var(--u));line-height:1.3;padding:calc(6*var(--u)) calc(9*var(--u));border-width:3px;border-radius:12px;box-shadow:none}
+.vcol .ex-nova p:before{left:-15px;bottom:14px;border-width:8px 12px 8px 0}.vcol .ex-nova p:after{left:-9px;bottom:16px;border-width:6px 9px 6px 0}
+/* first steps on a planet: the four controls sit where the "ahead" card comes later */
+.vcol .ex-k1{display:grid;grid-row:5;grid-template-columns:max-content 1fr;gap:calc(5*var(--u)) calc(10*var(--u));align-items:center;margin-top:calc(12*var(--u));font:600 calc(15*var(--u))/1.2 var(--k-ui,Kanit)}.ex-k1 kbd{justify-self:start;font:700 calc(13*var(--u)) var(--k-tech,'Chakra Petch');background:var(--gold);color:var(--ink);border-radius:5px;padding:1px calc(6*var(--u))}.vcol.near .ex-k1{display:none}
+
+/* Power Up orbs in the slim column: icon + name on one line, the text under them over the full width */
+.vcol .ex-orl{padding:0;gap:calc(8*var(--u));background:none;border:0;box-shadow:none;transform:none}.vcol .ex-orl p{font-size:calc(19*var(--u))}
+.vcol .ex-orl .or{display:grid;grid-template-columns:calc(28*var(--u)) 1fr;gap:calc(2*var(--u)) calc(8*var(--u));padding:calc(7*var(--u)) calc(9*var(--u))}.vcol .ex-orl .or>div{display:contents}
+.vcol .ex-orl .or svg{width:calc(28*var(--u));height:calc(28*var(--u))}.vcol .ex-orl .or b{align-self:center;font-size:calc(18*var(--u))}.vcol .ex-orl .or small{grid-column:1/-1;font-size:calc(15*var(--u));line-height:1.3}
+.vcol .ex-orr{align-self:stretch;font-size:calc(16*var(--u))}
+.vcol:has(.ex-orl) .ex-mk{visibility:hidden}.vcol .ex-orl p{text-wrap:balance}
+.vcol .ex-gobtn{font-size:calc(17*var(--u));white-space:nowrap}
+/* a line of the near card breaks between its phrases, not inside one */
+.vcol .ex-card>small span{display:inline-block}.vcol .ex-nova p{text-wrap:pretty}
+/* stars carried out of a fight (39z-starlight.js): count in the HUD + 2D look (3D maps draw their own). Only transform / opacity move */
+.ex-cs{display:flex;align-items:center;gap:8px;font:800 19px var(--k-ui,Kanit)}.ex-cs span{display:flex;gap:3px}.ex-cs i{font:400 25px/1 var(--k-ui,Kanit);color:rgba(255,243,214,.2)}
+.ex-cs i.on{background:linear-gradient(#fff6b8,#ffd466 55%,#ff9a3a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ex-stat:has(.ex-cs){gap:4px;padding-top:9px;padding-bottom:9px}/* the extra row costs no height: NOVA below keeps her place */
+.ex-ptop .ex-cs{font-size:14px;gap:6px;grid-column:1/-1}.ex-ptop .ex-cs i{font-size:17px}
+@media (min-aspect-ratio:21/20) and (max-height:500px){.ex-cs{font-size:14px;gap:6px}.ex-cs i{font-size:16px}}
+.ex-cst{position:absolute;inset:-22%;z-index:0;pointer-events:none;animation:exCst 5.2s linear infinite}@keyframes exCst{to{transform:rotate(360deg)}}
+.ex-cst u{position:absolute;inset:-55%;border-radius:50%;opacity:.4;mix-blend-mode:screen;background:radial-gradient(closest-side,rgba(255,206,120,.62),rgba(255,150,80,.3) 38%,rgba(230,90,90,.1) 68%,rgba(200,70,110,0))}
+.ex-cst.n2 u{opacity:.6}.ex-cst.n3 u{opacity:.8}
+.ex-cst i{position:absolute;left:50%;top:0;width:42%;height:42%;margin:-21%;mix-blend-mode:screen;background:radial-gradient(circle closest-side,#fff 0 9%,rgba(255,226,140,.95) 17%,rgba(255,180,80,.32) 42%,rgba(190,130,255,0)),radial-gradient(ellipse 50% 5% at 50% 50%,#fff2c0,rgba(255,190,90,.5) 50%,rgba(255,170,80,0)),radial-gradient(ellipse 5% 50% at 50% 50%,#fff2c0,rgba(255,190,90,.5) 50%,rgba(255,170,80,0));animation:exCsT 1.5s ease-in-out infinite alternate}
+@keyframes exCsT{from{transform:scale(.82);opacity:.85}to{transform:scale(1.12);opacity:1}}
+.ex-cst i:nth-of-type(2){left:93.3%;top:75%;animation-delay:-.6s}.ex-cst i:nth-of-type(3){left:6.7%;top:75%;animation-delay:-1.1s}
+.ex-cst.n2 i:nth-of-type(2){left:50%;top:100%}
+/* star row in the slim PC column: no box, same size as the Power Up row */
+.vcol .ex-stat:has(.ex-cs){padding:0;gap:0}.vcol .ex-cs{margin-top:calc(8*var(--u));gap:calc(8*var(--u));font-size:calc(19*var(--u));line-height:1.1}.vcol .ex-cs i{font-size:calc(26*var(--u))}

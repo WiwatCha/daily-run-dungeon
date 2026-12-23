@@ -1,0 +1,4 @@
+crabball_boom.webp (23 Dec 2026, crab ball prototype, ?ball=1)
+Made with koukaniFX by 852wa (github.com/852wa/koukaniFX, code Apache-2.0). The tool draws by calculation, no generative AI.
+Exported pictures: free to use, commercial use included, no credit needed (project README).
+Recipe: type boom, seed 205, palette 業火, size .34, power .5, the rest default. Frames 10-40 of 42, every 2nd, 320 px, 4 x 4 (14 used, 16 fps).

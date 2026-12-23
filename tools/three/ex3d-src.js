@@ -56,7 +56,7 @@ const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec3 uSt[3];uniform sampler2D uGl;uniform float uGlOn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
   float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
@@ -75,7 +75,13 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
    totalEmissiveRadiance+=diffuseColor.rgb*.16+mix(uLavaB,uLavaA,glow)*(.12+glow*.9)*(clamp(-nn.y,0.,1.)*.8+rim*.55)*diffuseColor.rgb*2.2;}`
   :`totalEmissiveRadiance+=mix(uLavaB,uLavaA,glow)*glow*(.18+.42*clamp(-normalize(normal).y*.5+.5,0.,1.))*${kind==='crystal'?'.55':'.75'};`}`)
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(.16,1.,seen);}`)};
+  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);
+   ${kind==='crystal'?'':`/* scene lights (TUM 23 Dec): fires, crystals, rifts... baked once into one small map, so any number of them costs one texture read. Warm light flickers, cold light breathes */
+   if(uGlOn>.5){vec3 gl=texture2D(uGl,vec2(fu.x,1.-fu.y)).rgb*.8;float wm=clamp((gl.r-gl.b)*2.,0.,1.);gl*=mix(.9+.1*sin(uT*1.3+vWp.x*.01),.88+.12*sin(uT*9.+vWp.x*.02)*sin(uT*5.3+vWp.z*.02),wm);
+    gl_FragColor.rgb+=(gl_FragColor.rgb*6.+vec3(.1,.085,.1))*gl${kind==='ground'?'*(1.-lv*.85)':'*.8'};}`}
+   float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));gl_FragColor.rgb*=mix(.16,1.,seen);
+   ${kind==='ground'?`/* each star held drags its own warm pool of light over the rock (gradient, gold middle to rose edge) */
+   {vec3 sl=vec3(0.);for(int i=0;i<3;i++){vec2 sd=(vWp.xz-uSt[i].xy)/108.;float k=uSt[i].z*exp(-dot(sd,sd));sl+=k*mix(vec3(.95,.38,.3),vec3(1.,.8,.45),k);}gl_FragColor.rgb+=(gl_FragColor.rgb*3.4+vec3(.055,.036,.02))*sl*.8*(1.-lv*.8);}`:''}}`)};
  mat.customProgramCacheKey=()=>'lava-'+kind;return mat}
 
 /* flame curtain for the zone walls (gradient fire, no solid lines) */
@@ -150,7 +156,7 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uGl:{value:null},uGlOn:{value:0},uSt:{value:[0,1,2].map(()=>new Vector3())},
   uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uMS:{value:MS},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
  const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
@@ -301,6 +307,7 @@ export function mount(host,O){
     hero.z={hi:0,ha:0,ck:'',roll:0,sq:0,bl:1,lx:null,vx:0,vy:0,sf:-1,ai:0,acc:0};
     ['fl','sl'].forEach(p=>{for(let i=0;i<8;i++){const sr='art/heroes/c37_top/'+p+i+'.webp';tex(sr);heroNm(sr)}})}
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;hero.youA=yt.userData.a;S.add(you)}
+ const STV=O.lights?mkStars():null;
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
@@ -369,7 +376,7 @@ export function mount(host,O){
  /* ---- post: tilt-shift depth of field (sharp around No.37, soft near + far = the miniature HD-2D look), bloom on lava/crystal glow, grade + vignette.
     Cheap: half-res blur (2 passes) + quarter-res bloom (3 passes) + 1 composite. Off on html.low. */
  const PP={on:!low,focus:1000,zk:1/* camera pulled back = deeper sharp band, same look on screen */,rts:[]};
- if(PP.on){const pr=R.getPixelRatio();const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
+ if(PP.on){const mk=(d,depth)=>{const t=new WebGLRenderTarget(1,1,{type:HalfFloatType});if(depth){t.depthTexture=new DepthTexture(1,1)}PP.rts.push([t,d]);return t};
   PP.main=mk(1,1);PP.h1=mk(2);PP.h2=mk(2);PP.q1=mk(4);PP.q2=mk(4);
   const oc=new OrthographicCamera(-1,1,1,-1,0,1),qs=new Scene(),quad=new Mesh(new PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);
   const VS='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -389,7 +396,7 @@ export function mount(host,O){
      gl_FragColor=vec4(c,1.);
      #include <colorspace_fragment>
     }`});
-  PP.size=(w,h)=>{for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
+  PP.size=(w,h)=>{const pr=R.getPixelRatio();for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
   const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,oc)};
   PP.render=()=>{R.setRenderTarget(PP.main);R.render(S,cam);const hw=PP.h1.width,hh=PP.h1.height,qw=PP.q1.width,qh=PP.q1.height;
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(1.6/hw,0);pass(blur,PP.h1);
@@ -401,10 +408,11 @@ export function mount(host,O){
  /* ---- camera rig ---- */
  const PVIEW=420;
  const CAM={yaw:0,vx:0,fov:cam.fov,pitch:phone?.78:.72,dist:phone?1300:1650,ui:1,as:1,fx:0,fz:0,init:0,off:0};
- let fw=1,fh=1;const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
+ let fw=1,fh=1;const PR0=R.getPixelRatio();const resize=(w,h)=>{fw=Math.max(1,w);fh=Math.max(1,h);if(O.zoom>1)R.setPixelRatio(Math.max(Math.min(1,PR0),Math.min(PR0,Math.sqrt(3.7e6/(fw*fh)))))/* wide PC view: the bigger picture draws no more pixels than the old one did on a sharp screen */;R.setSize(fw,fh,false);R.domElement.style.width=fw+'px';R.domElement.style.height=fh+'px';cam.aspect=fw/fh;cam.updateProjectionMatrix();if(PP.on)PP.size(fw,fh);
   /* TUM 22 Dec (IMG_3778): on a portrait phone the view was ~385 map px wide, so a foe noticed No.37 (250 px) before it was on screen. Now the camera backs off
      until PVIEW px each side of No.37 are visible (330 px fog reveal + half a foe), whatever the screen shape. Badges and characters get part of the size back (ui / as) */
-  const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fh>fw){const base=d0*1.05,D=Math.max(base,Math.min(3300,PVIEW/(Math.tan(FOV*Math.PI/360)*cam.aspect)));CAM.dist=D;PP.zk=D/base;CAM.ui=1+(D/base-1)*.6;CAM.as=1+(D/base-1)*.2}};
+  const d0=phone?1300:1650;CAM.dist=d0;CAM.ui=CAM.as=PP.zk=1;if(fw>fh&&O.zoom>1){/* TUM 23 Dec: PC sees more of the map; badges and characters get part of the size back */const z=O.zoom;CAM.dist=d0*z;PP.zk=z;CAM.ui=1+(z-1)*.6;CAM.as=1+(z-1)*.2}
+  if(fh>fw){const base=d0*1.05,D=Math.max(base,Math.min(3300,PVIEW/(Math.tan(FOV*Math.PI/360)*cam.aspect)));CAM.dist=D;PP.zk=D/base;CAM.ui=1+(D/base-1)*.6;CAM.as=1+(D/base-1)*.2}};
  const v3=new Vector3();
  function project(mx,my,y){v3.set(wx(mx),y,wz(my)).project(cam);return[(v3.x*.5+.5)*fw,(-v3.y*.5+.5)*fh,v3.z<1]}
  function pick(sx,sy){/* screen px (field) -> map px, ray against the ground height at the hero */const nx=sx/fw*2-1,ny=-(sy/fh*2-1);const p=new Vector3(nx,ny,.5).unproject(cam).sub(cam.position).normalize();
@@ -449,6 +457,53 @@ export function mount(host,O){
    props3.scale.y=-1;props3.position.y=2*LF.LY;cam.layers.set(0);R.setRenderTarget(LFR.refl);R.setClearColor(0x000000,0);R.clear();R.render(S,cam);
    props3.scale.y=1;props3.position.y=0;R.setClearColor(cc,ca);R.shadowMap.autoUpdate=su;S.background=bg;hid.forEach(o=>o.visible=true)}
   R.setRenderTarget(null)}
+
+ /* ---- stars carried out of a fight + scene lights (TUM 23 Dec, PR star-light; game side js/src/39z-starlight.js) ---- */
+ /* a star is a ball of light, not a drawn star (TUM 23 Dec): white-hot core + slim four-point twinkle (the same shape as the stars in the fight), a breathing gold-to-blue halo, and dust that drifts off it */
+ function mkStars(){const haloT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const r=Math.hypot(x-63.5,y-63.5)/64,f=Math.max(0,1-r),i=(y*128+x)*4,w=Math.exp(-r*r*14);d[i]=170+85*w;d[i+1]=110+70*w;d[i+2]=190-120*w;d[i+3]=255*f*f*(.75*Math.exp(-r*r*13)+.1*f)}g.putImageData(im,0,0)});
+  const coreT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=Math.abs(x-63.5)/64,v=Math.abs(y-63.5)/64,r=Math.hypot(u,v),fade=Math.max(0,1-r),ball=Math.exp(-r*r*24),tw=Math.exp(-Math.pow(u*v,.5)*11)*fade*fade*.95,k=Math.min(1,ball*1.25+tw),w=Math.min(1,Math.exp(-r*r*70)*1.15),i=(y*128+x)*4;
+    d[i]=255;d[i+1]=188+67*w;d[i+2]=78+177*w;d[i+3]=255*k}g.putImageData(im,0,0)});
+  const mat=(map,op)=>new SpriteMaterial({map,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:op}),MH=mat(haloT,.64),MC=[0,1,2,3].map(()=>mat(coreT,1));/* shared: four twinkle phases, all stars share 5 materials */
+  const spr=()=>{const g=new Group(),h=new Sprite(MH),c=new Sprite(MC[spr.n=((spr.n||0)+1)%4]);g.add(h,c);g.visible=false;g.userData={h,c,f:Math.random()*6.28};S.add(g);return g};
+  const N=phone?90:150,dg=new BufferGeometry(),dp=new Float32Array(N*3).fill(-9999),dc=new Float32Array(N*3);dg.setAttribute('position',new Float32BufferAttribute(dp,3));dg.setAttribute('color',new Float32BufferAttribute(dc,3));
+  const dust=new Points(dg,new PointsMaterial({map:haloT,size:phone?17:15,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending,sizeAttenuation:true}));dust.frustumCulled=false;S.add(dust);const D={g:dg,i:0,p:Array.from({length:N},()=>({l:0}))};
+  const L=new PointLight('#ffd08a',0,600,1);if(!phone)S.add(L);/* phones: the pools in the ground shader are enough, one light less for every surface */
+  return{L,MC,D,held:Array.from({length:3},spr),hn:0,em:0}}
+ /* size + twinkle of one star */
+ const lnStar=(m,w)=>{const u=m.userData,tw=.5+.5*Math.sin(T*4.2+u.f),gl=Math.pow(Math.max(0,Math.sin(T*1.15+u.f*2.3)),14);w*=CAM.as;u.h.scale.setScalar(w*(1.8+.35*tw));u.c.scale.setScalar(w*(1.4+.2*tw+.7*gl))};
+ const lnDust=(x,y,z,sp,up,life,sz)=>{const D=STV.D,p=D.p[D.i=(D.i+1)%D.p.length],a=Math.random()*6.283,q=sp*(.3+.7*Math.random());p.x=x;p.y=y;p.z=z;p.vx=Math.cos(a)*q;p.vz=Math.sin(a)*q;p.vy=up*(.5+Math.random());p.l=p.L=life*(.6+.4*Math.random());p.b=Math.random()<.35;p.k=sz||1};
+
+ function stepStars(st,H,hy,dt){const V=STV,X=wx(H.x),Z=wz(H.y),ln={n:Math.min(3,st.stars||0)};
+  V.L.position.set(X,hy+130,Z);V.L.distance=(190+58*ln.n)*1.5;V.L.intensity=34.4*ln.n;V.MC.forEach((m,i)=>m.rotation=.22*Math.sin(T*.7+i*1.6));V.em+=dt;const puff=V.em>.05;if(puff)V.em=0;
+  /* a star gained flies in from above and joins the ring */
+  if(ln.n>V.hn)for(let i=V.hn;i<ln.n;i++){const u=V.held[i].userData;u.u=-.09*(i-V.hn);u.sx=X+(Math.random()-.5)*160;u.sz=Z-120;u.sy=hy+420;for(let k=0;k<9;k++)lnDust(u.sx,u.sy,u.sz,120,60,.7,1.4)}V.hn=ln.n;
+  V.held.forEach((m,i)=>{m.visible=i<ln.n;if(!m.visible)return;const a=T*1.5+i*6.2832/Math.max(1,ln.n),u=m.userData,ox=X+Math.cos(a)*104,oy=hy+76+Math.sin(T*3+i)*5,oz=Z+Math.sin(a)*92;
+   if(u.u<1){u.u+=dt*1.9;const e=Math.max(0,Math.min(1,u.u)),k=e*e*(3-2*e);m.position.set(u.sx+(ox-u.sx)*k,u.sy+(oy-u.sy)*k+Math.sin(k*3.1416)*70,u.sz+(oz-u.sz)*k);lnStar(m,46+26*(1-k));if(u.u>=1)for(let q=0;q<6;q++)lnDust(ox,oy,oz,90,30,.5,1.2)}
+   else{m.position.set(ox,oy,oz);lnStar(m,46)}if(puff&&Math.random()<.55)lnDust(m.position.x,m.position.y,m.position.z,10,14,.75)});
+  U.uSt.value.forEach((v,i)=>{const m=V.held[i];if(i<ln.n)v.set(m.position.x,m.position.z,.85+.15*Math.sin(T*4.2+m.userData.f));else v.z=0});
+  {const P=V.D.g.attributes.position,C=V.D.g.attributes.color;V.D.p.forEach((p,i)=>{if(!(p.l>0)){C.setXYZ(i,0,0,0);return}p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-1.5*dt;p.vz*=1-1.5*dt;const k=Math.max(0,p.l/p.L)*p.k*(.75+.25*Math.sin(T*22+i));P.setXYZ(i,p.x,p.y,p.z);p.b?C.setXYZ(i,.6*k,.8*k,k):C.setXYZ(i,k,.84*k,.5*k)});P.needsUpdate=C.needsUpdate=true}}
+
+ /* every steady light of the map: [x, y, radius, rgb]. Baked again only when one goes out (fire used, chest opened, wall down) */
+ const LGC={rest:[270,'255,150,62'],rift:[250,'70,170,255'],core:[300,'190,110,255'],chest:[130,'255,200,90'],crew:[190,'255,205,110']};let LGT=[],lgKey='',lgCv=null;
+ function bakeLights(st){const ob=st.objs.filter(o=>LGC[o.t]&&!o.done),wl=walls.filter((w,i)=>!(st.walls&&st.walls[i]&&st.walls[i].open)),key=ob.map(o=>o.id).join()+'|'+wl.map(w=>w.wy).join();if(key===lgKey)return;lgKey=key;
+  LGT=ob.map(o=>({x:o.x,y:o.y,r:LGC[o.t][0],c:LGC[o.t][1],k:1}));(O.props||[]).forEach(p=>{if(p.k==='crystal'&&p.s>=60)LGT.push({x:p.x,y:p.y,r:70+p.s*.85,c:p.c==='o'?'255,140,50':'140,84,255',k:Math.min(.85,.4+p.s/500)})});
+  if(O.fortress)LGT.push({x:O.fortress[0],y:O.fortress[1]+110,r:430,c:'255,62,30',k:.8});
+  const w=320,h=Math.round(w*WS[1]/WS[0]),q=w/WS[0];if(!lgCv){lgCv=document.createElement('canvas');lgCv.width=w;lgCv.height=h;U.uGl.value=new CanvasTexture(lgCv)}const g=lgCv.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
+  const fade=(G,c,k)=>{for(let i=0;i<=8;i++){const t=i/8,a=k*Math.pow(1-t,2)*(1+t*.8);G.addColorStop(t,`rgba(${c},${a.toFixed(3)})`)}};
+  for(const l of LGT){const x=l.x*q,y=l.y*q,r=l.r*q,G=g.createRadialGradient(x,y,0,x,y,r);fade(G,l.c,l.k);g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}
+  for(const m of wl)for(const s of [-1,1]){const y=m.wy*q,r=210*q,G=g.createLinearGradient(0,y,0,y+s*r);fade(G,'255,112,38',.75);g.fillStyle=G;g.fillRect(0,s<0?y-r:y,w,r)}
+  U.uGl.value.needsUpdate=true;U.uGlOn.value=1}
+ /* which light throws this figure's shadow: the stars round No.37 or the strongest steady one. It fades out before it changes sides */
+ function castLight(a,o,H,n,vis,dt){let b=null,bk=0;if(vis&&!o.done){if(n&&o!==H){bk=(.45+.15*n)*Math.max(0,Math.min(1,(230+57*n-Math.hypot(o.x-H.x,o.y-H.y))/150));b=H}
+   for(const l of LGT){const d=Math.hypot(o.x-l.x,o.y-l.y),k=.85*l.k*Math.max(0,Math.min(1,(l.r*1.15-d)/(l.r*.6)))*Math.min(1,d/40);if(k>bk){bk=k;b=l}}}
+  if(a.ls!==b&&!(a.lk>.03)){a.ls=b;a.lk=0}const to=a.ls===b?bk:0;a.lk=(a.lk||0)+(to-(a.lk||0))*Math.min(1,dt*9);ltShadow(a,{x:o.x,y:o.y,sh:a.ls&&a.lk>.02?a.lk:0},a.ls||H,a.ls===H?230+57*n:a.ls?a.ls.r:300)}
+ /* the shadow lies on the real ground: a small grid whose points sit on the height map, foot at the figure, away from the light, longer the further the light is */
+ const SHN=9;function ltShadow(a,o,H,R1){let m=a.shd;if(!o.sh){if(m)m.visible=false;return}if(!m){m=a.shd=new Mesh(new PlaneGeometry(1,1,4,SHN-1),new ShaderMaterial({uniforms:{tM:{value:null},uK:{value:0}},transparent:true,depthWrite:false,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
+    vertexShader:FIRE_V,fragmentShader:`varying vec2 vU;uniform sampler2D tM;uniform float uK;float al(vec2 o){return texture2D(tM,clamp(vU+o,0.,1.)).a;}
+     void main(){float s=.006+.02*vU.y;float a=(al(vec2(s,0.))+al(vec2(-s,0.))+al(vec2(0.,s))+al(vec2(0.,-s))+al(vec2(0.)))*.2;gl_FragColor=vec4(.012,.0,.03,a*.9*uK*(1.-.55*vU.y*vU.y));}`}));m.frustumCulled=false;m.renderOrder=2;S.add(m)}
+  const t=a.m.material.map;m.visible=!!t;if(!t)return;m.material.uniforms.tM.value=t;m.material.uniforms.uK.value=o.sh;
+  const dx=o.x-H.x,dy=o.y-H.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,hh=a.hh||a.w,ls=hh*(.8+1.3*Math.min(1.2,d/R1)),p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;
+  for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
  let T=0;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
   const H=st.hero,hy=hAt(H.x,H.y);CAM.gy=hy;
@@ -483,8 +538,10 @@ export function mount(host,O){
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
+  if(STV&&ready>=1&&hlgData){bakeLights(st);stepStars(st,H,hy,dt);castLight(hero.sh||(hero.sh={m:hero.m,w:150,hh:150}),H,H,0,true,dt)}
   /* actors */const seenIds={};
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){stepMech(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
+   if(STV&&a.m&&hlgData)castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
@@ -506,7 +563,7 @@ export function mount(host,O){
   stepSmoke(dt);seaT.offset.set(T*.004,T*.0025);
   /* embers drift up around the hero */if(NE){const p=eg.attributes.position;for(let i=0;i<NE;i++){let y=p.getY(i)+ev[i]*dt;if(y>420)y=0;p.setY(i,y)}p.needsUpdate=true;embers.position.set(wx(H.x),hy,wz(H.y))}
   /* camera: follow with lag, small yaw from sideways speed, FOV kick on dash; phone keeps the hero in the band between the top bar and the bottom sheet */
-  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?380:210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
+  /* keep the view inside the painted map (the plain beyond its edges is only for tilted corners) */const ex=fw>fh?Math.max(380,Math.min(WS[0]*.42,CAM.dist*Math.tan(FOV*Math.PI/360)*cam.aspect*.78)):210/* portrait: 330 left No.37 off screen at the map's side edges */,ez=fh>fw?600:430;
   const tx=Math.max(wx(ex),Math.min(wx(WS[0]-ex),wx(H.x))),tz=Math.min(wz(WS[1]-ez),wz(H.y)-(phone?40:70));if(!CAM.init){CAM.fx=tx;CAM.fz=tz;CAM.init=1}
   /* the giant (Red Machine): lift the view a little when near it; during its rise the camera leaves No.37 and backs off until the whole robot fits */
   const mech=st.objs.find(o=>o.rm),cin=st.cine||0;CAM.cn=(CAM.cn||0)+(cin-(CAM.cn||0))*Math.min(1,dt*5.5);const cn=CAM.cn,near=mech?Math.max(0,1-Math.hypot(H.x-mech.x,H.y-mech.y)/760):0;let gx=tx,gz=tz-Math.min(1,near*1.8)*(fh>fw?170:365)*(mech.done?.6:1);if(mech&&cn>.001){gx+=(wx(mech.x)-gx)*cn;gz+=(wz(mech.y)-(fh>fw?250:270)-gz)*cn}

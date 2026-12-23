@@ -16,7 +16,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u.endsWith('/')?u+'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
  s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://127.0.0.1:${srv.address().port}/proto/star-hoard/?test=1&embed=1&main=1&les=3&wide=1&pmax=8&php=8`;
-const FIGHTS=[['hornet fight','&type=fight&pi=0&fl=2&img=art/foes/hornet.webp&nm=HORNET&bg=fire'],['Tempest boss','&type=boss&pi=2&img=art/heroes/tempest_full.webp&nm=TEMPEST&cpt=scarlet~Scarlet&bg=thunder']];
+const FIGHTS=[['hornet fight','&type=fight&pi=0&fl=2&img=art/foes/hornet.webp&nm=HORNET&bg=fire'],['Tempest boss (storms)','&type=boss&pi=1&img=art/heroes/tempest_full.webp&nm=TEMPEST&cpt=scarlet~Scarlet&bg=wind']];
 const browser=await pw.chromium.launch({headless:true,args:['--mute-audio']});let bad=0;
 for(const [nm,q] of FIGHTS){const page=await browser.newPage({viewport:{width:1366,height:768}}),errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(BASE+q);await page.waitForFunction(()=>window.__hoardT,null,{timeout:15000});await page.click('#go').catch(()=>{});await page.waitForTimeout(1500);
