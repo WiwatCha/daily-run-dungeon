@@ -6,8 +6,9 @@
 //   any thrown error, any shot with a non-finite position/speed, any page error.
 // It then makes one draw() throw on purpose and FAILS if the real game loop does not keep drawing afterwards.
 //
-//   node tools/playtest/path-release-audit.mjs              # hornet fight + Tempest boss, 200 releases each
+//   node tools/playtest/path-release-audit.mjs              # hornet fight + Tempest boss + Scarlet in 3 phases, 200 releases each
 //   node tools/playtest/path-release-audit.mjs --n 500
+//   node tools/playtest/path-release-audit.mjs --fight 2     # one fight (0 hornet, 1 Tempest, 2 Scarlet 3 phases): run them side by side on a slow machine
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);let pw;try{pw=req('playwright')}catch(e){pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),A=process.argv.slice(2),arg=(k,d)=>{const i=A.indexOf(k);return i<0?d:A[i+1]};
@@ -16,7 +17,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u.endsWith('/')?u+'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
  s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://127.0.0.1:${srv.address().port}/proto/star-hoard/?test=1&embed=1&main=1&les=3&wide=1&pmax=8&php=8`;
-const FIGHTS=[['hornet fight','&type=fight&pi=0&fl=2&img=art/foes/hornet.webp&nm=HORNET&bg=fire'],['Tempest boss (storms)','&type=boss&pi=1&img=art/heroes/tempest_full.webp&nm=TEMPEST&cpt=scarlet~Scarlet&bg=wind']];
+const FIGHTS=[['hornet fight','&type=fight&pi=0&fl=2&img=art/foes/hornet.webp&nm=HORNET&bg=fire'],['Tempest boss (storms)','&type=boss&pi=1&img=art/heroes/tempest_full.webp&nm=TEMPEST&cpt=scarlet~Scarlet&bg=wind'],['Scarlet 3 phases','&type=boss&pi=0&sc3=1&img=art/heroes/scarlet_full.webp&nm=SCARLET&bg=fire']].filter((f,i)=>arg('--fight',null)==null||+arg('--fight')===i);// --fight 0|1|2 = one fight only
 const browser=await pw.chromium.launch({headless:true,args:['--mute-audio']});let bad=0;
 for(const [nm,q] of FIGHTS){const page=await browser.newPage({viewport:{width:1366,height:768}}),errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(BASE+q);await page.waitForFunction(()=>window.__hoardT,null,{timeout:15000});await page.click('#go').catch(()=>{});await page.waitForTimeout(1500);

@@ -1,0 +1,10 @@
+Art and sound of the 3-phase Scarlet fight (?sc3=1). Everything from outside is CC0 (free for commercial use, no credit required; credited anyway).
+- rocks.webp: 3D scans by Poly Haven (polyhaven.com, CC0): moon_rock_03, namaqualand_boulder_05, rock_09. Lava cracks and lighting ours, rendered in Blender (tools/blender/sc3_assets.py).
+- floor.webp, wall.webp: textures volcanic_herringbone_01 and rock_face_03 by Poly Haven (CC0), relit in Blender.
+- sword_steel.webp, sword_life.webp: our own 3D model, rendered in Blender; reflections use the HDRI studio_small_03 by Poly Haven (CC0).
+- parts.webp: Particle Pack by Kenney (kenney.nl, CC0).
+- audio/sfx/sc3/*.mp3: mixed by tools/sc3/sfx.py from Impact Sounds, RPG Audio and Sci-fi Sounds by Kenney (kenney.nl, CC0) + our own synthesis.
+- art/heroes/scarlet_rig/*: cut from our own art/heroes/scarlet_full.webp (tools/sc3/make_rig.py).
+- flame.webp: our own fluid simulation of fire (tools/sc3/make_flame.py).
+- jet.webp: our own fluid simulation of a flamethrower hitting a round guard (tools/sc3/make_jet.py).
+- audio/sfx/sc3/gas.mp3, flame.mp3, burst.mp3: our own synthesis, no recordings (tools/sc3/sfx_fire.py).
