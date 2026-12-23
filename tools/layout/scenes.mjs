@@ -31,7 +31,7 @@ export async function startHoardFight(page,type){
 }
 // win the running fight and wait until the main game shows the next screen
 export async function winHoardFight(page,fr){
- await fr.evaluate(()=>{const T=window.__hoardT;T.foeHit(Math.ceil(T.E.hp)+50,'#fff')});
+ await fr.evaluate(()=>{const T=window.__hoardT;if(T.S3&&T.S3.on){T.S3.ph=3;T.S3.rc=1}/* Scarlet has 3 bars and one duel per bar: go to the last one */T.foeHit(Math.ceil(T.E.hp)+50,'#fff')});
  for(let k=0;k<60&&hoardFrame(page);k++){await fr.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/ต่อ|NEXT|CONTINUE|ไปต่อ/i.test(b.textContent));if(b)b.click()}).catch(()=>{});await page.waitForTimeout(400)}
  for(let k=0;k<12;k++){const s=await page.evaluate(()=>{const b=document.querySelector('#app [data-a=sskip]');if(b){b.click();return 'story'}return window.__S().screen});if(s!=='story'&&s!=='fight')return s;await page.waitForTimeout(600)}
  return page.evaluate(()=>window.__S().screen);
