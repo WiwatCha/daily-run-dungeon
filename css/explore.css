@@ -256,6 +256,11 @@
 /* ---- explore sword duel "Phantom Scar" (js/duel.js draws everything in one canvas; only the Skip button is DOM) ---- */
 .exd{position:fixed;inset:0;z-index:99990;background:#05070f;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* Skip: slanted chamfered plate, cyan frame complete on all sides; sits in the bottom letterbox (10% of the height) */
+.exd-cut{position:fixed;inset:0;z-index:99990;overflow:hidden;pointer-events:none}
+.exd-cut canvas{position:absolute;inset:0;width:100%;height:100%;animation:exdA .44s cubic-bezier(.5,0,.8,.4) both}
+.exd-cut .a{clip-path:polygon(0 0,100% 0,100% 34%,0 66%)}.exd-cut .b{clip-path:polygon(0 66%,100% 34%,100% 100%,0 100%);animation-name:exdB}
+.exd-cut i{position:absolute;left:-20%;right:-20%;top:calc(50% - 7px);height:14px;rotate:calc(-1*atan2(32vh,100vw));clip-path:polygon(0 50%,50% 0,100% 50%,50% 100%);background:linear-gradient(90deg,rgba(56,242,255,0),#bff6ff 30%,#fff 50%,#ffe28a 70%,rgba(255,212,102,0));animation:exdC .3s ease-out both}
+@keyframes exdA{to{transform:translate(9%,-105%) rotate(-4deg)}}@keyframes exdB{to{transform:translate(-9%,105%) rotate(-4deg)}}@keyframes exdC{0%{opacity:1;transform:scaleX(.2)}40%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1) scaleY(.1)}}
 .xskip{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:5%;translate:0 50%;display:flex;align-items:center;gap:8px;height:clamp(36px,6vmin,52px);padding:0 20px;border:0;background:none;color:#eafcff;font:700 clamp(14px,2.3vmin,20px)/1 Kanit,sans-serif;cursor:pointer;isolation:isolate;touch-action:manipulation}
 .xskip[hidden]{display:none}
 .xskip::before,.xskip::after{content:'';position:absolute;z-index:-1;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%)}
@@ -370,3 +375,8 @@
 @media (prefers-reduced-motion:reduce){.ex-orb i,.ex-res{animation-duration:.01s}}
 /* a big title shakes #app (.shk); the transform made the fixed map collapse to 0 height for that moment */
 #app.shk:has(#exv){animation:none;transform:none}
+/* the rival of the planet: a yellow sign over the seal keeper that remembers us (39x-strike.js) */
+.rvs{position:absolute;left:calc(50% + 34px);top:-52px;z-index:3;transform:rotate(6deg);display:block;white-space:nowrap;text-align:center;background:linear-gradient(180deg,#ffef8a,#ffd22e);color:#17101a;border:4px solid #17101a;box-shadow:5px 5px 0 #8c2a44;padding:2px 12px;font:800 27px/1.1 var(--k-ui,Kanit)}
+.rvs b{display:block;font-weight:800}.rvs i{display:block;font:600 17px/1.1 var(--k-ui,Kanit);font-style:normal}
+.ex3-rv{position:absolute;left:0;top:0}.ex3-rv .rvs{left:26px;top:-20px;font-size:clamp(17px,1.5vw,27px);border-width:3px;box-shadow:4px 4px 0 #8c2a44}.ex3-rv .rvs i{font-size:clamp(12px,1vw,17px)}
+@media (max-aspect-ratio:21/20){.ex-o .rvs{scale:1.45;transform-origin:0 100%}}
