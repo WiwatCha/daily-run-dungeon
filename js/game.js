@@ -3196,12 +3196,12 @@ function lnRelease(){const run=S.run,x=run&&run.ex;if(!x||!x.ln||EXBUSY||JF||LN.
  LN.fl=1;LN.fR=LN.R;LN.burst=n;x.ln.n=0;LN.log.rel++;try{smp('crit',.7,1.1);tone(1320,.35,'triangle',.07,330);noise(.25,.08)}catch(e){}if(wd)exPop(wd,x.p[0],x.p[1]-170,k?`💫 ${TX('ตาพร่า')} ${k} ${TX('ตัว!')}`:TX('มืดแล้ว'),'#ffe28a')}
 function lnTick(x,W,run,dt,now,wd,v,F){if(!x.ln)return;const L=x.ln;
  LN.R+=(lnR(x)-LN.R)*Math.min(1,dt*(LN.fl>0?3:6));LN.fl=Math.max(0,LN.fl-dt*1.6);
- if(dt>0){for(const s of L.st){if(s.t>0){s.t-=dt;continue}if(L.n<LNK.max&&Math.hypot(s.x-x.p[0],s.y-x.p[1])<LNK.pick){s.t=LNK.back;L.n++;LN.log.pick++;try{smp('star',.7,Math.pow(2,L.n/12))||tone(520*Math.pow(2,L.n/12),.12,'triangle',.07,900)}catch(e){}exPop(wd,s.x,s.y-60,`★ ${L.n}`,'#ffe28a')}}
+ if(dt>0){for(const s of L.st){if(s.t>0){s.t-=dt;continue}if(L.n<LNK.max&&Math.hypot(s.x-x.p[0],s.y-x.p[1])<LNK.pick){s.t=LNK.back;L.n++;LN.src={x:s.x,y:s.y};LN.log.pick++;try{smp('star',.7,Math.pow(2,L.n/12))||tone(520*Math.pow(2,L.n/12),.12,'triangle',.07,900)}catch(e){}exPop(wd,s.x,s.y-60,`★ ${L.n}`,'#ffe28a')}}
   /* the closest hunter you cannot see yet: the light trembles and a heartbeat speeds up */
   let nd=9e9;for(const o of x.o){if(o.dz>0)o.dz-=dt;if(o.hid&&!o.done&&o.al&&!lnSeen(x,o))nd=Math.min(nd,lnD(x,o))}
   LN.near=nd<9e9?1-Math.min(1,(nd-120)/300):0;if(LN.near>0){LN.hb-=dt;if(LN.hb<=0){LN.hb=.75-.4*LN.near;try{tone(62,.16,'sine',.22,40)}catch(e){}}}else LN.hb=0}
  /* HUD */
- if(dt>0&&L.got!=null){if(L.got)exPop(wd,x.p[0],x.p[1]-170,`★ ${TX('พกดาวกลับมา')} ${L.got}`,'#ffe28a');else exPop(wd,x.p[0],x.p[1]-170,TX('ไม่เหลือดาวกลับมา'),'#fff3d6');delete L.got}
+ if(dt>0&&L.got!=null){LN.src=null;if(L.got)exPop(wd,x.p[0],x.p[1]-170,`★ ${TX('พกดาวกลับมา')} ${L.got}`,'#ffe28a');else exPop(wd,x.p[0],x.p[1]-170,TX('ไม่เหลือดาวกลับมา'),'#fff3d6');delete L.got}
  if(!v.querySelector('.ln-row')){const h=`<div class="ln-row"><b>${TX('ดาว')}</b><span class="ln-p">${'<i>★</i>'.repeat(LNK.max)}</span></div>`,a=v.querySelector('.ex-stat'),b=v.querySelector('.ex-ptop'),k=v.querySelector('.ex-keys');if(a)a.insertAdjacentHTML('beforeend',h);if(b)b.insertAdjacentHTML('beforeend',h);
   if(k)k.insertAdjacentHTML('afterbegin',`<span><kbd>R</kbd>/${TX('คลิกขวา')} ${TX('ปล่อยดาว')}</span>`);F.insertAdjacentHTML('beforeend',`<button class="ln-b" id="lnb" type="button"><i>★</i><b>${TX('ปล่อยดาว')}</b></button>`);LN.n=-1;EXST.sk=null}
  if(LN.n!==L.n){LN.n=L.n;v.querySelectorAll('.ln-p').forEach(p=>[...p.children].forEach((e,i)=>e.classList.toggle('on',i<L.n)));const b=document.getElementById('lnb');if(b)b.classList.toggle('off',!L.n)}
@@ -3210,7 +3210,7 @@ function lnTick(x,W,run,dt,now,wd,v,F){if(!x.ln)return;const L=x.ln;
 /* extra fields for the 3D view: shadow strength, dazzle / "?" badge */
 function lnObj(x,o){if(!EXFOE(o)||o.rm)return{};const d=lnD(x,o),q={sh:o.done?0:Math.max(0,Math.min(1,(LN.R-d)/60)),hid:o.hid?1:0};
  if(o.dz>0){q.sl=1;q.ic='💫'}else if(o.sus>.05&&!o.al&&!o.sl){q.sl=1;q.ic='❓'}if(o.hid){q.al=0;if(!(o.dz>0))q.hide=true}return q}
-const lnView=x=>x.ln?{R:LN.R*(1-LN.near*.1*(.5+.5*Math.sin(performance.now()/38))),n:x.ln.n,fl:LN.fl,fR:LN.fR||LN.R,b:LN.burst||0,st:x.ln.st}:null;
+const lnView=x=>x.ln?{R:LN.R*(1-LN.near*.1*(.5+.5*Math.sin(performance.now()/38))),n:x.ln.n,fl:LN.fl,fR:LN.fR||LN.R,b:LN.burst||0,src:LN.src,st:x.ln.st}:null;
 function lnNova(x){if(!x.ln)return null;const n=x.ln.n,h=x.o.find(o=>o.hid&&!o.done&&lnD(x,o)<LN.R);
  if(h)return['panic',`เงานั่นไม่มีตัว! ${exSlKey()} ฟันก่อนมันถึงตัวค่ะ`];if(LN.near>0)return['worried','มีอะไรอยู่ในความมืด... แสงเรายังส่องไม่ถึงมันค่ะ'];
  if(x.o.some(o=>o.al&&!o.done&&!o.hid))return['worried',n?'มันเห็นแสงเราแล้ว! ปล่อยดาวให้มันตาพร่า หรือหนีเข้ามืดค่ะ':'มันยังตามมา! หนีออกให้ห่างค่ะ'];
@@ -3220,13 +3220,13 @@ if(LN.on&&typeof document!=='undefined'&&document.addEventListener){
  {const n0=exNova;exNova=function(x){return lnNova(x)||n0.apply(this,arguments)}}
  /* the near card must not show who hides in the shadow */
  {const h0=exNearHtml;exNearHtml=function(x,o){let h=h0.apply(this,arguments);if(o&&o.hid)h=h.replace(/<img [^>]*>/,'<span class="pi">👤</span>').split(TX('ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up')).join(TX('ฟันก่อนมันถึงตัว = ได้ตีก่อน'));return h}}
- {const s0=exStrike;exStrike=function(o){if(o.hid){o.sl=1;o.al=0;LN.log.fs++;const x=S.run&&S.run.ex,wd=document.getElementById('exw');if(LN.m===1&&x&&x.ln&&!o.dr){o.dr=1;const k=Math.min(LNK.drop,LNK.max-x.ln.n);x.ln.n+=k;if(k&&wd)exPop(wd,o.x,o.y-90,`★ +${k}`,'#ffe28a')}}return s0.apply(this,arguments)}}
+ {const s0=exStrike;exStrike=function(o){if(o.hid){o.sl=1;o.al=0;LN.log.fs++;const x=S.run&&S.run.ex,wd=document.getElementById('exw');if(LN.m===1&&x&&x.ln&&!o.dr){o.dr=1;const k=Math.min(LNK.drop,LNK.max-x.ln.n);x.ln.n+=k;LN.src={x:o.x,y:o.y};if(k&&wd)exPop(wd,o.x,o.y-90,`★ +${k}`,'#ffe28a')}}return s0.apply(this,arguments)}}
  /* into a fight: the stars held go in with you; an ambush breaks them all */
  {const e0=exEnter;exEnter=function(o){const x=S.run.ex;if(x&&x.ln&&!EXBUSY&&(EXFOE(o)||o.t==='crew'||o.t==='boss'&&!exLock(x))){const amb=x.cut==='amb';if(amb)LN.log.amb++;LN.log.held.push(x.ln.n);x.ln.go=1;x.ln.f=amb?0:x.ln.n;if(amb&&x.ln.n)try{smp('chainbrk',.8,1.2)}catch(e){}x.ln.n=0}return e0.apply(this,arguments)}}
  {const h0=hFrame;hFrame=function(q){const x=S.run&&S.run.ex;if(x&&x.ln&&x.ln.f)q.set('lnst',x.ln.f);return h0.apply(this,arguments)}}
  /* out of a fight: stars still held come back (a quit fight gives back what went in). Runs before the game's own handler, which removes the frame */
  addEventListener('message',ev=>{const d=ev.data,x=S.run&&S.run.ex,fr=document.getElementById('hoardfr');if(!d||!x||!x.ln||!x.ln.go||!fr||ev.source!==fr.contentWindow)return;
-  if(d.t==='hoard-end'){x.ln.go=0;if(d.win){x.ln.n=x.ln.got=Math.min(LNK.max,d.left||0);(LN.log.left=LN.log.left||[]).push(d.left||0)}}else if(d.t==='hoard-quit'){x.ln.go=0;x.ln.n=x.ln.f||0}});
+  if(d.t==='hoard-end'){x.ln.go=0;if(d.win){x.ln.n=x.ln.got=Math.min(LNK.max,d.left||0);(LN.log.left=LN.log.left||[]).push(d.left||0)}}else if(d.t==='hoard-quit'){x.ln.go=0;LN.src=null;x.ln.n=x.ln.f||0}});
  const live=()=>S.screen==='cmap'&&S.run&&S.run.ex&&S.run.ex.ln&&document.getElementById('exv')&&!document.querySelector('.exd');
  addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&live()){e.preventDefault();lnRelease()}});
  addEventListener('contextmenu',e=>{if(live())e.preventDefault()},true);

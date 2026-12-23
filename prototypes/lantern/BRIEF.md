@@ -12,4 +12,5 @@ ROUND 2:    TUM 23 Dec: too dark with no star. Ground is now moonlit everywhere 
 ROUND 3:    TUM's two options to compare. ?lantern=1 = stars only from fights: what is left after a win comes back (max 5), a hidden foe slashed first
             gives +2, no stars on the map. ?lantern=2 = map stars too (max 8), leftovers come back as well. Round 2 rules = commit 05f082a.
             Carried stars always count as silver. Trace: log.held (taken in) and log.left (left after a win).
+PICK:       TUM 23 Dec 16:11 chose option 1 (?lantern=1) to try. Stars are now balls of light with a four-point twinkle, dust, and a fly-in when gained.
 RESULT:     provisional - waiting for TUM's playtest

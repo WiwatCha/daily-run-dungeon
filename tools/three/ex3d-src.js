@@ -454,18 +454,34 @@ export function mount(host,O){
    props3.scale.y=1;props3.position.y=0;R.setClearColor(cc,ca);R.shadowMap.autoUpdate=su;S.background=bg;hid.forEach(o=>o.visible=true)}
   R.setRenderTarget(null)}
  /* ---- lantern prototype (?lantern=1, js/src/39z-lantern.js): stars on the map, held stars circling No.37, long foe shadows thrown away from him ---- */
- function mkLantern(){const starT=canvasTex(128,128,g=>{const h=g.createRadialGradient(64,64,4,64,64,63);h.addColorStop(0,'rgba(255,240,170,.75)');h.addColorStop(.35,'rgba(255,190,80,.3)');h.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=h;g.fillRect(0,0,128,128);
-   const q=g.createLinearGradient(40,28,88,100);q.addColorStop(0,'#ffffff');q.addColorStop(.4,'#fff0a0');q.addColorStop(1,'#ffab30');g.fillStyle=q;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?16:36;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.lineJoin='round';g.fill()});
-  const spr=()=>{const m=new Sprite(new SpriteMaterial({map:starT,transparent:true,depthWrite:false}));m.visible=false;S.add(m);return m};
+ /* a star is a ball of light, not a drawn star (TUM 23 Dec): white-hot core + slim four-point twinkle (the same shape as the stars in the fight), a breathing gold-to-blue halo, and dust that drifts off it */
+ function mkLantern(){const haloT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const r=Math.hypot(x-63.5,y-63.5)/64,f=Math.max(0,1-r),i=(y*128+x)*4,w=Math.exp(-r*r*14);d[i]=170+85*w;d[i+1]=110+70*w;d[i+2]=190-120*w;d[i+3]=255*f*f*(.75*Math.exp(-r*r*13)+.1*f)}g.putImageData(im,0,0)});
+  const coreT=canvasTex(128,128,g=>{const im=g.createImageData(128,128),d=im.data;for(let y=0;y<128;y++)for(let x=0;x<128;x++){const u=Math.abs(x-63.5)/64,v=Math.abs(y-63.5)/64,r=Math.hypot(u,v),fade=Math.max(0,1-r),ball=Math.exp(-r*r*24),tw=Math.exp(-Math.pow(u*v,.5)*11)*fade*fade*.95,k=Math.min(1,ball*1.25+tw),w=Math.min(1,Math.exp(-r*r*70)*1.15),i=(y*128+x)*4;
+    d[i]=255;d[i+1]=188+67*w;d[i+2]=78+177*w;d[i+3]=255*k}g.putImageData(im,0,0)});
+  const mat=(map,op)=>new SpriteMaterial({map,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:op}),MH=mat(haloT,.8),MC=[0,1,2,3].map(()=>mat(coreT,1));/* shared: four twinkle phases, so 50 stars need 5 materials */
+  const spr=()=>{const g=new Group(),h=new Sprite(MH),c=new Sprite(MC[spr.n=((spr.n||0)+1)%4]);g.add(h,c);g.visible=false;g.userData={h,c,f:Math.random()*6.28};S.add(g);return g};
+  const N=phone?90:150,dg=new BufferGeometry(),dp=new Float32Array(N*3).fill(-9999),dc=new Float32Array(N*3);dg.setAttribute('position',new Float32BufferAttribute(dp,3));dg.setAttribute('color',new Float32BufferAttribute(dc,3));
+  const dust=new Points(dg,new PointsMaterial({map:haloT,size:phone?17:15,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending,sizeAttenuation:true}));dust.frustumCulled=false;S.add(dust);const D={g:dg,i:0,p:Array.from({length:N},()=>({l:0}))};
   const L=new PointLight('#ffd08a',0,600,1);S.add(L);const fl=glow('#ffe2a0',10);fl.visible=false;S.add(fl);
-  return{L,fl,spr,st:[],held:Array.from({length:8},spr),fly:Array.from({length:8},()=>{const m=spr();m.userData.l=1;return m}),pf:0}}
+  return{L,fl,spr,MC,D,st:[],held:Array.from({length:8},spr),fly:Array.from({length:8},()=>{const m=spr();m.userData.l=1;return m}),pf:0,hn:0,em:0}}
+ /* size + twinkle of one star; k = brightness of a dying star (scale only, materials are shared) */
+ const lnStar=(m,w,k=1)=>{const u=m.userData,tw=.5+.5*Math.sin(T*4.2+u.f),gl=Math.pow(Math.max(0,Math.sin(T*1.15+u.f*2.3)),14);w*=CAM.as*k;u.h.scale.setScalar(w*(1.8+.35*tw));u.c.scale.setScalar(w*(1.4+.2*tw+.7*gl))};
+ const lnDust=(x,y,z,sp,up,life,sz)=>{const D=LNV.D,p=D.p[D.i=(D.i+1)%D.p.length],a=Math.random()*6.283,q=sp*(.3+.7*Math.random());p.x=x;p.y=y;p.z=z;p.vx=Math.cos(a)*q;p.vz=Math.sin(a)*q;p.vy=up*(.5+Math.random());p.l=p.L=life*(.6+.4*Math.random());p.b=Math.random()<.35;p.k=sz||1};
+
  function stepLantern(ln,H,hy,dt){const V=LNV,X=wx(H.x),Z=wz(H.y),R1=ln.R+(ln.fR-ln.R)*ln.fl*ln.fl;U.uLn.value.set(X,Z,R1*(1+.35*Math.sin(Math.PI*ln.fl)),1);
   V.L.position.set(X,hy+130,Z);V.L.distance=R1*1.5;V.L.intensity=(60+22*ln.n)*(1+ln.fl*2);
   V.fl.visible=ln.fl>0;if(ln.fl>0){V.fl.position.set(X,hy+60,Z);V.fl.scale.setScalar(ln.fR*2.1*(1.15-ln.fl*.75));V.fl.material.opacity=ln.fl*.8}
-  ln.st.forEach((s,i)=>{const m=V.st[i]||(V.st[i]=V.spr());m.visible=!(s.t>0);if(!m.visible)return;const p=1+.1*Math.sin(T*3+i);m.position.set(wx(s.x),hAt(s.x,s.y)+58+Math.sin(T*2+i*1.3)*8,wz(s.y));m.scale.set(66*p*CAM.as,66*p*CAM.as,1)});
-  V.held.forEach((m,i)=>{m.visible=i<ln.n;const a=T*1.5+i*6.2832/Math.max(1,ln.n);m.position.set(X+Math.cos(a)*104,hy+76+Math.sin(T*3+i)*5,Z+Math.sin(a)*92);m.scale.setScalar(44*CAM.as)});
-  if(ln.fl>V.pf&&ln.b)V.fly.forEach((m,i)=>{m.userData={l:i<ln.b?0:1,a:i*6.2832/ln.b}});V.pf=ln.fl;
-  for(const m of V.fly){const u=m.userData;m.visible=u.l<1;if(u.l>=1)continue;u.l+=dt*1.7;const r=100+ln.fR*.8*(1-Math.pow(1-Math.min(1,u.l),2));m.position.set(X+Math.cos(u.a)*r,hy+76,Z+Math.sin(u.a)*r);m.scale.setScalar(50*(1-.5*u.l));m.material.opacity=Math.max(0,1-u.l)}}
+  V.MC.forEach((m,i)=>m.rotation=.22*Math.sin(T*.7+i*1.6));V.em+=dt;const puff=V.em>.05;if(puff)V.em=0;
+  ln.st.forEach((s,i)=>{const m=V.st[i]||(V.st[i]=V.spr()),far=Math.abs(s.x-H.x)>1500||Math.abs(s.y-H.y)>1500;m.visible=!(s.t>0)&&!far;if(!m.visible)return;m.position.set(wx(s.x),hAt(s.x,s.y)+58+Math.sin(T*2+i*1.3)*8,wz(s.y));lnStar(m,62);
+   if(puff&&Math.random()<.16)lnDust(m.position.x+(Math.random()-.5)*34,m.position.y,m.position.z+(Math.random()-.5)*34,9,34,1.3)});
+  /* a star gained flies in from where it was won (ln.src; with none it falls from above) and joins the ring */
+  if(ln.n>V.hn)for(let i=V.hn;i<ln.n;i++){const u=V.held[i].userData,q=ln.src;u.u=-.09*(i-V.hn);u.sx=q?wx(q.x):X+(Math.random()-.5)*160;u.sz=q?wz(q.y):Z-120;u.sy=q?hAt(q.x,q.y)+58:hy+420;for(let k=0;k<9;k++)lnDust(u.sx,u.sy,u.sz,120,60,.7,1.4)}V.hn=ln.n;
+  V.held.forEach((m,i)=>{m.visible=i<ln.n;if(!m.visible)return;const a=T*1.5+i*6.2832/Math.max(1,ln.n),u=m.userData,ox=X+Math.cos(a)*104,oy=hy+76+Math.sin(T*3+i)*5,oz=Z+Math.sin(a)*92;
+   if(u.u<1){u.u+=dt*1.9;const e=Math.max(0,Math.min(1,u.u)),k=e*e*(3-2*e);m.position.set(u.sx+(ox-u.sx)*k,u.sy+(oy-u.sy)*k+Math.sin(k*3.1416)*70,u.sz+(oz-u.sz)*k);lnStar(m,46+26*(1-k));if(u.u>=1)for(let q=0;q<6;q++)lnDust(ox,oy,oz,90,30,.5,1.2)}
+   else{m.position.set(ox,oy,oz);lnStar(m,46)}if(puff&&Math.random()<.55)lnDust(m.position.x,m.position.y,m.position.z,10,14,.75)});
+  if(ln.fl>V.pf&&ln.b)V.fly.forEach((m,i)=>{m.userData.l=i<ln.b?0:1;m.userData.a=i*6.2832/ln.b});V.pf=ln.fl;
+  for(const m of V.fly){const u=m.userData;m.visible=u.l<1;if(u.l>=1)continue;u.l+=dt*1.7;const r=100+ln.fR*.8*(1-Math.pow(1-Math.min(1,u.l),2));m.position.set(X+Math.cos(u.a)*r,hy+76,Z+Math.sin(u.a)*r);lnStar(m,58,Math.max(.01,1-u.l));if(puff)lnDust(m.position.x,m.position.y,m.position.z,16,10,.6,1.3)}
+  {const P=V.D.g.attributes.position,C=V.D.g.attributes.color;V.D.p.forEach((p,i)=>{if(!(p.l>0)){C.setXYZ(i,0,0,0);return}p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-1.5*dt;p.vz*=1-1.5*dt;const k=Math.max(0,p.l/p.L)*p.k*(.75+.25*Math.sin(T*22+i));P.setXYZ(i,p.x,p.y,p.z);p.b?C.setXYZ(i,.6*k,.8*k,k):C.setXYZ(i,k,.84*k,.5*k)});P.needsUpdate=C.needsUpdate=true}}
  /* the shadow lies on the real ground: a small grid whose points sit on the height map, foot at the foe, away from No.37, longer the further he is */
  const SHN=9;function lnShadow(a,o,H,R1){let m=a.shd;if(!o.sh){if(m)m.visible=false;return}if(!m){m=a.shd=new Mesh(new PlaneGeometry(1,1,4,SHN-1),new ShaderMaterial({uniforms:{tM:{value:null},uK:{value:0},uH:{value:0}},transparent:true,depthWrite:false,side:DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,
     vertexShader:FIRE_V,fragmentShader:`varying vec2 vU;uniform sampler2D tM;uniform float uK,uH;float al(vec2 o){return texture2D(tM,clamp(vU+o,0.,1.)).a;}
