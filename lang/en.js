@@ -2187,3 +2187,4 @@ Object.assign(window.I18N.en,{
 "No.37: \"...ดวงจันทร์บุบ\"":"No.37: \"...dented the moon.\"",
 "โซน: ":"Zone: "
 });
+Object.assign(window.I18N.en,{"ปูก้อน":"Crab Ball","มัดปู ×{n}":"Tie ×{n}","ดาวพอมัด {n} จาก {m} ตัว":"Stars tie {n} of {m}","เชือกขาด!":"Rope snapped!","โล่กันไว้ครึ่งหนึ่ง":"Shield halved it","หยุดท่าพุ่งได้!":"Lunge stopped!","คลิกขวาค้าง วาดวงล้อมฝูงปู แล้วคลิกซ้ายฟันก้อนใส่ศัตรู":"Hold right click and draw a loop around the crabs, then left click to slash the ball at the enemy","ลากจากปุ่มดาว วาดวงล้อมฝูงปู แล้วกด ฟัน ตีก้อนใส่ศัตรู":"Drag from the star button to loop the crabs, then tap Slash to hit the ball at the enemy","คลิกซ้าย ฟันเลย!":"Left click to slash!","กด ฟัน เลย!":"Tap Slash!"});
