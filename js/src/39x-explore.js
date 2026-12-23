@@ -9,8 +9,8 @@
    names (EXW[id].nm), its own zone wall (th: fire / wind / volt / rock) and one planet hazard on the map that mirrors the planet's fight move
    (Zephyra gusts push you, Voltis lightning locks on you, Terra rocks fall on 3 shadows). A hazard hit costs O₂ (never HP). Ignis has none, like its fights. */
 const EX_Q=JR_Q;
-/* ?lantern=1: held stars as a lantern, prototype (39z-lantern.js). Off = every LN check below is skipped */
-const LN={on:/[?&]lantern=1/.test(typeof location!=='undefined'?location.search:'')};
+/* ?lantern=1 / 2: held stars as a lantern, prototype (39z-lantern.js). Off = every LN check below is skipped */
+const LN={m:+(/[?&]lantern=([12])/.exec(typeof location!=='undefined'?location.search:'')||[])[1]||0};LN.on=LN.m>0;
 const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,1650],bg:{guard:'fire_ruins',rift:'fire_crater'},
  nm:{boss:'ป้อมสการ์เล็ต',bs:'สการ์เล็ต',core:'ผลึกพลังป้อม',coreOff:'ผลึกแตกแล้ว',guard:'ผู้เฝ้าผลึก',wall:'กำแพงไฟ',wallOff:'กำแพงไฟดับแล้ว',wi:'🔥'},
  start:[540,1830],boss:[540,430],rm:[540,610]/* Red Machine, the last seal keeper, stands on the road to the gate */,core:[930,880],guard:[800,990],

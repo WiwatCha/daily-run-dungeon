@@ -2445,8 +2445,8 @@ function jrFlames(cx,fp,X,by,sc,dt,kill){const S0=jrFlSpr(),T=performance.now()/
    names (EXW[id].nm), its own zone wall (th: fire / wind / volt / rock) and one planet hazard on the map that mirrors the planet's fight move
    (Zephyra gusts push you, Voltis lightning locks on you, Terra rocks fall on 3 shadows). A hazard hit costs O₂ (never HP). Ignis has none, like its fights. */
 const EX_Q=JR_Q;
-/* ?lantern=1: held stars as a lantern, prototype (39z-lantern.js). Off = every LN check below is skipped */
-const LN={on:/[?&]lantern=1/.test(typeof location!=='undefined'?location.search:'')};
+/* ?lantern=1 / 2: held stars as a lantern, prototype (39z-lantern.js). Off = every LN check below is skipped */
+const LN={m:+(/[?&]lantern=([12])/.exec(typeof location!=='undefined'?location.search:'')||[])[1]||0};LN.on=LN.m>0;
 const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,1650],bg:{guard:'fire_ruins',rift:'fire_crater'},
  nm:{boss:'ป้อมสการ์เล็ต',bs:'สการ์เล็ต',core:'ผลึกพลังป้อม',coreOff:'ผลึกแตกแล้ว',guard:'ผู้เฝ้าผลึก',wall:'กำแพงไฟ',wallOff:'กำแพงไฟดับแล้ว',wi:'🔥'},
  start:[540,1830],boss:[540,430],rm:[540,610]/* Red Machine, the last seal keeper, stands on the road to the gate */,core:[930,880],guard:[800,990],
@@ -3167,10 +3167,11 @@ function exOrbTake(x,s,j,g){const run=S.run,k=s.k[j];s.got=1;run.chips=(run.chip
  for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr);q.p=q.p.slice(0,q.k.length)}x.orbs=x.orbs.filter(q=>q.k.length);
  SFX.rare();try{smp('star',.6)}catch(e){}{const wd=document.getElementById('exw');if(wd)exPop(wd,s.p[j][0],s.p[j][1]-90,`⚡ ${TX('ได้')} ${TX(HCHIP[k][1])}`,'#ffe27a')}document.querySelectorAll('#exv .ex-pur .n').forEach(n=>n.textContent=run.chips.length);document.querySelectorAll('#exv .ex-phb .pu').forEach(n=>n.textContent='⚡'+run.chips.length);EXNEAR=-2;saveP();ckRun()}
 {const a0=act;act=function(a,b){if(a==='exorr'){const run=S.run,x=run&&run.ex,n=x&&exOrbNear(x);if(!n||(P.mat.cry||0)<1){SFX.deny&&SFX.deny();return}P.mat.cry--;n.s.rr++;n.s.k=hChipOpts(n.s.rm,n.s.rr);SFX.rare();saveP();ckRun();return}return a0.apply(this,arguments)}}
-/* HELD STARS AS A LANTERN, PROTOTYPE (TUM 23 Dec 2026 "ลองดู"). OFF unless ?lantern=1. Brief + rules: prototypes/lantern/BRIEF.md. Ignis 3D map only.
-   Stars float on the map; every star held widens No.37's light. Awake foes the light touches notice him; hidden foes have no body, only a shadow inside the light.
+/* HELD STARS AS A LANTERN, PROTOTYPE (TUM 23 Dec 2026 "ลองดู"). OFF unless ?lantern=1 or 2. Brief + rules: prototypes/lantern/BRIEF.md. Ignis 3D map only.
+   TUM's two options (23 Dec): ?lantern=1 = stars come only from fights; ?lantern=2 = they also float on the map. In both, stars left after a won fight come back to the map.
+   Every star held widens No.37's light. Awake foes the light touches notice him; hidden foes have no body, only a shadow inside the light.
    With the switch on, the page starts a new Ignis run by itself. Hooks: LN.on checks in 39x-explore.js, 39x-explore3d.js, tools/three/ex3d-src.js; ?lnst= in proto/star-hoard. */
-const LNK={max:8,r0:190,rs:35,sus:.7,see:.88,hunt:300,dz0:.3,dz1:.4,dim:430/* plain foes show dimly this far even with no star (TUM 23 Dec: too dark); only hidden foes need the light */,back:30,stars:46,pick:78};
+const LNK={max:LN.m===1?5:8/* option 1 stays well under the 9 of a SUPERNOVA */,drop:2/* option 1: a hidden foe slashed first */,r0:190,rs:35,sus:.7,see:.88,hunt:300,dz0:.3,dz1:.4,dim:430/* plain foes show dimly this far even with no star (TUM 23 Dec: too dark); only hidden foes need the light */,back:30,stars:46,pick:78};
 Object.assign(LN,{R:190,n:-1,fl:0,near:0,help:0,hb:0,log:{pick:0,rel:0,amb:0,fs:0,held:[]}});
 const lnR=x=>LNK.r0+LNK.rs*(x.ln?x.ln.n:0);
 const lnD=(x,o)=>Math.hypot(o.x-x.p[0],o.y-x.p[1]);
@@ -3182,7 +3183,7 @@ function lnAl(x,o,d,hd,dt){if(o.hid)return d<LNK.hunt&&hd<560||o.al&&d<LNK.hunt+
 /* a hidden foe does not slack off; it only stops while dazzled */
 function lnSl(o){return o.dz>0?1:0}
 function lnInit(run){const x=run.ex,W=EXW.ignis,r=Math.random,far=(p,L,d)=>L.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>d),rnd=()=>[110+r()*(W.w-220),240+r()*(W.h-420)];
- const st=[[W.start[0]-190,W.start[1]-110],[W.start[0]+200,W.start[1]-190],[W.start[0]-40,W.start[1]-390]];for(let i=0;i<9000&&st.length<LNK.stars;i++){const p=rnd();if(far(p,st,250))st.push(p)}
+ const st=LN.m===1?[]:[[W.start[0]-190,W.start[1]-110],[W.start[0]+200,W.start[1]-190],[W.start[0]-40,W.start[1]-390]];for(let i=0;i<9000&&LN.m!==1&&st.length<LNK.stars;i++){const p=rnd();if(far(p,st,250))st.push(p)}
  x.ln={n:0,st:st.map(p=>({x:p[0],y:p[1],t:0}))};
  /* 3 hidden foes in the first zone, 2 + 1 behind the fire walls; never near the landing spot or another object */
  const mobs=plMobs(run),pos=[];[3,2,1].forEach((k,z)=>{for(let i=0;i<4000&&k;i++){const p=rnd(),L=W.walls;if(exZoneW(W,p[1])!==z||z<L.length&&p[1]<L[z]+260||z>0&&p[1]>L[z-1]-160||Math.hypot(p[0]-W.start[0],p[1]-W.start[1])<620)continue;
@@ -3200,6 +3201,7 @@ function lnTick(x,W,run,dt,now,wd,v,F){if(!x.ln)return;const L=x.ln;
   let nd=9e9;for(const o of x.o){if(o.dz>0)o.dz-=dt;if(o.hid&&!o.done&&o.al&&!lnSeen(x,o))nd=Math.min(nd,lnD(x,o))}
   LN.near=nd<9e9?1-Math.min(1,(nd-120)/300):0;if(LN.near>0){LN.hb-=dt;if(LN.hb<=0){LN.hb=.75-.4*LN.near;try{tone(62,.16,'sine',.22,40)}catch(e){}}}else LN.hb=0}
  /* HUD */
+ if(dt>0&&L.got!=null){if(L.got)exPop(wd,x.p[0],x.p[1]-170,`★ ${TX('พกดาวกลับมา')} ${L.got}`,'#ffe28a');else exPop(wd,x.p[0],x.p[1]-170,TX('ไม่เหลือดาวกลับมา'),'#fff3d6');delete L.got}
  if(!v.querySelector('.ln-row')){const h=`<div class="ln-row"><b>${TX('ดาว')}</b><span class="ln-p">${'<i>★</i>'.repeat(LNK.max)}</span></div>`,a=v.querySelector('.ex-stat'),b=v.querySelector('.ex-ptop'),k=v.querySelector('.ex-keys');if(a)a.insertAdjacentHTML('beforeend',h);if(b)b.insertAdjacentHTML('beforeend',h);
   if(k)k.insertAdjacentHTML('afterbegin',`<span><kbd>R</kbd>/${TX('คลิกขวา')} ${TX('ปล่อยดาว')}</span>`);F.insertAdjacentHTML('beforeend',`<button class="ln-b" id="lnb" type="button"><i>★</i><b>${TX('ปล่อยดาว')}</b></button>`);LN.n=-1;EXST.sk=null}
  if(LN.n!==L.n){LN.n=L.n;v.querySelectorAll('.ln-p').forEach(p=>[...p.children].forEach((e,i)=>e.classList.toggle('on',i<L.n)));const b=document.getElementById('lnb');if(b)b.classList.toggle('off',!L.n)}
@@ -3212,16 +3214,19 @@ const lnView=x=>x.ln?{R:LN.R*(1-LN.near*.1*(.5+.5*Math.sin(performance.now()/38)
 function lnNova(x){if(!x.ln)return null;const n=x.ln.n,h=x.o.find(o=>o.hid&&!o.done&&lnD(x,o)<LN.R);
  if(h)return['panic',`เงานั่นไม่มีตัว! ${exSlKey()} ฟันก่อนมันถึงตัวค่ะ`];if(LN.near>0)return['worried','มีอะไรอยู่ในความมืด... แสงเรายังส่องไม่ถึงมันค่ะ'];
  if(x.o.some(o=>o.al&&!o.done&&!o.hid))return['worried',n?'มันเห็นแสงเราแล้ว! ปล่อยดาวให้มันตาพร่า หรือหนีเข้ามืดค่ะ':'มันยังตามมา! หนีออกให้ห่างค่ะ'];
- if(EXNEAR>=0)return null;if(n>=6)return['worried','สว่างมาก! ศัตรูเห็นเราจากไกลเลยนะคะ'];if(!n)return['thinking','มืดจัง... ดาวที่ลอยอยู่ทำให้แสงกว้างขึ้นค่ะ'];return null}
+ if(EXNEAR>=0)return null;if(n>=LNK.max-1)return['worried','สว่างมาก! ศัตรูเห็นเราจากไกลเลยนะคะ'];if(!n)return['thinking',LN.m===1?'แสงเราแคบจัง... ชนะไฟต์โดยเหลือดาวไว้ แสงจะกว้างขึ้นค่ะ':'มืดจัง... ดาวที่ลอยอยู่ทำให้แสงกว้างขึ้นค่ะ'];return null}
 if(LN.on&&typeof document!=='undefined'&&document.addEventListener){
  {const g0=exGen;exGen=function(run){const out=g0.apply(this,arguments);if(PLANETS[run.pi].id==='ignis')lnInit(run);return out}}
  {const n0=exNova;exNova=function(x){return lnNova(x)||n0.apply(this,arguments)}}
  /* the near card must not show who hides in the shadow */
  {const h0=exNearHtml;exNearHtml=function(x,o){let h=h0.apply(this,arguments);if(o&&o.hid)h=h.replace(/<img [^>]*>/,'<span class="pi">👤</span>').split(TX('ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up')).join(TX('ฟันก่อนมันถึงตัว = ได้ตีก่อน'));return h}}
- {const s0=exStrike;exStrike=function(o){if(o.hid){o.sl=1;o.al=0;LN.log.fs++}return s0.apply(this,arguments)}}
+ {const s0=exStrike;exStrike=function(o){if(o.hid){o.sl=1;o.al=0;LN.log.fs++;const x=S.run&&S.run.ex,wd=document.getElementById('exw');if(LN.m===1&&x&&x.ln&&!o.dr){o.dr=1;const k=Math.min(LNK.drop,LNK.max-x.ln.n);x.ln.n+=k;if(k&&wd)exPop(wd,o.x,o.y-90,`★ +${k}`,'#ffe28a')}}return s0.apply(this,arguments)}}
  /* into a fight: the stars held go in with you; an ambush breaks them all */
- {const e0=exEnter;exEnter=function(o){const x=S.run.ex;if(x&&x.ln&&!EXBUSY&&(EXFOE(o)||o.t==='crew'||o.t==='boss'&&!exLock(x))){const amb=x.cut==='amb';if(amb)LN.log.amb++;LN.log.held.push(x.ln.n);x.ln.f=amb?0:x.ln.n;if(amb&&x.ln.n)try{smp('chainbrk',.8,1.2)}catch(e){}x.ln.n=0}return e0.apply(this,arguments)}}
+ {const e0=exEnter;exEnter=function(o){const x=S.run.ex;if(x&&x.ln&&!EXBUSY&&(EXFOE(o)||o.t==='crew'||o.t==='boss'&&!exLock(x))){const amb=x.cut==='amb';if(amb)LN.log.amb++;LN.log.held.push(x.ln.n);x.ln.go=1;x.ln.f=amb?0:x.ln.n;if(amb&&x.ln.n)try{smp('chainbrk',.8,1.2)}catch(e){}x.ln.n=0}return e0.apply(this,arguments)}}
  {const h0=hFrame;hFrame=function(q){const x=S.run&&S.run.ex;if(x&&x.ln&&x.ln.f)q.set('lnst',x.ln.f);return h0.apply(this,arguments)}}
+ /* out of a fight: stars still held come back (a quit fight gives back what went in). Runs before the game's own handler, which removes the frame */
+ addEventListener('message',ev=>{const d=ev.data,x=S.run&&S.run.ex,fr=document.getElementById('hoardfr');if(!d||!x||!x.ln||!x.ln.go||!fr||ev.source!==fr.contentWindow)return;
+  if(d.t==='hoard-end'){x.ln.go=0;if(d.win){x.ln.n=x.ln.got=Math.min(LNK.max,d.left||0);(LN.log.left=LN.log.left||[]).push(d.left||0)}}else if(d.t==='hoard-quit'){x.ln.go=0;x.ln.n=x.ln.f||0}});
  const live=()=>S.screen==='cmap'&&S.run&&S.run.ex&&S.run.ex.ln&&document.getElementById('exv')&&!document.querySelector('.exd');
  addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&live()){e.preventDefault();lnRelease()}});
  addEventListener('contextmenu',e=>{if(live())e.preventDefault()},true);
@@ -3236,7 +3241,7 @@ if(LN.on&&typeof document!=='undefined'&&document.addEventListener){
 .ln-c button{margin-top:14px;width:100%;font:900 25px var(--k-ui,Kanit);color:#120a10;background:linear-gradient(#ffb49a,#ff7a5c);border:4px solid #120a10;border-radius:14px;box-shadow:4px 4px 0 #120a10;padding:10px;cursor:pointer}
 @media (max-width:600px),(max-height:500px){.ln-c{font-size:16px;padding:14px 16px}.ln-c h2{font-size:24px}.ln-c p{padding:6px 0;grid-template-columns:38px 1fr}.ln-c p i{font-size:26px}.ln-c button{font-size:19px;padding:7px;margin-top:8px}}`;document.head.appendChild(css);
  /* rules card: the map waits behind it */
- const help=()=>{LN.help=1;const d=document.createElement('div'),ph=exPhoneUI();d.className='ln-h';d.innerHTML=`<div class="ln-c"><h2>${TX('ต้นแบบ: ดาวเป็นโคมไฟ')}</h2><p><i>★</i><span>${TX('บินชนดาว = ถือดาว ยิ่งถือเยอะ แสงยิ่งกว้าง และพาดาวเข้าไฟต์ได้')}</span></p><p><i>👁</i><span>${TX('แสงโดนศัตรูที่ตื่นอยู่ มันจะเห็นเรา ❓ แล้วไล่ ❗')}</span></p><p><i>👤</i><span>${TX('ตัวล่องหนเห็นได้แค่เงา ตอนอยู่ในแสงเท่านั้น ฟันมันก่อน ถ้ามันถึงตัวก่อน ดาวแตกหมด')}</span></p><p><i>💫</i><span>${ph?TX('ปุ่ม ★ ปล่อยดาว'):TX('กด R หรือคลิกขวา ปล่อยดาว')} ${TX('= ทุกตัวในแสงตาพร่า แล้วเราจะมืด')}</span></p><button type="button">${TX('เริ่ม')}</button></div>`;
+ const help=()=>{LN.help=1;const d=document.createElement('div'),ph=exPhoneUI();d.className='ln-h';d.innerHTML=`<div class="ln-c"><h2>${TX('ดาวเป็นโคมไฟ')} · ${TX(LN.m===1?'แบบ 1: ดาวจากไฟต์เท่านั้น':'แบบ 2: เก็บบนแผนที่ได้ด้วย')}</h2><p><i>★</i><span>${LN.m===1?TX('ชนะไฟต์แล้วเหลือดาว = พกต่อได้ 5 ดวง ให้แสงกว้างขึ้น และใช้ในไฟต์หน้าได้'):TX('บินชนดาว = ถือดาว ยิ่งถือเยอะ แสงยิ่งกว้าง พาเข้าไฟต์ได้ และดาวที่เหลือตอนชนะพกต่อได้ สูงสุด 8 ดวง')}</span></p><p><i>👁</i><span>${TX('แสงโดนศัตรูที่ตื่นอยู่ มันจะเห็นเรา ❓ แล้วไล่ ❗')}</span></p><p><i>👤</i><span>${TX('ตัวล่องหนเห็นได้แค่เงา ตอนอยู่ในแสงเท่านั้น ฟันมันก่อน ถ้ามันถึงตัวก่อน ดาวแตกหมด')}${LN.m===1?' '+TX('ฟันก่อนได้ดาว +2'):''}</span></p><p><i>💫</i><span>${ph?TX('ปุ่ม ★ ปล่อยดาว'):TX('กด R หรือคลิกขวา ปล่อยดาว')} ${TX('= ทุกตัวในแสงตาพร่า แล้วเราจะมืด')}</span></p><button type="button">${TX('เริ่ม')}</button></div>`;
   document.body.appendChild(d);const go=()=>{d.remove();LN.help=0;removeEventListener('keydown',k,true)},k=e=>{e.stopImmediatePropagation();if(['Enter','Space'].includes(e.code)){e.preventDefault();go()}};addEventListener('keydown',k,true);d.querySelector('button').addEventListener('click',go)};
  /* straight to the map: a plain Ignis run, story line and star-flight skipped */
  const boot=()=>{try{if(!EX3_ON||!window.EX3D&&EX3.slow){bigText(TX('ต้นแบบนี้ต้องใช้แผนที่ 3D'),'red');return}P.tut=1;P.tutP=3;P.fw=Math.max(P.fw||0,9);P.camp.open=1;P.exRm=P.exRm||0;campStart(0,{dev:1});S.screen='cmap';render();help()}catch(e){console.error('lantern',e)}};

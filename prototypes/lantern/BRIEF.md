@@ -9,4 +9,7 @@ KEEP IF:    TUM changes how many stars to hold on purpose (skips stars, or relea
 KILL IF:    always holding 8 (or always 0) is the obvious best, or the dark only feels like not seeing.
 TUNE:       constants at the top of js/src/39z-lantern.js. Trace: window.__ln.log in the console.
 ROUND 2:    TUM 23 Dec: too dark with no star. Ground is now moonlit everywhere and plain foes show dimly within 430 px; only hidden foes need the light.
+ROUND 3:    TUM's two options to compare. ?lantern=1 = stars only from fights: what is left after a win comes back (max 5), a hidden foe slashed first
+            gives +2, no stars on the map. ?lantern=2 = map stars too (max 8), leftovers come back as well. Round 2 rules = commit 05f082a.
+            Carried stars always count as silver. Trace: log.held (taken in) and log.left (left after a win).
 RESULT:     provisional - waiting for TUM's playtest
