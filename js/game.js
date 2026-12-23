@@ -2586,10 +2586,10 @@ function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPip
  const mini=`<div class="ex-mini" style="background-image:url(${W.img})"><canvas class="ex-mfog"></canvas>${x.o.filter(o=>['boss','core','rift','fight','elite','gate','crew','rest','chest'].includes(o.t)).map(o=>`<i class="ex-md t-${o.t}${o.rm?' rm':''}${o.seal?' seal':''}${o.done?' done':''}" data-o="${o.id}" style="left:${o.x/W.w*100}%;top:${o.y/W.h*100}%${o.t==='boss'?`;background-image:url(${exBossFace()})`:''}"></i>`).join('')}${(W.walls||[]).map((w,i)=>`<i class="ex-mw th-${W.th||'fire'}${exWallOpen(x,i)?' open':''}" style="top:${w/W.h*100}%"></i>`).join('')}<i class="ex-md me"></i></div>`;
  return`<div class="exv" id="exv"><aside class="ex-wing l"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}<small>${TX('บินสำรวจ · หาทางไปป้อม')}</small></div>${st}<div class="ex-h">${TX('เป้าหมาย')}</div>${exGoals(x)}<div class="ex-novaw"></div></aside>
  <div class="ex-field" id="exf"><div class="ex-world${EXST.tfx===x?'':' boot'}" id="exw" style="width:${W.w}px;height:${W.h}px;background-image:url(${W.img})${EXST.tfx===x?';transform:'+EXST.tf:''}">${exHdFloor(pl.id,W.h)}${x.o.map(o=>exObjHtml(x,o)).join('')}${exMeHtml(x)}<canvas class="ex-hz" id="exhz" width="${W.w}" height="${W.h}"></canvas><canvas class="ex-fog" id="exfog"></canvas>${exWallsHtml(x,W)}</div>
-  <div class="ex-ptop ex-ink"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}</div><div class="ex-po2">🫧 <span class="ex-o2">${Math.round(run.o2)}</span><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div></div><button class="ex-pq" data-a="cquit">⏏</button>
+  <div class="ex-ptop ex-ink"><div class="ex-pl">${ELEM[pl.el].i} ${E(TX(pl.n))}</div><div class="ex-po2">🫧 <span class="ex-o2">${Math.round(run.o2)}</span><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div></div>${exPzBtn()}
    <div class="ex-phb">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}<span class="pu">⚡${(run.chips||[]).length}</span><span class="cr">${exCrew()}</span></div>${exPGoal(x)}</div>
   ${exHdLayers(pl.id,W)}<div class="ex-gust" id="exgust"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ex-stick" id="exstick"><i></i><span>${TX('ลากนิ้วเพื่อบิน')}</span></div><div class="ex-slh">${TX('แตะครึ่งขวา = ฟัน')}</div><button class="ex-slb" id="exslb" type="button" aria-label="${TX('ฟัน')}"><i>⚔</i><b>${TX('ฟัน')}</b></button><div class="ex-pnova"></div><div class="ex-psheet" id="exps"></div></div>
- <aside class="ex-wing r"><div class="ex-near" id="exnear"></div><div class="ex-h">${TX('แผนที่')}</div>${mini}${keys}<button class="ex-quit" data-a="cquit">⏏ ${TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button></aside></div>`}
+ <aside class="ex-wing r"><div class="ex-near" id="exnear"></div><div class="ex-h">${TX('แผนที่')}</div>${mini}${keys}${exPzBtn()}</aside></div>`}
 /* ---------------- live loop ---------------- */
 const EXK={};let EXP=null/* pointer steer */,EXL=0,EXD={t:0,cd:0},EXBUSY=0,EXNV='',EXNEAR=-1,EXST={};
 function exNova(x,run){if(exOrbNear(x)&&!(x.hold&&run.o2<=0))return['happy',x.hold?'เวลาหยุดให้เลือกค่ะ บินชนลูกแก้ว Power Up ที่อยากได้เลย':'บินชนลูกแก้ว Power Up ที่อยากได้ 1 ลูกค่ะ'];{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`${W.nm.wall}ปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}{const hn=exHzNova(x,run);if(hn)return hn}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
@@ -2603,6 +2603,7 @@ function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fi
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.rm?'บอสย่อย':o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2)}</small>${btn}</div>`}
 function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElementById('exv'),run=S.run;if(!v||!run||!exOn(run)||S.screen!=='cmap'||EXDON/* the sword duel covers the map: do not draw it underneath */){EXL=now;return}
  const x=run.ex,W=EXW[PLANETS[run.pi].id],F=document.getElementById('exf'),wd=document.getElementById('exw'),me=document.getElementById('exme');if(!F||!wd||!me)return;
+ if(S.paused&&EXPZ.el&&EXST.root===v&&EXST.pzw===F.clientWidth+'x'+F.clientHeight&&!v.classList.contains('ex3-boot')&&++EXST.pzf>3){EXL=now;return}/* pause menu: the last picture stays, nothing runs or draws */EXST.pzw=F.clientWidth+'x'+F.clientHeight;
  if(EXST.root!==v){EXST.root=v;exInkWarm(x);EXNEAR=-2;EXNV='';EXST.o2=null;EXST.fv=-1;EXHZ.root=1;EXST.sk=null;if(EXST.cyx!==x){EXST.cyx=x;EXST.cyv=null}
   {const im=me.querySelector('img');if(im&&!im.complete){me.classList.add('ex-ld');const ok=()=>me.classList.remove('ex-ld');im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true})}
    me.classList.add('land','ex-intro');setTimeout(()=>me.classList.remove('land'),800);setTimeout(()=>me.classList.remove('ex-intro'),6000)}
@@ -2712,7 +2713,7 @@ const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').
 {const a0=act;act=function(a,b){if(a==='exgo'&&S.run&&exOn(S.run)){const o=S.run.ex.o[+b.o];if(o&&!o.done)exEnter(o);return}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener){
  const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
- const live=()=>S.screen==='cmap'&&S.run&&exOn(S.run)&&!!document.getElementById('exv')&&!JF;
+ const live=()=>S.screen==='cmap'&&S.run&&exOn(S.run)&&!!document.getElementById('exv')&&!JF&&!S.paused;
  addEventListener('keydown',e=>{if(!live())return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const k=KM[e.code];if(k){EXK[k]=1;e.preventDefault();return}
   if(e.code==='Space'&&!e.repeat){e.preventDefault();const x=S.run.ex,o=EXNEAR>=0?x.o[EXNEAR]:null;if(o&&!o.done&&['boss','rift','crew'].includes(o.t)&&!(o.t==='boss'&&exLock(x)))return exEnter(o);if(EXD.cd<=0){EXD.t=.25;EXD.cd=.9;try{JRS.dash()}catch(e){}}}});
  addEventListener('keyup',e=>{const k=KM[e.code];if(k)EXK[k]=0});addEventListener('blur',()=>{for(const k in EXK)EXK[k]=0;EXP=null});
@@ -2957,7 +2958,7 @@ function exSlashAnim(){const me=document.getElementById('exme');if(!me)return;co
  const step=()=>{const u=(performance.now()-t0)/EXSLD;if(u>=1||!im.isConnected){im.src=base;me.classList.remove('xsw');return}let k=0;while(k<7&&u>EXZGK[k])k++;
   if(k!==f){if(f>=2&&f<=5){const g=document.createElement('img');g.className='xai';g.src=EXSLF[f];rot.appendChild(g);setTimeout(()=>g.remove(),200)}f=k;im.src=EXSLF[k];if(k===2&&cr)cr.classList.add('on')}requestAnimationFrame(step)};
  requestAnimationFrame(step);setTimeout(()=>{if(cr)cr.remove()},520)}
-function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF)return;const now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;const x=run.ex;
+function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF||S.paused)return;const now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;const x=run.ex;
  let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o)||o.rm&&!(o.up>=1))continue;const d=exDist(o,x);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
  if(best)EXST.ang=Math.atan2(best.o.x-x.p[0],-(best.o.y-x.p[1]));const me=document.getElementById('exme');if(me)me.style.setProperty('--a',(EXST.ang||0)+'rad');
  exSlashAnim();try{EXSF.swing()}catch(e){}if(best)exStrike(best.o)}
@@ -3208,6 +3209,44 @@ function exOrbTake(x,s,j,g){const run=S.run,k=s.k[j];s.got=1;run.chips=(run.chip
  for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr);q.p=q.p.slice(0,q.k.length)}x.orbs=x.orbs.filter(q=>q.k.length);
  SFX.rare();try{smp('star',.6)}catch(e){}{const wd=document.getElementById('exw');if(wd)exPop(wd,s.p[j][0],s.p[j][1]-90,`⚡ ${TX('ได้')} ${TX(HCHIP[k][1])}`,'#ffe27a')}document.querySelectorAll('#exv .ex-pur .n').forEach(n=>n.textContent=run.chips.length);document.querySelectorAll('#exv .ex-phb .pu').forEach(n=>n.textContent='⚡'+run.chips.length);EXNEAR=-2;saveP();ckRun()}
 {const a0=act;act=function(a,b){if(a==='exorr'){const run=S.run,x=run&&run.ex,n=x&&exOrbNear(x);if(!n||EXBUSY||(P.mat.cry||0)<1){SFX.deny&&SFX.deny();return}P.mat.cry--;n.s.rr++;n.s.k=hChipOpts(n.s.rm,n.s.rr);SFX.rare();saveP();ckRun();return}return a0.apply(this,arguments)}}
+/* ===== Explore: pause menu (TUM 23 Dec 2026: "no pause button on this page") =====
+   PC: ESC / P or the ⏸ button; phone: the ⏸ button in the top bar. Same style-B card as the pause menu in the fight, in a column on the right edge like there.
+   While it is open the planet stands still: exFrame returns early (O₂, foes, hazards, the 3D view and its GPU work), CSS animations stop, keys and taps do nothing.
+   Lives in its own element on <body>, so opening it never re-renders the map. Leaving the window or hiding the tab pauses by itself.
+   "กลับเมนูหลัก" writes the normal auto-save first (ckRun), so "เล่นต่อรัน" comes back to this exact spot. Giving up moved in here from the HUD and needs a second press:
+   it used to end the run on one tap. */
+const EXPZ={el:null,ask:0};
+const exLive=()=>S.screen==='cmap'&&S.run&&exOn(S.run)&&!!document.getElementById('exv')&&!JF;
+const exPzCan=()=>exLive()&&!S.paused&&!EXBUSY&&!EXDON&&!tutBusy()&&!document.querySelector('.exd,.ex-tr');
+const exPzBtn=()=>`<button class="ex-pzb" type="button" data-a="expz" aria-label="${TX('หยุด')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"/></svg><span>${TX('หยุด')}</span><kbd>ESC</kbd></button>`;
+function exPzHtml(){const run=S.run,x=run.ex,lo=run.hp/run.max<=.25,ph=exPhoneUI(),L=exLock(x);
+ const ctl=ph?[[TX('ลากครึ่งซ้าย'),TX('บิน')],[TX('แตะครึ่งขวา'),TX('ฟัน')]]:[['WASD',TX('บิน')],[TX('คลิกค้าง'),TX('บินตามเมาส์')],['F / J / '+TX('คลิก'),TX('ฟัน')],['SPACE',TX('พุ่ง / เข้า')],['ESC',TX('หยุด / เล่นต่อ')]];
+ const snd=(k,on,t)=>`<button class="b half" type="button" data-pz="${k}" aria-pressed="${on}">${t}: ${on?TX('เปิด'):TX('ปิด')}</button>`;
+ return`<div class="in" role="dialog" aria-modal="true" aria-label="${TX('พักก่อน!')}"><h2>${TX('พักก่อน!')}</h2>
+ <div class="me"><span class="im"><img src="art/heroes/c37_half.webp" alt="No.37"></span><div><b>No.37</b><strong class="${lo?'lo':''}">${run.hp} <i>/ ${run.max}</i></strong><span class="pp${lo?' lo':''}">${Array.from({length:run.max},(_,i)=>`<i class="${i<run.hp?'on':''}"></i>`).join('')}</span><small>O₂ ${Math.round(run.o2)} · ${TX('ผนึก')} ${exSeals(x)}/3</small></div></div>
+ <button class="b main" type="button" data-pz="go">${TX('เล่นต่อ!')}${ph?'':'<kbd>ESC</kbd>'}</button>
+ <div class="rw">${snd('mus',!!P.music&&!P.mute,'🎵 '+TX('เพลง'))}${snd('snd',!P.mute,'🔊 '+TX('เสียง'))}</div>
+ <button class="b" type="button" data-pz="home">${TX('กลับเมนูหลัก')}<small>${TX('บันทึกให้ · กลับมาเล่นต่อจุดนี้ได้')}</small></button>
+ <button class="b warn${EXPZ.ask?' ask':''}" type="button" data-pz="quit">${EXPZ.ask?TX('กดอีกครั้ง = จบภารกิจ'):TX('ยอมแพ้ภารกิจ (นับเป็นการตาย)')}</button>
+ <h3>${TX('เป้าหมาย')}</h3><div class="cr">${L?`${TX('ชนะผู้ถือผนึก')} <b>${exSeals(x)}/3</b> ${TX('แล้วไปสู้บอส')}`:TX('ประตูเปิด! ไปสู้บอส')}</div>
+ <h3>${TX('ปุ่มควบคุม')}</h3><div class="cr"><ul>${ctl.map(c=>`<li><b>${c[0]}</b><span>${c[1]}</span></li>`).join('')}</ul></div></div>`}
+function exPzOpen(){if(!exPzCan())return false;S.paused=true;EXPZ.ask=0;EXST.pzf=0;EXP=null;for(const k in EXK)EXK[k]=0;const v=document.getElementById('exv');v.classList.add('pz');
+ const st=document.getElementById('exstick');if(st){st.classList.remove('on');st.style.left=st.style.top=''}
+ const d=EXPZ.el=document.createElement('div');d.className='expz';d.innerHTML=exPzHtml();document.body.appendChild(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(b)exPzAct(b.dataset.pz)});try{SFX.click()}catch(e){}const g=d.querySelector('.main');if(g)g.focus({preventScroll:true});return true}
+function exPzClose(){if(EXPZ.el)EXPZ.el.remove();EXPZ.el=null;S.paused=false;const v=document.getElementById('exv');if(v)v.classList.remove('pz')}
+function exPzDraw(k){const d=EXPZ.el;if(!d)return;const t=d.firstChild.scrollTop;d.innerHTML=exPzHtml();d.firstChild.scrollTop=t;const b=d.querySelector(`[data-pz="${k}"]`);if(b)b.focus({preventScroll:true})}
+function exPzAct(k){if(!EXPZ.el)return;
+ if(k==='go'){exPzClose();SFX.click();return}
+ if(k==='mus'||k==='snd'){if(k==='snd')P.mute=!P.mute;else if(P.mute){P.mute=false;P.music=true}else P.music=!P.music;saveP();ac();try{AMB.sync()}catch(e){}SFX.click();return exPzDraw(k)}
+ if(k==='home'){exPzClose();ckRun();saveP();S={screen:'home',msg:TX('บันทึกแล้ว · กด "เล่นต่อรัน" เพื่อกลับมาจุดเดิม')};SFX.click();return render()}
+ if(k==='quit'){if(!EXPZ.ask){EXPZ.ask=1;SFX.click();return exPzDraw(k)}exPzClose();S.done=false;campFinish(false)}}
+{const a0=act;act=function(a){if(a==='expz'){exPzOpen();return}return a0.apply(this,arguments)}}
+if(typeof document!=='undefined'&&document.addEventListener){
+ addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(EXPZ.el){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();exPzAct('go')}return}
+  if((e.code==='Escape'||e.code==='KeyP')&&exPzCan()){e.preventDefault();e.stopImmediatePropagation();exPzOpen()}},true);
+ addEventListener('blur',()=>{if(!exPhoneUI())exPzOpen()});document.addEventListener('visibilitychange',()=>{if(document.hidden)exPzOpen()})}
 // ----- render -----
 const BRI={shop:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6z"/><path d="M18 7v6M15 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',home:'<path d="M12 3l9 7v11h-6v-6H9v6H3V10z"/>',stars:'<circle cx="6" cy="17" r="3"/><circle cx="17" cy="7" r="4"/><path d="M8 15l6-6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2" fill="none"/>',deck:'<path d="M4 5h9v14H4zM15 7h5v12h-5z"/>',ark:'<path d="M12 2l4 8v8l-4 4-4-4v-8zM6 14l-3 5h4zM18 14l3 5h-4z"/>',riftv:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4l2 6-2 6-2-6z"/>',crewv:'<path fill-rule="evenodd" d="M5 3h11a3 3 0 013 3v15H8a3 3 0 01-3-3zm3 4v2h8V7zm0 4v2h6v-2z"/>',clogv:'<path fill-rule="evenodd" d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V18h3v3H8v-3h3v-3.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zM6 7v1a2 2 0 001 1.7V7zm12 0v2.7A2 2 0 0019 8V7z"/>',gear:'<path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.4-2.5 1a7.3 7.3 0 00-1.7-1L15 3h-4l-.4 2.6a7.3 7.3 0 00-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z"/>',scrap:'<image href="art/ui_coin.webp" x="-1" y="-1" width="26" height="26"/>',cry:'<image href="art/ui_gem.svg" x="-1" y="0" width="26" height="23.5"/>',go:'<path fill="currentColor" d="M5 4l9 8-9 8V4zm8 0l9 8-9 8V4z"/>',exit:'<path d="M12 4l8 9H4zM4 16h16v3H4z"/>'};
 const GCI='<img class="gci" src="art/ui_coin.webp" alt="">';
