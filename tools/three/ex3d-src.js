@@ -56,7 +56,7 @@ const LFX_B=`if(uFX>.5&&lv>.01&&gl_FragCoord.x>=uWipe*uRes.x){
 function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
  sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
  if(!sh.vertexShader.includes('vWp=(modelMatrix'))sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec4 uLn;uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
+ sh.fragmentShader='varying vec3 vWp;uniform sampler2D uHLG,uFOW;uniform vec2 uWS;uniform float uT,uFowOn;uniform vec4 uLn;uniform vec3 uSt[3];uniform vec3 uLavaA,uLavaB;uniform sampler2D uRock,uLavaT;uniform float uDet;\n'+(kind==='ground'?LFX_H:'')+sh.fragmentShader
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   vec2 mu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);vec4 hl=texture2D(uHLG,vec2(mu.x,1.-mu.y));float inMap=step(0.,mu.x)*step(mu.x,1.)*step(0.,mu.y)*step(mu.y,1.);
   float glow=hl.b*inMap;${kind==='ground'?`float lv=smoothstep(.25,.8,hl.g)*inMap;
@@ -75,7 +75,9 @@ function lavaPatch(mat,U,kind){mat.onBeforeCompile=sh=>{Object.assign(sh.uniform
    totalEmissiveRadiance+=diffuseColor.rgb*.16+mix(uLavaB,uLavaA,glow)*(.12+glow*.9)*(clamp(-nn.y,0.,1.)*.8+rim*.55)*diffuseColor.rgb*2.2;}`
   :`totalEmissiveRadiance+=mix(uLavaB,uLavaA,glow)*glow*(.18+.42*clamp(-normalize(normal).y*.5+.5,0.,1.))*${kind==='crystal'?'.55':'.75'};`}`)
   .replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));if(uLn.w<.5)gl_FragColor.rgb*=mix(.16,1.,seen);
+  {vec2 fu=vec2(vWp.x/uWS.x+.5,vWp.z/uWS.y+.5);float seen=mix(1.,texture2D(uFOW,fu).r,uFowOn*step(0.,fu.y)*step(fu.y,1.)*step(0.,fu.x)*step(fu.x,1.));if(uLn.w<.5||uLn.w>1.5){gl_FragColor.rgb*=mix(.16,1.,seen);
+    ${kind==='ground'&&U.uLn.value.w>1.5?`/* ?lantern=3: each star held drags its own warm pool of light over the rock (gradient, gold middle to rose edge) */
+    if(uLn.z>0.){vec3 sl=vec3(0.);for(int i=0;i<3;i++){vec2 sd=(vWp.xz-uSt[i].xy)/108.;float k=uSt[i].z*exp(-dot(sd,sd));sl+=k*mix(vec3(.95,.38,.3),vec3(1.,.8,.45),k);}gl_FragColor.rgb+=(gl_FragColor.rgb*3.4+vec3(.055,.036,.02))*sl*(1.-lv*.8);}`:''}}
    else{/* ?lantern=1 prototype: night, lit only round No.37 (soft edge, warm middle); places already seen stay a little clearer, lava keeps glowing */
     float d=length(vWp.xz-uLn.xy),q=1.-smoothstep(uLn.z*.6,uLn.z*1.06,d),c=1.-smoothstep(0.,uLn.z*.85,d);vec3 b=gl_FragColor.rgb;
     vec3 dk=b*mix(.4,.5,seen)*vec3(.72,.82,1.35);/* TUM 23 Dec: too dark without stars -> moonlit blue, the ground always reads */${kind==='ground'?'dk=mix(dk,b*.5,lv);':''}gl_FragColor.rgb=mix(dk,b*(.8+.5*c)*mix(vec3(1.),vec3(1.12,1.,.8),q),q);}}`)};
@@ -153,7 +155,7 @@ export function mount(host,O){
  const S=new Scene();const BG=new Color('#2a0c12');S.background=BG;S.fog=new Fog('#3a1216',900,2600);
  const FOV=phone?34:28;/* round 2 (TUM 21 Dec "too close"): farther camera + longer lens = diorama look, less stretch at the edges */
  const cam=new PerspectiveCamera(FOV,1,40,9000);
- const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uLn:{value:new Vector4(0,0,300,O.lantern?1:0)},
+ const M=O.models||{};const U={uHLG:{value:null},uFOW:{value:null},uWS:{value:new Vector2(WS[0],WS[1])},uT:{value:0},uFowOn:{value:0},uLavaA:{value:new Color('#ffb040')},uLavaB:{value:new Color('#ff3a10')},uRock:{value:null},uLavaT:{value:null},uDet:{value:0},uLn:{value:new Vector4(0,0,300,O.lantern===3?2:O.lantern?1:0)},uSt:{value:[0,1,2].map(()=>new Vector3())},
   uFX:{value:0},uL6:{value:1},uWipe:{value:0},uLA:{value:new Vector4(1,1,1,1)},uRes:{value:new Vector2(1,1)},uMS:{value:MS},uLD:{value:null},uRefl:{value:null},uWake:{value:null},uPosts:{value:Array.from({length:12},()=>new Vector4(0,0,0,0))}};
  const LF={on:!!O.lavaFx&&!!O.lavaDist,LY:10,pts:[],acc:0,lx:null,ly:null,keys:null};
  if(O.rock&&O.lava){let n=0;const rep=t=>{t.wrapS=t.wrapT=RepeatWrapping;t.needsUpdate=true;if(++n===2)U.uDet.value=1};U.uRock.value=tex(O.rock,rep);U.uLavaT.value=tex(O.lava,rep)}
@@ -304,7 +306,7 @@ export function mount(host,O){
     hero.z={hi:0,ha:0,ck:'',roll:0,sq:0,bl:1,lx:null,vx:0,vy:0,sf:-1,ai:0,acc:0};
     ['fl','sl'].forEach(p=>{for(let i=0;i<8;i++){const sr='art/heroes/c37_top/'+p+i+'.webp';tex(sr);heroNm(sr)}})}
   const yt=labelTex(O.you||'YOU ▼',['#fff6b8','#ffa83a','#120a10']);const you=ui(new Sprite(new SpriteMaterial({map:yt,depthTest:false,transparent:true})));you.scale.set(yt.userData.a*30,30,1);you.renderOrder=30;hero.you=you;hero.youA=yt.userData.a;S.add(you)}
- const LNV=O.lantern?mkLantern():null;if(LNV)skirt.material.emissiveIntensity=.3;
+ const LNV=O.lantern?mkLantern():null;if(LNV&&O.lantern!==3)skirt.material.emissiveIntensity=.3;
  const act={};/* id -> billboard */
  const ICON={rest:()=>iconTex('✚',['#6ee09a','#1f7a44']),crew:()=>iconTex('?',['#fff0a8','#d6a020'],'#120a10'),chest:null,
   alert:()=>iconTex('!',['#ff8a7a','#c8202e']),lock:()=>iconTex('🔒',['#8a8296','#2d2838'])};const ICT={};const icon=k=>ICT[k]||(ICT[k]=ICON[k]());
@@ -462,14 +464,14 @@ export function mount(host,O){
   const spr=()=>{const g=new Group(),h=new Sprite(MH),c=new Sprite(MC[spr.n=((spr.n||0)+1)%4]);g.add(h,c);g.visible=false;g.userData={h,c,f:Math.random()*6.28};S.add(g);return g};
   const N=phone?90:150,dg=new BufferGeometry(),dp=new Float32Array(N*3).fill(-9999),dc=new Float32Array(N*3);dg.setAttribute('position',new Float32BufferAttribute(dp,3));dg.setAttribute('color',new Float32BufferAttribute(dc,3));
   const dust=new Points(dg,new PointsMaterial({map:haloT,size:phone?17:15,vertexColors:true,transparent:true,depthWrite:false,blending:AdditiveBlending,sizeAttenuation:true}));dust.frustumCulled=false;S.add(dust);const D={g:dg,i:0,p:Array.from({length:N},()=>({l:0}))};
-  const L=new PointLight('#ffd08a',0,600,1);S.add(L);const fl=glow('#ffe2a0',10);fl.visible=false;S.add(fl);
+  const L=new PointLight('#ffd08a',0,600,1);if(!(phone&&O.lantern===3))S.add(L);/* phones: the pools in the ground shader are enough, one light less for every surface */const fl=glow('#ffe2a0',10);fl.visible=false;S.add(fl);
   return{L,fl,spr,MC,D,st:[],held:Array.from({length:8},spr),fly:Array.from({length:8},()=>{const m=spr();m.userData.l=1;return m}),pf:0,hn:0,em:0}}
  /* size + twinkle of one star; k = brightness of a dying star (scale only, materials are shared) */
  const lnStar=(m,w,k=1)=>{const u=m.userData,tw=.5+.5*Math.sin(T*4.2+u.f),gl=Math.pow(Math.max(0,Math.sin(T*1.15+u.f*2.3)),14);w*=CAM.as*k;u.h.scale.setScalar(w*(1.8+.35*tw));u.c.scale.setScalar(w*(1.4+.2*tw+.7*gl))};
  const lnDust=(x,y,z,sp,up,life,sz)=>{const D=LNV.D,p=D.p[D.i=(D.i+1)%D.p.length],a=Math.random()*6.283,q=sp*(.3+.7*Math.random());p.x=x;p.y=y;p.z=z;p.vx=Math.cos(a)*q;p.vz=Math.sin(a)*q;p.vy=up*(.5+Math.random());p.l=p.L=life*(.6+.4*Math.random());p.b=Math.random()<.35;p.k=sz||1};
 
- function stepLantern(ln,H,hy,dt){const V=LNV,X=wx(H.x),Z=wz(H.y),R1=ln.R+(ln.fR-ln.R)*ln.fl*ln.fl;U.uLn.value.set(X,Z,R1*(1+.35*Math.sin(Math.PI*ln.fl)),1);
-  V.L.position.set(X,hy+130,Z);V.L.distance=R1*1.5;V.L.intensity=(60+22*ln.n)*(1+ln.fl*2);
+ function stepLantern(ln,H,hy,dt){const V=LNV,X=wx(H.x),Z=wz(H.y),R1=ln.R+(ln.fR-ln.R)*ln.fl*ln.fl;const deco=O.lantern===3;U.uLn.value.set(X,Z,deco?(ln.n?R1:0):R1*(1+.35*Math.sin(Math.PI*ln.fl)),deco?2:1);if(deco)U.uSt.value.forEach((v,i)=>{const m=V.held[i];if(i<ln.n&&m.visible)v.set(m.position.x,m.position.z,.85+.15*Math.sin(T*4.2+m.userData.f));else v.z=0});
+  V.L.position.set(X,hy+130,Z);V.L.distance=R1*1.5;V.L.intensity=deco?43*ln.n:(60+22*ln.n)*(1+ln.fl*2);
   V.fl.visible=ln.fl>0;if(ln.fl>0){V.fl.position.set(X,hy+60,Z);V.fl.scale.setScalar(ln.fR*2.1*(1.15-ln.fl*.75));V.fl.material.opacity=ln.fl*.8}
   V.MC.forEach((m,i)=>m.rotation=.22*Math.sin(T*.7+i*1.6));V.em+=dt;const puff=V.em>.05;if(puff)V.em=0;
   ln.st.forEach((s,i)=>{const m=V.st[i]||(V.st[i]=V.spr()),far=Math.abs(s.x-H.x)>1500||Math.abs(s.y-H.y)>1500;m.visible=!(s.t>0)&&!far;if(!m.visible)return;m.position.set(wx(s.x),hAt(s.x,s.y)+58+Math.sin(T*2+i*1.3)*8,wz(s.y));lnStar(m,62);
