@@ -2367,8 +2367,8 @@ if(EMB&&MAIN&&BOT<0)setTimeout(()=>{if(AUTO){ov.hidden=true;goPrep()}else try{ei
 /* go: unlock audio inside the tap (iPhone), then start only once the art is in (AREADY). If the art is still loading, the song is
    primed (played + paused in the tap, so iOS lets it play later) and the fight starts as soon as AREADY() turns true. */
 /* AUTO (TUM 22 Dec, js/src/39y-join.js): opened from the planet map under a cover, no pre-fight page, no start button. The frame says 'hoard-ready' when the art is in,
-   the main game answers 'hoard-go' when the cover opens. PAU = audio context + music element prepared by a tap on the map (a phone keeps sound off in a frame nobody tapped yet) */
-const AUTO=EMB&&MAIN&&BOT<0&&QS.get('auto')==='1',PAU=(()=>{try{const h=EMB&&parent.__hau;return h&&h.ac.state!=='closed'?h:null}catch(e){return null}})();
+   the main game answers 'hoard-go' when the cover opens. PAU = the main game's audio context + the music element its taps unlocked (a phone keeps sound off in a frame nobody tapped yet) */
+const AUTO=EMB&&MAIN&&BOT<0&&QS.get('auto')==='1',PAU=(()=>{try{const h=EMB&&parent.__hau;return h||null}catch(e){return null}})();
 function goPrep(){try{AC=AC||PAU&&PAU.ac||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();loadSfx()}catch(e){}if(LV.song)SONG=LV.song;if(MAIN){MURL[SONG]='../../audio/music/'+SONG+'.mp3';const BMX=window.BEATMAP||{};if(BMX[SONG])BM[SONG]=BMX[SONG]}}
 function goRun(primed){const b=document.getElementById('go');if(b)b.classList.remove('ldw');RUN0=performance.now();try{cv.focus&&cv.focus({preventScroll:true})}catch(e){}reset();lastSave=0;gWarm(1);ov.hidden=true;
  if(primed&&AUD){try{AUD.currentTime=0}catch(e){}auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}else startMusic()}
@@ -2377,8 +2377,10 @@ let GO_W=0;document.getElementById('go').onclick=()=>{if(GO_W)return;goPrep();if
  const w=()=>{if(!AREADY())return setTimeout(w,50);GO_W=0;goRun(primed)};w()};
 window.__eiGo=document.getElementById('go').onclick;
 if(AUTO){let gone=0;addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.t!=='hoard-go'||gone)return;gone=1;const w=()=>AREADY()?goRun(0):setTimeout(w,40);w()});
- /* sound still locked (no tap on the map since the last fight): the first tap or key in the fight turns it on */
- for(const k of['pointerup','keydown'])addEventListener(k,()=>{if(!run||PZ)return;if(AC&&AC.state==='suspended')AC.resume();if(AUD&&AUD.paused&&!AUD.muted)AUD.play().catch(()=>{})},true)}
+}
+/* sound still locked, or cut by the phone (a call, Siri = "interrupted"): the next tap or key in the fight turns it on. touchend + click too: on iPhone a pointerup alone may not count as a tap */
+if(EMB&&BOT<0){for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,()=>{if(!run||PZ)return;if(AC&&AC.state!=='running'&&AC.state!=='closed')try{AC.resume().catch(()=>{})}catch(e){}if(AUD&&AUD.paused&&!AUD.muted)AUD.play().catch(()=>{})},{capture:true,passive:true});
+ addEventListener('pagehide',csKill)/* the context outlives this frame: no charge hum is left running in it */}
 function startMusic(){try{if(AUD){AUD.pause()}const mu=MURL[SONG];if(PAU&&!PAU.used&&mu){PAU.used=1;AUD=PAU.au;AUD.pause();AUD.src=new URL(mu,location.href).href}else AUD=new Audio(mu);AUD.loop=true;auV();BMc=BM[SONG];bi=0;lastMs=0;AUD.play().catch(()=>{})}catch(e){AUD=null}}
 /* TUM 16 Dec sound audit: the main game's sound switches reach the fight (snd=0 all sound off, snd=m music off); they used to be
    ignored, so fight music played with music switched off. iPhone ignores <audio>.volume, so 0 % also sets .muted (auV). */
