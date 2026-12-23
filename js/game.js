@@ -3227,6 +3227,8 @@ function layoutMates(){const st=document.querySelector('#app .br-stage'),c=st&&s
  const vis=ms.slice(0,wide?2:1);ms.forEach(m=>{m.style.display=vis.includes(m)?'block':'none'});
  /* UI-18 PC: 3-layer key visual. No.37 (c37_half) big in front, captain mid-right, second crew mate back-left */
  if(wide){const H=B.height,W=B.width,A=e=>e.naturalWidth?e.naturalWidth/e.naturalHeight:(e===c?.778:.6),put=(e,h,cx,bt,z)=>{const w=A(e)*h;e.style.cssText=`display:block;left:${(e===c?cx:cx-w/2).toFixed(0)}px;right:auto;bottom:${bt}px;height:${h.toFixed(0)}px;width:auto;max-width:none;z-index:${z}`;if(!e.complete)e.onload=layoutMates};
+  /* TUM 23 Dec: phone sideways, the menu covered half of the captain. All three stand in the free space left of it (navL = its left edge). */
+  const nv=H<=600&&document.querySelector('#app .bb-nav');if(nv&&nv.offsetWidth){const L=nv.getBoundingClientRect().left-B.left;put(c,H*.97,L*.37,-Math.round(H*.03),3);if(vis[0])put(vis[0],H*.88,L-A(vis[0])*H*.44+4,0,2);if(vis[1])put(vis[1],H*.88,Math.min(L*.17,A(vis[1])*H*.42),0,1);return}
   /* UI Guideline 19 Dec mockup: stage = whole screen; No.37 half-body front-left, captain right of him, 2nd mate back-left *//* c37 is centred by its own translateX(-50%) (breathing anim), mates by cx-w/2: left edges 15% / 37% / 2% like the mockup */put(c,H*.97,W*.15+A(c)*H*.97/2,-Math.round(H*.03),3);if(vis[0])put(vis[0],H*.88,W*.37+A(vis[0])*H*.44,0,2);if(vis[1])put(vis[1],H*.88,W*.02+A(vis[1])*H*.44,0,1);return}
  const x0=B.left+(wide?8:4),x1=B.right-(wide?8:4),ar=e=>e.naturalWidth?e.naturalWidth/e.naturalHeight:(e===c?.537:.72),
  row=vis.length===2?[vis[1],c,vis[0]]:[c,...vis],K=B.height>B.width*.8?.66:.84,sumA=row.reduce((t,e)=>t+ar(e)*K,0),
