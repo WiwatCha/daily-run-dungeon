@@ -68,7 +68,7 @@
 .wp-pulse .k-kbd{position:absolute;top:-10px;left:50%;transform:translateX(-50%);height:20px;font-size:11px}
 
 /* ===== START & ARRIVAL OVERLAYS ===== */
-.wp-ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px;overflow:auto;
+.wp-ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:20px min(20px,3vw);overflow:auto;
  background:radial-gradient(circle at center,rgba(6,12,28,.72),rgba(3,6,14,.92));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity 220ms ease}
 .wp-ov.hide{opacity:0;pointer-events:none;visibility:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
 .wp-modal{width:min(640px,94vw);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:16px;text-align:center}
