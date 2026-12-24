@@ -12,7 +12,7 @@ Players play **Star Hoard**. The old card fight is retired: never fix, polish or
 | Title, Control Room, team, star map, sword/suit, shop, Crew Log, achievements, ARK, settings, save/load | `js/src/40-ui.js`, `39s-hoard.js` views, `css/*-b.css` (UI Guideline B) |
 | Planet explore map (walk, O₂, objects) | `js/src/39x-explore.js`, `39x-strike.js` (first strike), `css/explore.css` |
 | **The fight** | `proto/star-hoard/index.html`, opened by `hoardFight()` as a full-screen iframe `#hoardfr` (z-index 9000): nothing of the main page shows over it |
-| Explore <-> fight joins: 12 ink joke scenes (first strike / ambush), fights start by themselves (only the first fight ever and bosses keep the pre-fight page), Power Up orbs on the map after a won plain fight | `js/inkcut.js`, `js/src/39y-join.js`, art `art/ui/ink/` (made by `tools/ink/ink.py`) |
+| Explore <-> fight joins: 12 ink joke scenes (first strike / ambush), fights start by themselves (only the first fight ever and bosses keep the pre-fight page), Power Up pick page over the map after a won plain fight | `js/inkcut.js`, `js/src/39y-join.js`, `js/src/39s-menu-art.js` (page + pictures of every Power Up, how-to-play comic), `css/menus-b.css`, art `art/ui/ink/` (made by `tools/ink/ink.py`) |
 | After a fight: Power Up page (`hchip`, now only Trial / free supply), crew rescue (`reward`), PLANET CLEAR (`.pcb`), Mission Failed (`.mf`), Trial | `js/src/39s-hoard.js`, `25*-trial*.js` |
 
 **Removed (card fight), 20 Dec 2026:** the card fight (`?hoard=0`: card hand, LINK A/B/C, gun, QTE `js/qte.js`, HUD v2/v3/v4,
@@ -22,7 +22,7 @@ or check the branch out and open `index.html?hoard=0`. `tools/guard/retired.mjs`
 
 Rules:
 1. Before fixing a screen, open the default build and confirm players reach it. If a check fails on a screen players never see, fix the **check**, not the game.
-2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, orbs, hchip, reward, pclear, mf). Drive fights with
+2. Layout checks measure only live screens (`tools/layout/check.mjs`: bridge, hfight, pick, hchip, reward, pclear, mf). Drive fights with
    `toExplore` / `startHoardFight` / `winHoardFight` in `tools/layout/scenes.mjs`.
 3. `node tools/guard/retired.mjs` (pre-push and GitHub checks) fails if a tool opens `?hoard=0` or a branch adds back a deleted card-fight file
    without `retired-ok: <reason>` in a commit message. Write `retired-ok` only when TUM asked for that change.
@@ -91,7 +91,7 @@ Voice language is a separate setting from menu/subtitle language (TUM 22 Dec 202
 voices put `audio/vo/<th|ja|zh>/<ID>.mp3` and list the ID in `VOREC`; a line not listed plays in English.
 `tools/beats/beats.py` rebuilds `js/beats.js` (music tempo map) with the BEATS tempo as prior.
 Screenshots land in `tools/layout/out/`. Rules for Control Room layout are in `tools/layout/README.md`
-(grid areas in `.br-ui`, size tokens, mark new panels `data-box`).
+(`css/bridge-b.css`, mark new panels `data-box`).
 
 ### URL switches (kept per tab via sessionStorage)
 
