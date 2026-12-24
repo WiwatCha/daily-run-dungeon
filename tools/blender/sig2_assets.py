@@ -1,6 +1,5 @@
-"""3D-rendered pieces for the signature moves of X-9 (shoulder cannon) and Varuna (water bubble). No outside sources: shapes and materials are made here.
-   pip install bpy ; python3 tools/blender/sig2_assets.py <out folder> cannon|bubble|splash
-   cannon = X-9's floating cannon, points right                      -> art/fx/sig/cannon.webp
+"""3D-rendered pieces for the signature moves of Varuna (water bubble); X-9's cannon = x9_cannon.py. No outside sources: shapes and materials are made here.
+   pip install bpy ; python3 tools/blender/sig2_assets.py <out folder> bubble|splash
    bubble = 8 wobble frames of a water bubble (transparent middle)   -> art/fx/sig/bubble.webp
    splash = 8 frames of the bubble bursting into drops               -> art/fx/sig/splash.webp   (tools/blender/sig2_pack.py packs them)"""
 import bpy, sys, math, os, random
@@ -36,36 +35,19 @@ def water():
     em = n.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = .85; L.new(c.outputs[0], em.inputs['Color']); gl = n.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .06; gl.inputs['Color'].default_value = (.9, .97, 1, 1)
     tr = n.new('ShaderNodeBsdfTransparent'); mx = n.new('ShaderNodeMixShader'); L.new(r.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); ad = n.new('ShaderNodeMixShader'); fr = n.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.7
     L.new(fr.outputs[0], ad.inputs[0]); L.new(mx.outputs[0], ad.inputs[1]); L.new(gl.outputs[0], ad.inputs[2]); L.new(ad.outputs[0], out.inputs[0]); m.use_backface_culling = True; return m
-if WHAT == 'cannon':
-    area((-3, 7, 7), 1100, (1, .95, .88), 4); area((5, -6, 3), 700, (1, .45, .15), 3); area((0, 0, 12), 200, (.8, .9, 1), 8)
-    A = metal('a', (.20, .20, .24), .34, (.05, .05, .065)); B = metal('b', (.46, .47, .52), .26, (.13, .12, .13)); O = glow((1, .16, .015), 1.5); Y = glow((1, .5, .1), 2.4)
-    cyl(1.0, .46, .40, 2.7, A); cyl(2.25, .62, .74, .75, B); tor(2.62, .70, .10, B); cyl(2.6, .50, .50, .3, Y, bev=0)          # barrel, flared muzzle, light inside
-    for x in (.35, .85, 1.35): tor(x, .47, .085, O)                                                                             # hot coils
-    cyl(-.55, .80, .72, 1.5, A, seg=8, bev=.08); cyl(-1.45, .52, .80, .55, B, seg=8); cyl(-1.9, .30, .46, .5, O, bev=0)        # breech, thruster
-    box(.1, .74, 0, 1.9, .26, .62, B, 4); box(-.1, -.72, 0, 1.6, .24, .62, B, -4)                                               # armour rails
-    for y, r in ((1.02, -16), (-1.0, 16)): box(-.95, y, 0, 1.15, .2, .6, A, r)                                                 # fins
-    box(-.5, 0, .74, .62, .34, .12, O, 0, .04); box(1.0, .47, .28, 1.5, .10, .16, O, 0, .03)
-    cam(512, 288, 5.6)
-    for o in sc.collection.objects:
-        if o.type == 'MESH': o.location.x -= .35
-    bpy.ops.object.empty_add(location=(0, 0, 0)); e = bpy.context.object  # turned a little to us: the muzzle's mouth is visible
-    for o in sc.collection.objects:
-        if o.type == 'MESH': o.parent = e
-    e.rotation_euler = (rad(-14), rad(-26), 0); shoot('cannon')
+area((-5, 6, 7), 1500, (1, 1, 1), 1.6); area((5, -5, 4), 500, (.7, .5, 1), 2.4); W = water()
+if WHAT == 'bubble':
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1); o = bpy.context.object; o.data.materials.append(W); [setattr(f, 'use_smooth', True) for f in o.data.polygons]; base = [v.co.copy() for v in o.data.vertices]; cam(256, 256, 2.36)
+    for i in range(8):
+        p = i / 8 * 2 * math.pi
+        for v, b0 in zip(o.data.vertices, base):
+            a = math.atan2(b0.y, b0.x); v.co = b0 * (1 + .035 * math.sin(2 * a + p) * (1 - abs(b0.z)) + .022 * math.sin(3 * a - p + 1) * (1 - abs(b0.z)) + .014 * math.sin(4 * b0.z + 2 * a + p) * (1 - abs(b0.z)))
+        o.data.update(); shoot(f'bubble{i}')
 else:
-    area((-5, 6, 7), 1500, (1, 1, 1), 1.6); area((5, -5, 4), 500, (.7, .5, 1), 2.4); W = water()
-    if WHAT == 'bubble':
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1); o = bpy.context.object; o.data.materials.append(W); [setattr(f, 'use_smooth', True) for f in o.data.polygons]; base = [v.co.copy() for v in o.data.vertices]; cam(256, 256, 2.36)
-        for i in range(8):
-            p = i / 8 * 2 * math.pi
-            for v, b0 in zip(o.data.vertices, base):
-                a = math.atan2(b0.y, b0.x); v.co = b0 * (1 + .035 * math.sin(2 * a + p) * (1 - abs(b0.z)) + .022 * math.sin(3 * a - p + 1) * (1 - abs(b0.z)) + .014 * math.sin(4 * b0.z + 2 * a + p) * (1 - abs(b0.z)))
-            o.data.update(); shoot(f'bubble{i}')
-    else:
-        random.seed(5); mb = bpy.data.metaballs.new('m'); mb.resolution = mb.render_resolution = .035; mb.threshold = .35; o = bpy.data.objects.new('m', mb); sc.collection.objects.link(o); mb.materials.append(W); D = []
-        for i in range(74): a = i / 74 * 6.283 * 5 + random.random() * .5; D.append((a, .62 + .75 * random.random(), .10 + .15 * random.random() ** 2, random.random() * .7 - .35)); mb.elements.new()
-        cam(320, 320, 4.3)
-        for f in range(8):
-            u = (f + .35) / 8
-            for e, (a, v, r, z) in zip(mb.elements, D): d = .72 + v * 1.5 * (1 - (1 - u) ** 2.2); e.co = (math.cos(a) * d, math.sin(a) * d - .5 * u * u, z); e.radius = max(.001, r * 2 * (1.05 - u) * (1.25 if f < 2 else 1))
-            shoot(f'splash{f}')
+    random.seed(5); mb = bpy.data.metaballs.new('m'); mb.resolution = mb.render_resolution = .035; mb.threshold = .35; o = bpy.data.objects.new('m', mb); sc.collection.objects.link(o); mb.materials.append(W); D = []
+    for i in range(74): a = i / 74 * 6.283 * 5 + random.random() * .5; D.append((a, .62 + .75 * random.random(), .10 + .15 * random.random() ** 2, random.random() * .7 - .35)); mb.elements.new()
+    cam(320, 320, 4.3)
+    for f in range(8):
+        u = (f + .35) / 8
+        for e, (a, v, r, z) in zip(mb.elements, D): d = .72 + v * 1.5 * (1 - (1 - u) ** 2.2); e.co = (math.cos(a) * d, math.sin(a) * d - .5 * u * u, z); e.radius = max(.001, r * 2 * (1.05 - u) * (1.25 if f < 2 else 1))
+        shoot(f'splash{f}')
