@@ -827,9 +827,9 @@ html.low .ttl-menu{filter:none}
 #app.vin>*{animation:kvin var(--k-enter) var(--k-ease) backwards}
 #app.vin>*:nth-child(2){animation-delay:40ms}#app.vin>*:nth-child(3){animation-delay:80ms}#app.vin>*:nth-child(4){animation-delay:120ms}
 /* 3-tier buttons: hover lifts 2px (130ms), press squashes .96 (65ms) */
-:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:transform var(--k-snap) var(--k-ease),filter var(--k-snap) var(--k-ease)}
+:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.ttl-mi.main){transition:transform var(--k-snap) var(--k-ease),filter var(--k-snap) var(--k-ease)}
 @media (hover:hover){:is(.k-btn,button.k-chamfer,.mbtn,.heatc,.gbtn,.ttl-mi.main):not([disabled]):hover{transform:translateY(-2px)}}
-:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main):not([disabled]):active{transform:scale(.96);transition-duration:var(--k-press)}
+:is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.ttl-mi.main):not([disabled]):active{transform:scale(.96);transition-duration:var(--k-press)}
 /* PLANET CLEAR / post-fight debrief: tiles stagger 60ms, rank slams 1.8 → 1 */
 @keyframes kslam{0%{opacity:0;transform:scale(1.8)}60%{opacity:1}100%{transform:scale(1)}}
 @keyframes ktile{from{opacity:0;transform:translateY(10px)}}
@@ -841,7 +841,7 @@ html.low .ttl-menu{filter:none}
 .pcl-t:nth-child(4),.vs-st>div:nth-child(4){animation-delay:240ms}
 /* LOW: show at once, no slides, no glow */
 html.low #app.vin>*,html.low .pcl-rank,html.low .vs-rank,html.low .pcl-t,html.low .vs-st>div,html.low .pcl-rw>*{animation:none}
-html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.hchc,.ttl-mi.main){transition:none}
+html.low :is(.k-btn,button.k-chamfer,.mbtn,.mdif,.heatc,.gbtn,.dk-row,.ttl-mi.main){transition:none}
 @media (prefers-reduced-motion:reduce){#app.vin>*,.pcl-rank,.vs-rank,.pcl-t,.vs-st>div,.pcl-rw>*{animation:none}}
 .msn-crew .msn-pt{width:100%;max-width:64px;height:auto;aspect-ratio:1}@media(max-width:760px){.msn-crew .msn-pt{max-width:56px}}
 

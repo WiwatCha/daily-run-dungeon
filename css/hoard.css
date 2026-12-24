@@ -6,33 +6,18 @@
 .htile{display:flex;flex-direction:column;gap:4px;min-width:0}
 .htile .tile{width:100%}
 .htile .hkt{font-size:11px;line-height:1.3;color:#bfe9ff;opacity:.85;text-align:center}
-.hchip{max-width:1100px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:18px}
-.hchh small{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.2em;color:#7ff3ff}
-.hchh h2{margin:4px 0}
-.hchl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.hchc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 14px 18px;min-height:230px;color:#e8f6ff;cursor:pointer;font:inherit;
- background:linear-gradient(155deg,color-mix(in srgb,var(--fc) 14%,rgba(16,28,56,.8)),rgba(6,11,24,.9));transition:transform .18s var(--k-ease,ease),box-shadow .18s;transform-style:preserve-3d;overflow:hidden}
-.hchc::before{--bc:var(--fc);opacity:.95}
-.hchc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,color-mix(in srgb,var(--fc) 30%,transparent) 52%,transparent 66%) -120% 0/250% 100% no-repeat;opacity:0;transition:opacity .2s,background-position .6s}
-.hchc:hover,.hchc:focus-visible{transform:perspective(700px) rotateX(5deg) rotateY(-7deg) translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 24px color-mix(in srgb,var(--fc) 40%,transparent);outline:none}
-.hchc:hover::after,.hchc:focus-visible::after{opacity:1;background-position:120% 0}
-.hchi{line-height:1;display:grid;place-items:center}
+
 .hcsv{width:64px;height:64px;color:var(--fc);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--fc) 70%,transparent))}
 .hcsv .f{fill:currentColor}
-.hchf{position:absolute;right:12px;top:9px;font:700 11px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:var(--fc)}
-.hchc b{font:700 20px 'Kanit',sans-serif;color:#ffd76a}
-.hchc p{margin:0;font-size:14px;line-height:1.45;text-align:center;opacity:.9}
-.hchk{position:absolute;left:10px;top:8px;font:700 13px 'Chakra Petch',sans-serif;color:#1a1200;background:#ffd76a;padding:1px 7px}
+
 .hgate{margin:6px 0 0;font:700 15px Kanit,sans-serif;color:#2cf5ac}.hgate.late{color:#ffae2b}
-.hchave{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.hchave small{font:700 12px 'Chakra Petch',Kanit,sans-serif;letter-spacing:.12em;color:#a6b9e0}.hchave small i{font-style:normal;color:#ffd466;margin-left:6px}
-.hchave div{display:flex;flex-wrap:wrap;gap:8px}.hchave em{font-style:normal;opacity:.6;font-size:14px}
-.hchave span,.hmch span{display:inline-flex;align-items:center;gap:6px}
-.hchave span{padding:4px 10px 4px 6px;background:color-mix(in srgb,var(--fc) 12%,transparent);border-left:2px solid var(--fc);font-size:14px}
-.hchave .hcsv,.hmch .hcsv{width:22px;height:22px;stroke-width:3.4}
+
+.hmch span{display:inline-flex;align-items:center;gap:6px}
+
+.hmch .hcsv{width:22px;height:22px;stroke-width:3.4}
 .gunpg .ggun img{max-height:100%;object-fit:contain}
 .gunpg .gnode{font-size:20px;display:grid;place-items:center}
-@media (max-width:700px){.hchl{grid-template-columns:1fr}.hchc{min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:14px 12px}.hcsv{width:44px;height:44px}.hchc p{flex-basis:100%}}
+@media (max-width:700px){.hcsv{width:44px;height:44px}}
 .hwait{position:fixed;inset:0;background:#03060d;display:flex;align-items:center;justify-content:center;z-index:50}.hwait .revbox{position:relative}
 /* team screen (P0 audit 14 Dec): power tags never cover each other or the role icon; the crew pool's first row fits a 1080p screen */
 .htm .ttag{width:12.4cqw;min-width:0;box-sizing:border-box;padding:.45cqw 1.9cqw .45cqw .7cqw}
@@ -315,20 +300,11 @@ html.low .ht2c0,html.low .ht2s.chn{filter:none!important}
 @media (min-width:900px){
  body[data-view=hchip] #app{max-width:min(1240px,96vw)!important;width:100%}
  body[data-view=hchip] main{max-width:min(1240px,96vw)}
- .hchip{max-width:1180px;gap:20px}
- .hchl{gap:22px}
- .hchc{min-height:clamp(260px,30vh,340px);padding:40px 22px 26px;gap:12px;justify-content:center}
+
  .hcsv{width:clamp(72px,6vw,96px);height:clamp(72px,6vw,96px)}
- .hchc b{font-size:clamp(22px,1.6vw,30px);line-height:1.42}
- .hchc p{font-size:clamp(15px,1vw,18px)}
- .hchk{left:14px;top:12px;font-size:15px;padding:3px 10px}
- .hchf{right:16px;top:14px;font-size:12.5px}
- .hchh h2{font-size:clamp(28px,2vw,36px)}
+
 }
-.hchrow{display:flex;gap:12px;flex-wrap:wrap}
-.hchrow .k-btn{min-height:46px;padding:0 22px}
-.hchrow .k-btn small{opacity:.75;margin-left:4px}
-html.low .hchc:hover{box-shadow:none}
+
 /* UI-13 (Gemini REPORT, phase 4): sword & suit page uses the whole PC screen: big No.37 capsule on the left (full height),
    upgrade rows spread down the right, 45° segmented level bars, readable "not enough" buttons, and Body Suit gets the same
    "ถัดไป ▸" line as the sword rows. */
