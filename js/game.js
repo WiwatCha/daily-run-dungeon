@@ -2458,7 +2458,7 @@ const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,
  /* Zephyra (TUM 19 Dec): floating islands under a storm, Tempest's windmill tower on the top island. Coordinates read off art/maps/zephyra.webp. */
  zephyra:{img:'art/maps/zephyra.webp',w:1080,h:1935,th:'wind',hz:'gust',seal0:[1300,1650],bg:{guard:'wind_towers',rift:'wind_canyon'},
  nm:{boss:'หอกังหันเทมเพสต์',bs:'เทมเพสต์',core:'แกนกังหันพายุ',coreOff:'แกนกังหันพังแล้ว',guard:'ผู้เฝ้ากังหัน',wall:'กำแพงพายุ',wallOff:'พายุสงบแล้ว',wi:'🌪'},
- start:[440,1790],boss:[540,470],core:[280,640],guard:[390,735],walls:[1215,790],
+ start:[440,1790],boss:[540,470],core:[280,640],guard:[390,735],rm:[612,690]/* Wind Cutter, the last seal keeper, comes up out of the clouds on the way to the tower */,walls:[1215,790],
  rifts:[{p:[100,1480],to:[520,1060]},{p:[960,1000],to:[700,600]}],
  spots:[[330,1700],[600,1720],[800,1380],[980,1420],[700,1590],[920,1580],[520,1265],[400,1450],[170,1060],[380,1110],[560,1060],[680,920],[870,850],[470,900],[700,600],[400,580]],
  bubs:[[450,1600],[640,1480],[300,1480],[860,1250],[560,1350],[150,1300],[420,950],[640,820],[850,1060],[150,880],[480,880],[300,520],[800,480],[960,700]]},
@@ -2482,6 +2482,8 @@ const EXW={ignis:{img:'art/maps/ignis.webp',w:1080,h:1935,th:'fire',seal0:[1370,
 function exScaleW(W,k,spd,more){const s=p=>[p[0]*k,p[1]*k];if(more)W.bubs=W.bubs.concat(more);W.ms=k;W.vw=W.w;W.spd=spd;W.w*=k;W.h*=k;['start','boss','core','guard','rm'].forEach(n=>{if(W[n])W[n]=s(W[n])});
  W.seal0=W.seal0.map(v=>v*k);W.walls=W.walls.map(v=>v*k);W.rifts=W.rifts.map(f=>({p:s(f.p),to:s(f.to)}));W.spots=W.spots.map(s);W.bubs=W.bubs.map(s)}
 exScaleW(EXW.ignis,2,1.5,[[788,213],[146,229],[153,522],[948,571],[189,1630],[949,1581],[391,1847],[691,1502],[891,1857],[132,1059]]);
+/* Zephyra the same (TUM 23 Dec 2026: planet 2 up to planet 1's level): twice as wide and deep, same faster flight, 10 more bubbles on the way */
+exScaleW(EXW.zephyra,2,1.5,[[180,1810],[760,1740],[1000,1690],[560,1520],[960,1300],[60,1180],[620,1180],[960,900],[260,780],[620,700]]);
 const EX_SP0=320;let EX_SP=EX_SP0;/* EX_SP = EX_SP0 x W.spd, set each frame in exFrame */
 const EX_R=330/* fog reveal radius */,EX_TOUCH=78,EX_CAMP=110/* rest camp: fly through it */,EX_NEAR=250,EX_FC=30/* fog cell px */;
 const exOn=run=>!!(run&&run.ex&&EXW[PLANETS[run.pi].id]);
@@ -2496,22 +2498,26 @@ function exSpread(W,O,it){const mv=O.filter(o=>['fight','gate','elite','rest','c
 /* ---- Red Machine on the map (TUM 22 Dec 2026: "ช่วยจัดวาง Boss ใน Map ดาวอิกนิสให้ดูอลังการ") ----
    The third seal keeper of Ignis is always the Red Machine: fortress-sized, asleep in the rock on the road to the gate. It wakes when No.37 comes through the second fire wall
    (o.up: 0 asleep, 0..1 rising, 1 awake), the fight opens with red=1 (39x hFrame hook below) and its wreck stays on the map. ?red=0 = the old random keeper */
-const EXRM={on:!/[?&]red=0/.test(typeof location!=='undefined'?location.search:''),img:'art/foes/red_machine/full.webp',nm:'เรดแมชชีน',touch:200,rise:2.7,wake:640,l:0,ph:0};
-const exRmPos=W=>EXRM.on&&W.rm;
-function exRmFix(x,W){if(!exRmPos(W)||x.o.some(o=>o.rm))return;const o=x.o.find(q=>q.seal&&q.z===2);if(!o||o.done)return;Object.assign(o,{rm:1,up:0,nm:EXRM.nm,x:W.rm[0],y:W.rm[1],hx:W.rm[0],hy:W.rm[1]});if(o.mid)o.img=EXRM.img}
+const EXRM={touch:200,rise:2.7,wake:640,l:0,ph:0};
+/* Zephyra has its own giant: the Wind Cutter, four wings, asleep under the clouds (23 Dec 2026). q = the fight's switch, sv / rl = "seen it rise" / "read its rules" on the save. ?red=0, ?wing=0 = the old random keeper */
+const EXRMS=(Q=>({ignis:{k:'red',on:!/[?&]red=0/.test(Q),img:'art/foes/red_machine/full.webp',nm:'เรดแมชชีน',sub:'รปภ. ประตูป้อม · เข้ากะมา 3,000 ปี ยังไม่มีใครมาเปลี่ยน',q:'red',wh:'บอสย่อย · ตัดปืนกับหมัดให้หลุด · ชนะ = ผนึกแตก 1 ดวง',sv:'exRm',rl:'hrm',say:'ใหญ่มากค่ะ! ตัดชิ้นที่กำลังง้างนะคะ ชนะแล้วผนึกดวงสุดท้ายแตก'},
+ zephyra:{k:'wing',on:!/[?&]wing=0/.test(Q),img:'art/foes/wind_cutter/full.webp',nm:'วินด์คัตเตอร์',sub:'ผู้ถือผนึกดวงสุดท้าย · ปีกข้างไหนสว่าง ข้างนั้นกำลังจะโจมตี',q:'wing',wh:'บอสย่อย · ปีกไหนสว่าง ตัดปีกนั้นก่อน · ชนะ = ผนึกแตก 1 ดวง',sv:'exWc',rl:'hwc',say:'ใหญ่มากค่ะ! ปีกข้างไหนสว่างให้ตัดข้างนั้นนะคะ ชนะแล้วผนึกดวงสุดท้ายแตก'}}))(typeof location!=='undefined'?location.search:'');
+const exRmC=()=>EXRMS[PLANETS[S.run.pi].id]||EXRMS.ignis;
+const exRmPos=W=>W.rm&&(EXRMS[Object.keys(EXW).find(k=>EXW[k]===W)]||{}).on;
+function exRmFix(x,W){if(!exRmPos(W)||x.o.some(o=>o.rm))return;const o=x.o.find(q=>q.seal&&q.z===2);if(!o||o.done)return;Object.assign(o,{rm:1,up:0,nm:exRmC().nm,x:W.rm[0],y:W.rm[1],hx:W.rm[0],hy:W.rm[1]});if(o.mid)o.img=exRmC().img}
 /* nothing else stands inside the giant or on its road */
 function exRmClear(O,W){if(!exRmPos(W))return;const [bx,by]=W.rm;for(const o of O){if(o.rm||o.guard||['boss','core','rift'].includes(o.t))continue;const dx=o.x-bx,dy=o.y-by;if(Math.abs(dx)<330&&dy>-250&&dy<230){o.x=bx+(dx<0?-1:1)*(o.t==='bub'?350:400);if(o.hx!=null)o.hx=o.x}}}
 /* how far No.37 is from a place; the giant is wide, so its edge counts */
 const exDist=(o,x)=>{const d=Math.hypot(o.x-x.p[0],o.y-x.p[1]);return o.rm?Math.max(0,d-EXRM.touch+EX_TOUCH):d};
 /* runs every frame; true while the wake-up shot holds the game (first meeting on a save only, later it rises while you fly) */
 function exRmTick(x,W,v,now){const o=x.o.find(q=>q.rm);if(!o)return false;const dt=Math.min(.05,Math.max(0,(now-(EXRM.l||now))/1000));EXRM.l=now;EXRM.sh=0;EXRM.cine=0;if(o.done||o.up>=1||EXBUSY||S.paused||document.hidden)return false;
- if(!o.up){if(exZoneW(W,x.p[1])!==2||Math.hypot(o.x-x.p[0],o.y-x.p[1])>EXRM.wake)return false;o.up=.001;EXRM.hold=!P.exRm;P.exRm=1;try{saveP()}catch(e){}EXRM.ph=0;/* the fires light the place up: no fog on the robot and its road */{const p=x.p;for(const dy of[-330,-60,200]){x.p=[o.x,o.y+dy];exReveal(x)}x.p=p}EXP=null;for(const k in EXK)EXK[k]=0;exRmPlate(v)}
+ if(!o.up){if(exZoneW(W,x.p[1])!==2||Math.hypot(o.x-x.p[0],o.y-x.p[1])>EXRM.wake)return false;o.up=.001;{const k=exRmC().sv;EXRM.hold=!P[k];P[k]=1}try{saveP()}catch(e){}EXRM.ph=0;/* the fires light the place up: no fog on the robot and its road */{const p=x.p;for(const dy of[-330,-60,200]){x.p=[o.x,o.y+dy];exReveal(x)}x.p=p}EXP=null;for(const k in EXK)EXK[k]=0;exRmPlate(v)}
  o.up=Math.min(1,o.up+dt/EXRM.rise);const u=o.up,el=document.querySelector(`.ex-o[data-o="${o.id}"]`);if(el)el.classList.add('up');
  const cue=[[.02,()=>{smp('mboom',.7,.6);noise(.5,.18)}],[.2,()=>{smp('boom',.9,.7);smp('chainbrk',.7,.7)}],[.5,()=>smp('boom',.7,.55)],[.7,()=>{smp('alert',.7,.6);tone(70,.7,'sawtooth',.16,38)}],[.92,()=>{smp('mboom',1,.8);noise(.2,.25)}]];
  while(EXRM.ph<cue.length&&u>=cue[EXRM.ph][0]){try{cue[EXRM.ph][1]()}catch(e){}EXRM.ph++}
  if(!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches))EXRM.sh=u<.68?5*Math.min(1,u*8):u>.9?12*(1-u)/.1:2;
  if(EXRM.hold){EXRM.cine=u<.9?1:0;return u<1}return false}
-function exRmPlate(v){const d=document.createElement('div');d.className='ex-rmp';d.innerHTML=`<b>${E(TX('เรดแมชชีน'))}</b><small>${E(TX('รปภ. ประตูป้อม · เข้ากะมา 3,000 ปี ยังไม่มีใครมาเปลี่ยน'))}</small>`;v.appendChild(d);setTimeout(()=>d.classList.add('out'),EXRM.rise*1000+700);setTimeout(()=>d.remove(),EXRM.rise*1000+1200)}
+function exRmPlate(v){const d=document.createElement('div');d.className='ex-rmp '+exRmC().k;d.innerHTML=`<b>${E(TX(exRmC().nm))}</b><small>${E(TX(exRmC().sub))}</small>`;v.appendChild(d);setTimeout(()=>d.classList.add('out'),EXRM.rise*1000+700);setTimeout(()=>d.remove(),EXRM.rise*1000+1200)}
 function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+101,17),nodes=G.slice(0,-1).flat();
  const by=t=>shuffle(r,nodes.filter(n=>n.t===t)),L=JR_PL[PLANETS[run.pi].id]||JR_PL.ignis,fill=(t,k)=>{const a=by(t);while(a.length<k){const src=L[t]||L.fight,fr=src.filter(q=>!a.some(n=>n.nm===q[0])),p=pick(r,fr.length?fr:src);a.push({t,nm:p[0],bg:p[1]})}return a.slice(0,k)};
  let spots=shuffle(r,W.spots.slice());const O=[];const sealSp=[0,1,2].map(z=>{const c=spots.filter(p=>exZoneW(W,p[1])===z&&(z>0||!W.seal0||p[1]>=W.seal0[0]&&p[1]<W.seal0[1]));const p=c.length?pick(r,c):spots[0];spots=spots.filter(q=>q!==p);return p});let id=0;const put=(n,p)=>O.push({id:id++,t:n.t,nm:n.nm,bg:n.bg,face:n.face,x:p[0],y:p[1],hx:p[0],hy:p[1],ph:r()*6.28,done:0});
@@ -2533,7 +2539,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  /* TUM 19 Dec 22:24 (map shots): enemies must not cover each other = spread the homes apart (foe-foe 280 px, foe-icon 190 px), sideways first, never across a wall */
  exSpread(W,O,40);
  /* the enemy drawn on the map is the enemy you fight (opt.mob) */
- {const mp=shuffle(r,plMobs(run).slice()),ep=shuffle(r,ELITES.slice());let mi=0,ei=0;for(const o of O){const m=o.t==='elite'?ep[ei++%ep.length]:['fight','gate'].includes(o.t)?mp[mi++%mp.length]:null;if(m){o.mid=m.id;o.img=o.rm?EXRM.img:foeSrc(m)}}}
+ {const mp=shuffle(r,plMobs(run).slice()),ep=shuffle(r,ELITES.slice());let mi=0,ei=0;for(const o of O){const m=o.t==='elite'?ep[ei++%ep.length]:['fight','gate'].includes(o.t)?mp[mi++%mp.length]:null;if(m){o.mid=m.id;o.img=o.rm?exRmC().img:foeSrc(m)}}}
  W.bubs.forEach(b=>O.push({id:id++,t:'bub',x:b[0]+(r()-.5)*60,y:b[1]+(r()-.5)*60,done:0}));
  exRmClear(O,W);const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC);
  /* the fire walls are seen from afar: their band is never fogged */
@@ -2561,7 +2567,7 @@ const exSeen=(x,o)=>{const i=Math.floor(o.x/EX_FC),j=Math.floor(o.y/EX_FC);retur
 const exMob=o=>o.mid?(o.t==='elite'?ELITES:plMobs(S.run)).find(m=>m.id===o.mid):null;
 const exImg=o=>o.t==='boss'?exBossImg():o.t==='crew'?(o.face&&heroImg(o.face)||''):o.rv&&exRvImg(o)||o.img||'art/foes/hornet.webp';
 function exObjHtml(x,o){if(o.t==='bub')return`<i class="ex-o ex-bub${o.done?' gone':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px">O₂</i>`;
- const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.rm?' rm'+(o.up>=1?' up':''):''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
+ const ic=EXI[o.t]||EXI.fight,foe=['fight','elite','gate'].includes(o.t),cls=`ex-o ex-${o.t}${o.guard?' guard':''}${o.seal?' seal':''}${o.rm?' rm '+exRmC().k+(o.up>=1?' up':''):''}${o.t==='boss'&&exLock(x)?' lock':''}${o.done?' done':''}`;
  const lab=`<b class="ex-tg"><i>${ic[0]}</i>${E(TX(o.t==='core'&&x.weak?exNm('coreOff'):o.seal?'ผู้ถือผนึก':o.nm||ic[1]))}</b>`;
  if(foe)return`<div class="${cls}${o.sk?' sk-'+o.sk:''}${o.sl?' xsl':''}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="ring"></span>${o.seal?'<span class="sealb">🔒</span>':''}${o.rv&&!o.rm&&!o.done?exRvSign(o):''}<span class="alrt">!</span>${exSkHtml(o)}<img src="${exImg(o)}" alt=""></div>`;/* TUM OK 19 Dec 22:24: no name labels on the map, the near card names it */
  if(o.t==='boss')return`<div class="${cls}" data-o="${o.id}" style="left:${o.x}px;top:${o.y}px"><span class="bico${PLANETS[S.run.pi].bfoe?' mon':''}"><img src="${exBossFace()}" alt="">${exLock(x)?'<i class="lk">🔒</i>':''}</span>${lab}<small class="ex-seal">${exLock(x)?`${TX('ผนึก')} ${exSeals(x)}/3`:TX('ประตูเปิดแล้ว!')}${exBw(x)?` · HP −${exBw(x)}%`:''}</small></div>`;
@@ -2602,10 +2608,10 @@ function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPip
 const EXK={};let EXP=null/* pointer steer */,EXL=0,EXD={t:0,cd:0},EXBUSY=0,EXNV='',EXNEAR=-1,EXST={};
 function exNova(x,run){if(exOrbNear(x)&&!(x.hold&&run.o2<=0))return['happy',x.hold?'เวลาหยุดให้เลือกค่ะ บินชนลูกแก้ว Power Up ที่อยากได้เลย':'บินชนลูกแก้ว Power Up ที่อยากได้ 1 ลูกค่ะ'];{const W=EXW[PLANETS[run.pi].id],wi=(W.walls||[]).findIndex((wy,i)=>!exWallOpen(x,i)&&x.p[1]>wy&&x.p[1]-wy<190);if(wi>=0&&EXNEAR<0)return['worried',`${W.nm.wall}ปิดทางอยู่ค่ะ ทำลายผนึกให้ได้ ${wi+1} ดวงก่อน (ตอนนี้ ${exSeals(x)})`]}{const hn=exHzNova(x,run);if(hn)return hn}const t=o2Tier(run),nb=x.o.find(o=>o.t==='bub'&&!o.done&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420);
  if(t==='empty')return['panic','O₂ หมดแล้ว! เลือดลดเรื่อยๆ รีบหาค่ายพักหรือฟองค่ะ'];if(t==='low'||t==='crit')return['worried','O₂ เหลือน้อย! หาฟองฟ้าหรือค่ายพัก ✚ นะคะ'];
- if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.rm)return['panic','ใหญ่มากค่ะ! ตัดชิ้นที่กำลังง้างนะคะ ชนะแล้วผนึกดวงสุดท้ายแตก'];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return exStrikeNova(o)||['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
+ if(EXNEAR>=0){const o=x.o[EXNEAR];if(o.rm)return['panic',exRmC().say];if(o.t==='boss'&&exLock(x))return['worried',`ประตูป้อมถูกผนึกอยู่ค่ะ ต้องชนะผู้ถือผนึกอีก ${3-exSeals(x)} ตัว`];if(o.t==='boss')return[x.weak?'scheming':'thinking',x.weak?`${exNm('coreOff')} ${exNm('bs')}ยิงลำแสงไม่ได้! ลุยเลยค่ะ`:`บอสอยู่ข้างใน... ทำลาย${exNm('core')}ก่อนก็ได้นะคะ`];if(o.t==='core')return['thinking',x.o.find(q=>q.guard&&!q.done)?`${exNm('core')}มีผู้เฝ้าอยู่ ชนะมันก่อนค่ะ`:`แตะ${exNm('core')}เลยค่ะ!`];if(o.t==='rift')return['happy','รอยแยก! บินลัดข้ามไปข้างหน้าได้ค่ะ'];if(o.seal)return exStrikeNova(o)||['worried','ผู้ถือผนึกประตูป้อม! ชนะแล้วผนึกแตก 1 ดวงค่ะ'];if(o.t==='elite')return['worried','หัวหน้าแรงกว่าปกตินะคะ เตรียมตัวดีๆ'];{const sn=exStrikeNova(o);if(sn)return sn}}
  if(nb)return['happy','ฟอง O₂ ลอยอยู่ใกล้ๆ เก็บก่อนค่ะ!'];if(!x.n&&(x.t||0)<7)return['friendly','เป้าหมาย: ชนะผู้ถือผนึก 🔒 3 ตัว แล้วไปสู้บอส ไม่ต้องสู้ทุกตัวค่ะ'];if(!x.n)return['friendly',`ลงจอดแล้วค่ะ! ศัตรูที่มีฟองทองกำลังเผลอ บินไป${exSlKey()}ฟัน = ได้ตีก่อน`];return['friendly','O₂ ลดตามเวลานะคะ วางแผนเส้นทางดีๆ']}
 function exNearHtml(x,o,ph){if(!o)return'';const ic=EXI[o.t]||EXI.fight,img=['fight','elite','gate'].includes(o.t)?exImg(o):o.t==='boss'?exBossImg():'';
- const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:S.run.hp<S.run.max?'บินผ่านค่าย = ฟื้นเลือดทันที · O₂ +15':'เลือดเต็มอยู่ · เก็บค่ายไว้ใช้ทีหลังได้',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.rm?'บอสย่อย · ตัดปืนกับหมัดให้หลุด · ชนะ = ผนึกแตก 1 ดวง':o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
+ const what={fight:'ฟันตอนมันเผลอ = ได้ตีก่อน · ชนะ = เลือก Power Up',elite:'หัวหน้า แรงกว่าปกติ · ชนเพื่อเข้าไฟต์',gate:'สู้ให้ทันเวลา ได้ O₂ เพิ่ม',crew:'ช่วยลูกเรือที่ถูกควบคุม',rest:S.run.hp<S.run.max?'บินผ่านค่าย = ฟื้นเลือดทันที · O₂ +15':'เลือดเต็มอยู่ · เก็บค่ายไว้ใช้ทีหลังได้',chest:'เปิดหีบ: O₂ +10 · HP +1',rift:'บินลัดข้ามดาว 15-20 วิ (มินิเกมบิน)',core:x.weak?'แตกแล้ว':x.o.find(q=>q.guard&&!q.done)?`ต้องชนะ${exNm('guard')}ก่อน`:'แตะเพื่อทำลาย = บอสยิงลำแสงไม่ได้',boss:exLock(x)?`ประตูถูกผนึก · เหลือ ${3-exSeals(x)} ผนึก`:'ไฟต์บอส · ไปเมื่อพร้อม'}[o.t]||'';const what2=o.rm?exRmC().wh:o.seal?'ผู้ถือผนึกประตูป้อม · ชนะ = ผนึกแตก 1 ดวง':what;
  const btn=o.t==='boss'&&exLock(x)?`<button class="ex-gobtn lock" disabled>🔒 ${TX('ผนึก')} ${exSeals(x)}/3</button>`:['boss','rift','crew'].includes(o.t)?`<button class="ex-gobtn" data-a="exgo" data-o="${o.id}">${o.t==='boss'?'☠ '+TX('สู้บอส'):o.t==='rift'?'⇪ '+TX('บินลัด'):'★ '+TX('ช่วย')}${ph?'':'<kbd>SPACE</kbd>'}</button>`:'';
  if(ph)return`<div class="ex-ps ex-ink">${img?`<img src="${img}" alt="">`:`<span class="pi">${ic[0]}</span>`}<div><b>${ic[0]} ${E(TX(o.nm||ic[1]))}</b><small>${TX(what2)}</small></div>${btn}</div>`;
  return`<div class="ex-h">${TX('ข้างหน้า')}</div><div class="ex-card ex-ink t-${o.t}">${img?`<div class="top"><img src="${img}" alt=""><div><span class="tag">${ic[0]} ${TX(o.rm?'บอสย่อย':o.seal?'ผู้ถือผนึก':ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`:`<div class="top"><span class="pi">${ic[0]}</span><div><span class="tag">${TX(ic[1])}</span><b>${E(TX(o.nm||ic[1]))}</b></div></div>`}${o.bg?`<div class="scene" style="background-image:url(${jrImg(o.bg)})"></div>`:''}<small>${TX(what2).split(' · ').map(t=>`<span>${t}</span>`).join(' · ')}</small>${btn}</div>`}
@@ -2639,6 +2645,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
  /* touch / near */let near=-1,nd=9e9;for(const o of x.o){if(o.done)continue;const d=exDist(o,x);
   if(o.t==='bub'){if(d<60){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+5);try{JRS.pop()}catch(e){}const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('gone');exPop(wd,o.x,o.y,'O₂ +5','#8ff0ff')}continue}
   if(d<nd){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)&&(!o.rm||o.up>=1)){if(o.rm){x.cut='';return exEnter(o)}/* wide awake and huge: nobody gets the jump */
+   if(o.rv){EXD.t=0;return exStrike(o)}/* TUM 23 Dec: walked into the rival and got a plain fight. The rival always duels, however you meet */
    /* dash in, or reach it before it notices you = first strike (foe −20% HP); caught while it chases you = ambush (HP −1) */
    /* TUM 22 Dec: a 2 s ink joke (js/inkcut.js, exJoin in 39y-join.js) says who got the jump, then the fight is already running */
    /* TUM 19 Dec (slack + slash): first strike now comes from the slash (exSlash / exStrike in 39x-strike.js). A dash into a foe counts as a slash;
@@ -2716,7 +2723,7 @@ function exTrans(o,x,cut){const F=document.getElementById('exf'),me=document.get
 const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').matches;
 /* boss frame: weak point broken = no beam */
 {const h0=hFrame;hFrame=function(q,done){try{const run=S.run;if(run&&run.ex&&run.ex.weak&&S.f&&S.f.type==='boss')q.set('weak','beam');if(run&&run.ex&&run.ex.fs){q.set('fs','1');run.ex.fs=0}if(run&&run.ex&&S.f&&S.f.type==='boss'&&exBw(run.ex))q.set('bw',exBw(run.ex));
- /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){q.set('red','1');q.delete('wav');q.delete('hp');q.set('nm',EXRM.nm);if(P.hrm)q.set('ei','s');else{q.delete('ei');P.hrm=1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(EXRM.nm)}}catch(e){}return h0.apply(this,arguments)}}
+ /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){const C=exRmC();q.set(C.q,'1');q.delete('wav');q.delete('hp');q.set('nm',C.nm);if(P[C.rl])q.set('ei','s');else{q.delete('ei');P[C.rl]=1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(C.nm)}}catch(e){}return h0.apply(this,arguments)}}
 /* actions + input */
 {const a0=act;act=function(a,b){if(a==='exgo'&&S.run&&exOn(S.run)){const o=S.run.ex.o[+b.o];if(o&&!o.done)exEnter(o);return}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -2872,6 +2879,17 @@ const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/h
 {const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k;
  /* rocks come in natural clusters: one big rock with 2-4 small ones around it (TUM 22 Dec: mixed, blended, natural) */
  let z=7;const rr=()=>(z=(z*16807)%2147483647)/2147483647;C.props.filter(p=>p.k==='rock').forEach(p=>{p.s=Math.round(p.s*1.5);const n=2+(rr()*3|0);for(let i=0;i<n;i++){const a=rr()*6.28,d=p.s*(.45+rr()*.35);C.props.push({k:'rock',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.8,s:p.s*(.18+rr()*.3),sat:1})}})}
+/* ZEPHYRA in 3D (TUM 23 Dec 2026, planet 2 up to planet 1's level): floating islands over a storm, drawn by tools/three/ex3d-wind.js. Everything here is in painting px like EXW
+   (read off art/maps/zephyra.webp, so the small map still fits) and is scaled by EXW.zephyra.ms once.
+   isles = [x, y, half width, half depth, height]; props: hut / temple / menhir / flag are built in code, rock = the Poly Haven rocks; r = solid radius (px of the big map) */
+EX3W.zephyra={th:'wind',models:{rock_a:'art/models/ignis/rock_a.glb',rock_b:'art/models/ignis/rock_b.glb',rock_c:'art/models/ignis/rock_c.glb',rock_d:'art/models/ignis/rock_d.glb'},fortress:[545,405],
+ isles:[[330,1765,345,190,20],[700,1600,125,92,34],[880,1395,215,150,30],[930,1595,95,70,12],[520,1262,105,92,36],[395,1452,118,88,14],[262,1070,232,158,34],[560,1062,88,68,16],[682,918,112,88,30],[858,846,168,104,36],[472,900,86,66,12],[392,738,104,76,26],[272,632,118,88,32],[702,604,122,86,18],[545,475,262,152,36],[100,1480,84,64,18],[962,1002,84,62,14],[150,1290,64,48,8],[640,1350,72,52,10]],
+ bridges:[[[498,1702],[600,1632]],[[470,1392],[492,1336]],[[470,1092],[498,1080]],[[742,868],[752,866]]],
+ streams:[[[420,2080],[660,1850],[812,1700],[800,1540],[640,1440],[430,1360],[330,1250],[470,1175],[620,1150],[760,1020],[770,960],[600,780],[380,800],[300,730],[400,560],[470,380],[640,300],[700,420]],[[1130,1840],[900,1720],[780,1500],[1000,1230],[1120,1130]],[[-60,1180],[60,1240],[260,1290],[460,1330],[700,1290],[1000,1240],[1140,1180]]],
+ props:[['hut',150,1002,96],['hut',248,968,112],['hut',345,1000,92],['hut',268,1100,104],['hut',98,1098,84],['temple',905,1330,170],['temple',905,800,140],['menhir',236,1650,120],['menhir',735,1350,84],['menhir',402,436,92],['menhir',690,440,100],['menhir',760,500,70],['menhir',560,1225,72],['menhir',705,872,76],['menhir',318,600,70],['menhir',742,570,64],
+  ['flag',520,1660,120],['flag',415,1130,110],['flag',330,1130,96],['flag',990,1345,110],['flag',800,1460,100],['flag',455,540,120],['flag',640,540,120],['flag',362,770,90],['flag',940,880,100],
+  ['rock',95,1700,120],['rock',420,1640,80],['rock',745,1565,64],['rock',1010,1470,84],['rock',430,1420,70],['rock',330,1175,72],['rock',215,680,64],['rock',760,640,60],['rock',800,890,60]].map(([k,x,y,s])=>({k,x,y,s}))};
+{const C=EX3W.zephyra,k=EXW.zephyra.ms||1,m=p=>[p[0]*k,p[1]*k];C.ms=k;C.fortress=m(C.fortress);C.isles=C.isles.map(q=>[q[0]*k,q[1]*k,q[2]*k,q[3]*k,q[4]]);C.bridges=C.bridges.map(b=>b.map(m));C.streams=C.streams.map(b=>b.map(m));C.props.forEach(p=>{p.x*=k;p.y*=k})}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
 const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
@@ -2883,18 +2901,18 @@ function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=nul
    a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
 const EX3SOL={k:'',c:[]};
 function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
- if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:.38);
+ if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.k==='flag'?0:p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:p.k==='hut'?.55:p.k==='temple'?.5:p.k==='menhir'?.32:.38);
    x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
  for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
- const f=C.fortress;if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
+ const f=C.fortress;if(f&&C.th==='wind'){/* the tower is round */const dx=x.p[0]-f[0],dy=x.p[1]-f[1],d=Math.hypot(dx,dy)||1;if(d<128){x.p[0]=f[0]+dx/d*128;x.p[1]=f[1]+dy/d*128}}else if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
    const m=[px-L,R-px,py-T,B-py],i=m.indexOf(Math.min(...m));if(i===0)x.p[0]=L;else if(i===1)x.p[0]=R;else if(i===2)x.p[1]=T;else x.p[1]=B}}}
 /* mouse steer: screen point -> map point through the 3D camera */
 function ex3Pick(cx,cy){if(!EX3.on||!EX3.sc)return null;const r=EX3.sc.el.getBoundingClientRect();return EX3.sc.pick(cx-r.left,cy-r.top)}
 function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
-  const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+  const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -2908,7 +2926,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
@@ -2973,7 +2991,7 @@ function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF||S.paused)ret
 /* a slash (or a dash) reached foe o */
 function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;if(o.rm){x.cut='';return exEnter(o)}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
  const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.classList.add('xhit')}
- if(o.sl&&!o.al){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
+ if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
   x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
  const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),o.rv?1100:650/* one cut: short all the way */)}

@@ -29,6 +29,17 @@ const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/h
 {const k=EXW.ignis.ms||1;const C=EX3W.ignis;C.fortress=[C.fortress[0]*k,C.fortress[1]*k];C.props.forEach(p=>{p.x*=k;p.y*=k});C.ms=k;
  /* rocks come in natural clusters: one big rock with 2-4 small ones around it (TUM 22 Dec: mixed, blended, natural) */
  let z=7;const rr=()=>(z=(z*16807)%2147483647)/2147483647;C.props.filter(p=>p.k==='rock').forEach(p=>{p.s=Math.round(p.s*1.5);const n=2+(rr()*3|0);for(let i=0;i<n;i++){const a=rr()*6.28,d=p.s*(.45+rr()*.35);C.props.push({k:'rock',x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d*.8,s:p.s*(.18+rr()*.3),sat:1})}})}
+/* ZEPHYRA in 3D (TUM 23 Dec 2026, planet 2 up to planet 1's level): floating islands over a storm, drawn by tools/three/ex3d-wind.js. Everything here is in painting px like EXW
+   (read off art/maps/zephyra.webp, so the small map still fits) and is scaled by EXW.zephyra.ms once.
+   isles = [x, y, half width, half depth, height]; props: hut / temple / menhir / flag are built in code, rock = the Poly Haven rocks; r = solid radius (px of the big map) */
+EX3W.zephyra={th:'wind',models:{rock_a:'art/models/ignis/rock_a.glb',rock_b:'art/models/ignis/rock_b.glb',rock_c:'art/models/ignis/rock_c.glb',rock_d:'art/models/ignis/rock_d.glb'},fortress:[545,405],
+ isles:[[330,1765,345,190,20],[700,1600,125,92,34],[880,1395,215,150,30],[930,1595,95,70,12],[520,1262,105,92,36],[395,1452,118,88,14],[262,1070,232,158,34],[560,1062,88,68,16],[682,918,112,88,30],[858,846,168,104,36],[472,900,86,66,12],[392,738,104,76,26],[272,632,118,88,32],[702,604,122,86,18],[545,475,262,152,36],[100,1480,84,64,18],[962,1002,84,62,14],[150,1290,64,48,8],[640,1350,72,52,10]],
+ bridges:[[[498,1702],[600,1632]],[[470,1392],[492,1336]],[[470,1092],[498,1080]],[[742,868],[752,866]]],
+ streams:[[[420,2080],[660,1850],[812,1700],[800,1540],[640,1440],[430,1360],[330,1250],[470,1175],[620,1150],[760,1020],[770,960],[600,780],[380,800],[300,730],[400,560],[470,380],[640,300],[700,420]],[[1130,1840],[900,1720],[780,1500],[1000,1230],[1120,1130]],[[-60,1180],[60,1240],[260,1290],[460,1330],[700,1290],[1000,1240],[1140,1180]]],
+ props:[['hut',150,1002,96],['hut',248,968,112],['hut',345,1000,92],['hut',268,1100,104],['hut',98,1098,84],['temple',905,1330,170],['temple',905,800,140],['menhir',236,1650,120],['menhir',735,1350,84],['menhir',402,436,92],['menhir',690,440,100],['menhir',760,500,70],['menhir',560,1225,72],['menhir',705,872,76],['menhir',318,600,70],['menhir',742,570,64],
+  ['flag',520,1660,120],['flag',415,1130,110],['flag',330,1130,96],['flag',990,1345,110],['flag',800,1460,100],['flag',455,540,120],['flag',640,540,120],['flag',362,770,90],['flag',940,880,100],
+  ['rock',95,1700,120],['rock',420,1640,80],['rock',745,1565,64],['rock',1010,1470,84],['rock',430,1420,70],['rock',330,1175,72],['rock',215,680,64],['rock',760,640,60],['rock',800,890,60]].map(([k,x,y,s])=>({k,x,y,s}))};
+{const C=EX3W.zephyra,k=EXW.zephyra.ms||1,m=p=>[p[0]*k,p[1]*k];C.ms=k;C.fortress=m(C.fortress);C.isles=C.isles.map(q=>[q[0]*k,q[1]*k,q[2]*k,q[3]*k,q[4]]);C.bridges=C.bridges.map(b=>b.map(m));C.streams=C.streams.map(b=>b.map(m));C.props.forEach(p=>{p.x*=k;p.y*=k})}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
 const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
@@ -40,18 +51,18 @@ function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=nul
    a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
 const EX3SOL={k:'',c:[]};
 function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
- if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:.38);
+ if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.k==='flag'?0:p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:p.k==='hut'?.55:p.k==='temple'?.5:p.k==='menhir'?.32:.38);
    x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
  for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
- const f=C.fortress;if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
+ const f=C.fortress;if(f&&C.th==='wind'){/* the tower is round */const dx=x.p[0]-f[0],dy=x.p[1]-f[1],d=Math.hypot(dx,dy)||1;if(d<128){x.p[0]=f[0]+dx/d*128;x.p[1]=f[1]+dy/d*128}}else if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
    const m=[px-L,R-px,py-T,B-py],i=m.indexOf(Math.min(...m));if(i===0)x.p[0]=L;else if(i===1)x.p[0]=R;else if(i===2)x.p[1]=T;else x.p[1]=B}}}
 /* mouse steer: screen point -> map point through the 3D camera */
 function ex3Pick(cx,cy){if(!EX3.on||!EX3.sc)return null;const r=EX3.sc.el.getBoundingClientRect();return EX3.sc.pick(cx-r.left,cy-r.top)}
 function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
-  const C=EX3W[PLANETS[run.pi].id];ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+  const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -65,7 +76,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
