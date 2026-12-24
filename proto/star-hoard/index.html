@@ -793,7 +793,7 @@ function sgEnd(){SG.mv=null;SG.nx=SGN;E.mcd=Math.max(E.mcd||0,1.2)}
 /* a star of a volley: where it flies while the lids are open */
 function sgAim(s){return sgOpen()&&E.stun<=0?sgPod(s.i%2):null}
 function sgStarHit(){if(!sgOpen()||E.stun>0)return 0;const m=SG.mv;QMARK(m.key);ST.sgH=(ST.sgH||0)+1;const dm=Math.max(1,Math.round(E.max*SGDM));
- SG.mv=null;SG.nx=SGN;E.stun=Math.max(E.stun,SGST*stunK());E.smk=1.8;clip('hurt');for(const i of[0,1]){const p=sgPod(i);SG.bm.push({x:p[0],y:p[1],t:-i*.11,sz:300*S,r:i*1.7});if(VFX.on)VFX.boom(p[0],p[1],S,BGK,LOWG(),.7);burst(p[0],p[1],'#ffb35a',lo2(12,30),560);
+ SG.mv=null;SG.nx=SGN;E.stun=Math.max(E.stun,SGST*stunK());E.smk=1.8;clip('hurt');for(const i of[0,1]){const p=sgPod(i);SG.bm.push({x:p[0],y:p[1],t:-i*.11,sz:300*S,r:i*1.7});if(VFX.on&&i)VFX.boom(E.x,p[1],S,BGK,LOWG(),.85);burst(p[0],p[1],'#ffb35a',lo2(8,16),560);
   for(let q=0;q<3;q++){const a=(i?0:Math.PI)+(Math.random()-.5)*2.2-.35;SG.ms.push({x:p[0],y:p[1],a,v:(520+Math.random()*260)*S,w:(Math.random()<.5?-1:1)*(5+Math.random()*7),t:0,l:.45+Math.random()*.35})}}
  stop=Math.max(stop,.16);shake=Math.max(shake,24);flash=Math.max(flash,.16);(sfx('mboom',1,.9),sfx('hit/foe',.8,.7))||tone(110,.5,'sawtooth',.12,40);sgSay(PTX('ระเบิดคารัง!'),['#fffbe0','#ffd04a','#ff8a1e'],40,E.x,E.y+(PT()?250:210)*S);say(E.x,E.y-70*S,'−'+dm,'#ffd76a',30,.9);
  {const q=seen.brk;seen.brk=1;brkAdd(.12);seen.brk=q}return dm}
@@ -811,7 +811,7 @@ const sgOn=(p,u)=>{const k=Math.max(0,Math.min(1,u))*(p.length-1),i=Math.min(p.l
 function sgHook(){const m=SG.mv,o=sgMouth(),a=Math.atan2(o[1]-P.y,o[0]-P.x),r=Math.max(26*S,ringR()),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(m.st==='fly'){const u=Math.min(1,m.t/.2);return[o[0]+(x-o[0])*u,o[1]+(y-o[1])*u]}return[x,y]}
 function sgUpd(dt){if(!SG.on)return;for(const[q,n]of[[SG.tt,0],[SG.bm,CRBSH.n/CRBSH.fps]])for(let i=q.length-1;i>=0;i--){q[i].t+=dt;if(q[i].t>=(q[i].l||n))q.splice(i,1)}
  for(let i=SG.lk.length-1;i>=0;i--){const f=SG.lk[i];f.t+=dt;f.vy+=1100*S*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.w*dt;if(f.t>f.l)SG.lk.splice(i,1)}
- for(let i=SG.ms.length-1;i>=0;i--){const f=SG.ms[i];f.t+=dt;f.a+=f.w*dt;f.x+=Math.cos(f.a)*f.v*dt;f.y+=Math.sin(f.a)*f.v*dt;if(f.t>f.l){burst(f.x,f.y,'#ff9a4a',lo2(4,9),260);if(VFX.on&&!LOWG())VFX.boom(f.x,f.y,S,BGK,true,.3);SG.ms.splice(i,1)}}
+ for(let i=SG.ms.length-1;i>=0;i--){const f=SG.ms[i];f.t+=dt;f.a+=f.w*dt;f.x+=Math.cos(f.a)*f.v*dt;f.y+=Math.sin(f.a)*f.v*dt;if(f.t>f.l){burst(f.x,f.y,'#ff9a4a',lo2(4,9),260);SG.bm.push({x:f.x,y:f.y,t:0,sz:110*S,r:f.a});SG.ms.splice(i,1)}}
  for(let i=SG.fl.length-1;i>=0;i--){const f=SG.fl[i];f.t+=dt;if(f.t<0)continue;const u=Math.min(1,f.t/f.l),k=Math.min(1,dt*(3+26*u));f.x+=f.vx*dt*(1-u)+(P.x-f.x)*k;f.y+=f.vy*dt*(1-u)+(P.y-f.y)*k;if(u>=1){SG.fl.splice(i,1);if(stars.length<RMAX)stars.push({v:2,a:Math.atan2(f.y-P.y,f.x-P.x)});burst(P.x,P.y,'#ffd76a',5,200);sfx('star',.7,1.1+.08*(SG.fl.length%6))}}
  if(E.smk>0){E.smk-=dt;if(Math.random()<dt*(LOWG()?14:34)){const p=sgPod(Math.random()<.5?0:1);fx.push({x:p[0],y:p[1],vx:(Math.random()-.5)*60*S,vy:-(120+Math.random()*160)*S,t:.6,c:Math.random()<.4?'#ff8a3a':'#5a4a4a'})}}
  if(!run){SG.mv=null;return}const m=SG.mv,k=sgKind();if(!m){if(!k||E.stun>0||E.mel||E.brkT>0)return;SG.nx-=dt;/* waits a little for stars in hand, so the move is about them */const need=k==='rack'?1:3;if(SG.nx<=0&&(stars.length>=need||SG.nx<-4&&(k==='rack'||stars.length>0)))sgStart(k);return}
