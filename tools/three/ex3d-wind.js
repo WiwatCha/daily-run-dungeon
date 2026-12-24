@@ -186,4 +186,4 @@ export function windWorld(X){
   for(const m of puffs){const u=m.userData;u.t=(u.t+dt*.16)%1;const q=u.t;m.position.set(u.s.x+q*q*(120+gg*260),u.s.y+q*130,u.s.z);m.scale.setScalar(26+q*88);m.material.opacity=Math.sin(Math.PI*Math.min(1,q*1.1))*.55}
   /* flash */FL.t-=dt;FL.k=Math.max(0,FL.k-dt*2.6);if(FL.t<=0){FL.t=3.2+FL.r()*4.5;FL.k=1;FL.n=(FL.n||0)+1;const near=mill&&FL.n%2===0&&Math.abs(H.y-F[1])<1500,x=near?wx(F[0]):wx(H.x)+(FL.r()-.5)*1700,z=near?wz(F[1]):wz(H.y)-200-FL.r()*900;V.uFl.value.set(x,z,0,520+FL.r()*380);FL.b=near?1:0;if(near){bolt.material.map=boltT[FL.n/2%3|0];bolt.position.set(x,mill.G.position.y+745*.84,z)}}
   const fk=FL.k*FL.k;V.uFl.value.z=fk;bolt.material.opacity=FL.b?Math.max(0,fk*1.3-.25):0;return fk}
- return{hAt,land:(x,y)=>land(x,y,1.02),build,step,wall}}
+ return{noise:nT,hAt,land:(x,y)=>land(x,y,1.02),build,step,wall}}
