@@ -1,29 +1,19 @@
-/* Control Room speech (captain shy lines + No.37 lines): one line at a time in the Comms box. brSay(id,text,{ms,force,mood}) -> false when another line is still showing and force is not set. */
-const BRSAY={el:null,t:0,w:0,until:0,anchor:null,keep:null};
+/* Control Room speech (captain shy lines + No.37 lines): one line at a time in the cream bubble beside the speaker's hair (TUM 24 Dec 2026, mockup OK; layoutMates() in 40-ui.js
+   gives the spot, css/bridge-b.css draws it), gone by itself. brSay(id,text,{ms,force}) -> false when another line is still showing and force is not set, or a sub-menu is open. */
+const BRSAY={el:null,t:0,w:0,until:0,anchor:null};
 function brSayBusy(){return!!BRSAY.el&&Date.now()<BRSAY.until}
-function brSayHide(now){const b=BRSAY.el;if(!b)return;clearTimeout(BRSAY.t);clearInterval(BRSAY.w);BRSAY.el=null;BRSAY.until=0;
- if(BRSAY.anchor)BRSAY.anchor.classList.remove('blush');BRSAY.anchor=null;const k=BRSAY.keep;BRSAY.keep=null;
- /* the Comms box goes back to NOVA (or hides again on phones when NOVA had nothing to say) */
- if(k&&b.isConnected){b.className=k.cls;delete b.dataset.who;const im=b.querySelector('img'),sm=b.querySelector('small'),tb=b.querySelector('b');if(im&&k.src)im.setAttribute('src',k.src);if(sm&&k.sm!=null)sm.innerHTML=k.sm;if(tb&&k.tb!=null)tb.innerHTML=k.tb}}
-/* TUM 15 Dec (UI AAA, UI-07 option A): Control Room lines no longer float near the characters. They play in the one Comms box
-   at the bottom left (the NOVA panel): its avatar and name switch to whoever talks (captain / No.37 / NOVA), then it goes back to
-   NOVA. PC: bottom left under the stage. Phone portrait: the slim strip above the commander panel. Never over a face. */
+function brSayHide(){const b=BRSAY.el;if(!b)return;clearTimeout(BRSAY.t);clearInterval(BRSAY.w);BRSAY.el=null;BRSAY.until=0;b.hidden=true;if(BRSAY.anchor)BRSAY.anchor.classList.remove('blush');BRSAY.anchor=null}
 function brSay(id,text,o={}){if(typeof document==='undefined'||!document.body||document.body.dataset.view!=='bridge'||document.hidden)return false;
- if(brSayBusy()&&!o.force)return false;brSayHide(true);
- const box=document.querySelector('#app .br-nova');if(!box)return false;
- const c37=id==='c37',nm=c37?TX('หมายเลข 37'):CARDS[id]?CARDS[id].n:id,av=avSrc(id,o.mood||(c37?'smile':'shy')),im=box.querySelector('img'),sm=box.querySelector('small'),tb=box.querySelector('b');
- const keep={cls:box.className,src:im&&im.getAttribute('src'),sm:sm&&sm.innerHTML,tb:tb&&tb.innerHTML};
- box.classList.add('msg','say');box.dataset.who=c37?'c37':'cap';box.setAttribute('role','status');
- if(im&&av)im.setAttribute('src',av);if(sm)sm.innerHTML=c37?'COMMANDER NO.37':`CAPTAIN · <i>${E(nm)}</i>`;if(tb)tb.textContent=text;
- reAnim(box,'in');
- const ms=o.ms||3400;BRSAY.el=box;BRSAY.keep=keep;BRSAY.until=Date.now()+ms;
- const an=c37?document.querySelector('#app .br-c37'):document.querySelector(`#app .br-mate[data-id="${id}"]`);if(an&&!c37){an.classList.add('blush');BRSAY.anchor=an}
- BRSAY.t=setTimeout(()=>brSayHide(),ms);
+ if(brSayBusy()&&!o.force)return false;brSayHide();
+ const root=document.querySelector('#app .bridge'),box=root&&root.querySelector('.bb-say');if(!box||root.dataset.open)return false;
+ const c37=id==='c37',ms=o.ms||3400;box.dataset.who=c37?'c37':'cap';box.classList.toggle('solo',!root.querySelector('.br-mate'));box.textContent=text;box.hidden=false;reAnim(box,'in');BRSAY.el=box;BRSAY.until=Date.now()+ms;
+ const an=c37?null:root.querySelector(`.br-mate[data-id="${id}"]`);if(an){an.classList.add('blush');BRSAY.anchor=an}
+ BRSAY.t=setTimeout(brSayHide,ms);
  /* leave the bridge, or the screen is redrawn -> state cleared at once (never carried to another screen) */
- BRSAY.w=setInterval(()=>{if(document.body.dataset.view!=='bridge'||!box.isConnected)brSayHide(true)},200);
+ BRSAY.w=setInterval(()=>{if(document.body.dataset.view!=='bridge'||!box.isConnected)brSayHide()},200);
  return true}
 if(typeof window!=='undefined'){window.brSay=brSay;window.brSayBusy=brSayBusy;
- let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>brSayHide(true),50)})}
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>brSayHide(),50)})}
 
 /* TUM 15 Dec (photo: Scarlet's win line over the planet panel on the STARLIGHT CHIP screen): the fight's speaker box #bark is a
    fixed overlay placed for the fight. When the screen is not the fight any more, its line moves into a small bubble placed on
