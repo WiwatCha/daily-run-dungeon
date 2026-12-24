@@ -3104,11 +3104,11 @@ function exSkTick(o,dt,d,wd,seen){if(!exSkOn(o))return 0;if(!EXDA)exDuelArt();if
 const EXSW={t:0};const EXSLF=['sl0','sl1','sl2','sl3','sl4','sl5','sl6','sl7'].map(k=>`art/heroes/c37_top/${k}.webp`);try{EXSLF.forEach(s=>{new Image().src=s})}catch(e){}
 /* fight timings: ZGD frame lengths (proto/star-hoard), played over the heavy-slash length SLD 0.32 s; afterimages on frames 2-5 */
 const EXZGD=[50,42,38,42,62,48,46,52],EXZGK=(()=>{const t=EXZGD.reduce((a,b)=>a+b,0);let c=0;return EXZGD.map(x=>(c+=x)/t)})(),EXSLD=320;
-/* the fight's heavy-slash crescent (crescent() in proto/star-hoard: gold half-moon, needle tips, echo slivers, white core), as SVG in the hero's own frame (faces up) */
+/* the fight's heavy-slash crescent (crescent() in proto/star-hoard: gold half-moon, needle tips, echo slivers, white core), as SVG in the hero's own frame (faces up). Sword blue on the map since 25 Dec (TUM: the blade is blue) */
 const EXCRES=(()=>{const R=135,W=38,sp=2.05,hs=sp/2,a0=-Math.PI/2,cy=R*.22;
  const cres=(a,R,W,span,t0,t1)=>{const N=28,p=[];for(let i=0;i<=N;i++){const th=t0+(t1-t0)*i/N;p.push([Math.cos(a+th)*R,cy+Math.sin(a+th)*R])}for(let i=N;i>=0;i--){const th=t0+(t1-t0)*i/N,t=th/(span/2),w=W*Math.pow(Math.max(0,1-t*t),.85);p.push([Math.cos(a+th)*(R-w),cy+Math.sin(a+th)*(R-w)])}return'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'};
- let h='';for(const[da,rk,wk,sk,o,c]of[[.1,1.13,.34,.74,.42,'#c98a00'],[-.08,.84,.36,.66,.45,'#c98a00'],[.16,.72,.24,.46,.35,'#a87000'],[.3,.97,.09,.42,.9,'#fff1b0'],[.36,.9,.08,.34,.85,'#ffd23d'],[.42,1.04,.07,.3,.8,'#ffe28a']])h+=`<path d="${cres(a0+da,R*rk,W*wk,sp*sk,-hs*sk,hs*sk)}" fill="${c}" opacity="${o}"/>`;
- return`<svg class="xcres" viewBox="-180 -180 360 360">${h}<path class="mn" d="${cres(a0,R,W,sp,-hs,hs)}" fill="#ffd23d"/><path d="${cres(a0,R-7,W-12,sp*.96,-hs*.96,hs*.96)}" fill="#fff"/></svg>`})();
+ let h='';for(const[da,rk,wk,sk,o,c]of[[.1,1.13,.34,.74,.42,'#1668f0'],[-.08,.84,.36,.66,.45,'#1668f0'],[.16,.72,.24,.46,.35,'#2a1a9a'],[.3,.97,.09,.42,.9,'#e6fbff'],[.36,.9,.08,.34,.85,'#3fd4ff'],[.42,1.04,.07,.3,.8,'#8fefff']])h+=`<path d="${cres(a0+da,R*rk,W*wk,sp*sk,-hs*sk,hs*sk)}" fill="${c}" opacity="${o}"/>`;
+ return`<svg class="xcres" viewBox="-180 -180 360 360">${h}<path class="mn" d="${cres(a0,R,W,sp,-hs,hs)}" fill="#3fd4ff"/><path d="${cres(a0,R-7,W-12,sp*.96,-hs*.96,hs*.96)}" fill="#fff"/></svg>`})();
 function exSlashAnim(){const me=document.getElementById('exme');if(!me)return;const rot=me.querySelector('.rot'),im=rot&&rot.querySelector('img');if(!im)return;
  const t0=performance.now(),base=im.dataset.base||(im.dataset.base=im.getAttribute('src'));let f=-1;me.classList.add('xsw');
  const old=rot.querySelector('.xcres');if(old)old.remove();rot.insertAdjacentHTML('beforeend',EXCRES);const cr=rot.querySelector('.xcres');
