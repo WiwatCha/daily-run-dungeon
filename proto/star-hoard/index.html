@@ -665,7 +665,8 @@ function stmPrev(){if(!DR||!stmBusy())return false;g.save();g.shadowBlur=0;stmIn
 /* wind: looped noise through a band filter; louder and higher with more / faster storms. Silent when paused, over or muted */
 function stmWind(){if(!AC||AC.state!=='running')return;let w=STM.snd;const on=run&&!PZ&&STM.s.length;if(!w){if(!on)return;try{const n=AC.sampleRate*2,bf=AC.createBuffer(1,n,AC.sampleRate),q=bf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=l*.96+(Math.random()*2-1)*.2;q[i]=l*Math.min(1,i/4000,(n-i)/4000)}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=bf;s.loop=true;f.type='bandpass';f.Q.value=1.6;f.frequency.value=420;v.gain.value=0;s.connect(f).connect(v).connect(AC.destination);s.start();w=STM.snd={f,v}}catch(e){return}}
  const sp=on?STM.s.reduce((a,s)=>a+s.w,0)/STM.s.length:0;w.v.gain.setTargetAtTime(on?(.5+.2*STM.s.length)*SV*Math.min(1.4,.35+sp*.65):0,AC.currentTime,.12);w.f.frequency.setTargetAtTime(260+230*sp+70*Math.sin(T*2.1),AC.currentTime,.1)}
-/* TUM 23 Dec 2026 ("ข้อ 1 น่าลองนะ", GameSlash round 2, idea 1): CRAB BALL "ปูก้อน". PROTOTYPE, off unless ?ball=1 (needs the minion swarm).
+/* TUM 23 Dec 2026 ("ข้อ 1 น่าลองนะ", GameSlash round 2, idea 1): CRAB BALL "ปูก้อน". On by default since TUM 24 Dec
+   ("เอาระบบปูก้อนใส่ไปในเกมหลักเลย"), ?ball=0 = off. Lives where the minion swarm lives (MNON).
    TUM 23 Dec 16:06: controls approved, call it "ปูก้อน", plain action tone: no joke names, no gag crab.
    Draw a CLOSED loop around crablets = the stars in hand become a rope and tie them into one ball (1 star per crab, nearest to the middle first;
    the other stars stay in hand, tied crabs give no star). Slash the ball = it flies into the foe. The rope holds CRBT s: its 3 strands break one by one,
@@ -673,9 +674,12 @@ function stmWind(){if(!AC||AC.state!=='running')return;let w=STM.snd;const on=ru
    A foe that lunges into the ball trips on it. Loose crabs and shots in the way of a flying ball are swept up.
    Damage = what the same crabs + stars were worth as a normal volley (n crabs, k stars held: n(2k+1)), so it is never the stronger choice by numbers;
    the gain is BREAK gauge, a short stun and one clean sweep. A loop with no crab in it, or an open line, is the normal star path. */
-const CRBON=MNON&&!WGON&&(()=>{let v=QS.get('ball');if(v==null)try{v=new URLSearchParams(parent.location.search).get('ball')}catch(e){}return v==='1'})();
+const CRBON=MNON&&!WGON&&(()=>{let v=QS.get('ball');if(v==null)try{v=new URLSearchParams(parent.location.search).get('ball')}catch(e){}return v!=='0'})();
 const CRBT=3,CRBG=.9,CRBV=1250,CRBK=1,CRBSN=1.35;/* tune here: rope time, gold window, flight speed, damage factor, speed of the crabs after a snap */
-const CRB={b:null,fx:[],tt:[],bm:[],les:0,im:null,ld:0};
+const CRB={b:null,fx:[],tt:[],bm:[],les:0,im:null,ld:0,f1:MN.first,kn:QSEEN('ball')};/* f1: this fight brings the first pack ever (it teaches the slash, the ball waits for the next pack); kn: the player has sent a ball back once */
+if(CRBON&&BOT<0)LV.hint=(LV.hint||'')+'<br><b>'+PTX('ปูก้อน')+'</b> '+PTX(DV('คลิกขวาค้าง วาดวงล้อมฝูงปู = มัดเป็นก้อน แล้วคลิกซ้ายฟันใส่ศัตรู','ลากจากปุ่มดาว วาดวงล้อมฝูงปู = มัดเป็นก้อน แล้วกด ฟัน ใส่ศัตรู'));
+/* help line in the HUD: what to do with the ball, and how to make one until the player has done it */
+function crbTip(){if(!CRBON)return'';if(CRB.b)return CRB.b.st==='hold'?PTX(DV('คลิกซ้าย = ฟันก้อนปูใส่ศัตรู','กด ฟัน = ตีก้อนปูใส่ศัตรู')):'';if(CRB.kn||CRB.f1&&MN.gid<2||MN.list.length<2)return'';return stars.length?PTX(DV('คลิกขวาค้าง วาดวงล้อมฝูงปู = ปูก้อน','ลากจากปุ่มดาว วาดวงล้อมฝูงปู = ปูก้อน')):PTX('ฟันกระสุนเก็บดาวก่อน แล้วค่อยมัดปู')}
 const CRBSH={col:4,n:14,fps:16};/* art/fx/crabball_boom.webp */
 if(CRBON||STMON){CRB.im=new Image();CRB.im.src='../../art/fx/crabball_boom.webp'}
 /* closed outlines inside a drawn line: every self-crossing, plus an end that comes back near an earlier point */
@@ -696,9 +700,9 @@ function crbTie(pts){if(!CRBON||!run||RS.has('blade')||!stars.length)return fals
  else b=CRB.b={x:cx,y:cy,vx:0,vy:0,hx:0,hy:-1,st:'hold',t:0,ft:0,a:Math.random()*6,cr:[],dm:n*(2*k+1)*CRBK,k0:k,cut:0,gold:0,hop:0};
  b.pl=0;b.loop=drEven([...big,big[0]],41);for(const m of got)b.cr.push({x0:m.x-b.x,y0:m.y-b.y,r:Math.random()*6.28,f:Math.random()<.5,p:Math.random()*6,dv:m.dv,sp:m.sp});
  const top=Math.min(...big.map(q=>q[1]));CRB.tt.push({s:PTX('ปูก้อน')+' ×'+b.cr.length,x:cx,y:Math.max(60*S,top-26*S),sz:34,t:0,l:1,c:['#ffeeb0','#ffb01e','#5a22c8']});
- ST.ball=(ST.ball||0)+1;stop=Math.max(stop,.06);burst(cx,cy,'#ffd76a',18,300);(sfx('sparry',.6,1.25),sfx('swordhit',.4,1.5));if(!QSEEN('ball'))QMARK('ball');CRB.les=0;return true}
+ ST.ball=(ST.ball||0)+1;stop=Math.max(stop,.06);burst(cx,cy,'#ffd76a',18,300);(sfx('sparry',.6,1.25),sfx('swordhit',.4,1.5));CRB.les=0;return true}
 function crbHitR(){return mnReach()-MNR()+crbR(CRB.b.cr.length)+16*S}
-function crbLaunch(b){const E0=E;if(DUO)useE(tgtE());b.e=E;const d=Math.hypot(b.x-P.x,b.y-P.y)||1,ex=E.x+(E.ox||0)-b.x,ey=E.y+(E.oy||0)-b.y,ed=Math.hypot(ex,ey)||1;/* leaves along the cut, bends into the foe */let hx=(b.x-P.x)/d+ex/ed*1.1,hy=(b.y-P.y)/d+ey/ed*1.1;const h=Math.hypot(hx,hy)||1;b.hx=hx/h;b.hy=hy/h;b.st='fly';b.ft=0;b.pf=b.gold;b.dv=0;b.wh=.08;
+function crbLaunch(b){const E0=E;if(!CRB.kn&&BOT<0){CRB.kn=true;QMARK('ball')}if(DUO)useE(tgtE());b.e=E;const d=Math.hypot(b.x-P.x,b.y-P.y)||1,ex=E.x+(E.ox||0)-b.x,ey=E.y+(E.oy||0)-b.y,ed=Math.hypot(ex,ey)||1;/* leaves along the cut, bends into the foe */let hx=(b.x-P.x)/d+ex/ed*1.1,hy=(b.y-P.y)/d+ey/ed*1.1;const h=Math.hypot(hx,hy)||1;b.hx=hx/h;b.hy=hy/h;b.st='fly';b.ft=0;b.pf=b.gold;b.dv=0;b.wh=.08;
  slashOn(1);P.cap=1;if(VFX.on)VFX.hit(b.x,b.y,b.pf?'heavypf':'heavy',S,Math.atan2(P.y-b.y,P.x-b.x),true);burst(b.x,b.y,b.pf?'#ffd76a':'#7ff3ff',24,480);stop=Math.max(stop,b.pf?.13:.09);shake=Math.max(shake,b.pf?16:11);(sfx('crit',.8,1.1),sfx('dash',.6,.9))||sfx('swordhit',.9,.8);
  if(b.pf){pfHit();say(P.x,P.y-70*S,'PERFECT!','#ffd76a',26,.8)}useE(E0)}
 function crbSnap(b){const n=b.cr.length,id=++MN.gid;b.cr.forEach((c,i)=>{const s=crbSlot(i,n),a=Math.atan2(s[1],s[0])||i;MN.list.push({x:b.x+s[0],y:b.y+s[1],vx:Math.cos(a)*220*S,vy:Math.sin(a)*220*S,hx:0,hy:1,st:'aim',t:0,ph:Math.random()*6,sp:c.sp,orb:i%2?1:-1,pat:'rnd',gid:id,k:i,dv:Math.max(c.dv,260*S)*CRBSN,aimT:.5+i*.28,gold:0,st0:240*S})});
@@ -711,11 +715,12 @@ function crbBoom(b,trip){const E0=E;useE(b.e||E);const n=b.cr.length,ex=E.x+(E.o
  /* the hit speaks through the number, no title */CRB.tt.push({s:'−'+dm,x:b.x+(b.x<ex?-60:60)*S,y:Math.max(ey+130*S,b.y+90*S),sz:48+n*3,t:0,l:1.1,c:['#ffe9a0','#ff961f','#a3182a']});
  {const q=seen.brk;seen.brk=1;/* no BREAK lesson line on top of the ball's own words */brkAdd(.04*n+(b.pf?.1:0)+(lun?.1:0));seen.brk=q}if(window.VOY&&VOY.on&&!DUO&&b.pf&&n>=3){VOY.homerun();while(VOY.takeSay&&VOY.takeSay());}if(E.hp<=0&&run)foeDown();else if(DUO&&ES.includes(E0))useE(E0)}
 const crbFade=dt=>{for(const q of[CRB.tt,CRB.bm])for(let i=q.length-1;i>=0;i--){q[i].t+=dt;if(q[i].t>=(q[i].l||CRBSH.n/CRBSH.fps))q.splice(i,1)}};
+/* the pack stands close enough for one loop (the lesson never points at a scattered pack) */const crbNear=L_=>{let x=0,y=0;for(const m of L_){x+=m.x/L_.length;y+=m.y/L_.length}return L_.every(m=>Math.hypot(m.x-x,m.y-y)<170*S)};
 function crbUpd(dt){crbFade(dt);if(!CRBON)return;
  for(let i=CRB.fx.length-1;i>=0;i--){const f=CRB.fx[i];f.t+=dt;f.vy+=900*S*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.w*dt;if(f.t>f.l)CRB.fx.splice(i,1)}
  const b=CRB.b;if(!run){CRB.b=null;return}
- /* lesson: first pack while 2+ stars are held */if(CRB.les>0)CRB.les-=dt;const inF=MN.list.filter(m=>m.x>XL()+20*S&&m.x<XR()-20*S);
- if(!b&&!CRB.ld&&BOT<0&&!DR&&stars.length>=2&&inF.length>=2&&inF.every(m=>m.x>XL()+100*S&&m.x<XR()-100*S)&&!(E.mel&&!E.mel.done)){CRB.ld=1;CRB.les=2.6;nmCard(PTX('ปูก้อน'),PTX(DV('คลิกขวาค้าง วาดวงล้อมฝูงปู แล้วคลิกซ้ายฟันก้อนใส่ศัตรู','ลากจากปุ่มดาว วาดวงล้อมฝูงปู แล้วกด ฟัน ตีก้อนใส่ศัตรู')),'#ffd76a',1.7)}
+ /* lesson: a pack while 2+ stars are held; once a fight until the player has slashed a ball */if(CRB.les>0)CRB.les-=dt;const inF=MN.list.filter(m=>m.x>XL()+20*S&&m.x<XR()-20*S);
+ if(!b&&!CRB.ld&&!CRB.kn&&!(CRB.f1&&MN.gid<2)&&BOT<0&&!DR&&stars.length>=2&&inF.length>=2&&inF.every(m=>m.x>XL()+100*S&&m.x<XR()-100*S)&&!(E.mel&&!E.mel.done)&&crbNear(inF)){CRB.ld=1;CRB.les=2.6;nmCard(PTX('ปูก้อน'),PTX(DV('คลิกขวาค้าง วาดวงล้อมฝูงปู แล้วคลิกซ้ายฟันก้อนใส่ศัตรู','ลากจากปุ่มดาว วาดวงล้อมฝูงปู แล้วกด ฟัน ตีก้อนใส่ศัตรู')),'#ffd76a',1.7)}
  if(BOT>=0&&!b&&!DR&&stars.length>=2&&inF.length>=2&&Math.random()<dt*1.2){let x=0,y=0;for(const m of inF){x+=m.x/inF.length;y+=m.y/inF.length}const r=60*S+Math.max(...inF.map(m=>Math.hypot(m.x-x,m.y-y)));if(r<260*S)crbTie(Array.from({length:40},(_,i)=>[x+Math.cos(i/39*6.283)*r,y+Math.sin(i/39*6.283)*r]))}
  if(!b)return;b.t+=dt;b.pl=Math.min(1,b.pl+dt/.24);b.a+=dt*(b.st==='fly'?15:.8);const R=crbR(b.cr.length),ex=E.x+(E.ox||0),ey=E.y+(E.oy||0);
  if(b.st==='hold'){const dx=P.x-b.x,dy=P.y-b.y,d=Math.hypot(dx,dy)||1,left=CRBT-b.t;/* the crabs still want to bite: the ball hops toward No.37 */b.hop+=dt*(6+5*b.t);const v=(d>150*S?70+70*b.t:0)*S*Math.abs(Math.sin(b.hop));b.x+=dx/d*v*dt;b.y+=dy/d*v*dt;b.x=Math.max(XL()+R,Math.min(XR()-R,b.x));b.y=Math.max(H*.14,Math.min(H-R,b.y));
@@ -2576,7 +2581,7 @@ g.lineWidth=2;for(const [i,j] of ZE){const on=i<k&&j<k;g.strokeStyle=on?'#ffd76a
 for(let i=0;i<9;i++){const q=pp(i);if(i<k)star4(q[0],q[1],(full?7+2*pulse:6),'#ffd76a');else{g.fillStyle='rgba(191,249,255,.3)';g.beginPath();g.arc(q[0],q[1],2.5,0,7);g.fill()}}
 if(full){g.textAlign='center';g.font="600 12px Kanit";g.fillStyle='#ffd76a';g.fillText(PTX('ครบ! ปล่อย = SUPERNOVA'),zx+zw/2,zy+zh+14)}}}}
 const tips=['',PTX(TOUCH?'กด ฟัน ตอนกระสุนใกล้ตัว = เก็บดาว':'คลิกซ้ายตอนกระสุนใกล้ตัว = เก็บดาว'),PTX(TOUCH?'ลากจากปุ่มดาว = วาดทางให้ดาววิ่ง':'คลิกขวาค้างแล้วลาก = วาดทางดาว (R = ยิงตรง)'),'',E.sh?PTX(TOUCH?'ลากจากปุ่มดาว = วาดทางดาวอ้อมไปด้านหลัง':'คลิกขวาค้างแล้วลาก = วาดทางดาวอ้อมไปด้านหลัง'):''];
-TIPT=TUT?'':run&&(STMON&&(STM.s.length||STM.b||T3.ph>1)?stmTip():tips[tut]||(STMON?stmTip():''))||'';tutDock();if(EKO){}else if(TUT&&run&&L.land&&!WD)tutCard(12,SH-118,L.fx-24,106,'por');if(!EKO&&TIPT&&L.land&&!WD){/* UI-02: landscape tip sits in the left wing */const mw=L.fx-24;let fs=14;g.font=`600 ${fs}px Kanit`;while(fs>10&&g.measureText(TIPT).width>mw){fs--;g.font=`600 ${fs}px Kanit`}g.textAlign='center';g.fillStyle='rgba(3,10,20,.8)';g.fillRect(12,SH-70,mw,fs*1.9);g.fillStyle='#e8f6ff';g.fillText(TIPT,L.fx/2,SH-70+fs*1.3)}
+TIPT=TUT?'':run&&(STMON&&(STM.s.length||STM.b||T3.ph>1)?stmTip():crbTip()||tips[tut]||(STMON?stmTip():''))||'';tutDock();if(EKO){}else if(TUT&&run&&L.land&&!WD)tutCard(12,SH-118,L.fx-24,106,'por');if(!EKO&&TIPT&&L.land&&!WD){/* UI-02: landscape tip sits in the left wing */const mw=L.fx-24;let fs=14;g.font=`600 ${fs}px Kanit`;while(fs>10&&g.measureText(TIPT).width>mw){fs--;g.font=`600 ${fs}px Kanit`}g.textAlign='center';g.fillStyle='rgba(3,10,20,.8)';g.fillRect(12,SH-70,mw,fs*1.9);g.fillStyle='#e8f6ff';g.fillText(TIPT,L.fx/2,SH-70+fs*1.3)}
 if(!EKO&&TOUCH&&run&&L.land){const _=0;g.textAlign='center';g.font='600 14px Kanit';const hy=SH-22;g.fillStyle='rgba(191,249,255,.45)';
 if(L.land){if(!TUT)g.fillText(PTX('ลากนิ้ว = ขยับ'),lw*.74,hy);void rx}
 else{g.fillText(PTX('ลาก = ขยับ'),SW*.38,hy);g.fillStyle='rgba(255,215,106,.6)';g.fillText(PTX('แตะ = ฟัน'),SW*.75,hy)}}}gateChip();
