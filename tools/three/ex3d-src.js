@@ -255,6 +255,55 @@ export function mount(host,O){
   for(let i=0;i<12;i++){if(i===0||i===11)continue;const a=i/12*6.28+Math.PI/2+.26,b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(Math.cos(a)*58,64,Math.sin(a)*58);b.castShadow=true;G.add(b)}
   const door=new Group();door.position.set(Math.cos(Math.PI/2-.26)*58,0,Math.sin(Math.PI/2-.26)*58);for(let k=0;k<3;k++){const b=new Mesh(new CylinderGeometry(3.5,3.5,100,5),metalM);b.position.set(-k*15,64,k*4);door.add(b)}G.add(door);
   const gl=glow('#ffd466',170);gl.position.y=60;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={door};props3.add(G);return G}
+ /* crashed escape pod (TUM 24 Dec 2026: the crew spot called "ยานชูชีพตก" must look like a shipwreck, not a cage): nose dug into the ground at the end of a burnt furrow,
+    hull broken in two with ribs and cables showing, one wing torn off, smoke, sparks and a blinking beacon; the hatch opens once rescued */
+ let skinT=null,wsmkT=null;const wreckSkin=()=>skinT||(skinT=canvasTex(512,512,(g,w,h)=>{const r=rnd(37);g.fillStyle='#b9c4d2';g.fillRect(0,0,w,h);
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){const k=.8+r()*.32;g.fillStyle=`rgb(${176*k|0},${188*k|0},${204*k|0})`;g.fillRect(x*64,y*64,64,64)}
+  g.fillStyle='#ff7a1e';g.fillRect(0,196,w,46);g.fillRect(0,408,w,26);g.fillStyle='#fff3da';g.fillRect(0,246,w,7);
+  g.strokeStyle='#39424f';g.lineWidth=4;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke()}
+  g.fillStyle='#4a5463';for(let y=0;y<8;y++)for(let x=0;x<8;x++)for(const q of [10,54]){g.fillRect(x*64+q-2,y*64+8,5,5);g.fillRect(x*64+q-2,y*64+52,5,5)}
+  /* missing plates, long scratches, burnt nose (top of the picture = nose) */
+  for(let i=0;i<16;i++){const x=r()*w,y=90+r()*380,c=9+r()*13;g.fillStyle='#1a1418';g.beginPath();for(let k=0;k<8;k++){const t=k/8*6.28,q=c*(.55+r()*.6);g.lineTo(x+Math.cos(t)*q,y+Math.sin(t)*q)}g.closePath();g.fill();g.strokeStyle='#dfe6ef';g.lineWidth=1.5;g.stroke()}
+  g.lineWidth=3;for(let i=0;i<46;i++){const x=r()*w,y=r()*h;g.strokeStyle=r()<.5?'rgba(24,16,18,.55)':'rgba(245,250,255,.6)';g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*26,y+40+r()*90);g.stroke()}
+  const b=g.createLinearGradient(0,0,0,230);b.addColorStop(0,'rgba(20,12,12,.96)');b.addColorStop(.5,'rgba(34,18,14,.75)');b.addColorStop(1,'rgba(40,20,14,0)');g.fillStyle=b;g.fillRect(0,0,w,230);
+  for(let i=0;i<14;i++){const x=r()*w,l=130+r()*190,q=g.createLinearGradient(0,0,0,l);q.addColorStop(0,'rgba(16,10,10,.9)');q.addColorStop(1,'rgba(16,10,10,0)');g.fillStyle=q;g.fillRect(x,0,14+r()*26,l)}}));
+ const furrowT=()=>canvasTex(256,128,(g,w,h)=>{const r=rnd(5);for(let i=0;i<60;i++){const x=20+r()*216,y=64+(r()-.5)*54*(.45+x/256*.6),c=14+r()*22,q=g.createRadialGradient(x,y,0,x,y,c);q.addColorStop(0,'rgba(14,7,8,.5)');q.addColorStop(1,'rgba(14,7,8,0)');g.fillStyle=q;g.fillRect(x-c,y-c,c*2,c*2)}});
+ const smkT=()=>wsmkT||(wsmkT=canvasTex(128,128,(g,w,h)=>{const r=rnd(9);for(let i=0;i<16;i++){const x=64+(r()-.5)*56,y=64+(r()-.5)*56,c=18+r()*20,q=g.createRadialGradient(x,y,0,x,y,c);q.addColorStop(0,'rgba(255,255,255,.34)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h)}}));
+ function wreck(mx,my){const G=new Group(),y0=Math.max(hAt(mx,my),hAt(mx+70,my),hAt(mx-70,my),hAt(mx,my+50)),r=rnd(Math.round(mx*3+my)),skin=lavaPatch(new MeshToonMaterial({map:wreckSkin(),side:DoubleSide,color:TH?'#d5dae2':'#7f8896'}),U,'rock'),dark=toon('#241d26'),steel=toon(TH?'#77828f':'#434b57'),pale=toon(TH?'#aab6c4':'#626d7b'),org=toon(TH?'#e8701c':'#a34410'),ember=new MeshBasicMaterial({color:'#ff7a2a'});
+  const mk=(geo,mat,par,x,y,z,rx,ry,rz)=>{const m=new Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=m.receiveShadow=true;par.add(m);return m};
+  /* a tube along +X (nose); v runs from the nose (1) to the tail (0) */
+  const tube=(pts,v0,v1)=>{const g=new LatheGeometry(pts.map(p=>new Vector2(p[1],p[0])),16),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,v0+(v1-v0)*u.getY(i));g.rotateZ(-Math.PI/2);return g};
+  const plate=(q,t)=>{/* flat wing: 4 corners in XZ, thickness t */const P=[],I=[];for(const y of [t/2,-t/2])for(const [x,z] of q)P.push(x,y,z);I.push(0,2,1,0,3,2,4,5,6,4,6,7);for(let i=0;i<4;i++){const j=(i+1)%4;I.push(i,j,4+j,i,4+j,4+i)}const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(P,3));g.setIndex(I);const n=g.toNonIndexed();n.computeVertexNormals();return n};
+  /* front half: nose down in the ground */
+  const F=new Group();F.position.set(26,30,6);F.rotation.set(.22,0,-.3);G.add(F);
+  const fg=tube([[-46,35],[-38,38],[0,40],[34,36],[62,27],[84,13],[92,0]],.42,1),fp=fg.attributes.position;for(let i=0;i<fp.count;i++)if(fp.getX(i)<-45)fp.setX(i,fp.getX(i)+(Math.sin(i*2.3)+Math.sin(i*5.1))*8);fg.computeVertexNormals();mk(fg,skin,F);
+  mk(new CylinderGeometry(33,33,4,14),dark,F,-30,0,0,0,0,Math.PI/2);
+  const can=mk(new SphereGeometry(23,12,7,0,6.29,0,1.57),toon('#4fd8ff','#0d5f86'),F,36,24,0,0,0,-.28);can.scale.set(1.35,.72,.85);const cr=mk(new TorusGeometry(23,3,5,18),steel,F,36,24,0,Math.PI/2,.28,0);cr.scale.set(1.35,.85,1);for(const a of [-.5,.35])mk(new BoxGeometry(3,3,40),steel,F,36+a*26,38-Math.abs(a)*7,0,0,a*.5,0);
+  mk(plate([[34,0],[-26,0],[-52,86],[-26,90]],6),pale,F,0,-4,30,.14,0,0);mk(plate([[-12,0],[-26,0],[-52,86],[-38,88]],7.5),org,F,0,-4,30,.14,0,0);
+  mk(plate([[30,0],[-24,0],[-30,-26],[8,-20]],6),pale,F,0,2,-32,-.2,0,0);
+  /* hatch on the side that faces the camera: warm light inside = somebody is in there */
+  const hx=-8;mk(new CylinderGeometry(17,17,5,8),steel,F,hx,13,36,1.2,0,0);mk(new CylinderGeometry(13,13,6,8),new MeshBasicMaterial({color:'#ffd98a'}),F,hx,13.5,36.8,1.2,0,0);
+  const door=new Group();door.position.set(hx-16,13,38);door.rotation.x=1.2;F.add(door);mk(new CylinderGeometry(14.5,14.5,4,8),org,door,16,3,0);mk(new BoxGeometry(20,3,4),steel,door,16,6,0);
+  /* tail half: snapped off, tipped up */
+  const B=new Group();B.position.set(-62,36,-10);B.rotation.set(-.35,.42,.3);G.add(B);
+  const bg=tube([[-52,26],[-46,31],[-20,36],[16,38],[26,37]],0,.4),bp=bg.attributes.position;for(let i=0;i<bp.count;i++)if(bp.getX(i)>25)bp.setX(i,bp.getX(i)+(Math.sin(i*1.7)+Math.sin(i*4.3))*8);bg.computeVertexNormals();mk(bg,skin,B);
+  mk(new CylinderGeometry(33,33,4,14),dark,B,8,0,0,0,0,Math.PI/2);mk(new CylinderGeometry(19,28,24,14,1,true),lavaPatch(new MeshToonMaterial({color:TH?'#4c5562':'#333a45',side:DoubleSide}),U,'rock'),B,-60,0,0,0,0,-Math.PI/2);mk(new CylinderGeometry(19,19,3,14),dark,B,-52,0,0,0,0,Math.PI/2);
+  for(const [z,t] of [[0,0],[1,1.9],[-1,-1.9]]){const f=new Group();f.rotation.x=t;B.add(f);const w=plate([[-6,0],[-50,0],[-66,46],[-44,48]],5);w.rotateX(-Math.PI/2);mk(w,z?pale:org,f,0,30,0)}
+  /* ribs and cables in the gap */
+  for(let i=0;i<3;i++){mk(new TorusGeometry(34-i,2.6,5,14,4.4+i*.4),steel,G,-14-i*9,33+i*1.5,0,0,Math.PI/2-.14*i,.9+i*.5)}
+  for(let i=0;i<6;i++){const c=mk(new CylinderGeometry(1.6,1.6,34+r()*16,5),i%3?dark:org,G,-24,24+r()*30,(r()-.5)*44,r()*.8-.4,0,1.2+r()*.7)}
+  for(let i=0;i<3;i++)mk(new BoxGeometry(5,4,4),ember,G,-28+i*8,26+i*5,14-i*9);
+  /* torn wing and scraps along the furrow, earth pushed up at the nose */
+  mk(plate([[0,0],[-52,6],[-40,64],[-14,70]],6),pale,G,-96,9,38,.1,.7,.16);mk(plate([[-34,3],[-52,6],[-40,64],[-28,67]],7.5),org,G,-96,9,38,.1,.7,.16);
+  for(let i=0;i<9;i++)mk(new BoxGeometry(8+r()*14,3,6+r()*10),i%3?steel:i%2?org:pale,G,-150+r()*150,4+r()*3,(r()<.5?-1:1)*(44+r()*34),r()-.5,r()*6,r()-.5);
+  for(let i=0;i<11;i++){const t=-1.5+i/10*3,c=mk(new IcosahedronGeometry(12+r()*11,0),i%2?rockM:rockM2,G,96+Math.cos(t)*20,3,6+Math.sin(t)*44,r()*3,r()*3,0);c.scale.y=.7}
+  const fu=new Mesh(new PlaneGeometry(330,150),new MeshBasicMaterial({map:furrowT(),transparent:true,depthWrite:false}));fu.rotation.x=-Math.PI/2;fu.position.set(-44,2.5,6);fu.renderOrder=1;G.add(fu);
+  const gl=glow('#ffc766',90);gl.position.set(22,46,52);G.add(gl);const be=glow('#ff5a3a',44);be.position.set(-92,92,-14);G.add(be);const sp=glow('#9fe8ff',50);sp.position.set(-20,40,10);G.add(sp);
+  const sm=[];for(let i=0;i<(phone?5:7);i++){const q=new Sprite(new SpriteMaterial({map:smkT(),color:TH?'#6a6468':'#8d7f84',transparent:true,depthWrite:false,opacity:0}));G.add(q);sm.push(q)}
+  G.position.set(wx(mx),y0,wz(my));G.rotation.y=-.42;G.scale.setScalar(1.3);G.userData={door,sm,be,sp,wk:1};props3.add(G);return G}
+ /* smoke climbs and thins out, beacon blinks, cables spark now and then */
+ function wreckTick(G,T,done){const u=G.userData;u.door.rotation.z=done?2.1:0;u.sm.forEach((q,i)=>{const t=(T*.16+i/u.sm.length)%1;q.position.set(-30-t*46+Math.sin(T*.6+i*2)*6,44+t*150,-6);q.scale.setScalar(34+t*92);q.material.rotation=i+t*1.2;q.material.opacity=.85*Math.sin(Math.PI*Math.min(1,t*1.15))*(1-t*.35)});
+  u.be.material.opacity=done?0:Math.pow(Math.max(0,Math.sin(T*3.2)),3);const f=Math.sin(T*2.1)*Math.sin(T*5.3+1);u.sp.material.opacity=f>.6?Math.random():0}
  /* ancient ruin (TUM 22 Dec): weathered statue model (Poly Haven gothic_statue, CC0), leaning a little, sunk into the rock */
  function ruin(mx,my,sz,seed){if(!M.ruin)return;const r=rnd(seed),g=new Group();g.position.set(wx(mx),hAt(mx,my)-sz*.05,wz(my));props3.add(g);
   glb(M.ruin,sc=>{const c=sc.clone(),k=sz/100;c.scale.setScalar(k);c.rotation.set((r()-.5)*.16,r()*6.28,(r()-.5)*.16);g.add(c)});return g}
@@ -401,7 +450,7 @@ export function mount(host,O){
    const t=new Sprite(new SpriteMaterial({map:o2T,transparent:true,depthWrite:false,opacity:.9}));t.scale.set(30,30,1);s.add(t);a.g.add(s);a.s=s;a.blob=blob(46)}
   if(o.t==='rest'||o.t==='crew'){const s=ui(new Sprite(new SpriteMaterial({map:icon(o.t),transparent:true,depthTest:false})));s.scale.set(64,64,1);a.ic=s;a.g.add(s);if(o.t==='rest'){a.mdl=camp(o.x,o.y)}}
   if(o.t==='chest'){a.mdl=chest(o.x,o.y);a.blob=blob(80)}
-  if(o.t==='crew'){a.mdl=cage(o.x,o.y);a.blob=blob(120)}
+  if(o.t==='crew'){a.mdl=o.pod?wreck(o.x,o.y):cage(o.x,o.y);a.blob=blob(o.pod?300:120)}
   if(o.t==='rift'){a.mdl=portal(o.x,o.y)}
   if(o.t==='core'){a.mdl=coreCrystal(o.x,o.y)}
   /* models made before the height map finished loading sat at y=0 (under raised rock): keep their offset and re-seat them every frame (22 Dec) */if(a.mdl)a.mdl.userData.dy=a.mdl.position.y-hAt(o.x,o.y);
@@ -590,7 +639,7 @@ export function mount(host,O){
     }
    if(a.s){a.s.visible=!o.done;a.g.position.set(wx(o.x),gy+46+Math.sin(T*2+o.id*1.7)*8,wz(o.y));a.s.rotation.y=T*.6+o.id;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.scale.setScalar(.85+.15*Math.sin(T*2+o.id*1.7))}
    if(o.t==='rest'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.scale.set(64*CAM.ui,64*CAM.ui,1);a.ic.position.y=110+Math.sin(T*2)*5;a.ic.material.opacity=o.done?.35:1;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.fl.forEach((f,i)=>{const k=o.done?.3:1;f.scale.set(22*k,(40+Math.sin(T*9+i*2)*8)*k,1)})}}
-   if(o.t==='crew'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.scale.set(64*CAM.ui,64*CAM.ui,1);a.ic.position.y=150+Math.sin(T*2)*5;a.ic.visible=!o.done;if(a.mdl){a.mdl.visible=vis;a.mdl.userData.door.rotation.y=o.done?-1.9:0}a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
+   if(o.t==='crew'){a.g.position.set(wx(o.x),gy,wz(o.y));a.ic.scale.set(64*CAM.ui,64*CAM.ui,1);a.ic.position.y=150+Math.sin(T*2)*5;a.ic.visible=!o.done;if(a.mdl){a.mdl.visible=vis;if(a.mdl.userData.wk){if(vis)wreckTick(a.mdl,T,o.done);a.ic.position.y+=60}else a.mdl.userData.door.rotation.y=o.done?-1.9:0}a.blob.position.set(wx(o.x),gy+1.5,wz(o.y))}
    if(o.t==='chest'&&a.mdl){a.mdl.visible=!o.done&&vis;a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));a.blob.visible=a.mdl.visible}
    if(o.t==='rift'&&a.mdl){a.mdl.userData.disc.material.uniforms.uDim.value=o.done?1:0;a.mdl.userData.pl.material.opacity=o.done?.25:1;a.mdl.visible=vis}
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}

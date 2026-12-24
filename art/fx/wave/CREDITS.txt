@@ -1,0 +1,3 @@
+Star shields and moon waves of the Star Hoard fight (24 Dec 2026). Made by tools/wave/make_wave.py.
+moon.webp, shield.webp: drawn by the script, no outside source.
+vortex.webp, shatter.webp: cut from our own effect flipbooks (local LTX clips, 20 Dec 2026; sheets in the project files ai-vfx-flipbook/sheets).

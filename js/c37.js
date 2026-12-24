@@ -28,7 +28,7 @@
  // tap No.37: open the compass and say something
  document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
   if(t.closest('.br-c37'))say(IDLE[Math.floor(Math.random()*IDLE.length)],{force:1,glow:1});
-  else if(t.closest('.br-sortie')&&el())say('go',{force:1})},true);
+  else if(t.closest('.bb-go')&&el())say('go',{force:1})},true);
  // arriving at the bridge: react to what just happened (planet cleared / clone lost / plain return)
  function onBridge(){const C=P().camp||{},st={clear:(C.clear||[]).length,clone:C.clone||0};
   let k=null,g=0;if(!seen)k='ready';else if(st.clear>seen.clear){k='made';g=1}else if(st.clone>seen.clone)k='again';

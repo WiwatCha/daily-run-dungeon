@@ -2,7 +2,7 @@
    In : touch / slash -> the ink joke (js/inkcut.js) or the encounter card covers the screen -> the fight frame is built under it ->
         the cover opens only when the fight says it is ready ('hoard-ready') and the fight starts by itself ('hoard-go').
         The pre-fight page stays for the first fight ever (it teaches the controls) and for bosses.
-   Out: a won plain fight opens straight onto the same spot of the map; the 3 Power Ups float there as orbs, fly into one to take it.
+   Out: a won plain fight opens straight onto the same spot of the map; the result shows for a moment, then the Power Up page (39s-menu-art.js) opens over it.
         Time on the map (O₂, foes, hazards) stands still until the player moves, as the old pick screen gave time to read. */
 const HJ={cov:0,rdy:0,go:0,auto:0,t:0};
 /* sound: the fight frame starts with no tap inside it, so phones would keep it silent. It borrows the main game's audio context (already running: the map and
@@ -64,30 +64,13 @@ function exBack(){const x=S.run&&S.run.ex;if(!x||typeof XCut!=='function')return
 function exResHtml(){const r=S.hres;if(!r)return'';const[rk,rl]=hRank(r),st=r.st||{},L=S.loot||{};
  return`<div class="ex-res ex-ink r${rk}"><b class="rk">${rk}</b><div><b>${rl} · ${hTm(r.T)}</b><small>PERFECT ${st.pf|0}× · ${TX('โดนตี')} ${st.hits|0}</small></div>${L.sc?`<span>${GCI}+${L.sc}</span>`:''}${S.gateOk!=null?`<span class="${S.gateOk?'ok':'late'}">${TX(S.gateOk?'ทันประตูเวลา':'ไม่ทันเวลา')} O₂ +${S.gateOk?25:10}</span>`:''}</div>`}
 function exResShow(){const v=document.getElementById('exv'),h=exResHtml();if(!v||!h)return;v.insertAdjacentHTML('beforeend',h);const d=v.lastElementChild;
- /* phone: the orbs hang where the strip would be, so it sits on top of the Power Up list instead */
- if(exPhoneUI()&&innerHeight>innerWidth){let n=0;const at=()=>{const l=document.querySelector('.ex-orl');if(l){let y=0;for(let e=l;e&&e!==v;e=e.offsetParent)y+=e.offsetTop;/* not the rect: the list is still sliding in */d.style.top='auto';d.style.bottom=Math.round(v.clientHeight-y+10)+'px'}else if(++n<40)requestAnimationFrame(at)};at()}
  setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>d.remove(),4600)}
-/* ---- Power Up orbs. run.ex.orbs = [{k:[3 keys], p:[3 map points], rm: room (seed), rr: rerolls}]; saved with the run, so a reload keeps the pick ---- */
-const EXORR=300,EXORT=new WeakMap();
-/* where they hang: a fan of 3 around No.37, turned to the side with the most room (inside the map, same side of a closed wall, clear of rocks, foes and other places) */
-function exOrbSpots(x,n){const sh=innerHeight>innerWidth&&innerHeight<740,R=sh?230:EXORR;/* short phone: closer, and not below No.37 (the list is there) */
- const W=exWx(),[hx,hy]=x.p,cl=(p)=>[Math.max(110,Math.min(W.w-110,p[0])),Math.max(170,Math.min(W.h-130,p[1]))];
- const bad=p=>{let b=0;if(p[0]<110||p[0]>W.w-110||p[1]<170||p[1]>W.h-130)b+=2;(W.walls||[]).forEach((wy,i)=>{if(!exWallOpen(x,i)&&(Math.abs(p[1]-wy)<90||p[1]<wy!==hy<wy))b+=5});
-  for(const o of x.o){if(o.done)continue;const d=Math.hypot(o.x-p[0],o.y-p[1]);if(d<(EXFOE(o)?200:150))b+=o.t==='bub'?.5:2}for(const s of x.orbs||[])for(const q of s.p)if(Math.hypot(q[0]-p[0],q[1]-p[1])<170)b+=2;
-  if(EX3.on)for(const c of EX3SOL.c)if(Math.hypot(c[0]-p[0],c[1]-p[1])<c[2]+70)b+=3;return b};
- let best=null;[0,Math.PI,-1.2,1.2,-1.9,1.9].forEach((a,i)=>{const ps=Array.from({length:n},(_,j)=>{const q=a+(j-(n-1)/2)*.84;return[hx+Math.sin(q)*R,hy-Math.cos(q)*R]}).sort((p,q)=>p[0]-q[0]),c=ps.reduce((s,p)=>s+bad(p),0)+i*.4+(sh&&i===1?4:0);if(!best||c<best.c)best={c,ps}});return best.ps.map(p=>cl(p).map(Math.round))}
-/* a plain fight on the planet map was won: back to the map with the orbs. false = nothing left to offer */
-function exOrbWin(){const run=S.run,x=run.ex,rm=run.room,k=hChipOpts(rm,0);if(k.length){(x.orbs=x.orbs||[]).push({k,p:exOrbSpots(x,k.length),rm,rr:0});x.hold=1}nextRoom();exResShow();exBack()}
-function exOrbNear(x){let b=null;for(const s of x.orbs||[])s.p.forEach((p,j)=>{const d=Math.hypot(p[0]-x.p[0],p[1]-x.p[1]);if(d<430&&(!b||d<b.d))b={s,j,d}});return b}
-const exOrbKey=b=>b?'o'+b.s.k.join()+(P.mat.cry||0):'';
-function exOrbHtml(b){const c=P.mat.cry||0;return`<div class="ex-h">POWER UP</div><div class="ex-orl ex-ink"><p>${TX('บินชนลูกแก้วที่อยากได้ 1 ลูก')}</p>${b.s.k.map((k,j)=>`<div class="or" data-j="${j}" style="--fc:${HCFC[HCHF[k]][0]}">${hChipIco(k)}<div><b>${E(TX(HCHIP[k][1]))}</b><small>${E(TX(HCHIP[k][2]))}</small></div></div>`).join('')}<button class="ex-orr" data-a="exorr" ${c>=1?'':'disabled'}>🔄 ${TX('สุ่มใหม่')} ${GEM}1 <small>(${TX('มี')} ${c})</small></button></div>`}
-function exOrbSync(b){document.querySelectorAll('.ex-orl .or').forEach(e=>e.classList.toggle('on',!!b&&+e.dataset.j===b.j))}
-/* every frame: draw them on the map (2D: inside the world; 3D: on the overlay, where the camera sees that spot) and take one when No.37 touches it */
-function exOrbTick(v,x,wd,now,busy){const L=x.orbs||[];v.classList.toggle('ex-hold',!!(x.hold&&L.length));const d3=EX3.on&&EX3.sc&&EX3.ov,host=d3?EX3.ov:wd;if(!L.length)return;
- L.forEach((s,i)=>{const id=s.k.join('-')+s.rr;let g=EXORT.get(s);if(!g||g.id!==id||g.el.parentNode!==host){if(g)g.el.remove();const el=document.createElement('div');el.className='ex-orbs';el.innerHTML=s.k.map((k,j)=>`<div class="ex-orb" style="--fc:${HCFC[HCHF[k]][0]};--i:${j}"><i>${hChipIco(k)}</i><b>${E(TX(HCHIP[k][1]))}</b></div>`).join('');host.appendChild(el);g={id,el,t:g&&g.id===id?g.t:now};EXORT.set(s,g)}
-  s.p.forEach((p,j)=>{const e=g.el.children[j];if(d3){const a=EX3.sc.hAt(p[0],p[1]),q=EX3.sc.project(p[0],p[1],a+80),q2=EX3.sc.project(p[0],p[1],a+180);e.style.transform=`translate(${q[0]}px,${q[1]}px) scale(${Math.max(.3,Math.abs(q[1]-q2[1])/100).toFixed(3)})`}else e.style.transform=`translate(${p[0]}px,${p[1]}px)`;
-   if(!busy/* a fight is opening: the orb waits for the way back */&&!s.got&&now-g.t>600&&Math.hypot(p[0]-x.p[0],p[1]-x.p[1])<92)exOrbTake(x,s,j,g)})})}
-function exOrbTake(x,s,j,g){const run=S.run,k=s.k[j];s.got=1;run.chips=(run.chips||[]).concat(k);x.orbs=x.orbs.filter(q=>q!==s);[...g.el.children].forEach((e,i)=>e.classList.add(i===j?'got':'gone'));setTimeout(()=>g.el.remove(),460);
- for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr);q.p=q.p.slice(0,q.k.length)}x.orbs=x.orbs.filter(q=>q.k.length);
- SFX.rare();try{smp('star',.6)}catch(e){}{const wd=document.getElementById('exw');if(wd)exPop(wd,s.p[j][0],s.p[j][1]-90,`⚡ ${TX('ได้')} ${TX(HCHIP[k][1])}`,'#ffe27a')}document.querySelectorAll('#exv .ex-pur .n').forEach(n=>n.textContent=run.chips.length);document.querySelectorAll('#exv .ex-phb .pu').forEach(n=>n.textContent='⚡'+run.chips.length);EXNEAR=-2;saveP();ckRun()}
-{const a0=act;act=function(a,b){if(a==='exorr'){const run=S.run,x=run&&run.ex,n=x&&exOrbNear(x);if(!n||EXBUSY||(P.mat.cry||0)<1){SFX.deny&&SFX.deny();return}P.mat.cry--;n.s.rr++;n.s.k=hChipOpts(n.s.rm,n.s.rr);SFX.rare();saveP();ckRun();return}return a0.apply(this,arguments)}}
+/* ---- Power Up pick on the map. run.ex.orbs = [{k:[3 keys], rm: room (seed), rr: rerolls}]; saved with the run, so a reload asks again (the name is from the orbs of 22-24 Dec, kept for old saves) ---- */
+/* a plain fight on the planet map was won: back to the map with a pick waiting */
+function exOrbWin(){const run=S.run,x=run.ex,rm=run.room,k=hChipOpts(rm,0);if(k.length){(x.orbs=x.orbs||[]).push({k,rm,rr:0});x.hold=1}nextRoom();exResShow();exBack()}
+/* every frame: time stands still while a pick waits; once the ink is gone and the result was on screen for 1.3 s, the page opens. The slash button / Space / Enter don't skip it: nothing to lose */
+function exOrbTick(v,x,now,busy){if(PUK.el){v.classList.add('pz','pub');return}const s=(x.orbs||[])[0];if(!s){PUK.t=0;return}x.hold=1;
+ if(busy||document.querySelector('.exk,.ex-tr,.exd')){PUK.t=0;return}if(!PUK.t)PUK.t=now;if(now-PUK.t>(v.querySelector('.ex-res')?1300:350))puOpen(s)}
+/* taken: say so over No.37, refresh the counters on the map's HUD */
+function exGot(k){const run=S.run,x=run.ex,wd=document.getElementById('exw');try{smp('star',.6)}catch(e){}if(wd)exPop(wd,x.p[0],x.p[1]-110,`${TX('ได้')} ${TX(HCHIP[k][1])}`,'#ffe27a');document.querySelectorAll('#exv .ex-pur .n').forEach(n=>n.textContent=run.chips.length);document.querySelectorAll('#exv .ex-phb .pu').forEach(n=>n.textContent='⚡'+run.chips.length);EXNEAR=-2;saveP();ckRun()}
+{const r0=render;render=function(){if(PUK.el&&S.screen!=='cmap')puClose();return r0.apply(this,arguments)}}

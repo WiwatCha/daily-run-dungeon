@@ -1,10 +1,11 @@
-/* TWO MAP TRIALS ON ZEPHYRA (TUM 24 Dec 2026 "ทำทุกไอเดียมาให้ทดลองเล่นเลยได้ไหม"). OFF unless ?loop=1 or ?under=1. Brief: prototypes/forge/BRIEF.md. 3D map only.
-   ?loop=1  = fly a closed loop round 2 plain foes: one fight against both at once, 2 Power Ups if you win.
-   ?under=1 = something hunts under the clouds. Only its wake shows. Over an island you are safe; over open sky it comes for you.
-              Slash the wake = first strike. It reaches you first = ambush.
-   With a switch on the page starts a new Zephyra run by itself and never saves, so a real save on the same address is safe.
-   Drawn by tools/three/ex3d-forge.js from FORGE.view. Hooks: sc.frame({fg}) and o.lift in 39x-explore3d.js. */
-const FORGE=(()=>{const q=new URLSearchParams(typeof location!=='undefined'?location.search:''),loop=q.get('loop')==='1',under=q.get('under')==='1';return{on:loop||under,loop,under,view:null,l:0,cap:0,hit:0,left:3,tr:[],u:null,x:null,two:null,an:null}})();
+/* THE HUNTER UNDER THE CLOUDS (Zephyra, live since TUM 24 Dec 2026 "น่าเอาไปใส่ในเกมมาก"; ?under=0 = off) + one parked trial. 3D map only. Brief: prototypes/forge/BRIEF.md
+   Hunter: 2 of Zephyra's 6 plain fights are hunters. Only a wake shows. Over an island you are safe; over open sky it comes for you.
+           Slash the wake = first strike. It reaches you first = ambush. Same fight and Power Up as any plain foe. run.ex.hl = hunters left, P.unH = lesson learned.
+           No 3D (slow device, ?ex3d=0) = the hunters stand on the map as ordinary foes (fgPlain).
+   ?loop=1 = PARKED TRIAL (TUM 24 Dec: not now, keep it for later): fly a closed loop round 2 plain foes = one fight against both, 2 Power Ups.
+   ?loop=1 and ?under=1 are test pages: they start a new Zephyra run by themselves and never save.
+   Drawn by tools/three/ex3d-forge.js from FORGE.view. Hooks: sc.frame({fg}) and o.lift in 39x-explore3d.js, fgLive() in exGen. */
+const FORGE=(()=>{const q=new URLSearchParams(typeof location!=='undefined'?location.search:''),loop=q.get('loop')==='1',ut=q.get('under')==='1';return{on:loop||ut||q.get('under')!=='0',test:loop||ut,loop,under:!loop&&q.get('under')!=='0',view:null,cap:0,hit:0,tr:[],u:null,x:null,two:null,an:null}})();
 const FGK={step:22,len:2100,life:11/* s a trail point lives */,min:520/* shortest loop, px */,join:58,pair:290,hp:1.4/* a looped pair has 1.4x the HP of a normal pair: two rewards, one harder fight */,
  reach:205,touch:62,see:760,wind:.8,dash:.7,rest:3.2,vHunt:1.12,vDash:1.5};
 const fgIn=(P,x,y)=>{let c=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c^=1}return!!c};
@@ -35,12 +36,21 @@ function fgAnim(V,now){const A=FORGE.an,u=Math.min(1,(now-A.t)/760),e=u*u*(3-2*u
  if(u>.72&&!A.h){A.h=1;try{smp('swordhit',.9,.8);noise(.12,.2)}catch(_){}for(const o of A.L)document.querySelectorAll(`#exw .ex-o[data-o="${o.id}"]`).forEach(n=>n.classList.add('xhit'))}
  if(u>=1){FORGE.an=null;FORGE.two=exMob(A.L[1])||null;A.L[1].done=1;A.x.lp2=1;A.x.cut='';EXBUSY=0;exEnter(A.L[0])}}
 /* ---- 2: the hunter under the clouds ---- */
-function fgNew(x){const W=exWx();for(let i=0;i<60;i++){const a=Math.random()*6.283,r=560+Math.random()*160,q=[x.p[0]+Math.cos(a)*r,x.p[1]+Math.sin(a)*r];if(q[0]<80||q[0]>W.w-80||q[1]<120||q[1]>W.h-80||fgLand(...q)&&i<50)continue;const L=plMobs(S.run).filter(m=>exInkId({t:'fight',img:foeSrc(m)})),m=L[(3-FORGE.left+(S.seed||0))%L.length],u={x:q[0],y:q[1],vx:0,vy:0,st:'roam',t:0,cd:1.2,a:0,up:.15,hot:0,p:[],pd:0,sky:0,or:Math.random()<.5?1:-1,m,img:foeSrc(m),rb:0};
+/* really out over the clouds: the rim of an island still counts as the island, so what looks safe is safe */
+const fgSky=p=>!fgLand(p[0],p[1])&&[[52,0],[-52,0],[0,52],[0,-52]].every(q=>!fgLand(p[0]+q[0],p[1]+q[1]));
+function fgNew(x){const W=exWx();for(let i=0;i<60;i++){const a=Math.random()*6.283,r=560+Math.random()*160,q=[x.p[0]+Math.cos(a)*r,x.p[1]+Math.sin(a)*r];if(q[0]<80||q[0]>W.w-80||q[1]<120||q[1]>W.h-80||fgLand(...q)&&i<50)continue;const L=plMobs(S.run).filter(m=>exInkId({t:'fight',img:foeSrc(m)})),m=L[(3-x.hl+(S.seed||0))%L.length],u={x:q[0],y:q[1],vx:0,vy:0,st:'roam',t:0,cd:1.2,a:0,up:.15,hot:0,p:[],pd:0,sky:0,or:Math.random()<.5?1:-1,m,img:foeSrc(m),rb:0};
   exInkLoad(exInkId({t:'fight',img:u.img}),`art/ui/ink/${exInkId({t:'fight',img:u.img})}.webp`,EXIK.ink);return u}return null}
 /* the open side of No.37 nearest to the hunter: a straight way over clouds only. null = no room for a leap here */
 function fgSide(u,p){let b=null,bd=9e9;for(let i=0;i<14;i++){const a=i/14*6.2832,c=Math.cos(a),n=Math.sin(a);let ok=1;for(let r=60;r<=300&&ok;r+=60)if(fgLand(p[0]+c*r,p[1]+n*r))ok=0;if(!ok)continue;const d=Math.hypot(p[0]+c*240-u.x,p[1]+n*240-u.y);if(d<bd){bd=d;b=a}}return b}
-function fgUnder(x,wd,dt,V){if(!FORGE.left)return fgLabel('u');if(!EX3.on)return;let u=FORGE.u;if(!u){FORGE.wt=(FORGE.wt==null?1.5:FORGE.wt)-dt;if(FORGE.wt>0||x.gr>0||(x.orbs||[]).length)return;u=FORGE.u=fgNew(x);if(!u)return;FORGE.wt=0}
- const p=x.p,dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy)||1,sky=!fgLand(p[0],p[1]);u.sky=sky?u.sky+dt:0;u.t+=dt;u.cd-=dt;u.a=Math.min(1,u.a+dt*1.4);let tx=0,ty=0,sp=0,up=.2,hot=0,turn=3;
+/* how many of this run's plain fights are hunters (exGen) */
+const fgLive=run=>FORGE.under&&!FORGE.test&&!run.train&&PLANETS[run.pi].id==='zephyra'?2:0;
+/* no 3D view: the hunters left stand on the map as ordinary foes, at the free spots furthest from everything */
+function fgPlain(run){const x=run.ex,W=exWx();let add=0;while(x.hl>0){x.hl--;const q=W.spots.map(p=>[p,Math.min(...x.o.filter(o=>o.t!=='bub'&&!o.done).map(o=>Math.hypot(o.x-p[0],o.y-p[1])),Math.hypot(x.p[0]-p[0],x.p[1]-p[1])*.7)]).sort((a,b)=>b[1]-a[1])[0][0],L=plMobs(run),m=L[(x.hl+(S.seed||0))%L.length],n=JR_PL.zephyra.fight[x.hl%JR_PL.zephyra.fight.length];
+  x.o.push({id:x.o.length,t:'fight',nm:n[0],bg:n[1],x:q[0],y:q[1],hx:q[0],hy:q[1],ph:x.hl*2,done:0,mid:m.id,img:foeSrc(m)});add=1}return add}
+/* no hunt: none left, the second one waits until the first storm wall is open and passed, the giant Wind Cutter is up, or the boss gate is near */
+const fgCalm=x=>!x.hl||!FORGE.test&&(x.hl<2&&exZoneW(exWx(),x.p[1])<1||x.o.some(o=>o.rm&&!o.done&&(o.up>0||Math.hypot(o.x-x.p[0],o.y-x.p[1])<700))||x.o.some(o=>o.t==='boss'&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420));
+function fgUnder(x,wd,dt,V){if(fgCalm(x)){FORGE.u=null;return fgLabel('u')}if(!EX3.on)return;let u=FORGE.u;if(!u){FORGE.wt=(FORGE.wt==null?(FORGE.test?1.5:9):FORGE.wt)-dt;if(FORGE.wt>0||x.gr>0||(x.orbs||[]).length)return;u=FORGE.u=fgNew(x);if(!u)return;FORGE.wt=0}
+ const p=x.p,dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy)||1,sky=fgSky(p);u.sky=sky?u.sky+dt:0;u.t+=dt;u.cd-=dt;u.a=Math.min(1,u.a+dt*1.4);let tx=0,ty=0,sp=0,up=.2,hot=0,turn=3;
  const go=s=>{u.st=s;u.t=0};
  if(u.st==='roam'){/* circles just out of reach, slow and low */const a=Math.atan2(u.y-p[1],u.x-p[0])+.5*u.or,R=440;tx=p[0]+Math.cos(a)*R-u.x;ty=p[1]+Math.sin(a)*R-u.y;sp=EX_SP*(d>620?1.05:.55);if(u.cd<0&&u.sky>.35&&d<FGK.see&&fgSide(u,p)!=null)go('hunt')}
  else if(u.st==='hunt'){/* swims to an open side of you: it never leaps through an island */const A=u.ang=fgSide(u,p);if(A==null||!sky&&u.t>.3){go('roam');u.cd=.8}else{tx=p[0]+Math.cos(A)*240-u.x;ty=p[1]+Math.sin(A)*240-u.y;const g=Math.hypot(tx,ty);sp=Math.min(EX_SP*FGK.vHunt,g*6);up=.6;if(g<70&&u.up>.35){go('wind');try{smp('alert',.85,.8);tone(58,.8,'sawtooth',.13,120)}catch(e){}}}}
@@ -52,36 +62,38 @@ function fgUnder(x,wd,dt,V){if(!FORGE.left)return fgLabel('u');if(!EX3.on)return
  for(const q of u.p)q[2]+=dt;while(u.p.length&&u.p[u.p.length-1][2]>2.6)u.p.pop();const h=u.p[0];if(!h||Math.hypot(h[0]-u.x,h[1]-u.y)>14){const s=h?h[3]-Math.hypot(h[0]-u.x,h[1]-u.y):9e5;u.p.unshift([u.x,u.y,0,s]);if(u.p.length>66)u.p.length=66}
  if(u.st!=='roam'){u.rb-=dt;if(u.rb<=0){u.rb=u.st==='hunt'?.5:.24;try{tone(54,.22,'sine',.16,38)}catch(e){}}}
  V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)};
- const ph=exPhoneUI(),key=TX(exSlKey()),r=fgReach(x);fgLabel('u',u.x,u.y,90+70*u.up,r?key+' '+TX('ฟันเลย!'):u.st==='wind'?TX('มันจะพุ่งแล้ว'):!FORGE.hit&&u.st==='roam'&&d<640&&!fgLand(u.x,u.y)?TX('มีตัวอะไรอยู่ใต้เมฆ'):'',r||u.st==='wind'?'hot':'')}
+ const ph=exPhoneUI(),key=TX(exSlKey()),r=fgReach(x);fgLabel('u',u.x,u.y,90+70*u.up,r?key+' '+TX('ฟันเลย!'):u.st==='wind'?TX('มันจะพุ่งแล้ว'):!(FORGE.hit||P.unH)&&u.st==='roam'&&d<640&&!fgLand(u.x,u.y)?TX('มีตัวอะไรอยู่ใต้เมฆ'):'',r||u.st==='wind'?'hot':'')}
 const fgReach=x=>{const u=FORGE.u;return!!u&&u.up>.45&&u.st!=='roam'&&Math.hypot(u.x-x.p[0],u.y-x.p[1])<FGK.reach&&!fgLand(x.p[0],x.p[1])};
 /* out of the clouds: slashed (win = 1) or it got No.37 */
-function fgOut(x,wd,u,win){const W=exWx();EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;fgLabel('u');FORGE.u=null;FORGE.left--;FORGE.wt=9;if(win)FORGE.hit++;
+function fgOut(x,wd,u,win){const W=exWx();EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;fgLabel('u');FORGE.u=null;x.hl--;FORGE.wt=FORGE.test?9:25;if(win){FORGE.hit++;if(!FORGE.test&&!P.unH){P.unH=1;saveP()}}
  const o={id:x.o.length,t:'fight',nm:'นักล่าใต้เมฆ',bg:W.bg.guard,x:u.x,y:u.y,ph:0,done:0,und:1,sl:win?1:0,al:win?0:1,mid:u.m.id,img:u.img,lift:-190};x.o.push(o);
  FORGE.jump={t:performance.now(),o,u,win,x};try{win?smp('swordhit',.95,1):smp('mboom',.9,1);noise(.3,.2)}catch(e){}exPop(wd,o.x,o.y-150,TX(win?'ฟันโดนใต้เมฆ!':'มันโผล่มาแล้ว!'),win?'#ffe27a':'#ff8a7a')}
 function fgJump(V,now){const J=FORGE.jump,t=(now-J.t)/520,u=Math.min(1,t),o=J.o;o.lift=-190+(J.win?230:150)*Math.sin(u*1.75);V.wake={x:o.x,y:o.y,p:J.u.p,up:1.1*(1-u),hot:1-u,a:1-u*.7};
  if(u>=1){FORGE.jump=null;const x=J.x,run=S.run;o.lift=0;if(J.win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}}
 /* every frame, just before the 3D view is drawn */
-function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!EX3.on||!EX3.sc){FORGE.view=null;return}
+function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;return}
  if(FORGE.an)fgAnim(V,now);else if(FORGE.jump)fgJump(V,now);else{if(FORGE.loop&&(dt>0||FORGE.tr.length)){if(dt>0)fgLoop(x,wd,dt,V);else V.trail=FORGE.tr}
   if(FORGE.under&&!EXBUSY){if(dt>0)fgUnder(x,wd,dt,V);else if(FORGE.u){const u=FORGE.u;V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)}}}}
  if(EXBUSY||x.hold||dt===0&&!EXBUSY){fgLabel('p');fgLabel('u')}FORGE.view=V}
-function fgNova(x){const u=FORGE.u;if(FORGE.under&&u){if(u.st==='wind'||u.st==='dash')return['panic',`มันพุ่งมาแล้ว! ${exSlKey()} ฟันคลื่นตรงหน้าเลยค่ะ`];if(u.st==='hunt')return['worried','มันตามเรามาใต้เมฆ! ขึ้นเกาะก็ปลอดภัย หรือรอฟันมันค่ะ'];if(!FORGE.hit&&EXNEAR<0)return['thinking','เห็นรอยคลื่นในเมฆไหมคะ มันล่าเราเฉพาะตอนบินข้ามที่โล่งค่ะ']}
+function fgNova(x){const u=FORGE.u;if(FORGE.under&&u){if(u.st==='wind'||u.st==='dash')return['panic',`มันพุ่งมาแล้ว! ${exSlKey()} ฟันคลื่นตรงหน้าเลยค่ะ`];if(u.st==='hunt')return['worried','มันตามเรามาใต้เมฆ! ขึ้นเกาะก็ปลอดภัย หรือรอฟันมันค่ะ'];if(!(FORGE.hit||P.unH)&&EXNEAR<0)return['thinking','เห็นรอยคลื่นในเมฆไหมคะ มันล่าเราเฉพาะตอนบินข้ามที่โล่งค่ะ']}
  if(FORGE.loop){const b=fgPairs(x);if(b&&b.p<800)return FORGE.hot>.5?['scheming','เหลือนิดเดียว! บินกลับไปชนรอยไฟของเราค่ะ']:!FORGE.cap?['thinking','บินวนรอบ 2 ตัวนั้นให้ครบวง ได้สู้ทีเดียว 2 ตัว ชนะเลือก Power Up ได้ 2 ค่ะ']:null}return null}
 /* loop trial: the 6 plain foes live in pairs, the first pair close to the landing spot */
 function fgSetup(run){const x=run.ex,W=exWx(),L=x.o.filter(o=>o.t==='fight'),sd=o=>Math.hypot(o.x-W.start[0],o.y-W.start[1]);if(!FORGE.loop)return;L.sort((a,b)=>sd(a)-sd(b));const rest=L.slice();
  for(let k=0;k<3&&rest.length>1;k++){const a=rest.shift();rest.sort((p,q)=>(exZoneW(W,p.hy)!==exZoneW(W,a.hy))-(exZoneW(W,q.hy)!==exZoneW(W,a.hy))||Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y));const b=rest.shift(),oth=x.o.filter(o=>o!==a&&o!==b&&o.t!=='bub');let best=null;
   for(let i=0;i<24;i++){const t=i/24*6.2832,q=[a.hx+Math.cos(t)*FGK.pair,a.hy+Math.sin(t)*FGK.pair*.8];if(q[0]<220||q[0]>W.w-220||q[1]<260||q[1]>W.h-200||exZoneW(W,q[1])!==exZoneW(W,a.hy)||Math.hypot(q[0]-W.start[0],q[1]-W.start[1])<360)continue;const c=Math.min(...oth.map(o=>Math.hypot(o.x-q[0],o.y-q[1])))-Math.abs(Math.sin(t))*60;if(!best||c>best.c)best={c,q}}
   if(best){b.x=b.hx=best.q[0];b.y=b.hy=best.q[1]}rest.sort((p,q)=>sd(p)-sd(q))}}
-if(FORGE.on&&typeof document!=='undefined'&&document.addEventListener){window.TFX_FORCE=1;/* the effects only exist in 3D */LS.set=()=>{};ckRun=()=>{};
- {const g0=exGen;exGen=function(run){const out=g0.apply(this,arguments);if(PLANETS[run.pi].id==='zephyra')fgSetup(run);return out}}
+if(FORGE.on&&typeof document!=='undefined'&&document.addEventListener){
+ if(FORGE.test){window.TFX_FORCE=1;/* the effects only exist in 3D */LS.set=()=>{};ckRun=()=>{}}
+ if(FORGE.test){const g0=exGen;exGen=function(run){const out=g0.apply(this,arguments);if(PLANETS[run.pi].id==='zephyra'){run.ex.hl=FORGE.under?3:0;fgSetup(run)}return out}}
  {const t0=ex3Tick;ex3Tick=function(v,x,W,F,wd,me,dt,now){try{if(W.th==='wind')fgTick(x,wd,now,dt)}catch(e){console.error('forge',e)}return t0.apply(this,arguments)}}
  {const n0=exNova;exNova=function(x){return fgNova(x)||n0.apply(this,arguments)}}
+ {const v0=exView;exView=function(){const run=S.run;if(run&&run.ex&&run.ex.hl>0&&!FORGE.test&&!ex3Want(run))fgPlain(run);return v0.apply(this,arguments)}}
  {const s0=exSlash;exSlash=function(){const run=S.run,x=run&&run.ex;if(FORGE.under&&x&&!EXBUSY&&!JF&&!S.paused&&fgReach(x)){const u=FORGE.u,now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;EXST.ang=Math.atan2(u.x-x.p[0],-(u.y-x.p[1]));exSlashAnim();try{EXSF.swing()}catch(e){}return fgOut(x,document.getElementById('exw'),u,1)}return s0.apply(this,arguments)}}
  /* a looped pair: the second foe is the one you caught, both a bit tougher; the win gives two picks from the same three orbs */
- {const b0=sqBuild;sqBuild=function(type,foe,opt,run,i,sc){const m=FORGE.two;if(!m)return b0.apply(this,arguments);FORGE.two=null;rollAfx(type,foe,R(S.seed,900+i));const r=R(S.seed,950+i),f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);const tot=foe.max*SQ_HP*FGK.hp;foe.sqi=0;f.sqi=1;foe.hp=foe.max=Math.round(tot*.55);f.hp=f.max=Math.round(tot*.45);foe.fgk=FGK.hp;return[foe,f]}}
- {const w0=exOrbWin;exOrbWin=function(){const x=S.run.ex,two=x.lp2;x.lp2=0;const out=w0.apply(this,arguments);const s=(x.orbs||[])[(x.orbs||[]).length-1];if(two&&s&&s.k.length>1)s.two=1;return out}}
- {const k0=exOrbTake;exOrbTake=function(x,s,j,g){const k=s.k.filter((_,i)=>i!==j),p=s.p.filter((_,i)=>i!==j);const out=k0.apply(this,arguments);if(s.two){x.orbs.push({k,p,rm:s.rm,rr:s.rr});x.hold=1;const wd=document.getElementById('exw');if(wd)setTimeout(()=>exPop(wd,x.p[0],x.p[1]-200,TX('เลือกได้อีก 1!'),'#ffe27a'),350)}return out}}
- {const h0=exOrbHtml;exOrbHtml=function(b){const h=h0.apply(this,arguments);return b.s.two?h.replace(TX('บินชนลูกแก้วที่อยากได้ 1 ลูก'),TX('ล้อมได้ 2 ตัว = เลือกได้ 2 ลูก')):h}}
+ if(FORGE.loop){{const b0=sqBuild;sqBuild=function(type,foe,opt,run,i,sc){const m=FORGE.two;if(!m)return b0.apply(this,arguments);FORGE.two=null;rollAfx(type,foe,R(S.seed,900+i));const r=R(S.seed,950+i),f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);const tot=foe.max*SQ_HP*FGK.hp;foe.sqi=0;f.sqi=1;foe.hp=foe.max=Math.round(tot*.55);f.hp=f.max=Math.round(tot*.45);foe.fgk=FGK.hp;return[foe,f]}}
+  {const w0=exOrbWin;exOrbWin=function(){const x=S.run.ex,two=x.lp2;x.lp2=0;const out=w0.apply(this,arguments),s=(x.orbs||[])[(x.orbs||[]).length-1];if(two&&s&&s.k.length>1)s.two=1;return out}}
+  /* the second pick: the two cards left over come back once */
+  {const t0=puTake;puTake=function(){const s=PUK.s,k=PUK.sel,x=S.run&&S.run.ex,out=t0.apply(this,arguments);if(s&&s.two&&x&&!x.orbs.includes(s)){x.orbs.unshift({k:s.k.filter(q=>q!==k),rm:s.rm,rr:s.rr});x.hold=1}return out}}}
  {const css=document.createElement('style');css.textContent=`.fg-l{position:absolute;left:0;top:0;white-space:nowrap;font:800 clamp(15px,1.5vw,22px)/1.2 Kanit,sans-serif;color:#d9fff8;text-shadow:0 0 3px #06181c,0 2px 0 #06181c,0 0 14px rgba(70,220,210,.55);pointer-events:none;z-index:6}.fg-l.hot{color:#ffe08a;font-size:clamp(18px,1.9vw,28px);text-shadow:0 0 3px #2a1204,0 2px 0 #2a1204,0 0 16px rgba(255,150,50,.75)}`;document.head.appendChild(css)}
- const boot=()=>{try{P.tut=1;P.tutP=3;P.fw=Math.max(P.fw||0,9);P.hles=3;P.hel=1;P.exWc=1;P.camp.open=1;if(!P.camp.clear.includes('ignis'))P.camp.clear.push('ignis');campStart(1,{dev:1});S.screen='cmap';render()}catch(e){console.error('forge',e)}};
- window.__noOpening=1;window.__fg=FORGE;window.addEventListener('load',()=>setTimeout(boot,60))}
+ if(FORGE.test){const boot=()=>{try{P.tut=1;P.tutP=3;P.fw=Math.max(P.fw||0,9);P.hles=3;P.hel=1;P.exWc=1;P.camp.open=1;if(!P.camp.clear.includes('ignis'))P.camp.clear.push('ignis');campStart(1,{dev:1});S.screen='cmap';render()}catch(e){console.error('forge',e)}};
+ window.__noOpening=1;window.__fg=FORGE;window.addEventListener('load',()=>setTimeout(boot,60))}}

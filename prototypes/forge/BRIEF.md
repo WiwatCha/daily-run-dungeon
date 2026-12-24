@@ -1,6 +1,6 @@
 # Four playable trials (TUM 24 Dec 2026 "ทำทุกไอเดียมาให้ทดลองเล่นเลยได้ไหม")
 
-Page: `prototypes/forge/index.html` (`?i=1..4` opens one directly). Everything is OFF in the live game.
+Page: `prototypes/forge/index.html` (`?i=1..4` opens one directly). Trial versions; what went into the main game is under RESULT.
 THROWAWAY: yes. Each trial runs inside the real fight or the real Zephyra map, because those are part of the question.
 
 | Trial | Switch | Question | Keep if | Kill if |
@@ -13,4 +13,8 @@ THROWAWAY: yes. Each trial runs inside the real fight or the real Zephyra map, b
 Constants: `JK*`, `NW*` in `proto/star-hoard/index.html`; `FGK` at the top of `js/src/39z-forge.js`. Map drawing: `tools/three/ex3d-forge.js`. New weapon art: `tools/redspare/`.
 Tie-in kept simple: a caught pair has 1.4x the HP of a normal pair (460 + 377 on floor 1) because the win gives 2 of 3 Power Ups.
 
-RESULT: provisional, waiting for TUM's play.
+RESULT (TUM, 24 Dec 2026, after playing):
+- นักล่าใต้เมฆ: KEEP, in the main game, on by default (`?under=0` = off).
+- บอสใส่อะไหล่ใหม่: KEEP, in the main game with a pick page before the fight (`js/src/39z-spare.js`, `?spare=0` on the main page = off).
+- บินล้อมศัตรู: PARKED for a later moment.
+- ร้อยซากบอส: PARKED for a later boss. "ยังแอบงงๆ": it did not show clearly where the player has to act. Mark those points on screen first.
