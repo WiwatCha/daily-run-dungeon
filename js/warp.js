@@ -397,7 +397,7 @@ function pulse(){const s=A;if(!s||s.state!=='playing'||s.pz||s.rsm>0||s.pulse<10
 
 function hurt(){const s=A,p=s.ship;if(p.inv>0||p.od>0||s.state!=='playing')return;p.hull--;s.dmg++;p.inv=CFG.invuln;p.spread=Math.max(1,p.spread-2);
  s.stop=.045;s.shake=13;sfx(150,.24,'sawtooth',.11,55);burst(p.x,p.y,'#ff3858',20,260);pop(p.x,p.y-38,'เกราะลด!','#ff3858',19);
- if(p.hull===1)nova('panic','เกราะเหลือ 1 ขีดแล้ว! ยิงเลี้ยงระฆังเป็นสีเขียวเพื่อซ่อมเกราะนะ!');
+ if(p.hull===1)nova('panic',s.tl&&s.tl.view?'เกราะเหลือ 1 ขีดแล้ว! ปัดป้องให้ทันนะ!':'เกราะเหลือ 1 ขีดแล้ว! ยิงเลี้ยงระฆังเป็นสีเขียวเพื่อซ่อมเกราะนะ!');
  if(p.hull<=0){nova('panic','เปิดระบบ Emergency Warp! กำลังกระโดดสู่ดาวถัดไป!');s.state='warping';setTimeout(()=>finish(true,false),420)}hud()}
 
 function finish(emer,skip){const s=A;if(!s||s.state==='done')return;if(s.tl)s.tl.abort();s.state='done';s.root.classList.add('ui-open');s.root.classList.remove('crit');s.flash=.85;sfx(523,.5,'triangle',.1,1046);
