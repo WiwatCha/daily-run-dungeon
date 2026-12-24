@@ -89,7 +89,9 @@ function feathered(i,w,h,side){const key=i.src+'|'+w+'|'+h+'|'+side;if(feather[k
 V.perfect=function(x,y){if(!V.on)return;C.pf++;if(C.pf>=3){C.pf=0;V.knock(1)}};
 V.hurt=function(){C.pf=0};
 V.knock=function(power){if(!V.on||C.hr)return;C.surge=Math.max(C.surge,.9*(power||1));C.kb={t:0,d:.9,amp:.16*(power||1)};say(tx('PERFECT x3 กระเด็น!'),'#ffd466')};
-/* home run: SUPERNOVA, or the Break finisher (other thread) calls VOY.homerun() */
+/* TUM 24 Dec 2026: the home run into a moon is out of the fight (players did not see where the rock came from). Big hits only push the foe and rush the backdrop */
+V.surge=function(){if(!V.on)return;C.surge=Math.max(C.surge,1.2);C.kb={t:0,d:1,amp:.13}};
+/* old home run scene, no longer called */
 V.homerun=function(){if(!V.on||C.hr)return;C.hr={t:0};C.kb=null;say(tx('BREAK! โฮมรัน!!'),'#ff9cf0')};
 V.phase=function(){if(!V.on)return;nextZone(.2)};
 function nextZone(delay){C.zoneAt=C.t+(delay||0)}
