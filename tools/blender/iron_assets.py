@@ -1,8 +1,7 @@
 """3D-rendered iron parts for the Star Hoard fight. No outside sources: shapes and materials are made here.
-   pip install bpy ; python3 tools/blender/iron_assets.py <out folder> link|collar|plate
+   pip install bpy ; python3 tools/blender/iron_assets.py <out folder> link|collar
    link   = one chain link, 8 turns around its long side (22.5 deg each), so a chain can twist   -> art/fx/sig/link.webp
-   collar = eye + clamp that holds the Reaper's scythe on its chain                            -> art/fx/sig/scythe.webp
-   plate  = one armour plate of the foe                                                         -> art/fx/arm/plate.webp"""
+   collar = eye + clamp that holds the Reaper's scythe on its chain                            -> art/fx/sig/scythe.webp"""
 import bpy, sys, math, os
 OUT, WHAT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; R = sc.render
@@ -27,7 +26,7 @@ def tube(pts, r, mt, closed=True):
     for q, v in zip(s.points, pts): q.co = (*v, 1)
     s.use_cyclic_u = closed; o = bpy.data.objects.new('t', c); c.materials.append(mt); sc.collection.objects.link(o); return o
 def shoot(n): R.filepath = os.path.join(os.path.abspath(OUT), n + '.png'); bpy.ops.render.render(write_still=True)
-area((-5, 6, 7), 900, (1, .96, .88), 4); area((6, -5, 3), 520, (.45, 1, .55) if WHAT != 'plate' else (1, .7, .35), 3); area((0, 0, 12), 160, (.8, .9, 1), 8)
+area((-5, 6, 7), 900, (1, .96, .88), 4); area((6, -5, 3), 520, (.45, 1, .55), 3); area((0, 0, 12), 160, (.8, .9, 1), 8)
 IRON = metal('iron', (.62, .64, .68), .28, (.16, .13, .12))
 if WHAT == 'link':
     # stadium: long 2.0 (wire centre), wide 0.92, wire .19
@@ -45,12 +44,3 @@ elif WHAT == 'collar':
     for o in sc.collection.objects:
         if o.type in ('MESH', 'CURVE'): o.location.y -= .45
     shoot('collar')
-else:
-    GOLD = metal('gold', (1, .66, .2), .22, (.5, .22, .05)); STEEL = metal('steel', (.30, .33, .40), .3, (.12, .13, .17), .06)
-    S = [(-.8, .92), (0, 1.12), (.8, .92), (.84, .1), (.52, -.62), (0, -1.12), (-.52, -.62), (-.84, .1)]
-    def slab(k, z, d, bev, mt):
-        me = bpy.data.meshes.new('p'); n = len(S); v = [(x * k, y * k, z) for x, y in S] + [(x * k, y * k, z + d) for x, y in S]; me.from_pydata(v, [], [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]); me.update()
-        o = bpy.data.objects.new('p', me); sc.collection.objects.link(o); m = o.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = 3; me.materials.append(mt); return o
-    slab(1, 0, .22, .09, GOLD); slab(.76, .12, .24, .15, STEEL)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, location=(0, .14, .4)); o = bpy.context.object; o.scale = (1, 1.5, .6); o.data.materials.append(GOLD); [setattr(f, 'use_smooth', True) for f in o.data.polygons]
-    cam(180, 230, 2.5); shoot('plate')
