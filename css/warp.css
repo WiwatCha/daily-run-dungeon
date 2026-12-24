@@ -9,6 +9,9 @@
 .wp .tech{font-family:var(--k-tech)}
 .wp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:none}
 .wp.ui-open canvas{cursor:default}
+/* REAR WATCH (js/warp-tail.js): no PULSE button while the player fights from the tail; cursor shown by the blade */
+.wp.tail .wp-pulse{display:none}
+.wp.tail .wp-buff{font-size:16px}
 /* critical hull: crimson pulsing frame (HUD rule 5) */
 .wp::after{content:'';position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 3px rgba(255,56,88,.9),inset 0 0 60px rgba(255,56,88,.55);transition:opacity .2s}
 .wp.crit::after{opacity:1;animation:wpCrit .8s ease-in-out infinite}

@@ -423,29 +423,30 @@ function warpBg(host,o){/* o:{from:'fire',to:'wind'} */
    m.userData={x:side*(22+Math.random()*45),y:(Math.random()-.5)*60,z:-Math.random()*420,s:1.2+Math.random()*(TB.dust==='rocks'?4.5:2.5),r:Math.random()*6,rv:(Math.random()-.5)*.8};S.add(m);asts.push(m)}}
  const tunnel=new Mesh(new CylinderGeometry(22,22,420,48,1,true),swirlMat(TB.neb[0],TB.neb[1]));tunnel.rotation.x=Math.PI/2;tunnel.position.z=-200;tunnel.material.uniforms.uA.value=0;S.add(tunnel);
  const rift=new Mesh(new PlaneGeometry(1,1),riftMat(TB.neb[0],TB.neb[1],'#ffffff'));rift.position.z=-260;rift.visible=false;S.add(rift);
- let W=1,H=1,dead=false;/* vanishing point at 22% from the top: forward = up the screen, like the 2D minigame */
- const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(DPR(W<700?1.5:1));R.setSize(W,H,false);cam.aspect=W/(H*1.56);cam.fov=W<H?78:62;cam.setViewOffset(W,H*1.56,0,H*.56,W,H);cam.updateProjectionMatrix();
+ let back=false,W=1,H=1,dead=false;/* vanishing point at 22% from the top: forward = up the screen, like the 2D minigame */
+ const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(DPR(W<700?1.5:1));R.setSize(W,H,false);cam.aspect=W/(H*1.56);cam.fov=W<H?78:62;cam.setViewOffset(W,H*1.56,0,H*(back?.36:.56),W,H);cam.updateProjectionMatrix();
   const h=2*600*Math.tan(cam.fov*Math.PI/360);neb.scale.set(h*cam.aspect*1.25,h*1.15,1);{const pa=(h*cam.aspect*1.25)/(h*1.15),ia=.667;neb.material.uniforms.uSc.value.set(pa>ia?1:pa/ia,pa>ia?ia/pa:1,0)}neb.position.y=-h*.12;const h2=2*260*Math.tan(cam.fov*Math.PI/360);wisp.scale.set(h2*cam.aspect*1.4,h2*1.3,1);wisp.position.y=-h2*.12};size();addEventListener('resize',size);
- let last=0,nextBolt=2,boltT=0;const api={render(s,cfg){if(dead)return;const t=s.t,dt=Math.max(0,Math.min(.05,t-last));last=t;const pr=Math.min(1,t/cfg.dur),od=s.ship&&s.ship.od>0,sprint=t>=cfg.p3||s.state==='done'||s.state==='warping',run=s.state==='idle'?.25:1;
-  const sx=s.ship&&s.W?(s.ship.x/s.W-.5):0;cam.position.set(sx*3,0,0);cam.rotation.set(0,0,-sx*.04);
+ let last=0,nextBolt=2,boltT=0;const api={render(s,cfg){if(dead)return;/* REAR WATCH (js/warp-tail.js): look back from the tail = vanishing point at 42%, space streams away, the planet you left hangs behind */
+  const bk=!!(s.tl&&s.tl.view);if(bk!==back){back=bk;cam.setViewOffset(W,H*1.56,0,H*(bk?.36:.56),W,H);cam.updateProjectionMatrix();sun.position.set(bk?-330:-190,bk?90:58,-560)}const t=s.t,dt=Math.max(0,Math.min(.05,t-last));last=t;const pr=Math.min(1,t/cfg.dur),od=s.ship&&s.ship.od>0,sprint=t>=cfg.p3||s.state==='done'||s.state==='warping',run=s.state==='idle'?.25:1;
+  const sx=bk?Math.sin(t*.6)*.12:s.ship&&s.W?(s.ship.x/s.W-.5):0;cam.position.set(sx*3,0,0);cam.rotation.set(0,0,-sx*.04);
   const k=Math.min(1,Math.max(0,(pr-.15)/.55));neb.material.uniforms.uK.value=k*k*(3-2*k);wisp.material.uniforms.uK.value=neb.material.uniforms.uK.value;neb.material.uniforms.uT.value=t;wisp.material.uniforms.uT.value=t;
-  const v=(sprint?240:od?150:55)*run;const arr=sg.attributes.position.array;for(let i=0;i<N;i++){arr[i*3+2]+=v*dt;if(arr[i*3+2]>2){arr[i*3+2]-=400;rs(i)}}
+  const v=(sprint?240:od?150:55)*run*(bk?-1.6:1);const arr=sg.attributes.position.array;for(let i=0;i<N;i++){arr[i*3+2]+=v*dt;if(arr[i*3+2]>2){arr[i*3+2]-=400;rs(i)}else if(arr[i*3+2]<-400){arr[i*3+2]+=400;rs(i)}}
   sg.attributes.position.needsUpdate=true;sm.uniforms.uPx.value=R.getPixelRatio()*(H/800)*(sprint?1.6:1);
-  /* motes drift past (embers rise, ice sparkles, motes float) */const mv=(TB.dust==='wind'?110:45)*run*(sprint?3:1);
-  for(let i=0;i<sp2.length;i+=3){sp2[i+2]+=mv*dt;if(TB.dust==='ember')sp2[i+1]+=dt*3;if(TB.dust==='wind')sp2[i]+=dt*12;if(sp2[i+2]>2){sp2[i+2]-=300;const a=Math.random()*6.283,r=8+Math.random()*60;sp2[i]=Math.cos(a)*r;sp2[i+1]=Math.sin(a)*r*.8}}
+  /* motes drift past (embers rise, ice sparkles, motes float) */const mv=(TB.dust==='wind'?110:45)*run*(sprint?3:1)*(bk?-1:1);
+  for(let i=0;i<sp2.length;i+=3){sp2[i+2]+=mv*dt;if(TB.dust==='ember')sp2[i+1]+=dt*3;if(TB.dust==='wind')sp2[i]+=dt*12;if(sp2[i+2]>2||sp2[i+2]<-300){sp2[i+2]+=sp2[i+2]>2?-300:300;const a=Math.random()*6.283,r=8+Math.random()*60;sp2[i]=Math.cos(a)*r;sp2[i+1]=Math.sin(a)*r*.8}}
   motes.geometry.attributes.position.needsUpdate=true;motes.material.uniforms.uPx.value=R.getPixelRatio()*(H/800);motes.material.uniforms.uT.value=t;
   sun.material.uniforms.uT.value=t;sun.lookAt(cam.position);
   /* the planet you leave slides out past the bottom-left; the destination rises from the vanishing point on the right and grows */
-  const ea=Math.min(1,t/16);A.g.position.set(-38-ea*30,-30-ea*40,-90+ea*70);A.g.scale.setScalar(30);A.m.rotation.y=t*.05;A.m.material.uniforms.uT.value=t;A.g.visible=ea<1;
+  const ea=Math.min(1,t/16);A.g.position.set(-38-ea*30,-30-ea*40,-90+ea*70);A.g.scale.setScalar(30);A.m.rotation.y=t*.05;A.m.material.uniforms.uT.value=t;A.g.visible=ea<1;if(bk){W>H?A.g.position.set(-185,4,-330):A.g.position.set(48,74,-330);A.g.scale.setScalar(W>H?26:15);A.g.visible=true}
   const eb=pr*pr;B.g.position.set(40+eb*30,14+eb*8,-420+eb*230);B.g.scale.setScalar(14+eb*18);B.m.rotation.y=t*.06;B.m.material.uniforms.uT.value=t;
   [A,B].forEach(P=>{sunDir.copy(sun.position).sub(P.g.position).normalize().add(tmpV.copy(cam.position).sub(P.g.position).normalize().multiplyScalar(.85)).normalize();/* 3/4 lit from the viewer's side */P.m.material.uniforms.uL.value.copy(sunDir);P.a.material.uniforms.uL.value.copy(sunDir)});
-  asts.forEach(m=>{const u=m.userData;u.z+=v*.55*dt;if(u.z>6){u.z-=420;u.y=(Math.random()-.5)*60}m.position.set(u.x,u.y,u.z);m.scale.setScalar(u.s);m.rotation.set(u.r+t*u.rv,u.r*1.3+t*u.rv*.7,0);
+  asts.forEach(m=>{const u=m.userData;u.z+=v*.55*dt;if(u.z<-415)u.z+=420;if(u.z>6){u.z-=420;u.y=(Math.random()-.5)*60}m.position.set(u.x,u.y,u.z);m.scale.setScalar(u.s);m.rotation.set(u.r+t*u.rv,u.r*1.3+t*u.rv*.7,0);
    sunDir.copy(sun.position).sub(m.position).normalize();m.material.uniforms.uL.value.copy(sunDir)});if(asts[0])asts[0].material.uniforms.uSun.value=col(TB.sun);
   if(ribbon){ribbon.material.uniforms.uT.value=t*(sprint?3:1);ribbon.material.uniforms.uA.value=.9*run}
   if(bolt){if(t>nextBolt&&s.state!=='idle'){nextBolt=t+2.5+Math.random()*4;boltT=.38;const bx=(Math.random()-.5)*160,by=20+Math.random()*50;bolt.position.set(bx,by,-380);bolt.scale.set(40,120,1);bolt.material.uniforms.uSeed.value=Math.random()*100;
     neb.material.uniforms.uFP.value.set(.5+bx/400,.62+by/300,0)}
    boltT=Math.max(0,boltT-dt);const fl=boltT>0?(Math.floor(boltT*30)%3?1:.3)*Math.min(1,boltT/.1):0;bolt.visible=fl>0;bolt.material.uniforms.uA.value=fl;bolt.lookAt(cam.position);neb.material.uniforms.uFlash.value=fl*.8}
-  const ta=sprint?Math.min(1,(t-cfg.p3)/3):0;tunnel.material.uniforms.uA.value=ta*1.3;tunnel.material.uniforms.uT.value=t*(1+ta);B.g.visible=ta<1;if(ribbon)ribbon.visible=ta<1;
+  const ta=sprint?Math.min(1,(t-cfg.p3)/3):0;tunnel.material.uniforms.uA.value=ta*1.3;tunnel.material.uniforms.uT.value=t*(1+ta);B.g.visible=ta<1&&!bk;if(ribbon)ribbon.visible=ta<1;
   rift.visible=sprint;rift.material.uniforms.uT.value=t;const rk=(s.state==='done'||s.state==='warping'?1.9:1)*(.94+.05*Math.sin(t*8));rift.scale.setScalar(70*rk*Math.min(1,.4+ta));
   R.render(S,cam)},
   dispose(){if(dead)return;dead=true;removeEventListener('resize',size);S.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()});nA.rt.dispose();nB.rt.dispose();bgT.forEach(t=>t&&t.dispose());{const c=PLC.get(R)||{};for(const k in c)c[k].rt.dispose();PLC.delete(R)}R.dispose();cv.remove()}};
