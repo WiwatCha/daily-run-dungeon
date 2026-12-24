@@ -1,0 +1,3 @@
+Signature moves prototype (?sig=1).
+- scythe.webp: cut from our own art/foes/reaper_lunge.webp (tools/sig/make_scythe.py).
+- ../tmp3/chain.webp: our own 3D model with CC0 Poly Haven textures, same file as in the Tempest 3-phase work (PR 296).
