@@ -305,11 +305,12 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
  },true);
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
- on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(!(s.rsm>0))s.tl.down(e.clientX,e.clientY,e.pointerId);return}if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
+ on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(!(s.rsm>0))s.tl.ptr('down',e,e.clientX,e.clientY);return}if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
    s.touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.ship.x,sy:s.ship.y}}else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
- on(cv,'pointermove',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(s.rsm>0)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];if(l.length>1)for(const q of l)s.tl.move(q.clientX,q.clientY,e.pointerId);else s.tl.move(e.clientX,e.clientY,e.pointerId);return}if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
+ on(cv,'pointermove',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(s.rsm>0)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];if(l.length>1)for(const q of l)s.tl.ptr('move',e,q.clientX,q.clientY);else s.tl.ptr('move',e,e.clientX,e.clientY);return}if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
   else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
- const up=e=>{if(s.tl&&s.tl.view)s.tl.up(e.pointerId);if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
+ const up=e=>{if(s.tl&&s.tl.view)s.tl.ptr('up',e,e.clientX,e.clientY);if(s.touch&&s.touch.id===e.pointerId)s.touch=null};on(window,'pointerup',up);on(window,'pointercancel',up);
+ on(cv,'contextmenu',e=>{if(s.tl)e.preventDefault()});/* right click = the pistol in the tail view */
  on(document,'visibilitychange',()=>{s.hid=document.hidden;if(s.hid)pauseOn();if(s.bgm){if(s.hid)s.bgm.pause();else if(!s.pz)bgmPlay()}});
  on(window,'blur',()=>pauseOn());/* PC: switching window = pause */
  $(root,'.wp-go').onclick=start;$(root,'.wp-land').onclick=land;$(root,'.wp-pulse').onclick=pulse;

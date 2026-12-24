@@ -96,9 +96,9 @@
 .wp-hide{display:none!important}
 
 @media (max-width:820px){
- .wp-hud{left:8px;right:8px;grid-template-columns:1fr auto;grid-template-areas:"center center" "left right";gap:6px}
+ .wp-hud{left:8px;right:8px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"center center" "left right";gap:6px}
  .wp-center{grid-area:center;padding:5px 10px 7px}
- .wp-left{grid-area:left}.wp-right{grid-area:right}
+ .wp-left{grid-area:left;min-width:0}.wp-right{grid-area:right}
  .wp-hull{padding:5px 10px;gap:6px}.wp-hull-lbl{display:none}.wp-gem{width:13px;height:13px}
  .wp-loot{padding:5px 10px;font-size:14px;gap:8px}
  .wp .wp-mini{min-height:36px;padding:0 9px;font-size:13px}
