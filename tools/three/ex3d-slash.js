@@ -1,0 +1,72 @@
+/* 3D SWORD SLASH on the planet map (TUM 24 Dec 2026: the old gold crescent looked flat and glued on). ?sl3=0 = old crescent.
+   Method learned from slashfx (github.com/KanghyuckMoon/slashfx, MIT; no code copied): the effect is the surface the blade really sweeps, not a picture.
+   A flipbook from that tool shows one direction from one camera; No.37 turns every way here, so the surface is built live in the scene instead:
+   - body  = curved strip round No.37 on a tilted plane (next slash tilts the other way): it passes in front of and behind him by real depth, has a lit
+             top, a dark underside and a raised outer lip; it grows behind the blade, then frays from the tail
+   - light = No.37's own sword light rides on the blade in gold, so the rock and the foes it passes light up (no extra light)
+   - bits  = sparks thrown off along the blade's path, they fall and stretch with their speed
+   Clock (seconds) follows the painted swing sl0-sl7 (39x-strike.js, 0.32 s): the blade is drawn back until T0 and is through at T0+TS. */
+import {Group,Mesh,BufferGeometry,Float32BufferAttribute,ShaderMaterial,DoubleSide,CustomBlending,AddEquation,OneFactor,OneMinusSrcAlphaFactor,Color,Vector3,Quaternion} from 'three';
+const T0=.05,TS=.14,LIFE=.62,A0=1.95,A1=-1.75,R=158,ROLL=.34;
+/* shared: where the blade is, when it passed u, height and radius of the strip */
+const COM=`uniform float uT;const float T0=${T0},TS=${TS},A0=${A0},A1=${A1},R=${R.toFixed(1)};
+ float headAt(float t){return 1.-pow(1.-clamp((t-T0)/TS,0.,1.),1.5);}
+ float passAt(float u){return T0+TS*(1.-pow(1.-clamp(u,0.,1.),.6667));}
+ float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}`;
+const BODY_V=COM+`attribute vec2 aP;uniform float uOff;varying vec2 vP;varying float vH;varying vec3 vN,vW;
+ vec3 at(float u,float v,float h){float a=mix(A0,A1,u),q=clamp(u/max(h,.001),0.,1.);
+  float tip=mix(1.,smoothstep(0.,.42,1.-u),smoothstep(T0+TS*.75,T0+TS*1.7,uT));
+  float w=(.05+.53*pow(q,.75))*tip,grow=1.+.10*smoothstep(T0+TS,T0+TS+.34,uT);
+  float r=R*grow*(1.-w*(1.-v)),y=R*(.17*v*v*w*1.7+.10*sin(u*3.1416));
+  return vec3(sin(a)*r,y,-cos(a)*r);}
+ void main(){float h=headAt(uT),u=aP.x*h;vP=vec2(u,aP.y);vH=h;vec3 p=at(u,aP.y,h),du=at(u+.012,aP.y,h)-at(u-.012,aP.y,h),dv=at(u,min(1.,aP.y+.05),h)-at(u,max(0.,aP.y-.05),h);
+  vec3 n=normalize(cross(du,dv)+vec3(0.,1e-5,0.));if(n.y<0.)n=-n;p-=n*uOff;vN=normalize(mat3(modelMatrix)*n);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const BODY_F=COM+`uniform vec3 uC[5];uniform float uOff;varying vec2 vP;varying float vH;varying vec3 vN,vW;
+ void main(){float u=vP.x,v=vP.y,age=uT-passAt(u);if(age<0.)discard;
+  /* streaks run along the cut; two sizes so it never looks like stripes */
+  float s=ns(vec2(u*5.-uT*2.,v*9.+u*2.))*.62+ns(vec2(u*11.-uT*4.,v*26.))*.38;
+  float die=smoothstep(.05,.44,age+(1.-u)*.05);/* frays from the tail and the inner side, the outer edge lives longest */
+  float body=smoothstep(die*1.25-.12,die*1.25+.16,s*.55+v*.62+.02);
+  float inner=smoothstep(0.,.34,v+s*.22-.08),rim=smoothstep(1.,.93,v);
+  float fr=vH-u-.15*pow(1.-v,1.4)*(1.-smoothstep(T0+TS*.8,T0+TS*1.6,uT)*.6);/* the tip leads, the front is a point and not a cut end */
+  float a=body*inner*mix(.3,1.,v)*(.74+.5*s)*rim*smoothstep(0.,.03,fr);
+  vec3 V=normalize(cameraPosition-vW),N=normalize(vN);float top=step(0.,dot(N,V));
+  float lit=.62+.55*max(0.,dot(N,normalize(vec3(-.35,.8,.45))))+.5*pow(1.-abs(dot(N,V)),2.);
+  float heat=clamp(v*.62+(s-.5)*.95+.24-age*1.5,0.,1.);
+  vec3 c=mix(uC[0],uC[1],smoothstep(0.,.38,heat));c=mix(c,uC[2],smoothstep(.34,.66,heat));c=mix(c,uC[3],smoothstep(.62,.95,heat));
+  c*=lit;c=mix(uC[0]*.55,c,mix(.42,1.,top));
+  float edge=smoothstep(.80,.93,v)*(1.-smoothstep(.04,.30,age));c=mix(c,uC[3]*1.35,edge*.85);
+  float blade=smoothstep(.07,0.,fr)*smoothstep(.2,.8,v)*(1.-smoothstep(T0+TS*.9,T0+TS*1.5,uT));c=mix(c,uC[4]*1.5,blade*.8);
+  if(uOff>0.){c=uC[0]*.5;a*=.8;}
+  a=min(a,1.);gl_FragColor=vec4(c*a,a*mix(.9,.55,smoothstep(.1,.45,age)));}`;
+const BIT_V=COM+`attribute vec4 aQ;attribute vec2 aP;varying vec2 vP;varying float vK;uniform float uS;
+ vec3 pos(float t){float a=mix(A0,A1,aQ.x),r=R*(.82+.2*aQ.z);vec3 e=vec3(sin(a),0.,-cos(a)),g=vec3(-cos(a),0.,-sin(a));
+  return e*r+vec3(0.,R*.2,0.)+(e*(70.+150.*aQ.z)+g*(150.+210.*aQ.w)+vec3(0.,60.+190.*aQ.y,0.))*(1.-exp(-t*3.4))/3.4-vec3(0.,430.*t*t,0.);}
+ void main(){float age=uT-passAt(aQ.x),L=.2+.26*aQ.y;vK=age<0.?0.:clamp(1.-age/L,0.,1.);vP=aP;age=max(0.,age);
+  vec4 p=viewMatrix*modelMatrix*vec4(pos(age),1.),b=viewMatrix*modelMatrix*vec4(pos(max(0.,age-.028)),1.);
+  vec2 d=p.xy-b.xy;float l=length(d);d=l>.01?d/l:vec2(0.,1.);float w=(2.2+3.*aQ.w)*uS*sqrt(vK);
+  p.xy+=d*aP.y*(l*.5+w)-d*l*.5+vec2(-d.y,d.x)*aP.x*w;gl_Position=projectionMatrix*(vK<=0.?vec4(0.,0.,1e6,1.):p);}`;
+const BIT_F=`uniform vec3 uC[5];varying vec2 vP;varying float vK;void main(){float d=length(vP),g=exp(-d*d*4.)*smoothstep(1.,.7,d);vec3 c=mix(uC[1],uC[3],g*vK);gl_FragColor=vec4(c*g*1.3,g*.25);}`;
+const grid=(nu,nv)=>{const p=[],q=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){p.push(0,0,0);q.push(i/nu,j/nv)}
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('aP',new Float32BufferAttribute(q,2));g.setIndex(ix);return g};
+export function mkSlash(S,{low,phone}){
+ const U={uT:{value:9},uS:{value:1},uC:{value:['#6a2600','#e88a0c','#ffce3a','#fff6d8','#bff4ff'].map(c=>new Color(c))}};
+ const mat=(vs,fs,o)=>new ShaderMaterial(Object.assign({uniforms:Object.assign({uOff:{value:0}},U),vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:DoubleSide,blending:CustomBlending,blendEquation:AddEquation,blendSrc:OneFactor,blendDst:OneMinusSrcAlphaFactor},o));
+ const G=new Group(),P=new Group();G.add(P);S.add(G);const add=(g,m,ro)=>{const x=new Mesh(g,m);x.frustumCulled=false;x.renderOrder=ro;P.add(x);return x};
+ const bg=grid(phone?44:64,8);if(!low){const m=mat(BODY_V,BODY_F);m.uniforms.uOff={value:9};add(bg,m,5)}/* underside, a little lower = thickness */add(bg,mat(BODY_V,BODY_F),6);
+ if(!low){const n=phone?16:28,a=[],q=[],ix=[],p=[];let z=11;const r=()=>(z=(z*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){const s=[.12+.86*(i+r())/n,r(),r(),r()];[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(c=>{a.push(...c);q.push(...s);p.push(0,0,0)});const b=i*4;ix.push(b,b+1,b+2,b,b+2,b+3)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('aP',new Float32BufferAttribute(a,2));g.setAttribute('aQ',new Float32BufferAttribute(q,4));g.setIndex(ix);add(g,mat(BIT_V,BIT_F),7)}
+ G.visible=false;let t=9,side=1,last=0;const tip=new Vector3(),cSw=new Color('#7fe6ff'),cGold=new Color('#ffb63c');
+ /* never seen edge-on: when the tilted cut would show the camera only its rim, its plane turns towards the camera until FACE of it shows */
+ const FACE=.64,VD=new Vector3(0,.66,.75),n=new Vector3(),ax=new Vector3(),Q=new Quaternion(),Y=new Vector3(0,1,0);
+ const face=ang=>{n.set(0,1,0).applyQuaternion(P.quaternion).applyAxisAngle(Y,-ang);const d=n.dot(VD);if(d>=FACE)return;ax.crossVectors(n,VD).normalize().applyAxisAngle(Y,ang);P.quaternion.premultiply(Q.setFromAxisAngle(ax,Math.acos(d)-Math.acos(FACE)))};
+ return{
+  /* sl = H.slash (1 -> 0 while a slash is on); at = hero position in the scene; light = No.37's sword light, carried by the blade while it cuts */
+  tick(dt,sl,at,ang,k){
+   if(sl>last+.25||sl>0&&last<=0){t=(1-sl)*.42;side=-side;G.position.copy(at);G.rotation.set(0,-ang,0);G.scale.setScalar(k);P.rotation.set(.10,0,ROLL*side);face(ang);U.uS.value=k;}
+   else t+=dt;last=sl;const on=t<LIFE;G.visible=on;U.uT.value=t;if(!on)return;
+   /* the cut hangs on No.37 while the blade moves, then stays behind in the air */if(t<T0+TS)G.position.copy(at);else G.position.lerp(at,Math.min(1,dt*2.5))},
+  light(L,base){const x=(t-T0)/TS;if(x<0||x>1.9||low){L.color.copy(cSw);L.distance=95;return base}
+   const u=1-Math.pow(1-Math.min(1,x),1.5),a=A0+(A1-A0)*u;tip.set(Math.sin(a)*R*.8,R*.12,-Math.cos(a)*R*.8);P.updateWorldMatrix(true,false);P.localToWorld(tip);L.position.copy(tip);L.color.copy(cGold);L.distance=300;return 650*Math.min(1,x*5)*Math.min(1,(1.9-x)*1.4)}}}

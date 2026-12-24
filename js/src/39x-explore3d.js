@@ -15,6 +15,8 @@ const EX3_ON=(()=>{try{if(window.LOW)return false;const q=new URLSearchParams(lo
 const EX3_LAVA=(()=>{try{const q=new URLSearchParams(location.search).get('lava');if(q!==null)sessionStorage.setItem('drf-lava',q);return sessionStorage.getItem('drf-lava')||'1'}catch(e){return '1'}})();
 /* ?ex3m=0 = old code-built fortress/rocks (item 8 compare) */
 const EX3_MOD=!/[?&]ex3m=0/.test(location.search);
+/* ?sl3=0 = old flat slash crescent (compare with the 3D cut, TUM 24 Dec) */
+const EX3_SL3=!/[?&]sl3=0/.test(location.search);
 const EX3_DET=!/[?&]ex3t=0/.test(location.search);
 const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',lavaDist:'art/maps/ignis3d/lavadist.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb',crystal_p:'art/models/ignis/crystal_p.glb',crystal_o:'art/models/ignis/crystal_o.glb',spire:'art/models/ignis/spire.glb',
   /* TUM 22 Dec picks (Poly Haven, CC0): rocks a-d mixed, ancient statue ruins, stone fire pit for the rest camp */
@@ -62,7 +64,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}

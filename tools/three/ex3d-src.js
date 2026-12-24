@@ -13,6 +13,7 @@ import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {windWorld,WIND_LOOK} from './ex3d-wind.js';
+import {mkSlash} from './ex3d-slash.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -339,6 +340,7 @@ export function mount(host,O){
  const hero={g:new Group(),src:''};{const m=new Mesh(new PlaneGeometry(215,215),actorMat(.35));m.castShadow=true;hero.m=m;S.add(m);m.rotation.x=-Math.PI/2;
   const cr=new Mesh(new PlaneGeometry(270,270),new MeshBasicMaterial({map:cresT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));cr.rotation.x=-Math.PI/2;cr.position.y=-4;hero.cr=cr;hero.g.add(cr);
   hero.blob=blob(120);S.add(hero.g);
+  /* TUM 24 Dec: the cut is a real 3D surface now (ex3d-slash.js); ?sl3=0 = the flat gold crescent above */hero.cut=O.slash3===0?null:mkSlash(S,{low,phone});
    /* TUM 22 Dec: jetpack plumes like the 2D map (.ex-me .jet): two gradient flames from the nozzles (fl0 216,263 / 276,267 of 512),
       children of the hero plane so they lean with him; longer when flying, longest on a dash; additive, no shadow */
    const jetT=canvasTex(64,256,(g,w,h)=>{/* soft tapered plume: per-row horizontal falloff, white-hot root -> cyan -> blue -> violet tail */
@@ -622,9 +624,9 @@ export function mount(host,O){
      const sp=180+z.sn*320+Math.random()*120;p.m.position.copy(swV);p.vx=-z.vx/vl*sp*(.3+.7*z.sn)+(Math.random()-.5)*60;p.vz=(-z.vy/vl*sp*(.3+.7*z.sn))+(z.sn<.2?60:0)+(Math.random()-.5)*60;p.vy=-30-Math.random()*40;p.l=0;p.mx=.22+Math.random()*.24+z.sn*.12;p.m.visible=true}
     for(const p of hero.pt){if(p.l>=p.mx){p.m.visible=false;continue}p.l+=dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const k=1-p.l/p.mx;p.m.material.opacity=.8*k;p.m.scale.set(4+3*k,14+18*z.sn*k,1)}}
    hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
-  hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);heroLight.intensity=low?0:(H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3))*LI;
+  hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);{const b=H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3);if(hero.cut)hero.cut.tick(dt,H.slash||0,hero.g.position,H.ang||0,CAM.as);heroLight.intensity=low?0:(hero.cut?hero.cut.light(heroLight,b):b)*LI}
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
-  hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
+  hero.cr.visible=!hero.cut;hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
   if(STV&&ready>=1&&(hlgData||WW)){bakeLights(st);stepStars(st,H,hy,dt);castLight(hero.sh||(hero.sh={m:hero.m,w:150,hh:150}),H,H,0,true,dt)}
   /* actors */const seenIds={};
