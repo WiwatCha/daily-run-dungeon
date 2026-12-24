@@ -1,0 +1,1 @@
+plate.webp: our own 3D model with procedural materials, rendered in Blender (tools/blender/iron_assets.py plate). No outside sources.
