@@ -7,16 +7,16 @@ Screenshots land in `tools/layout/out/`. `--only pc` checks one size, `--lang en
 
 Run it before every deploy. `git config core.hooksPath tools/hooks` makes `git push` run it automatically.
 
-Rules for the Control Room (css/control-room.css is the only stylesheet for it):
-1. Put every panel in a grid area of `.br-ui`; never `position:absolute` with fixed top/bottom numbers.
-2. Use the size tokens at the top of the file (`--pad`, `--gap`, `--tap`, `--nav-icon`, safe-area `--sat/--sab`).
+Rules for the Control Room (css/bridge-b.css = the page, css/control-room.css = page frame, characters, sound deck):
+1. The page (css/bridge-b.css) = 4 main buttons (`.bb-m`), a sub-menu that slides up (`.bb-sheet`), the bubble and the departure button; every size is `calc(N*var(--k))` from the approved mockup.
+2. Keep the safe-area tokens (`--sat/--sab/--sal/--sar`).
 3. Mark new panels `data-box` so the check measures them (buttons are measured automatically).
-4. Characters live in `.br-stage` and are sized by `layoutMates()` to fit that cell.
+4. Characters live in `.br-stage` and are sized by `layoutMates()`.
 
 ## Screens after the Control Room (Star Hoard, 20 Dec 2026)
 
 `check.mjs` also plays planet 1 for real at each size: explore map -> a Star Hoard fight (`hfight`: the fight frame's own
-buttons, and nothing of the main page drawn over the fight) -> Power Up (`hchip`) -> crew rescue (`reward`) -> boss ->
+buttons, and nothing of the main page drawn over the fight) -> Power Up over the map (`pick`) -> the same page on its own (`hchip`) -> crew rescue (`reward`) -> boss ->
 PLANET CLEAR (`pclear`), plus Mission Failed (`mf`). `--screens hfight,hchip` picks some.
 Helpers: `toExplore`, `startHoardFight`, `winHoardFight` in `scenes.mjs` (the fight frame gets `test=1`, so `window.__hoardT` drives it).
 
