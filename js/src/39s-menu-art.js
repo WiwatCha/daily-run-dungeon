@@ -14,6 +14,11 @@ const maTail=(x0,y0,cx,cy,x1,y1,w,c)=>{const i='ma-c'+MAID++,dx=x1-cx,dy=y1-cy,l
 const maComet=(x0,y0,cx,cy,x1,y1,w,c)=>maTail(x0,y0,cx,cy,x1,y1,w,c)+maStar(x1,y1,w*.95,12,c==='s'?'s':'');
 const maFlame=(x,y,s,r,o=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${o}"><path d="M0 0C-9 -8 -8 -20 0 -34C2 -25 9 -22 9 -11C9 -4 5 0 0 0Z" fill="url(#ma-fl)"/></g>`;
 const maRing=(r,w,g,d='')=>`<circle r="${r}" fill="none" stroke="url(#ma-${g})" stroke-width="${w}" ${d}/>`;
+/* a tied ball: 4 shots inside a gold rope */
+const maRope=(d,w)=>`<path d="${d}" stroke="#0b0716" stroke-width="${w+5}"/><path d="${d}" stroke="url(#ma-go)" stroke-width="${w}"/><path d="${d}" stroke="#7a4200" stroke-width="${w}" stroke-dasharray="1.6 6" stroke-linecap="butt" opacity=".55"/>`;
+const maKnot=`<circle r="50" fill="url(#ma-gg)"/>${[[-15,-19,14],[17,-15,14],[-20,12,13],[20,17,14],[0,2,14],[-2,28,11]].map(q=>maShot(...q)).join('')}<g fill="none" stroke-linecap="round">${maRope('M-36 -8C-14 8 16 8 37 -6',5)}${maRope('M-12 -36C6 -14 6 16 -8 37',5)}${maRope('M-34 20C-46 34 -44 46 -58 44C-68 42 -66 30 -76 28',4)}</g><g fill="url(#ma-go)" stroke="#0b0716" stroke-width="2.6"><circle cx="-33" cy="18" r="6.5"/><circle cx="3" cy="4" r="6"/></g>`;
+/* a star stuck on the foe with a burning fuse */
+const maBomb=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r*1.7}" fill="url(#ma-gr)"/><path d="M${r*.5} ${-r*.75}Q${r*.8} ${-r*1.5} ${r*1.3} ${-r*1.25}" fill="none" stroke="#0b0716" stroke-width="${r*.34}" stroke-linecap="round"/><circle r="${r}" fill="#2a1430" stroke="#0b0716" stroke-width="${r*.2}"/><circle r="${r*.86}" fill="none" stroke="url(#ma-re)" stroke-width="${r*.14}"/></g>${maStar(x,y,r*.72,8)}${maStar(x+r*1.35,y-r*1.25,r*.34,20)}`;
 const maSnow=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r*1.6}" fill="url(#ma-gs)"/>${['#0b1c3a','#eaffff'].map((c,i)=>`<g stroke="${c}" stroke-width="${r*(i?.17:.42)}" stroke-linecap="round" fill="none">${[0,60,120].map(a=>`<path transform="rotate(${a})" d="M0 ${-r}V${r}M${-r*.32} ${-r*.86}L0 ${-r*.52}L${r*.32} ${-r*.86}M${-r*.32} ${r*.86}L0 ${r*.52}L${r*.32} ${r*.86}"/>`).join('')}</g>`).join('')}</g>`;
 /* the parry read: red ring closing on the gold ring, as in the fight */
 const maRings=R=>`<circle r="${R*1.02}" fill="none" stroke="url(#ma-go)" stroke-width="${R*.17}"/><circle r="${R*1.02}" fill="none" stroke="#0b0716" stroke-width="${R*.02}" opacity=".6"/><circle r="${R*1.24}" fill="none" stroke="url(#ma-re)" stroke-width="${R*.1}"/><g fill="url(#ma-fr)" stroke="#0b0716" stroke-width="${R*.03}">${[0,90,180,270].map(a=>`<path transform="rotate(${a+45}) translate(0 ${-R*1.62})" d="M${-R*.13} 0H${R*.13}L0 ${R*.2}Z"/>`).join('')}</g>`;
@@ -40,10 +45,18 @@ const PUP={
  cool:[()=>TX('ฟันติดกันได้อีก'),()=>TX('3 ครั้ง'),`<g opacity=".28">${maIm('fl4',-96,-60,104)}</g>${maIm('sl3',-74,-72,142)}${maSnow(64,-54,16)}${maSnow(67,-4,19)}${maSnow(56,50,17)}`],
  counter:[()=>TX('ปัดป้องแล้วศัตรูมึน'),()=>TX('+0.6 วิ'),`${maIm('horz',4,-46,84)}<g fill="none" stroke-linecap="round"><ellipse cx="47" cy="-54" rx="38" ry="12" stroke="#0b0716" stroke-width="9"/><ellipse cx="47" cy="-54" rx="38" ry="12" stroke="url(#ma-go)" stroke-width="4"/></g>${maStar(12,-58,12)}${maStar(50,-42,14)}${maStar(82,-60,11)}${maIm('pup',-92,-46,106)}`],
  thick:[()=>TX('อมตะหลังโดนตี'),()=>TX('+0.8 วิ'),`${maIm('guard',-34,-66,80)}<ellipse rx="66" ry="76" fill="url(#ma-eg)" stroke="#0b0716" stroke-width="9"/><ellipse rx="66" ry="76" fill="none" stroke="url(#ma-em)" stroke-width="5"/><path d="M-46 -36A62 66 0 0 1 -14 -65" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>${maTail(52,-20,80,-26,94,-52,9)}${maShot(94,-52,9)}${maTail(-54,24,-76,24,-90,48,9)}${maShot(-90,48,9)}`],
- snheal:[()=>TX('ซูเปอร์โนวาฟื้นเลือด'),()=>TX('+1 ช่อง'),`<circle r="86" fill="url(#ma-ge)"/>${maIm('fl4',-88,-62,124)}<g transform="translate(46 -8)"><path d="M-11 -34h22v23h23v22h-23v23h-22v-23h-23v-22h23z" fill="url(#ma-em)" stroke="#0b0716" stroke-width="5" stroke-linejoin="round"/><path d="M-5 -28h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>${maStar(76,-60,13,0,'e')}${maStar(2,58,12,0,'e')}${maStar(74,54,16,0,'e')}`]};
+ snheal:[()=>TX('ซูเปอร์โนวาฟื้นเลือด'),()=>TX('+1 ช่อง'),`<circle r="86" fill="url(#ma-ge)"/>${maIm('fl4',-88,-62,124)}<g transform="translate(46 -8)"><path d="M-11 -34h22v23h23v22h-23v23h-22v-23h-23v-22h23z" fill="url(#ma-em)" stroke="#0b0716" stroke-width="5" stroke-linejoin="round"/><path d="M-5 -28h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>${maStar(76,-60,13,0,'e')}${maStar(2,58,12,0,'e')}${maStar(74,54,16,0,'e')}`],
+ /* the 4 that change what the hands do (TUM OK 24 Dec 22:44) */
+ noose:[()=>TX('วาดวงมัดกระสุน'),()=>TX('ตีกลับ!'),`${maIm('sl3',-94,-52,108)}<g transform="translate(44 -14) scale(1.08)">${maKnot}</g>${maShot(82,58,7)}${maShot(-34,-70,7)}`],
+ shadow:[()=>TX('เงาฟันซ้ำให้อีกที'),()=>TX('ทุก 3 วิ'),`${maIm('fl6_v',-94,-70,104,'opacity=".85"')}${maIm('sl3',-34,-72,126)}`],
+ boom:[()=>TX('ปล่อยแล้วบินกลับมา'),()=>TX('2 ดวง'),`${maIm('ag2',-90,-34,96)}${maTail(-10,-4,104,-104,72,8,17)}${maTail(66,24,34,72,-22,48,14)}${maStar(74,14,19,14)}${maStar(-26,50,17,-8)}`],
+ tbomb:[()=>TX('ปัดป้อง = ดาวที่ฝังไว้'),()=>TX('ระเบิด!'),`${maFlip(20,maIm('hor',-66,-62,136))}${maBomb(-28,-24,21)}${maBomb(38,2,25)}${maBomb(-6,42,19)}`]};
+/* hidden pairs: [picture, name, line]. Names and lines are the ones the fight uses */
+const PUPR={sb:[`${maIm('fl4_v',-88,-52,78,'opacity=".75"')}${maIm('ag4',-22,-46,104)}${maComet(-15,43,-74,53,-65,-4,12)}${maStar(-39,-49,10)}${maStar(52,-55,10.5,10)}`,()=>TX('เงารับดาว'),()=>TX('เงารับดาวที่บินกลับมาเป็นดาวทอง')],
+ nt:[`${maFlip(48,maIm('horz',-14,-62,124))}${maIm('sl3',-92,-40,84)}<g transform="translate(-2 6) scale(.62)">${maKnot}</g>${maBomb(44,-28,13)}${maBomb(72,-4,12)}${maBomb(42,18,13)}`,()=>TX('บ่วงระเบิด'),()=>TX('ก้อนกระสุนฝังระเบิดไว้บนตัวศัตรู')]};
 const puPal=k=>PUPAL[HCHF[k]||'c'];
 const puArt=(k,c='')=>`<span class="pu-art ${c}" style="background-color:${puPal(k)[3]};--bg:url(${new URL('art/bg/fight/'+puPal(k)[4]+'.webp',location.href).href})"><svg viewBox="-91.5 -86.5 183 173" aria-hidden="true">${PUP[k]?PUP[k][2]:''}</svg></span>`;
-const PUK={el:null,sel:null,t:0,s:null};
+const PUK={el:null,sel:null,t:0,s:null,pr:null};
 /* the 3 on offer now: on the map = the first waiting pick, else the page of the hchip screen */
 const puNow=()=>PUK.el?PUK.s&&PUK.s.k||[]:S.screen==='hchip'?S.hch||[]:[];
 function puHtml(ks,res){const run=S.run,have=run.chips||[],c=P.mat.cry||0,sel=ks.includes(PUK.sel)?PUK.sel:null,n=innerWidth<innerHeight?5:7,more=have.length-n;
@@ -52,19 +65,24 @@ function puHtml(ks,res){const run=S.run,have=run.chips||[],c=P.mat.cry||0,sel=ks
  <div class="pu-hv">${have.length?`<span>${TX('ถืออยู่')}</span>${have.slice(-n).map(k=>puArt(k,'s')).join('')}${more>0?`<b>+${more}</b>`:''}`:''}</div>
  <button class="pu-rr" type="button" data-a="purr" ${c>=1?'':'disabled'} aria-label="${TX('สุ่มใหม่')} 1 (${TX('มี')} ${c})">${TX('สุ่มใหม่')} <img src="art/ui_gem.svg" alt=""> 1</button>
  <button class="pu-go" type="button" data-a="pugo" ${sel?'':'disabled'}>${puGoT(sel)}</button>`}
+/* hidden pair: its own violet page after the pick that completes it (mockup OK 24 Dec: 7-powerup-secret-pair-iphone.jpg) */
+const puPairHtml=p=>`${MADEF}<h2 class="pu-h">${TX('คู่ลับ!')}</h2><div class="pu-cs"><div class="pu-c" style="--i:0"><span class="pu-art" style="background-color:#2a1450;--bg:url(${new URL('art/bg/fight/fire_night.webp',location.href).href})"><svg viewBox="-91.5 -86.5 183 173" aria-hidden="true">${PUPR[p][0]}</svg></span><span class="t"><b>${E(PUPR[p][1]())}</b><span>${E(PUPR[p][2]())}</span></span></div></div><button class="pu-go" type="button" data-a="pupr">${TX('ไปต่อ!')}</button>`;
+function puPairGo(){const f=PUK.pr;if(!f)return;PUK.pr=null;SFX.click();f.done()}
 const puGoT=k=>k?`${TX('เอา')} ${E(TX(HCHIP[k][1]))}!`:TX('แตะเลือก 1 ใบ');
 function puDraw(){if(PUK.el)PUK.el.innerHTML=puHtml(puNow());else if(S.screen==='hchip')render()}
 function puPick(k){const r=PUK.el||document.querySelector('#app .puw');if(!r||!puNow().includes(k))return;PUK.sel=k;SFX.click();r.querySelector('.pu-cs').classList.add('has');r.querySelectorAll('.pu-c').forEach(b=>{const o=b.dataset.k===k;b.classList.toggle('on',o);b.setAttribute('aria-checked',o)});const g=r.querySelector('.pu-go');g.disabled=false;g.innerHTML=puGoT(k)}
 function puTake(){const k=PUK.sel,ks=puNow(),run=S.run;if(!run||!ks.includes(k))return SFX.deny();PUK.sel=null;run.chips=(run.chips||[]).concat(k);SFX.rare();
- if(PUK.el){const x=run.ex,s=PUK.s;x.orbs=(x.orbs||[]).filter(q=>q!==s);for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr)}x.orbs=x.orbs.filter(q=>q.k.length);puClose();exGot(k);return}
- bigText(TX(HCHIP[k][1]),'gold',PUP[k][0]()+' '+PUP[k][1]());nextRoom()}
+ const p=hPairNew(k,run.chips),end=done=>{if(!p)return done();PUK.pr={p,done};try{localStorage.setItem('hq_pr_'+p,'1')}catch(e){}/* the fight then only calls its name, no second lesson */
+  if(PUK.el){PUK.el.classList.add('pair');PUK.el.innerHTML=puPairHtml(p)}else render()};
+ if(PUK.el){const x=run.ex,s=PUK.s;x.orbs=(x.orbs||[]).filter(q=>q!==s);for(const q of x.orbs)if(q.k.includes(k)){q.rr++;q.k=hChipOpts(q.rm,q.rr)}x.orbs=x.orbs.filter(q=>q.k.length);try{ckRun()}catch(e){}end(()=>{puClose();exGot(k)});return}
+ end(()=>{bigText(TX(HCHIP[k][1]),'gold',PUP[k][0]()+' '+PUP[k][1]());nextRoom()})}
 function puRoll(){if((P.mat.cry||0)<1)return SFX.deny();const s=PUK.s;PUK.sel=null;P.mat.cry--;if(PUK.el){s.rr++;s.k=hChipOpts(s.rm,s.rr)}else{S.rrN=(S.rrN||0)+1;S.hch=hChipOpts()}SFX.rare();saveP();ckRun();puDraw()}
 /* over the planet map: same rule as its pause menu (39z-explore-pause.js): the last picture stays, nothing runs or draws until the pick */
 function puOpen(s){if(PUK.el||S.paused)return;S.paused=true;PUK.s=s;PUK.sel=null;EXST.pzf=0;EXP=null;for(const k in EXK)EXK[k]=0;const st=document.getElementById('exstick');if(st){st.classList.remove('on');st.style.left=st.style.top=''}
  document.querySelectorAll('#exv .ex-res').forEach(e=>e.remove());const d=PUK.el=document.createElement('div');d.className='puw map';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML=puHtml(s.k);document.body.appendChild(d);
  d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset)});const v=document.getElementById('exv');if(v)v.classList.add('pz','pub');try{JRS.warp()}catch(e){}}
-function puClose(){if(!PUK.el)return;PUK.el.remove();PUK.el=PUK.s=null;PUK.t=0;S.paused=false;const v=document.getElementById('exv');if(v)v.classList.remove('pz','pub')}
-if(typeof document!=='undefined'&&document.addEventListener)addEventListener('keydown',e=>{const ks=puNow();if(!ks.length||!(PUK.el||document.querySelector('#app .puw'))||e.ctrlKey||e.metaKey||e.altKey||window.__mpOn)return;
+function puClose(){PUK.pr=null;if(!PUK.el)return;PUK.el.remove();PUK.el=PUK.s=null;PUK.t=0;S.paused=false;const v=document.getElementById('exv');if(v)v.classList.remove('pz','pub')}
+if(typeof document!=='undefined'&&document.addEventListener)addEventListener('keydown',e=>{if(PUK.pr&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!window.__mpOn){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&['Enter','NumpadEnter','Space'].includes(e.code))puPairGo();return}const ks=puNow();if(!ks.length||!(PUK.el||document.querySelector('#app .puw'))||e.ctrlKey||e.metaKey||e.altKey||window.__mpOn)return;
  const n=/^(?:Digit|Numpad)([1-3])$/.exec(e.code),d={ArrowRight:1,ArrowDown:1,KeyD:1,KeyS:1,ArrowLeft:-1,ArrowUp:-1,KeyA:-1,KeyW:-1}[e.code],stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
  if(n){stop();if(ks[n[1]-1])puPick(ks[n[1]-1])}
  else if(d){stop();const i=ks.indexOf(PUK.sel);puPick(ks[i<0?0:(i+d+ks.length)%ks.length])}
@@ -112,6 +130,8 @@ function hHelpView(){return hComic(TX('วิธีเล่น'),TX('เข้�
 if(typeof window!=='undefined'){let t;addEventListener('resize',()=>{if(!document.querySelector('#app .tds'))return;clearTimeout(t);t=setTimeout(()=>{if(document.querySelector('#app .tds'))render()},120)})}
 /* translations of the three pages: control room, Power Up pick, how-to-play comic ('Thai': [en, ja, zh]) */
 if(typeof I18N!=='undefined'){const T={
+ 'วาดวงมัดกระสุน':['Circle to tie shots','弾を囲んで縛る','画圈捆住子弹'],'ตีกลับ!':['Hit back!','打ち返す！','打回去！'],'เงาฟันซ้ำให้อีกที':['Your shadow slashes again','影がもう一度斬る','影子再斩一次'],'ทุก 3 วิ':['every 3 s','3秒ごと','每3秒'],'ปล่อยแล้วบินกลับมา':['Released stars return','放った星が戻る','释放后飞回来'],'2 ดวง':['2 stars','2つ','2颗'],
+ 'ปัดป้อง = ดาวที่ฝังไว้':['Parry: stuck stars','パリィで刺さった星が','弹反：钉住的星星'],'ระเบิด!':['blow up!','爆発！','爆炸！'],'คู่ลับ!':['Secret pair!','隠しコンボ！','隐藏组合！'],'ไปต่อ!':["Let's go!",'次へ！','继续！'],'เงารับดาวที่บินกลับมาเป็นดาวทอง':['Your shadow catches returning stars as gold','戻る星を影が金の星で回収','影子把飞回的星接成金星'],'ก้อนกระสุนฝังระเบิดไว้บนตัวศัตรู':['The tied ball plants bombs on the enemy','縛った玉が敵に爆弾を植える','捆住的弹球给敌人装上炸弹'],
  'เลือก <b>Power Up</b> 1 อัน':['Pick 1 <b>Power Up</b>','<b>Power Up</b>を1つ選ぼう','选择1个<b>Power Up</b>'],'ถืออยู่':['Holding','所持中','已有'],'เอา':['Take','決定：','选择'],'แตะเลือก 1 ใบ':['Tap a card','カードを1枚タップ','点选1张卡'],
  'ฟันแรงขึ้น':['More slash damage','斬撃の威力アップ','斩击伤害提升'],'เก็บดาวได้ไกลขึ้น':['Longer star pickup','星の回収範囲アップ','星星拾取范围提升'],'ขอบดาวทองหนาขึ้น':['Wider gold rim','金星のフチが広がる','金星边缘加宽'],
  'วงดาวโตช้าลง':['Star ring grows slower','星の輪の広がりが遅くなる','星环扩大变慢'],'ดูดดาวเงินไกลขึ้น':['Longer silver star pull','銀星の吸引範囲アップ','银星吸取范围提升'],'ปล่อยแล้วได้ดาวคืน':['Stars back per release','放つたび星が戻る','释放后返还星星'],'1 ดวง':['+1','+1','+1'],
