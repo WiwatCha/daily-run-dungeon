@@ -13,6 +13,7 @@ import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,
  PointLight,AmbientLight,Points,PointsMaterial,AdditiveBlending,DoubleSide,PCFShadowMap,Sprite,SpriteMaterial,WebGLRenderTarget,DepthTexture,OrthographicCamera,HalfFloatType,NormalBlending} from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {windWorld,WIND_LOOK} from './ex3d-wind.js';
+import {forgeFx} from './ex3d-forge.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -592,7 +593,7 @@ export function mount(host,O){
   const t=a.m.material.map;m.visible=!!t;if(!t)return;m.material.uniforms.tM.value=t;m.material.uniforms.uK.value=o.sh;
   const dx=o.x-H.x,dy=o.y-H.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,hh=a.hh||a.w,ls=hh*(.8+1.3*Math.min(1.2,d/R1)),p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;
   for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
- let T=0;
+ let T=0,FGX=null;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
   const H=st.hero;let hy=hAt(H.x,H.y);if(WW){CAM.hy=CAM.hy==null?hy:CAM.hy+(hy-CAM.hy)*Math.min(1,dt*7);hy=CAM.hy;hemi.intensity=hemi0*(1+.45*WW.step(T,dt,H,hy,st))}/* island edges are steps: glide over them */CAM.gy=hy;
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
@@ -632,7 +633,7 @@ export function mount(host,O){
    if(STV&&a.m&&(hlgData||WW))castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
-    a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy,wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
+    a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy+(o.lift||0),wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
     if(a.bd){const k=o.al?'alert':o.sl&&o.ic?'sk'+o.ic:o.seal?'lock':'';a.bd.visible=!!k&&vis;if(k&&a.bk!==k){a.bk=k;a.bd.material.map=k==='alert'?icon('alert'):k==='lock'?icon('lock'):skTex(o.ic);a.bd.material.needsUpdate=true}
      a.bd.scale.set(52*CAM.ui,52*CAM.ui,1);a.bd.position.set(0,hh+4+26*CAM.ui+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
     }
@@ -665,8 +666,9 @@ export function mount(host,O){
   cam.updateProjectionMatrix();
   S.fog.near=D*.8;S.fog.far=D*2.3;PP.focus=cam.position.distanceTo(hero.g.position);if(mech&&(cn>.01||near>.2))PP.focus+=(cam.position.distanceTo(act[mech.id].mech.G.position)-60-PP.focus)*Math.min(1,cn+near*.6);
   sun.position.set(CAM.fx-900,hy+780,CAM.fz-380);/* low evening sun = long shadows that show the relief */sun.target.position.set(CAM.fx,hy,CAM.fz-120);
+  if(WW&&(st.fg||FGX)){if(!FGX)FGX=forgeFx({S,hAt,wx,wz,noise:WW.noise});FGX(st.fg,dt)}/* map trials (?loop=1, ?under=1) */
   if(LF.on)lfxFrame(H,dt);
   if(PP.on){cam.layers.set(0);PP.render();cam.layers.set(1);R.autoClear=false;const bg=S.background;S.background=null;R.render(S,cam);S.background=bg;R.autoClear=true}else{cam.layers.enableAll();R.render(S,cam)}}
  if(O.fog)setFog(O.fog.w,O.fog.h,O.fog.s);
- return{frame,resize,pick,project,setFog,hAt,el:R.domElement,info:()=>R.info,destroy(){if(LF.keys)window.removeEventListener('keydown',LF.keys);if(LFR.dbg)LFR.dbg.remove();try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
+ return{frame,resize,pick,project,setFog,hAt,land:(x,y)=>WW?WW.land(x,y):true,el:R.domElement,info:()=>R.info,destroy(){if(LF.keys)window.removeEventListener('keydown',LF.keys);if(LFR.dbg)LFR.dbg.remove();try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
 window.EX3D={mount,ok:(()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};
