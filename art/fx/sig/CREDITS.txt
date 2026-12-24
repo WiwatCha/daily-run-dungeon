@@ -3,3 +3,4 @@ Signature moves prototype (?sig=1).
   (tools/blender/iron_assets.py collar, joined by tools/sig/make_scythe.py).
 - link.webp: one chain link, 8 turns, our own 3D render (tools/blender/iron_assets.py link).
 All shapes and materials are made in code, nothing downloaded.
+- cannon.webp, bubble.webp, splash.webp: our own 3D renders (tools/blender/sig2_assets.py, packed by sig2_pack.py). Sounds audio/sfx/sig/: synthesised by tools/sig/sfx.py.
