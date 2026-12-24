@@ -84,7 +84,7 @@ function exRmPlate(v){const d=document.createElement('div');d.className='ex-rmp 
 function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+101,17),nodes=G.slice(0,-1).flat();
  const by=t=>shuffle(r,nodes.filter(n=>n.t===t)),L=JR_PL[PLANETS[run.pi].id]||JR_PL.ignis,fill=(t,k)=>{const a=by(t);while(a.length<k){const src=L[t]||L.fight,fr=src.filter(q=>!a.some(n=>n.nm===q[0])),p=pick(r,fr.length?fr:src);a.push({t,nm:p[0],bg:p[1]})}return a.slice(0,k)};
  let spots=shuffle(r,W.spots.slice());const O=[];const sealSp=[0,1,2].map(z=>{const c=spots.filter(p=>exZoneW(W,p[1])===z&&(z>0||!W.seal0||p[1]>=W.seal0[0]&&p[1]<W.seal0[1]));const p=c.length?pick(r,c):spots[0];spots=spots.filter(q=>q!==p);return p});let id=0;const put=(n,p)=>O.push({id:id++,t:n.t,nm:n.nm,bg:n.bg,face:n.face,x:p[0],y:p[1],hx:p[0],hy:p[1],ph:r()*6.28,done:0});
- const fights=fill('fight',6),el=fill('elite',3).map(n=>({...n,seal:1})),gate=fill('gate',1),crew=by('crew').slice(0,1),rest=fill('rest',2);
+ const hl=typeof fgLive==='function'?fgLive(run):0/* hunters under the clouds: they come to you, no spot on the map (39z-forge.js) */,fights=fill('fight',6-hl),el=fill('elite',3).map(n=>({...n,seal:1})),gate=fill('gate',1),crew=by('crew').slice(0,1),rest=fill('rest',2);
  /* order: low spots get fights first so the start area is never empty */
  spots.sort((a,b)=>b[1]-a[1]);const low=spots.slice(0,5),hi=spots.slice(5);
  shuffle(r,low);fights.slice(0,3).forEach((n,i)=>put(n,low[i]));put(rest[0],low[3]);
@@ -107,7 +107,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  exRmClear(O,W);const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC);
  /* the fire walls are seen from afar: their band is never fogged */
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
- run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1};exRvFix(run.ex);exReveal(run.ex)}
+ run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1,hl};exRvFix(run.ex);exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
  if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
@@ -286,7 +286,7 @@ function exTrans(o,x,cut){const F=document.getElementById('exf'),me=document.get
 const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').matches;
 /* boss frame: weak point broken = no beam */
 {const h0=hFrame;hFrame=function(q,done){try{const run=S.run;if(run&&run.ex&&run.ex.weak&&S.f&&S.f.type==='boss')q.set('weak','beam');if(run&&run.ex&&run.ex.fs){q.set('fs','1');run.ex.fs=0}if(run&&run.ex&&S.f&&S.f.type==='boss'&&exBw(run.ex))q.set('bw',exBw(run.ex));
- /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){const C=exRmC();q.set(C.q,'1');q.delete('wav');q.delete('hp');q.set('nm',C.nm);if(P[C.rl])q.set('ei','s');else{q.delete('ei');P[C.rl]=1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(C.nm)}}catch(e){}return h0.apply(this,arguments)}}
+ /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){const C=exRmC();q.set(C.q,'1');q.delete('wav');q.delete('hp');q.set('nm',C.nm);if(P[C.rl])q.set('ei','s');else{q.delete('ei');P[C.rl]=C.k==='red'?2/* 1 = met before 24 Dec 2026, see 39z-spare.js */:1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(C.nm)}}catch(e){}return h0.apply(this,arguments)}}
 /* actions + input */
 {const a0=act;act=function(a,b){if(a==='exgo'&&S.run&&exOn(S.run)){const o=S.run.ex.o[+b.o];if(o&&!o.done)exEnter(o);return}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener){
