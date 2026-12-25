@@ -42,7 +42,6 @@ const PROPS=[
  {id:'saucer',ctx:'b',img:'space/p_saucer_cow.webp',h:.2,sp:1.6,rot:0,a:.9,w:1,bob:1},
  {id:'trike',ctx:'b',img:'space/p_tricycle.webp',h:.12,sp:.9,rot:0,a:.95,w:1,moon:1},
  {id:'car',ctx:'s',img:'space/p_car_dummy.webp',h:.17,sp:.7,rot:.25,a:.9,w:1},
- {id:'iron',ctx:'s',img:'space/p_iron_ship.webp',h:.34,sp:.35,rot:0,a:.75,w:1},
  {id:'disco',ctx:'s',img:'space/p_disco_station.webp',h:.3,sp:.3,rot:.05,a:.8,w:1,disco:1},
  {id:'fish',ctx:'g',img:'space/p_fishing_alien.webp',h:.18,sp:.6,rot:.1,a:.9,w:1},
  {id:'selfie',ctx:'s',img:'space/p_selfie_astronaut.webp',h:.15,sp:.7,rot:1.4,a:.9,w:1}];

@@ -7,6 +7,8 @@ The old card fight (`?hoard=0`) and its tools (`bot.mjs`, `hit-cue-audit.mjs`, `
 - `node tools/playtest/vo-audit.mjs`: every voice-over line matches a story line and has its mp3 (runs in CI).
 - `node tools/playtest/path-release-audit.mjs --n 60`: releases Star Hoard stars along random drawn paths and fails on
   NaN positions or thrown errors (the "fight freezes" bug, 15 Dec). `--n 200` takes about 8 minutes here.
+- `node tools/playtest/rival-duel.mjs`: 15 meetings with a planet's rival (touch, slash, dash, late or missing pictures); fails if the
+  long sword duel does not open (runs in pre-push and CI, about a minute).
 - Screens and layout: `node tools/layout/check.mjs` (plays planet 1 for real in Star Hoard at 8 sizes, see tools/layout/README.md).
 - Balance: the fight frame has its own bot (`bot=1&spd=3` on the frame URL). Bot numbers are guesses, so TUM plays before tuning.
 

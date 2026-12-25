@@ -1557,13 +1557,20 @@ const WARP_STORY_R={
   ['c37','ถ้ายิงไม่ทันล่ะ','confused'],
   ['linda','ก็มุดลอดตรงที่ไม่มีสายสิ ที่รัก','flirt'],
   [SYS,'ภารกิจ: ฝ่าสนามประจุไฟฟ้า ไปยังประตูวาร์ปสู่ดาวเทอร์รา']]};
+/* REAR WATCH (js/warp-tail.js, TUM 24 Dec 2026): a random event inside the flight, drones that slipped past chase the ship and the player fights
+   from the tail. ON in the live game (TUM 25 Dec 2026 11:37); TAIL_ON=false switches it off for everybody. Tests: ?tail=0 = off, ?tail=2 = in every flight. Odds: never in the first flight ever
+   (still learning to fly), then 50%, a miss makes the next flight certain, never two flights in a row. */
+const TAIL_ON=true,TAIL_P=.5,tailQ=()=>{try{return new URLSearchParams(location.search).get('tail')}catch(e){return null}};
+function tailRoll(st,rnd){st.n=(st.n||0)+1;if(st.n===1)return false;const hit=!st.last&&(st.due||rnd()<TAIL_P);st.due=!hit&&!st.last?1:0;st.last=hit?1:0;return hit}
+function tailPick(){const q=tailQ();if(q==='2')return{lesson:!P.tailSeen,onLesson:()=>{P.tailSeen=1;saveP()}};if(!TAIL_ON||q==='0')return null;
+ const hit=tailRoll(P.tailR||(P.tailR={}),Math.random);saveP();return hit?{lesson:!P.tailSeen,onLesson:()=>{P.tailSeen=1;saveP()}}:null}
 function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
  const fin=r=>{try{window.__audioHold&&window.__audioHold(false)}catch(e){}r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;warpDoneMap()[from+'>'+to]=1;saveP();
   S={screen:'planet',pi:to,msg:`🚀 STARLIGHT WARP · +${r.coins} Galaxy Coin${r.o2?` · O₂ +${r.o2} ${TX('ตอนเริ่มภารกิจ')}`:''}${r.ace?` · ★ ACE PILOT ${TX('โล่ +6 ไฟต์แรก')}`:''}`};render()};
  ;
  const pt2=x=>({n:TX(x.n),en:x.id.toUpperCase(),ic:ELEM[x.el].i,el:x.el});
  const go=()=>{try{MUS.stop(true);window.__audioHold&&window.__audioHold(true)}catch(e){}S={screen:'planet',pi:to};render();
-  WARP.play({route,vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
+  WARP.play({route,tail:tailPick(),vol:(typeof M!=='undefined'&&M.vol!=null)?M.vol:.8,from:pt2(pf),to:pt2(pt),wings:P.own[pf.boss]?[`art/captains/${pf.boss}/ready.webp`]:[],mute:!!P.mute,noMus:!P.music,tx:TX,onMute:m=>{P.mute=m;saveP()}},fin)};
  if(route==='ember'){if(!P.warpSeen||dev){P.warpSeen=1;saveP();story(WARP_STORY,go)}else go();return}
  const seen=P.warpSeenR||(P.warpSeenR={});if(!seen[route]||dev){seen[route]=1;saveP();story(WARP_STORY_R[route],go)}else go()}
 {const a0=act;act=function(a,b){
@@ -2722,7 +2729,7 @@ const EXV={on:EX_Q.get('exv')!=='0',zoom:1.25,r:480};
 const exWideOn=()=>EXV.on&&(exWx().ms||1)>1&&innerWidth>innerHeight*1.05&&innerHeight>500;
 const exSealTag=x=>`<div class="ex-seals"><b>${exLock(x)?`<i class="ic">🔒</i> ${exSeals(x)}/3`:'☠'}</b><span>${exLock(x)?TX('ชนะผู้ถือผนึก'):TX('ไปสู้บอส!')}</span></div>`;
 const exKeys1=x=>x.n?'':`<div class="ex-k1"><kbd>WASD</kbd><span>${TX('บิน')}</span><kbd>F / J</kbd><span>${TX('ฟัน')}</span><kbd>SPACE</kbd><span>${TX('พุ่ง / เข้า')}</span></div>`;
-function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);exMig(x,W);exRvFix(x);if(!x.o.some(o=>o.rm)){exRmFix(x,W);if(x.o.some(o=>o.rm&&!o.done))exRmClear(x.o,W)}/* runs saved before the Red Machine */
+function exView(){const run=S.run,x=run.ex,pl=PLANETS[run.pi],W=EXW[pl.id];hpPipFix(run);exMig(x,W);exRvFix(x);exRvWarm(x);if(!x.o.some(o=>o.rm)){exRmFix(x,W);if(x.o.some(o=>o.rm&&!o.done))exRmClear(x.o,W)}/* runs saved before the Red Machine */
  const st=`<div class="ex-stat ex-ink"><div class="ex-o2l"><b><i class="ic">🫧</i> <i class="tx">O₂</i> <span class="ex-o2">${Math.round(run.o2)}</span></b><small>${TX('ลด')} ${EXO2N} ${TX('ทุก')} ${exO2s()} ${TX('วิ')}</small></div><div class="ex-bar"><i class="ex-o2b" style="width:${Math.min(100,run.o2/(run.o2max||100)*100)}%"></i></div>
   <div class="ex-hpr">HP <span class="ex-hpn">${run.hp}/${run.max}</span> ${exPips(run.hp,run.max)}</div><div class="ex-pur"><span class="n">${(run.chips||[]).length}</span><b>Power Up</b><span class="ex-crew">${exCrew()}</span></div></div>`;
  const keys=`<div class="ex-keys"><span><kbd>WASD</kbd>${TX('บิน')}</span><span><kbd>${TX('คลิกค้าง')}</kbd>${TX('บินตามเมาส์')}</span><span><kbd>F</kbd><kbd>J</kbd>/${TX('คลิก')} ${TX('ฟัน')}</span><span><kbd>SPACE</kbd>${TX('พุ่ง / เข้า')}</span></div>`;
@@ -2994,6 +3001,8 @@ const EX3_ON=(()=>{try{if(window.LOW)return false;const q=new URLSearchParams(lo
 const EX3_LAVA=(()=>{try{const q=new URLSearchParams(location.search).get('lava');if(q!==null)sessionStorage.setItem('drf-lava',q);return sessionStorage.getItem('drf-lava')||'1'}catch(e){return '1'}})();
 /* ?ex3m=0 = old code-built fortress/rocks (item 8 compare) */
 const EX3_MOD=!/[?&]ex3m=0/.test(location.search);
+/* ?sl3=0 = old flat slash crescent (compare with the 3D cut, TUM 24 Dec) */
+const EX3_SL3=!/[?&]sl3=0/.test(location.search);
 const EX3_DET=!/[?&]ex3t=0/.test(location.search);
 const EX3W={ignis:{ground:'art/maps/ignis3d/ground.webp',hlg:'art/maps/ignis3d/hlg.png',lavaDist:'art/maps/ignis3d/lavadist.png',models:{fortress:'art/models/ignis/fortress.glb',rock:'art/models/ignis/rock.glb',crystal_p:'art/models/ignis/crystal_p.glb',crystal_o:'art/models/ignis/crystal_o.glb',spire:'art/models/ignis/spire.glb',
   /* TUM 22 Dec picks (Poly Haven, CC0): rocks a-d mixed, ancient statue ruins, stone fire pit for the rest camp */
@@ -3041,7 +3050,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm&&!o.und).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm&&!o.und).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -3049,7 +3058,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  const sc=EX3.sc,fw=F.clientWidth,fh=F.clientHeight;if(EX3.w!==fw||EX3.h!==fh){EX3.w=fw;EX3.h=fh;sc.resize(fw,fh)}
  if(EX3.fv!==x.fogv){EX3.fv=x.fogv;sc.setFog(x.fw,x.fh,x.fog)}
  const im=me.querySelector('.rot img');
- const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?1:0}else if(el)delete el.dataset.x3h;
+ const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?+el.dataset.hk||1:0/* 1 cut, 2 blocked */}else if(el)delete el.dataset.x3h;
   const foe=EXFOE(o);return{id:o.id,t:o.t,pod:o.t==='crew'&&o.nm==='ยานชูชีพตก'?1:0/* crashed escape pod model, the other crew places keep the cell */,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,lift:o.lift,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
    ic:o.sk&&EXSK[o.sk]?EXSK[o.sk].i:'',img:foe||o.t==='crew'?exImg(o):o.t==='boss'?exBossFace():'',lock:o.t==='boss'&&exLock(x),
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
@@ -3062,7 +3071,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */
  if(EX3.meter&&dt>0&&EX3.meter(dt)){EX3.slow=1;ex3Off(v);try{bigText(TX('สลับเป็นแผนที่ 2D'),'gold',TX('เครื่องนี้เล่น 3D ไม่ลื่น'))}catch(e){}}}
 /* pops (O₂ +5, "หลบได้!" ...) are drawn inside the hidden 2D world: in 3D, put them on the overlay at the projected spot */
-{const _p=exPop;exPop=function(wd,x,y,t,c){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+80);
+{const _p=exPop;exPop=function(wd,x,y,t,c,up/* height over the ground; default 80 */){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+(up||80));
  const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${q[0]}px;top:${q[1]}px;color:${c}`;d.textContent=t;EX3.ov.appendChild(d);setTimeout(()=>d.remove(),1100)}}
 /* ===== Explore: slacking foes, map slash, sword duel (TUM 19 Dec 2026, playable prototype https://claude.ai/artifact/KkNesih5N41rMrteNxRqLV) =====
    - Plain foes on the map (fight / gate) take turns slacking off, each with its own random habit: sleep, slurp noodles or play with a rubber duck.
@@ -3102,11 +3111,11 @@ function exSkTick(o,dt,d,wd,seen){if(!exSkOn(o))return 0;if(!EXDA)exDuelArt();if
 const EXSW={t:0};const EXSLF=['sl0','sl1','sl2','sl3','sl4','sl5','sl6','sl7'].map(k=>`art/heroes/c37_top/${k}.webp`);try{EXSLF.forEach(s=>{new Image().src=s})}catch(e){}
 /* fight timings: ZGD frame lengths (proto/star-hoard), played over the heavy-slash length SLD 0.32 s; afterimages on frames 2-5 */
 const EXZGD=[50,42,38,42,62,48,46,52],EXZGK=(()=>{const t=EXZGD.reduce((a,b)=>a+b,0);let c=0;return EXZGD.map(x=>(c+=x)/t)})(),EXSLD=320;
-/* the fight's heavy-slash crescent (crescent() in proto/star-hoard: gold half-moon, needle tips, echo slivers, white core), as SVG in the hero's own frame (faces up) */
+/* the fight's heavy-slash crescent (crescent() in proto/star-hoard: gold half-moon, needle tips, echo slivers, white core), as SVG in the hero's own frame (faces up). Sword blue on the map since 25 Dec (TUM: the blade is blue) */
 const EXCRES=(()=>{const R=135,W=38,sp=2.05,hs=sp/2,a0=-Math.PI/2,cy=R*.22;
  const cres=(a,R,W,span,t0,t1)=>{const N=28,p=[];for(let i=0;i<=N;i++){const th=t0+(t1-t0)*i/N;p.push([Math.cos(a+th)*R,cy+Math.sin(a+th)*R])}for(let i=N;i>=0;i--){const th=t0+(t1-t0)*i/N,t=th/(span/2),w=W*Math.pow(Math.max(0,1-t*t),.85);p.push([Math.cos(a+th)*(R-w),cy+Math.sin(a+th)*(R-w)])}return'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'};
- let h='';for(const[da,rk,wk,sk,o,c]of[[.1,1.13,.34,.74,.42,'#c98a00'],[-.08,.84,.36,.66,.45,'#c98a00'],[.16,.72,.24,.46,.35,'#a87000'],[.3,.97,.09,.42,.9,'#fff1b0'],[.36,.9,.08,.34,.85,'#ffd23d'],[.42,1.04,.07,.3,.8,'#ffe28a']])h+=`<path d="${cres(a0+da,R*rk,W*wk,sp*sk,-hs*sk,hs*sk)}" fill="${c}" opacity="${o}"/>`;
- return`<svg class="xcres" viewBox="-180 -180 360 360">${h}<path class="mn" d="${cres(a0,R,W,sp,-hs,hs)}" fill="#ffd23d"/><path d="${cres(a0,R-7,W-12,sp*.96,-hs*.96,hs*.96)}" fill="#fff"/></svg>`})();
+ let h='';for(const[da,rk,wk,sk,o,c]of[[.1,1.13,.34,.74,.42,'#1668f0'],[-.08,.84,.36,.66,.45,'#1668f0'],[.16,.72,.24,.46,.35,'#2a1a9a'],[.3,.97,.09,.42,.9,'#e6fbff'],[.36,.9,.08,.34,.85,'#3fd4ff'],[.42,1.04,.07,.3,.8,'#8fefff']])h+=`<path d="${cres(a0+da,R*rk,W*wk,sp*sk,-hs*sk,hs*sk)}" fill="${c}" opacity="${o}"/>`;
+ return`<svg class="xcres" viewBox="-180 -180 360 360">${h}<path class="mn" d="${cres(a0,R,W,sp,-hs,hs)}" fill="#3fd4ff"/><path d="${cres(a0,R-7,W-12,sp*.96,-hs*.96,hs*.96)}" fill="#fff"/></svg>`})();
 function exSlashAnim(){const me=document.getElementById('exme');if(!me)return;const rot=me.querySelector('.rot'),im=rot&&rot.querySelector('img');if(!im)return;
  const t0=performance.now(),base=im.dataset.base||(im.dataset.base=im.getAttribute('src'));let f=-1;me.classList.add('xsw');
  const old=rot.querySelector('.xcres');if(old)old.remove();rot.insertAdjacentHTML('beforeend',EXCRES);const cr=rot.querySelector('.xcres');
@@ -3117,12 +3126,16 @@ function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF||S.paused)ret
  let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o)||o.rm&&!(o.up>=1))continue;const d=exDist(o,x);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
  if(best)EXST.ang=Math.atan2(best.o.x-x.p[0],-(best.o.y-x.p[1]));const me=document.getElementById('exme');if(me)me.style.setProperty('--a',(EXST.ang||0)+'rad');
  exSlashAnim();try{EXSF.swing()}catch(e){}if(best)exStrike(best.o)}
+/* flat maps: cut mark + sparks on the foe that is hit (the 3D maps draw their own: mkHit in tools/three/ex3d-slash.js). k 1 = cut, 2 = blocked: short scratch, more sparks */
+let EXCUTS=1;function exCutMark(el,k){if(typeof EX3!=='undefined'&&EX3.on)return;EXCUTS=-EXCUTS;const r=(EXST.ang||0)+EXCUTS*(k===2?.55:.42);let h='';
+ for(let i=0;i<(k===2?12:9);i++){const u=k===2?0:(i/8-.5)*110,s=40+Math.random()*110;h+=`<b style="--u:${u.toFixed(0)}px;--x:${(u+(k===2?(Math.random()-.4)*220:-s)).toFixed(0)}px;--y:${((Math.random()-.5)*130).toFixed(0)}px;--t:${(.24+Math.random()*.2).toFixed(2)}s"></b>`}
+ /* beside the foe, not inside it: it has to lie over No.37's own crescent */el.insertAdjacentHTML('afterend',`<span class="xcut k${k}" style="left:${el.style.left};top:${el.style.top};rotate:${r.toFixed(2)}rad"><i></i><u></u>${h}</span>`);const c=el.nextElementSibling;setTimeout(()=>c.remove(),700)}
 /* a slash (or a dash) reached foe o */
 function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;if(o.rm){x.cut='';return exEnter(o)}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
- const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.classList.add('xhit')}
- if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
-  x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
- try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
+ const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.dataset.hk=o.sl&&!o.al&&!o.rv?1:2;el.classList.add('xhit');exCutMark(el,+el.dataset.hk)}
+ if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466',215);
+  x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},280/* was 160: the ink scene covered the foe before the cut on it could be seen (TUM 25 Dec) */);return}
+ try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff',215);
  const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),o.rv?1100:650/* one cut: short all the way */)}
 /* ---- sword duel overlay ---- */
 /* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.
@@ -3133,23 +3146,37 @@ const EXDH={guard:'guard',parryUp:'parry_up',parryDown:'parry_down',phone:'parry
  EXDP=['boom','bowl','bowlcut','chashu','clap','clapstick','clump','cup','cup_en','dice','duck','duckhat','egg','naruto','nori','phone','puddle','stamp','stick','strand','timer'].filter(k=>k!==(LANG==='th'?'cup_en':'cup'));
 const EXDB={ignis:['story/ignis_approach','fight/fire_ruins'],zephyra:['story/zephyra_approach','fight/wind_village'],voltis:['story/voltis_approach','fight/thunder_plain'],terra:['story/terra_approach','fight/earth_chasm']};
 const exLd=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
-/* No.37's poses + the joke props: loaded once, early (first time a plain foe is on the map), so a duel opens with no wait */
-let EXDA=null;function exDuelArt(){if(EXDA)return EXDA;const hero={},props={},A={hero,props};
- return EXDA=Promise.all([...Object.entries(EXDH).map(([k,f])=>exLd(`art/heroes/c37_duel/${f}.webp`).then(i=>{if(i)hero[k]=i})),...EXDP.map(k=>exLd(`art/ui/duel/${k}.webp`).then(i=>{if(i)props[k]=i})),exLd('art/heroes/c37_duel/smirk.webp').then(i=>{A.smirk=i})])
-  .then(()=>{if(!hero.guard){EXDA=null;return null}for(const k in EXDH)if(!hero[k])hero[k]=hero.guard;if(!A.smirk)A.smirk=hero.guard;return A})}
+/* Duel pictures (TUM 25 Dec: the rival skipped its long duel). Before, the duel waited for ALL ~30 pictures and was dropped without a word when a single one was late.
+   Now only two are a must, No.37's guard pose and the foe itself; every other picture has a stand-in and gets EXD_OPT ms. Test: tools/playtest/rival-duel.mjs */
+const EXD_OPT=2500,EXD_MUST=8000,EXDI={},exCap=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+/* one picture, asked for once and kept. Failed = asked again next time; stuck for 4 s = asked again under another address */
+function exDImg(s){let e=EXDI[s];if(e&&e.im)return Promise.resolve(e.im);if(e&&!e.bad&&performance.now()-e.t<4000)return e.p;const u=e&&!e.bad?s+'?r='+(e.n=(e.n||0)+1):s;e=EXDI[s]=Object.assign(e||{},{t:performance.now(),bad:0});
+ const p=e.p=exLd(u).then(i=>{if(i)e.im=i;else if(e.p===p)e.bad=1;return e.im||null});return p}
+/* a must: a second request goes out when the first one hangs */
+const exDMust=s=>exCap(Promise.race([exDImg(s).then(i=>i||new Promise(r=>setTimeout(r,700)).then(()=>exDImg(s))),new Promise(r=>setTimeout(r,4100)).then(()=>exDImg(s)).then(i=>i||new Promise(()=>{}))]),EXD_MUST);
+/* No.37's poses + the joke props: asked for early (first time a plain foe is on the map), so a duel opens with no wait */
+let EXDA=0;const exDH=f=>`art/heroes/c37_duel/${f}.webp`,exDP=k=>`art/ui/duel/${k}.webp`;
+function exDuelArt(){EXDA=1;return Promise.all([...Object.values(EXDH),'smirk'].map(f=>exDImg(exDH(f))).concat(EXDP.map(k=>exDImg(exDP(k)))))}
+/* what is here now, with stand-ins for the rest (a pose = the guard pose, a prop = an empty picture) */
+function exDuelHero(guard){const im=s=>(EXDI[s]||{}).im,hero={},props={},no=document.createElement('canvas');no.width=no.height=1;for(const k in EXDH)hero[k]=im(exDH(EXDH[k]))||guard;for(const k of EXDP)props[k]=im(exDP(k))||no;return{hero,props,smirk:im(exDH('smirk'))||guard}}
+/* the rival's own pictures, asked for as soon as its map opens (exView) */
+function exRvWarm(x){const o=x.o.find(q=>q.rv&&!q.rm&&!q.done);if(!o||EXRV.w===o.mid+S.run.pi)return;EXRV.w=o.mid+S.run.pi;const pi=S.run.pi;setTimeout(()=>{if(!S.run||S.run.pi!==pi)return;exDuelArt();const[img,D]=exDuelD(o);exDuelPs(D).forEach(p=>exDImg(exDuelSrc(img,p)));exDuelBgs(PLANETS[pi]).forEach(exDImg)},1200)}
 /* foe picture at duel size; the faint haze left by background removal is cut off */
 function exDuelCut(im,h,trim){if(trim){/* art with a wide empty margin (crab): keep only the drawn part, so it stands on its shadow */const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let x0=t.width,x1=0,y0=t.height,y1=0;try{const p=g.getImageData(0,0,t.width,t.height).data;for(let i=3,n=0;i<p.length;i+=4,n++)if(p[i]>60){const x=n%t.width,y=n/t.width|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}catch(e){}
   if(x1>x0&&y1>y0){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(im,-x0,-y0);im=c}}
  const k=Math.min(1,h/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=3;i<p.length;i+=4)if(p[i]&&p[i]<245)p[i]=Math.max(0,(p[i]-40)*1.244);x.putImageData(d,0,0)}catch(e){}return c}
-async function exDuelFoe(img,D){const out={},ps=D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),ims=await Promise.all(ps.map(p=>exLd(p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp'))));
+const exDuelPs=D=>D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),exDuelSrc=(img,p)=>p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp');
+async function exDuelFoe(img,D){const out={},ps=exDuelPs(D),ims=await Promise.all(ps.map(p=>p==='base'?exDMust(img):exCap(exDImg(exDuelSrc(img,p)),EXD_OPT)));
  ps.forEach((p,i)=>{if(ims[i])out[p]=exDuelCut(ims[i],D.hq||460,D.one)});if(!out.base)return null;
  const a=ims[ps.indexOf('angry')]||ims[0],[ex,ey,eh]=D.eye,h=Math.round(a.height*eh),w=Math.min(a.width,Math.round(h*2.6)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a,-(a.width*ex-w/2),-(a.height*ey-h/2));out.eyes=c;return out}
-async function exDuelBg(pl){const n=EXDB[pl.id]||[pl.el,pl.el],[w,t]=await Promise.all(n.map(f=>exLd(`art/bg/${f}.webp`)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
-/* load everything one duel needs; null when the pictures cannot be had (offline) */
-async function exDuelLoad(o){const img=o.img||exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'',D=Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]},o.rv&&!window.LOW?{hq:640}:0),pl=PLANETS[S.run.pi],
- fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[A,foe,bg]=await Promise.all([exDuelArt(),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))])]);
- return A&&foe?{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}:null}
+const exDuelBgs=pl=>(EXDB[pl.id]||[pl.el,pl.el]).map(f=>`art/bg/${f}.webp`);
+async function exDuelBg(pl){const[w,t]=await Promise.all(exDuelBgs(pl).map(s=>exCap(exDImg(s),EXD_OPT)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
+function exDuelD(o){const img=o.img||exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'';return[img,Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]},o.rv&&!window.LOW?{hq:640}:0)]}
+/* load what one duel needs; null only when No.37 or the foe itself cannot be had (offline) */
+async function exDuelLoad(o){const[img,D]=exDuelD(o),pl=PLANETS[S.run.pi],
+ fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[guard,foe,bg]=await Promise.all([exDMust(exDH('guard')),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))]),exCap(exDuelArt(),EXD_OPT)]);if(!guard||!foe)return null;
+ const A=exDuelHero(guard);return{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}}
 let EXDON=0;
 /* ---- one cut + the rival of the planet (TUM 23 Dec: full duels got dull when met often) ----
    Every plain foe is a one-cut duel (opt.one, about 5 s). One foe per planet, the seal keeper of the first zone, is the rival: full duel, same foe every run.
@@ -3167,8 +3194,13 @@ const exRvSign=o=>{const v=exRvOf(o);return`<span class="rvs"><b>${TX('คู่
 function exRvEnd(o,win,st){const id=PLANETS[S.run.pi].id,A=P.exRv=P.exRv||{},v=A[id]=A[id]||{id:o.mid,n:0,win:0,lose:0,cuts:[],last:null};v.n++;v.lost=win?0:1;
  if(win){v.win++;if(st&&st.fin){v.last=st.fin;v.cuts=[...v.cuts,st.fin].slice(-3)}}else v.lose++;try{saveP()}catch(e){}}
 /* open the duel. ld = exDuelLoad(o), started while the "Enemy Alert" plays */
-async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
- if(!L||typeof XDuel!=='function')return done(true);/* no pictures (bad connection): never punish the player for it */
+/* the duel could not open. The rival never turns into a plain fight without a word: No.37 steps back and can try again; the second time in a row the fight opens, and says why.
+   A plain foe: the fight, as a won duel (never punish the player for it). The reason stays in localStorage 'ddr3-duelmiss' */
+function exDuelMiss(o,why,done){console.warn('duel not opened:',why);LS.set('ddr3-duelmiss',{why:String(why).slice(0,200),foe:o.mid,rv:o.rv?1:0,pi:S.run.pi,t:Date.now()});if(!o.rv||o.rm)return done(true);
+ o.dm=(o.dm||0)+1;if(o.dm>1){o.dm=0;bigText(TX('เน็ตสะดุด!'),'red',TX('โหลดฉากดวลไม่ได้ รอบนี้เข้าไฟต์เลย'));return setTimeout(()=>done(true),900)}
+ const x=S.run.ex,W=EXW[PLANETS[S.run.pi].id],dx=W.start[0]-o.x,dy=W.start[1]-o.y,d=Math.hypot(dx,dy)||1;x.p=[Math.max(40,Math.min(W.w-40,o.x+dx/d*230)),Math.max(60,Math.min(W.h-40,o.y+dy/d*230))];x.gr=2.5;EXBUSY=0;bigText(TX('เน็ตสะดุด!'),'red',TX('เข้าหาคู่ปรับอีกครั้งเพื่อดวล'))}
+async function exDuel(o,ld,safe,done){let why='pictures';const L=await exCap(ld.catch(e=>{why=e;return null}),EXD_MUST+1500);
+ if(!L||typeof XDuel!=='function')return exDuelMiss(o,L?'no XDuel':why,done);o.dm=0;
  const n=P.exDuel2||0;P.exDuel2=n+1;/* counted afresh: everyone gets the slower first duel once (P.exDuel = the old arrow duel) */P.exDuelSeen=P.exDuelSeen||{};try{saveP()}catch(e){}
  const rv=o.rv&&!o.rm,v=exRvOf(o)||{},rv1=rv&&!Object.keys(P.exRv||{}).length;/* the first full duel ever explains itself slowly, like the first one-cut */
  const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv');let d=null,told=0;
@@ -3177,7 +3209,7 @@ async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>n
  const free=()=>{EXDON=0;if(map)map.style.visibility=''},decided=(w,st)=>{if(told)return;told=1;if(rv)exRvEnd(o,w,st);EXDJ=1;free();try{done(w)}finally{EXDJ=0}},end=(w,st)=>{decided(w,st);exDuelOpen(host,d)};
  EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
  try{d=host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:rv?rv1:!n,fast:o.t==='elite'||o.t==='gate',one:!rv,planetName:L.pl.n,rival:rv?{n:(v.n||0)+1,win:v.win||0,lose:v.lose||0,last:v.last||null,cuts:v.cuts||[],lost:!!v.lost}:null,seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},safe,decided,
-  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();done(true)}}}
+  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();exDuelMiss(o,e,done)}}}
 /* the duel's last picture, cut along one slash: the two halves slide off and the fight under them is already running */
 let EXDJ=0;
 function exDuelOpen(host,d){const w=()=>{if(!hjReady())return setTimeout(w,40);const cv=d&&d.cv;let cut=null;
@@ -3605,6 +3637,7 @@ const BB_TILE={deck:['#ecebff','#bfc2f7'],gun:['#d9fbff','#98dcef'],shop:['#dcff
 const bbSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const bbIco=k=>`<span class="bb-i" style="background:${BB_IC[k][0]}">${BB_IC[k][1]}</span>`;
 const BB_LOCK='<i class="bb-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></i>';
+const BB_RN='<i class="bb-rn g" aria-hidden="true"></i><i class="bb-rn" aria-hidden="true"></i>';// the turning rainbow of a pointed / open menu (css/bridge-b.css)
 function bbOpen(k){const r=document.querySelector('#app .bridge');if(!r)return;const on=k&&r.dataset.open!==k?k:'';r.dataset.open=on;r.querySelectorAll('.bb-m').forEach(b=>{const o=b.dataset.k===on;b.classList.toggle('on',o);if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded',o)});r.querySelectorAll('.bb-sheet').forEach(s=>s.inert=s.dataset.k!==on);
  if(on)brSayHide()}
 if(typeof document!=='undefined'&&document.addEventListener){const op=()=>S.screen==='home'&&document.querySelector('#app .bridge[data-open]:not([data-open=""])');
@@ -3627,8 +3660,8 @@ function bridge(){const C=P.camp,rift=C.clear.length>0;
  <section class="bb-hp" data-box><b class="n">NO.37</b>${capHp()}</section>
  ${run?`<button class="bb-resume" data-a="resume"><b>${TX('เล่นต่อรัน')}</b><span>${E(autoLabel(run))}</span></button>`:''}
  <button class="bb-go${nc?'':' first'}" data-a="planet" data-p="${ni}"><img src="art/menu/planet${ni}.webp" alt=""><span><small>${E(TX(pl.n))}</small><b>${TX('ออกเดินทาง!')}</b></span><i>${bbSvg('<path d="M9 5l8 7-8 7" stroke-width="4"/>')}</i></button>
- ${M.map(([k,,l,,sub],i)=>sub?`<div class="bb-sheet n${sub.length}" data-k="${k}" style="--i:${i}" role="group" aria-label="${l}" inert><i class="bb-tail" aria-hidden="true"></i>${sub.map(([a,t,d,bd])=>{const lk=lkOf(a);return`<button class="bb-s${lk?' lk':''}" data-a="${lk?'locked':a}" data-k="${a}" style="--a:${BB_TILE[a][0]};--b:${BB_TILE[a][1]}">${bbIco(a)}<b>${t}</b><small>${d}</small>${lk?BB_LOCK:bd?`<span class="bb-bd" data-spill-ok>${bd}</span>`:''}</button>`}).join('')}</div>`:'').join('')}
- <nav class="bb-dock">${M.map(([k,ic,l,bd,sub])=>{const lk=!sub&&lkOf(k);return`<button class="bb-m${lk?' lk':''}" data-a="${sub?'bbm':lk?'locked':k}" data-k="${k}"${sub?' aria-expanded="false"':''}>${bbIco(ic)}<b>${l}</b>${lk?BB_LOCK:bd}</button>`}).join('')}</nav>
+ ${M.map(([k,,l,,sub],i)=>sub?`<div class="bb-sheet n${sub.length}" data-k="${k}" style="--i:${i}" role="group" aria-label="${l}" inert><i class="bb-tail" aria-hidden="true"></i>${sub.map(([a,t,d,bd])=>{const lk=lkOf(a);return`<button class="bb-s${lk?' lk':''}" data-a="${lk?'locked':a}" data-k="${a}" style="--a:${BB_TILE[a][0]};--b:${BB_TILE[a][1]}">${BB_RN}${bbIco(a)}<b>${t}</b><small>${d}</small>${lk?BB_LOCK:bd?`<span class="bb-bd" data-spill-ok>${bd}</span>`:''}</button>`}).join('')}</div>`:'').join('')}
+ <nav class="bb-dock">${M.map(([k,ic,l,bd,sub])=>{const lk=!sub&&lkOf(k);return`<button class="bb-m${lk?' lk':''}" data-a="${sub?'bbm':lk?'locked':k}" data-k="${k}"${sub?' aria-expanded="false"':''}>${BB_RN}${bbIco(ic)}<b>${l}</b>${lk?BB_LOCK:bd}</button>`}).join('')}</nav>
  </div>`}
 // Echo + star thread look (?echo=1, kept per tab; the fight reads the same switch): HP as green stars on the No.37 card
 function echoOn(){try{const q=new URLSearchParams(location.search).get('echo');if(q!=null)sessionStorage.setItem('echo',q);return sessionStorage.getItem('echo')!=='0'}catch(e){return true}}

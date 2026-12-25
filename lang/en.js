@@ -2087,6 +2087,27 @@ Object.assign(window.I18N.en,{"คู่ปรับประจำดาว": "
 /* 23 Dec 2026: star button (phones: tap = fire, drag out = draw the star path) */
 Object.assign(window.I18N.en,{"ปุ่ม ฟัน = เก็บดาว · ปุ่มดาว = ยิง (ลาก = วาดทาง)\nกด ฟัน ตอนวงทอง = ปัดป้อง":"Slash = Catch stars · Star button = Fire (drag = draw a path)\nSlash on gold ring = Parry","ปุ่มดาว":"Star button","ปุ่มดาว: แตะ = ยิง · ลากออก = วาดทาง":"Star button: tap = fire · drag out = draw a path","ยังไม่มีดาว":"No stars yet","ลากจากปุ่มดาว":"Drag from star button","ลากจากปุ่มดาว = วาดทางดาวอ้อมไปด้านหลัง":"Drag from star button = Star Path behind","ลากจากปุ่มดาว = วาดทางให้ดาววิ่ง":"Drag from star button = Draw Star Path","ลากจากปุ่มดาว ผ่านหมัดกับปืนในเส้นเดียว!":"Drag from the star button: fists and cannons in one line!","ลากจากปุ่มดาว อ้อมโล่ ผ่านปีก!":"Drag from the star button: around the shield, through the wings!","ลากจากปุ่มดาวอ้อมโล่!":"Drag from star button past the shield!","ลากวาด":"Drag","วาดทาง +1.3 วิ":"Path +1.3s","วาดทางดาวได้นานขึ้น 1.3 วิ":"Star Path lasts 1.3s longer","แตะปุ่มดาว":"Tap star button","แตะปุ่มดาว = ยิง · ลากออก = วาดทาง":"Tap star button = fire · drag out = draw"});
 
+/* 25 Dec 2026: rear watch inside Starlight Warp (js/warp-tail.js) */
+Object.assign(window.I18N.en,{
+"กวาดเรียบทั้งฝูง!":"Swarm wiped out!",
+"คลิกซ้ายยิงศัตรู กดค้างยิงรัว":"Left-click enemies to shoot, hold for rapid fire",
+"จิ้มศัตรูเพื่อยิง กดค้างยิงรัว":"Tap enemies to shoot, hold for rapid fire",
+"คลิกเพื่อไปต่อ":"Click to continue",
+"แตะเพื่อไปต่อ":"Tap to continue",
+"งั้นผมไปยิงเองที่ท้ายยาน":"Then I'll shoot them from the tail.",
+"ปืนยานยิงได้แค่ด้านหน้าค่ะ!":"Our ship guns only face forward!",
+"ปืนร้อนเกิน!":"OVERHEATED!",
+"พวกมันถอยไปแล้วค่ะ กลับไปบินต่อกันเถอะ!":"They're pulling back! Let's get back to flying!",
+"ยิงกระสุนที่พุ่งมาให้แตกก่อนถึงยาน":"Shoot incoming fire before it hits the ship",
+"ล้มหัวหน้าฝูงแล้ว!":"Swarm leader down!",
+"สกัดได้!":"Intercepted!",
+"สวยมากค่ะ! ไม่มีใครตามหลังเราแล้ว กลับไปบินต่อ!":"Beautiful! Nothing on our tail now. Back to flying!",
+"หัวหน้าฝูง":"Swarm Leader",
+"หัวหน้าฝูงโดรน ไล่ตามหลังเรามา!":"The drone swarm leader is on our tail!",
+"เหลือ {n} ลำ":"{n} left",
+"โดนโจมตีจากด้านหลัง!":"Attack from behind!",
+"โดรนที่หลุดไป {n} ลำ ย้อนมาไล่หลังเรา!":"The {n} drones we missed are on our tail!",
+"เกราะเหลือ 1 ขีดแล้ว! ยิงกระสุนพวกมันให้แตกก่อนนะ!":"Hull down to 1! Shoot their fire down first!"});
 /* 23 Dec 2026: Starlight Warp (js/src/39l-warp.js, js/warp.js) & space voyage (proto/star-hoard/voyage.js) */
 Object.assign(window.I18N.en,{
 "แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น":"Fire Core is back in place! One core only gives us a single jump, and we have to launch from the Warp Gate outside the planet's ring.",
@@ -2218,3 +2239,5 @@ Object.assign(window.I18N.en,{"คลิกขวาค้าง วาดวง
 /* one controller (24 Dec) */Object.assign(window.I18N.en,{"ดาวที่พก": "Carried stars", "ฟันก่อน = ได้เปรียบ": "Slash first = edge", "แตะปุ่มนี้": "Tap here", "ใช้ตอนสู้": "For fights", "พุ่งตัว": "Dash", "กดปุ่ม": "Press", "ช่วย!": "Help!", "ศัตรู!": "Foe!", "ลูกเรือ!": "Crew!", "ทางลัด!": "Shortcut!", "หีบ!": "Chest!", "จุดอ่อน!": "Weak spot!", "ค้าง = อ้อมโล่": "Hold = curve", "ลาก = อ้อมโล่": "Drag = curve", "ปัดป้อง ตอนวงทอง": "Parry on gold ring"});
 /* 24 Dec 2026: hunter under the clouds + Red Machine's new spare parts */
 Object.assign(window.I18N.en,{"นักล่าใต้เมฆ": "Cloud Hunter", "บนเกาะ ปลอดภัย": "Safe on the island", "ฟันเลย!": "Slash now!", "มันจะพุ่งแล้ว": "It's about to leap", "มีตัวอะไรอยู่ใต้เมฆ": "Something is under the clouds", "บนเกาะ มันขึ้นมาไม่ได้": "It can't reach the island", "หลบได้!": "Dodged!", "ฟันโดนใต้เมฆ!": "Hit it through the clouds!", "มันโผล่มาแล้ว!": "It's out!", "มันพุ่งมาแล้ว! กด F / J / คลิก ฟันคลื่นตรงหน้าเลยค่ะ": "Here it comes! Press F / J / Click and slash the wake!", "มันพุ่งมาแล้ว! แตะจอครึ่งขวา ฟันคลื่นตรงหน้าเลยค่ะ": "Here it comes! Tap the right half and slash the wake!", "มันตามเรามาใต้เมฆ! ขึ้นเกาะก็ปลอดภัย หรือรอฟันมันค่ะ": "It's following us under the clouds! Get on an island, or wait and slash it.", "เห็นรอยคลื่นในเมฆไหมคะ มันล่าเราเฉพาะตอนบินข้ามที่โล่งค่ะ": "See that wake in the clouds? It only hunts us over open sky.", "เรดแมชชีนซ่อมตัวแล้ว": "Red Machine rebuilt itself", "ชิ้นที่ตัดรอบก่อนกลับมาเป็นอาวุธใหม่ แตะเพื่อเปลี่ยน": "Parts you cut last time return as new weapons. Tap to change.", "ชิ้นเดิม": "Same part", "แตะเพื่อใส่อาวุธใหม่": "Tap to fit a new weapon", "สู้ตัวเดิม!": "Fight the original!", "ปืนบ่าซ้าย": "Left cannon", "ปืนบ่าขวา": "Right cannon", "แขนซ้าย": "Left arm", "แขนขวา": "Right arm", "ปืนลำแสง": "Beam gun", "เครื่องยิงเลื่อย": "Saw launcher", "สว่าน": "Drill", "เลื่อย": "Saw", "รั้วแสง": "Beam fence", "กวาดเป็นรั้วแสง ฟันให้ขาด": "Sweeps a beam fence. Slash through it.", "มุดพื้นตามเรา ล่อไปโผล่ใต้ตัวมัน": "Digs after you. Lure it under the boss.", "ฟันเลื่อยส่งกลับไปตัดมัน": "Slash the saw back into the boss.", "รั้วลำแสง!": "Beam fence!", "เลื่อยเด้ง!": "Bouncing saw!", "สว่านมุดพื้น!": "Burrowing drill!", "ฟันตอนเส้นมาถึงตัว = ตัดขาด": "Slash as the line reaches you = cut it", "ฟันเลื่อย = ส่งกลับไปตัดบอส": "Slash the saw = send it back at the boss", "มันตามเรา ล่อไปโผล่ใต้ตัวบอส!": "It follows you. Lure it under the boss!", "ใต้ตัวบอสแล้ว!": "Under the boss!", "เจาะโดนตัวเอง!": "Drilled itself!", "เลื่อยตัดตัวเอง!": "Sawed itself!", "ตัดขาด": "Cut!"});
+/* 25 Dec 2026: rival duel could not load */
+Object.assign(window.I18N.en,{"เน็ตสะดุด!": "BAD SIGNAL!", "โหลดฉากดวลไม่ได้ รอบนี้เข้าไฟต์เลย": "Duel failed to load: straight to the fight this time", "เข้าหาคู่ปรับอีกครั้งเพื่อดวล": "Go to your rival again to duel"});
