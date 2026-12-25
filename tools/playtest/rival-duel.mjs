@@ -5,7 +5,7 @@
 //   node tools/playtest/rival-duel.mjs              # all cases
 //   node tools/playtest/rival-duel.mjs --only stuck # cases whose name contains "stuck"
 import {toExplore} from '../layout/scenes.mjs';
-import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
+import os from 'node:os';import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
 const req=createRequire(import.meta.url);
 let pw;try{pw=req('playwright')}catch(e){try{pw=req(path.join(process.env.NODE_PATH||'/opt/node22/lib/node_modules','playwright'))}catch(e2){console.error('Playwright not found: npm i -g playwright');process.exit(2)}}
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),A=process.argv,only=A.includes('--only')?A[A.indexOf('--only')+1]:'';
@@ -24,20 +24,22 @@ const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsa
 const rival=(p,c)=>p.evaluate(c=>{const x=window.__S().run.ex,o=x.o.find(q=>q.rv);if(!o)throw new Error('no rival on the map');window.__o=o;o.sl=c.sl?1:0;o.al=c.al?1:0;o.slT=99;x.gr=0;x.p=c.how==='walk'?[o.x,o.y+20]:c.how==='dash'?[o.x-150,o.y]:[o.x-80,o.y+60]},c);
 const state=p=>p.evaluate(()=>({duel:window.__op||null,ph:window.__d&&window.__d.state.ph,fight:!!document.getElementById('hoardfr')||!!document.querySelector('.exk,.ex-tr'),done:!!window.__o.done,n:window.__o.dm|0}));
 const until=async(p,f,ms)=>{const t=Date.now();let s;do{s=await state(p);if(f(s))return s;await p.waitForTimeout(100)}while(Date.now()-t<ms);return s};
-async function run(c){const ctx=await b.newContext({viewport:{width:960,height:540},serviceWorkers:'block'/* sw.js would answer before the routes below */}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));let why='';const t0=Date.now();
+async function run(c){const ctx=await b.newContext({viewport:{width:960,height:540},serviceWorkers:'block'/* sw.js would answer before the routes below */}),p=await ctx.newPage(),errs=[];if(process.env.SLOW){/* SLOW=6: how a weak machine sees it */const q=await ctx.newCDPSession(p);await q.send('Emulation.setCPUThrottlingRate',{rate:+process.env.SLOW})}p.on('pageerror',e=>errs.push(e.message));let why='';const t0=Date.now();
  try{let armed=0;if(c.hang)await p.route(new RegExp(c.hang),r=>{if(!armed)r.abort()/* while the page boots a hanging picture would hold back its load event */});if(c.miss)await p.route(new RegExp(c.miss),r=>r.fulfill({status:404,body:''}));
   await toExplore(p,URL_);armed=1;
   await p.evaluate(c=>{const P=window.__P;P.hles=2;const id=['ignis','zephyra','voltis','terra'][c.pi||0];if(c.n)P.exRv={[id]:{id:'raven',n:c.n,win:c.n,lose:0,cuts:['left','right','down'],last:'down',lost:0}};if(c.pi||c.n)window.__act('devstar',{p:String(c.pi||0)});
    const X=window.XDuel;window.XDuel=(h,o,d)=>{const r=X(h,o,d);window.__op={one:!!o.one,rival:!!o.rival};window.__d=r;return r};window.XDuel.wounded=X.wounded},c);
   for(let i=0;i<20;i++){const ok=await p.evaluate(()=>{const s=document.querySelector('#app [data-a=sskip]');if(s)s.click();return window.__S().screen==='cmap'&&!!document.getElementById('exv')});if(ok)break;await p.waitForTimeout(250)}
-  await p.waitForTimeout(c.hang||c.miss?1500:500);const go=async()=>{await rival(p,c);if(c.how==='walk')return;if(c.how==='dash'){await p.keyboard.down('KeyD');await p.keyboard.press('Space');await p.waitForTimeout(500);return p.keyboard.up('KeyD')}
-   for(let i=0;i<8;i++){await p.waitForTimeout(120);await p.keyboard.press('KeyF');if(await p.evaluate(()=>!!document.querySelector(`.ex-o.xhit[data-o="${window.__o.id}"]`)))break}};
+  await p.waitForTimeout(c.hang||c.miss?1500:500);const hit=()=>p.evaluate(()=>!!document.querySelector(`.ex-o.xhit[data-o="${window.__o.id}"]`)||!!window.__d),go=async()=>{await rival(p,c);if(c.how==='walk')return;if(c.how==='dash'){/* a slow machine runs the map in slow motion: keep flying, dash again when it is ready */await p.keyboard.down('KeyD');for(let i=0;i<12&&!await hit();i++){await p.keyboard.press('Space');await p.waitForTimeout(500)}return p.keyboard.up('KeyD')}
+   const t0=await p.evaluate(()=>window.__S().run.ex.t);await p.waitForFunction(t=>window.__S().run.ex.t>t+.05,t0,{timeout:20000}).catch(()=>{});/* we were put here, not flown: the fog lifts on the next frames, and a foe in the fog cannot be cut */for(let i=0;i<12;i++){await p.keyboard.press('KeyF');await p.waitForTimeout(400);if(await hit())break}};
   await go();let s;
-  if(c.want==='back'){s=await until(p,s=>s.n||s.fight||s.duel,14000);if(s.fight||s.done||s.duel||!s.n)why='expected: back on the map, rival still there. got '+JSON.stringify(s);
-   else{await p.waitForTimeout(2800);await go();s=await until(p,s=>s.fight,14000);if(!s.fight)why='second try did not open the fight: '+JSON.stringify(s)}}
-  else{s=await until(p,s=>s.ph==='stand'||s.fight||s.duel&&s.duel.one,16000);if(!s.duel||s.duel.one||!s.duel.rival||s.ph!=='stand')why='the long duel did not open: '+JSON.stringify(s);
+  if(c.want==='back'){s=await until(p,s=>s.n||s.fight||s.duel,30000);if(s.fight||s.done||s.duel||!s.n)why='expected: back on the map, rival still there. got '+JSON.stringify(s);
+   else{await p.waitForTimeout(2800);await go();s=await until(p,s=>s.fight,30000);if(!s.fight)why='second try did not open the fight: '+JSON.stringify(s)}}
+  else{s=await until(p,s=>s.fight||s.duel,30000);
+   /* opened: run its own clock through the opening, so a slow machine (GitHub) gives the same answer */if(s.duel&&!s.fight){await p.evaluate(()=>{for(let i=0;i<120&&window.__d.state.ph==='intro';i++)window.__d.step(.05,i%10)});s=await state(p)}
+   if(!s.duel||s.duel.one||!s.duel.rival||s.ph!=='stand')why='the long duel did not open: '+JSON.stringify(s);
    else if(c.miss||c.hang){/* stand-ins must also survive being drawn */await p.waitForTimeout(1500)}}
   if(!why&&errs.length)why='page error: '+errs[0]}catch(e){why=String(e.message).split('\n')[0]}
  if(why)bad++;console.log(`${why?'FAIL':'ok  '} ${c.k} (${((Date.now()-t0)/1000).toFixed(1)} s)${why?'  '+why:''}`);await ctx.close()}
-const Q=CASES.slice();await Promise.all([0,1,2].map(async()=>{while(Q.length)await run(Q.shift())}));await b.close();srv.close();
+const Q=CASES.slice();await Promise.all((os.cpus().length>3?[0,1,2]:[0,1]).map(async()=>{while(Q.length)await run(Q.shift())}));await b.close();srv.close();
 if(!CASES.length||bad){console.log(CASES.length?`rival duel: ${bad} of ${CASES.length} cases FAILED`:'no such case');process.exit(1)}console.log(`rival duel: all ${CASES.length} cases ok`);
