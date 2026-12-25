@@ -76,12 +76,27 @@
 .bb-sheet.n3{--n:3}.bb-sheet.n2{--n:2}
 .bridge[data-open=team] .bb-sheet[data-k=team],.bridge[data-open=ship] .bb-sheet[data-k=ship],.bridge[data-open=log] .bb-sheet[data-k=log]{visibility:visible;opacity:1;transform:none;transition-delay:0s}
 .bb-tail{position:absolute;left:calc(45*var(--k));bottom:calc(-16*var(--k));width:calc(26*var(--k));height:calc(26*var(--k));background:#1c1238;border:calc(4*var(--k)) solid var(--ink);border-left:0;border-top:0;transform:rotate(45deg)}
-.bridge.bb .bb-s{position:relative;border:calc(3.5*var(--k)) solid var(--ink);border-radius:calc(14*var(--k));color:#141022;background:linear-gradient(170deg,var(--a),var(--b));box-shadow:calc(4*var(--k)) calc(4*var(--k)) 0 #0f0a20;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 130ms cubic-bezier(.34,1.56,.64,1)}
+.bridge.bb .bb-s{position:relative;isolation:isolate;border:calc(3.5*var(--k)) solid var(--ink);border-radius:calc(14*var(--k));color:#141022;background:linear-gradient(170deg,var(--a),var(--b));box-shadow:calc(4*var(--k)) calc(4*var(--k)) 0 #0f0a20;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 130ms cubic-bezier(.34,1.56,.64,1)}
 .bb-s .bb-i{width:calc(48*var(--k));height:calc(48*var(--k));margin-bottom:calc(5*var(--k))}
 .bb-s>b{font-weight:800;font-size:calc(17*var(--k));line-height:1.2;white-space:nowrap}
 .bb-s small{font-weight:600;font-size:calc(12.5*var(--k));line-height:1.35;color:#3d3558;white-space:nowrap}
 .bb-s .bb-bd{right:calc(-7*var(--k));top:calc(-9*var(--k))}
 
+/* rainbow (TUM 25 Dec: bring it back, easy to see): the menu under the mouse / finger gets the turning rainbow inside + a soft one around it.
+   The open menu keeps it too, unless another menu is pointed at, so there is one rainbow at a time. Only transform moves (a turning disc in a rounded window). */
+.bb-rn{position:absolute;inset:0;z-index:-1;border-radius:calc(11*var(--k));overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 130ms,visibility 0s 130ms}
+.bb-rn.g{inset:calc(-15*var(--k));z-index:-2;border-radius:calc(26*var(--k));filter:blur(calc(10*var(--k)))}
+.bb-rn::before{content:'';position:absolute;inset:-100%;background:conic-gradient(#7ff6ff,#b975ff,#ffae2b,#2cf5ac,#7ff6ff)}
+.bb-rn:not(.g){box-shadow:0 0 0 calc(3.5*var(--k)) var(--ink)}/* the ink frame stays whole on top of the glow */
+.bb-rn:not(.g)::after{content:'';position:absolute;inset:0;background:rgba(14,20,50,.28)}
+@keyframes bbturn{to{transform:rotate(1turn)}}
+.bridge.bb :is(.bb-m,.bb-s):not(.lk):is(:hover,:focus-visible,:active)>.bb-rn,.bridge.bb:not(:has(:is(.bb-m:not(.on),.bb-s):not(.lk):is(:hover,:focus-visible,:active))) .bb-m.on>.bb-rn{opacity:1;visibility:visible;transition-delay:0s}
+.bridge.bb :is(.bb-m,.bb-s):not(.lk):is(:hover,:focus-visible,:active)>.bb-rn::before,.bridge.bb:not(:has(:is(.bb-m:not(.on),.bb-s):not(.lk):is(:hover,:focus-visible,:active))) .bb-m.on>.bb-rn::before{animation:bbturn 2.4s linear infinite}
+.bridge.bb :is(.bb-m,.bb-s):not(.lk):is(:hover,:focus-visible,:active){color:#fff;text-shadow:0 2px 0 #0b0716,0 0 8px rgba(11,7,22,.8)}.bb-m.on{text-shadow:0 2px 0 #0b0716,0 0 8px rgba(11,7,22,.8)}
+.bridge.bb .bb-s:not(.lk):is(:hover,:focus-visible,:active) small{color:#fff;text-shadow:0 1px 0 #0b0716,0 0 5px #0b0716,0 0 5px #0b0716}
+.bridge.bb :is(.bb-m,.bb-s):focus-visible:not(.on){outline:none}
+.bridge.bb :is(.bb-m,.bb-s) .bb-i{transition:transform 130ms cubic-bezier(.34,1.56,.64,1)}
+.bridge.bb :is(.bb-m,.bb-s):not(.lk):is(:hover,:focus-visible) .bb-i{transform:scale(1.12) rotate(-6deg)}
 @media (hover:hover){.bridge.bb :is(.bb-m:not(.on),.bb-s,.bb-go,.bb-rb,.bb-resume):hover{transform:translateY(calc(-3*var(--k)))}}
 .bridge.bb :is(.bb-m,.bb-s,.bb-go,.bb-rb,.bb-resume):active{transform:translateY(calc(2*var(--k))) scale(.97)}
 
@@ -118,5 +133,6 @@
  .bb-nova{left:calc(16*var(--k) + var(--sal));bottom:calc(112*var(--k) + var(--sab)*.6)}
  .bb-sheet{left:calc(16*var(--k) + var(--sal) + var(--i)*112.5*var(--k));bottom:calc(112*var(--k) + var(--sab)*.6);height:calc(142*var(--k));width:calc(var(--n)*138*var(--k));padding:calc(12*var(--k)) calc(15*var(--k)) calc(15*var(--k)) calc(12*var(--k))}
 }
-@media (prefers-reduced-motion:reduce){.bb-sheet,.bridge.bb button{transition:none}.bb-go.first::after,.bb-say.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.bb-sheet,.bridge.bb button{transition:none}.bb-go.first::after,.bb-say.in,.bridge.bb .bb-rn::before{animation:none!important}}
 html.low .bb-go.first::after{animation:none;opacity:.6}
+html.low .bridge.bb .bb-rn::before{animation:none!important}

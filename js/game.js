@@ -3605,6 +3605,7 @@ const BB_TILE={deck:['#ecebff','#bfc2f7'],gun:['#d9fbff','#98dcef'],shop:['#dcff
 const bbSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const bbIco=k=>`<span class="bb-i" style="background:${BB_IC[k][0]}">${BB_IC[k][1]}</span>`;
 const BB_LOCK='<i class="bb-lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></i>';
+const BB_RN='<i class="bb-rn g" aria-hidden="true"></i><i class="bb-rn" aria-hidden="true"></i>';// the turning rainbow of a pointed / open menu (css/bridge-b.css)
 function bbOpen(k){const r=document.querySelector('#app .bridge');if(!r)return;const on=k&&r.dataset.open!==k?k:'';r.dataset.open=on;r.querySelectorAll('.bb-m').forEach(b=>{const o=b.dataset.k===on;b.classList.toggle('on',o);if(b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded',o)});r.querySelectorAll('.bb-sheet').forEach(s=>s.inert=s.dataset.k!==on);
  if(on)brSayHide()}
 if(typeof document!=='undefined'&&document.addEventListener){const op=()=>S.screen==='home'&&document.querySelector('#app .bridge[data-open]:not([data-open=""])');
@@ -3627,8 +3628,8 @@ function bridge(){const C=P.camp,rift=C.clear.length>0;
  <section class="bb-hp" data-box><b class="n">NO.37</b>${capHp()}</section>
  ${run?`<button class="bb-resume" data-a="resume"><b>${TX('เล่นต่อรัน')}</b><span>${E(autoLabel(run))}</span></button>`:''}
  <button class="bb-go${nc?'':' first'}" data-a="planet" data-p="${ni}"><img src="art/menu/planet${ni}.webp" alt=""><span><small>${E(TX(pl.n))}</small><b>${TX('ออกเดินทาง!')}</b></span><i>${bbSvg('<path d="M9 5l8 7-8 7" stroke-width="4"/>')}</i></button>
- ${M.map(([k,,l,,sub],i)=>sub?`<div class="bb-sheet n${sub.length}" data-k="${k}" style="--i:${i}" role="group" aria-label="${l}" inert><i class="bb-tail" aria-hidden="true"></i>${sub.map(([a,t,d,bd])=>{const lk=lkOf(a);return`<button class="bb-s${lk?' lk':''}" data-a="${lk?'locked':a}" data-k="${a}" style="--a:${BB_TILE[a][0]};--b:${BB_TILE[a][1]}">${bbIco(a)}<b>${t}</b><small>${d}</small>${lk?BB_LOCK:bd?`<span class="bb-bd" data-spill-ok>${bd}</span>`:''}</button>`}).join('')}</div>`:'').join('')}
- <nav class="bb-dock">${M.map(([k,ic,l,bd,sub])=>{const lk=!sub&&lkOf(k);return`<button class="bb-m${lk?' lk':''}" data-a="${sub?'bbm':lk?'locked':k}" data-k="${k}"${sub?' aria-expanded="false"':''}>${bbIco(ic)}<b>${l}</b>${lk?BB_LOCK:bd}</button>`}).join('')}</nav>
+ ${M.map(([k,,l,,sub],i)=>sub?`<div class="bb-sheet n${sub.length}" data-k="${k}" style="--i:${i}" role="group" aria-label="${l}" inert><i class="bb-tail" aria-hidden="true"></i>${sub.map(([a,t,d,bd])=>{const lk=lkOf(a);return`<button class="bb-s${lk?' lk':''}" data-a="${lk?'locked':a}" data-k="${a}" style="--a:${BB_TILE[a][0]};--b:${BB_TILE[a][1]}">${BB_RN}${bbIco(a)}<b>${t}</b><small>${d}</small>${lk?BB_LOCK:bd?`<span class="bb-bd" data-spill-ok>${bd}</span>`:''}</button>`}).join('')}</div>`:'').join('')}
+ <nav class="bb-dock">${M.map(([k,ic,l,bd,sub])=>{const lk=!sub&&lkOf(k);return`<button class="bb-m${lk?' lk':''}" data-a="${sub?'bbm':lk?'locked':k}" data-k="${k}"${sub?' aria-expanded="false"':''}>${BB_RN}${bbIco(ic)}<b>${l}</b>${lk?BB_LOCK:bd}</button>`}).join('')}</nav>
  </div>`}
 // Echo + star thread look (?echo=1, kept per tab; the fight reads the same switch): HP as green stars on the No.37 card
 function echoOn(){try{const q=new URLSearchParams(location.search).get('echo');if(q!=null)sessionStorage.setItem('echo',q);return sessionStorage.getItem('echo')!=='0'}catch(e){return true}}
