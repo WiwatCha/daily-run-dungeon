@@ -51,11 +51,15 @@ function exSlash(){const run=S.run;if(!run||!exOn(run)||EXBUSY||JF||S.paused)ret
  let best=null;for(const o of x.o){if(o.done||!['fight','elite','gate'].includes(o.t)||!exSeen(x,o)||o.rm&&!(o.up>=1))continue;const d=exDist(o,x);if(d<EX_REACH&&(!best||d<best.d))best={o,d}}
  if(best)EXST.ang=Math.atan2(best.o.x-x.p[0],-(best.o.y-x.p[1]));const me=document.getElementById('exme');if(me)me.style.setProperty('--a',(EXST.ang||0)+'rad');
  exSlashAnim();try{EXSF.swing()}catch(e){}if(best)exStrike(best.o)}
+/* flat maps: cut mark + sparks on the foe that is hit (the 3D maps draw their own: mkHit in tools/three/ex3d-slash.js). k 1 = cut, 2 = blocked: short scratch, more sparks */
+let EXCUTS=1;function exCutMark(el,k){if(typeof EX3!=='undefined'&&EX3.on)return;EXCUTS=-EXCUTS;const r=(EXST.ang||0)+EXCUTS*(k===2?.55:.42);let h='';
+ for(let i=0;i<(k===2?12:9);i++){const u=k===2?0:(i/8-.5)*110,s=40+Math.random()*110;h+=`<b style="--u:${u.toFixed(0)}px;--x:${(u+(k===2?(Math.random()-.4)*220:-s)).toFixed(0)}px;--y:${((Math.random()-.5)*130).toFixed(0)}px;--t:${(.24+Math.random()*.2).toFixed(2)}s"></b>`}
+ /* beside the foe, not inside it: it has to lie over No.37's own crescent */el.insertAdjacentHTML('afterend',`<span class="xcut k${k}" style="left:${el.style.left};top:${el.style.top};rotate:${r.toFixed(2)}rad"><i></i><u></u>${h}</span>`);const c=el.nextElementSibling;setTimeout(()=>c.remove(),700)}
 /* a slash (or a dash) reached foe o */
 function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;if(o.rm){x.cut='';return exEnter(o)}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
- const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.classList.add('xhit')}
+ const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.dataset.hk=o.sl&&!o.al&&!o.rv?1:2;el.classList.add('xhit');exCutMark(el,+el.dataset.hk)}
  if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
-  x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},160);return}
+  x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},280/* was 160: the ink scene covered the foe before the cut on it could be seen (TUM 25 Dec) */);return}
  try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
  const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),o.rv?1100:650/* one cut: short all the way */)}
 /* ---- sword duel overlay ---- */

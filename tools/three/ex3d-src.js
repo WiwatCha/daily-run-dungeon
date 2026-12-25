@@ -14,7 +14,7 @@ import {RepeatWrapping,Vector4,WebGLRenderer,Scene,PerspectiveCamera,Mesh,Group,
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {windWorld,WIND_LOOK} from './ex3d-wind.js';
 import {forgeFx} from './ex3d-forge.js';
-import {mkSlash} from './ex3d-slash.js';
+import {mkSlash,mkHit} from './ex3d-slash.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -341,7 +341,7 @@ export function mount(host,O){
  const hero={g:new Group(),src:''};{const m=new Mesh(new PlaneGeometry(215,215),actorMat(.35));m.castShadow=true;hero.m=m;S.add(m);m.rotation.x=-Math.PI/2;
   const cr=new Mesh(new PlaneGeometry(270,270),new MeshBasicMaterial({map:cresT,transparent:true,depthWrite:false,blending:AdditiveBlending,opacity:0}));cr.rotation.x=-Math.PI/2;cr.position.y=-4;hero.cr=cr;hero.g.add(cr);
   hero.blob=blob(120);S.add(hero.g);
-  /* TUM 24 Dec: the cut is a real 3D surface now (ex3d-slash.js); ?sl3=0 = the flat gold crescent above */hero.cut=O.slash3===0?null:mkSlash(S,{low,phone});
+  /* TUM 24 Dec: the cut is a real 3D surface now (ex3d-slash.js); ?sl3=0 = the flat gold crescent above */hero.cut=O.slash3===0?null:mkSlash(S,{low,phone});/* cut mark + sparks on the foe */hero.hx=hero.cut&&mkHit(S,{low,phone});
    /* TUM 22 Dec: jetpack plumes like the 2D map (.ex-me .jet): two gradient flames from the nozzles (fl0 216,263 / 276,267 of 512),
       children of the hero plane so they lean with him; longer when flying, longest on a dash; additive, no shadow */
    const jetT=canvasTex(64,256,(g,w,h)=>{/* soft tapered plume: per-row horizontal falloff, white-hot root -> cyan -> blue -> violet tail */
@@ -625,7 +625,7 @@ export function mount(host,O){
      const sp=180+z.sn*320+Math.random()*120;p.m.position.copy(swV);p.vx=-z.vx/vl*sp*(.3+.7*z.sn)+(Math.random()-.5)*60;p.vz=(-z.vy/vl*sp*(.3+.7*z.sn))+(z.sn<.2?60:0)+(Math.random()-.5)*60;p.vy=-30-Math.random()*40;p.l=0;p.mx=.22+Math.random()*.24+z.sn*.12;p.m.visible=true}
     for(const p of hero.pt){if(p.l>=p.mx){p.m.visible=false;continue}p.l+=dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;const k=1-p.l/p.mx;p.m.material.opacity=.8*k;p.m.scale.set(4+3*k,14+18*z.sn*k,1)}}
    hero.blob.position.set(wx(H.x),hy+1.5,wz(H.y));hero.blob.scale.setScalar(1-.15*Math.sin(T*3.1));
-  hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);{const b=H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3);if(hero.cut)hero.cut.tick(dt,H.slash||0,hero.g.position,H.ang||0,CAM.as);heroLight.intensity=low?0:(hero.cut?hero.cut.light(heroLight,b):b)*LI}
+  hero.m.updateMatrixWorld();swV.set(55,40,30);hero.m.localToWorld(swV);heroLight.position.copy(swV);{const b=H.slash>0?110+330*H.slash:H.dash?150:110+10*Math.sin(T*5.3);if(hero.cut){const n=performance.now();hero.rt=Math.min(.05,(n-(hero.rn||n))/1000);hero.rn=n;/* real time: the map clock (dt) stands still from the moment a hit lands */hero.cut.tick(hero.rt,H.slash||0,hero.g.position,H.ang||0,CAM.as)}heroLight.intensity=low?0:(hero.cut?hero.cut.light(heroLight,b):b)*LI}
    swV.set(-4,-70,10);hero.m.localToWorld(swV);jetLight.position.copy(swV);jetLight.intensity=low?0:(H.dash?330:H.mv?240:170)*(.92+.08*Math.sin(T*70))*LI;
   hero.cr.visible=!hero.cut;hero.cr.material.opacity=H.slash>0?Math.min(1,H.slash*3):0;hero.cr.scale.setScalar(.8+.4*(1-H.slash));hero.cr.position.z=-70;
   hero.you.visible=!!H.you;hero.you.scale.set(hero.youA*30*CAM.ui,30*CAM.ui,1);hero.you.position.set(wx(H.x),alt+(phone?118*CAM.as+15*CAM.ui:100)+Math.sin(T*6)*5,wz(H.y)+(phone?-30:20));/* clear of her head */
@@ -635,7 +635,8 @@ export function mount(host,O){
    if(STV&&a.m&&(hlgData||WW))castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
     const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
-    a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy+(o.lift||0),wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
+    if(hero.hx){if(o.hit>0&&!a.ht)hero.hx.hit(a,o.hit,H.ang||0,CAM.yaw,hero.cut.wait);a.ht=o.hit>0;const f=hero.hx.flash(a),q=hero.hx.push(a)*(o.hit>1?7:13);a.m.material.emissive.setRGB(f*.10,f*.26,f*.46);a.m.position.x+=hero.hx.dir.x*q;a.m.position.y+=hero.hx.dir.y*q}
+    else a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy+(o.lift||0),wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
     if(a.bd){const k=o.al?'alert':o.sl&&o.ic?'sk'+o.ic:o.seal?'lock':'';a.bd.visible=!!k&&vis;if(k&&a.bk!==k){a.bk=k;a.bd.material.map=k==='alert'?icon('alert'):k==='lock'?icon('lock'):skTex(o.ic);a.bd.material.needsUpdate=true}
      a.bd.scale.set(52*CAM.ui,52*CAM.ui,1);a.bd.position.set(0,hh+4+26*CAM.ui+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
     }
@@ -647,7 +648,7 @@ export function mount(host,O){
    if(o.t==='core'&&a.mdl){a.mdl.visible=vis;const k=o.done?.45:1+.05*Math.sin(T*3);a.mdl.scale.set(k,o.done?.5:k,k);a.mdl.userData.pl.material.opacity=o.done?0:.75+.25*Math.sin(T*3)}
    if(o.t==='boss'){if(a.face!==o.img){a.face=o.img;a.ic.material.map=faceTex(o.img);a.ic.material.needsUpdate=true}a.g.position.set(wx(o.x),gy+(!WW&&st.objs.some(q=>q.rm)?330:150)+Math.sin(T*1.6)*6,wz(o.y));a.lk.visible=!!o.lock;/* the giant stands in front of the gate: no badge over it */a.g.visible=vis&&(!!WW||!st.objs.some(q=>q.rm&&!q.done))}}
   if(WW){hero.blob.visible=WW.land(H.x,H.y);for(const id in act){const a=act[id];if(a.blob&&a.blob.visible&&!WW.land(a.o.x,a.o.y))a.blob.visible=false}}/* no shadow lies on open sky */
-  for(const id in act)if(!seenIds[id])act[id].g.visible=false;
+  for(const id in act)if(!seenIds[id])act[id].g.visible=false;if(hero.hx)hero.hx.tick(hero.rt,CAM.as);
   /* walls */walls.forEach((w,i)=>{const open=st.walls&&st.walls[i]&&st.walls[i].open;w.op+=((open?1:0)-w.op)*Math.min(1,dt*1.5);w.m.material.uniforms.uOpen.value=w.op;w.m.visible=w.op<.98;
    if(!WW)w.m.position.y=hAt(H.x,w.wy)*.3+70;
    const lab=st.walls&&st.walls[i]&&st.walls[i].label||'';if(lab!==w.key){w.key=lab;if(lab){const t=labelTex(lab,TH?TH.lab:['#5a1420','#2a0a10']);w.l.material.map=t;w.l.material.needsUpdate=true;{const k=phone?.028:.021;w.l.scale.set(t.userData.a*k,k,1)}}}
