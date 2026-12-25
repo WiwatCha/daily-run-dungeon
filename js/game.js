@@ -3064,7 +3064,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */
  if(EX3.meter&&dt>0&&EX3.meter(dt)){EX3.slow=1;ex3Off(v);try{bigText(TX('สลับเป็นแผนที่ 2D'),'gold',TX('เครื่องนี้เล่น 3D ไม่ลื่น'))}catch(e){}}}
 /* pops (O₂ +5, "หลบได้!" ...) are drawn inside the hidden 2D world: in 3D, put them on the overlay at the projected spot */
-{const _p=exPop;exPop=function(wd,x,y,t,c){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+80);
+{const _p=exPop;exPop=function(wd,x,y,t,c,up/* height over the ground; default 80 */){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+(up||80));
  const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${q[0]}px;top:${q[1]}px;color:${c}`;d.textContent=t;EX3.ov.appendChild(d);setTimeout(()=>d.remove(),1100)}}
 /* ===== Explore: slacking foes, map slash, sword duel (TUM 19 Dec 2026, playable prototype https://claude.ai/artifact/KkNesih5N41rMrteNxRqLV) =====
    - Plain foes on the map (fight / gate) take turns slacking off, each with its own random habit: sleep, slurp noodles or play with a rubber duck.
@@ -3126,9 +3126,9 @@ let EXCUTS=1;function exCutMark(el,k){if(typeof EX3!=='undefined'&&EX3.on)return
 /* a slash (or a dash) reached foe o */
 function exStrike(o){const run=S.run,x=run.ex,wd=document.getElementById('exw');if(EXBUSY)return;if(o.rm){x.cut='';return exEnter(o)}EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;
  const el=wd&&wd.querySelector(`.ex-o[data-o="${o.id}"]`);if(el){el.classList.remove('xhit');void el.offsetWidth;el.dataset.hk=o.sl&&!o.al&&!o.rv?1:2;el.classList.add('xhit');exCutMark(el,+el.dataset.hk)}
- if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466');
+ if(o.sl&&!o.al&&!o.rv){try{smp('swordhit',.9,1)||tone(1600,.2,'square',.06,600)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เฮ้ย!?'),'#ffd466',215);
   x.fs=1;x.cut='fs';setTimeout(()=>{EXBUSY=0;exEnter(o)},280/* was 160: the ink scene covered the foe before the cut on it could be seen (TUM 25 Dec) */);return}
- try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff');
+ try{smp('sparry',.8,1)||tone(1800,.25,'square',.06,900);smp('alert',.85,1)}catch(e){}if(wd)exPop(wd,o.x,o.y-110,TX('เคร้ง! ดวลดาบ!'),'#bff6ff',215);
  const ld=exDuelLoad(o);setTimeout(()=>exDuel(o,ld,run.hp<=1,win=>{if(win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}),o.rv?1100:650/* one cut: short all the way */)}
 /* ---- sword duel overlay ---- */
 /* habit of each foe in the duel: feint = fakes first, lock = blade lock, volley = 3 shots. flip = the art looks right; noLunge = the lunge art is a big close-up, keep the angry pose.

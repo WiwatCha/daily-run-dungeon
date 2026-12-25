@@ -85,5 +85,5 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  /* frame-rate guard (same rule as the 3D flight): too slow = 2D map now and on this device */
  if(EX3.meter&&dt>0&&EX3.meter(dt)){EX3.slow=1;ex3Off(v);try{bigText(TX('สลับเป็นแผนที่ 2D'),'gold',TX('เครื่องนี้เล่น 3D ไม่ลื่น'))}catch(e){}}}
 /* pops (O₂ +5, "หลบได้!" ...) are drawn inside the hidden 2D world: in 3D, put them on the overlay at the projected spot */
-{const _p=exPop;exPop=function(wd,x,y,t,c){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+80);
+{const _p=exPop;exPop=function(wd,x,y,t,c,up/* height over the ground; default 80 */){if(!EX3.on||!EX3.sc||!EX3.ov)return _p(wd,x,y,t,c);const q=EX3.sc.project(x,y+60,EX3.sc.hAt(x,y+60)+(up||80));
  const d=document.createElement('b');d.className='ex-pop';d.style.cssText=`left:${q[0]}px;top:${q[1]}px;color:${c}`;d.textContent=t;EX3.ov.appendChild(d);setTimeout(()=>d.remove(),1100)}}
