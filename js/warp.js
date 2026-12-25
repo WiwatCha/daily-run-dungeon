@@ -302,10 +302,10 @@ function play(o,done){if(A)return;o=o||{};o.from=o.from||{n:'Ignis',en:'IGNIS',i
   if(k==='Escape'||k==='KeyP'){e.preventDefault();if(!e.repeat){if(s.pz)pauseOff();else pauseOn()}return}
   if(s.pz){if(k==='Enter'&&!e.repeat){e.preventDefault();pauseOff()}else if(k==='Space')e.preventDefault();return}
   s.keys[k]=true;
-  if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
+  if(k==='Space'||k==='Enter'){e.preventDefault();if(e.repeat)return;if(s.cine){s.cine();return}if(s.tl&&s.tl.next())return;if(s.state==='idle')start();else if(s.state==='playing'&&k==='Space')pulse();else if(s.state==='done')land()}
  },true);
  on(window,'keyup',e=>{e.stopPropagation();s.keys[e.code]=false},true);
- on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(!(s.rsm>0))s.tl.ptr('down',e,e.clientX,e.clientY);return}if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
+ on(cv,'pointerdown',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.next()){s.tl.mouse=e.pointerType==='touch'?0:1;return}if(s.tl&&s.tl.view){if(!(s.rsm>0))s.tl.ptr('down',e,e.clientX,e.clientY);return}if(e.pointerType==='touch'){if(s.touch&&s.touch.id!==e.pointerId){pulse();return}/* 2nd finger = PULSE */
    s.touch={id:e.pointerId,x:e.clientX,y:e.clientY,sx:s.ship.x,sy:s.ship.y}}else{s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
  on(cv,'pointermove',e=>{if(s.state!=='playing'||s.pz)return;if(s.tl&&s.tl.view){if(s.rsm>0)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];if(l.length>1)for(const q of l)s.tl.ptr('move',e,q.clientX,q.clientY);else s.tl.ptr('move',e,e.clientX,e.clientY);return}if(e.pointerType==='touch'){s.kbd=0;const t=s.touch;if(!t||t.id!==e.pointerId)return;s.ship.tx=t.sx+(e.clientX-t.x);s.ship.ty=t.sy+(e.clientY-t.y)}
   else{s.kbd=0;s.ship.tx=e.clientX;s.ship.ty=e.clientY}});
@@ -391,7 +391,7 @@ function mines(){const s=A,W=s.W,gap=Math.min(W*.62,Math.max(170,W*.42+Math.rand
  const mk=x=>s.E.add({k:'mine',id:++s.eid,x,y,vx:0,vy:ION.vy,r,hp:ION.hp,rot:Math.random()*6,vr:.8,ai:Math.floor(Math.random()*6),hf:0});
  const a=mk(cx-gap/2),b=mk(cx+gap/2);s.LK.add({a,b,ai:a.id,bi:b.id,warn:ION.warn,on:0});
  if(!s.nt.ion){s.nt.ion=1;nova('worried','ทุ่น EMP! เส้นกะพริบคือสายฟ้ากำลังจะติด ยิงทุ่นลูกไหนก็ได้ให้แตก!')}}
-function pulse(){const s=A;if(!s||s.state!=='playing'||s.pz||s.rsm>0||s.pulse<100||(s.tl&&(s.tl.view||s.tl.dark>0)))return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
+function pulse(){const s=A;if(!s||s.state!=='playing'||s.pz||s.rsm>0||s.pulse<100||(s.tl&&(s.tl.view||s.tl.dark>0||s.tl.ph==='story')))return;s.pulse=0;s.flash=.65;s.shake=26;ultSfx();
  burst(s.ship.x,s.ship.y,'#38f2ff',36,420);burst(s.ship.x,s.ship.y,'#ffd466',24,340);pop(s.ship.x,s.ship.y-64,'✦ NOVA PULSE!','#38f2ff',38);(s.JW=s.JW||[]).push({x:s.ship.x,y:s.ship.y,t:0,T:1.1,a0:Math.random()*6.28,bolts:Array.from({length:12},(_,i)=>i/12*6.283+Math.random()*.3)});s.stop=.08;s.zp=1;s.zx=s.ship.x;s.zy=s.ship.y;if(!s.low)s.inv=performance.now()+80;
  for(const b of s.EB.a)coin(b.x,b.y,0,-60,true);s.EB.clear();for(const e of s.E.a){if(e.k==='pod')e.hp=0;else e.hp-=12}hud()}
 
