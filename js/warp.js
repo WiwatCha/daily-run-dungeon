@@ -104,6 +104,16 @@ function hitSfx(e,brk){if(!A||A.muted)return;const k=HITK[e.v||(e.big?'big':e.k)
  const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=k[2]*(.94+Math.random()*.12);g.gain.value=k[0]==='foe'?(brk?.5:.24):brk?.3:.13;/* enemies hit harder than scenery */
  src.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 
+/* The ship's own gun (TUM 25 Dec): soft plasma pulse, one file per gun level (audio/sfx/shot/, made by tools/sfx/gen_shots.py): twin = 2 bullets,
+   fan = 3-5 bullets, od = overdrive. One play per volley, kept under the music and the hit sounds, pitch and level drift a little so
+   7-12 shots a second do not sound like a machine. Falls back to the old faint blip while loading. */
+const SHOTK={twin:.22,fan:.25,od:.2},SHOTB={};let shotReq=0;
+function shotLoad(){if(shotReq)return;shotReq=1;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ for(const n in SHOTK)fetch('audio/sfx/shot/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(d=>{SHOTB[n]=d}).catch(()=>{})}catch(e){}}
+function shotSfx(p){if(!A||A.muted)return;const n=p.od>0?'od':p.spread>=3?'fan':'twin',b=SHOTB[n];if(!b){shotLoad();sfx(p.od>0?780:620,.04,'triangle',.02,340);return}
+ try{if(AC.state==='suspended')AC.resume();const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;src.playbackRate.value=.95+Math.random()*.1;
+ g.gain.value=SHOTK[n]*(.88+Math.random()*.24);src.connect(g);g.connect(AC.destination);src.start()}catch(e){}}
+
 /* NOVA PULSE ultimate hit (TUM 19 Dec "SFX ที่สะใจตอนกด Ultimate"): ~1.6 s, all synthesized, no file.
    suck-in riser → sub boom + gritty blast sweeping down → detuned power chord → bright rising chime with echo → airy tail.
    ultSynth(ctx, out, t0, low) is pure Web Audio so it can also be rendered offline for a preview file. low = fewer layers. */
@@ -362,7 +372,7 @@ function cine(key,cb){const s=A;if(!cineOk()||s.cine){cb();return}
 function start(){const s=A;if(s.state!=='idle'||s.cine)return;if(!s.launched&&cineOk()){s.launched=1;bgmPlay();$(s.root,'.wp-start').classList.add('hide');
   /* TUM 15 Dec: launch clip FIRST, then the circle transition opens the minigame (the minigame screen used to show for a moment before the clip) */s.root.style.clipPath='circle(0px at 50% 50%)';cine('launch',()=>{s.launched=2;start();iris(s.root,s.W/2,s.H*.78,0,bigR(),IRIS_MS+200)});return}
  s.state='playing';bgmVol();bgmPlay();$(s.root,'.wp-start').classList.add('hide');s.root.classList.remove('ui-open');
- s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
+ shotLoad();s.ship.inv=1;s.ship.y=s.H+60;s.ship.ty=s.H*.78;sfx(440,.28,'triangle',.09,880);
  nova('happy','เปิดเครื่องยนต์ ARK LUMEN! ยิงแคปซูลทองเพื่อเลี้ยงระฆังแสงดาวนะ!');hud()}
 
 /* spawners */
@@ -460,7 +470,7 @@ function update(dt,fin){const s=A,p=s.ship,W=s.W,H=s.H;s.t+=dt;
  if(wa&&!s.kbd)p.x=Math.max(36,Math.min(W-36,p.x+s.wind.dir*WIND.push*dt));p.vx=(p.x-ox)/Math.max(.001,dt);
  if(p.inv>0)p.inv-=dt;if(p.od>0)p.od-=dt;if(p.spT>0){p.spT-=dt;if(p.spT<=0)p.spread=1}
  /* auto fire */
- const B=s.B;p.cd-=dt;if(p.cd<=0){p.cd=p.od>0?CFG.fireOD:CFG.fire;sfx(p.od>0?780:620,.04,'triangle',.02,340);s.mz=.07;
+ const B=s.B;p.cd-=dt;if(p.cd<=0){p.cd=p.od>0?CFG.fireOD:CFG.fire;shotSfx(p);s.mz=.07;
   if(p.od>0){B.add({x:p.x,y:p.y-32,vx:0,vy:-960,d:3,rb:1,pc:1});B.add({x:p.x-24,y:p.y-16,vx:-130,vy:-880,d:2,rb:1});B.add({x:p.x+24,y:p.y-16,vx:130,vy:-880,d:2,rb:1})}
   else if(p.spread>=5)for(const vx of[-210,-105,0,105,210])B.add({x:p.x,y:p.y-26,vx,vy:-840,d:1.25});
   else if(p.spread>=3)for(const vx of[-125,0,125])B.add({x:p.x,y:p.y-26,vx,vy:-840,d:1.2});
