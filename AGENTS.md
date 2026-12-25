@@ -83,6 +83,8 @@ so a replaced strip is a new URL and no cache (browser, `sw.js`) can show old ar
 without its hash, an `m/` copy is missing, or rejected art (the `BAD` list, e.g. round-1 Tempest idle) comes back. Never copy strips from an older Gemini output over newer ones.
 After any change to the Star Hoard fight (`proto/star-hoard/`), also run `node tools/playtest/path-release-audit.mjs` (fails if releasing stars along a drawn path
 produces NaN or an error, or if one draw error stops the fight loop: that froze the game on 15 Dec).
+After any change to the planet map, the sword duel or how a fight opens (`39x-*.js`, `39y-join.js`, `39z-*.js`, `js/duel.js`), run `node tools/playtest/rival-duel.mjs` (pre-push and GitHub run it too):
+the planet's rival must always open its long duel, by touch, slash or dash, and with late or missing pictures. Never add a fallback that skips the duel without telling the player (`exDuelMiss()`).
 **Voice-over** (`VO` map in `js/story.js` -> `audio/vo/en/<ID>.mp3`): pre-push runs `node tools/playtest/vo-audit.mjs` (fails if a VO key no longer matches its story line
 or a file is missing; prints which lines are not voiced yet). After changing `voPlay()` or story/Auto Dialog flow, run it with `--live` (phone autoplay rule:
 every voiced boss line must play with no tap). Play voice only through `voPlay()` (Web Audio); a new `<audio>` started without a tap is silent on phones.

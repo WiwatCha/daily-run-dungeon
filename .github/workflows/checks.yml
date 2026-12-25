@@ -21,3 +21,13 @@ jobs:
       - run: python3 tools/anim/check-strips.py
       # 20 Dec: fail a PR that brings back the removed card fight (archive/card-fight) or a tool that opens it (PR 232 fixed a screen players never see)
       - run: node tools/guard/retired.mjs origin/${{ github.base_ref || 'main' }}
+  # 25 Dec: the planet's rival lost its long sword duel twice (23 and 25 Dec) and nobody saw it before TUM did. Plays 15 meetings, also with a bad connection
+  rival-duel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i -g playwright && playwright install --with-deps chromium-headless-shell
+      - run: NODE_PATH=$(npm root -g) node tools/playtest/rival-duel.mjs

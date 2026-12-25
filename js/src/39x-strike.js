@@ -67,23 +67,37 @@ const EXDH={guard:'guard',parryUp:'parry_up',parryDown:'parry_down',phone:'parry
  EXDP=['boom','bowl','bowlcut','chashu','clap','clapstick','clump','cup','cup_en','dice','duck','duckhat','egg','naruto','nori','phone','puddle','stamp','stick','strand','timer'].filter(k=>k!==(LANG==='th'?'cup_en':'cup'));
 const EXDB={ignis:['story/ignis_approach','fight/fire_ruins'],zephyra:['story/zephyra_approach','fight/wind_village'],voltis:['story/voltis_approach','fight/thunder_plain'],terra:['story/terra_approach','fight/earth_chasm']};
 const exLd=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
-/* No.37's poses + the joke props: loaded once, early (first time a plain foe is on the map), so a duel opens with no wait */
-let EXDA=null;function exDuelArt(){if(EXDA)return EXDA;const hero={},props={},A={hero,props};
- return EXDA=Promise.all([...Object.entries(EXDH).map(([k,f])=>exLd(`art/heroes/c37_duel/${f}.webp`).then(i=>{if(i)hero[k]=i})),...EXDP.map(k=>exLd(`art/ui/duel/${k}.webp`).then(i=>{if(i)props[k]=i})),exLd('art/heroes/c37_duel/smirk.webp').then(i=>{A.smirk=i})])
-  .then(()=>{if(!hero.guard){EXDA=null;return null}for(const k in EXDH)if(!hero[k])hero[k]=hero.guard;if(!A.smirk)A.smirk=hero.guard;return A})}
+/* Duel pictures (TUM 25 Dec: the rival skipped its long duel). Before, the duel waited for ALL ~30 pictures and was dropped without a word when a single one was late.
+   Now only two are a must, No.37's guard pose and the foe itself; every other picture has a stand-in and gets EXD_OPT ms. Test: tools/playtest/rival-duel.mjs */
+const EXD_OPT=2500,EXD_MUST=8000,EXDI={},exCap=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+/* one picture, asked for once and kept. Failed = asked again next time; stuck for 4 s = asked again under another address */
+function exDImg(s){let e=EXDI[s];if(e&&e.im)return Promise.resolve(e.im);if(e&&!e.bad&&performance.now()-e.t<4000)return e.p;const u=e&&!e.bad?s+'?r='+(e.n=(e.n||0)+1):s;e=EXDI[s]=Object.assign(e||{},{t:performance.now(),bad:0});
+ const p=e.p=exLd(u).then(i=>{if(i)e.im=i;else if(e.p===p)e.bad=1;return e.im||null});return p}
+/* a must: a second request goes out when the first one hangs */
+const exDMust=s=>exCap(Promise.race([exDImg(s).then(i=>i||new Promise(r=>setTimeout(r,700)).then(()=>exDImg(s))),new Promise(r=>setTimeout(r,4100)).then(()=>exDImg(s)).then(i=>i||new Promise(()=>{}))]),EXD_MUST);
+/* No.37's poses + the joke props: asked for early (first time a plain foe is on the map), so a duel opens with no wait */
+let EXDA=0;const exDH=f=>`art/heroes/c37_duel/${f}.webp`,exDP=k=>`art/ui/duel/${k}.webp`;
+function exDuelArt(){EXDA=1;return Promise.all([...Object.values(EXDH),'smirk'].map(f=>exDImg(exDH(f))).concat(EXDP.map(k=>exDImg(exDP(k)))))}
+/* what is here now, with stand-ins for the rest (a pose = the guard pose, a prop = an empty picture) */
+function exDuelHero(guard){const im=s=>(EXDI[s]||{}).im,hero={},props={},no=document.createElement('canvas');no.width=no.height=1;for(const k in EXDH)hero[k]=im(exDH(EXDH[k]))||guard;for(const k of EXDP)props[k]=im(exDP(k))||no;return{hero,props,smirk:im(exDH('smirk'))||guard}}
+/* the rival's own pictures, asked for as soon as its map opens (exView) */
+function exRvWarm(x){const o=x.o.find(q=>q.rv&&!q.rm&&!q.done);if(!o||EXRV.w===o.mid+S.run.pi)return;EXRV.w=o.mid+S.run.pi;const pi=S.run.pi;setTimeout(()=>{if(!S.run||S.run.pi!==pi)return;exDuelArt();const[img,D]=exDuelD(o);exDuelPs(D).forEach(p=>exDImg(exDuelSrc(img,p)));exDuelBgs(PLANETS[pi]).forEach(exDImg)},1200)}
 /* foe picture at duel size; the faint haze left by background removal is cut off */
 function exDuelCut(im,h,trim){if(trim){/* art with a wide empty margin (crab): keep only the drawn part, so it stands on its shadow */const t=document.createElement('canvas');t.width=im.width;t.height=im.height;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let x0=t.width,x1=0,y0=t.height,y1=0;try{const p=g.getImageData(0,0,t.width,t.height).data;for(let i=3,n=0;i<p.length;i+=4,n++)if(p[i]>60){const x=n%t.width,y=n/t.width|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}catch(e){}
   if(x1>x0&&y1>y0){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(im,-x0,-y0);im=c}}
  const k=Math.min(1,h/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);
  try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=3;i<p.length;i+=4)if(p[i]&&p[i]<245)p[i]=Math.max(0,(p[i]-40)*1.244);x.putImageData(d,0,0)}catch(e){}return c}
-async function exDuelFoe(img,D){const out={},ps=D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),ims=await Promise.all(ps.map(p=>exLd(p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp'))));
+const exDuelPs=D=>D.one?['base']:['base','angry','lunge','dazed'].filter(p=>p!=='lunge'||!D.noLunge),exDuelSrc=(img,p)=>p==='base'?img:img.replace(/\.webp$/,'_'+p+'.webp');
+async function exDuelFoe(img,D){const out={},ps=exDuelPs(D),ims=await Promise.all(ps.map(p=>p==='base'?exDMust(img):exCap(exDImg(exDuelSrc(img,p)),EXD_OPT)));
  ps.forEach((p,i)=>{if(ims[i])out[p]=exDuelCut(ims[i],D.hq||460,D.one)});if(!out.base)return null;
  const a=ims[ps.indexOf('angry')]||ims[0],[ex,ey,eh]=D.eye,h=Math.round(a.height*eh),w=Math.min(a.width,Math.round(h*2.6)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(a,-(a.width*ex-w/2),-(a.height*ey-h/2));out.eyes=c;return out}
-async function exDuelBg(pl){const n=EXDB[pl.id]||[pl.el,pl.el],[w,t]=await Promise.all(n.map(f=>exLd(`art/bg/${f}.webp`)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
-/* load everything one duel needs; null when the pictures cannot be had (offline) */
-async function exDuelLoad(o){const img=o.img||exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'',D=Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]},o.rv&&!window.LOW?{hq:640}:0),pl=PLANETS[S.run.pi],
- fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[A,foe,bg]=await Promise.all([exDuelArt(),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))])]);
- return A&&foe?{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}:null}
+const exDuelBgs=pl=>(EXDB[pl.id]||[pl.el,pl.el]).map(f=>`art/bg/${f}.webp`);
+async function exDuelBg(pl){const[w,t]=await Promise.all(exDuelBgs(pl).map(s=>exCap(exDImg(s),EXD_OPT)));if(w||t)return[w||t,t||w];const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#5a3a4a');x.fillStyle=g;x.fillRect(0,0,64,64);return[c,c]}
+function exDuelD(o){const img=o.img||exImg(o),id=(img.match(/foes\/([a-z0-9]+)\.webp/)||[])[1]||'';return[img,Object.assign({id},EXDF[id]||{style:'volley',noLunge:1,eye:[.5,.3,.3]},o.rv&&!window.LOW?{hq:640}:0)]}
+/* load what one duel needs; null only when No.37 or the foe itself cannot be had (offline) */
+async function exDuelLoad(o){const[img,D]=exDuelD(o),pl=PLANETS[S.run.pi],
+ fonts=document.fonts?Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 20px Kanit','ดวล A'))).catch(()=>0):0,[guard,foe,bg]=await Promise.all([exDMust(exDH('guard')),exDuelFoe(img,D),exDuelBg(pl),Promise.race([fonts,new Promise(r=>setTimeout(r,900))]),exCap(exDuelArt(),EXD_OPT)]);if(!guard||!foe)return null;
+ const A=exDuelHero(guard);return{D,pl,art:{hero:A.hero,props:A.props,smirk:A.smirk,foe,bg:bg[0],bgTall:bg[1]}}}
 let EXDON=0;
 /* ---- one cut + the rival of the planet (TUM 23 Dec: full duels got dull when met often) ----
    Every plain foe is a one-cut duel (opt.one, about 5 s). One foe per planet, the seal keeper of the first zone, is the rival: full duel, same foe every run.
@@ -101,8 +115,13 @@ const exRvSign=o=>{const v=exRvOf(o);return`<span class="rvs"><b>${TX('คู่
 function exRvEnd(o,win,st){const id=PLANETS[S.run.pi].id,A=P.exRv=P.exRv||{},v=A[id]=A[id]||{id:o.mid,n:0,win:0,lose:0,cuts:[],last:null};v.n++;v.lost=win?0:1;
  if(win){v.win++;if(st&&st.fin){v.last=st.fin;v.cuts=[...v.cuts,st.fin].slice(-3)}}else v.lose++;try{saveP()}catch(e){}}
 /* open the duel. ld = exDuelLoad(o), started while the "Enemy Alert" plays */
-async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),8000))]);
- if(!L||typeof XDuel!=='function')return done(true);/* no pictures (bad connection): never punish the player for it */
+/* the duel could not open. The rival never turns into a plain fight without a word: No.37 steps back and can try again; the second time in a row the fight opens, and says why.
+   A plain foe: the fight, as a won duel (never punish the player for it). The reason stays in localStorage 'ddr3-duelmiss' */
+function exDuelMiss(o,why,done){console.warn('duel not opened:',why);LS.set('ddr3-duelmiss',{why:String(why).slice(0,200),foe:o.mid,rv:o.rv?1:0,pi:S.run.pi,t:Date.now()});if(!o.rv||o.rm)return done(true);
+ o.dm=(o.dm||0)+1;if(o.dm>1){o.dm=0;bigText(TX('เน็ตสะดุด!'),'red',TX('โหลดฉากดวลไม่ได้ รอบนี้เข้าไฟต์เลย'));return setTimeout(()=>done(true),900)}
+ const x=S.run.ex,W=EXW[PLANETS[S.run.pi].id],dx=W.start[0]-o.x,dy=W.start[1]-o.y,d=Math.hypot(dx,dy)||1;x.p=[Math.max(40,Math.min(W.w-40,o.x+dx/d*230)),Math.max(60,Math.min(W.h-40,o.y+dy/d*230))];x.gr=2.5;EXBUSY=0;bigText(TX('เน็ตสะดุด!'),'red',TX('เข้าหาคู่ปรับอีกครั้งเพื่อดวล'))}
+async function exDuel(o,ld,safe,done){let why='pictures';const L=await exCap(ld.catch(e=>{why=e;return null}),EXD_MUST+1500);
+ if(!L||typeof XDuel!=='function')return exDuelMiss(o,L?'no XDuel':why,done);o.dm=0;
  const n=P.exDuel2||0;P.exDuel2=n+1;/* counted afresh: everyone gets the slower first duel once (P.exDuel = the old arrow duel) */P.exDuelSeen=P.exDuelSeen||{};try{saveP()}catch(e){}
  const rv=o.rv&&!o.rm,v=exRvOf(o)||{},rv1=rv&&!Object.keys(P.exRv||{}).length;/* the first full duel ever explains itself slowly, like the first one-cut */
  const host=document.createElement('div'),pc=!exPhoneUI(),map=document.getElementById('exv');let d=null,told=0;
@@ -111,7 +130,7 @@ async function exDuel(o,ld,safe,done){const L=await Promise.race([ld.catch(()=>n
  const free=()=>{EXDON=0;if(map)map.style.visibility=''},decided=(w,st)=>{if(told)return;told=1;if(rv)exRvEnd(o,w,st);EXDJ=1;free();try{done(w)}finally{EXDJ=0}},end=(w,st)=>{decided(w,st);exDuelOpen(host,d)};
  EXDON=1;if(map)map.style.visibility='hidden';/* no hidden animations while the duel runs */host.className='exd';document.body.appendChild(host);
  try{d=host._d=XDuel(host,{foe:Object.assign({name:(exMob(o)||{}).n||TX(o.nm||'')},L.D),art:L.art,planet:L.pl.id,sk:o.sk,first:rv?rv1:!n,fast:o.t==='elite'||o.t==='gate',one:!rv,planetName:L.pl.n,rival:rv?{n:(v.n||0)+1,win:v.win||0,lose:v.lose||0,last:v.last||null,cuts:v.cuts||[],lost:!!v.lost}:null,seen:P.exDuelSeen,onSeen:()=>{try{saveP()}catch(e){}},safe,decided,
-  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();done(true)}}}
+  calm:!!(window.LOW||matchMedia('(prefers-reduced-motion:reduce)').matches),dpr:window.LOW?1:window.LITE?1.5:2,keys:pc,keyHint:pc&&n<3,mute:()=>!!P.mute,ac,smp:(k,v,r)=>smp(k,v,r)},end)}catch(e){console.error(e);if(told){host.remove();hjGo()}else{free();host.remove();exDuelMiss(o,e,done)}}}
 /* the duel's last picture, cut along one slash: the two halves slide off and the fight under them is already running */
 let EXDJ=0;
 function exDuelOpen(host,d){const w=()=>{if(!hjReady())return setTimeout(w,40);const cv=d&&d.cv;let cut=null;

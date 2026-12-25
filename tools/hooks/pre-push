@@ -4,6 +4,7 @@
 node tools/build.mjs --check || exit 1
 node tools/guard/retired.mjs || exit 1
 node tools/layout/check.mjs || { echo "Layout check failed: see tools/layout/out/*.png"; exit 1; }
+node tools/playtest/rival-duel.mjs || exit 1
 node tools/perf/css-lint.mjs || exit 1
 node tools/playtest/vo-audit.mjs >/dev/null || { node tools/playtest/vo-audit.mjs | grep FAIL; exit 1; }
 python3 tools/anim/check-strips.py || exit 1
