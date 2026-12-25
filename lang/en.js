@@ -2087,6 +2087,27 @@ Object.assign(window.I18N.en,{"คู่ปรับประจำดาว": "
 /* 23 Dec 2026: star button (phones: tap = fire, drag out = draw the star path) */
 Object.assign(window.I18N.en,{"ปุ่ม ฟัน = เก็บดาว · ปุ่มดาว = ยิง (ลาก = วาดทาง)\nกด ฟัน ตอนวงทอง = ปัดป้อง":"Slash = Catch stars · Star button = Fire (drag = draw a path)\nSlash on gold ring = Parry","ปุ่มดาว":"Star button","ปุ่มดาว: แตะ = ยิง · ลากออก = วาดทาง":"Star button: tap = fire · drag out = draw a path","ยังไม่มีดาว":"No stars yet","ลากจากปุ่มดาว":"Drag from star button","ลากจากปุ่มดาว = วาดทางดาวอ้อมไปด้านหลัง":"Drag from star button = Star Path behind","ลากจากปุ่มดาว = วาดทางให้ดาววิ่ง":"Drag from star button = Draw Star Path","ลากจากปุ่มดาว ผ่านหมัดกับปืนในเส้นเดียว!":"Drag from the star button: fists and cannons in one line!","ลากจากปุ่มดาว อ้อมโล่ ผ่านปีก!":"Drag from the star button: around the shield, through the wings!","ลากจากปุ่มดาวอ้อมโล่!":"Drag from star button past the shield!","ลากวาด":"Drag","วาดทาง +1.3 วิ":"Path +1.3s","วาดทางดาวได้นานขึ้น 1.3 วิ":"Star Path lasts 1.3s longer","แตะปุ่มดาว":"Tap star button","แตะปุ่มดาว = ยิง · ลากออก = วาดทาง":"Tap star button = fire · drag out = draw"});
 
+/* 25 Dec 2026: rear watch inside Starlight Warp (js/warp-tail.js) */
+Object.assign(window.I18N.en,{
+"กวาดเรียบทั้งฝูง!":"Swarm wiped out!",
+"คลิกซ้ายยิงศัตรู กดค้างยิงรัว":"Left-click enemies to shoot, hold for rapid fire",
+"จิ้มศัตรูเพื่อยิง กดค้างยิงรัว":"Tap enemies to shoot, hold for rapid fire",
+"คลิกเพื่อไปต่อ":"Click to continue",
+"แตะเพื่อไปต่อ":"Tap to continue",
+"งั้นผมไปยิงเองที่ท้ายยาน":"Then I'll shoot them from the tail.",
+"ปืนยานยิงได้แค่ด้านหน้าค่ะ!":"Our ship guns only face forward!",
+"ปืนร้อนเกิน!":"OVERHEATED!",
+"พวกมันถอยไปแล้วค่ะ กลับไปบินต่อกันเถอะ!":"They're pulling back! Let's get back to flying!",
+"ยิงกระสุนที่พุ่งมาให้แตกก่อนถึงยาน":"Shoot incoming fire before it hits the ship",
+"ล้มหัวหน้าฝูงแล้ว!":"Swarm leader down!",
+"สกัดได้!":"Intercepted!",
+"สวยมากค่ะ! ไม่มีใครตามหลังเราแล้ว กลับไปบินต่อ!":"Beautiful! Nothing on our tail now. Back to flying!",
+"หัวหน้าฝูง":"Swarm Leader",
+"หัวหน้าฝูงโดรน ไล่ตามหลังเรามา!":"The drone swarm leader is on our tail!",
+"เหลือ {n} ลำ":"{n} left",
+"โดนโจมตีจากด้านหลัง!":"Attack from behind!",
+"โดรนที่หลุดไป {n} ลำ ย้อนมาไล่หลังเรา!":"The {n} drones we missed are on our tail!",
+"เกราะเหลือ 1 ขีดแล้ว! ยิงกระสุนพวกมันให้แตกก่อนนะ!":"Hull down to 1! Shoot their fire down first!"});
 /* 23 Dec 2026: Starlight Warp (js/src/39l-warp.js, js/warp.js) & space voyage (proto/star-hoard/voyage.js) */
 Object.assign(window.I18N.en,{
 "แกนไฟกลับเข้าที่แล้วค่ะ! แต่แกนชิ้นเดียวพายานกระโดดได้ครั้งเดียว และต้องกระโดดจากประตูวาร์ปนอกวงแหวนดาวเท่านั้น":"Fire Core is back in place! One core only gives us a single jump, and we have to launch from the Warp Gate outside the planet's ring.",
