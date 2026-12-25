@@ -30,4 +30,4 @@
 
 // ---- service worker: art + audio from the local cache (stale-while-revalidate, see sw.js) ----
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/[?&]sw=0\b/.test(location.search)){
- const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(document.readyState==='complete')setTimeout(reg,3000);else addEventListener('load',()=>setTimeout(reg,3000))}
+ const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});if(/\.githack\.com$/.test(location.hostname))reg();/* trial link: at once, see sw.js */else if(document.readyState==='complete')setTimeout(reg,3000);else addEventListener('load',()=>setTimeout(reg,3000))}
