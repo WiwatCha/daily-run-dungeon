@@ -13,9 +13,9 @@
 const C={at:60,warn:3,turn:1,dur:34,fly:2.05,flyLead:2.05,open:.34,lead:3,packMax:12,
  rof:.14,eye:2,heat:.066,cool:.16,rest:.75,lock:1.2,save:.08,
  hp:{hornet:10,sat:4,lead:95},coin:{hornet:6,sat:3,lead:36}};
-/* art/ui/mc_twin_gun.webp: arm | frame + barrel | slide, right hand, on a 1200x1750 board (left hand = mirrored). V = the wrist, on the barrel's own line, so turning
+/* art/ui/mc_twin_gun.webp: arm | frame + barrel | slide, right hand, each = the TC part of a 1200x1750 board (left hand = mirrored). V = the wrist, on the barrel's own line, so turning
    the picture there keeps the barrel on target. BA = the barrel's angle in the picture, SB = how the slide travels back */
-const BD={w:1200,h:1750},V={x:928,y:1290},MZ={x:451,y:309},EJ={x:712,y:640},CO={x:783,y:985},SB={x:58,y:118,x0:731,y0:874,z:.05},BA=Math.atan2(MZ.x-V.x,V.y-MZ.y);
+const TC={x:330,y:150,w:820,h:1600},V={x:928,y:1290},MZ={x:451,y:309},EJ={x:712,y:640},CO={x:783,y:985},SB={x:58,y:118,x0:731,y0:874,z:.05},BA=Math.atan2(MZ.x-V.x,V.y-MZ.y);
 const SLOT={pc:[[.27,.37,170],[.47,.27,118],[.66,.4,236],[.81,.29,140]],ph:[[.21,.37,118],[.52,.28,88],[.73,.43,146]]};
 const SND={},REQ={};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
@@ -37,12 +37,15 @@ function make(s,api,o){o=o||{};
   cur:{x:0,y:0},G:{h:0,lock:0,cd:0,on:false,x:0,y:0,q:null,n:0,idle:9,look:0,shots:0,tid:null},HD:[-1,1].map(m=>({m,a:0,k:0,v:0,s:0,fl:0,dn:1})),K:[],SC:[],chain:0,chT:0,mouse:typeof matchMedia!=='undefined'&&matchMedia('(pointer:fine)').matches?1:0,les:o.lesson?0:9,lesT:0,C};
  const snd=(n,v,r)=>{if(s.muted)return;const a=api.ac();if(!a)return;if(!SND[n]){if(!REQ[n]){REQ[n]=1;fetch('audio/sfx/'+n+'.mp3').then(q=>q.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(d=>{SND[n]=d}).catch(()=>{})}return}
   try{const q=a.createBufferSource(),g=a.createGain();q.buffer=SND[n];q.playbackRate.value=r||1;g.gain.value=v;q.connect(g);g.connect(a.destination);q.start()}catch(e){}};
+ /* gun voice (TUM 25 Dec 09:25, from the blaster file TUM sent): the next shot takes over the tail of the last one, so rapid fire stays as clean as in that file */
+ let gv=null;const gunSnd=m=>{if(s.muted)return;const a=api.ac();if(!a)return;if(!SND.tailgun){snd('tailgun',0);return}
+  try{const t=a.currentTime;if(gv){gv.gain.cancelScheduledValues(t);gv.gain.setValueAtTime(.34,t);gv.gain.linearRampToValueAtTime(0,t+.045)}const q=a.createBufferSource(),g=a.createGain();q.buffer=SND.tailgun;q.playbackRate.value=m<0?1:.985;g.gain.value=.34;q.connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=m*.16;g.connect(p);p.connect(a.destination)}else g.connect(a.destination);q.start();gv=g}catch(e){}};
  const U=()=>s.W<s.H?s.W/390:Math.min(s.H/768,s.W/1000),port=()=>s.W<s.H,slots=()=>port()?SLOT.ph:SLOT.pc;
  const art=n=>api.img(`art/foes/${n}.webp`),gun=api.img('art/ui/mc_twin_gun.webp'),scar=api.img('art/fx/starfire_sym.webp');['hornet','hornet_dazed','raven','raven_dazed'].forEach(art);
 
  /* ---- timeline ---- */
  function go(ph){tl.ph=ph;tl.t=0}
- function begin(){go('warn');const m=o.miss!=null?o.miss:(s.miss||0);tl.missed=m;tl.lead=m<C.lead;tl.left=tl.lead?1:Math.min(C.packMax,m);tl.n=tl.left;['alert','gun','heavy','hit','shield','reload','ekill','boom','sfdmg'].forEach(n=>snd(n,0));snd('alert',.5);
+ function begin(){go('warn');const m=o.miss!=null?o.miss:(s.miss||0);tl.missed=m;tl.lead=m<C.lead;tl.left=tl.lead?1:Math.min(C.packMax,m);tl.n=tl.left;['alert','tailgun','hit','shield','reload','ekill','boom','sfdmg'].forEach(n=>snd(n,0));snd('alert',.5);
   api.nova('panic',tl.lead?'มีตัวหนึ่งไล่หลังมา! หัวหน้าฝูงโดรนค่ะ!':T('โดรนที่หลุดไป {n} ลำกลับมาไล่ท้ายเรา!').replace('{n}',m))}
  function swapIn(){tl.view=true;s.coins+=s.PK.a.filter(q=>q.k==='coin').length;['B','EB','E','BL','PK','L','LK','HS','FX','POP'].forEach(k=>s[k].clear());s.root.classList.add('tail');tl.cur.x=s.W*.56;tl.cur.y=s.H*.46}
  function swapOut(){tl.view=false;s.root.classList.remove('tail');['FX','POP'].forEach(k=>s[k].clear());tl.X=[];tl.F=[];tl.V=[];tl.K=[];tl.SC=[];up();const p=s.ship;p.x=p.tx=s.W/2;p.ty=s.H*.78;p.y=s.H+60;p.inv=1.2;s.touch=null}
@@ -129,7 +132,7 @@ function make(s,api,o){o=o||{};
   tl.K.push({k:'bo',x0:m.x,y0:m.y,x,y,eye,z,t:0,T:.13});tl.K.push({k:'im',x,y,hit:!!(f||q),eye,z,a:Math.random()*6,t:-.03,T:.24});
   const dx=h.m*(150+Math.random()*130);tl.K.push({k:'ca',x:e.x,y:e.y,vx:dx*z,vy:-(330+Math.random()*150)*z,g:1500*z,a:Math.random()*6,w:h.m*(12+Math.random()*9),z,t:0,T:.62});
   if(!s.low)for(let i=0;i<2;i++)tl.K.push({k:'sm',x:m.x,y:m.y,vx:(Math.random()-.5)*50*z,vy:-(40+Math.random()*60)*z,r:(16+Math.random()*12)*z,t:0,T:.45});
-  s.shake=Math.max(s.shake,2.4);snd('gun',.34,.8+Math.random()*.06);snd('heavy',.2,1.5+Math.random()*.1);api.sfx(118,.1,'sine',.16,42);
+  s.shake=Math.max(s.shake,2.4);gunSnd(h.m);
   if(q)breakShot(q);else if(f){spray(x,y,eye?9:4,eye?400:240,eye?1:0,z);if(eye){s.shake=Math.max(s.shake,5);snd('hit',.3,1.35)}damage(f,eye?C.eye:1,x,y,eye);if(tl.les===0){tl.les=1;tl.lesT=0}}
   G.h+=C.heat;if(G.h>=1){G.h=1;G.lock=C.lock;tl.heats++;G.q=null;snd('shield',.35,1.5);api.sfx(420,.5,'sawtooth',.05,70);api.pop(W/2,s.H*(port()?.72:.78),'ปืนร้อนเกิน!','#ff8a5a',port()?24:32)}}
  function gunStep(dt0,dt){const G=tl.G;if(G.cd>0)G.cd-=dt0;if(G.look>0)G.look-=dt0;G.idle+=dt0;
@@ -172,12 +175,13 @@ function make(s,api,o){o=o||{};
   for(const v of tl.V){const k=v.t/v.T,r=v.r*(.35+.9*(1-(1-k)*(1-k)));c.globalCompositeOperation='lighter';c.globalAlpha=(1-k);c.drawImage(G.go(),v.x-r,v.y-r,r*2,r*2);c.globalAlpha=(1-k)*.8;c.drawImage(G.ring(1),v.x-r*.8,v.y-r*.8,r*1.6,r*1.6);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   sparks(c);scars(c);if(tl.on)cross(c);
   lesson(c)};
- /* three layers per hand: arm, frame + barrel, slide. The barrel glows as the guns heat up */
- function hotArt(){if(tl.hot||!gun.naturalWidth)return tl.hot;const w=gun.naturalWidth/3,h=gun.naturalHeight,c=tl.hot=cv(w,h),g=c.getContext('2d');g.drawImage(gun,w,0,w,h,0,0,w,h);g.globalCompositeOperation='source-atop';const q=g.createLinearGradient(w*.37,h*.17,w*.55,h*.5);q.addColorStop(0,'rgba(255,214,120,.95)');q.addColorStop(.35,'rgba(255,120,40,.8)');q.addColorStop(1,'rgba(220,30,40,0)');g.globalAlpha=.78;g.fillStyle=q;g.fillRect(0,0,w,h);return c}
- function drawArms(c){if(!gun.naturalWidth)return;const low=s.low,G0=tl.G,w=gun.naturalWidth/3,h=gun.naturalHeight,hot=hotArt(),lay=(i,dx,dy)=>c.drawImage(gun,w*i,0,w,h,dx||0,dy||0,BD.w,BD.h);
+ /* three layers per hand: arm, frame + barrel, slide. They are scaled once to the size on this screen (sharp on Retina, no shimmer), with a 4th copy of the barrel glowing hot */
+ function bake(){const k=Math.min(1,gS()*s.DPR*1.05);if(!gun.naturalWidth)return null;if(tl.bk&&Math.abs(tl.bk-k)<.004)return tl.BK;tl.bk=k;const w=Math.ceil(TC.w*k),h=Math.ceil(TC.h*k),fit=i=>{let a=gun,x=TC.w*i,W=TC.w,H=TC.h;while(W*.5>w){const n=cv(W/2,H/2),g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,x,0,W,H,0,0,n.width,n.height);a=n;x=0;W=n.width;H=n.height}const n=cv(w,h),g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,x,0,W,H,0,0,w,h);return n};
+  const B=[0,1,2].map(fit),c=cv(w,h),g=c.getContext('2d'),q=g.createLinearGradient(w*.14,h*.09,w*.4,h*.45);g.drawImage(B[1],0,0);q.addColorStop(0,'rgba(255,150,40,.95)');q.addColorStop(.45,'rgba(255,84,26,.85)');q.addColorStop(1,'rgba(230,30,40,0)');g.fillStyle=q;g.globalCompositeOperation='color';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';g.globalAlpha=.42;g.fillRect(0,0,w,h);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(B[1],0,0);B.push(c);return tl.BK=B}
+ function drawArms(c){const B=bake();if(!B)return;const low=s.low,G0=tl.G,lay=i=>c.drawImage(B[i],TC.x,TC.y,TC.w,TC.h);
   for(const H of tl.HD){const q=pose(H);c.save();c.translate(q.x,q.y);c.scale(H.m*q.z,q.z);c.rotate(q.a);c.translate(-V.x,-V.y);lay(0);lay(1);
    if(H.s>.05&&!low){/* open chamber */c.globalCompositeOperation='lighter';c.globalAlpha=H.s;c.drawImage(G.cy(),EJ.x-150,EJ.y-120,300,300);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-   if(G0.h>.25){const m=Math.min(1,(G0.h-.25)/.7);c.globalAlpha=m;c.drawImage(hot,0,0,BD.w,BD.h);if(!low){c.globalCompositeOperation='lighter';c.globalAlpha=m*.55;c.drawImage(G.go(),MZ.x-190,MZ.y-120,460,460);c.globalCompositeOperation='source-over'}c.globalAlpha=1}
+   if(G0.h>.25){const m=Math.min(1,(G0.h-.25)/.7);c.globalAlpha=m;lay(3);if(!low){c.globalCompositeOperation='lighter';c.globalAlpha=m*.55;c.drawImage(G.go(),MZ.x-190,MZ.y-120,460,460);c.globalCompositeOperation='source-over'}c.globalAlpha=1}
    const k=G0.lock>.1?1:H.s;c.save();c.translate(SB.x0+SB.x*k,SB.y0+SB.y*k);c.scale(1+SB.z*k,1+SB.z*k);c.translate(-SB.x0,-SB.y0);lay(2);
    c.globalCompositeOperation='lighter';const R=105+H.s*70+(G0.rdy>0?G0.rdy*160:0);c.globalAlpha=G0.lock>0?.15:.45+.5*H.s;c.drawImage(G.cy(),CO.x-R,CO.y-R,R*2,R*2);c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over';c.restore()}
   /* muzzle flash: a drawn star, long along the barrel, over a soft light */
