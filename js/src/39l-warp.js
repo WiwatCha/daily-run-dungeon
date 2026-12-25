@@ -36,11 +36,11 @@ const WARP_STORY_R={
   ['linda','ก็มุดลอดตรงที่ไม่มีสายสิ ที่รัก','flirt'],
   [SYS,'ภารกิจ: ฝ่าสนามประจุไฟฟ้า ไปยังประตูวาร์ปสู่ดาวเทอร์รา']]};
 /* REAR WATCH (js/warp-tail.js, TUM 24 Dec 2026): a random event inside the flight, drones that slipped past chase the ship and the player fights
-   from the tail. PROTOTYPE, OFF: TAIL_ON=false; ?tail=1 = on with the real odds, ?tail=2 = in every flight. Odds: never in the first flight ever
+   from the tail. ON in the live game (TUM 25 Dec 2026 11:37); TAIL_ON=false switches it off for everybody. Tests: ?tail=0 = off, ?tail=2 = in every flight. Odds: never in the first flight ever
    (still learning to fly), then 50%, a miss makes the next flight certain, never two flights in a row. */
-const TAIL_ON=false,TAIL_P=.5,tailQ=()=>{try{return new URLSearchParams(location.search).get('tail')}catch(e){return null}};
+const TAIL_ON=true,TAIL_P=.5,tailQ=()=>{try{return new URLSearchParams(location.search).get('tail')}catch(e){return null}};
 function tailRoll(st,rnd){st.n=(st.n||0)+1;if(st.n===1)return false;const hit=!st.last&&(st.due||rnd()<TAIL_P);st.due=!hit&&!st.last?1:0;st.last=hit?1:0;return hit}
-function tailPick(){const q=tailQ();if(q==='2')return{lesson:!P.tailSeen,onLesson:()=>{P.tailSeen=1;saveP()}};if(!TAIL_ON&&q!=='1')return null;
+function tailPick(){const q=tailQ();if(q==='2')return{lesson:!P.tailSeen,onLesson:()=>{P.tailSeen=1;saveP()}};if(!TAIL_ON||q==='0')return null;
  const hit=tailRoll(P.tailR||(P.tailR={}),Math.random);saveP();return hit?{lesson:!P.tailSeen,onLesson:()=>{P.tailSeen=1;saveP()}}:null}
 function warpGo(from,to,dev){const pf=PLANETS[from],pt=PLANETS[to];if(!pf||!pt)return;const route=WARP_ROUTES[from+'>'+to]||'ember';
  const fin=r=>{try{window.__audioHold&&window.__audioHold(false)}catch(e){}r=r||{coins:WARP.CFG.skipCoins,o2:0,ace:false,skipped:true};P.mat.scrap+=r.coins;P.warpBuf=(r.o2||r.ace)?{pi:to,o2:r.o2||0,ace:r.ace?1:0}:null;warpDoneMap()[from+'>'+to]=1;saveP();
