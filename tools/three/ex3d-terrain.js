@@ -1,8 +1,8 @@
-/* Scenery that can be used on Ignis (TUM 25 Dec 2026, trial ?wild=1). Part of lib/ex3d.min.js; the rules live in js/src/39z-terrain.js, this file only draws them.
+/* Scenery that can be used on Ignis (TUM 25 Dec 2026, ?wild=0 = off). Part of lib/ex3d.min.js; the rules live in js/src/39z-terrain.js, this file only draws them.
    st.tr = {gone:{prop index: 1 = crystal cut off | fall angle of a spire}, rev, fly:[{i,x,y,u,d,a,foe,c,s}], fall:[{i,a,k}], ev:[{k:'cut'|'burst'|'chip'|'slam',...}],
-            aim:{L:[[x0,y0,x1,y1,kind]],k}, safe:[{x,y,r}], wave:{y,k,ride,all}}, everything in map px.
+            aim:{L:[[x0,y0,x1,y1,kind]],k}, wave:{y,k,ride,all}, dome:{x,y,r,k,in,p,wy,stop,way}}, everything in map px.
    Flying and falling pieces are the scene's own models (same light, same shadow); splinters are real little crystals; the wave is a mesh with a curling lip, not a flat picture. */
-import {Mesh,Group,Sprite,SpriteMaterial,LatheGeometry,IcosahedronGeometry,BufferGeometry,PlaneGeometry,Float32BufferAttribute,ShaderMaterial,Vector2,Vector3,Quaternion,
+import {SphereGeometry,Mesh,Group,Sprite,SpriteMaterial,LatheGeometry,IcosahedronGeometry,BufferGeometry,PlaneGeometry,Float32BufferAttribute,ShaderMaterial,Vector2,Vector3,Quaternion,
  PointLight,Points,PointsMaterial,AdditiveBlending,NormalBlending,DoubleSide,Color} from 'three';
 export function terrainFx(X){
  const {S,hAt,wx,wz,WS,PR,crysM,rockM,U,smokeT,glowTex,canvasTex,phone,low}=X,UP=new Vector3(0,1,0),ax=new Vector3(),q0=new Quaternion(),q1=new Quaternion(),off=new Vector3();let T=0;
@@ -40,23 +40,47 @@ export function terrainFx(X){
    #include <colorspace_fragment>
   }`,/* depth is taken 55 px nearer to the camera: small bumps of the ground do not cut the light, foes and No.37 still stand in front of it */AV='varying vec2 vU;void main(){vU=uv;vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;v.z+=55.;vec4 n=projectionMatrix*v;gl_Position.z=n.z/n.w*gl_Position.w;}';
  const SEG=18,mkAim=()=>{const m=new Mesh(new PlaneGeometry(1,1,SEG,1),new ShaderMaterial({uniforms:{uT:{value:0},uK:{value:0},uL:{value:1},uH:{value:0}},vertexShader:AV,fragmentShader:AF,transparent:true,depthWrite:false,side:DoubleSide}));m.frustumCulled=false;m.renderOrder=3;m.visible=false;S.add(m);return m};
- const RF=`varying vec2 vU;uniform float uT,uK,uM;
-  void main(){vec2 p=(vU-.5)*2.;float r=length(p),a=atan(p.y,p.x);vec3 c;float al;
-   if(uM<.5){/* where the shot lands: four arcs that turn slowly */float s=smoothstep(.1,.35,abs(sin(a*2.+uT*1.4))),b=smoothstep(.66,.74,r)*(1.-smoothstep(.8,.96,r));c=mix(vec3(1.,.95,.75),vec3(1.,.62,.2),smoothstep(.7,.95,r));al=b*s+.16*smoothstep(.2,.8,r)*(1.-smoothstep(.8,.96,r));}
-   else{/* safe ground: green, filled softly, the rim breathes */float w=.5+.5*sin(uT*4.);float b=smoothstep(.8,.9,r)*(1.-smoothstep(.92,1.,r));c=mix(vec3(.1,.75,.5),vec3(.7,1.,.8),b);al=b*(.75+.25*w)+(1.-smoothstep(.85,1.,r))*smoothstep(.35,1.,r)*(.16+.1*w);}
+ const RF=`varying vec2 vU;uniform float uT,uK;
+  void main(){vec2 p=(vU-.5)*2.;float r=length(p),a=atan(p.y,p.x);/* where the shot lands: four arcs that turn slowly */
+   float s=smoothstep(.1,.35,abs(sin(a*2.+uT*1.4))),b=smoothstep(.66,.74,r)*(1.-smoothstep(.8,.96,r));vec3 c=mix(vec3(1.,.95,.75),vec3(1.,.62,.2),smoothstep(.7,.95,r));float al=b*s+.16*smoothstep(.2,.8,r)*(1.-smoothstep(.8,.96,r));
    gl_FragColor=vec4(c,al*uK);
    #include <colorspace_fragment>
   }`;
- const mkRing=u=>{const g=new PlaneGeometry(2,2,10,10);const m=new Mesh(g,new ShaderMaterial({uniforms:{uT:{value:0},uK:{value:0},uM:{value:u}},vertexShader:AV,fragmentShader:RF,transparent:true,depthWrite:false,side:DoubleSide}));m.frustumCulled=false;m.renderOrder=3;m.visible=false;S.add(m);return m};
+ const mkRing=()=>{const g=new PlaneGeometry(2,2,10,10);const m=new Mesh(g,new ShaderMaterial({uniforms:{uT:{value:0},uK:{value:0}},vertexShader:AV,fragmentShader:RF,transparent:true,depthWrite:false,side:DoubleSide}));m.frustumCulled=false;m.renderOrder=3;m.visible=false;S.add(m);return m};
  /* a flat piece laid over the real ground */
  const layRing=(m,x,y,r)=>{const key=x.toFixed(0)+y.toFixed(0)+r.toFixed(0);if(m.userData.k===key)return;m.userData.k=key;let m0=0;for(let i=0;i<9;i++)m0+=hAt(x+(i%3-1)*r*.5,y+((i/3|0)-1)*r*.5)/9;/* nearly flat: on a bumpy slope the ring would look torn */const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=(i%11)/5-1,b=Math.floor(i/11)/5-1;const h=hAt(x+a*r,y+b*r);p.setXYZ(i,wx(x+a*r),m0+(h-m0)*.22+9,wz(y+b*r))}p.needsUpdate=true};
- const AIM=[],HITR=[],SAFE=[];let ak=0,sk=0;
+ const AIM=[],HITR=[];let ak=0;
  function aims(v,dt){const A=v.aim,L=A?A.L:[];ak+=((A?A.k:0)-ak)*Math.min(1,dt*14);L.forEach((q,i)=>{const m=AIM[i]||(AIM[i]=mkAim()),u=m.material.uniforms,[x0,y0,x1,y1,kd]=q,l=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/l*30,ny=(x1-x0)/l*30,p=m.geometry.attributes.position;
     for(let s=0;s<=SEG;s++){const k=s/SEG;for(let e=0;e<2;e++){const sg=e?-1:1,mx=x0+(x1-x0)*k+nx*sg,my=y0+(y1-y0)*k+ny*sg;p.setXYZ(e*(SEG+1)+s,wx(mx),hAt(x0+(x1-x0)*k,y0+(y1-y0)*k)+9,wz(my))}}p.needsUpdate=true;u.uL.value=l;u.uH.value=kd===2?1:0;
-    const r=HITR[i]||(HITR[i]=mkRing(0));r.visible=kd>0;if(kd>0)layRing(r,x1,y1,kd===2?95:62)});
+    const r=HITR[i]||(HITR[i]=mkRing());r.visible=kd>0;if(kd>0)layRing(r,x1,y1,kd===2?95:62)});
   AIM.forEach((m,i)=>{if(i>=L.length&&A)m.visible=false;else m.visible=ak>.02&&i<Math.max(L.length,A?0:m.userData.n||0);if(A)m.userData.n=L.length;m.material.uniforms.uK.value=ak;m.material.uniforms.uT.value=T});
-  HITR.forEach((m,i)=>{if(!A||i>=L.length)m.visible=false;m.material.uniforms.uK.value=ak;m.material.uniforms.uT.value=T});
-  const Z=v.safe||[];sk+=((v.safe&&Z.length?1:0)-sk)*Math.min(1,dt*6);Z.forEach((q,i)=>{const m=SAFE[i]||(SAFE[i]=mkRing(1));layRing(m,q.x,q.y,q.r);m.visible=true});SAFE.forEach((m,i)=>{if(i>=Z.length&&(Z.length||sk<.03))m.visible=false;m.material.uniforms.uK.value=sk;m.material.uniforms.uT.value=T})}
+  HITR.forEach((m,i)=>{if(!A||i>=L.length)m.visible=false;m.material.uniforms.uK.value=ak;m.material.uniforms.uT.value=T});}
+ /* ---- Nova's dome (TUM 25 Dec: "ผู้เล่นดูไม่ออกว่าต้องหลบไปยืนตรงไหน"): red ground = the lava will cover it, ONE dome of light = the only safe place, arrows on the ground lead there ---- */
+ let DM=null,DU=null;
+ function mkDome(){const N=phone||low?44:72,VB='varying vec2 vU;varying vec3 vN,vV;void main(){vU=uv;vN=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);vV=-normalize(q.xyz);gl_Position=projectionMatrix*q;}',add=(g,u,vs,fs,ro,bl)=>{const m=new Mesh(g,new ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,side:DoubleSide,blending:bl||NormalBlending}));m.frustumCulled=false;m.renderOrder=ro;m.visible=false;S.add(m);return m};
+  DU={uT:{value:0},uK:{value:0},uP:{value:1},uI:{value:0},uW:{value:0},uE:{value:0},uS:{value:new Vector3()},uC:{value:new Vector2()}};
+  const f=add(new PlaneGeometry(2,2,N,N),DU,AV.replace('v.z+=55.','v.z+=30.'),`varying vec2 vU;uniform float uT,uK,uP,uI,uW,uE;uniform vec3 uS;uniform vec2 uC;
+   void main(){vec2 m=vU;float d=length(m-uS.xy)/uS.z,w=.5+.5*sin(uT*7.),o=smoothstep(1.02,1.07,d);
+    /* red only where the wave will still come: not behind it, not past the place where it dies */float todo=(1.-smoothstep(uW-60.,uW+10.,m.y))*smoothstep(uE-20.,uE+60.,m.y)*(1.-smoothstep(850.,1350.,length(m-uC)));
+    float ch=fract((m.y+abs(fract(m.x/260.)-.5)*150.)/190.+uT*.9),st=smoothstep(0.,.03,ch)*(1.-smoothstep(.03,.34,ch));
+    vec3 red=mix(vec3(.62,.0,.03),vec3(1.,.13,.07),st);float ra=(.27+.19*st)*(.84+.16*w)*o*todo;
+    float rim=smoothstep(.9,.93,d)*(1.-smoothstep(1.,1.03,d)),inn=1.-smoothstep(.9,.93,d);vec3 gr=mix(vec3(.02,.72,.42),vec3(.85,1.,.92),rim);float ga=rim+inn*(.34+.10*w+.12*uI);
+    /* the time left: a white ring that closes in */float tr=smoothstep(uP-.035,uP-.01,d)*(1.-smoothstep(uP+.01,uP+.035,d))*step(d,.92)*step(.06,uP);gr=mix(gr,vec3(1.),tr);ga=max(ga,tr);
+    gl_FragColor=vec4(mix(red,gr,step(ra,ga)),max(ra,ga)*uK);
+    #include <colorspace_fragment>
+   }`,2);
+  const b=add(new SphereGeometry(1,phone?32:48,phone?14:22,0,6.2832,0,1.5708),{uT:DU.uT,uK:DU.uK,uI:DU.uI},VB,`varying vec2 vU;varying vec3 vN,vV;uniform float uT,uK,uI;void main(){float e=pow(1.-abs(dot(vN,vV)),1.7);vec2 g=vec2(vU.x*28.,vU.y*9.);g.x+=.5*mod(floor(g.y),2.);vec2 f=abs(fract(g)-.5);float ln=smoothstep(.42,.49,max(f.x,f.y)),sw=exp(-pow((fract(uT*.6)-(1.-vU.y))*7.,2.));
+    gl_FragColor=vec4(mix(vec3(.12,.8,1.),vec3(.85,1.,1.),e*.7+sw*.3),(.10+e*.75+ln*(.22+.4*sw)+uI*.08)*uK);
+    #include <colorspace_fragment>
+   }`,8,AdditiveBlending);
+  const w=add(new PlaneGeometry(1,1,24,1),{uT:DU.uT,uK:{value:0},uL:{value:1}},AV,`varying vec2 vU;uniform float uT,uL,uK;void main(){float v=abs(vU.y-.5)*2.,c=fract((vU.x*uL+v*34.)/74.-uT*1.6),a=smoothstep(0.,.05,c)*(1.-smoothstep(.5,.56,c))*(1.-smoothstep(.9,.97,v)),bd=.42*(1.-smoothstep(.93,1.,v));gl_FragColor=vec4(mix(vec3(.0,.22,.14),vec3(.75,1.,.86),a),max(a,bd)*uK);
+    #include <colorspace_fragment>
+   }`,4);return{f,b,w,k:0,key:''}}
+ function dome(D,H,dt){if(!D&&!(DM&&DM.k>.02)){if(DM&&DM.f.visible)DM.f.visible=DM.b.visible=DM.w.visible=false;return}if(!DM)DM=mkDome();const M=DM;if(D)M.D=D;const d=M.D;M.k+=((D?D.k:0)-M.k)*Math.min(1,dt*9);
+  const key=d.x+'_'+d.y;if(M.key!==key){/* the ground does not move: laid once per dome */M.key=key;M.t0=T;const p=M.f.geometry.attributes.position,uv=M.f.geometry.attributes.uv,n=Math.round(Math.sqrt(p.count)),half=1500,s=phone||low?[[0,0]]:[[0,0],[26,0],[-26,0],[0,26],[0,-26]];for(let i=0;i<p.count;i++){const mx=d.x+((i%n)/(n-1)*2-1)*half,my=d.y-200+(Math.floor(i/n)/(n-1)*2-1)*half;let h=-1e9;for(const[a,b]of s)h=Math.max(h,hAt(mx+a,my+b));p.setXYZ(i,wx(mx),h+(s.length>1?7:13),wz(my));uv.setXY(i,mx,my)}p.needsUpdate=uv.needsUpdate=true}
+  const g=Math.min(1,(T-M.t0)/.42),pop=1-Math.pow(1-g,3)+Math.sin(g*Math.PI)*.12;DU.uT.value=T;DU.uK.value=M.k;DU.uP.value=d.p;DU.uI.value+=((d.in?1:0)-DU.uI.value)*Math.min(1,dt*10);DU.uW.value=d.wy;DU.uE.value=d.stop;DU.uS.value.set(d.x,d.y,d.r*Math.max(.05,pop));DU.uC.value.set(H.x,H.y);M.f.visible=M.b.visible=true;
+  M.b.position.set(wx(d.x),hAt(d.x,d.y)-8,wz(d.y));M.b.scale.set(d.r*.98*pop,d.r*1.12*pop,d.r*.98*pop);
+  const dx=d.x-H.x,dy=d.y-H.y,L=Math.hypot(dx,dy)||1,a=52,b=L-d.r*.98;M.w.visible=!!D&&d.way&&b-a>18;if(M.w.visible){const q=M.w.geometry.attributes.position,nx=-dy/L*46,ny=dx/L*46;for(let i=0;i<=24;i++){const t=(a+(b-a)*i/24)/L,h=hAt(H.x+dx*t,H.y+dy*t)+16;for(let e=0;e<2;e++){const sg=e?-1:1;q.setXYZ(e*25+i,wx(H.x+dx*t+nx*sg),h,wz(H.y+dy*t+ny*sg))}}q.needsUpdate=true;M.w.material.uniforms.uL.value=b-a;M.w.material.uniforms.uK.value=M.k}}
  /* ---- dizzy: three little stars circle the head, one goes out every third of the time ---- */
  const dzT=canvasTex(64,64,g=>{const im=g.createImageData(64,64),d=im.data;for(let y=0;y<64;y++)for(let x=0;x<64;x++){const u=Math.abs(x-31.5)/32,w=Math.abs(y-31.5)/32,r=Math.hypot(u,w),f=Math.max(0,1-r),b=Math.exp(-r*r*18),t=Math.exp(-Math.pow(u*w,.5)*10)*f*f,k=Math.min(1,b*1.2+t),i=(y*64+x)*4;d[i]=255;d[i+1]=205+50*b;d[i+2]=110+130*b;d[i+3]=255*k}g.putImageData(im,0,0)}),DZ=[];
  function dizzy(objs,as){let n=0;for(const o of objs){if(!(o.dz>0)||o.done||o.hide)continue;for(let k=0;k<Math.ceil(o.dz/3.34);k++){const m=DZ[n]||(DZ[n]=new Sprite(new SpriteMaterial({map:dzT,transparent:true,depthWrite:false,blending:AdditiveBlending})),S.add(DZ[n]),DZ[n]);n++;const a=T*4.6+k*2.094,s=(78+20*Math.sin(a))*as;m.visible=true;m.position.set(wx(o.x)+Math.cos(a)*72*as,hAt(o.x,o.y)+185*as+Math.sin(a*2)*7,wz(o.y)+Math.sin(a)*40*as);m.scale.set(s,s,1)}}for(;n<DZ.length;n++)DZ[n].visible=false}
@@ -94,4 +118,4 @@ export function terrainFx(X){
   p.needsUpdate=aw.needsUpdate=true;W.g.computeVertexNormals();const u=W.m.material.uniforms;u.uT.value=T;u.uK.value=Math.min(1,w.k*1.4);u.uY.value=wz(w.y);
   const P=W.sp.geometry.attributes.position;let em=Math.ceil(dt*(low?60:190)*w.k);W.P.forEach((q,i)=>{if(!(q.l>0)){if(em>0){em--;const mx=H.x+(Math.random()-.5)*1700,lk=lee(mx,w.y,hw.all);q.l=lk>.5?.5+Math.random()*.6:.01;q.x=mx-WS[0]/2;q.y=hAt(mx,w.y)*.55+Hh*crest(mx,T)*lk;q.z=wz(w.y)-40;q.vx=(Math.random()-.5)*150;q.vy=120+Math.random()*260;q.vz=-420-Math.random()*420}else{P.setXYZ(i,0,-9999,0);return}}q.l-=dt;q.vy-=620*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;P.setXYZ(i,q.x,q.l>0?q.y:-9999,q.z)});P.needsUpdate=true;
   W.L.position.set(wx(H.x),hAt(H.x,Math.min(WS[1],w.y))+150,wz(w.y)-150);W.L.intensity=150*w.k*(.92+.08*Math.sin(T*11))}
- return{lift:()=>lift,waveH,tick(v,dt,H,objs,as){T+=dt;v=v||{};(v.ev||[]).forEach(event);v.ev=[];if(v.gone)pieces(v,dt);parts(dt);aims(v,dt);dizzy(objs,as);wave(v.wave,H,dt);const to=hw?Math.max(0,waveH(H.x,H.y)):0;lift+=(to-lift)*Math.min(1,dt*(to>lift?16:7))}}}
+ return{lift:()=>lift,waveH,tick(v,dt,H,objs,as){T+=dt;v=v||{};(v.ev||[]).forEach(event);v.ev=[];if(v.gone)pieces(v,dt);parts(dt);aims(v,dt);dome(v.dome,H,dt);dizzy(objs,as);wave(v.wave,H,dt);const to=hw?Math.max(0,waveH(H.x,H.y)):0;lift+=(to-lift)*Math.min(1,dt*(to>lift?16:7))}}}
