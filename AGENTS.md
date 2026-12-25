@@ -76,6 +76,9 @@ node tools/guard/retired.mjs            # fails if removed card-fight code comes
 anything but `transform` / `opacity` (filter, box-shadow, text-shadow, width, top... repaint every frame). Never add `backdrop-filter` to fight UI.
 Measure live with `?perf=1` (fps, p95 frame time, long frames). (`tools/perf/budget.mjs` measured the card fight and was removed 20 Dec.)
 
+**Making or redrawing any character animation: read `tools/anim/MAKE-ANIMATION.md` first** (method, past mistakes, check list; TUM 25 Dec 2026). In short: hands, props and faces
+move as solid pieces and are never stretched, face colour follows the painted shape, and every loop is checked as an enlarged video before TUM sees it.
+
 **Battle animation strips** (`art/foes/anim/<id>/`, `art/heroes/anim/<id>/`, `art/heroes/c37_anim/`): after adding or changing any strip, run
 `python3 tools/anim/mobile-strips.py` and commit the `m/` folder with it (0.6x phone copies; a stale copy shows old art on phones).
 The script also writes each strip's content hash into `anim.json` (`a.<anim>.h`); the fight asks for strips with `?h=<hash>` and for `anim.json` with `?v=<build>`,
