@@ -4,12 +4,12 @@
    (js/src/39l-warp.js TAIL_ON, ?tail=1). Used only by js/warp.js:  s.tl = WTAIL.make(s, api, opts)
    Two hands (TUM 24 Dec 23:35), with the sword and gun effects + sounds of the retired card fight (branch archive/card-fight: js/qte.js mkArm / mkLB,
    js/fx.js katana / clash / shoot, sounds eswish, swordhit, sparry, pew, sfdmg):
-   - RIGHT hand, energy sword: left click = one slash at the pointer (hold and drag = longer slash); phone = swipe. A slash that meets an incoming shot when it
+   - RIGHT hand, energy sword: right click = one slash at the pointer (hold and drag = longer slash); phone = swipe. A slash that meets an incoming shot when it
      is close parries it: gun ammo +2. Last moment = PERFECT: ammo +4 and the shot flies back into the foe that fired it. Too early = the slash bounces off.
      A shot nobody parries costs 1 hull.
-   - LEFT hand, pistol: right click (hold = keeps firing) at the pointer; phone = tap, the shot goes exactly where the finger tapped. Takes foe HP, the red eye = x2.
+   - LEFT hand, pistol: left click (hold = keeps firing; TUM 25 Dec: most PC players know left = shoot, opts.swap = the first layout) at the pointer; phone = tap, the shot goes exactly where the finger tapped. Takes foe HP, the red eye = x2.
      The gun holds 20 rounds and reloads itself, 1 a second, also while firing (TUM 24 Dec 23:52); parries add more.
-   opts: {at, miss (forced number of slipped drones), lesson (bool), onLesson()}
+   opts: {swap (left = sword), assist (sword finds the shot), at, miss (forced number of slipped drones), lesson (bool), onLesson()}
    ========================================================================== */
 (function(){
 'use strict';
@@ -117,6 +117,7 @@ function make(s,api,o){o=o||{};
  function swing(x,y){/* one click = a full cut through the pointer, left and right in turn */const c=tl.cur,d=c.n++%2?-1:1,L=(port()?92:165)*U(),full=[],tilt=(-.42+Math.random()*.2)*d;for(let i=0;i<=16;i++){const a=(i/16-.5)*2,X=a*L*d,Y=(a*a-.35)*L*.34;full.push({x:x+X*Math.cos(tilt)-Y*Math.sin(tilt),y:y+X*Math.sin(tilt)+Y*Math.cos(tilt)})}
   tl.TR.push({arc:1,full,p:[full[0]],t:0,f:0});const A=tl.A;A.fk={p:full,t:0};if(d<0)A.fol=.17;snd('eswish',.55,.96+Math.random()*.1);return full}
  function down(x,y,id,touch){const c=tl.cur;if(!tl.on||c.down)return;c.x=x;c.y=y;if(c.cd>0)return;c.down=true;c.id=id;c.t=0;c.len=0;c.sw=0;c.bad=0;c.touch=touch;c.tr=null;tl.A.wind=.1;
+  if(!touch&&o.assist){/* the sword finds the closest shot itself: only the timing counts, the pointer stays on the foes */let q=null;for(const z of tl.X)if(z.u>C.early&&(!q||z.u>q.u))q=z;if(q){swing(q.x,q.y);if(q.u<C.open&&q.bad)return;sweep(q.x,q.y,q.x,q.y,0);return}}
   if(!touch){const F=swing(x,y);sweep(x,y,x,y,(port()?46:72)*U());if(c.down)for(let i=5;i<11&&c.down;i++)sweep(F[i].x,F[i].y,F[i+1].x,F[i+1].y,0)}}
  function move(x,y,id){const c=tl.cur;if(!tl.view)return;if(!c.down){c.x=x;c.y=y;return}if(id!=null&&c.id!=null&&id!==c.id)return;const ox=c.x,oy=c.y,d=Math.hypot(x-ox,y-oy);if(d<1)return;c.x=x;c.y=y;c.len+=d;
   if(!c.tr&&(c.touch||c.len>26*U())){c.tr={live:1,p:[{x:ox,y:oy}],t:0,f:0,last:0};tl.TR.push(c.tr)}if(c.tr){const P=c.tr.p,q=P[P.length-1];if(Math.hypot(x-q.x,y-q.y)>=3){P.push({x,y});if(P.length>18)P.shift();c.tr.last=performance.now()}}
@@ -155,7 +156,7 @@ function make(s,api,o){o=o||{};
    else if(k==='move'&&q){if(!q.far&&Math.hypot(x-q.x,y-q.y)>11){q.far=1;if(!tl.cur.down){down(q.x,q.y,e.pointerId,1)}}if(q.far){if(!tl.cur.down&&tl.on&&tl.cur.cd<=0&&!q.dead){down(x,y,e.pointerId,1)}move(x,y,e.pointerId);if(tl.cur.t>C.stroke)q.dead=1}}
    else if(k==='up'&&q){delete T0[e.pointerId];if(q.far)up(e.pointerId);else if(tl.on&&performance.now()-q.t<450&&tl.G.cd<=.08)shot(q.x,q.y)}
    return}
-  const b=k==='up'&&e.type==='pointercancel'?0:e.buttons,ctl=e.ctrlKey,L=!!(b&1)&&!ctl,R=!!(b&2)||(!!(b&1)&&ctl);tl.mouse=1;
+  const b=k==='up'&&e.type==='pointercancel'?0:e.buttons,ctl=e.ctrlKey,B1=!!(b&1)&&!ctl,B2=!!(b&2)||(!!(b&1)&&ctl),L=o.swap?B1:B2/* sword */,R=o.swap?B2:B1/* gun */;tl.mouse=1;
   if(L&&!tl.mL)down(x,y,e.pointerId,0);else move(x,y,e.pointerId);if(!L&&tl.mL)up(e.pointerId);tl.mL=L;fire(R,x,y)};
  tl.down=down;tl.move=move;tl.up=up;tl.shot=shot;tl.fire=fire;
  /* sword arm, same maths as the old fight: the hand follows only part of the way, five pictures by lean, the blade reaches for the pointer */
@@ -236,8 +237,8 @@ function make(s,api,o){o=o||{};
  function txt(c,t,x,y,z,col){c.font=`800 ${Math.round(z)}px Kanit,"Chakra Petch",sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=Math.max(4,z*.2);c.strokeStyle='#04060e';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
  /* first-time lesson: time almost stops, a ghost hand shows the move */
  function lesson(c){if(tl.les>1||!tl.on)return;const u=U(),k=(performance.now()/1100)%1,e=ease(k),z=port()?19:s.H<500?19:27,tx=port()?s.W/2:s.W*(s.H<500?.575:.57),ty=port()?s.H*.205:s.H*.955;/* PC: on the hull between the two hands; phone: above the foes */let a,b,t;
-  const tch=!tl.mouse;if(tl.les===0){const q=tl.X.reduce((m,x)=>!m||x.u>m.u?x:m,null);if(!q||q.u<.55)return;const d=(port()?84:140)*u;a={x:q.x-d,y:q.y+d*.35};b={x:q.x+d,y:q.y-d*.35};txt(c,T(tch?'ปัดนิ้วผ่านกระสุนเพื่อฟัน':'คลิกซ้ายที่กระสุนเพื่อฟัน'),tx,ty,z,'#fff')}
-  else{const f=tl.F.filter(q=>q.in>=1&&!q.out).sort((x,y)=>y.h-x.h)[0];if(!f)return;txt(c,T(tch?'จิ้มศัตรูเพื่อยิง โดนดวงตาแรง ×2':'คลิกขวาที่ศัตรูเพื่อยิง โดนดวงตาแรง ×2'),tx,ty,z,'#ffd466');const r=f.h*(.2+.05*Math.sin(performance.now()/110));c.drawImage(G.ring(1),f.x-r,f.y-r,r*2,r*2);return}
+  const tch=!tl.mouse;if(tl.les===0){const q=tl.X.reduce((m,x)=>!m||x.u>m.u?x:m,null);if(!q||q.u<.55)return;const d=(port()?84:140)*u;a={x:q.x-d,y:q.y+d*.35};b={x:q.x+d,y:q.y-d*.35};txt(c,T(tch?'ปัดนิ้วผ่านกระสุนเพื่อฟัน':o.assist?(o.swap?'คลิกซ้ายเพื่อฟันปัดป้อง':'คลิกขวาเพื่อฟันปัดป้อง'):o.swap?'คลิกซ้ายที่กระสุนเพื่อฟัน':'คลิกขวาที่กระสุนเพื่อฟัน'),tx,ty,z,'#fff')}
+  else{const f=tl.F.filter(q=>q.in>=1&&!q.out).sort((x,y)=>y.h-x.h)[0];if(!f)return;txt(c,T(tch?'จิ้มศัตรูเพื่อยิง โดนดวงตาแรง ×2':o.swap?'คลิกขวาที่ศัตรูเพื่อยิง โดนดวงตาแรง ×2':'คลิกซ้ายที่ศัตรูเพื่อยิง โดนดวงตาแรง ×2'),tx,ty,z,'#ffd466');const r=f.h*(.2+.05*Math.sin(performance.now()/110));c.drawImage(G.ring(1),f.x-r,f.y-r,r*2,r*2);return}
   const P=[];for(let i=0;i<=10;i++){const q=e*i/10;P.push({x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q})}const g=c.createLinearGradient(a.x,a.y,b.x,b.y+.1);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.7)');ribbon(c,P,q=>5*u*q,g);const h=P[10],r=17*u;c.globalAlpha=.9;c.drawImage(G.cy(),h.x-r*1.6,h.y-r*1.6,r*3.2,r*3.2);c.globalAlpha=1}
  /* alarm over the normal top-down view: red light from behind + countdown; and the dark blink of the turn */
  tl.over=c=>{const W=s.W,H=s.H;if(tl.ph==='warn'){const k=tl.t/C.warn,pu=.55+.45*Math.sin(tl.t*9),h=H*(.16+.1*k),g=c.createLinearGradient(0,H-h,0,H);g.addColorStop(0,'rgba(255,40,80,0)');g.addColorStop(.6,`rgba(255,40,80,${.2*pu})`);g.addColorStop(1,`rgba(255,70,90,${.6*pu})`);c.fillStyle=g;c.fillRect(0,H-h,W,h);
