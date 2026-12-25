@@ -52,8 +52,8 @@ function ex3Off(v){if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.on=0;EX3.root=nul
 /* TUM 22 Dec: in 3D the crystals, spires, rocks and the fortress are solid. Circles (rect for the fortress) push No.37 out;
    a circle never covers a game object (shrinks to leave touch room), so nothing becomes unreachable */
 const EX3SOL={k:'',c:[]};
-function ex3Block(x,run){if(!EX3.on)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
- if(EX3SOL.k!==id+x.o.length){EX3SOL.k=id+x.o.length;EX3SOL.c=C.props.filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.k==='flag'?0:p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:p.k==='hut'?.55:p.k==='temple'?.5:p.k==='menhir'?.32:.38);
+function ex3Block(x,run){if(!EX3.on||TRN.ride)return;const id=PLANETS[run.pi].id,C=EX3W[id];if(!C)return;
+ if(EX3SOL.k!==id+x.o.length+'|'+TRN.rev){EX3SOL.k=id+x.o.length+'|'+TRN.rev;EX3SOL.c=trSolid(x,C).filter(p=>p.k!=='crystal'||p.s>=70).map(p=>{let r=p.k==='flag'?0:p.s*(p.k==='crystal'?.3:p.k==='spire'?.2:p.k==='ruin'?.25:p.k==='hut'?.55:p.k==='temple'?.5:p.k==='menhir'?.32:.38);
    x.o.forEach(o=>{r=Math.min(r,Math.hypot(o.x-p.x,o.y-p.y)-EX_TOUCH*.8)});return[p.x,p.y,r]}).filter(c=>c[2]>14)}
  for(const [cx,cy,r] of EX3SOL.c){const dx=x.p[0]-cx,dy=x.p[1]-cy,d=Math.hypot(dx,dy)||1;if(d<r){x.p[0]=cx+dx/d*r;x.p[1]=cy+dy/d*r}}
  const f=C.fortress;if(f&&C.th==='wind'){/* the tower is round */const dx=x.p[0]-f[0],dy=x.p[1]-f[1],d=Math.hypot(dx,dy)||1;if(d<128){x.p[0]=f[0]+dx/d*128;x.p[1]=f[1]+dy/d*128}}else if(f){const L=f[0]-195,R=f[0]+195,T=f[1]-150,B=f[1]+105;const [px,py]=x.p;if(px>L&&px<R&&py>T&&py<B){
@@ -64,7 +64,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm&&!o.und).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm&&!o.und).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:trProps(x,C),wild:TRN.on&&C===EX3W.ignis?1:0,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -73,12 +73,12 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(EX3.fv!==x.fogv){EX3.fv=x.fogv;sc.setFog(x.fw,x.fh,x.fog)}
  const im=me.querySelector('.rot img');
  const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?+el.dataset.hk||1:0/* 1 cut, 2 blocked */}else if(el)delete el.dataset.x3h;
-  const foe=EXFOE(o);return{id:o.id,t:o.t,pod:o.t==='crew'&&o.nm==='ยานชูชีพตก'?1:0/* crashed escape pod model, the other crew places keep the cell */,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,lift:o.lift,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
+  const foe=EXFOE(o);return{id:o.id,t:o.t,pod:o.t==='crew'&&o.nm==='ยานชูชีพตก'?1:0/* crashed escape pod model, the other crew places keep the cell */,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl&&!(o.dz>0),dz:o.dz>0?o.dz:0,lift:o.lift,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
    ic:o.sk&&EXSK[o.sk]?EXSK[o.sk].i:'',img:foe||o.t==='crew'?exImg(o):o.t==='boss'?exBossFace():'',lock:o.t==='boss'&&exLock(x),
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({fg:FORGE.view,dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({fg:FORGE.view,tr:TRN.view,dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh||TRN.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0||!!TRN.ride,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
