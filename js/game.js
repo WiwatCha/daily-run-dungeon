@@ -1692,7 +1692,7 @@ function hFrame(q,done){try{MUS.stop(true)}catch(e){}/* TUM 16 Dec sound audit: 
 // ESC pressed while the main page (not the fight frame) has focus: pass it to the fight
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('keydown',e=>{if(!window.__hoard||e.key!=='Escape'||HJ.cov||document.querySelector('.hjf'))return;const fr=document.getElementById('hoardfr');if(!fr)return;e.preventDefault();e.stopImmediatePropagation();try{fr.contentWindow.postMessage({t:'hoard-pz'},'*');fr.focus()}catch(_){}},true);
 function hoardFight(){const F=S.f,p=F.p,run=S.run||{},hpl=run.pi!=null&&PLANETS[run.pi],hpk=hpl&&plKey(hpl,F.type==='boss'),key=hpk&&(window.BEATMAP||{})[hpk]?hpk:musKind()/* 15 Dec (TUM): planet song even before the main game buffered it (iframe streams its own copy); was falling back to planet 1 */,BMX=window.BEATMAP||{},mus=BMX[key]?key:F.type==='boss'?'ignis_boss':'ignis_battle',pm=(hpPipFix(run),hpPipFix(p),Math.max(1,Math.min(14,p.max||hPmax())));
- const foes=F.foes&&F.foes.length>1?F.foes:[F.foe],tot=F.type==='fight'?400+120*(run.pi||0)+30*(run.room||0):0,share=foes.length===1?[1]:foes.map((x,i)=>(i?(foes.length>2?.3:.45):(foes.length>2?.4:.55))*1.15);
+ const foes=F.foes&&F.foes.length>1?F.foes:[F.foe],tot=F.type==='fight'?400+120*(run.pi||0)+30*(run.room||0):0,share=foes.length===1?[1]:foes.map((x,i)=>(i?(foes.length>2?.3:.45):(foes.length>2?.4:.55))*1.15*(foes[0].fgk||1)/* ?loop=1: a caught pair is tougher */);
  const rules=[...new Set([S.trial,...((run.heat)||[])].filter(Boolean))].map(k=>HRULE[k]).filter(Boolean);
  const firstEl=F.type==='elite'&&!P.hel,firstBo=F.type==='boss'&&!P.hbo,les=hLes(F);
  const bf=F.type==='boss'&&(PLANETS[run.pi||0]||{}).bfoe;/* TUM 14 Dec: a planet whose boss is a monster (Terra = crab) shows that monster, not the captain */
@@ -2650,7 +2650,7 @@ function exRmPlate(v){const d=document.createElement('div');d.className='ex-rmp 
 function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+101,17),nodes=G.slice(0,-1).flat();
  const by=t=>shuffle(r,nodes.filter(n=>n.t===t)),L=JR_PL[PLANETS[run.pi].id]||JR_PL.ignis,fill=(t,k)=>{const a=by(t);while(a.length<k){const src=L[t]||L.fight,fr=src.filter(q=>!a.some(n=>n.nm===q[0])),p=pick(r,fr.length?fr:src);a.push({t,nm:p[0],bg:p[1]})}return a.slice(0,k)};
  let spots=shuffle(r,W.spots.slice());const O=[];const sealSp=[0,1,2].map(z=>{const c=spots.filter(p=>exZoneW(W,p[1])===z&&(z>0||!W.seal0||p[1]>=W.seal0[0]&&p[1]<W.seal0[1]));const p=c.length?pick(r,c):spots[0];spots=spots.filter(q=>q!==p);return p});let id=0;const put=(n,p)=>O.push({id:id++,t:n.t,nm:n.nm,bg:n.bg,face:n.face,x:p[0],y:p[1],hx:p[0],hy:p[1],ph:r()*6.28,done:0});
- const fights=fill('fight',6),el=fill('elite',3).map(n=>({...n,seal:1})),gate=fill('gate',1),crew=by('crew').slice(0,1),rest=fill('rest',2);
+ const hl=typeof fgLive==='function'?fgLive(run):0/* hunters under the clouds: they come to you, no spot on the map (39z-forge.js) */,fights=fill('fight',6-hl),el=fill('elite',3).map(n=>({...n,seal:1})),gate=fill('gate',1),crew=by('crew').slice(0,1),rest=fill('rest',2);
  /* order: low spots get fights first so the start area is never empty */
  spots.sort((a,b)=>b[1]-a[1]);const low=spots.slice(0,5),hi=spots.slice(5);
  shuffle(r,low);fights.slice(0,3).forEach((n,i)=>put(n,low[i]));put(rest[0],low[3]);
@@ -2673,7 +2673,7 @@ function exGen(run){const W=EXW[PLANETS[run.pi].id],G=run.G||[],r=R((S.seed||7)+
  exRmClear(O,W);const fw=Math.ceil(W.w/EX_FC),fh=Math.ceil(W.h/EX_FC);
  /* the fire walls are seen from afar: their band is never fogged */
  let fog='0'.repeat(fw*fh).split('');(W.walls||[]).forEach(wy=>{for(let j=Math.floor((wy-150)/EX_FC);j<=Math.floor((wy+40)/EX_FC);j++)if(j>=0&&j<fh)for(let i=0;i<fw;i++)fog[j*fw+i]='1'});
- run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1};exRvFix(run.ex);exReveal(run.ex)}
+ run.ex={o:O,p:W.start.slice(),fog:fog.join(''),fw,fh,n:0,weak:0,t:0,dmg:0,ms:W.ms||1,hl};exRvFix(run.ex);exReveal(run.ex)}
 {const c0=campStart;campStart=function(pi,o){const out=c0.apply(this,arguments),run=S.run,pl=PLANETS[pi];
  if(run&&run.pi===pi&&!run.train&&EX_Q.get('ex')!=='0'&&pl&&EXW[pl.id]){run.jr=0;try{exGen(run)}catch(e){console.error(e);run.ex=null}}return out}}
 /* boss seals (TUM 18 Dec 10:13: no straight run to the boss): 3 seal keepers (elites) must fall before the fortress opens */
@@ -2852,7 +2852,7 @@ function exTrans(o,x,cut){const F=document.getElementById('exf'),me=document.get
 const exPhoneUI=()=>innerWidth<innerHeight*1.05||matchMedia('(pointer:coarse)').matches;
 /* boss frame: weak point broken = no beam */
 {const h0=hFrame;hFrame=function(q,done){try{const run=S.run;if(run&&run.ex&&run.ex.weak&&S.f&&S.f.type==='boss')q.set('weak','beam');if(run&&run.ex&&run.ex.fs){q.set('fs','1');run.ex.fs=0}if(run&&run.ex&&S.f&&S.f.type==='boss'&&exBw(run.ex))q.set('bw',exBw(run.ex));
- /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){const C=exRmC();q.set(C.q,'1');q.delete('wav');q.delete('hp');q.set('nm',C.nm);if(P[C.rl])q.set('ei','s');else{q.delete('ei');P[C.rl]=1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(C.nm)}}catch(e){}return h0.apply(this,arguments)}}
+ /* the Red Machine fight: its own parts, HP and moves; the rules page shows in full the first time */const ro=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl];if(ro&&ro.rm){const C=exRmC();q.set(C.q,'1');q.delete('wav');q.delete('hp');q.set('nm',C.nm);if(P[C.rl])q.set('ei','s');else{q.delete('ei');P[C.rl]=C.k==='red'?2/* 1 = met before 24 Dec 2026, see 39z-spare.js */:1;saveP();if(typeof HJ!=='undefined')HJ.auto=0/* PR 275's self-starting fights: not this first meeting, its rules are new */}if(S.f.foe)S.f.foe.name=TX(C.nm)}}catch(e){}return h0.apply(this,arguments)}}
 /* actions + input */
 {const a0=act;act=function(a,b){if(a==='exgo'&&S.run&&exOn(S.run)){const o=S.run.ex.o[+b.o];if(o&&!o.done)exEnter(o);return}return a0.apply(this,arguments)}}
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -3043,7 +3043,7 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(!ex3Want(run)){if(EX3.on||EX3.root)ex3Off(v);return}
  if(EX3.root!==v){/* new explore view (first open or back from a fight) */if(EX3.sc){EX3.sc.destroy();EX3.sc=null}EX3.root=v;EX3.on=0;v.classList.add('ex3','ex3-boot');
   const C=EX3W[PLANETS[run.pi].id];v.classList.toggle('ex3w',C.th==='wind');ex3Load().then(L=>{if(EX3.root!==v||!v.isConnected)return;if(!L||!L.ok){EX3.slow=1;return ex3Off(v)}
-   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
+   try{EX3.sc=L.mount(F,{w:W.w,h:W.h,ms:C.ms||1,th:C.th,isles:C.isles,bridges:C.bridges,streams:C.streams,pads:C.isles?x.o.filter(o=>o.t!=='bub'&&!o.rm&&!o.und).map(o=>[o.hx!=null?o.hx:o.x,o.hy!=null?o.hy:o.y,EXFOE(o)?165:130]):0,ground:C.ground,hlg:C.hlg,rock:EX3_DET?C.rock:0,lava:C.lava,models:EX3_MOD?C.models:0,lights:STL.on,slash3:EX3_SL3?1:0,lavaFx:EX3_LAVA!=='0',lavaDbg:EX3_LAVA==='dbg',lavaDist:C.lavaDist,props:C.props,fortress:C.fortress,walls:W.walls,you:TX('คุณ')+' ▼',phone:exPhoneUI(),zoom:exWideOn()?EXV.zoom:1,low:typeof LOWG==='function'&&LOWG(),
     fog:{w:x.fw,h:x.fh,s:x.fog},onReady:()=>v.classList.remove('ex3-boot'),onFail:()=>{EX3.slow=1;ex3Off(v)}/* art did not load: plain 2D map */})}catch(e){console.warn('ex3d',e);EX3.slow=1;return ex3Off(v)}
    F.insertBefore(EX3.sc.el,F.firstChild);EX3.ov=document.createElement('div');EX3.ov.className='ex3-ov';F.insertBefore(EX3.ov,EX3.sc.el.nextSibling);
    EX3.fv=-1;EX3.w=EX3.h=0/* new renderer: size it on its first frame (was skipped after a fight = small 300x150 view) */;EX3.meter=window.tfxMeter?tfxMeter():null;EX3.on=1})}
@@ -3052,12 +3052,12 @@ function ex3Tick(v,x,W,F,wd,me,dt,now,ml){const run=S.run;
  if(EX3.fv!==x.fogv){EX3.fv=x.fogv;sc.setFog(x.fw,x.fh,x.fog)}
  const im=me.querySelector('.rot img');
  const objs=x.o.map(o=>{const el=wd.querySelector(`.ex-o[data-o="${o.id}"]`);let h=0;if(el&&el.classList.contains('xhit')){if(!el.dataset.x3h)el.dataset.x3h=now+220;h=now<+el.dataset.x3h?1:0}else if(el)delete el.dataset.x3h;
-  const foe=EXFOE(o);return{id:o.id,t:o.t,pod:o.t==='crew'&&o.nm==='ยานชูชีพตก'?1:0/* crashed escape pod model, the other crew places keep the cell */,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
+  const foe=EXFOE(o);return{id:o.id,t:o.t,pod:o.t==='crew'&&o.nm==='ยานชูชีพตก'?1:0/* crashed escape pod model, the other crew places keep the cell */,rm:o.rm,rise:o.up,x:o.x,y:o.y,done:o.done,al:o.al,sl:o.sl,lift:o.lift,seal:o.seal&&!o.done,fl:!!(el&&el.classList.contains('fl')),hit:h,
    ic:o.sk&&EXSK[o.sk]?EXSK[o.sk].i:'',img:foe||o.t==='crew'?exImg(o):o.t==='boss'?exBossFace():'',lock:o.t==='boss'&&exLock(x),
    hide:(foe||o.t==='bub'||o.t==='chest'||o.t==='crew')&&(o.done&&o.t!=='chest'||!exSeen(x,o))}});
  const sw=me.classList.contains('xsw');if(sw&&!EX3.sw)EX3.st=now;EX3.sw=sw;
  const walls=(W.walls||[]).map((wy,i)=>({open:exWallOpen(x,i),label:exWallOpen(x,i)?'':`${W.nm.wi} ${TX(W.nm.wall)} 🔒 ${Math.min(exSeals(x),i+1)}/${i+1}`}));
- const t0=performance.now();sc.frame({dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
+ const t0=performance.now();sc.frame({fg:FORGE.view,dt:EXRM.cine||EXRM.sh?Math.max(dt,.016):dt,cine:EXRM.cine,shake:EXRM.sh,stars:STL.on?stN(run):0,gust:x.hz&&W.hz==='gust'&&x.hz.ph!=='idle'?x.hz.dir*(x.hz.ph==='act'?1:.35):0,hero:{x:x.p[0],y:x.p[1],ang:EXST.ang||0,mv:ml>.05,dash:EXD.t>0,src:im?im.getAttribute('src'):EXHERO,slash:EX3.st&&now-EX3.st<420?1-(now-EX3.st)/420:0,you:me.classList.contains('ex-intro')},
   objs,walls,safe:innerWidth<innerHeight*1.05?exSafe(v,fh):null});
  /* the rival's sign, at the projected spot above its head */{const o=x.o.find(q=>q.rv&&!q.rm);let e=EX3.rvs;if(!o||o.done||!exSeen(x,o)){if(e){e.remove();EX3.rvs=null}}else{if(!e||e.parentNode!==EX3.ov){e=EX3.rvs=document.createElement('div');e.className='ex3-rv';e.innerHTML=exRvSign(o);EX3.ov.appendChild(e)}const q=sc.project(o.x,o.y,sc.hAt(o.x,o.y)+230);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`}}
  EX3.ms=(EX3.ms||0)*.95+(performance.now()-t0)*.05;window.__ex3ms=EX3.ms;/* CPU ms per 3D frame (read with ?perf=1 checks) */
@@ -3416,6 +3416,126 @@ if(typeof document!=='undefined'&&document.addEventListener){
   if(EXPZ.el){if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();exPzAct('go')}return}
   if((e.code==='Escape'||e.code==='KeyP')&&exPzCan()){e.preventDefault();e.stopImmediatePropagation();exPzOpen()}},true);
  addEventListener('blur',()=>{if(!exPhoneUI())exPzOpen()});document.addEventListener('visibilitychange',()=>{if(document.hidden)exPzOpen()})}
+/* THE HUNTER UNDER THE CLOUDS (Zephyra, live since TUM 24 Dec 2026 "น่าเอาไปใส่ในเกมมาก"; ?under=0 = off) + one parked trial. 3D map only. Brief: prototypes/forge/BRIEF.md
+   Hunter: 2 of Zephyra's 6 plain fights are hunters. Only a wake shows. Over an island you are safe; over open sky it comes for you.
+           Slash the wake = first strike. It reaches you first = ambush. Same fight and Power Up as any plain foe. run.ex.hl = hunters left, P.unH = lesson learned.
+           No 3D (slow device, ?ex3d=0) = the hunters stand on the map as ordinary foes (fgPlain).
+   ?loop=1 = PARKED TRIAL (TUM 24 Dec: not now, keep it for later): fly a closed loop round 2 plain foes = one fight against both, 2 Power Ups.
+   ?loop=1 and ?under=1 are test pages: they start a new Zephyra run by themselves and never save.
+   Drawn by tools/three/ex3d-forge.js from FORGE.view. Hooks: sc.frame({fg}) and o.lift in 39x-explore3d.js, fgLive() in exGen. */
+const FORGE=(()=>{const q=new URLSearchParams(typeof location!=='undefined'?location.search:''),loop=q.get('loop')==='1',ut=q.get('under')==='1';return{on:loop||ut||q.get('under')!=='0',test:loop||ut,loop,under:!loop&&q.get('under')!=='0',view:null,cap:0,hit:0,tr:[],u:null,x:null,two:null,an:null}})();
+const FGK={step:22,len:2100,life:11/* s a trail point lives */,min:520/* shortest loop, px */,join:58,pair:290,hp:1.4/* a looped pair has 1.4x the HP of a normal pair: two rewards, one harder fight */,
+ reach:205,touch:62,see:760,wind:.8,dash:.7,rest:3.2,vHunt:1.12,vDash:1.5};
+const fgIn=(P,x,y)=>{let c=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>y!==b[1]>y&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c^=1}return!!c};
+const fgX=(a,b,c,d)=>{const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0};
+/* plain foes only: seal keepers, the giant and time gates are fights of their own */
+const fgFoe=o=>o.t==='fight'&&!o.done&&!o.rv&&!o.sk0&&!o.und;
+const fgLand=(x,y)=>!EX3.on||!EX3.sc||!EX3.sc.land||EX3.sc.land(x,y);
+function fgLabel(k,x,y,h,t,c){let e=FORGE['e'+k];if(!t||!EX3.ov){if(e){e.remove();FORGE['e'+k]=null}return}if(!e||e.parentNode!==EX3.ov){if(e)e.remove();e=FORGE['e'+k]=document.createElement('b');EX3.ov.appendChild(e)}
+ const q=EX3.sc.project(x,y,h),w=EX3.ov.clientWidth,s=e.offsetWidth/2+8;e.className='fg-l '+(c||'');if(e.textContent!==t)e.textContent=t;e.style.transform=`translate(${Math.max(s,Math.min(w-s,q[0])).toFixed(1)}px,${Math.max(90,q[1]).toFixed(1)}px) translate(-50%,-100%)`}
+/* ---- 1: the loop ---- */
+function fgPairs(x){const L=x.o.filter(fgFoe);let b=null;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=Math.hypot(L[i].x-L[j].x,L[i].y-L[j].y);if(d>460)continue;const mx=(L[i].x+L[j].x)/2,my=(L[i].y+L[j].y)/2,p=Math.hypot(mx-x.p[0],my-x.p[1]);if(!b||p<b.p)b={a:L[i],b:L[j],d,x:mx,y:my,p}}return b}
+function fgLoop(x,wd,dt,V){const T=FORGE.tr,p=x.p;for(const q of T)q[2]+=dt;while(T.length&&T[0][2]>FGK.life)T.shift();
+ const l=T[T.length-1];if(!l||Math.hypot(l[0]-p[0],l[1]-p[1])>FGK.step){T.push([p[0],p[1],0]);let s=0,i=T.length-1;for(;i>0&&s<FGK.len;i--)s+=Math.hypot(T[i][0]-T[i-1][0],T[i][1]-T[i-1][1]);if(i>0)T.splice(0,i);
+  /* does the newest step cross or meet the trail? */const n=T.length;let cut=-1,len=0;if(n>12){for(let k=n-2;k>0;k--){len+=Math.hypot(T[k][0]-T[k-1][0],T[k][1]-T[k-1][1]);if(len<FGK.min||n-k<8)continue;if(fgX(T[n-2],T[n-1],T[k-1],T[k])||Math.hypot(T[k][0]-p[0],T[k][1]-p[1])<FGK.join){cut=k;break}}}
+  if(cut>=0){const P=T.slice(cut),L=x.o.filter(o=>fgFoe(o)&&fgIn(P,o.x,o.y)).sort((a,b)=>Math.hypot(a.x-p[0],a.y-p[1])-Math.hypot(b.x-p[0],b.y-p[1]));
+   if(L.length>1)return fgCatch(x,wd,P,L.slice(0,2));if(L.length)exPop(wd,L[0].x,L[0].y-120,TX('ล้อมได้ตัวเดียว ต้อง 2 ตัว'),'#fff3d6');T.splice(0,T.length-1)}}
+ /* lesson until the first catch: a dotted road round the nearest pair, and the count while the loop is still open */
+ const b=fgPairs(x);let hot=0;if(b&&b.p<950){const k=T.length>10?T.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<330&&T.length-T.indexOf(q)>20):-1,n=k>=0?[b.a,b.b].filter(o=>fgIn(T.slice(k),o.x,o.y)).length:0;hot=n>1?1:0;V.k=k;
+  if(!FORGE.cap){const a=Math.atan2(b.b.y-b.a.y,b.b.x-b.a.x),A=b.d/2+165,B=175,P=[];for(let i=0;i<=64;i++){const t=i/64*6.2832,u=Math.cos(t)*A,w=Math.sin(t)*B;P.push([b.x+u*Math.cos(a)-w*Math.sin(a),b.y+u*Math.sin(a)+w*Math.cos(a)])}V.guide={p:P,a:Math.min(1,(950-b.p)/250)*(hot?.35:1)}}
+  const c=hot?T[Math.max(0,V.k)]:null;fgLabel('p',c?c[0]:b.x,c?c[1]:Math.min(b.a.y,b.b.y)-60,c?90:260,b.p<800&&(hot||!FORGE.cap)?TX(hot?'ปิดวงตรงนี้!':'บินวนล้อม 2 ตัวนี้ให้ครบวง'):'',hot?'hot':'')}else fgLabel('p');
+ FORGE.hot=(FORGE.hot||0)+(hot-(FORGE.hot||0))*Math.min(1,dt*8);V.hot=FORGE.hot;V.trail=T.concat([[p[0],p[1],0]])}
+/* the loop closes: it draws tight and pulls both foes together, then one fight opens on both */
+function fgCatch(x,wd,P,L){EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;FORGE.cap++;FORGE.tr=[];fgLabel('p');const step=Math.max(1,Math.floor(P.length/110));P=P.filter((_,i)=>i%step===0);
+ const cx=(L[0].x+L[1].x)/2,cy=(L[0].y+L[1].y)/2,from=L.map(o=>[o.x,o.y]),dx=L[0].x<=L[1].x?-1:1;FORGE.an={t:performance.now(),P,cx,cy,L,from,dx,x};
+ try{smp('chainbrk',.7,1.5);tone(330,.5,'sawtooth',.06,990);tone(660,.5,'triangle',.08,1320)}catch(e){}exPop(wd,cx,cy-190,TX('รวบได้ 2 ตัว!'),'#ffe27a')}
+function fgAnim(V,now){const A=FORGE.an,u=Math.min(1,(now-A.t)/760),e=u*u*(3-2*u),k=1-.62*e;V.ring={p:A.P.map(q=>[A.cx+(q[0]-A.cx)*k,A.cy+(q[1]-A.cy)*k]),k:e,a:u<.1?u*10:1};
+ A.L.forEach((o,i)=>{const s=(i?-1:1)*A.dx*88;o.x=A.from[i][0]+(A.cx+s-A.from[i][0])*e;o.y=A.from[i][1]+(A.cy-A.from[i][1])*e;o.al=0});
+ if(u>.72&&!A.h){A.h=1;try{smp('swordhit',.9,.8);noise(.12,.2)}catch(_){}for(const o of A.L)document.querySelectorAll(`#exw .ex-o[data-o="${o.id}"]`).forEach(n=>n.classList.add('xhit'))}
+ if(u>=1){FORGE.an=null;FORGE.two=exMob(A.L[1])||null;A.L[1].done=1;A.x.lp2=1;A.x.cut='';EXBUSY=0;exEnter(A.L[0])}}
+/* ---- 2: the hunter under the clouds ---- */
+/* really out over the clouds: the rim of an island still counts as the island, so what looks safe is safe */
+const fgSky=p=>!fgLand(p[0],p[1])&&[[52,0],[-52,0],[0,52],[0,-52]].every(q=>!fgLand(p[0]+q[0],p[1]+q[1]));
+function fgNew(x){const W=exWx();for(let i=0;i<60;i++){const a=Math.random()*6.283,r=560+Math.random()*160,q=[x.p[0]+Math.cos(a)*r,x.p[1]+Math.sin(a)*r];if(q[0]<80||q[0]>W.w-80||q[1]<120||q[1]>W.h-80||fgLand(...q)&&i<50)continue;const L=plMobs(S.run).filter(m=>exInkId({t:'fight',img:foeSrc(m)})),m=L[(3-x.hl+(S.seed||0))%L.length],u={x:q[0],y:q[1],vx:0,vy:0,st:'roam',t:0,cd:1.2,a:0,up:.15,hot:0,p:[],pd:0,sky:0,or:Math.random()<.5?1:-1,m,img:foeSrc(m),rb:0};
+  exInkLoad(exInkId({t:'fight',img:u.img}),`art/ui/ink/${exInkId({t:'fight',img:u.img})}.webp`,EXIK.ink);return u}return null}
+/* the open side of No.37 nearest to the hunter: a straight way over clouds only. null = no room for a leap here */
+function fgSide(u,p){let b=null,bd=9e9;for(let i=0;i<14;i++){const a=i/14*6.2832,c=Math.cos(a),n=Math.sin(a);let ok=1;for(let r=60;r<=300&&ok;r+=60)if(fgLand(p[0]+c*r,p[1]+n*r))ok=0;if(!ok)continue;const d=Math.hypot(p[0]+c*240-u.x,p[1]+n*240-u.y);if(d<bd){bd=d;b=a}}return b}
+/* how many of this run's plain fights are hunters (exGen) */
+const fgLive=run=>FORGE.under&&!FORGE.test&&!run.train&&PLANETS[run.pi].id==='zephyra'?2:0;
+/* no 3D view: the hunters left stand on the map as ordinary foes, at the free spots furthest from everything */
+function fgPlain(run){const x=run.ex,W=exWx();let add=0;while(x.hl>0){x.hl--;const q=W.spots.map(p=>[p,Math.min(...x.o.filter(o=>o.t!=='bub'&&!o.done).map(o=>Math.hypot(o.x-p[0],o.y-p[1])),Math.hypot(x.p[0]-p[0],x.p[1]-p[1])*.7)]).sort((a,b)=>b[1]-a[1])[0][0],L=plMobs(run),m=L[(x.hl+(S.seed||0))%L.length],n=JR_PL.zephyra.fight[x.hl%JR_PL.zephyra.fight.length];
+  x.o.push({id:x.o.length,t:'fight',nm:n[0],bg:n[1],x:q[0],y:q[1],hx:q[0],hy:q[1],ph:x.hl*2,done:0,mid:m.id,img:foeSrc(m)});add=1}return add}
+/* no hunt: none left, the second one waits until the first storm wall is open and passed, the giant Wind Cutter is up, or the boss gate is near */
+const fgCalm=x=>!x.hl||!FORGE.test&&(x.hl<2&&exZoneW(exWx(),x.p[1])<1||x.o.some(o=>o.rm&&!o.done&&(o.up>0||Math.hypot(o.x-x.p[0],o.y-x.p[1])<700))||x.o.some(o=>o.t==='boss'&&Math.hypot(o.x-x.p[0],o.y-x.p[1])<420));
+function fgUnder(x,wd,dt,V){if(fgCalm(x)){FORGE.u=null;return fgLabel('u')}if(!EX3.on)return;let u=FORGE.u;if(!u){FORGE.wt=(FORGE.wt==null?(FORGE.test?1.5:9):FORGE.wt)-dt;if(FORGE.wt>0||x.gr>0||(x.orbs||[]).length)return;u=FORGE.u=fgNew(x);if(!u)return;FORGE.wt=0}
+ const p=x.p,dx=p[0]-u.x,dy=p[1]-u.y,d=Math.hypot(dx,dy)||1,sky=fgSky(p);u.sky=sky?u.sky+dt:0;u.t+=dt;u.cd-=dt;u.a=Math.min(1,u.a+dt*1.4);let tx=0,ty=0,sp=0,up=.2,hot=0,turn=3;
+ const go=s=>{u.st=s;u.t=0};
+ if(u.st==='roam'){/* circles just out of reach, slow and low */const a=Math.atan2(u.y-p[1],u.x-p[0])+.5*u.or,R=440;tx=p[0]+Math.cos(a)*R-u.x;ty=p[1]+Math.sin(a)*R-u.y;sp=EX_SP*(d>620?1.05:.55);if(u.cd<0&&u.sky>.35&&d<FGK.see&&fgSide(u,p)!=null)go('hunt')}
+ else if(u.st==='hunt'){/* swims to an open side of you: it never leaps through an island */const A=u.ang=fgSide(u,p);if(A==null||!sky&&u.t>.3){go('roam');u.cd=.8}else{tx=p[0]+Math.cos(A)*240-u.x;ty=p[1]+Math.sin(A)*240-u.y;const g=Math.hypot(tx,ty);sp=Math.min(EX_SP*FGK.vHunt,g*6);up=.6;if(g<70&&u.up>.35){go('wind');try{smp('alert',.85,.8);tone(58,.8,'sawtooth',.13,120)}catch(e){}}}}
+ else if(u.st==='wind'){/* keeps its distance beside you while the cloud swells: the moment to get ready, or to strike first */tx=p[0]+Math.cos(u.ang)*240-u.x;ty=p[1]+Math.sin(u.ang)*240-u.y;sp=Math.min(EX_SP*1.15,Math.hypot(tx,ty)*6);up=1;if(!sky){go('roam');u.cd=1.2;exPop(wd,p[0],p[1]-170,TX('บนเกาะ ปลอดภัย'),'#8ff0ff')}hot=Math.min(1,u.t/FGK.wind);turn=7;if(u.st==='wind'&&u.t>FGK.wind){go('dash');u.vx=dx/d*EX_SP*FGK.vDash;u.vy=dy/d*EX_SP*FGK.vDash;u.hit=0;try{smp('boom',.6,1.2);noise(.3,.16)}catch(e){}}}
+ else if(u.st==='dash'){up=1.1;hot=1;if(d<FGK.touch&&!u.hit){if(sky){u.x+=dx*.5;u.y+=dy*.5;return fgOut(x,wd,u,0)}u.hit=1}if(u.t>FGK.dash){exPop(wd,p[0],p[1]-170,TX(u.hit?'บนเกาะ มันขึ้นมาไม่ได้':'หลบได้!'),'#8ff0ff');go('roam');u.cd=FGK.rest;u.or*=-1}}
+ if(fgLand(u.x,u.y))up=-.7;/* under an island: deep, nothing to see */
+ if(u.st!=='dash'){const l=Math.hypot(tx,ty)||1;u.vx+=(tx/l*sp-u.vx)*Math.min(1,dt*turn);u.vy+=(ty/l*sp-u.vy)*Math.min(1,dt*turn)}else if(u.t<.18){/* a little steering at the start, none later: a dash sideways beats it */const v=EX_SP*FGK.vDash;u.vx+=(dx/d*v-u.vx)*dt*6;u.vy+=(dy/d*v-u.vy)*dt*6}
+ u.x+=u.vx*dt;u.y+=u.vy*dt;u.up+=(up-u.up)*Math.min(1,dt*5);u.hot+=(hot-u.hot)*Math.min(1,dt*10);
+ for(const q of u.p)q[2]+=dt;while(u.p.length&&u.p[u.p.length-1][2]>2.6)u.p.pop();const h=u.p[0];if(!h||Math.hypot(h[0]-u.x,h[1]-u.y)>14){const s=h?h[3]-Math.hypot(h[0]-u.x,h[1]-u.y):9e5;u.p.unshift([u.x,u.y,0,s]);if(u.p.length>66)u.p.length=66}
+ if(u.st!=='roam'){u.rb-=dt;if(u.rb<=0){u.rb=u.st==='hunt'?.5:.24;try{tone(54,.22,'sine',.16,38)}catch(e){}}}
+ V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)};
+ const ph=exPhoneUI(),key=TX(exSlKey()),r=fgReach(x);fgLabel('u',u.x,u.y,90+70*u.up,r?key+' '+TX('ฟันเลย!'):u.st==='wind'?TX('มันจะพุ่งแล้ว'):!(FORGE.hit||P.unH)&&u.st==='roam'&&d<640&&!fgLand(u.x,u.y)?TX('มีตัวอะไรอยู่ใต้เมฆ'):'',r||u.st==='wind'?'hot':'')}
+const fgReach=x=>{const u=FORGE.u;return!!u&&u.up>.45&&u.st!=='roam'&&Math.hypot(u.x-x.p[0],u.y-x.p[1])<FGK.reach&&!fgLand(x.p[0],x.p[1])};
+/* out of the clouds: slashed (win = 1) or it got No.37 */
+function fgOut(x,wd,u,win){const W=exWx();EXBUSY=1;EXP=null;for(const k in EXK)EXK[k]=0;fgLabel('u');FORGE.u=null;x.hl--;FORGE.wt=FORGE.test?9:25;if(win){FORGE.hit++;if(!FORGE.test&&!P.unH){P.unH=1;saveP()}}
+ const o={id:x.o.length,t:'fight',nm:'นักล่าใต้เมฆ',bg:W.bg.guard,x:u.x,y:u.y,ph:0,done:0,und:1,sl:win?1:0,al:win?0:1,mid:u.m.id,img:u.img,lift:-190};x.o.push(o);
+ FORGE.jump={t:performance.now(),o,u,win,x};try{win?smp('swordhit',.95,1):smp('mboom',.9,1);noise(.3,.2)}catch(e){}exPop(wd,o.x,o.y-150,TX(win?'ฟันโดนใต้เมฆ!':'มันโผล่มาแล้ว!'),win?'#ffe27a':'#ff8a7a')}
+function fgJump(V,now){const J=FORGE.jump,t=(now-J.t)/520,u=Math.min(1,t),o=J.o;o.lift=-190+(J.win?230:150)*Math.sin(u*1.75);V.wake={x:o.x,y:o.y,p:J.u.p,up:1.1*(1-u),hot:1-u,a:1-u*.7};
+ if(u>=1){FORGE.jump=null;const x=J.x,run=S.run;o.lift=0;if(J.win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}}
+/* every frame, just before the 3D view is drawn */
+function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;return}
+ if(FORGE.an)fgAnim(V,now);else if(FORGE.jump)fgJump(V,now);else{if(FORGE.loop&&(dt>0||FORGE.tr.length)){if(dt>0)fgLoop(x,wd,dt,V);else V.trail=FORGE.tr}
+  if(FORGE.under&&!EXBUSY){if(dt>0)fgUnder(x,wd,dt,V);else if(FORGE.u){const u=FORGE.u;V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)}}}}
+ if(EXBUSY||x.hold||dt===0&&!EXBUSY){fgLabel('p');fgLabel('u')}FORGE.view=V}
+function fgNova(x){const u=FORGE.u;if(FORGE.under&&u){if(u.st==='wind'||u.st==='dash')return['panic',`มันพุ่งมาแล้ว! ${exSlKey()} ฟันคลื่นตรงหน้าเลยค่ะ`];if(u.st==='hunt')return['worried','มันตามเรามาใต้เมฆ! ขึ้นเกาะก็ปลอดภัย หรือรอฟันมันค่ะ'];if(!(FORGE.hit||P.unH)&&EXNEAR<0)return['thinking','เห็นรอยคลื่นในเมฆไหมคะ มันล่าเราเฉพาะตอนบินข้ามที่โล่งค่ะ']}
+ if(FORGE.loop){const b=fgPairs(x);if(b&&b.p<800)return FORGE.hot>.5?['scheming','เหลือนิดเดียว! บินกลับไปชนรอยไฟของเราค่ะ']:!FORGE.cap?['thinking','บินวนรอบ 2 ตัวนั้นให้ครบวง ได้สู้ทีเดียว 2 ตัว ชนะเลือก Power Up ได้ 2 ค่ะ']:null}return null}
+/* loop trial: the 6 plain foes live in pairs, the first pair close to the landing spot */
+function fgSetup(run){const x=run.ex,W=exWx(),L=x.o.filter(o=>o.t==='fight'),sd=o=>Math.hypot(o.x-W.start[0],o.y-W.start[1]);if(!FORGE.loop)return;L.sort((a,b)=>sd(a)-sd(b));const rest=L.slice();
+ for(let k=0;k<3&&rest.length>1;k++){const a=rest.shift();rest.sort((p,q)=>(exZoneW(W,p.hy)!==exZoneW(W,a.hy))-(exZoneW(W,q.hy)!==exZoneW(W,a.hy))||Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y));const b=rest.shift(),oth=x.o.filter(o=>o!==a&&o!==b&&o.t!=='bub');let best=null;
+  for(let i=0;i<24;i++){const t=i/24*6.2832,q=[a.hx+Math.cos(t)*FGK.pair,a.hy+Math.sin(t)*FGK.pair*.8];if(q[0]<220||q[0]>W.w-220||q[1]<260||q[1]>W.h-200||exZoneW(W,q[1])!==exZoneW(W,a.hy)||Math.hypot(q[0]-W.start[0],q[1]-W.start[1])<360)continue;const c=Math.min(...oth.map(o=>Math.hypot(o.x-q[0],o.y-q[1])))-Math.abs(Math.sin(t))*60;if(!best||c>best.c)best={c,q}}
+  if(best){b.x=b.hx=best.q[0];b.y=b.hy=best.q[1]}rest.sort((p,q)=>sd(p)-sd(q))}}
+if(FORGE.on&&typeof document!=='undefined'&&document.addEventListener){
+ if(FORGE.test){window.TFX_FORCE=1;/* the effects only exist in 3D */LS.set=()=>{};ckRun=()=>{}}
+ if(FORGE.test){const g0=exGen;exGen=function(run){const out=g0.apply(this,arguments);if(PLANETS[run.pi].id==='zephyra'){run.ex.hl=FORGE.under?3:0;fgSetup(run)}return out}}
+ {const t0=ex3Tick;ex3Tick=function(v,x,W,F,wd,me,dt,now){try{if(W.th==='wind')fgTick(x,wd,now,dt)}catch(e){console.error('forge',e)}return t0.apply(this,arguments)}}
+ {const n0=exNova;exNova=function(x){return fgNova(x)||n0.apply(this,arguments)}}
+ {const v0=exView;exView=function(){const run=S.run;if(run&&run.ex&&run.ex.hl>0&&!FORGE.test&&!ex3Want(run))fgPlain(run);return v0.apply(this,arguments)}}
+ {const s0=exSlash;exSlash=function(){const run=S.run,x=run&&run.ex;if(FORGE.under&&x&&!EXBUSY&&!JF&&!S.paused&&fgReach(x)){const u=FORGE.u,now=performance.now();if(now-EXSW.t<350)return;EXSW.t=now;EXST.ang=Math.atan2(u.x-x.p[0],-(u.y-x.p[1]));exSlashAnim();try{EXSF.swing()}catch(e){}return fgOut(x,document.getElementById('exw'),u,1)}return s0.apply(this,arguments)}}
+ /* a looped pair: the second foe is the one you caught, both a bit tougher; the win gives two picks from the same three orbs */
+ if(FORGE.loop){{const b0=sqBuild;sqBuild=function(type,foe,opt,run,i,sc){const m=FORGE.two;if(!m)return b0.apply(this,arguments);FORGE.two=null;rollAfx(type,foe,R(S.seed,900+i));const r=R(S.seed,950+i),f=mkMob(m,sc,r);f.el=m.el;foeFin(f,'fight',run);const tot=foe.max*SQ_HP*FGK.hp;foe.sqi=0;f.sqi=1;foe.hp=foe.max=Math.round(tot*.55);f.hp=f.max=Math.round(tot*.45);foe.fgk=FGK.hp;return[foe,f]}}
+  {const w0=exOrbWin;exOrbWin=function(){const x=S.run.ex,two=x.lp2;x.lp2=0;const out=w0.apply(this,arguments),s=(x.orbs||[])[(x.orbs||[]).length-1];if(two&&s&&s.k.length>1)s.two=1;return out}}
+  /* the second pick: the two cards left over come back once */
+  {const t0=puTake;puTake=function(){const s=PUK.s,k=PUK.sel,x=S.run&&S.run.ex,out=t0.apply(this,arguments);if(s&&s.two&&x&&!x.orbs.includes(s)){x.orbs.unshift({k:s.k.filter(q=>q!==k),rm:s.rm,rr:s.rr});x.hold=1}return out}}}
+ {const css=document.createElement('style');css.textContent=`.fg-l{position:absolute;left:0;top:0;white-space:nowrap;font:800 clamp(15px,1.5vw,22px)/1.2 Kanit,sans-serif;color:#d9fff8;text-shadow:0 0 3px #06181c,0 2px 0 #06181c,0 0 14px rgba(70,220,210,.55);pointer-events:none;z-index:6}.fg-l.hot{color:#ffe08a;font-size:clamp(18px,1.9vw,28px);text-shadow:0 0 3px #2a1204,0 2px 0 #2a1204,0 0 16px rgba(255,150,50,.75)}`;document.head.appendChild(css)}
+ if(FORGE.test){const boot=()=>{try{P.tut=1;P.tutP=3;P.fw=Math.max(P.fw||0,9);P.hles=3;P.hel=1;P.exWc=1;P.camp.open=1;if(!P.camp.clear.includes('ignis'))P.camp.clear.push('ignis');campStart(1,{dev:1});S.screen='cmap';render()}catch(e){console.error('forge',e)}};
+ window.__noOpening=1;window.__fg=FORGE;window.addEventListener('load',()=>setTimeout(boot,60))}}
+/* RED MACHINE, NEW SPARE PARTS (TUM 24 Dec 2026 "น่าเอาไปใส่ในเกมมาก", "เลือกชิ้นเองได้ก่อนสู้"). ?spare=0 = off.
+   From the second meeting on, a bold-ink page opens before the fight: the parts No.37 cut off last time come back as new weapons, and the player can turn each one on or off.
+   Parts: 0 left cannon -> beam, 1 left arm -> drill, 2 right cannon -> saw, 3 right arm -> drill (NW / NWA in proto/star-hoard/index.html, param spare=).
+   P.rmc = parts cut in the last finished fight ([] = none), P.rms = the player's last choice. The very first meeting is always the plain robot. */
+const SPR={on:typeof location==='undefined'||!/[?&]spare=0(&|$)/.test(location.search),sel:null,el:null,go:null,use:null};
+const SPR_P=[['ปืนบ่าซ้าย','g0','ปืนลำแสง','กวาดเป็นรั้วแสง ฟันให้ขาด','#9fe8ff','#5cc4f2','#2a6a94'],['แขนซ้าย','f0','สว่าน','มุดพื้นตามเรา ล่อไปโผล่ใต้ตัวมัน','#ffd98a','#ffb340','#9a5a10'],['ปืนบ่าขวา','g1','เครื่องยิงเลื่อย','ฟันเลื่อยส่งกลับไปตัดมัน','#ffb3a6','#ff7d6b','#96332a'],['แขนขวา','f1','สว่าน','มุดพื้นตามเรา ล่อไปโผล่ใต้ตัวมัน','#ffd98a','#ffb340','#9a5a10']];
+/* players who met it before this update have no list: they start with the arm and the saw */
+const sprLast=()=>Array.isArray(P.rmc)?P.rmc:P.hrm===1?[1,2]:null;
+function sprCard(i){const p=SPR_P[i],on=SPR.sel.has(i);return`<button class="pu-c${on?' on':''}" type="button" aria-pressed="${on}" data-sp="${i}" style="--a:${on?p[4]:'#d9d2e6'};--b:${on?p[5]:'#a79fbd'};--sh:${on?p[6]:'#3b3352'};--i:${i}"><span class="pu-art"><img src="art/foes/red_machine/${on?'spare/':''}${p[1]}.webp" alt=""></span><span class="t"><small>${E(TX(p[0]))}</small><b>${E(TX(on?p[2]:'ชิ้นเดิม'))}</b><span>${E(TX(on?p[3]:'แตะเพื่อใส่อาวุธใหม่'))}</span></span></button>`}
+function sprDraw(){const n=SPR.sel.size;SPR.el.innerHTML=`<h2 class="pu-h">${TX('เรดแมชชีนซ่อมตัวแล้ว')}<small>${TX('ชิ้นที่ตัดรอบก่อนกลับมาเป็นอาวุธใหม่ แตะเพื่อเปลี่ยน')}</small></h2><div class="pu-cs">${SPR_P.map((_,i)=>sprCard(i)).join('')}</div><button class="pu-go" type="button" data-sp="go">${TX(n?'สู้!':'สู้ตัวเดิม!')}</button>`}
+function sprTap(k){if(k==='go')return sprClose();const i=+k;if(!SPR_P[i])return;SPR.sel.has(i)?SPR.sel.delete(i):SPR.sel.add(i);SFX.click();SPR.el.classList.add('still');/* the cards fly in once only */sprDraw();const b=SPR.el.querySelector(`[data-sp="${i}"]`);if(b)b.focus({preventScroll:true})}
+function sprKey(e){if(!SPR.el||e.ctrlKey||e.metaKey||e.altKey||e.code==='Tab')return;const d=/^(?:Digit|Numpad)([1-4])$/.exec(e.code);e.stopImmediatePropagation();if(d){e.preventDefault();if(!e.repeat)sprTap(+d[1]-1);return}
+ if(['Enter','NumpadEnter','Space'].includes(e.code)){e.preventDefault();if(e.repeat||performance.now()-SPR.t<350)return;const a=document.activeElement,k=a&&SPR.el.contains(a)&&a.dataset.sp;sprTap(k&&e.code==='Space'?k:'go')}}
+function sprOpen(go){SPR.sel=new Set((Array.isArray(P.rms)?P.rms:sprLast()).filter(i=>i>=0&&i<4));SPR.go=go;SPR.t=performance.now();S.paused=true;EXP=null;for(const k in EXK)EXK[k]=0;const v=document.getElementById('exv');if(v)v.classList.add('pz','pub');
+ const d=SPR.el=document.createElement('div');d.className='puw map spk';d.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');e.stopPropagation();if(b&&performance.now()-SPR.t>250)sprTap(b.dataset.sp)});for(const t of['pointerdown','touchstart','mousedown'])d.addEventListener(t,e=>e.stopPropagation(),{passive:true});document.body.appendChild(d);sprDraw();try{smp('alert',.7,.8)}catch(e){}}
+function sprClose(){const go=SPR.go;SPR.use=[...SPR.sel].sort();P.rms=SPR.use;saveP();SPR.el.remove();SPR.el=SPR.go=null;S.paused=false;const v=document.getElementById('exv');if(v)v.classList.remove('pz','pub');go()}
+if(SPR.on&&typeof document!=='undefined'&&document.addEventListener){addEventListener('keydown',sprKey,true);
+ {const e0=exEnter;exEnter=function(o){const run=S.run;if(SPR.el)return;if(o&&o.rm&&!EXBUSY&&exRmC().k==='red'&&sprLast()&&!SPR.use)return sprOpen(()=>exEnter(o));return e0.apply(this,arguments)}}
+ {const h0=hFrame;hFrame=function(q,done){const run=S.run,o=run&&run.ex&&S.f&&S.f.type==='elite'&&run.ex.o[run.exl],red=o&&o.rm&&exRmC().k==='red',use=SPR.use;SPR.use=null;if(!red)return h0.apply(this,arguments);if(use&&use.length)q.set('spare',use.join());
+  return h0.call(this,q,d=>{try{const c=((d.st||{}).rmc||[]).filter(i=>i>=0&&i<4);if(c.length||!Array.isArray(P.rmc)){P.rmc=c.sort();delete P.rms}saveP()}catch(e){}done(d)})}}
+ {const r0=render;render=function(){if(SPR.el&&S.screen!=='cmap'){SPR.el.remove();SPR.el=SPR.go=null}return r0.apply(this,arguments)}}}
 /* STARS CARRIED OUT OF A FIGHT (TUM 23 Dec 2026: "ดาวหลังจากจบไฟต์ยังคงเก็บได้ ... พกได้ไม่เกิน 3 ดวง", light is only decoration, no rule hangs on it).
    Win with stars still held = up to 3 fly out with No.37, circle him on the planet map and light it, and start the next fight with him as silver stars.
    State: run.cst = {n: stars carried, f: stars taken into the running fight, go: 0 none / 1 entering / 2 in the fight}. 3D look: stepStars / bakeLights in tools/three/ex3d-src.js;
