@@ -15,6 +15,7 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {windWorld,WIND_LOOK} from './ex3d-wind.js';
 import {forgeFx} from './ex3d-forge.js';
 import {mkSlash,mkHit} from './ex3d-slash.js';
+import {terrainFx} from './ex3d-terrain.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
@@ -206,7 +207,7 @@ export function mount(host,O){
  const crysM={p:toon('#9a62ff','#3a1080','crystal'),o:toon('#ff9a3a','#7a2a00','crystal'),c:TH?toon(...TH.crysC,'crystal'):toon('#d690ff','#7a2ad0','crystal')};
  /* TUM 22 Dec "แสงเงาเหมือนฉากต่อสู้": Phong = the normal map also gets a small shine (like lit.js), not only matte shading */
  const actorMat=(at)=>lavaPatch(new MeshPhongMaterial({transparent:false,alphaTest:at||.3,side:DoubleSide,normalScale:new Vector2(1.15,1.15),specular:new Color('#3a4658'),shininess:38}),U,'actor');
- const props3=new Group();S.add(props3);const anim=[];if(TH)WW=windWorld({S,U,O,WS,low,phone,rnd,tex,lavaPatch,canvasTex,glow,props3});
+ const props3=new Group(),PR={};/* prop index -> its model, for ex3d-terrain.js */S.add(props3);const anim=[];if(TH)WW=windWorld({S,U,O,WS,low,phone,rnd,tex,lavaPatch,canvasTex,glow,props3});
  function shard(r,h,m){const g=new LatheGeometry([new Vector2(0,0),new Vector2(r,h*.06),new Vector2(r*.92,h*.72),new Vector2(0,h)],6);const s=new Mesh(g,m);s.castShadow=true;return s}
  function crystal(mx,my,sz,col,seed){const r=rnd(seed),G=new Group(),n=3+(r()*4|0);for(let i=0;i<n;i++){const h=sz*(i?(.45+r()*.45):1),s=shard(h*.16,h,crysM[col]);
   s.position.set((r()-.5)*sz*.5,-4,(r()-.5)*sz*.3);s.rotation.set((r()-.5)*.7,r()*6,(r()-.5)*.7);G.add(s)}G.position.set(wx(mx),hAt(mx,my),wz(my));props3.add(G);
@@ -217,7 +218,7 @@ export function mount(host,O){
  /* item 8 (TUM 21 Dec): Blender-made models (.glb, baked colour+AO and lava glow), the code-built shape shows until the file loads */
  const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=TH?0:.6;if(TH)m.color.setRGB(2.5,2.55,2.3);/* the Ignis rocks are baked dark: lift them to Zephyra's grey */m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
   e.sc?cb(e.sc):e.q.push(cb)};
- const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old)host.remove(old);host.add(c)});
+ const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old){host.remove(old);if(old.userData.pi!=null){c.userData.pi=old.userData.pi;PR[c.userData.pi]=c}}host.add(c)});
  function boulder(mx,my,sz,seed){const r=rnd(seed),g=new IcosahedronGeometry(sz/2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.75+r()*.45;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();
   const m=new Mesh(g,rockM);m.castShadow=m.receiveShadow=true;m.position.set(wx(mx),hAt(mx,my)+sz*.12,wz(my));props3.add(m);
   /* TUM 22 Dec: Poly Haven rocks a-d (CC0, colour matched) mixed so they read as one natural family; falls back to the Blender rock */
@@ -316,7 +317,8 @@ export function mount(host,O){
   const fl=[];for(let i=0;i<3;i++){const f=new Sprite(new SpriteMaterial({map:flameT,transparent:true,depthWrite:false,blending:AdditiveBlending}));f.position.set((i-1)*8,26,0);G.add(f);fl.push(f)}
   const tent=new Mesh(new ConeGeometry(48,64,4),toon('#6a4232'));tent.position.set(-78,32,-30);tent.rotation.y=.6;tent.castShadow=true;G.add(tent);
   const gl=glow('#ffb040',140);gl.position.y=24;G.add(gl);G.position.set(wx(mx),y0,wz(my));G.userData={fl};props3.add(G);return G}
- function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5);else if(p.k==='ruin')ruin(p.x,p.y,p.s,i*19+11)});
+ function props(){const P=O.props||[];P.forEach((p,i)=>{if(p.k==='crystal')crystal(p.x,p.y,p.s,p.c||'p',i*31+7);else if(p.k==='spire')spire(p.x,p.y,p.s,i*17+3);else if(p.k==='rock')boulder(p.x,p.y,p.s,i*13+5);else if(p.k==='ruin')ruin(p.x,p.y,p.s,i*19+11);
+  if(O.wild){const m=props3.children[props3.children.length-1];if(m){m.userData.pi=i;PR[i]=m}}});
   if(WW){WW.build();return}
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-220-r()*240:side===1?WS[0]+220+r()*240:t*WS[0],my=side===2?-220-r()*200:200+t*(WS[1]-200);spire(mx,my,380+r()*320,500+i)}}
@@ -576,8 +578,8 @@ export function mount(host,O){
 
  /* every steady light of the map: [x, y, radius, rgb]. Baked again only when one goes out (fire used, chest opened, wall down) */
  const LGC={rest:[270,'255,150,62'],rift:[250,'70,170,255'],core:[300,'190,110,255'],chest:[130,'255,200,90'],crew:[190,'255,205,110']};let LGT=[],lgKey='',lgCv=null;
- function bakeLights(st){const ob=st.objs.filter(o=>LGC[o.t]&&!o.done),wl=walls.filter((w,i)=>!(st.walls&&st.walls[i]&&st.walls[i].open)),key=ob.map(o=>o.id).join()+'|'+wl.map(w=>w.wy).join();if(key===lgKey)return;lgKey=key;
-  LGT=ob.map(o=>({x:o.x,y:o.y,r:LGC[o.t][0],c:LGC[o.t][1],k:TH&&o.t==='chest'?.35:1}));(O.props||[]).forEach(p=>{if(p.k==='hut')LGT.push({x:p.x,y:p.y+p.s*.7,r:p.s*1.7,c:'255,176,92',k:.8});if(p.k==='crystal'&&p.s>=60)LGT.push({x:p.x,y:p.y,r:70+p.s*.85,c:p.c==='o'?'255,140,50':'140,84,255',k:Math.min(.85,.4+p.s/500)})});
+ function bakeLights(st){const ob=st.objs.filter(o=>LGC[o.t]&&!o.done),wl=walls.filter((w,i)=>!(st.walls&&st.walls[i]&&st.walls[i].open)),cut=st.tr&&st.tr.gone||{},key=ob.map(o=>o.id).join()+'|'+wl.map(w=>w.wy).join()+'|'+Object.keys(cut).length;if(key===lgKey)return;lgKey=key;
+  LGT=ob.map(o=>({x:o.x,y:o.y,r:LGC[o.t][0],c:LGC[o.t][1],k:TH&&o.t==='chest'?.35:1}));(O.props||[]).forEach((p,pi)=>{if(cut[pi]!=null)return;if(p.k==='hut')LGT.push({x:p.x,y:p.y+p.s*.7,r:p.s*1.7,c:'255,176,92',k:.8});if(p.k==='crystal'&&p.s>=60)LGT.push({x:p.x,y:p.y,r:70+p.s*.85,c:p.c==='o'?'255,140,50':'140,84,255',k:Math.min(.85,.4+p.s/500)})});
   if(O.fortress)LGT.push({x:O.fortress[0],y:O.fortress[1]+110,r:430,c:TH?TH.fort:'255,62,30',k:TH?.5:.8});
   const w=320,h=Math.round(w*WS[1]/WS[0]),q=w/WS[0];if(!lgCv){lgCv=document.createElement('canvas');lgCv.width=w;lgCv.height=h;U.uGl.value=new CanvasTexture(lgCv)}const g=lgCv.getContext('2d');g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';
   const fade=(G,c,k)=>{for(let i=0;i<=8;i++){const t=i/8,a=k*Math.pow(1-t,2)*(1+t*.8);G.addColorStop(t,`rgba(${c},${a.toFixed(3)})`)}};
@@ -595,8 +597,9 @@ export function mount(host,O){
   const t=a.m.material.map;m.visible=!!t;if(!t)return;m.material.uniforms.tM.value=t;m.material.uniforms.uK.value=o.sh;
   const dx=o.x-H.x,dy=o.y-H.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,hh=a.hh||a.w,ls=hh*(.8+1.3*Math.min(1.2,d/R1)),p=m.geometry.attributes.position,uv=m.geometry.attributes.uv;
   for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
- let T=0,FGX=null;
+ let T=0,FGX=null,TRX=null;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
+  if(O.wild&&hlgData){if(!TRX)TRX=terrainFx({S,hAt,wx,wz,WS,PR,crysM,rockM,U,smokeT,glowTex,canvasTex,phone,low,kind:i=>O.props[i].k,size:i=>O.props[i].s});TRX.tick(st.tr,dt,st.hero,st.objs,CAM.as)}
   const H=st.hero;let hy=hAt(H.x,H.y);if(WW){CAM.hy=CAM.hy==null?hy:CAM.hy+(hy-CAM.hy)*Math.min(1,dt*7);hy=CAM.hy;hemi.intensity=hemi0*(1+.45*WW.step(T,dt,H,hy,st))}/* island edges are steps: glide over them */CAM.gy=hy;
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
   {const z=hero.z;if(z.lx==null){z.lx=H.x;z.ly=H.y}const ivx=dt>0?(H.x-z.lx)/dt:0,ivy=dt>0?(H.y-z.ly)/dt:0;z.lx=H.x;z.ly=H.y;z.vx+=(ivx-z.vx)*Math.min(1,dt*8);z.vy+=(ivy-z.vy)*Math.min(1,dt*8);
@@ -608,7 +611,7 @@ export function mount(host,O){
    const tr=bank==='c'?Math.max(-.08,Math.min(.08,z.vx*.00025)):Math.max(-.07,Math.min(.07,(z.vx-(bank==='l'?-230:230))*.00012));z.roll+=(tr-z.roll)*Math.min(1,dt*10);
    z.sq+=(Math.max(-.03,Math.min(.055,Math.max(0,-z.vy/600)*.055))-z.sq)*Math.min(1,dt*9);z.sn=sn;z.bank=bank;
    for(const m of hero.ai){if(!m.visible)continue;m.userData.l+=dt;m.material.opacity=.26*(1-m.userData.l/.16);if(m.userData.l>=.16)m.visible=false}}
-  const bob=Math.sin(T*3.1)*5,alt=hy+62+bob+(H.dash?10:0);hero.g.position.set(wx(H.x),alt,wz(H.y));
+  const bob=Math.sin(T*3.1)*5,alt=hy+62+bob+(H.dash?10:0)+(TRX?TRX.lift():0);hero.g.position.set(wx(H.x),alt,wz(H.y));
   /* TUM 21 Dec: flying toward the camera looked squashed (sprite lay flat and tipped away). Now the top-down sprite spins in its own plane to the heading
      and the plane always leans toward the camera by the same amount, whatever the heading, so No.37 keeps the same proportions in every direction */
   hero.g.rotation.set(0,-(H.ang||0),0);hero.m.position.copy(hero.g.position);{/* TUM 21 Dec round 2: lying sideways still read as stretched. HD-2D rule: the character stays head-up on screen and only leans into the turn (max ~30deg) */
@@ -634,9 +637,9 @@ export function mount(host,O){
   for(const o of st.objs){seenIds[o.id]=1;let a=act[o.id];if(!a)a=act[o.id]=mkAct(o);a.o=o;if(a.mech){(a.mech.wc?stepWing:stepMech)(a.mech,o,H,dt);continue}const gy=hAt(o.x,o.y),vis=!o.hide;if(a.mdl&&a.mdl.userData.dy!=null)a.mdl.position.y=gy+a.mdl.userData.dy;a.g.visible=vis;if(a.blob)a.blob.visible=vis&&!o.done;
    if(STV&&a.m&&(hlgData||WW))castLight(a,o,H,Math.min(3,st.stars||0),vis,dt);
    if(a.m){if(a.src!==o.img){a.src=o.img;tex(o.img,t=>{if(a.src!==o.img)return;a.m.material.map=t;a.m.material.normalMap=nmFromImg(o.img);a.m.material.needsUpdate=true;const ar=t.image.height/t.image.width;a.hh=a.w*ar})}
-    const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
+    const hh=(a.hh||a.w)*CAM.as,b=Math.sin(T*2.4+o.id)*6;a.m.position.set(0,hh*.5+8+b,0);a.m.rotation.set(-.32,CAM.yaw,o.dz>0?Math.sin(T*6)*.17:0);a.m.scale.set(a.w*CAM.as*(o.fl?-1:1),hh,1);
     if(hero.hx){if(o.hit>0&&!a.ht)hero.hx.hit(a,o.hit,H.ang||0,CAM.yaw,hero.cut.wait);a.ht=o.hit>0;const f=hero.hx.flash(a),q=hero.hx.push(a)*(o.hit>1?7:13);a.m.material.emissive.setRGB(f*.10,f*.26,f*.46);a.m.position.x+=hero.hx.dir.x*q;a.m.position.y+=hero.hx.dir.y*q}
-    else a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy+(o.lift||0),wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
+    else a.m.material.emissive.setScalar(o.hit>0?1:0);a.g.position.set(wx(o.x),gy+(o.lift||0)+(TRX?TRX.waveH(o.x,o.y)*.9:0),wz(o.y));a.blob.position.set(wx(o.x),gy+1.5,wz(o.y));
     if(a.bd){const k=o.al?'alert':o.sl&&o.ic?'sk'+o.ic:o.seal?'lock':'';a.bd.visible=!!k&&vis;if(k&&a.bk!==k){a.bk=k;a.bd.material.map=k==='alert'?icon('alert'):k==='lock'?icon('lock'):skTex(o.ic);a.bd.material.needsUpdate=true}
      a.bd.scale.set(52*CAM.ui,52*CAM.ui,1);a.bd.position.set(0,hh+4+26*CAM.ui+b+(o.al?Math.abs(Math.sin(T*8))*10:0),0)}
     }

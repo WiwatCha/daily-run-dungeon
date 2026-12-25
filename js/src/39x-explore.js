@@ -207,14 +207,14 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md){md.style.left=o.x/W.w*100+'%';md.style.top=o.y/W.h*100+'%'}}
  /* touch / near */let near=-1,nd=9e9;for(const o of x.o){if(o.done)continue;const d=exDist(o,x);
   if(o.t==='bub'){if(d<60){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+5);try{JRS.pop()}catch(e){}const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('gone');exPop(wd,o.x,o.y,'O₂ +5','#8ff0ff')}continue}
-  if(d<nd){nd=d;near=o.id}if(dt>0&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)&&(!o.rm||o.up>=1)){if(o.rm){x.cut='';return exEnter(o)}/* wide awake and huge: nobody gets the jump */
+  if(d<nd){nd=d;near=o.id}if(dt>0&&!(TRN.ride||TRN.lz>0)/* on the lava wave, or just set down by it: over their heads (39z-terrain.js) */&&d<EX_TOUCH&&['fight','elite','gate'].includes(o.t)&&(!o.rm||o.up>=1)){if(o.rm){x.cut='';return exEnter(o)}/* wide awake and huge: nobody gets the jump */
    if(o.rv){EXD.t=0;return exStrike(o)}/* TUM 23 Dec: walked into the rival and got a plain fight. The rival always duels, however you meet */
    /* dash in, or reach it before it notices you = first strike (foe −20% HP); caught while it chases you = ambush (HP −1) */
    /* TUM 22 Dec: a 2 s ink joke (js/inkcut.js, exJoin in 39y-join.js) says who got the jump, then the fight is already running */
    /* TUM 19 Dec (slack + slash): first strike now comes from the slash (exSlash / exStrike in 39x-strike.js). A dash into a foe counts as a slash;
       touching a slacking foe wakes it up (it jumps back); touching an awake foe that is not chasing = a plain fight */
    if(o.al){x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}
-   else if(EXD.t>0){EXD.t=0;return exStrike(o)}
+   else if(EXD.t>0||o.dz>0){EXD.t=0;return exStrike(o)}
    else if(o.sl){o.sl=0;o.slT=3;o.x+=(o.x-x.p[0])/(d||1)*70;o.y+=(o.y-x.p[1])/(d||1)*70;try{JRS.dash()}catch(e){}exPop(wd,o.x,o.y-100,TX('ตกใจตื่น!'),'#ff8a7a');continue}
    else x.cut='';
    return exEnter(o)}
@@ -222,7 +222,7 @@ function exFrame(now){requestAnimationFrame(exFrame);const v=document.getElement
   if(dt>0&&d<EX_TOUCH&&o.t==='chest'){o.done=1;run.o2=Math.min(run.o2max||100,run.o2+10);run.hp=Math.min(run.max,run.hp+1);try{SFX.heal()}catch(e){}exPop(wd,o.x,o.y,'O₂ +10 · HP +1','#4dff9a');const el=wd.querySelector(`[data-o="${o.id}"]`);if(el)el.classList.add('done');
    const md=v.querySelector(`.ex-md[data-o="${o.id}"]`);if(md)md.classList.add('done')}
   if(dt>0&&d<EX_TOUCH&&o.t==='core'&&!x.weak&&!x.o.some(q=>q.guard&&!q.done)){exBreak(o);return}}
- if(nd>EX_NEAR)near=-1;if(near!==EXNEAR||EXST.nw!==x.weak){EXST.sk=null;EXNEAR=near;EXST.nw=x.weak;const o=near>=0?x.o[near]:null,n=document.getElementById('exnear'),ps=document.getElementById('exps');if(n)n.innerHTML=exNearHtml(x,o,0);if(ps){ps.innerHTML=exNearHtml(x,o,1);ps.classList.toggle('on',!!o);/* TUM 21 Dec: the phone slash button rides above the near-sheet, never under it */v.style.setProperty('--psh',(o?ps.offsetHeight:0)+'px')}v.classList.toggle('near',!!o)}
+ if(nd>EX_NEAR||TRN.ride)near=-1;if(near!==EXNEAR||EXST.nw!==x.weak){EXST.sk=null;EXNEAR=near;EXST.nw=x.weak;const o=near>=0?x.o[near]:null,n=document.getElementById('exnear'),ps=document.getElementById('exps');if(n)n.innerHTML=exNearHtml(x,o,0);if(ps){ps.innerHTML=exNearHtml(x,o,1);ps.classList.toggle('on',!!o);/* TUM 21 Dec: the phone slash button rides above the near-sheet, never under it */v.style.setProperty('--psh',(o?ps.offsetHeight:0)+'px')}v.classList.toggle('near',!!o)}
  /* camera. Phone: keep the hero centred in the free band between the top strip and the bottom sheet / NOVA line, letting the map edge
     slide up to 100 px past the HUD (before, at the landing spot the camera clamped at the map bottom and the hero sat under the bottom sheet) */
  const fw=F.clientWidth,fh=F.clientHeight;let cx=x.p[0]*sc-fw/2,cy;cx=Math.max(Math.min(0,(W.w*sc-fw)/2),Math.min(W.w*sc-fw,cx));if(W.w*sc<=fw)cx=(W.w*sc-fw)/2;
