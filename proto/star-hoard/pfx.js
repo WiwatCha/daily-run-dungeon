@@ -5,7 +5,7 @@
    ON by default (TUM 18 Dec). ?pfx=0 off, ?pfx=1 on + small test badge (kept for the tab, also read from the main game's URL). Parts: ?bloom=0 ?grade=0 ?shock=0.
    GLASS mode (26 Dec, iPad Pro stutter): copying the whole 2D canvas into WebGL costs Safari's engine 11-22 ms a frame at iPad Pro size (Mac M1 Max: 36 fps with
    effects, 120 without), whatever the texture options. There the sharp 2D canvas stays on screen by itself and this layer lies over it like tinted glass: it gets
-   a small copy (1/4 per side, 1/2 while the picture bends) and draws only what the effects change. ?pfxg=1 / ?pfxg=0 forces it on / off (tests).
+   a half-size copy (3 ms; 1/4 size saves 1 ms more, but thin gold lines lose their glow) and draws only what the effects change. ?pfxg=1 / ?pfxg=0 forces it on / off (tests).
    Never on html.low / parent.LOW; turns itself off when frames run slow. Shockwave off with reduced-motion or screen shake off. */
 (function(){
 const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window)PQ=new URLSearchParams(parent.location.search)}catch(e){}
@@ -65,7 +65,7 @@ const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];unifor
  ' vec3 hi=mix(vec3(1.,.74,.28),vec3(1.,.98,.92),smoothstep(.45,.9,l2));vec3 dk=mix(vec3(.16,.06,.02),vec3(.02,.015,.05),smoothstep(0.,.5,rd));vec3 B=mix(dk,hi,ink);'+
  ' c=mix(c,mix(A,B,imp.z),imp.w*fm);}'+
  /* glass: canvas below stays visible, out = below*(1-a) + this. Where the picture bends or is inked, this layer covers it fully (m = 1) */
- 'if(glass>0.){c=clamp(c,0.,1.);vec3 k=(c0-c)/max(c0,vec3(.02));float a=clamp(max(k.r,max(k.g,k.b)),0.,.1);vec3 d=max(c-c0*(1.-a),0.);'+
+ 'if(glass>0.){c=clamp(c,0.,1.);vec3 k=(c0-c)/max(c0,vec3(.02));float a=clamp(max(k.r,max(k.g,k.b)),0.,.15);vec3 d=max(c-c0*(1.-a),0.);'+
  ' float m=max(smoothstep(.4,2.5,(length(sp-fp)+length(cv))*glass),step(.001,imp.w)*fm);gl_FragColor=mix(vec4(d,a),vec4(c,1.),m);return;}'+
  'gl_FragColor=vec4(c,1.);}';
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
@@ -78,10 +78,8 @@ function tex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.tex
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 function rt(w,h){const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
 const scene=tex();let A,B,C,D,cw=0,ch=0,ow=0,oh=0/* size of this layer: glass = half the canvas, it only holds soft light or the half-size copy */;
-/* glass: small copies of the fight, halved step by step (a straight 1/4 would drop thin sword lines) */
-const SM=GLASS?[0,1].map(()=>{const c=document.createElement('canvas');return{c,x:c.getContext('2d',{alpha:false})}}):null;
-function small(big){const h=SM[0],q=SM[1];h.x.drawImage(src,0,0,h.c.width,h.c.height);if(big)return h.c;q.x.drawImage(h.c,0,0,q.c.width,q.c.height);return q.c}
-function size(){const w=src.width,h=src.height;if(w===cw&&h===ch)return;cw=w;ch=h;ow=GLASS?w>>1:w;oh=GLASS?h>>1:h;fx.width=ow;fx.height=oh;if(SM)SM.forEach((m,i)=>{m.c.width=Math.max(8,w>>(i+1));m.c.height=Math.max(8,h>>(i+1))});
+const SM=GLASS?document.createElement('canvas'):null,SX=SM&&SM.getContext('2d',{alpha:false});function small(){SX.drawImage(src,0,0,ow,oh);return SM}
+function size(){const w=src.width,h=src.height;if(w===cw&&h===ch)return;cw=w;ch=h;ow=GLASS?w>>1:w;oh=GLASS?h>>1:h;fx.width=ow;fx.height=oh;if(SM){SM.width=ow;SM.height=oh}
  for(const r of[A,B,C,D])if(r){gl.deleteTexture(r.t);gl.deleteFramebuffer(r.f)}
  const w4=Math.max(8,w>>2),h4=Math.max(8,h>>2);A=rt(w4,h4);B=rt(w4,h4);C=rt(Math.max(4,w4>>1),Math.max(4,h4>>1));D=rt(C.w,C.h)}
 function pass(P,to,inp,setU){gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:ow,to?to.h:oh);
@@ -107,7 +105,7 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  size();const now=NOW();
  /* slow guard (like the backdrop): after 2 s, if the average frame of the last 90 is over 26 ms, switch off and show the plain canvas */
  if(t0&&GUARD){const dt=now-t0;if(dt<200){acc+=dt;fr++}if(fr>=90){if(acc/fr>26&&++slow>=2){off('slow');return}else if(acc/fr<=26)slow=0;acc=0;fr=0}}t0=now;
- gl.bindTexture(gl.TEXTURE_2D,scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);/* opaque picture: premultiplied = same colours, and Safari then skips a slow conversion */if(GLASS)gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,GLASS?small(WV.length>0||now-IM.t0<190||now-ZM.t0<260||now-CA.t0<300):src);
+ gl.bindTexture(gl.TEXTURE_2D,scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);/* opaque picture: premultiplied = same colours, and Safari then skips a slow conversion */if(GLASS)gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,GLASS?small():src);
  const sc={t:scene,w:cw,h:ch};
  if(USE.bloom){pass(PR.pre,A,sc,u=>gl.uniform1f(u.th,.78));pass(PR.blur,B,A,u=>gl.uniform2f(u.d,1,0));pass(PR.blur,A,B,u=>gl.uniform2f(u.d,0,1));
   pass(PR.down,C,A);pass(PR.blur,D,C,u=>gl.uniform2f(u.d,1,0));pass(PR.blur,C,D,u=>gl.uniform2f(u.d,0,1))}
