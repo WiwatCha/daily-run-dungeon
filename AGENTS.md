@@ -48,6 +48,7 @@ Rules:
 | `css/mobile-portrait.css`, `fight-v83.css`, `victory-v2.css`, `fight-v2.css`, `kinetic-v2.css`, `ui-motion.css` | Other screen styles (card-fight rules removed 20 Dec; what is left styles #bark, #cue, crew cards and story). |
 | `js/*.js` (data, elem, foes, story, fx, rig...) | Separate scripts loaded by `index.html`. |
 | `lang/*.js` | Translations (en/ja/zh). Thai is the source text. |
+| `css/fonts.css`, `css/fonts-main.css`, `css/fonts/` | Chakra Petch + Kanit, bundled so the game looks the same offline. Never link fonts.googleapis.com in the game; add the file here. |
 | `art/` | WebP game art (see `art/README.md`). |
 | `tools/` | build, layout check, playtest audits, guard, rig tools. |
 
