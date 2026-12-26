@@ -11,7 +11,7 @@
     WebKit (every iPhone / iPad browser, Safari) builds a shader in ~0.2 s in the background, but ANY question about it, also "are you done?", waits until it is.
     So the first time on a device nothing is asked for 1.5 s; the plain picture shows meanwhile. Later the browser has it stored (drf-shd) and it is ready at once. */
  window.GLWAIT=(gl,ps,name,cb)=>{const X=gl.getExtension('KHR_parallel_shader_compile'),wk=/apple/i.test(navigator.vendor||'');let seen={};try{seen=JSON.parse(localStorage.getItem('drf-shd')||'{}')||{}}catch(e){}
-  const end=()=>{cb();if(wk&&!seen[name]){try{const o=JSON.parse(localStorage.getItem('drf-shd')||'{}')||{};o[name]=1;localStorage.setItem('drf-shd',JSON.stringify(o))}catch(e){}}};
+  const end=()=>{const t=performance.now();cb();const cold=performance.now()-t>60;/* the browser lost its stored copy: wait again next time */if(wk&&!!seen[name]===cold){try{const o=JSON.parse(localStorage.getItem('drf-shd')||'{}')||{};if(cold)delete o[name];else o[name]=1;localStorage.setItem('drf-shd',JSON.stringify(o))}catch(e){}}};
   const look=()=>{if(X&&!wk&&!gl.isContextLost()&&ps.some(p=>!gl.getProgramParameter(p,X.COMPLETION_STATUS_KHR)))return void setTimeout(look,30);end()};
   if(wk&&!seen[name])setTimeout(look,1500);else look()};
  const Q=new URLSearchParams(location.search);let par=null;try{par=parent&&parent!==window?parent:null;if(par)void par.document}catch(e){par=null}
