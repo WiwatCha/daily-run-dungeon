@@ -48,7 +48,7 @@ const PROPS=[
 /* TUM 21 Dec: the code-drawn fire surface (thin lava lines everywhere) read as spaghetti/cobweb, not a planet.
    Now a painted seamless texture seen straight down (dark basalt, glowing lava pools in patches, a few big fissures), tiled on the disc
    and turned with the orbit. Until it loads, the disc is plain dark rock (no lines). */
-const PSURF={fire:'space/planet_fire.webp'};
+const PSURF={fire:'space/planet_fire.webp',wind:'space/planet_wind.webp'};
 /* TUM 21 Dec "ภูเขาไฟปะทุ เดือดๆ" + "VFX ลาวาปะทุเบาๆ จาก VFX ที่มี ไม่กวนสายตา": small eruptions on the visible surface, made from the
    fight's own VFX textures (art/fx/vfx: glow, smoke, boom sheet 5x3). A hot spot swells, embers arc up and fall back, a thin smoke puff
    rises; one in four is bigger with a small dimmed explosion. Kept quiet: at most 3 at once, far-layer size, dimmer than the fight,
