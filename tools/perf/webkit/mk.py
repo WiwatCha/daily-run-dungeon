@@ -19,6 +19,7 @@ def m(n,q,**k): c.append(dict(name=n,url=M+q,secs=40,js=KM,jsAt=9000,**k))
 m("map-full","",shot=1)
 m("map-dpr1","",dpr=1)
 m("map-nolava","lava=0")
+m("map-cold","",trace=1,cold=1)
 m("map-trace","",trace=1,shot=1)
 c.append(dict(name="upload",url="tools/perf/webkit/upload.html",secs=35))
 r=sys.argv[1] if len(sys.argv)>1 else ""
