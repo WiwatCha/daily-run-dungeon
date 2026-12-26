@@ -16,8 +16,11 @@ if(C.ss)for(const k in C.ss)try{sessionStorage.setItem(k,C.ss[k])}catch(e){}
 const post=o=>{o.path=location.pathname.slice(-22);window.webkit.messageHandlers.b.postMessage(JSON.stringify(o))};
 addEventListener('error',e=>post({err:String(e.message)}));
 let cb=0;const raf=window.requestAnimationFrame.bind(window);
-window.requestAnimationFrame=f=>raf(t=>{const a=performance.now();try{f(t)}finally{cb+=performance.now()-a}});
+window.requestAnimationFrame=f=>raf(t=>{const a=performance.now();try{f(t)}finally{const x=performance.now()-a;cb+=x;if(C.trace&&x>25)post({slowRaf:(f.name||'?'),ms:Math.round(x),at:Math.round(a)})}});
 let sh=0,di=0;const cnt=C.count;if(cnt){const p=CanvasRenderingContext2D.prototype;for(const m of['fill','stroke','fillRect','fillText','strokeText','drawImage','strokeRect']){const o=p[m];p[m]=function(){di++;if(this.shadowBlur>0)sh++;return o.apply(this,arguments)}}}
+if(C.trace){const w=(P,nm)=>{for(const m of Object.getOwnPropertyNames(P)){const e=Object.getOwnPropertyDescriptor(P,m);if(!e||typeof e.value!=='function'||m==='constructor')continue;P[m]=function(){const a=performance.now(),r=e.value.apply(this,arguments),x=performance.now()-a;if(x>12)post({slow:nm+'.'+m,ms:Math.round(x),at:Math.round(a),arg:m==='texImage2D'?String((arguments[5]&&(arguments[5].src||arguments[5].width+'x'+arguments[5].height))||arguments[3]+'x'+arguments[4]).slice(-60):undefined,st:(new Error).stack.split('\\n').slice(1,7).map(q=>q.split('@')[0]+q.slice(q.lastIndexOf(':'))).join('<')});return r}}};
+ w(WebGL2RenderingContext.prototype,'gl2');w(WebGLRenderingContext.prototype,'gl');w(CanvasRenderingContext2D.prototype,'2d');
+}
 let last=0,d=[],lg=[],t0=performance.now(),s0=t0;
 const tk=t=>{raf(tk);const n=performance.now();if(last){const x=n-last;d.push(x);if(x>34)lg.push([Math.round(n-s0),Math.round(x)])}last=n;
  if(n-t0>=2000){const s=[...d].sort((a,b)=>a-b),k=s.length;post({t:Math.round((n-s0)/1000),fps:+(k*1000/(n-t0)).toFixed(1),med:+s[k>>1].toFixed(1),p95:+s[Math.floor(k*.95)].toFixed(1),max:+s[k-1].toFixed(0),js:+(cb/k).toFixed(2),long:lg.slice(0,14),draws:cnt?Math.round(di/k):undefined,shadow:cnt?Math.round(sh/k):undefined,
