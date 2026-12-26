@@ -25,7 +25,7 @@ function trPlace(x){let z=(S.seed*31+S.run.pi*977+13)%2147483647||7;const r=()=>
   L=x.o.filter(o=>trHit(o)&&!o.rv).sort((a,b)=>Math.hypot(a.x-x.p[0],a.y-x.p[1])-Math.hypot(b.x-x.p[0],b.y-x.p[1])),F=L.splice(0,1).concat(L.sort(()=>r()-.5));
  let n=0;for(const o of F){if(n>=5)break;const p=put(o.x,o.y,300,200,Math.PI/2,2.4);if(!p)continue;n++;/* two of them get a second crystal in front: hit it, it hits the next */if(n===2||n===4)put(p.x,p.y,270,150,Math.atan2(p.y-o.y,p.x-o.x),1.1)}return A}
 function trState(x){if(!x.trn){x.trn={add:trPlace(x),gone:{},w:{n:0,ph:'idle',t:TRN.first||TRC.first[0]+Math.random()*TRC.first[1]}}}
- if(TRN.x!==x||TRN.n!==x.trn.add.length){TRN.x=x;TRN.n=x.trn.add.length;TRN.P=EX3W.ignis.props.concat(x.trn.add);TRN.fly=[];TRN.fall=[];TRN.ride=0;TRN.rev++}return x.trn}
+ if(TRN.x!==x||TRN.n!==x.trn.add.length){TRN.x=x;TRN.n=x.trn.add.length;TRN.P=EX3W.ignis.props.concat(x.trn.add);TRN.fly=[];TRN.fall=[];TRN.ride=x.trn.w.ph==='act'&&x.trn.w.ride?1:0/* saved while riding the wave: still on it */;TRN.rev++}return x.trn}
 /* for 39x-explore3d.js: what the scene is built from, and what still blocks the way */
 const trProps=(x,C)=>TRN.on&&C===EX3W.ignis?(trState(x),TRN.P):C.props;
 const trSolid=(x,C)=>TRN.on&&C===EX3W.ignis?(trState(x),TRN.P.filter((p,i)=>x.trn.gone[i]==null)):C.props;
@@ -98,7 +98,7 @@ function trTick(v,x,wd,dt){if(!trOn()){TRN.view=null;trSign(null);return}trState
  const p=x.p,l=TRN.l||p.slice(),mv={x:dt>0?(p[0]-l[0])/dt/EX_SP:0,y:dt>0?(p[1]-l[1])/dt/EX_SP:0};TRN.sh=Math.max(0,TRN.sh-dt*34);
  TRN.lz=Math.max(0,(TRN.lz||0)-dt);TRN.up=mv.y<-.35?.35:Math.max(0,(TRN.up||0)-dt);/* flew upwards just now: a tiny pause before the wave arrives still counts */let sd=dt;if(TRN.hs>0){TRN.hs-=dt;sd=dt*.12}
  if(TRN.wait&&dt>0){TRN.wait.t-=dt;if(TRN.wait.t<=0){const{i,a}=TRN.wait;TRN.wait=null;if(x.trn.gone[i]==null){if(TRN.P[i].k==='spire'){const d=trDrop(x,i,a);x.trn.gone[i]=d.a;TRN.rev++;TRN.hs=.06;TRN.sh=Math.max(TRN.sh,8);TRN.fall.push({i,a:d.a,k:.02,v:.3});TRN.ev.push({k:'chip',x:TRN.P[i].x,y:TRN.P[i].y,s:TRN.P[i].s,h:40});try{smp('heavy',.7,.9);exNz(.5,.1,.05,120)}catch(e){}}else trLaunch(x,i,a,0)}}}
- if(sd>0)trFlyTick(x,wd,sd);trWave(x,run,wd,dt,mv);if(TRN.push>0&&dt>0){TRN.push-=dt;p[1]=Math.max(x.trn.w.stop||60,p[1]-520*dt)}
+ if(sd>0)trFlyTick(x,wd,sd);trWave(x,run,wd,dt,mv);x.trn.w.ride=TRN.ride;if(TRN.push>0&&dt>0){TRN.push-=dt;p[1]=Math.max(x.trn.w.stop||60,p[1]-520*dt)}
  for(const o of x.o)if(o.dz>0){o.dz-=dt;o.al=0;if(o.kx||o.ky){o.x+=o.kx*dt;o.y+=o.ky*dt;const f=Math.exp(-dt*9);o.kx*=f;o.ky*=f;if(Math.abs(o.kx)+Math.abs(o.ky)<8)o.kx=o.ky=0}if(o.dz<=0||o.done){o.dz=0;o.kx=o.ky=0}}
  TRN.l=[p[0],p[1]];
  /* the light on the ground: shown a little before the blade can reach, brighter once it can */

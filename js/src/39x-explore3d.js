@@ -43,7 +43,8 @@ EX3W.zephyra={th:'wind',models:{rock_a:'art/models/ignis/rock_a.glb',rock_b:'art
   ['rock',95,1700,120],['rock',420,1640,80],['rock',745,1565,64],['rock',1010,1470,84],['rock',430,1420,70],['rock',330,1175,72],['rock',215,680,64],['rock',760,640,60],['rock',800,890,60]].map(([k,x,y,s])=>({k,x,y,s}))};
 {const C=EX3W.zephyra,k=EXW.zephyra.ms||1,m=p=>[p[0]*k,p[1]*k];C.ms=k;C.fortress=m(C.fortress);C.isles=C.isles.map(q=>[q[0]*k,q[1]*k,q[2]*k,q[3]*k,q[4]]);C.bridges=C.bridges.map(b=>b.map(m));C.streams=C.streams.map(b=>b.map(m));C.props.forEach(p=>{p.x*=k;p.y*=k})}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
-const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
+const ex3Slow=()=>{try{return localStorage.getItem('drf-3dslow')==='1'}catch(e){return true/* storage blocked: 2D, same as TFX_ON */}};
+const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||!ex3Slow());
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
  EX3.req=new Promise(res=>{const s=document.createElement('script');const v=(document.querySelector('script[src*="js/game.js?v="]')||{}).src||'';s.src='lib/ex3d.min.js'+(v.includes('?v=')?'?v='+v.split('?v=')[1]:'');
   s.onload=()=>res(window.EX3D||null);s.onerror=()=>res(null);document.head.appendChild(s)});return EX3.req}

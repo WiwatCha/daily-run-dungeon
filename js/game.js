@@ -3040,7 +3040,8 @@ EX3W.zephyra={th:'wind',models:{rock_a:'art/models/ignis/rock_a.glb',rock_b:'art
   ['rock',95,1700,120],['rock',420,1640,80],['rock',745,1565,64],['rock',1010,1470,84],['rock',430,1420,70],['rock',330,1175,72],['rock',215,680,64],['rock',760,640,60],['rock',800,890,60]].map(([k,x,y,s])=>({k,x,y,s}))};
 {const C=EX3W.zephyra,k=EXW.zephyra.ms||1,m=p=>[p[0]*k,p[1]*k];C.ms=k;C.fortress=m(C.fortress);C.isles=C.isles.map(q=>[q[0]*k,q[1]*k,q[2]*k,q[3]*k,q[4]]);C.bridges=C.bridges.map(b=>b.map(m));C.streams=C.streams.map(b=>b.map(m));C.props.forEach(p=>{p.x*=k;p.y*=k})}
 const EX3={on:0,sc:null,req:null,root:null,meter:null,slow:0,ov:null};
-const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||localStorage.getItem('drf-3dslow')!=='1');
+const ex3Slow=()=>{try{return localStorage.getItem('drf-3dslow')==='1'}catch(e){return true/* storage blocked: 2D, same as TFX_ON */}};
+const ex3Want=run=>EX3_ON&&!EX3.slow&&!!EX3W[PLANETS[run.pi].id]&&(window.TFX_FORCE||!ex3Slow());
 function ex3Load(){if(window.EX3D)return Promise.resolve(window.EX3D);if(EX3.req)return EX3.req;
  EX3.req=new Promise(res=>{const s=document.createElement('script');const v=(document.querySelector('script[src*="js/game.js?v="]')||{}).src||'';s.src='lib/ex3d.min.js'+(v.includes('?v=')?'?v='+v.split('?v=')[1]:'');
   s.onload=()=>res(window.EX3D||null);s.onerror=()=>res(null);document.head.appendChild(s)});return EX3.req}
@@ -3533,7 +3534,7 @@ function fgOut(x,wd,u,win){const W=exWx();EXBUSY=1;EXP=null;for(const k in EXK)E
 function fgJump(V,now){const J=FORGE.jump,t=(now-J.t)/520,u=Math.min(1,t),o=J.o;o.lift=-190+(J.win?230:150)*Math.sin(u*1.75);V.wake={x:o.x,y:o.y,p:J.u.p,up:1.1*(1-u),hot:1-u,a:1-u*.7};
  if(u>=1){FORGE.jump=null;const x=J.x,run=S.run;o.lift=0;if(J.win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}}
 /* every frame, just before the 3D view is drawn */
-function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;return}
+function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;if(FORGE.jump)fgJump({},now);/* 3D switched off while the hunter leaps out: the fight must still open */return}
  if(FORGE.an)fgAnim(V,now);else if(FORGE.jump)fgJump(V,now);else{if(FORGE.loop&&(dt>0||FORGE.tr.length)){if(dt>0)fgLoop(x,wd,dt,V);else V.trail=FORGE.tr}
   if(FORGE.under&&!EXBUSY){if(dt>0)fgUnder(x,wd,dt,V);else if(FORGE.u){const u=FORGE.u;V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)}}}}
  if(EXBUSY||x.hold||dt===0&&!EXBUSY){fgLabel('p');fgLabel('u')}FORGE.view=V}
@@ -3624,7 +3625,7 @@ function trPlace(x){let z=(S.seed*31+S.run.pi*977+13)%2147483647||7;const r=()=>
   L=x.o.filter(o=>trHit(o)&&!o.rv).sort((a,b)=>Math.hypot(a.x-x.p[0],a.y-x.p[1])-Math.hypot(b.x-x.p[0],b.y-x.p[1])),F=L.splice(0,1).concat(L.sort(()=>r()-.5));
  let n=0;for(const o of F){if(n>=5)break;const p=put(o.x,o.y,300,200,Math.PI/2,2.4);if(!p)continue;n++;/* two of them get a second crystal in front: hit it, it hits the next */if(n===2||n===4)put(p.x,p.y,270,150,Math.atan2(p.y-o.y,p.x-o.x),1.1)}return A}
 function trState(x){if(!x.trn){x.trn={add:trPlace(x),gone:{},w:{n:0,ph:'idle',t:TRN.first||TRC.first[0]+Math.random()*TRC.first[1]}}}
- if(TRN.x!==x||TRN.n!==x.trn.add.length){TRN.x=x;TRN.n=x.trn.add.length;TRN.P=EX3W.ignis.props.concat(x.trn.add);TRN.fly=[];TRN.fall=[];TRN.ride=0;TRN.rev++}return x.trn}
+ if(TRN.x!==x||TRN.n!==x.trn.add.length){TRN.x=x;TRN.n=x.trn.add.length;TRN.P=EX3W.ignis.props.concat(x.trn.add);TRN.fly=[];TRN.fall=[];TRN.ride=x.trn.w.ph==='act'&&x.trn.w.ride?1:0/* saved while riding the wave: still on it */;TRN.rev++}return x.trn}
 /* for 39x-explore3d.js: what the scene is built from, and what still blocks the way */
 const trProps=(x,C)=>TRN.on&&C===EX3W.ignis?(trState(x),TRN.P):C.props;
 const trSolid=(x,C)=>TRN.on&&C===EX3W.ignis?(trState(x),TRN.P.filter((p,i)=>x.trn.gone[i]==null)):C.props;
@@ -3697,7 +3698,7 @@ function trTick(v,x,wd,dt){if(!trOn()){TRN.view=null;trSign(null);return}trState
  const p=x.p,l=TRN.l||p.slice(),mv={x:dt>0?(p[0]-l[0])/dt/EX_SP:0,y:dt>0?(p[1]-l[1])/dt/EX_SP:0};TRN.sh=Math.max(0,TRN.sh-dt*34);
  TRN.lz=Math.max(0,(TRN.lz||0)-dt);TRN.up=mv.y<-.35?.35:Math.max(0,(TRN.up||0)-dt);/* flew upwards just now: a tiny pause before the wave arrives still counts */let sd=dt;if(TRN.hs>0){TRN.hs-=dt;sd=dt*.12}
  if(TRN.wait&&dt>0){TRN.wait.t-=dt;if(TRN.wait.t<=0){const{i,a}=TRN.wait;TRN.wait=null;if(x.trn.gone[i]==null){if(TRN.P[i].k==='spire'){const d=trDrop(x,i,a);x.trn.gone[i]=d.a;TRN.rev++;TRN.hs=.06;TRN.sh=Math.max(TRN.sh,8);TRN.fall.push({i,a:d.a,k:.02,v:.3});TRN.ev.push({k:'chip',x:TRN.P[i].x,y:TRN.P[i].y,s:TRN.P[i].s,h:40});try{smp('heavy',.7,.9);exNz(.5,.1,.05,120)}catch(e){}}else trLaunch(x,i,a,0)}}}
- if(sd>0)trFlyTick(x,wd,sd);trWave(x,run,wd,dt,mv);if(TRN.push>0&&dt>0){TRN.push-=dt;p[1]=Math.max(x.trn.w.stop||60,p[1]-520*dt)}
+ if(sd>0)trFlyTick(x,wd,sd);trWave(x,run,wd,dt,mv);x.trn.w.ride=TRN.ride;if(TRN.push>0&&dt>0){TRN.push-=dt;p[1]=Math.max(x.trn.w.stop||60,p[1]-520*dt)}
  for(const o of x.o)if(o.dz>0){o.dz-=dt;o.al=0;if(o.kx||o.ky){o.x+=o.kx*dt;o.y+=o.ky*dt;const f=Math.exp(-dt*9);o.kx*=f;o.ky*=f;if(Math.abs(o.kx)+Math.abs(o.ky)<8)o.kx=o.ky=0}if(o.dz<=0||o.done){o.dz=0;o.kx=o.ky=0}}
  TRN.l=[p[0],p[1]];
  /* the light on the ground: shown a little before the blade can reach, brighter once it can */
@@ -4145,7 +4146,7 @@ function rsType(){clearInterval(rsType.t);const box=typeof document!=='undefined
 // ===== v21 save slots: 5 separate saves (localStorage ddr3-slot-1..5), each exportable/importable as its own .json file.
 // A mid-run save keeps the run as it was on the last map/path screen (start of the current room), so a fight in progress restarts from its door.
 const SLOTN=5,slotK=i=>'ddr3-slot-'+i;let SVCK=null;
-function ckRun(){const s=S.screen;if(EXBUSY&&s==='cmap')return;/* a fight is opening on the planet map: its foe is already marked done, a save now would skip the fight */if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
+function ckRun(){const s=S.screen;if(EXBUSY&&s==='cmap')return;/* a fight is opening on the planet map: its foe is already marked done, a save now would skip the fight */if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify({...S,paused:undefined})/* a page that holds the map (Power Up, pair) can save: its pause must not come back without the page */}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
 // v57 guard: a finished planet's result (incl. NEW CAPTAIN reveal) is kept until the player leaves the result screen, so a page reload mid-story/result reopens it instead of dropping to the title
 const PENDK='ddr3-pend';
 function pendSave(){try{const o=Object.assign({},S,{story:null,screen:'cend',busy:false});localStorage.setItem(PENDK,JSON.stringify(o))}catch(e){}}
@@ -4153,7 +4154,7 @@ function pendClear(){try{localStorage.removeItem(PENDK)}catch(e){}}
 function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=0;S.capSfx=0;/* v58e: after an iOS tab reload the jingle plays on the first tap */return true}catch(e){pendClear();return false}}
 // v49 auto-save: every planet-map node snapshot goes to localStorage; Continue Run restores it
 const AUTOSV='ddr3-autorun';let AUTOK=null;
-const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);return s&&s.run&&s.camp?s:null}catch(e){return null}};
+const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);if(s)delete s.paused;/* saves made before 26 Dec 2026 could hold it: map frozen */return s&&s.run&&s.camp?s:null}catch(e){return null}};
 const autoLabel=s=>`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`;
 function resumeRun(){const s=autoRun();if(!s)return false;S=s;S.screen='cmap';AUTOK=null;SFX.rare&&SFX.rare();render();return true}
 const curBP=()=>{try{return deckBP(deckOk(P.deck||[])?P.deck:DEF_DECK)}catch(e){return 0}};
@@ -4165,7 +4166,7 @@ function slotInfo(d){const p=d.P||{},c=p.camp||{},s=d.S,bpn=d.bp||0;
 function slotMigrate(){try{if(localStorage.getItem('ddr3-slots-mig'))return;localStorage.setItem('ddr3-slots-mig','1');let any=0;for(let i=1;i<=SLOTN;i++)if(localStorage.getItem(slotK(i)))any=1;if(!any&&P.camp&&P.camp.open)LS.set(slotK(1),{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:null})}catch(e){}}
 slotMigrate();
 function slotOk(d){return d&&typeof d==='object'&&d.P&&typeof d.P==='object'&&d.P.camp}
-function slotLoad(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(JSON.stringify(d.P)));saveP();SVCK=d.S?JSON.stringify(d.S):null;S=d.S?JSON.parse(SVCK):{screen:'home'};SFX.rare&&SFX.rare();render();window.scrollTo&&window.scrollTo({top:0})}
+function slotLoad(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(JSON.stringify(d.P)));saveP();SVCK=d.S?JSON.stringify({...d.S,paused:undefined}):null;S=d.S?JSON.parse(SVCK):{screen:'home'};SFX.rare&&SFX.rare();render();window.scrollTo&&window.scrollTo({top:0})}
 function slotAct(a,b){const i=b.i==='q'?'q':b.i==='a'?'a':+b.i||0,cur=i?LS.get(slotK(i)):null;
  if(a==='sv_open'){S={screen:'slots',from:b.from||S.from||null,svmode:b.m==='save'||b.m==='load'?b.m:null};return render()}/* TUM 20 Dec: save and load are separate buttons */
  if(a==='sv_back'){S={screen:'settings',from:S.from};return render()}
