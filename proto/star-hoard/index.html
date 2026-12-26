@@ -1709,12 +1709,14 @@ function tutUpd(dt){if(!TUT)return;TG.cd-=dt;TG.fl=Math.max(0,TG.fl-dt);const s=
 function tutRelOK(){if(!TUT||TG.s>=3)return true;return false}
 /* key chip beside No.37 (field coords) */
 function tutChip(t,x,y){const fz=Math.round(15*S)+5;g.font=`700 ${fz}px 'Chakra Petch',Kanit`;const w=g.measureText(t).width+fz,h=fz*1.5;g.save();g.globalAlpha=.75+.25*Math.max(0,Math.sin(T*6));g.fillStyle='#ffd466';g.shadowColor='#ffd466';g.shadowBlur=LOWG()?0:12;g.fillRect(x,y-h/2,w,h);g.shadowBlur=0;g.fillStyle='#05070f';g.textAlign='left';g.fillText(t,x+fz/2,y+fz*.36);g.restore()}
-function tutMouse(x,y,btn){const s=S*1.1,w=30*s,h=42*s;g.save();g.globalAlpha=.8+.2*Math.max(0,Math.sin(T*6));g.fillStyle='rgba(6,14,28,.9)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(x,y-h/2,w,h,w/2);g.fill();g.stroke();g.beginPath();g.moveTo(x+w/2,y-h/2);g.lineTo(x+w/2,y-h*.05);g.moveTo(x,y-h*.05);g.lineTo(x+w,y-h*.05);g.stroke();
- g.fillStyle='#ffd466';g.beginPath();if(btn)g.rect(x+w/2+1.5,y-h/2+2.5,w/2-4,h*.45-4);else g.rect(x+2.5,y-h/2+2.5,w/2-4,h*.45-4);g.fill();g.restore()}
+/* the controller's own mouse (DECK.mouse, js/deck.js), so the field and the pad show the same picture: the body stays solid, only the lit left button pulses */
+let TMI=null;
+function tutMouse(x,y){if(!TMI)TMI=['','l'].map(h=>{const i=new Image();i.src=DECK.mouse(h,2);return i});if(!TMI.every(i=>i.complete&&i.naturalWidth))return;
+ const u=.58*S,d=160*u,l=x-24*u;g.save();g.drawImage(TMI[0],l,y-d/2,d,d);g.globalAlpha=.8+.2*Math.sin(T*6);g.drawImage(TMI[1],l,y-d/2,d,d);g.restore()}
 function tutField(){if(!TUT||!run)return;const s=TG.s,cx=P.x+Math.max(ringR(),34*S)+40*S,pu=.5+.5*Math.sin(T*5);
  if(s===1&&TG.tg){const q=TG.tg;g.save();g.strokeStyle='#ffd466';g.shadowColor='#ffd466';g.shadowBlur=LOWG()?0:14;g.lineWidth=3*S;g.beginPath();g.arc(q.x,q.y,(30+8*pu)*S,0,7);g.stroke();g.shadowBlur=0;star4(q.x,q.y,14*S,'#ffd466');g.restore()}
  if(s===2){let nb=null,nd=1e9;for(const b of B){const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<nd){nd=d;nb=b}}if(nb){g.save();g.strokeStyle='#fff';g.shadowColor='#ff5a6e';g.shadowBlur=LOWG()?0:12;g.lineWidth=2.5*S;g.beginPath();g.arc(nb.x,nb.y,nb.r*S+10*S,0,7);g.stroke();g.restore()}
-  if(TCH){const zx=Math.max(2,Math.min(W-40,(SW*.5-L.fx)/L.k));/* taps right of the screen centre slash */g.save();g.setLineDash([8,6]);g.strokeStyle='rgba(255,212,102,.55)';g.lineWidth=2;g.strokeRect(zx,2,W-zx-2,H-4);g.setLineDash([]);g.fillStyle='rgba(255,212,102,.05)';g.fillRect(zx,2,W-zx-2,H-4);g.font=`${Math.round(40*S)}px sans-serif`;g.textAlign='center';g.globalAlpha=.6+.4*pu;g.fillText('👆',W*.82,H*.9);g.restore()}else tutMouse(cx,P.y,0)}
+  if(TCH){const zx=Math.max(2,Math.min(W-40,(SW*.5-L.fx)/L.k));/* taps right of the screen centre slash */g.save();g.setLineDash([8,6]);g.strokeStyle='rgba(255,212,102,.55)';g.lineWidth=2;g.strokeRect(zx,2,W-zx-2,H-4);g.setLineDash([]);g.fillStyle='rgba(255,212,102,.05)';g.fillRect(zx,2,W-zx-2,H-4);g.font=`${Math.round(40*S)}px sans-serif`;g.textAlign='center';g.globalAlpha=.6+.4*pu;g.fillText('👆',W*.82,H*.9);g.restore()}else tutMouse(cx+52*S>XR()?2*P.x-cx-38*S:cx,P.y)/* No.37 at the right edge: the mouse goes to his left */}
  if(s===3&&stars.length&&!TCH)tutChip('RMB',cx,P.y);
  if(s===4&&E.mel&&!E.mel.done&&!TCH)tutChip('SPACE',cx,P.y)}
 /* the lesson card: wide (PC wing), por (phone under the field), land (landscape left wing, compact) */
