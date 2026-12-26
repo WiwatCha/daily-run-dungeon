@@ -69,7 +69,7 @@ node tools/build.mjs --check   # fail if generated files are stale
 ```
 git config core.hooksPath tools/hooks   # once per clone: pre-push runs both checks below
 node tools/build.mjs --check
-node tools/layout/check.mjs             # 8 screen sizes x live screens (bridge, Star Hoard fight, Power Up, crew rescue, PLANET CLEAR, Mission Failed); fails on overlap / off-screen / text spill / tap target <36px / anything over the fight
+node tools/layout/check.mjs             # 9 screen sizes x live screens (bridge, Star Hoard fight, Power Up, crew rescue, PLANET CLEAR, Mission Failed); fails on overlap / off-screen / text spill / tap target <36px / anything over the fight
 node tools/guard/retired.mjs            # fails if removed card-fight code comes back or a tool opens it (section 0)
 ```
 **Performance (TUM 12 Dec: phones got hot):** `node tools/perf/css-lint.mjs` runs in pre-push and fails if a file gains a `@keyframes` that animates
