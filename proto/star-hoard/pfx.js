@@ -3,6 +3,9 @@
    2) Colour grade per planet (BGK): warm orange Ignis, cool green wind, violet thunder ... strongest in the shadows, light on bright HUD colours.
    3) Shockwave: the picture bends in a ring on parry success and heavy slash (no drawn ring line).
    ON by default (TUM 18 Dec). ?pfx=0 off, ?pfx=1 on + small test badge (kept for the tab, also read from the main game's URL). Parts: ?bloom=0 ?grade=0 ?shock=0.
+   GLASS mode (26 Dec, iPad Pro stutter): copying the whole 2D canvas into WebGL costs Safari's engine 11-22 ms a frame at iPad Pro size (Mac M1 Max: 36 fps with
+   effects, 120 without), whatever the texture options. There the sharp 2D canvas stays on screen by itself and this layer lies over it like tinted glass: it gets
+   a small copy (1/4 per side, 1/2 while the picture bends) and draws only what the effects change. ?pfxg=1 / ?pfxg=0 forces it on / off (tests).
    Never on html.low / parent.LOW; turns itself off when frames run slow. Shockwave off with reduced-motion or screen shake off. */
 (function(){
 const QS=new URLSearchParams(location.search);let PQ=null;try{if(parent!==window)PQ=new URLSearchParams(parent.location.search)}catch(e){}
@@ -18,9 +21,10 @@ const NOW=()=>window.__pfxNow!=null?window.__pfxNow:performance.now();
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const USE={bloom:arg('bloom')!=='0',grade:arg('grade')!=='0',shock:arg('shock')!=='0'};
 const src=document.getElementById('c');if(!src)return;
+/* every browser on iPhone / iPad and Safari on Mac = WebKit, vendor "Apple ..." */const GLASS=arg('pfxg')!=null?arg('pfxg')==='1':/apple/i.test(navigator.vendor||'');
 const fx=document.createElement('canvas');fx.id='pfx';fx.setAttribute('aria-hidden','true');
 fx.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;cursor:default';
-const gl=fx.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+const gl=fx.getContext('webgl',{alpha:GLASS,antialias:false,depth:false,stencil:false,premultipliedAlpha:GLASS,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 if(!gl)return;
 src.after(fx);
 /* test badge (flag only): shows that the effects are on, or why they switched off */
@@ -45,13 +49,13 @@ const F_PRE=H+'uniform float th;vec3 b(vec2 o){vec3 c=texture2D(t,v+o*px).rgb;fl
 const F_DOWN=H+'void main(){gl_FragColor=vec4((texture2D(t,v+px*vec2(-1.,-1.)).rgb+texture2D(t,v+px*vec2(1.,-1.)).rgb+texture2D(t,v+px*vec2(-1.,1.)).rgb+texture2D(t,v+px*vec2(1.,1.)).rgb)*.25,1.);}';
 /* 9-tap gaussian in 5 linear taps */
 const F_BLUR=H+'uniform vec2 d;void main(){vec2 o1=d*px*1.3846,o2=d*px*3.2308;vec3 c=texture2D(t,v).rgb*.2270+(texture2D(t,v+o1).rgb+texture2D(t,v-o1).rgb)*.3162+(texture2D(t,v+o2).rgb+texture2D(t,v-o2).rgb)*.0703;gl_FragColor=vec4(c,1.);}';
-const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];uniform float bk;uniform vec4 fr;uniform vec3 lift,gain;uniform float sat,con,amt;uniform vec3 zm;uniform vec4 imp;uniform float cab;'+
+const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];uniform float bk;uniform vec4 fr;uniform vec3 lift,gain;uniform float sat,con,amt;uniform vec3 zm;uniform vec4 imp;uniform float cab;uniform float glass;'+
  'const vec3 LW=vec3(.2126,.7152,.0722);vec2 U(vec2 p){return vec2(p.x/res.x,1.-p.y/res.y);}'+
  'void main(){vec2 fp=vec2(v.x,1.-v.y)*res;vec2 zp=zm.xy+(fp-zm.xy)/(1.+zm.z);vec2 off=vec2(0.);float rim=0.;'+
  'for(int i=0;i<4;i++){vec4 q=w[i];if(q.w<=0.)continue;float r=q.z;vec2 dd=zp-q.xy;float dl=length(dd);float wd=max(18.,r*.3);float x=(dl-r)/wd;float g=exp(-x*x*2.2);'+
  ' off+=dd/max(dl,1.)*q.w*x*g*2.1;rim+=min(q.w,40.)*g*.004;}'+
  'vec2 sp=zp-off;vec2 rv=sp-zm.xy;float rl=length(rv);vec2 cv=(rl>1.?rv/rl:vec2(0.))*cab*exp(-rl/(res.y*.22))*smoothstep(0.,40.,rl)+off*.22;'+
- 'vec3 c=vec3(texture2D(t,U(sp-cv)).r,texture2D(t,U(sp)).g,texture2D(t,U(sp+cv)).b);'+
+ 'vec3 c=vec3(texture2D(t,U(sp-cv)).r,texture2D(t,U(sp)).g,texture2D(t,U(sp+cv)).b),c0=c;'+
  'float fm=step(fr.x,fp.x)*step(fp.x,fr.z)*step(fr.y,fp.y)*step(fp.y,fr.w);float l=dot(c,LW);vec3 gr=c*gain+lift*(1.-c);gr=mix(vec3(dot(gr,LW)),gr,sat);gr=(gr-.5)*con+.5;'+
  'float sa=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(c,clamp(gr,0.,1.),fm*amt*(1.-.55*smoothstep(.55,1.,l))*(1.-.6*smoothstep(.35,.8,sa)));'+
  'vec2 bu=U(zp);vec3 bl=(texture2D(b1,bu).rgb*.9+texture2D(b2,bu).rgb*1.1)*bk*fm;c=c+bl*(1.-c*.85)+c*rim;'+
@@ -60,6 +64,9 @@ const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];unifor
  ' vec3 pa=mix(vec3(1.,.95,.82),vec3(1.,.86,.62),smoothstep(0.,.7,rd));vec3 A=mix(pa,vec3(.07,.03,.1),ink);'+
  ' vec3 hi=mix(vec3(1.,.74,.28),vec3(1.,.98,.92),smoothstep(.45,.9,l2));vec3 dk=mix(vec3(.16,.06,.02),vec3(.02,.015,.05),smoothstep(0.,.5,rd));vec3 B=mix(dk,hi,ink);'+
  ' c=mix(c,mix(A,B,imp.z),imp.w*fm);}'+
+ /* glass: canvas below stays visible, out = below*(1-a) + this. Where the picture bends or is inked, this layer covers it fully (m = 1) */
+ 'if(glass>0.){c=clamp(c,0.,1.);vec3 k=(c0-c)/max(c0,vec3(.02));float a=clamp(max(k.r,max(k.g,k.b)),0.,.1);vec3 d=max(c-c0*(1.-a),0.);'+
+ ' float m=max(smoothstep(.4,2.5,(length(sp-fp)+length(cv))*glass),step(.001,imp.w)*fm);gl_FragColor=mix(vec4(d,a),vec4(c,1.),m);return;}'+
  'gl_FragColor=vec4(c,1.);}';
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
 function prog(fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
@@ -70,11 +77,14 @@ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.AR
 function tex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 function rt(w,h){const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
-const scene=tex();let A,B,C,D,cw=0,ch=0;
-function size(){const w=src.width,h=src.height;if(w===cw&&h===ch)return;cw=w;ch=h;fx.width=w;fx.height=h;
+const scene=tex();let A,B,C,D,cw=0,ch=0,ow=0,oh=0/* size of this layer: glass = half the canvas, it only holds soft light or the half-size copy */;
+/* glass: small copies of the fight, halved step by step (a straight 1/4 would drop thin sword lines) */
+const SM=GLASS?[0,1].map(()=>{const c=document.createElement('canvas');return{c,x:c.getContext('2d',{alpha:false})}}):null;
+function small(big){const h=SM[0],q=SM[1];h.x.drawImage(src,0,0,h.c.width,h.c.height);if(big)return h.c;q.x.drawImage(h.c,0,0,q.c.width,q.c.height);return q.c}
+function size(){const w=src.width,h=src.height;if(w===cw&&h===ch)return;cw=w;ch=h;ow=GLASS?w>>1:w;oh=GLASS?h>>1:h;fx.width=ow;fx.height=oh;if(SM)SM.forEach((m,i)=>{m.c.width=Math.max(8,w>>(i+1));m.c.height=Math.max(8,h>>(i+1))});
  for(const r of[A,B,C,D])if(r){gl.deleteTexture(r.t);gl.deleteFramebuffer(r.f)}
  const w4=Math.max(8,w>>2),h4=Math.max(8,h>>2);A=rt(w4,h4);B=rt(w4,h4);C=rt(Math.max(4,w4>>1),Math.max(4,h4>>1));D=rt(C.w,C.h)}
-function pass(P,to,inp,setU){gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:cw,to?to.h:ch);
+function pass(P,to,inp,setU){gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:ow,to?to.h:oh);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,inp.t||inp);gl.uniform1i(P.u.t,0);if(P.u.px)gl.uniform2f(P.u.px,1/(inp.w||cw),1/(inp.h||ch));if(setU)setU(P.u);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 
 /* shockwaves: x,y in field units (same as P.x/E.x), str 0..1 */
@@ -97,7 +107,7 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  size();const now=NOW();
  /* slow guard (like the backdrop): after 2 s, if the average frame of the last 90 is over 26 ms, switch off and show the plain canvas */
  if(t0&&GUARD){const dt=now-t0;if(dt<200){acc+=dt;fr++}if(fr>=90){if(acc/fr>26&&++slow>=2){off('slow');return}else if(acc/fr<=26)slow=0;acc=0;fr=0}}t0=now;
- gl.bindTexture(gl.TEXTURE_2D,scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+ gl.bindTexture(gl.TEXTURE_2D,scene);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);/* opaque picture: premultiplied = same colours, and Safari then skips a slow conversion */if(GLASS)gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,GLASS?small(WV.length>0||now-IM.t0<190||now-ZM.t0<260||now-CA.t0<300):src);
  const sc={t:scene,w:cw,h:ch};
  if(USE.bloom){pass(PR.pre,A,sc,u=>gl.uniform1f(u.th,.78));pass(PR.blur,B,A,u=>gl.uniform2f(u.d,1,0));pass(PR.blur,A,B,u=>gl.uniform2f(u.d,0,1));
   pass(PR.down,C,A);pass(PR.blur,D,C,u=>gl.uniform2f(u.d,1,0));pass(PR.blur,C,D,u=>gl.uniform2f(u.d,0,1))}
@@ -115,12 +125,12 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  gl.useProgram(PR.out.p);const u=PR.out.u;
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,A.t);gl.uniform1i(u.b1,1);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,C.t);gl.uniform1i(u.b2,2);
- pass(PR.out,null,sc,u=>{gl.uniform2f(u.res,cw,ch);gl.uniform4fv(u.w,WU);gl.uniform1f(u.bk,USE.bloom?.9:0);gl.uniform3f(u.zm,zp[0],zp[1],za);gl.uniform4f(u.imp,ip[0],ip[1],it<50?0:1,ia);gl.uniform1f(u.cab,cab);/* grade rect: L.gx/L.gw = PC arena (whole play area left of the HUD column), else the field */gl.uniform4f(u.fr,(Lk.gw?Lk.gx:Lk.fx)*dp,Lk.fy*dp,(Lk.gw?Lk.gx+Lk.gw:Lk.fx+(Lk.fw||cw/dp))*dp,(Lk.fy+(Lk.fh||ch/dp))*dp);
+ pass(PR.out,null,sc,u=>{gl.uniform2f(u.res,cw,ch);gl.uniform4fv(u.w,WU);gl.uniform1f(u.bk,USE.bloom?.9:0);gl.uniform3f(u.zm,zp[0],zp[1],za);gl.uniform4f(u.imp,ip[0],ip[1],it<50?0:1,ia);gl.uniform1f(u.cab,cab);gl.uniform1f(u.glass,GLASS?1/dp:0);/* grade rect: L.gx/L.gw = PC arena (whole play area left of the HUD column), else the field */gl.uniform4f(u.fr,(Lk.gw?Lk.gx:Lk.fx)*dp,Lk.fy*dp,(Lk.gw?Lk.gx+Lk.gw:Lk.fx+(Lk.fw||cw/dp))*dp,(Lk.fy+(Lk.fh||ch/dp))*dp);
   gl.uniform3fv(u.lift,gd?gd.lift:[0,0,0]);gl.uniform3fv(u.gain,gd?gd.gain:[1,1,1]);gl.uniform1f(u.sat,gd?gd.sat:1);gl.uniform1f(u.con,gd?gd.con:1);gl.uniform1f(u.amt,gd?gd.amt:0)});
 }catch(e){console.warn('pfx',e);P0.err=String(e&&e.message||e).slice(0,90);off('err')}}
 /* options menu switch (OPT.fx). Pictures loaded while it was off may taint the canvas: then it switches off with the badge reason */
 function enable(v){if(dead)return;on=!!v;P0.on=on;fx.style.display=on?'':'none';t0=0;fr=0;acc=0;slow=0}
 function off(why){dead=true;on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error: '+(P0.err||''),lost:'WebGL หลุด'}[why]||why)}
 fx.addEventListener('webglcontextlost',e=>{e.preventDefault();off('lost')});
-Object.assign(P0,{on,wave,hit,frame,use:USE,off,enable,GR});fx.style.display=on?'':'none';
+Object.assign(P0,{on,glass:GLASS,wave,hit,frame,use:USE,off,enable,GR});fx.style.display=on?'':'none';
 })();

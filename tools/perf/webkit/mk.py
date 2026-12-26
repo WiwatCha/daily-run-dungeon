@@ -5,6 +5,7 @@ KM="(()=>{const K=['KeyA','KeyW','KeyD','KeyS'];let i=0;setInterval(()=>{dispatc
 c=[]
 def f(n,q,**k): c.append(dict(name=n,url=F+q,secs=22,**k))
 f("fight-full","pfx=1&lit=1",shot=1)
+f("fight-oldpfx","pfx=1&lit=1&pfxg=0")
 f("fight-count","pfx=1&lit=1",count=1)
 f("fight-nopfx","pfx=0&lit=1")
 f("fight-nolit","pfx=1&lit=0")
