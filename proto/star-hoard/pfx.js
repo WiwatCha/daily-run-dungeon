@@ -69,11 +69,13 @@ const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];unifor
  'if(glass>0.){c=clamp(c,0.,1.);vec3 k=min((c0-c)/max(c0,vec3(.02)),.15),j=(c-c0)/max(1.-c0,vec3(.08));k=max(k,j);float a=clamp(max(k.r,max(k.g,k.b)),0.,1.);vec3 d=clamp(c-c0*(1.-a),vec3(0.),vec3(a));'+
  ' float m=max(smoothstep(.4,2.5,(length(sp-fp)+length(cv))*glass),step(.001,imp.w)*fm);gl_FragColor=mix(vec4(d,a),vec4(c,1.),m);return;}'+
  'gl_FragColor=vec4(c,1.);}';
-function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
-function prog(fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
- if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+function prog(fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);return p}
+/* the first question about a shader waits until it is built: 4 x 0.18 s of frozen picture when a fight opened in WebKit (26 Dec). So: start all, look every 30 ms without waiting,
+   and until then PFX.on is false, the 2D fight draws its plain effects */
+function info(p){if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
  for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i),nm=a.name.replace(/\[0\]$/,'');u[nm]=gl.getUniformLocation(p,a.name)}return{p,u}}
-let PR;try{PR={pre:prog(F_PRE),down:prog(F_DOWN),blur:prog(F_BLUR),out:prog(F_OUT)}}catch(e){console.warn('pfx',e);fx.remove();return}
+const PR={pre:prog(F_PRE),down:prog(F_DOWN),blur:prog(F_BLUR),out:prog(F_OUT)},PSC=gl.getExtension('KHR_parallel_shader_compile');let rdy=false;
 const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 function tex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
@@ -100,7 +102,7 @@ function hit(x,y,kind){if(!on)return;if(window.__pfxCap)try{window.__pfxCap(kind
  if(pf&&o.pf!==0&&!RM&&now-IM.t0>300){IM.t0=now;IM.x=x;IM.y=y}
  if(hv&&wavesOn()){ZM.t0=now;ZM.x=x;ZM.y=y;ZM.a=pf?.075:.06}
  if((pf||hv)&&wavesOn()){CA.t0=now;CA.a=pf?7:5}}
-let dead=false,on=(()=>{try{return JSON.parse(localStorage.getItem('hopt')||'{}').fx!==0}catch(e){return true}})(),slow=0,fr=0,acc=0,t0=0;const GUARD=arg('pfxslow')!=='0';/* ?pfxslow=0 = keep on even when slow (tests) */
+let dead=false,wish=(()=>{try{return JSON.parse(localStorage.getItem('hopt')||'{}').fx!==0}catch(e){return true}})(),on=false,slow=0,fr=0,acc=0,t0=0;const GUARD=arg('pfxslow')!=='0';/* ?pfxslow=0 = keep on even when slow (tests) */
 const WU=new Float32Array(16);
 function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
  size();const now=NOW();
@@ -128,8 +130,10 @@ function frame(L,dpr,S,bg,opt){if(!on)return;if(L)G={L,dpr,S,bg,opt};try{
   gl.uniform3fv(u.lift,gd?gd.lift:[0,0,0]);gl.uniform3fv(u.gain,gd?gd.gain:[1,1,1]);gl.uniform1f(u.sat,gd?gd.sat:1);gl.uniform1f(u.con,gd?gd.con:1);gl.uniform1f(u.amt,gd?gd.amt:0)});
 }catch(e){console.warn('pfx',e);P0.err=String(e&&e.message||e).slice(0,90);off('err')}}
 /* options menu switch (OPT.fx). Pictures loaded while it was off may taint the canvas: then it switches off with the badge reason */
-function enable(v){if(dead)return;on=!!v;P0.on=on;fx.style.display=on?'':'none';t0=0;fr=0;acc=0;slow=0}
+function enable(v){if(dead)return;wish=!!v;on=wish&&rdy;P0.on=on;fx.style.display=on?'':'none';t0=0;fr=0;acc=0;slow=0}
 function off(why){dead=true;on=false;P0.on=false;P0.why=why;fx.remove();bd.style.background='#ff8a8a';bd.textContent='PFX OFF: '+({slow:'เครื่องช้า (ลอง &pfxslow=0)',err:'WebGL error: '+(P0.err||''),lost:'WebGL หลุด'}[why]||why)}
 fx.addEventListener('webglcontextlost',e=>{e.preventDefault();off('lost')});
 Object.assign(P0,{on,glass:GLASS,wave,hit,frame,use:USE,off,enable,GR});fx.style.display=on?'':'none';
+(function look(){if(dead)return;if(PSC&&Object.values(PR).some(p=>!gl.getProgramParameter(p,PSC.COMPLETION_STATUS_KHR))&&!gl.isContextLost()){setTimeout(look,30);return}
+ try{for(const k in PR)PR[k]=info(PR[k])}catch(e){console.warn('pfx',e);P0.err=String(e);off('err');return}rdy=true;enable(wish)})();
 })();
