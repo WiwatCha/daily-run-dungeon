@@ -2405,7 +2405,7 @@ function bwSay(){const s=PTX('ได้ดาวมา 5 ดวง!'),z=Math.rou
  for(const d of[1,-1]){const x=d>0?P.x+60*S:P.x-60*S-w;if(x<XL()+4||x+w>XR()-4||y<4||ES.some(e=>e.hp>0&&e._r&&x<e._r[0]+e._r[2]&&x+w>e._r[0]&&y<e._r[1]+e._r[3]&&y+h>e._r[1]))continue;const r=12*S,tx=d>0?x+22*S:x+w-22*S;g.globalAlpha=al;g.beginPath();g.roundRect(x,y,w,h,r);g.moveTo(tx-11*S,y+h-1);g.lineTo(tx-d*16*S,y+h+20*S);g.lineTo(tx+11*S,y+h-1);g.lineJoin='round';g.lineWidth=6*S;g.strokeStyle='#120a18';g.stroke();g.fillStyle='#fff4dc';g.fill();g.fillStyle='#120a18';g.textAlign='center';g.fillText(s,x+w/2,y+h/2+z*.36);break}g.restore()}
 const tutBusy=()=>!!(TUT&&run);
 /* TUM 24 Dec 2026 ("ทำอีก 3 ข้อไปพร้อมกันเลย"): three ideas; the last stand is ON since TUM's OK the same evening, the other two are off.
-   ?last=0 = off  LAST STAND "เทหมดหน้าตัก": a plain / elite foe that falls to LSH of its HP (or would die from above it) goes all in once: LST s of warning,
+   ?last=0 = off  LAST STAND "Last Dance!!": a plain / elite foe that falls to LSH of its HP (or would die from above it) goes all in once: LST s of warning,
             LSD s of a dense barrage where EVERY shot can be caught, then it is worn out (stun LSW). Safe = dodge it and finish the foe as usual;
             greedy = catch 9 inside the barrage and end it with a SUPERNOVA = "จบสวย!" (+1 HP). Not for bosses, sub-bosses and two-foe fights.
    ?ang=1   ANGRY: the foe was challenged before the fight: shoots twice as often and 22% faster, lunges twice as often, uses its own move sooner. The reward (pick 2 Power Ups) is given outside.
@@ -2432,8 +2432,8 @@ const lsWait=()=>!!LS.sn&&E.stun>0||shots.some(s=>s.sn);
 /* called when the foe would go down. true = not yet */
 function lsDown(){if(LS.st===1){E.hp=Math.max(1,E.hp);return true}if(!lsOk()){if(LS.done&&!ST.lsf&&T-LS.nv<1.8){ST.lsf=1;if(P.hp<PMAX)P.hp++;pwSay(PTX('จบสวย!')+' +1 ❤',PWG,46,P.x,P.y-140*S,2)}else if(LS.st===2)ST.lsk=1;LS.st=0;return false}E.hp=Math.max(1,Math.round(E.max*.1));if(!lsWait())lsStart();return true}
 function lsStart(){LS.done=1;LS.sn=0;LS.st=1;LS.t=0;LS.n=0;ST.ls=1;Object.assign(E,{mel:null,mrem:0,stun:0,brkT:0,ox:0,oy:0,clip:null});if(E.brk>=1)E.brk=0;if(SG.mv){if(SG.mv.got.length)for(const s of SG.mv.got)stars.push({v:2,a:Math.random()*6.28});sgEnd()}slashes.length=0;HZ.length=0;
- fani('phase2_transform');if(!pwCard('ls1','เทหมดหน้าตัก!',DV('ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วคลิกขวาปิดฉาก','ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วแตะปุ่มดาวปิดฉาก'),'#ff6a4a'))NMC=Math.max(NMC,.35);
- pwSay(PTX('เทหมดหน้าตัก!'),PWR,44,E.x,lsY(),1.5);shake=Math.max(shake,16);flash=Math.max(flash,.12);(sfx('mboom',.9,.6),sfx('alert',.6))||tone(90,.6,'sawtooth',.1,40);duck(700,.35)}
+ fani('phase2_transform');if(!pwCard('ls1','Last Dance!!',DV('ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วคลิกขวาปิดฉาก','ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วแตะปุ่มดาวปิดฉาก'),'#ff6a4a'))NMC=Math.max(NMC,.35);
+ pwSay(PTX('Last Dance!!'),PWR,44,E.x,lsY(),1.5);shake=Math.max(shake,16);flash=Math.max(flash,.12);(sfx('mboom',.9,.6),sfx('alert',.6))||tone(90,.6,'sawtooth',.1,40);duck(700,.35)}
 /* the promise on screen is "catch 9 = finish it": a SUPERNOVA let go inside the barrage is always enough */
 function lsNova(n){if(LS.st!==2)return;LS.nv=T;E.hp=Math.min(E.hp,Math.max(1,Math.round(n*(n+1)*.42*RDMG)))}
 const lsY=()=>arSpot(E,2)[1]+64*S;
@@ -2859,7 +2859,7 @@ function eBar3(x,y,w,h,e,now){const f=Math.max(0,Math.min(1,e.hp/e.max)),gh=Math
 function eCirc(im,cx,cy,r,ring,bw,o,pr,oy){g.save();g.fillStyle='rgba(150,110,255,.42)';g.beginPath();g.arc(cx+o,cy+o,r+bw*.7,0,7);g.fill();circImg(im,cx,cy,r,oy==null?.1:oy);g.lineWidth=bw;if(pr<1){g.strokeStyle='rgba(120,150,180,.45)';g.beginPath();g.arc(cx,cy,r+bw/2,0,7);g.stroke()}g.strokeStyle=ring;g.beginPath();g.arc(cx,cy,r+bw/2,-Math.PI/2,-Math.PI/2+6.2832*Math.min(1,pr));g.stroke();g.restore()}
 function eCrew(c,cx,cy,r,bw,o){const [pr]=crewRdy(c),on=T-(c.on??-9)<1.2,ok=pr>=1||on;g.save();if(!ok)g.globalAlpha=.6;eCirc(CRIM[c.id],cx,cy,r,on?'#ffd466':'#38f2ff',on?bw*1.5:bw,o,on?1:pr);g.restore();return on}
 /* what the foe does next, read from the same beat table foeBeat() uses: [name, what to do, now?] */
-function eNext(e){if(LS.st&&e===E)return[PTX('เทหมดหน้าตัก!'),PTX('เก็บดาวให้ครบ 9'),1];if(S3.on){const n=s3Nx();if(n)return n}if(T3.on){const n=t3Nx();if(n)return n}if(e.brkT>0)return[ARON?PTX('มึน!'):'BREAK!',PTX(ARON?moHot()?'กดรัวเลย!':!MO.n?'ตีซ้ำได้เลย':DV('ค้างคลิก แล้วปล่อย','ค้าง ฟัน แล้วปล่อย'):DV('คลิก = ฟาดเข้าให้!','กด ฟัน = ฟาดเข้าให้!'))+' '+e.brkT.toFixed(1),2];const m=e.mel&&!e.mel.done?e.mel.k||'n':'';
+function eNext(e){if(LS.st&&e===E)return[PTX('Last Dance!!'),PTX('เก็บดาวให้ครบ 9'),1];if(S3.on){const n=s3Nx();if(n)return n}if(T3.on){const n=t3Nx();if(n)return n}if(e.brkT>0)return[ARON?PTX('มึน!'):'BREAK!',PTX(ARON?moHot()?'กดรัวเลย!':!MO.n?'ตีซ้ำได้เลย':DV('ค้างคลิก แล้วปล่อย','ค้าง ฟัน แล้วปล่อย'):DV('คลิก = ฟาดเข้าให้!','กด ฟัน = ฟาดเข้าให้!'))+' '+e.brkT.toFixed(1),2];const m=e.mel&&!e.mel.done?e.mel.k||'n':'';
  if(m)return m==='hold'?[PTX('ท่าหนัก'),PTX('ค้างแล้วปล่อย'),1]:m==='feint'?[PTX('ท่าหลอก'),PTX('อย่ากด!'),1]:m==='mash'?[PTX('ดาบปะทะ'),PTX('รัว!'),1]:[PTX('พุ่งฟัน'),PTX('ปัดป้องตอนวงทอง'),1];
  if(e.stun>0)return[PTX('มึน'),'',2];{const q=stmNext()||sgNext();if(q)return q}if(e.sh)return[PTX('โล่หน้า'),PTX('วาดทางดาวอ้อมไปด้านหลัง'),1];
  const t=e.t||LV.t,b0=bc+(e.boff||0);if(e._nx&&e._nx[0]===b0&&e._nx[1]===e.p2)return e._nx[2];const fast=BL<.45,p2=e.p2;let r=null;
