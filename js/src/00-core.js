@@ -101,6 +101,12 @@ SFX.boom=()=>{if(smp('mboom',1,.95+Math.random()*.1))return;const ok=smp('boom',
    and the music deck's volume / mute did nothing. auLvl(el,v) sets the volume; on iPhone it routes the element once through a
    Web Audio gain node, which iPhone does obey. Other devices keep the plain .volume. */
 const IOSAU=typeof navigator!=='undefined'&&(/iP(hone|ad|od)/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+/* iPadOS 26+ blurs about 28 px of the page right under its own top bar in home-screen / app windows (WebKit bug 301994, still open) and env(safe-area-inset-top) does not count it:
+   HUD and titles start below that strip. --tsp = its height for the stylesheets, ?tsp=28 = test on any device */
+const IPAD=IOSAU&&!/iP(hone|od)/.test(navigator.userAgent||'');
+function ipBlur(){let q=null;try{q=new URLSearchParams(location.search).get('tsp')}catch(e){}if(q!=null)return+q||0;if(!IPAD||typeof screen==='undefined')return 0;
+ const up=innerWidth<innerHeight,a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),gap=(up?b:a)-innerHeight;return innerWidth>=(up?a:b)-1&&gap<=62?28:0}/* Safari with its own toolbar, split view and windows are smaller: no strip */
+if(typeof document!=='undefined'&&document.documentElement&&document.documentElement.style&&document.documentElement.style.setProperty&&typeof addEventListener==='function'){const f=()=>document.documentElement.style.setProperty('--tsp',ipBlur()+'px');f();addEventListener('resize',f)}
 function auLvl(el,v){if(!el)return;v=Math.max(0,Math.min(1,+v||0));try{el.volume=v}catch(e){}if(!IOSAU)return;if(!el.__g){if(v>=.999)return;const a=ac();if(!a)return;try{const g=a.createGain();a.createMediaElementSource(el).connect(g).connect(a.destination);el.__g=g}catch(e){return}}el.__g.gain.value=v}
 const auGet=el=>el&&el.__g?el.__g.gain.value:el?el.volume:0;
 /* TUM 16 Dec (NEW GAME still played the old click): the samples only start loading on the first tap (the AudioContext needs one),

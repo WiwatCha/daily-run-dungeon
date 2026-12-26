@@ -29,7 +29,7 @@
 @media (max-aspect-ratio:21/20){.mf{--u:calc(100vw / 430)}
  .mf-hero{height:46vh;max-width:none;left:50%;transform:translateX(-50%);top:17vh;bottom:auto;opacity:.55;object-position:center top}
  .mf-nova{display:none}
- .mf-in{left:4vw;right:4vw;top:calc(3vh + env(safe-area-inset-top,0px));bottom:calc(3vh + env(safe-area-inset-bottom,0px));gap:calc(14*var(--u))}
+ .mf-in{left:4vw;right:4vw;top:calc(3vh + calc(env(safe-area-inset-top,0px) + var(--tsp,0px)));bottom:calc(3vh + env(safe-area-inset-bottom,0px));gap:calc(14*var(--u))}
  .mf h1{font-size:calc(52*var(--u))}.mf-sub{font-size:calc(17*var(--u))}
  .mf-tile b{font-size:calc(32*var(--u))}.mf-tile small{font-size:calc(14*var(--u))}
  .mf .mf-go{height:calc(84*var(--u));font-size:calc(30*var(--u))}.mf-go kbd{display:none}

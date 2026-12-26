@@ -19,7 +19,7 @@ import {terrainFx} from './ex3d-terrain.js';
 
 const TL=new TextureLoader();const TEX={};
 function tex(src,cb){if(TEX[src]){if(cb)TEX[src].ready?cb(TEX[src].t):TEX[src].q.push(cb);return TEX[src].t}
- const e=TEX[src]={q:cb?[cb]:[],ready:0};e.t=TL.load(src,t=>{e.ready=1;e.q.forEach(f=>f(t));e.q=[]});e.t.colorSpace=SRGBColorSpace;e.t.anisotropy=4;return e.t}
+ const e=TEX[src]={q:cb?[cb]:[],ready:0};e.t=TL.load(src,t=>{e.ready=1;e.q.forEach(f=>f(t));e.q=[]},undefined,()=>{e.err=1});e.t.colorSpace=SRGBColorSpace;e.t.anisotropy=4;return e.t}
 const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 /* ---- lava as living liquid (TUM 22 Dec, techniques from the MIT pixel-summer-harbor water study, kept HD, no pixel look):
@@ -193,14 +193,14 @@ export function mount(host,O){
   g.strokeStyle='rgba(20,4,4,.85)';g.lineWidth=5;for(let i=0;i<40;i++){g.beginPath();let x=r()*w,y=r()*h;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(r()-.5)*70;y+=(r()-.5)*70;g.lineTo(x,y)}g.stroke()}});
  seaT.wrapS=seaT.wrapT=1000;seaT.repeat.set(26,26);/* RepeatWrapping */
  const skirt=new Mesh(new PlaneGeometry(9000,9000),new MeshLambertMaterial({color:'#000000',emissive:'#ffffff',emissiveMap:seaT}));skirt.rotation.x=-Math.PI/2;skirt.position.y=-125;if(!TH)S.add(skirt);
- let ready=0,onReady=O.onReady||(()=>{});
+ let ready=0;
  const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>O.onFail&&O.onFail('hlg');im.onload=()=>{try{const c=document.createElement('canvas');hw=c.width=im.width;hh=c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);hlgData=g.getImageData(0,0,hw,hh).data;
   const t=new CanvasTexture(c);t.flipY=true;t.premultiplyAlpha=false;U.uHLG.value=t;
   const p=gGeo.attributes.position,cr=rnd(31);for(let i=0;i<p.count;i++){const mx=p.getX(i)+WS[0]/2,my=p.getZ(i)+WS[1]/2,dx=Math.max(0,-mx,mx-WS[0]),dy=Math.max(0,-my,my-WS[1]),d=Math.hypot(dx,dy);
    const h0=hAt(Math.max(0,Math.min(WS[0],mx)),Math.max(0,Math.min(WS[1],my)));p.setY(i,d<=0?h0:h0+(-130-h0)*Math.min(1,Math.pow(d/70,.6))+(d>0&&d<120?(cr()-.5)*26:0))}p.needsUpdate=true;gGeo.computeVertexNormals();
   {let n=0,sum=0;for(let i=0;i<hlgData.length;i+=4)if(hlgData[i+1]>150){sum+=hlgData[i];n++}LF.LY=n?sum/n/255*HM:10}
-  props();mkSmoke();lfxSetup();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++;if(ready===2)onReady()};if(!TH)im.src=O.hlg;
- if(!TH)gMat.map=tex(O.ground,()=>{ready++;gMat.needsUpdate=true;if(ready===2)onReady()});
+  props();mkSmoke();lfxSetup();}catch(e){console.warn('ex3d ground',e);return O.onFail&&O.onFail('hlg')}ready++};if(!TH)im.src=O.hlg;
+ if(!TH)gMat.map=tex(O.ground,()=>{ready++;gMat.needsUpdate=true});
  /* ---- props ---- */
  const toon=(c,em,kind)=>lavaPatch(new MeshToonMaterial({color:c,emissive:em||'#000000',flatShading:true}),U,kind||'rock');
  const RC=TH?TH.rock:['#4a2a2c','#5a3430','#2c2230','#5a2a2a'],rockM=toon(RC[0]),rockM2=toon(RC[1]),metalM=toon(RC[2]),trimM=toon(RC[3]),winM=new MeshBasicMaterial({color:'#ff4a2a'});
@@ -216,7 +216,7 @@ export function mount(host,O){
   const m=new Mesh(g,r()<.5?rockM:rockM2);m.castShadow=m.receiveShadow=true;const out=mx<0||mx>WS[0]||my<0||my>WS[1];m.position.set(wx(mx),(out?-125:hAt(mx,my))+sz*.42,wz(my));m.rotation.set((r()-.5)*.35,r()*6,(r()-.5)*.35);props3.add(m);
   if(M.spire){const k=sz/100,sx=.9+r()*.3,rz=(r()-.5)*.25;swapIn(props3,m,M.spire,c=>{c.scale.set(k*sx,k,k*sx);c.rotation.set(0,m.rotation.y,rz);c.position.set(m.position.x,(out?-125:hAt(mx,my))-k*3,m.position.z)})}return m}
  /* item 8 (TUM 21 Dec): Blender-made models (.glb, baked colour+AO and lava glow), the code-built shape shows until the file loads */
- const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=TH?0:.6;if(TH)m.color.setRGB(2.5,2.55,2.3);/* the Ignis rocks are baked dark: lift them to Zephyra's grey */m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>console.warn('ex3d glb',src,er))}
+ const GLL=new GLTFLoader(),GLB={};const glb=(src,cb)=>{let e=GLB[src];if(!e){e=GLB[src]={q:[],sc:null};GLL.load(src,g=>{g.scene.traverse(o=>{if(o.isMesh){const m=o.material;m.metalness=0;m.roughness=.92;m.emissiveIntensity=TH?0:.6;if(TH)m.color.setRGB(2.5,2.55,2.3);/* the Ignis rocks are baked dark: lift them to Zephyra's grey */m.side=0;o.material=lavaPatch(m,U,'rock');o.castShadow=o.receiveShadow=true}});e.sc=g.scene;e.q.forEach(f=>f(g.scene));e.q=[]},undefined,er=>{e.err=1;console.warn('ex3d glb',src,er)})}
   e.sc?cb(e.sc):e.q.push(cb)};
  const swapIn=(host,old,src,fit)=>glb(src,sc=>{const c=sc.clone();fit(c);if(old){host.remove(old);if(old.userData.pi!=null){c.userData.pi=old.userData.pi;PR[c.userData.pi]=c}}host.add(c)});
  function boulder(mx,my,sz,seed){const r=rnd(seed),g=new IcosahedronGeometry(sz/2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.75+r()*.45;p.setXYZ(i,p.getX(i)*k,p.getY(i)*k*.7,p.getZ(i)*k)}g.computeVertexNormals();
@@ -322,7 +322,7 @@ export function mount(host,O){
   if(WW){WW.build();return}
   if(O.fortress)fortress(O.fortress[0],O.fortress[1]);
   /* far rim: a ring of tall spires behind the map edges */const r=rnd(99);for(let i=0;i<26;i++){const t=i/26,side=i%3;const mx=side===0?-220-r()*240:side===1?WS[0]+220+r()*240:t*WS[0],my=side===2?-220-r()*200:200+t*(WS[1]-200);spire(mx,my,380+r()*320,500+i)}}
- if(WW){let n=0;props();const go=()=>{if(++n===3){ready=2;onReady()}};['grass','cliff','cloud'].forEach(k=>tex('art/maps/zephyra3d/'+k+'.webp',go))}
+ if(WW){let n=0;props();const go=()=>{if(++n===3)ready=2};['grass','cliff','cloud'].forEach(k=>tex('art/maps/zephyra3d/'+k+'.webp',go))}
  /* ---- fire walls ---- */
  const walls=(O.walls||[]).map(wy=>{const m=WW?WW.wall(wy):new Mesh(new PlaneGeometry(WS[0]+240,150,1,1),new ShaderMaterial({uniforms:{uT:U.uT,uOpen:{value:0}},vertexShader:FIRE_V,fragmentShader:FIRE_F,transparent:true,depthWrite:false,blending:AdditiveBlending,side:DoubleSide}));
   if(!WW){m.position.set(0,75+4,wz(wy));S.add(m)}const l=ui(new Sprite(new SpriteMaterial({depthTest:false,transparent:true,sizeAttenuation:false})));/* fixed size on screen: never huge near the camera */l.renderOrder=20;S.add(l);
@@ -491,6 +491,7 @@ export function mount(host,O){
     }`});
   PP.size=(w,h)=>{const pr=R.getPixelRatio();for(const [t,d] of PP.rts)t.setSize(Math.max(1,Math.round(w*pr/d)),Math.max(1,Math.round(h*pr/d)))};
   const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,oc)};
+  PP.quad=quad;PP.qs=qs;PP.oc=oc;PP.mats=[[blur,PP.h1],[comp,null]];
   PP.render=()=>{R.setRenderTarget(PP.main);R.render(S,cam);const hw=PP.h1.width,hh=PP.h1.height,qw=PP.q1.width,qh=PP.q1.height;
    blur.uniforms.uThr.value=0;blur.uniforms.tD.value=PP.main.texture;blur.uniforms.uDir.value.set(1.6/hw,0);pass(blur,PP.h1);
    blur.uniforms.tD.value=PP.h1.texture;blur.uniforms.uDir.value.set(0,1.6/hh);pass(blur,PP.h2);
@@ -599,7 +600,7 @@ export function mount(host,O){
   for(let i=0;i<p.count;i++){const q=uv.getY(i),c=(uv.getX(i)-.5)*a.w*(1+.35*q),mx=o.x+ux*(q*ls-14)-uy*c,my=o.y+uy*(q*ls-14)+ux*c;p.setXYZ(i,wx(mx),hAt(mx,my)+9,wz(my))}p.needsUpdate=true}
  let T=0,FGX=null,TRX=null;
  function frame(st){const dt=Math.min(.05,st.dt||0);T+=dt||.016;U.uT.value=T;
-  if(O.wild&&hlgData){if(!TRX)TRX=terrainFx({S,hAt,wx,wz,WS,PR,crysM,rockM,U,smokeT,glowTex,canvasTex,phone,low,kind:i=>O.props[i].k,size:i=>O.props[i].s});TRX.tick(st.tr,dt,st.hero,st.objs,CAM.as)}
+  if(O.wild&&hlgData){if(!TRX)TRX=terrainFx({S,hAt,wx,wz,WS,PR,crysM,rockM,U,smokeT,glowTex,canvasTex,phone,low,kind:i=>O.props[i].k,size:i=>O.props[i].s});if(!TRX.w){TRX.w=1;TRX.warm()}TRX.tick(st.tr,dt,st.hero,st.objs,CAM.as)}
   const H=st.hero;let hy=hAt(H.x,H.y);if(WW){CAM.hy=CAM.hy==null?hy:CAM.hy+(hy-CAM.hy)*Math.min(1,dt*7);hy=CAM.hy;hemi.intensity=hemi0*(1+.45*WW.step(T,dt,H,hy,st))}/* island edges are steps: glide over them */CAM.gy=hy;
   /* hero: flat sprite hovering, faces flight direction, banks when turning */
   {const z=hero.z;if(z.lx==null){z.lx=H.x;z.ly=H.y}const ivx=dt>0?(H.x-z.lx)/dt:0,ivy=dt>0?(H.y-z.ly)/dt:0;z.lx=H.x;z.ly=H.y;z.vx+=(ivx-z.vx)*Math.min(1,dt*8);z.vy+=(ivy-z.vy)*Math.min(1,dt*8);
@@ -673,8 +674,29 @@ export function mount(host,O){
   S.fog.near=D*.8;S.fog.far=D*2.3;PP.focus=cam.position.distanceTo(hero.g.position);if(mech&&(cn>.01||near>.2))PP.focus+=(cam.position.distanceTo(act[mech.id].mech.G.position)-60-PP.focus)*Math.min(1,cn+near*.6);
   sun.position.set(CAM.fx-900,hy+780,CAM.fz-380);/* low evening sun = long shadows that show the relief */sun.target.position.set(CAM.fx,hy,CAM.fz-120);
   if(WW&&(st.fg||FGX)){if(!FGX)FGX=forgeFx({S,hAt,wx,wz,noise:WW.noise});FGX(st.fg,dt)}/* map trials (?loop=1, ?under=1) */
+  if(WM.s<3&&!warmStep(H,dt))return;/* nothing is drawn until every shader is ready */
   if(LF.on)lfxFrame(H,dt);
-  if(PP.on){cam.layers.set(0);PP.render();cam.layers.set(1);R.autoClear=false;const bg=S.background;S.background=null;R.render(S,cam);S.background=bg;R.autoClear=true}else{cam.layers.enableAll();R.render(S,cam)}}
+  draw()}
+ const draw=()=>{if(PP.on){cam.layers.set(0);PP.render();cam.layers.set(1);R.autoClear=false;const bg=S.background;S.background=null;R.render(S,cam);S.background=bg;R.autoClear=true}else{cam.layers.enableAll();R.render(S,cam)}};
+ /* ---- shaders ready before the map is shown (26 Dec 2026, iPad stutter) ----
+    WebKit builds a shader in 0.2-0.4 s and three.js waits for it at the first draw, so every new kind of surface froze the map, and one more light (the lava wave)
+    rebuilt all of them in one 3 s freeze in the middle of play. Now: wait for pictures + models, start all shaders at once without waiting for each one,
+    also the set with the wave light on, then draw everything once, and only then lift the cover (ex3-boot). Never longer than WM.max. */
+ const WM={s:0,t0:0,max:9000,q:[]},LAMPS=()=>TRX&&TRX.lamp||null;
+ const warmList=(objs,rt,layer)=>{const had=new Set(R.info.programs);R.setRenderTarget(rt);if(layer<0)cam.layers.enableAll();else cam.layers.set(layer);R.compile({traverse:f=>objs.forEach(f),traverseVisible(){}},cam,S);R.info.programs.forEach(p=>{if(!had.has(p))WM.q.push(p)})};
+ function warmStep(H,dt){const now=performance.now(),late=WM.t0&&now-WM.t0>WM.max;if(!WM.t0)WM.t0=now;
+  if(WM.s===0){if(ready<2&&!WW&&!late)return false;const wait=ready<2||Object.values(TEX).some(e=>!e.ready&&!e.err)||Object.values(GLB).some(e=>!e.sc&&!e.err);if(wait&&now-WM.t0<WM.max*.5)return false;if(ready<2)return false;
+   /* surfaces that only get their picture or their mesh once something happens */const hm=hero.m.material.map;for(const m of [hero.mp,...hero.ai])if(!m.material.map&&hm){m.material.map=hm;m.material.needsUpdate=true}if(hero.sh&&hm)ltShadow(hero.sh,{x:H.x,y:H.y,sh:.03},{x:H.x-60,y:H.y-60},300);
+   const a=[],b=[],L=LAMPS();S.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;(PP.on&&!(o.layers.mask&1)?b:a).push(o)});
+   try{for(const on of L?[true,false]:[false]){if(L)L.visible=on;warmList(a,PP.on?PP.main:null,PP.on?0:-1)}
+    if(PP.on){warmList(b,null,1);for(const [m,t] of PP.mats){const had=new Set(R.info.programs);PP.quad.material=m;R.setRenderTarget(t);R.compile(PP.qs,PP.oc);R.info.programs.forEach(p=>{if(!had.has(p))WM.q.push(p)})}}
+   }catch(e){console.warn('ex3d warm',e);WM.q=[]}
+   R.setRenderTarget(null);WM.s=1;return false}
+  if(WM.s===1){WM.q=WM.q.filter(p=>!p.isReady());if(WM.q.length&&!late)return false;WM.s=2;return false}
+  /* one real picture of everything, hidden things too: the graphics card finishes its own part and the shadow shaders get built */
+  const hid=[],cul=[],L=LAMPS();S.traverse(o=>{if(o.isLight||o===S)return;if(!o.visible){o.visible=true;hid.push(o)}if(o.frustumCulled){o.frustumCulled=false;cul.push(o)}});
+  try{if(L){L.visible=true;draw();L.visible=false}draw()}catch(e){console.warn('ex3d warm',e)}
+  hid.forEach(o=>o.visible=false);cul.forEach(o=>o.frustumCulled=true);WM.s=3;WM.ms=Math.round(now-WM.t0);(O.onReady||(()=>{}))();return true}
  if(O.fog)setFog(O.fog.w,O.fog.h,O.fog.s);
- return{frame,resize,pick,project,setFog,hAt,land:(x,y)=>WW?WW.land(x,y):true,el:R.domElement,info:()=>R.info,destroy(){if(LF.keys)window.removeEventListener('keydown',LF.keys);if(LFR.dbg)LFR.dbg.remove();try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
+ return{frame,resize,warming:()=>ready>=2&&WM.s<3,warmMs:()=>WM.ms,pick,project,setFog,hAt,land:(x,y)=>WW?WW.land(x,y):true,el:R.domElement,info:()=>R.info,destroy(){if(LF.keys)window.removeEventListener('keydown',LF.keys);if(LFR.dbg)LFR.dbg.remove();try{R.dispose();R.forceContextLoss()}catch(e){}R.domElement.remove()}}}
 window.EX3D={mount,ok:(()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})()};

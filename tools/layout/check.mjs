@@ -27,6 +27,7 @@ export const SIZES=[
  {k:'iphone',w:390,h:844,mobile:true},     // iPhone 12-16
  {k:'android',w:360,h:640,mobile:true},    // small Android
  {k:'ipad',w:820,h:1180,mobile:true},      // iPad Air portrait
+ {k:'ipad-land',w:1210,h:802,mobile:true},   // iPad Pro 11 sideways, home-screen app (TUM 26 Dec: it still showed the old phone HUD)
  {k:'pc',w:1366,h:768},                    // common laptop
  {k:'pc-hd',w:1920,h:1080},
  {k:'phone-land',w:844,h:390,mobile:true}, // phone sideways

@@ -49,12 +49,14 @@ void main(){vec2 t=R.xy+v*R.zw;vec4 c=texture2D(C,t);if(c.a<.004){gl_FragColor=v
   vec3 h=normalize(l+vec3(0.,0.,1.));sp+=LC[i]*pow(max(dot(n,h),0.),24.)*f;}
  /* bright painted parts (fire hair, glowing blades, jets) keep their own brightness: ambient never dims them */
  float e=smoothstep(.5,.9,max(c.r,max(c.g,c.b)));vec3 o=min(c.rgb*max(acc,vec3(e))+sp*spc*c.a,1.);gl_FragColor=vec4(o*c.a,c.a);}`;
-function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
-let pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error('link')}catch(e){console.warn('LIT off',e);return}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);const U={};let rdy=false,wish=fx;
+/* like pfx.js: never wait for the shader (0.18 s frozen in WebKit), the plain pictures are drawn until it is built */
+function setup(){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('LIT off',gl.getProgramInfoLog(pr));return}
 gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-const U={};for(const n of['C','N','R','LP','LC','amb','spc','AS'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.C,0);gl.uniform1i(U.N,1);
-gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.disable(gl.BLEND);
+for(const n of['C','N','R','LP','LC','amb','spc','AS'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.C,0);gl.uniform1i(U.N,1);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.disable(gl.BLEND);rdy=true;LIT.enable(wish)}
 const MAXT=gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096;
 /* image -> texture, made once; the oldest is dropped past 48 (strips are big) */
 const TX=new Map();
@@ -83,8 +85,8 @@ function local(g,dx,dy,dw,dh,foe){let M;try{M=g.getTransform()}catch(e){return n
  const L=[];for(const l of LS){if(l.e&&!foe)continue;const q=inv.transformPoint(new DOMPoint(l.x,l.y)),u=(q.x-dx)/dw,v=(q.y-dy)/dh,r=l.r*sc/dw;
   if(u<-r||u>1+r||v*as<-r||v*as>as+r)continue;L.push({u,v,z:l.z*sc/dw,r,c:l.c,i:l.i,dd:Math.hypot(u-.5,(v-.5)*as)})}
  L.sort((a,b)=>a.dd-b.dd);return {L,M}}
-const LIT={on:fx,sw:null,
- enable(v){LIT.on=!!v},
+const LIT={on:false,sw:null,
+ enable(v){wish=!!v;LIT.on=wish&&rdy},
  /* once per frame, before the foes are drawn: the canvas transform at the fight's world origin */
  begin(g){LS=[];try{M0=g.getTransform()}catch(e){M0=null}
   /* slow-machine guard (like pfx.js): if 2 windows of 90 frames in a row average over 28 ms, switch the light off for this fight (?litslow=0 = never) */
@@ -104,4 +106,5 @@ const LIT={on:fx,sw:null,
   const o=render(im,nm,[sx/W,sy/H,sw/W,sh/H],ow,oh,lo.L,null,amb||EAMB);if(!o)return false;g.drawImage(o,dx,dy,dw,dh);return true},
  _ls:()=>LS};
 window.LIT=LIT;
+(window.GLWAIT||((g,p,n,f)=>f()))(gl,[pr],'lit1',setup);
 })();

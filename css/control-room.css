@@ -9,7 +9,7 @@ body[data-view=bridge] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
 
 .bridge{
  --gold:#ffd466;--cy:#38f2ff;--ink:#e9ecff;--glass:rgba(6,9,20,.78);--line:rgba(255,255,255,.14);
- --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+ --sat:calc(env(safe-area-inset-top,0px) + var(--tsp,0px));--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
  position:absolute;inset:0;overflow:hidden;background:#050812;font-family:Kanit,sans-serif;color:var(--ink)}
 .bridge button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
 
@@ -142,7 +142,7 @@ html.low .dk-disc.on .dk-ring::before{animation:none}
 /* phone portrait: full-screen sheet (mockup UI-17-iphone) */
 @media (max-width:639px) and (orientation:portrait){
  .dk-veil{background:rgba(3,6,14,.9)}
- .dkd{inset:calc(env(safe-area-inset-top,0px) + 8px) 6px calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;padding:14px 16px;gap:8px}
+ .dkd{inset:calc(calc(env(safe-area-inset-top,0px) + var(--tsp,0px)) + 8px) 6px calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;padding:14px 16px;gap:8px}
  .dk-hd{border-bottom:0;padding-bottom:2px}
  .dk-k{font-size:12px;letter-spacing:.12em}
  .dk-disc{--vs:min(210px,52vw);height:calc(var(--vs) + 34px)}

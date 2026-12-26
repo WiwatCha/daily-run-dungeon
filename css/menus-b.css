@@ -3,13 +3,13 @@
    .puw  = Power Up page: 3 picture cards, tap = white outline, then the amber button. On the planet map (.puw.map on <body>) and as the hchip page.
    .tds = tutorial summary / how to play: one SVG comic, only its button and NOVA are HTML.
    ========================================================================== */
-.puw,.tds{--ink:#0b0716;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);position:fixed;inset:0;z-index:70;overflow:hidden;font-family:Kanit,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+.puw,.tds{--ink:#0b0716;--sat:calc(env(safe-area-inset-top,0px) + var(--tsp,0px));--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);position:fixed;inset:0;z-index:70;overflow:hidden;font-family:Kanit,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 .puw *,.tds *{box-sizing:border-box}
 .ma-defs{position:absolute;pointer-events:none}
 body:has(.puw) #bark,body:has(.tds) #bark,body[data-view=hchip] :is(.hud,#hdr,.note),body[data-view=tutdone] :is(.hud,#hdr,.note){visibility:hidden!important}
 
 /* ---------- Power Up: --k = 1 px on the 1920x1080 design ---------- */
-.puw{--k:min(calc(100vw / 1920),calc(100vh / 1080));display:grid;grid-template:auto minmax(0,1fr) auto/1fr auto 1fr;grid-template-areas:"h h h" "c c c" "v g r";align-items:center;padding:calc(38*var(--k)) calc(70*var(--k)) calc(46*var(--k));background:linear-gradient(180deg,rgba(40,18,70,.5),rgba(18,8,34,.35) 45%,rgba(18,8,34,.75)),#170d2c}
+.puw{--k:min(calc(100vw / 1920),calc(100vh / 1080));display:grid;grid-template:auto minmax(0,1fr) auto/1fr auto 1fr;grid-template-areas:"h h h" "c c c" "v g r";align-items:center;padding:calc(38*var(--k) + var(--tsp,0px)*.7) calc(70*var(--k)) calc(46*var(--k));background:linear-gradient(180deg,rgba(40,18,70,.5),rgba(18,8,34,.35) 45%,rgba(18,8,34,.75)),#170d2c}
 .puw.map{background:linear-gradient(180deg,rgba(40,18,70,.5),rgba(18,8,34,.35) 45%,rgba(18,8,34,.75));animation:pufade .25s ease-out both}
 .puw.hchip{background:linear-gradient(180deg,rgba(40,18,70,.72),rgba(18,8,34,.62) 45%,rgba(18,8,34,.88)),url(../art/bg/fight/fire_night.webp) center/cover,#170d2c}
 /* the map behind stands still (exFrame returns early), so this blur is drawn once */
