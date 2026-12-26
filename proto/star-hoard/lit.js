@@ -50,7 +50,7 @@ void main(){vec2 t=R.xy+v*R.zw;vec4 c=texture2D(C,t);if(c.a<.004){gl_FragColor=v
  /* bright painted parts (fire hair, glowing blades, jets) keep their own brightness: ambient never dims them */
  float e=smoothstep(.5,.9,max(c.r,max(c.g,c.b)));vec3 o=min(c.rgb*max(acc,vec3(e))+sp*spc*c.a,1.);gl_FragColor=vec4(o*c.a,c.a);}`;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
-const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);const U={},PSC=gl.getExtension('KHR_parallel_shader_compile');let rdy=false,wish=fx;
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);const U={};let rdy=false,wish=fx;
 /* like pfx.js: never wait for the shader (0.18 s frozen in WebKit), the plain pictures are drawn until it is built */
 function setup(){if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('LIT off',gl.getProgramInfoLog(pr));return}
 gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -106,5 +106,5 @@ const LIT={on:false,sw:null,
   const o=render(im,nm,[sx/W,sy/H,sw/W,sh/H],ow,oh,lo.L,null,amb||EAMB);if(!o)return false;g.drawImage(o,dx,dy,dw,dh);return true},
  _ls:()=>LS};
 window.LIT=LIT;
-(function look(){if(PSC&&!gl.getProgramParameter(pr,PSC.COMPLETION_STATUS_KHR)&&!gl.isContextLost()){setTimeout(look,30);return}setup()})();
+(window.GLWAIT||((g,p,n,f)=>f()))(gl,[pr],'lit1',setup);
 })();
