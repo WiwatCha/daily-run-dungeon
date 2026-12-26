@@ -108,14 +108,16 @@ export function terrainFx(X){
      #include <colorspace_fragment>
     }`}));m.frustumCulled=false;m.renderOrder=6;S.add(m);
   const N=low?60:phone?110:200,pg=new BufferGeometry(),pp=new Float32Array(N*3).fill(-9999);pg.setAttribute('position',new Float32BufferAttribute(pp,3));const sp=new Points(pg,new PointsMaterial({map:glowTex('#ffb050'),size:phone?22:19,transparent:true,depthWrite:false,blending:AdditiveBlending,color:'#ffcf90'}));sp.frustumCulled=false;sp.renderOrder=7;S.add(sp);
-  const L=new PointLight('#ff7a2c',0,1000,1);if(!low)S.add(L);return{m,g,sp,P:Array.from({length:N},()=>({l:0})),L}}
+  const L=new PointLight('#ff7a2c',0,1000,1);if(!low){L.visible=false;S.add(L)}return{m,g,sp,P:Array.from({length:N},()=>({l:0})),L}}
  let lift=0,hw=null;
  function waveH(mx,my){if(!hw)return 0;const f=hw.y-my;/* + = ahead of the crest */if(f>66||f<-500)return 0;let j=1;while(j<12&&PF[j][0]<f)j++;const a=PF[j-1],b=PF[j],k=(f-a[0])/(b[0]-a[0]||1);return(a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,k)))*hw.H*crest(mx,T)*lee(mx,my,hw.all)}
- function wave(w,H,dt){if(!w||!(w.k>.01)){if(W){W.m.visible=W.sp.visible=false;W.L.intensity=0}hw=null;return}if(!W)W=mkWave();const Hh=165*w.k;hw={y:w.y,H:Hh,all:w.all||[]};W.m.visible=W.sp.visible=true;
+ function wave(w,H,dt){if(!w||!(w.k>.01)){if(W){W.m.visible=W.sp.visible=W.L.visible=false}hw=null;return}if(!W)W=mkWave();const Hh=165*w.k;hw={y:w.y,H:Hh,all:w.all||[]};W.m.visible=W.sp.visible=W.L.visible=true;
   const p=W.g.attributes.position,aw=W.g.attributes.aW;for(let i=0;i<NX;i++){const mx=-450+WID*i/(NX-1),cr=crest(mx,T),wob=46*Math.sin(mx*.0061+T*.9)+20*Math.sin(mx*.017-T*1.4),near=hw.all.filter(q=>Math.abs(q.x-mx)<q.r*1.5);
     for(let j=0;j<NV;j++){const f=PF[j],my=w.y-f[0]*(f[0]>0?.75+cr*.45:1)-wob,gy=hAt(mx,my),lk=near.length?lee(mx,my,near):1,k=i*NV+j;
      /* over the rock the sheet follows the ground, the body stays level: a wave does not copy every bump */p.setXYZ(k,mx-WS[0]/2,gy*(f[1]>.3?.55:.9)+(f[1]>.3?14:4)+f[1]*Hh*cr*lk-(1-lk)*22,wz(my));aw.setZ(k,lk)}}
   p.needsUpdate=aw.needsUpdate=true;W.g.computeVertexNormals();const u=W.m.material.uniforms;u.uT.value=T;u.uK.value=Math.min(1,w.k*1.4);u.uY.value=wz(w.y);
   const P=W.sp.geometry.attributes.position;let em=Math.ceil(dt*(low?60:190)*w.k);W.P.forEach((q,i)=>{if(!(q.l>0)){if(em>0){em--;const mx=H.x+(Math.random()-.5)*1700,lk=lee(mx,w.y,hw.all);q.l=lk>.5?.5+Math.random()*.6:.01;q.x=mx-WS[0]/2;q.y=hAt(mx,w.y)*.55+Hh*crest(mx,T)*lk;q.z=wz(w.y)-40;q.vx=(Math.random()-.5)*150;q.vy=120+Math.random()*260;q.vz=-420-Math.random()*420}else{P.setXYZ(i,0,-9999,0);return}}q.l-=dt;q.vy-=620*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;P.setXYZ(i,q.x,q.l>0?q.y:-9999,q.z)});P.needsUpdate=true;
   W.L.position.set(wx(H.x),hAt(H.x,Math.min(WS[1],w.y))+150,wz(w.y)-150);W.L.intensity=150*w.k*(.92+.08*Math.sin(T*11))}
- return{lift:()=>lift,waveH,tick(v,dt,H,objs,as){T+=dt;v=v||{};(v.ev||[]).forEach(event);v.ev=[];if(v.gone)pieces(v,dt);parts(dt);aims(v,dt);dome(v.dome,H,dt);dizzy(objs,as);wave(v.wave,H,dt);const to=hw?Math.max(0,waveH(H.x,H.y)):0;lift+=(to-lift)*Math.min(1,dt*(to>lift?16:7))}}}
+ /* everything that used to be made in the middle of play, made at the start (ex3d-src.js warmStep builds its shaders); the lamp counts as a light only while a wave runs */
+ function warm(){if(!W)W=mkWave();W.m.visible=W.sp.visible=false;if(!DM){DM=mkDome();DM.f.visible=DM.b.visible=DM.w.visible=false}if(!AIM[0]){AIM[0]=mkAim();HITR[0]=mkRing()}GL.forEach(g=>{if(!g.m.material.map){g.m.material.map=smokeT;g.m.material.needsUpdate=true}})}
+ return{warm,get lamp(){return W&&!low?W.L:null},lift:()=>lift,waveH,tick(v,dt,H,objs,as){T+=dt;v=v||{};(v.ev||[]).forEach(event);v.ev=[];if(v.gone)pieces(v,dt);parts(dt);aims(v,dt);dome(v.dome,H,dt);dizzy(objs,as);wave(v.wave,H,dt);const to=hw?Math.max(0,waveH(H.x,H.y)):0;lift+=(to-lift)*Math.min(1,dt*(to>lift?16:7))}}}

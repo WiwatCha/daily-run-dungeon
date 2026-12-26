@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><script>
+// How long does it take to get a 2D canvas (iPad Pro size) into WebGL, per method? ms per frame, script time incl. gl.finish-like readPixels(1px)
+const post=o=>{const s=JSON.stringify(o);try{webkit.messageHandlers.b.postMessage(s)}catch(e){console.log(s)}};
+const W=2420,H=1668;
+const T=[];const add=(n,o)=>T.push([n,o]);
+add('now',{});add('noflip',{flip:0});add('premul',{pre:1});add('premul+noflip',{pre:1,flip:0});add('opaque',{op:1});add('opaque+noflip',{op:1,flip:0});add('opaque+premul+noflip',{op:1,pre:1,flip:0});
+add('opaque+premul+noflip gl2',{op:1,pre:1,flip:0,gl2:1});add('rgb opaque noflip',{op:1,flip:0,rgb:1});add('texSub premul noflip',{pre:1,flip:0,sub:1});
+add('bitmap',{bm:1,pre:1,flip:0});add('videoframe',{vf:1,pre:1,flip:0});add('half',{k:.5});add('half premul noflip',{k:.5,pre:1,flip:0});add('quarter',{k:.25});add('quarter premul noflip',{k:.25,pre:1,flip:0});add('willRead',{wr:1});add('nothing',{none:1});
+const raf=()=>new Promise(r=>requestAnimationFrame(r));
+(async()=>{for(const [n,o] of T){try{
+ const c=document.createElement('canvas');c.width=W;c.height=H;c.style.cssText='width:1210px;height:834px;position:fixed;left:0;top:0';document.body.append(c);
+ const x=c.getContext('2d',{alpha:!o.op,willReadFrequently:!!o.wr});let s=c,sx;if(o.k){s=document.createElement('canvas');s.width=W*o.k;s.height=H*o.k;sx=s.getContext('2d')}
+ const g=document.createElement('canvas');g.width=W;g.height=H;g.style.cssText=c.style.cssText;document.body.append(g);const gl=g.getContext(o.gl2?'webgl2':'webgl',{alpha:false,antialias:false});
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,o.flip!==0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!o.pre);const F=o.rgb?gl.RGB:gl.RGBA;
+ let first=1,a=[],d=[],l=0;const px=new Uint8Array(4);
+ for(let i=0;i<70;i++){await raf();const t=performance.now();if(l&&i>15)d.push(t-l);l=t;
+  x.fillStyle='#123';x.fillRect(0,0,W,H);for(let j=0;j<120;j++){x.fillStyle=`hsl(${j*9+i*4},80%,50%)`;x.fillRect((j*97+i*7)%W,(j*61)%H,180,140)}
+  if(sx)sx.drawImage(c,0,0,s.width,s.height);const t1=performance.now();let src=s;
+  if(o.bm)src=await createImageBitmap(c,{premultiplyAlpha:'premultiply'});if(o.vf)src=new VideoFrame(c,{timestamp:i*16667});
+  if(!o.none){if(o.sub&&!first)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,F,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,F,F,gl.UNSIGNED_BYTE,src)}first=0;if(src.close)src.close();
+  gl.clear(gl.COLOR_BUFFER_BIT);if(i>15)a.push(performance.now()-t1)}
+ const m=q=>{q.sort((p,r)=>p-r);return +q[q.length>>1].toFixed(2)};post({up:n,ms:m(a),frame:m(d),glerr:gl.getError()});c.remove();g.remove();gl.getExtension('WEBGL_lose_context').loseContext()}catch(e){post({up:n,err:e.message})}}post({up:'done'})})();
+</script>
