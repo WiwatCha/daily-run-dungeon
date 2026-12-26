@@ -64,8 +64,9 @@ const F_OUT=H+'uniform sampler2D b1,b2;uniform vec2 res;uniform vec4 w[4];unifor
  ' vec3 pa=mix(vec3(1.,.95,.82),vec3(1.,.86,.62),smoothstep(0.,.7,rd));vec3 A=mix(pa,vec3(.07,.03,.1),ink);'+
  ' vec3 hi=mix(vec3(1.,.74,.28),vec3(1.,.98,.92),smoothstep(.45,.9,l2));vec3 dk=mix(vec3(.16,.06,.02),vec3(.02,.015,.05),smoothstep(0.,.5,rd));vec3 B=mix(dk,hi,ink);'+
  ' c=mix(c,mix(A,B,imp.z),imp.w*fm);}'+
- /* glass: canvas below stays visible, out = below*(1-a) + this. Where the picture bends or is inked, this layer covers it fully (m = 1) */
- 'if(glass>0.){c=clamp(c,0.,1.);vec3 k=(c0-c)/max(c0,vec3(.02));float a=clamp(max(k.r,max(k.g,k.b)),0.,.15);vec3 d=max(c-c0*(1.-a),0.);'+
+ /* glass: canvas below stays visible, out = below*(1-a) + this. a is the least cover that gives the wanted colour with
+    this <= a: a colour brighter than its own alpha is not a legal pixel and Safari wrapped it round to blue / green specks. Where the picture bends or is inked, this layer covers it fully (m = 1) */
+ 'if(glass>0.){c=clamp(c,0.,1.);vec3 k=min((c0-c)/max(c0,vec3(.02)),.15),j=(c-c0)/max(1.-c0,vec3(.08));k=max(k,j);float a=clamp(max(k.r,max(k.g,k.b)),0.,1.);vec3 d=clamp(c-c0*(1.-a),vec3(0.),vec3(a));'+
  ' float m=max(smoothstep(.4,2.5,(length(sp-fp)+length(cv))*glass),step(.001,imp.w)*fm);gl_FragColor=mix(vec4(d,a),vec4(c,1.),m);return;}'+
  'gl_FragColor=vec4(c,1.);}';
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
