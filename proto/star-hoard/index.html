@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>ต้นแบบ วงดาวสะสม</title>
 <meta name="claude:search" content="A playable concept prototype for a sci-fi action game idea: parry enemy bullets so they turn into stars orbiting your character, then release the whole ring at the enemy for a big combo. Dark space scene with a cyan hero, a crimson enemy, gold stars and danger beams. Similar to a bullet-hell shooter mixed with a parry duel and push-your-luck risk.">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="../../css/fonts.css" rel="stylesheet">
 <script>/* embedded in the main game: hide the standalone demo start panel until the script has replaced it (TUM 14 Dec: it flashed for a moment) */if(/[?&]embed=1/.test(location.search))document.documentElement.className='emb'+(/[?&]main=1/.test(location.search)&&!/[?&]bot=/.test(location.search)?' eiw':'')</script>
 <style>
 html.emb:not(.rdy) #ov>div{visibility:hidden}
@@ -345,7 +345,7 @@ let g=g0;/* g = the canvas being drawn; hudWide may draw into the see-through HU
 /* left edge of the right wing for the enemy intro + pause screens: arena layout = the HUD column (everything goes in there, TUM 22 Dec), old layout = right of the field */function WGR(){return L.col?SW-L.col:L.fx+L.fw}
 /* ?arena=0 (kept per tab) = old PC layout (two HUD wings, middle strip arena) */function ARQ(){if(ARQ.v!=null)return ARQ.v;const qs=new URLSearchParams(location.search);let v=qs.get('arena');try{if(v==null&&parent!==window)v=new URLSearchParams(parent.location.search).get('arena')}catch(e){}try{if(v!=null)sessionStorage.setItem('arena',v);else v=sessionStorage.getItem('arena')}catch(e){}return ARQ.v=(v!=='0')}
 /* echo look (hudColE etc. below), on by default since TUM 22 Dec; ?echo=0 (kept per tab) = the look before it */function EKQ(){if(EKQ.v!=null)return EKQ.v;const qs=new URLSearchParams(location.search);let v=qs.get('echo');try{if(v==null&&parent!==window)v=new URLSearchParams(parent.location.search).get('echo')}catch(e){}try{if(v!=null)sessionStorage.setItem('echo',v);else v=sessionStorage.getItem('echo')}catch(e){}return EKQ.v=(v!=='0')}const EKO=EKQ();
-if(EKO){document.documentElement.classList.add('eko');const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap';document.head.appendChild(l)}
+if(EKO){document.documentElement.classList.add('eko')}
 /* one controller (TUM OK 24 Dec): js/deck.js draws the pad, ?deck=0 (kept per tab) = the HUD before it. SAFT = height of the phone's own top bar: nothing is drawn under it (TUM 24 Dec: both HP bars were hidden there); ?safe=62 = test */
 const DKON=EKO&&!!window.DECK&&(()=>{let v=new URLSearchParams(location.search).get('deck');try{if(v==null&&parent!==window)v=new URLSearchParams(parent.location.search).get('deck')}catch(e){}try{if(v!=null)sessionStorage.setItem('deck',v);else v=sessionStorage.getItem('deck')}catch(e){}return v!=='0'})();
 let DKX=0,DKQ=null;const SAFP=(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);return d})();
