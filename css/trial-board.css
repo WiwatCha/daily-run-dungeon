@@ -154,7 +154,7 @@
 .tbd.land .tb-boss{width:84px;height:84px}.tbd.land .tb-boss .tb-bn{font-size:17px}.tbd.land .tb-tok,.tbd.land .tb-ghost{width:56px;height:56px}.tbd.land .tb-flag{font-size:17px}
 /* ---------- phone portrait (fluid) ---------- */
 .tbd.m{--iw:3px;--sh:4px 4px 0 var(--ink)}
-.tbd.m .tb-app{position:absolute;left:0;top:0;width:100%;height:100%;transform:none!important;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+.tbd.m .tb-app{position:absolute;left:0;top:0;width:100%;height:100%;transform:none!important;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,calc(env(safe-area-inset-top,0px) + var(--tsp,0px))) 10px max(12px,env(safe-area-inset-bottom))}
 .tbd.m .tb-side{display:contents}
 .tbd.m .tb-only-pc{display:none!important}.tbd.m .tb-only-m{display:flex!important}
 .tbd.m .tb-st{grid-row:1;padding:8px 12px 10px;border-radius:14px;transform:rotate(-.8deg)}

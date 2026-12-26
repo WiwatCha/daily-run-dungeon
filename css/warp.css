@@ -5,7 +5,7 @@
    Every class is prefixed .wp / wp- so nothing leaks into the game screens. Logic: js/warp.js
    ========================================================================== */
 .wp{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#03060f;touch-action:none;user-select:none;-webkit-user-select:none;contain:strict;
- font-family:var(--k-ui);color:#fff;--wp-top:max(14px,env(safe-area-inset-top))}
+ font-family:var(--k-ui);color:#fff;--wp-top:max(14px,calc(env(safe-area-inset-top,0px) + var(--tsp,0px)))}
 .wp .tech{font-family:var(--k-tech)}
 .wp canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:none}
 .wp.ui-open canvas{cursor:default}

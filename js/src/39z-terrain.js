@@ -115,7 +115,7 @@ function trNova(x){if(!trOn()||!x.trn)return null;const w=x.trn.w;if(w.ph==='war
  if(x.o.some(o=>o.dz>0&&!o.done))return['happy','มันมึนอยู่! รีบเข้าไปฟัน = ได้ตีก่อนค่ะ'];if(TRN.aim&&(P.trA|0)<4)return['scheming',TRN.aim.p.k==='spire'?'เสาหินนี้ฟันให้ล้มทับได้ค่ะ ล้มไปตามเส้นแสง':'ผลึกนี้ฟันให้พุ่งได้ค่ะ บินอ้อมเพื่อเล็งเส้นแสง'];return null}
 if(TRN.on&&typeof addEventListener!=='undefined'){
  {const n0=exNova;exNova=function(x){return trNova(x)||n0.apply(this,arguments)}}
- {const s0=exSlash;exSlash=function(){const x=S.run&&S.run.ex,now=performance.now();if(x&&trOn()&&!EXBUSY&&!JF&&!S.paused&&!TRN.wait&&!TRN.ride&&!trFoeNear(x)){const n=trNear(x,TRC.reach);if(n){if(now-EXSW.t<350)return;EXSW.t=now;return trSwing(x,n)}}return s0.apply(this,arguments)}}
+ {const s0=exSlash;exSlash=function(){const x=S.run&&S.run.ex,now=performance.now();if(x&&trOn()&&!EXBUSY&&!JF&&!S.paused&&!TRN.wait&&!TRN.ride&&!trFoeNear(x)){const n=trNear(x,TRC.reach);if(n){if(exSwBusy(now))return;EXSW.t=now;return trSwing(x,n)}}return s0.apply(this,arguments)}}
  /* a dizzy foe stands still and sees nothing */
  {const k0=exSkTick;exSkTick=function(o){return o.dz>0?1:k0.apply(this,arguments)}}
  /* a fight opens: whatever was in the air is over, a running wave is spent */
