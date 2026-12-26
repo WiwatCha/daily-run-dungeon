@@ -46,7 +46,7 @@ body.s3p #hb,body.s3c>button,body.s3c #nmc{opacity:0!important;pointer-events:no
 @media (pointer:coarse) and (orientation:portrait){#hb{top:calc(6px + env(safe-area-inset-top))}.hbb{width:44px;height:44px}}
 /* one controller (js/deck.js): the real buttons sit on the drawn pad; the pause button keeps one place in the fight and on the map */
 .eko.dkp #hb{right:calc(9px*var(--dks,1));top:calc(var(--dsf,0px) + 4px*var(--dks,1))}.eko.dkp .hbb{width:calc(42px*var(--dks,1));height:calc(42px*var(--dks,1))}
-.dkp #ult,.dkt #ult{background:none!important;clip-path:none;padding:0;filter:none!important;border-radius:50%}.dkp #par.sb .sbt em,.dkt #par.sb .sbt em{display:none}.dkp #rel .sbt em{font-size:max(8px,calc(9.5px*var(--dks,1)))!important}body.s3p .dk{visibility:hidden}
+.eko.ekc.dkt .hbb{height:42px}.eko.ekc.dkt #hb{translate:0 -10px}/* tablet: big enough for a finger */.dkp #ult,.dkt #ult{background:none!important;clip-path:none;padding:0;filter:none!important;border-radius:50%}.dkp #par.sb .sbt em,.dkt #par.sb .sbt em{display:none}.dkp #rel .sbt em{font-size:max(8px,calc(9.5px*var(--dks,1)))!important}body.s3p .dk{visibility:hidden}
 /* UI-03 enemy intro (Gemini premium AAA). Frames: colour layer ::before + fill ::after inset by the stroke, inner cut = cut - stroke*.586 (no border + clip-path) */
 #ov.ei{display:block;padding:0;background:none;text-align:left;overflow:hidden;font-family:'Kanit',sans-serif}
 #ov.ei>div{position:absolute;inset:0;display:grid;grid-template-columns:var(--fx) var(--fw) 1fr}

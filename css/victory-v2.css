@@ -17,7 +17,7 @@ body[data-view=reward] #app{position:fixed;inset:0;max-width:none;margin:0;paddi
  background:radial-gradient(55% 60% at 24% 38%,rgba(255,212,102,.22),transparent 65%),radial-gradient(50% 55% at 84% 78%,rgba(56,242,255,.14),transparent 65%),
   linear-gradient(180deg,rgba(4,7,16,.78),rgba(4,7,16,.96)),var(--vbg) center/cover no-repeat,#040710}
 .vx>*{max-width:calc(1820px - 2*clamp(14px,2vw,36px));margin-inline:auto}/* mockup: 1820px including the side padding */
-.vx{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,1.3vw,20px);padding:clamp(12px,1.4vw,20px) clamp(14px,2vw,36px) clamp(14px,1.6vw,26px)}
+.vx{display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,1.3vw,20px);padding:calc(clamp(12px,1.4vw,20px) + var(--tsp,0px)*.6) clamp(14px,2vw,36px) clamp(14px,1.6vw,26px)}
 .vx>main{width:100%;padding:0;margin:0;max-width:calc(1820px - 2*clamp(14px,2vw,36px));margin-inline:auto}
 
 /* top telemetry */
