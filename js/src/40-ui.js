@@ -420,7 +420,7 @@ function rsType(){clearInterval(rsType.t);const box=typeof document!=='undefined
 // ===== v21 save slots: 5 separate saves (localStorage ddr3-slot-1..5), each exportable/importable as its own .json file.
 // A mid-run save keeps the run as it was on the last map/path screen (start of the current room), so a fight in progress restarts from its door.
 const SLOTN=5,slotK=i=>'ddr3-slot-'+i;let SVCK=null;
-function ckRun(){const s=S.screen;if(EXBUSY&&s==='cmap')return;/* a fight is opening on the planet map: its foe is already marked done, a save now would skip the fight */if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify(S)}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
+function ckRun(){const s=S.screen;if(EXBUSY&&s==='cmap')return;/* a fight is opening on the planet map: its foe is already marked done, a save now would skip the fight */if(S.run&&!S.isTut&&(s==='map'||s==='cmap')){try{SVCK=JSON.stringify({...S,paused:undefined})/* a page that holds the map (Power Up, pair) can save: its pause must not come back without the page */}catch(e){SVCK=null}if(s==='cmap'&&SVCK&&SVCK!==AUTOK){AUTOK=SVCK;try{localStorage.setItem(AUTOSV,SVCK)}catch(e){}}}else if((!S.run&&s!=='settings'&&s!=='slots')||['cend','end','tutdone'].includes(s))SVCK=null;if(s==='cend'||(S.camp&&S.done)){AUTOK=null;try{localStorage.removeItem(AUTOSV)}catch(e){}}if(s==='cend')pendSave();else if(s!=='story')pendClear()}
 // v57 guard: a finished planet's result (incl. NEW CAPTAIN reveal) is kept until the player leaves the result screen, so a page reload mid-story/result reopens it instead of dropping to the title
 const PENDK='ddr3-pend';
 function pendSave(){try{const o=Object.assign({},S,{story:null,screen:'cend',busy:false});localStorage.setItem(PENDK,JSON.stringify(o))}catch(e){}}
@@ -428,7 +428,7 @@ function pendClear(){try{localStorage.removeItem(PENDK)}catch(e){}}
 function pendBoot(){try{const t=localStorage.getItem(PENDK);if(!t)return false;const o=JSON.parse(t);if(!o||!o.run||!o.camp){pendClear();return false}S=o;S.screen='cend';S.vicPlayed=0;S.capSfx=0;/* v58e: after an iOS tab reload the jingle plays on the first tap */return true}catch(e){pendClear();return false}}
 // v49 auto-save: every planet-map node snapshot goes to localStorage; Continue Run restores it
 const AUTOSV='ddr3-autorun';let AUTOK=null;
-const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);return s&&s.run&&s.camp?s:null}catch(e){return null}};
+const autoRun=()=>{try{const t=localStorage.getItem(AUTOSV);if(!t)return null;const s=JSON.parse(t);if(s)delete s.paused;/* saves made before 26 Dec 2026 could hold it: map frozen */return s&&s.run&&s.camp?s:null}catch(e){return null}};
 const autoLabel=s=>`${TX(PLANETS[s.run.pi].n)} · ${TX('ชั้น')} ${s.run.at?s.run.at[0]+1:0}/${s.run.G.length}`;
 function resumeRun(){const s=autoRun();if(!s)return false;S=s;S.screen='cmap';AUTOK=null;SFX.rare&&SFX.rare();render();return true}
 const curBP=()=>{try{return deckBP(deckOk(P.deck||[])?P.deck:DEF_DECK)}catch(e){return 0}};
@@ -440,7 +440,7 @@ function slotInfo(d){const p=d.P||{},c=p.camp||{},s=d.S,bpn=d.bp||0;
 function slotMigrate(){try{if(localStorage.getItem('ddr3-slots-mig'))return;localStorage.setItem('ddr3-slots-mig','1');let any=0;for(let i=1;i<=SLOTN;i++)if(localStorage.getItem(slotK(i)))any=1;if(!any&&P.camp&&P.camp.open)LS.set(slotK(1),{v:1,t:Date.now(),bp:curBP(),P:JSON.parse(JSON.stringify(P)),S:null})}catch(e){}}
 slotMigrate();
 function slotOk(d){return d&&typeof d==='object'&&d.P&&typeof d.P==='object'&&d.P.camp}
-function slotLoad(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(JSON.stringify(d.P)));saveP();SVCK=d.S?JSON.stringify(d.S):null;S=d.S?JSON.parse(SVCK):{screen:'home'};SFX.rare&&SFX.rare();render();window.scrollTo&&window.scrollTo({top:0})}
+function slotLoad(d){Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,JSON.parse(JSON.stringify(d.P)));saveP();SVCK=d.S?JSON.stringify({...d.S,paused:undefined}):null;S=d.S?JSON.parse(SVCK):{screen:'home'};SFX.rare&&SFX.rare();render();window.scrollTo&&window.scrollTo({top:0})}
 function slotAct(a,b){const i=b.i==='q'?'q':b.i==='a'?'a':+b.i||0,cur=i?LS.get(slotK(i)):null;
  if(a==='sv_open'){S={screen:'slots',from:b.from||S.from||null,svmode:b.m==='save'||b.m==='load'?b.m:null};return render()}/* TUM 20 Dec: save and load are separate buttons */
  if(a==='sv_back'){S={screen:'settings',from:S.from};return render()}

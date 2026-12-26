@@ -1821,7 +1821,7 @@ s.vx+=dx/dd*7600*S*dt;s.vy+=dy/dd*7600*S*dt;const dg=Math.pow(.915,dt*60);s.vx*=
 if(dd<60*S){const dm=tbHit(Math.round((s.i+1)*s.v*(s.sn?1.5:1)*(s.cm||1)*skMul()*RDMG*(RS.has('rush')?1.3:1)*(RS.has('auto9')?1.5:1)*(s.i===s.n-1&&CH('burst')?2:1)));E.hp-=dm;bmBack(s);if(sgp)E.hp-=sgStarHit();E.fl=.08;if(s.i===s.n-1)skHitCue();shots.splice(i,1);burst(s.x,s.y,s.v>1?'#ffd76a':'#ffffff',6,180);if(s.v>1&&has('chainbolt')){const zb=Math.round(4*RDMG);E.hp-=zb;burst(E.x+E.ox,E.y+E.oy-40*S,'#ffe14d',5,300);if(chn('chainbolt')&&B.length){let bj=-1,bd=1e9;B.forEach((bb,j)=>{const q=Math.hypot(bb.x-E.x,bb.y-E.y);if(bb.k!=='eat'&&q<bd){bd=q;bj=j}});if(bj>=0){burst(B[bj].x,B[bj].y,'#ffe14d',8);B.splice(bj,1)}}if(s.i===s.n-1)cc('chainbolt','⚡')}if(s.i===s.n-1&&s.sh&&!s.sn){E.stun=Math.max(E.stun,.5*stunK());cc('shock',PTX('มึน'))}cImpact(s,E.x+E.ox,E.y+E.oy,0);(sfx(HITM(),s.i===s.n-1?.7:.4/* volley 45 ms apart: last star lands heaviest, no clipping */,Math.min(2,1+s.i*.035))&&sfx('swordhit',.12,Math.min(2,1+s.i*.035)))||sfx('swordhit',.32,Math.min(2,1+s.i*.035))||tone(300+s.i*28,.08,'square',.04);
 if(s.rq)rtHit(s.rq,dm,s.i===s.n-1);else say(E.x+(Math.random()-.5)*80*S,E.y-70*S-s.i*2,'−'+dm,s.v>1?'#ffd76a':'#fff',16+Math.min(26,s.i),.7);shake=Math.max(shake,3+s.i*.3);
 if(s.i===s.n-1){const tot=s.n*(s.n+1)/2;stop=s.n>=8?.17:.13;shake=s.n>=8?26:20;flash=Math.max(flash,s.n>=8?.2:.12);cImpact(s,E.x+E.ox,E.y+E.oy,1);burst(E.x,E.y,'#ffd76a',40,420);say(E.x-30*S,E.y-130*S,(s.sn?'SUPERNOVA ':'')+`×${s.n} STAR BURST!`,'#ffd76a',40,1.3);sfx('mboom',1)||tone(140,.5,'sawtooth',.1,40);
-clip('hurt');if(s.sn){E.stun=2.5*stunK();flash=.25;say(E.x,E.y+(PT()?140:110)*S,PTX('ศัตรูเสียหลัก!'),'#7ff3ff',26,1.4)}}
+clip('hurt');if(s.sn){E.stun=2.5*stunK();LS.sn=1;flash=.25;say(E.x,E.y+(PT()?140:110)*S,PTX('ศัตรูเสียหลัก!'),'#7ff3ff',26,1.4)}}
 if(E.hp<=0&&run)foeDown()}}
 for(const e of ES)if(e.kx||e.ky){const kd=Math.pow(.84,dt*60);e.kx*=kd;e.ky*=kd;if(Math.abs(e.kx)+Math.abs(e.ky)<.3)e.kx=e.ky=0}useE(focusE());for(let i=rings.length-1;i>=0;i--){if((rings[i].t-=dt)<=0)rings.splice(i,1)}
 for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.9;f.vy*=.9;f.t-=dt;if(f.t<=0)fx.splice(i,1)}
@@ -2413,10 +2413,10 @@ const tutBusy=()=>!!(TUT&&run);
             straight through the foe, it cuts again), boom (up to 2 stars of a volley fly back, slash to keep them), tbomb (stars stick, a parry sets them off).
             Two hidden pairs, never told in advance: shadow+boom (the shadow catches them as gold), noose+tbomb (the ball plants bombs). */
 const LSON=MAIN&&!TUT&&!WGON&&!LV.boss&&!DUO&&STMQ('last')!=='0',LSH=.15,LST=1,LSD=4,LSW=1.8,LSN=11;/* tune here: HP share, warning s, barrage s, worn-out s, bursts */
-const LS={on:LSON,st:0,t:0,n:0,done:0,nv:-9},AGY={on:MAIN&&!LV.boss&&STMQ('ang')==='1'};
+const LS={on:LSON,st:0,t:0,n:0,done:0,nv:-9,sn:0/* stunned by a SUPERNOVA */},AGY={on:MAIN&&!LV.boss&&STMQ('ang')==='1'};
 const PW={b:null,sh:null,scd:0,bm:[],fl:[],tt:[],pv:0,im:{}};
 const NST=3,NSG=.9,NSM=9,SHCD=3,SHMX=3,SHDM=.4,BMN=2,BMT=.95,TBN=.6,TBS=.8,TBC=.25;/* noose: hold s, gold s, most shots · shadow: cooldown, most shots caught, damage · boomerang: stars, flight s · bombs: damage now, damage stored, most stored (of max HP) */
-function pwReset(){Object.assign(LS,{st:0,t:0,n:0,done:0,nv:-9});Object.assign(PW,{b:null,sh:null,scd:0,pv:0});PW.bm.length=PW.fl.length=PW.tt.length=0}
+function pwReset(){Object.assign(LS,{st:0,t:0,n:0,done:0,nv:-9,sn:0});Object.assign(PW,{b:null,sh:null,scd:0,pv:0});PW.bm.length=PW.fl.length=PW.tt.length=0}
 const pwSay=(s,c,sz=34,x=E.x,y=E.y+150*S,l=1.1)=>PW.tt.push({s,x,y,sz,t:0,l,c}),PWG=['#fffbe0','#ffd86a','#ffb01e'],PWR=['#fff0e6','#ff9a6a','#ff3b2e'],PWV=['#ffffff','#d9c2ff','#9a6bff'];
 /* first time a new thing happens: one card */
 function pwCard(k,nm,how,c){if(BOT>=0||QSEEN(k))return false;QMARK(k);nmCard(PTX(nm),PTX(how),c,1.4);return true}
@@ -2427,15 +2427,17 @@ function pwGl(k,x,y,r,al=1){let c=PW.im[k];if(!c){c=PW.im[k]=document.createElem
 
 /* ---- last stand ---- */
 const lsOk=()=>LS.on&&!LS.done&&run&&E.wv>=WAVES.length&&LV.foe!=='hero';
+/* a SUPERNOVA is still flying or its stun still runs: the last stand comes after it (TUM 26 Dec 2026) */
+const lsWait=()=>!!LS.sn&&E.stun>0||shots.some(s=>s.sn);
 /* called when the foe would go down. true = not yet */
-function lsDown(){if(LS.st===1){E.hp=Math.max(1,E.hp);return true}if(!lsOk()){if(LS.done&&!ST.lsf&&T-LS.nv<1.8){ST.lsf=1;if(P.hp<PMAX)P.hp++;pwSay(PTX('จบสวย!')+' +1 ❤',PWG,46,P.x,P.y-140*S,2)}else if(LS.st===2)ST.lsk=1;LS.st=0;return false}E.hp=Math.max(1,Math.round(E.max*.1));lsStart();return true}
-function lsStart(){LS.done=1;LS.st=1;LS.t=0;LS.n=0;ST.ls=1;Object.assign(E,{mel:null,mrem:0,stun:0,brkT:0,ox:0,oy:0,clip:null});if(E.brk>=1)E.brk=0;if(SG.mv){if(SG.mv.got.length)for(const s of SG.mv.got)stars.push({v:2,a:Math.random()*6.28});sgEnd()}slashes.length=0;HZ.length=0;
+function lsDown(){if(LS.st===1){E.hp=Math.max(1,E.hp);return true}if(!lsOk()){if(LS.done&&!ST.lsf&&T-LS.nv<1.8){ST.lsf=1;if(P.hp<PMAX)P.hp++;pwSay(PTX('จบสวย!')+' +1 ❤',PWG,46,P.x,P.y-140*S,2)}else if(LS.st===2)ST.lsk=1;LS.st=0;return false}E.hp=Math.max(1,Math.round(E.max*.1));if(!lsWait())lsStart();return true}
+function lsStart(){LS.done=1;LS.sn=0;LS.st=1;LS.t=0;LS.n=0;ST.ls=1;Object.assign(E,{mel:null,mrem:0,stun:0,brkT:0,ox:0,oy:0,clip:null});if(E.brk>=1)E.brk=0;if(SG.mv){if(SG.mv.got.length)for(const s of SG.mv.got)stars.push({v:2,a:Math.random()*6.28});sgEnd()}slashes.length=0;HZ.length=0;
  fani('phase2_transform');if(!pwCard('ls1','เทหมดหน้าตัก!',DV('ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วคลิกขวาปิดฉาก','ศัตรูใกล้ตายจะยิงหมดตัว 4 วิ · หลบให้พ้นก็ได้ หรือฟันเก็บให้ครบ 9 แล้วแตะปุ่มดาวปิดฉาก'),'#ff6a4a'))NMC=Math.max(NMC,.35);
  pwSay(PTX('เทหมดหน้าตัก!'),PWR,44,E.x,lsY(),1.5);shake=Math.max(shake,16);flash=Math.max(flash,.12);(sfx('mboom',.9,.6),sfx('alert',.6))||tone(90,.6,'sawtooth',.1,40);duck(700,.35)}
 /* the promise on screen is "catch 9 = finish it": a SUPERNOVA let go inside the barrage is always enough */
 function lsNova(n){if(LS.st!==2)return;LS.nv=T;E.hp=Math.min(E.hp,Math.max(1,Math.round(n*(n+1)*.42*RDMG)))}
 const lsY=()=>arSpot(E,2)[1]+64*S;
-function lsUpd(dt){if(!LS.st){if(lsOk()&&E.hp>0&&E.hp<=E.max*LSH&&!(E.brkT>0)&&!(E.mel&&!E.mel.done))lsStart();return}
+function lsUpd(dt){if(!LS.st){if(!(E.stun>0))LS.sn=0;if(lsOk()&&!lsWait()&&E.hp>0&&E.hp<=E.max*LSH&&!(E.brkT>0)&&!(E.mel&&!E.mel.done))lsStart();return}
  LS.t+=dt;if(LS.st===1){E.stun=Math.min(E.stun,0);if(Math.random()<dt*60){const a=Math.random()*6.283,d=(150+Math.random()*90)*S;fx.push({x:E.x+Math.cos(a)*d,y:E.y+Math.sin(a)*d,vx:-Math.cos(a)*d*4,vy:-Math.sin(a)*d*4,t:.3,c:Math.random()<.5?'#ff5a3a':'#ffb35a'})}E.kx=(Math.random()-.5)*7*S;if(LS.t>=LST){LS.st=2;LS.t=0}return}
  /* stunned in the middle of it (SUPERNOVA that did not kill, broken armour) = it is over */if(E.stun>0||E.brkT>0){if(T-LS.nv>1.2)lsEnd();return}
  if(LS.n<LSN&&LS.t>=LS.n*LSD/LSN){const o=EO(),a=Math.atan2(P.y-o.y,P.x-o.x),i=LS.n++;fani('shoot_spread',1);sfx('jump',.4,.9+i*.05);if(i%3===2)for(let q=0;q<7;q++)fire(a+(q-3)*.3+(i%2?.15:0),.78);else for(let q=0;q<5;q++)fire(a+(q-2)*.17+(i%2?.06:-.06),.92+.03*(q%2));shake=Math.max(shake,3);burst(o.x,o.y,'#ff8a4a',lo2(3,7),300)}

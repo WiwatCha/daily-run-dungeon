@@ -71,7 +71,7 @@ function fgOut(x,wd,u,win){const W=exWx();EXBUSY=1;EXP=null;for(const k in EXK)E
 function fgJump(V,now){const J=FORGE.jump,t=(now-J.t)/520,u=Math.min(1,t),o=J.o;o.lift=-190+(J.win?230:150)*Math.sin(u*1.75);V.wake={x:o.x,y:o.y,p:J.u.p,up:1.1*(1-u),hot:1-u,a:1-u*.7};
  if(u>=1){FORGE.jump=null;const x=J.x,run=S.run;o.lift=0;if(J.win){x.fs=1;x.cut='fs'}else{x.cut='amb';if(run.hp>1){run.hp--;x.ambHp=1}else x.ambHp=0}EXBUSY=0;exEnter(o)}}
 /* every frame, just before the 3D view is drawn */
-function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;return}
+function fgTick(x,wd,now,dr){const V={};if(FORGE.x!==x){FORGE.x=x;FORGE.tr=[];FORGE.u=null}const dt=EXBUSY||x.hold||S.paused?0:dr;if(!FORGE.test&&x.hl>0&&!EXBUSY&&!ex3Want(S.run)){FORGE.view=null;fgLabel('u');fgPlain(S.run);render();return}if(!EX3.on||!EX3.sc){FORGE.view=null;if(FORGE.jump)fgJump({},now);/* 3D switched off while the hunter leaps out: the fight must still open */return}
  if(FORGE.an)fgAnim(V,now);else if(FORGE.jump)fgJump(V,now);else{if(FORGE.loop&&(dt>0||FORGE.tr.length)){if(dt>0)fgLoop(x,wd,dt,V);else V.trail=FORGE.tr}
   if(FORGE.under&&!EXBUSY){if(dt>0)fgUnder(x,wd,dt,V);else if(FORGE.u){const u=FORGE.u;V.wake={x:u.x,y:u.y,p:u.p,up:u.up,hot:u.hot,a:u.a,d:Math.atan2(u.vx,u.vy)}}}}
  if(EXBUSY||x.hold||dt===0&&!EXBUSY){fgLabel('p');fgLabel('u')}FORGE.view=V}
