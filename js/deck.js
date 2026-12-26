@@ -94,6 +94,8 @@ const CSS=`.dk{position:absolute;left:0;top:0;pointer-events:none;transform-orig
 .dk-lcd.sm b{font-size:21px}.dk-lcd.sm p{font-size:16px!important}@media (prefers-reduced-motion:reduce){.dk-pulse{animation:none}}`;
 let css=0;
 window.DECK={phone:phoneAt,pc:pcAt,PCH:720,
+ /* the pad's own mouse as a picture for a canvas (fight tutorial): 160 x 160 units, the mouse is 100 high in the middle; k = pixels per unit */
+ mouse:(hot,k)=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${160*k}" height="${160*k}" viewBox="0 0 160 160">${DEFS}${mouse(80,80,100,hot)}</svg>`)}`,
  make(parent,before){if(!css){css=1;const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s)}
   const el=document.createElement('div');el.className='dk';el.setAttribute('aria-hidden','true');el.innerHTML=`<svg width="10" height="10">${DEFS}${['shell','hp','lcd','crew','btn','stick'].map(k=>`<g data-k="${k}"></g>`).join('')}</svg><div class="dk-lcd" hidden></div>`;parent.insertBefore(el,before||null);
   const G={};el.querySelectorAll('[data-k]').forEach(g=>G[g.dataset.k]=g);const K={},LC=el.querySelector('.dk-lcd');let fv=0,pos='',kn='',KN=null,AR=[];try{document.fonts.ready.then(()=>fv++);document.fonts.addEventListener('loadingdone',()=>fv++)}catch(e){}
